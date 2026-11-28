@@ -99,8 +99,8 @@ export function tick(ctx) {
   const s = ctx.place.state, now = ctx.now();
   s.phase ??= "waiting"; s.wins ??= { blue: 0, red: 0 }; s.tickets ??= { blue: 0, red: 0 }; s.feed ??= []; s.mode ??= "tdm3";
   // the squad brain drives every bot here; a new map gets its own the first tick
-  if (!s._brain && !ctx.place.objects["squad-brain"]) ctx.spawn("squad-brain", { behavior: "scripts/bots.js", feetPosition: { x: 0, y: 0, z: 0 }, visibleTo: "editors" });
-  s._brain = true;
+  // (an id is one object in the whole world: each place's brain is named after the place)
+  if (!s._brain) { const id = "squad-brain-" + String(ctx.place.id).replace(/[^a-z0-9-]/gi, "").slice(0, 40); if (!ctx.place.objects["squad-brain"] && !ctx.place.objects["squad-brain-s"] && !ctx.place.objects[id]) ctx.spawn(id, { behavior: "scripts/bots.js", feetPosition: { x: 0, y: 0, z: 0 }, visibleTo: "editors" }); s._brain = true; }
   // the mode: the one a player picked in the menu; a pick switches the match when no one else is fighting here
   const players = ctx.place.players.filter((p) => !p.state.observer);
   const picks = [...ctx.changed("place.players.*.state.pick")];
