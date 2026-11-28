@@ -62,6 +62,7 @@ export function update(ctx, dt) {
     ctx.self.velocity = { x: v.x + (intent.x - v.x) * a, y: v.y + (fy - v.y) * a, z: v.z + (intent.z - v.z) * a }
     return
   }
+  if (ctx.now() < (ctx.place.state?.freezeUntil ?? 0)) { ctx.self.velocity = { x: 0, y: v.y + ctx.place.gravity.y * dt, z: 0 }; return } // bomb round's buy freeze
   const vx = v.x + dx * k, vz = v.z + dz * k
   ctx.self.velocity = { x: vx, y: v.y + ctx.place.gravity.y * dt, z: vz }
 }

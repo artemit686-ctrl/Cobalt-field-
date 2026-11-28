@@ -4,6 +4,7 @@
 import C from "./lib/data/combat.yml";
 import { MODES, mapOf, modeOf, isSolo } from "./lib/match.js";
 export const cadence = "200ms";
+const FREEZE_MS = 15000; // her pick: 15 s to buy before each bomb round
 const other = (t) => (t === "blue" ? "red" : "blue");
 const BEEP = "cdn/moodboard-realistic-gritty/sfx-c4-bomb-beep-short.mp3";
 const BOOM = "cdn/moodboard-realistic-gritty/sfx-huge-explosion-blast-debris.mp3";
@@ -21,9 +22,11 @@ function startRound(ctx, fresh) {
   s.round = (s.round ?? 0) + 1; s.roundId = (s.roundId ?? 0) + 1;
   s.tickets = { blue: M.tickets ?? 0, red: M.tickets ?? 0 };
   s.prevWinner = fresh ? null : s.winner; // each soldier pays itself its round bonus off this
-  s.buyUntil = s.mode === "bomb" ? now + 20000 : null;
+  // ЗАКЛАДКА: a freeze before each round to buy in (creator's ask); the clock starts when it ends
+  s.freezeUntil = s.mode === "bomb" ? now + FREEZE_MS : null;
+  s.buyUntil = s.mode === "bomb" ? s.freezeUntil + 10000 : null;
   s.phase = "live"; s.winner = null; s.why = null; s.startedAt = now;
-  s.roundEndsAt = M.roundSec ? now + M.roundSec * 1000 : null;
+  s.roundEndsAt = M.roundSec ? (s.freezeUntil ?? now) + M.roundSec * 1000 : null;
   if (s.mode === "bomb") s.bomb = { state: "carried", carrier: null, at: null, prog: 0, dprog: 0, target: ctx.random() < 0.5 ? "A" : "B" };
   else s.bomb = null;
   if (ctx.place.objects["bomb-c4"]) ctx.destroy("bomb-c4");
@@ -43,6 +46,7 @@ function fighters(ctx) {
   return out;
 }
 function bombTick(ctx, now) {
+  if (now < (ctx.place.state.freezeUntil ?? 0)) return; // buying: nothing moves yet
   const s = ctx.place.state, M = MODES.bomb, map = mapOf(ctx), dt = 0.2;
   const all = fighters(ctx), alive = { blue: all.filter((f) => f.team === "blue" && !f.dead), red: all.filter((f) => f.team === "red" && !f.dead) };
   const have = { blue: all.filter((f) => f.team === "blue").length, red: all.filter((f) => f.team === "red").length };
@@ -92,7 +96,7 @@ function bombTick(ctx, now) {
   }
   if (changed) s.bomb = b;
   // elimination and time, after both sides have stood up
-  if (now - s.startedAt < 4000 || !have.blue || !have.red) return;
+  if (now - Math.max(s.startedAt, s.freezeUntil ?? 0) < 4000 || !have.blue || !have.red) return;
   if (!alive.blue.length) return endRound(ctx, "red", "все защитники убиты");
   if (b.state !== "planted" && !alive.red.length) return endRound(ctx, "blue", "все атакующие убиты");
   if (b.state !== "planted" && s.roundEndsAt && now >= s.roundEndsAt) return endRound(ctx, "blue", "время вышло");

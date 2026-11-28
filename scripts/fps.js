@@ -472,7 +472,7 @@ export function onInput(ctx, input) {
   if (input.pressed.buy && input.actionData?.buy?.item) buy(ctx, input.actionData.buy.item);
   if (input.pressed.nadesel && kit(ctx)) { const have = NADES.filter((n) => s.nades?.[n] > 0); if (have.length) s.nadeSel = have[(have.indexOf(s.nadeSel) + 1) % have.length]; }
   // the grenade: hold to see where it lands, let go to throw
-  if (input.held.nade && s.nadeSel && s.nades?.[s.nadeSel] > 0 && P.phase === "live") {
+  if (input.held.nade && s.nadeSel && s.nades?.[s.nadeSel] > 0 && P.phase === "live" && now >= (P.freezeUntil ?? 0)) {
     const ray = getInputRay(ctx, input);
     if (ray && now >= (m.arcAt ?? 0)) { m.arcAt = now + 60; m.arcHidden = false; const o = { x: ray.origin.x + ray.direction.x * 0.5, y: ray.origin.y + ray.direction.y * 0.5, z: ray.origin.z + ray.direction.z * 0.5 }; showArc(ctx, m, arc(ctx, o, throwVel(ray, s), [ctx.self.id, ...(m.gunId ? [m.gunId] : [])])); }
     m.nadeHeld = true;
@@ -490,7 +490,7 @@ export function onInput(ctx, input) {
   if (input.pressed.crouch && !s.flying) s.crouch = !s.crouch;
   if (input.pressed.jump && s.crouch) s.crouch = false;
   if (input.pressed.reload) startReload(ctx);
-  if (P.phase !== "live") return;
+  if (P.phase !== "live" || now < (P.freezeUntil ?? 0)) return; // the buy freeze: no shots yet
   const W = stats(s), sniper = s.weapon === "sniper";
   if (!(sniper ? input.pressed.fire : input.held.fire) || s.reloading || now < (m.nextShotAt ?? 0) || now < (m.cycleUntil ?? 0)) return;
   if (s.mag <= 0) {

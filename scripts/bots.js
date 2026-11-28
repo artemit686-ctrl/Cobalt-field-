@@ -186,7 +186,7 @@ export function update(ctx, dt) {
     }
     const target = m.targetId ? (ctx.place.players.find((p) => p.id === m.targetId) ?? ctx.getObject(m.targetId)) : null;
     // where to stand
-    if (!live) { move(ctx, b, m, 0, 0, dt); continue; }
+    if (!live || now < (P.freezeUntil ?? 0)) { move(ctx, b, m, 0, 0, dt); continue; }
     const bk = P.mode === "bomb" ? `${P.bomb?.state}|${P.bomb?.carrier}|${P.bomb?.at?.x}` : "";
     if (bk !== m.bk) { m.bk = bk; m.goal = null; }
     if (!m.goal || now > (m.goalUntil ?? 0)) { m.goal = P.mode === "bomb" ? bombGoal(ctx, b, m, P) ?? pickGoal(ctx, b, m, m.plan, target) : pickGoal(ctx, b, m, m.plan, target); m.goalUntil = now + 9000; m.route = null; }
