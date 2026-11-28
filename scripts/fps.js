@@ -5,7 +5,7 @@ import { holdBones, showWeapon, GUN_AT, M4_MODEL, M4_MAG } from "./lib/hold.js";
 import { getInputRay, raycast } from "builtin/physics";
 import C from "./lib/data/combat.yml";
 import { MAPS, MODES, mapOf, mapKey, modeOf, isSolo } from "./lib/match.js";
-import { MUZZLE, TRACER, DUST, STRIKE, SND, GUN_SND, GUN_VOL } from "./lib/fx.js";
+import { MUZZLE, TRACER, DUST, STRIKE, SND, GUN_SND, GUN_VOL, GUN_PITCH } from "./lib/fx.js";
 const HIP = { x: 0.115, y: -0.225, depth: 0.47 }, HIP_ROT = { yaw: 0, pitch: 3, roll: 0 }, ADS = { x: 0.0039, y: -0.2282, depth: 0.25 }, ADS_ROT = { yaw: 0, pitch: 1.12 } // solved from the M4 mesh: rear ring (−0.0039, 0.2311, +0.1442) and front post tip (−0.0039, 0.2231, −0.2638) from the stand point; pitch 1.12° lays that line on the eye axis // the M4 stands on its grip bottom: rear aperture 0.22 up, 0.14 behind the origin;
 const g = (ctx) => (ctx.self.session.fps ??= { kick: 0, kickV: 0, swayX: 0, swayY: 0, pullX: 0, pullY: 0, ads: 0, adsOn: false, rel: 0 });
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -377,7 +377,7 @@ export function onInput(ctx, input) {
   const dist = Math.hypot(end.x - from.x, end.y - from.y, end.z - from.z);
   ctx.emit("fx", { position: from, script: TRACER, params: { dir, life: Math.max(0.02, dist / 420) } });
   ctx.emit("cameraPunch", { direction: { x: 0, y: 0.3, z: -1 }, intensity: (m.ads > 0.5 ? 0.12 : 0.22) * (sniper ? 2.2 : 1) }, { audience: { player: ctx.self.id } });
-  ctx.emit("playSound", { clip: GUN_SND[s.weapon] ?? SND.shot, position: ray.origin, volume: GUN_VOL[s.weapon] ?? 0.9, pitch: 0.95 + ctx.random() * 0.1, maxDistance: sniper ? 450 : 300 });
+  ctx.emit("playSound", { clip: GUN_SND[s.weapon] ?? SND.shot, position: ray.origin, volume: GUN_VOL[s.weapon] ?? 0.9, pitch: (GUN_PITCH[s.weapon] ?? 1) * (0.96 + ctx.random() * 0.08), maxDistance: sniper ? 450 : 300 });
   if (s.mag === 0) startReload(ctx);
   if (!hit) return;
   const t = hit.id ? ctx.getObject(hit.id) : null;
