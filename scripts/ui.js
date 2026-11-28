@@ -189,5 +189,5 @@ export default function render(ctx, player) {
   if (s.nearFox) h += `<button onpointerdown="padDown(event,'pet')" onpointerup="padUp(event,'pet')" onpointercancel="padUp(event,'pet')" style="pointer-events:auto;touch-action:none;position:absolute;left:50%;top:66%;transform:translateX(-50%);background:oklch(0.62 0.16 350 / 0.85);border:2px solid #ffd6e6;border-radius:22px;color:#fff;font-size:15px;font-weight:800;letter-spacing:1px;padding:10px 18px;font-family:inherit">🦊 ПОГЛАДИТЬ ЛИСИЧКУ</button>`;
   // one corner button opens the main menu: the match, the buttons and the screen live there
   h += `<button onpointerdown="padDown(event,'menu')" onpointerup="padUp(event,'menu')" onpointercancel="padUp(event,'menu')" style="pointer-events:auto;touch-action:none;position:absolute;top:10px;left:14px;background:#1a160fcc;border:1px solid #c8b08a88;color:#f3ead8;font-size:12px;font-weight:800;letter-spacing:1px;padding:7px 12px;font-family:inherit">☰ МЕНЮ</button>`;
-  return h + `</div>`;
+  return h + waitBanner + `</div>`;
 }
