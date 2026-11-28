@@ -120,7 +120,7 @@ function startReload(ctx) {
 // ---- ПОГЛАДИТЬ ЛИСИЧКУ: a pat on the head of Savi's fox, hearts and a happy chirp ----
 const FOX_REACH = 3; // her pick: arm's length plus a step
 const HEARTS = `fx
-pop heart burst=7..10 on=sphere(.18) life=.9..1.4 v=up(.9..1.5)+sdir()*.35 size=.07..0.12 acc=buoy(.4)+drag(1.6) col=hdr(2.4,.55,.8) a=0>.1:1>.7:1>0 sz=$size*(.4>.15:1.2>1) r=sprite(heart,add)
+pop heart burst=7..10 on=sphere(.18) life=.9..1.4 v=up(.9..1.5)+sdir()*.35 size=.07..0.12 acc=buoy(.4)+drag(1.6) col=hdr(2.4,.55,.8) a=0>.1:1>.7:1>0 sz=$size*(.4>.15:1.2>1) r=sprite(petal,add)
 pop spark burst=12 on=sphere(.25) life=.4..0.7 v=sdir()*(.6..1.2) size=.02..0.04 acc=drag(2.5) col=hdr(3,2.4,1.2) a=1>0 r=sprite(ember,add)`;
 function petFox(ctx) {
   const m = g(ctx), now = ctx.now();
