@@ -72,6 +72,24 @@ inputs:
         - e
       touch:
         button: false
+    shop:
+      keys:
+        - b
+      touch:
+        button: false
+    buy:
+      touch:
+        button: false
+    nade:
+      keys:
+        - g
+      touch:
+        button: false
+    nadesel:
+      keys:
+        - "4"
+      touch:
+        button: false
   axes:
     moveX:
       keys: a/d
