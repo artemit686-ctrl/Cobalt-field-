@@ -1,5 +1,7 @@
 import { knock, standUp, pushOf } from "./lib/ragdoll.js";
-import { holdBones, gunChild, GUN_AT } from "./lib/hold.js";
+import { holdBones, gunChild, GUN_AT, showWeapon } from "./lib/hold.js";
+import { hurt } from "./lib/armor.js";
+import SHOP from "./lib/data/shop.yml";
 // One squad brain for every bot on both sides. Each bot: sees by raycast, moves by findPath,
 // shoots in bursts, and picks a plan (cover / flank / suppress / advance) from jev:decide every few seconds.
 import { raycast } from "builtin/physics";
@@ -58,11 +60,24 @@ function enemiesOf(ctx, team) {
   for (const b of ctx.query({ tags: ["bot", other(team)], center: { x: 0, y: 0, z: 0 }, radius: 500 })) if (!b.state.dead) out.push(b);
   return out;
 }
+// a smoke cloud (tag smoke, state.r) on the line of sight hides what is behind it
+let smokes = [], smokesAt = -1;
+function smoky(ctx, a, b) {
+  const now = ctx.now(); if (now - smokesAt > 500) { smokesAt = now; smokes = ctx.query({ tags: ["smoke"], center: { x: 0, y: 0, z: 0 }, radius: 600 }); }
+  for (const s of smokes) {
+    const c = s.feetPosition, r = (s.state?.r ?? 4) * 0.9, abx = b.x - a.x, abz = b.z - a.z, l2 = abx * abx + abz * abz || 1;
+    const u = Math.max(0, Math.min(1, ((c.x - a.x) * abx + (c.z - a.z) * abz) / l2)), px = a.x + abx * u - c.x, pz = a.z + abz * u - c.z;
+    if (px * px + pz * pz < r * r) return true;
+  }
+  return false;
+}
 function sees(ctx, bot, t) {
+  if ((bot.state.blindUntil ?? 0) > ctx.now()) return null; // flashed: white, nothing
   const eye = { x: bot.feetPosition.x, y: bot.feetPosition.y + 1.55, z: bot.feetPosition.z };
   const aim = { x: t.feetPosition.x, y: t.feetPosition.y + (t.state.crouch ? 0.9 : 1.35), z: t.feetPosition.z };
   const dx = aim.x - eye.x, dy = aim.y - eye.y, dz = aim.z - eye.z, d = Math.hypot(dx, dy, dz);
   if (d > B.range) return null;
+  if (smoky(ctx, eye, aim)) return null;
   const hit = raycast(ctx, eye, { x: dx / d, y: dy / d, z: dz / d }, { distance: d, ignoreEntities: [bot.id] });
   if (!hit || hit.id === t.id || hit.distance > d - 0.7) return { d, eye, aim };
   return null;
@@ -119,7 +134,12 @@ function respawnBot(ctx, b) {
   const sp = seat(mapOf(ctx), b.state.team, b.state.slot), x = sp.x, z = sp.z + (ctx.random() - 0.5);
   b.feetPosition = { x, y: (ctx.place.terrain.heightAt(x, z) ?? 0) + 0.3, z };
   b.velocity = { x: 0, y: 0, z: 0 };
-  b.state.hp = B.hp; b.state.dead = false; b.state.crouch = false; b.state.lastBy = null;
+  b.state.hp = B.hp; b.state.dead = false; b.state.crouch = false; b.state.lastBy = null; b.state.blindUntil = 0;
+  // ЗАКЛАДКА: everyone starts on a pistol; from round 2 the bots have bought a rifle and armor (her picks)
+  const P = ctx.place.state, team = b.state.team;
+  const w = P.mode === "bomb" ? ((P.round ?? 1) <= 1 ? SHOP.pistol[team] : team === "red" ? "ak74" : "m4") : b.state.baseWeapon ?? b.state.weapon;
+  if (P.mode === "bomb") { b.state.baseWeapon ??= b.state.weapon; b.state.armor = (P.round ?? 1) <= 1 ? 0 : 100; b.state.helmet = (P.round ?? 1) > 1; } else { b.state.armor = 0; b.state.helmet = false; }
+  if (w && w !== b.state.weapon) { b.state.weapon = w; if (ctx.getObject(b.id + "/gun")) showWeapon(ctx, b.id, w); }
   b.anim.die = null; b.anim.crouch = null; standUp(b);
   mem[b.id] = { mag: B.mag, plan: "advance" };
 }
@@ -195,7 +215,7 @@ export function update(ctx, dt) {
     if (wantCrouch !== !!b.state.crouch) { b.state.crouch = wantCrouch; b.anim.crouch = wantCrouch ? { clip: "cdn/clip-crouch-idle-loop.glb", weight: 3 } : null; const g = ctx.getObject(b.id + "/gun"); if (g) g.feetPosition = wantCrouch ? { x: GUN_AT.x, y: GUN_AT.y - 0.44, z: GUN_AT.z - 0.08 } : GUN_AT; } // the rifle sinks to chest height with the crouch
     // the trigger
     if (m.reloadUntil && now >= m.reloadUntil) { m.reloadUntil = 0; m.mag = B.mag; }
-    if (!target || m.reloadUntil || now - (m.spotAt ?? now) < B.reactionMs || now < (m.nextShot ?? 0)) continue;
+    if (!target || (b.state.blindUntil ?? 0) > now || m.reloadUntil || now - (m.spotAt ?? now) < B.reactionMs || now < (m.nextShot ?? 0)) continue;
     if (m.burst == null || m.burst <= 0) { if (now < (m.burstPause ?? 0)) continue; m.burst = B.burstMin + Math.floor(ctx.random() * (B.burstMax - B.burstMin + 1)); }
     m.burst--; m.mag--; m.nextShot = now + B.burstGapMs;
     if (m.burst <= 0) m.burstPause = now + B.pauseMinMs + ctx.random() * (B.pauseMaxMs - B.pauseMinMs);
@@ -203,6 +223,7 @@ export function update(ctx, dt) {
     fire(ctx, b, m, target);
   }
 }
+const BOT_DMG = { pm: 0.75, glock: 0.75, mp5: 0.85, saiga: 1.4, sniper: 2.5 }; // her picks: a bot's hit by its gun
 function fire(ctx, b, m, t) {
   const now = ctx.now(), me = b.feetPosition;
   const yaw = Math.atan2(t.feetPosition.x - me.x, t.feetPosition.z - me.z);
@@ -220,7 +241,7 @@ function fire(ctx, b, m, t) {
   if (m.shots % 2) ctx.emit("fx", { position: muzzle, script: TRACER, params: { dir, life: Math.max(0.02, l / 420) } }, { audience: { nearby: muzzle, radius: 90 } });
   ctx.emit("playSound", { clip: GUN_SND[b.state.weapon] ?? GUN_SND.m4, position: muzzle, volume: d > 45 ? 0.45 : 0.7, pitch: (d > 45 ? 0.85 : 0.94) + ctx.random() * 0.08, maxDistance: 260 });
   if (hitIt) {
-    t.state.hp -= B.dmg; t.state.hitAt = now; t.state.hitFrom = { x: me.x, z: me.z }; t.state.hitPow = pushOf(B.dmg);
+    const dmg = Math.round(B.dmg * (BOT_DMG[b.state.weapon] ?? 1)); hurt(t, dmg, false); t.state.hitAt = now; t.state.hitFrom = { x: me.x, z: me.z }; t.state.hitPow = pushOf(B.dmg);
     t.state.lastBy = { id: b.id, name: b.state.name, team: b.state.team };
     ctx.emit("fx", { position: aim, script: STRIKE, params: { normal: { x: -dir.x, y: 0, z: -dir.z } } });
     ctx.emit("playSound", { clip: SND.flesh, position: aim, volume: 0.5 });
