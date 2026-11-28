@@ -1,4 +1,4 @@
-// Dusty valley: a flat compound floor in the middle, ridges climbing east and west,
+// Dusty compound: a flat floor in the middle, walled all round (no ridges),
 // a dry gully cutting north-south on the west flank, low berms and wadi scars.
 const c01 = (v) => Math.min(1, Math.max(0, v));
 const sstep = (a, b, v) => { const t = c01((v - a) / (b - a)); return t * t * (3 - 2 * t); };
@@ -6,12 +6,9 @@ export function heightAt(ctx) {
   const { x, z, noise, seedOffset } = ctx;
   const n1 = noise.fbm2({ x, z, frequency: 1 / 60, octaves: 3, seed: seedOffset(1) });
   const n2 = noise.fbm2({ x, z, frequency: 1 / 14, octaves: 2, seed: seedOffset(2) });
-  // ridges: rise past |x| 60, tall past 110
-  const ax = Math.abs(x + 6 * Math.sin(z / 37));
-  const ridge = sstep(55, 130, ax) * (26 + 10 * n1) + sstep(90, 200, ax) * 30;
-  // far north / south: valley closes gently
+  // no mountains: the map ends at the perimeter wall (x ±58, z ±78), the ground stays low out to it
   const az = Math.abs(z);
-  const ends = sstep(110, 220, az) * 18;
+  const ridge = 0, ends = 0;
   // compound floor stays near flat
   const r = Math.hypot(x, z * 0.9);
   const rough = sstep(30, 60, r) * (1.4 * n1 + 0.35 * n2);

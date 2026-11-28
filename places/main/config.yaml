@@ -34,7 +34,7 @@ terrain:
   generator: scripts/terrain.js
   kind: heightmap
   materials:
-    - {albedo: cdn/texture-terrain-sand-realistic-albedo.png, id: grass, pbr: false, tint: oklch(0.74 0.06 70)}
-    - {albedo: cdn/texture-terrain-gravel-realistic-albedo.png, id: gravel, pbr: false, tint: oklch(0.66 0.03 70)}
-    - {albedo: cdn/texture-terrain-rock-realistic-albedo.png, id: rock, pbr: false, tint: oklch(0.6 0.03 60)}
+    - {id: grass, pbr: false, tint: oklch(0.74 0.06 70)}
+    - {id: gravel, pbr: false, tint: oklch(0.66 0.03 70)}
+    - {id: rock, pbr: false, tint: oklch(0.6 0.03 60)}
   seed: 1
