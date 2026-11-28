@@ -165,7 +165,7 @@ export default function render(ctx, player) {
     h += `<div style="position:absolute;left:50%;top:50%;width:0;height:0;transform:rotate(${rel}deg)"><div style="position:absolute;left:-26px;top:-120px;width:52px;height:14px;border-radius:50% 50% 0 0;border-top:4px solid rgba(255,60,40,${op})"></div></div>`;
   }
   // health and ammo, bottom-left (right side belongs to the thumb buttons)
-  const hp = Math.max(0, Math.round(s.hp ?? 100)), mag = s.mag ?? 30, res = s.reserve ?? 360, sn = s.weapon === "sniper", cap = sn ? 5 : ({ pm: 8, glock: 17 }[s.weapon] ?? 30), WN = { m4: "M4 · АВТОМАТ", ak74: "АК-74М · АВТОМАТ", pm: "ПМ · ПИСТОЛЕТ", glock: "GLOCK 17 · ПИСТОЛЕТ", sniper: "СНАЙПЕРКА · ЗАТВОР" };
+  const hp = Math.max(0, Math.round(s.hp ?? 100)), mag = s.mag ?? 30, res = s.reserve ?? 360, sn = s.weapon === "sniper", cap = sn ? 5 : ({ pm: 8, glock: 17, saiga: 8 }[s.weapon] ?? 30), WN = { m4: "M4 · АВТОМАТ", ak74: "АК-74М · АВТОМАТ", mp5: "MP5 · ПИСТОЛЕТ-ПУЛЕМЁТ", saiga: "САЙГА-12 · ДРОБОВИК", pm: "ПМ · ПИСТОЛЕТ", glock: "GLOCK 17 · ПИСТОЛЕТ", sniper: "СНАЙПЕРКА · ЗАТВОР" };
   h += `<div style="position:absolute;left:18px;bottom:150px;background:#1a160fcc;border:1px solid #c8b08a55;padding:8px 10px;min-width:170px">
     <div style="display:flex;justify-content:space-between;font-size:12px"><span>ЗДОРОВЬЕ</span><span>${hp}</span></div>
     <div style="height:7px;background:#0008;margin:3px 0 8px"><div style="height:100%;width:${hp}%;background:${hp < 35 ? "#e5483a" : "#d8c49a"}"></div></div>

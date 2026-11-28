@@ -56,6 +56,26 @@ glock:             # Glock 17: 17 rounds, quicker trigger (her picks)
   spreadHip: 1.4
   spreadAds: 0.45
   reloadMs: 1600
+mp5:               # MP5: quick and light, short reach (her picks)
+  mag: 30
+  reserve: 240
+  rateMs: 70
+  dmg: 21
+  headDmg: 60
+  range: 90
+  spreadHip: 1.8
+  spreadAds: 0.4
+  reloadMs: 2200
+saiga:             # Сайга-12: 8 slugs, a hard hit up close (her picks)
+  mag: 8
+  reserve: 48
+  rateMs: 260
+  dmg: 70
+  headDmg: 120
+  range: 35
+  spreadHip: 3.5
+  spreadAds: 1.6
+  reloadMs: 2600
 bot:
   hp: 100
   dmg: 13
