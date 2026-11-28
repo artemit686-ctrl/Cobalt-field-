@@ -397,6 +397,188 @@ object/x5494ac34a82db643/9:
   rotation: 90
   state: {axis: z, len: 4}
   tags: [cover]
+perimeter-cap-2:
+  feetPosition: {x: -58, y: 5, z: 0}
+  id: perimeter-cap-2
+  material: {color: oklch(0.6 0.025 65), roughness: 0.9}
+  primitive: {depth: 156.9, height: 0.25, kind: box, width: 0.8999999999999999}
+  tags: [perimeter]
+perimeter-cap-3:
+  feetPosition: {x: 58, y: 5, z: 0}
+  id: perimeter-cap-3
+  material: {color: oklch(0.6 0.025 65), roughness: 0.9}
+  primitive: {depth: 156.9, height: 0.25, kind: box, width: 0.8999999999999999}
+  tags: [perimeter]
+perimeter-post-24:
+  feetPosition: {x: -57.55, y: -2, z: -63}
+  id: perimeter-post-24
+  material: {color: oklch(0.66 0.03 68), roughness: 0.95}
+  primitive: {depth: 0.7, height: 7.1, kind: box, width: 0.4}
+  tags: [perimeter]
+perimeter-post-25:
+  feetPosition: {x: 57.55, y: -2, z: -63}
+  id: perimeter-post-25
+  material: {color: oklch(0.66 0.03 68), roughness: 0.95}
+  primitive: {depth: 0.7, height: 7.1, kind: box, width: 0.4}
+  tags: [perimeter]
+perimeter-post-26:
+  feetPosition: {x: -57.55, y: -2, z: -53}
+  id: perimeter-post-26
+  material: {color: oklch(0.66 0.03 68), roughness: 0.95}
+  primitive: {depth: 0.7, height: 7.1, kind: box, width: 0.4}
+  tags: [perimeter]
+perimeter-post-27:
+  feetPosition: {x: 57.55, y: -2, z: -53}
+  id: perimeter-post-27
+  material: {color: oklch(0.66 0.03 68), roughness: 0.95}
+  primitive: {depth: 0.7, height: 7.1, kind: box, width: 0.4}
+  tags: [perimeter]
+perimeter-post-28:
+  feetPosition: {x: -57.55, y: -2, z: -43}
+  id: perimeter-post-28
+  material: {color: oklch(0.66 0.03 68), roughness: 0.95}
+  primitive: {depth: 0.7, height: 7.1, kind: box, width: 0.4}
+  tags: [perimeter]
+perimeter-post-29:
+  feetPosition: {x: 57.55, y: -2, z: -43}
+  id: perimeter-post-29
+  material: {color: oklch(0.66 0.03 68), roughness: 0.95}
+  primitive: {depth: 0.7, height: 7.1, kind: box, width: 0.4}
+  tags: [perimeter]
+perimeter-post-30:
+  feetPosition: {x: -57.55, y: -2, z: -33}
+  id: perimeter-post-30
+  material: {color: oklch(0.66 0.03 68), roughness: 0.95}
+  primitive: {depth: 0.7, height: 7.1, kind: box, width: 0.4}
+  tags: [perimeter]
+perimeter-post-31:
+  feetPosition: {x: 57.55, y: -2, z: -33}
+  id: perimeter-post-31
+  material: {color: oklch(0.66 0.03 68), roughness: 0.95}
+  primitive: {depth: 0.7, height: 7.1, kind: box, width: 0.4}
+  tags: [perimeter]
+perimeter-post-32:
+  feetPosition: {x: -57.55, y: -2, z: -23}
+  id: perimeter-post-32
+  material: {color: oklch(0.66 0.03 68), roughness: 0.95}
+  primitive: {depth: 0.7, height: 7.1, kind: box, width: 0.4}
+  tags: [perimeter]
+perimeter-post-33:
+  feetPosition: {x: 57.55, y: -2, z: -23}
+  id: perimeter-post-33
+  material: {color: oklch(0.66 0.03 68), roughness: 0.95}
+  primitive: {depth: 0.7, height: 7.1, kind: box, width: 0.4}
+  tags: [perimeter]
+perimeter-post-34:
+  feetPosition: {x: -57.55, y: -2, z: -13}
+  id: perimeter-post-34
+  material: {color: oklch(0.66 0.03 68), roughness: 0.95}
+  primitive: {depth: 0.7, height: 7.1, kind: box, width: 0.4}
+  tags: [perimeter]
+perimeter-post-35:
+  feetPosition: {x: 57.55, y: -2, z: -13}
+  id: perimeter-post-35
+  material: {color: oklch(0.66 0.03 68), roughness: 0.95}
+  primitive: {depth: 0.7, height: 7.1, kind: box, width: 0.4}
+  tags: [perimeter]
+perimeter-post-36:
+  feetPosition: {x: -57.55, y: -2, z: -3}
+  id: perimeter-post-36
+  material: {color: oklch(0.66 0.03 68), roughness: 0.95}
+  primitive: {depth: 0.7, height: 7.1, kind: box, width: 0.4}
+  tags: [perimeter]
+perimeter-post-37:
+  feetPosition: {x: 57.55, y: -2, z: -3}
+  id: perimeter-post-37
+  material: {color: oklch(0.66 0.03 68), roughness: 0.95}
+  primitive: {depth: 0.7, height: 7.1, kind: box, width: 0.4}
+  tags: [perimeter]
+perimeter-post-38:
+  feetPosition: {x: -57.55, y: -2, z: 7}
+  id: perimeter-post-38
+  material: {color: oklch(0.66 0.03 68), roughness: 0.95}
+  primitive: {depth: 0.7, height: 7.1, kind: box, width: 0.4}
+  tags: [perimeter]
+perimeter-post-39:
+  feetPosition: {x: 57.55, y: -2, z: 7}
+  id: perimeter-post-39
+  material: {color: oklch(0.66 0.03 68), roughness: 0.95}
+  primitive: {depth: 0.7, height: 7.1, kind: box, width: 0.4}
+  tags: [perimeter]
+perimeter-post-40:
+  feetPosition: {x: -57.55, y: -2, z: 17}
+  id: perimeter-post-40
+  material: {color: oklch(0.66 0.03 68), roughness: 0.95}
+  primitive: {depth: 0.7, height: 7.1, kind: box, width: 0.4}
+  tags: [perimeter]
+perimeter-post-41:
+  feetPosition: {x: 57.55, y: -2, z: 17}
+  id: perimeter-post-41
+  material: {color: oklch(0.66 0.03 68), roughness: 0.95}
+  primitive: {depth: 0.7, height: 7.1, kind: box, width: 0.4}
+  tags: [perimeter]
+perimeter-post-42:
+  feetPosition: {x: -57.55, y: -2, z: 27}
+  id: perimeter-post-42
+  material: {color: oklch(0.66 0.03 68), roughness: 0.95}
+  primitive: {depth: 0.7, height: 7.1, kind: box, width: 0.4}
+  tags: [perimeter]
+perimeter-post-43:
+  feetPosition: {x: 57.55, y: -2, z: 27}
+  id: perimeter-post-43
+  material: {color: oklch(0.66 0.03 68), roughness: 0.95}
+  primitive: {depth: 0.7, height: 7.1, kind: box, width: 0.4}
+  tags: [perimeter]
+perimeter-post-44:
+  feetPosition: {x: -57.55, y: -2, z: 37}
+  id: perimeter-post-44
+  material: {color: oklch(0.66 0.03 68), roughness: 0.95}
+  primitive: {depth: 0.7, height: 7.1, kind: box, width: 0.4}
+  tags: [perimeter]
+perimeter-post-45:
+  feetPosition: {x: 57.55, y: -2, z: 37}
+  id: perimeter-post-45
+  material: {color: oklch(0.66 0.03 68), roughness: 0.95}
+  primitive: {depth: 0.7, height: 7.1, kind: box, width: 0.4}
+  tags: [perimeter]
+perimeter-post-46:
+  feetPosition: {x: -57.55, y: -2, z: 47}
+  id: perimeter-post-46
+  material: {color: oklch(0.66 0.03 68), roughness: 0.95}
+  primitive: {depth: 0.7, height: 7.1, kind: box, width: 0.4}
+  tags: [perimeter]
+perimeter-post-47:
+  feetPosition: {x: 57.55, y: -2, z: 47}
+  id: perimeter-post-47
+  material: {color: oklch(0.66 0.03 68), roughness: 0.95}
+  primitive: {depth: 0.7, height: 7.1, kind: box, width: 0.4}
+  tags: [perimeter]
+perimeter-post-48:
+  feetPosition: {x: -57.55, y: -2, z: 57}
+  id: perimeter-post-48
+  material: {color: oklch(0.66 0.03 68), roughness: 0.95}
+  primitive: {depth: 0.7, height: 7.1, kind: box, width: 0.4}
+  tags: [perimeter]
+perimeter-post-49:
+  feetPosition: {x: 57.55, y: -2, z: 57}
+  id: perimeter-post-49
+  material: {color: oklch(0.66 0.03 68), roughness: 0.95}
+  primitive: {depth: 0.7, height: 7.1, kind: box, width: 0.4}
+  tags: [perimeter]
+perimeter-wall-2:
+  feetPosition: {x: -58, y: -2, z: 0}
+  id: perimeter-wall-2
+  material: {color: oklch(0.72 0.03 70), roughness: 0.95}
+  physics: static
+  primitive: {depth: 156.6, height: 7, kind: box, width: 0.6}
+  tags: [perimeter]
+perimeter-wall-3:
+  feetPosition: {x: 58, y: -2, z: 0}
+  id: perimeter-wall-3
+  material: {color: oklch(0.72 0.03 70), roughness: 0.95}
+  physics: static
+  primitive: {depth: 156.6, height: 7, kind: box, width: 0.6}
+  tags: [perimeter]
 squad-brain:
   behavior: scripts/bots.js
   feetPosition: {x: 0, y: 0, z: 0}
