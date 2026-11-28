@@ -117,6 +117,24 @@ function startReload(ctx) {
   s.reloading = true; m.reloadMs = W.reloadMs; m.reloadUntil = ctx.now() + W.reloadMs;
   ctx.emit("playSound", { clip: s.weapon === "sniper" ? SND.boltReload : SND.reload, position: ctx.self.feetPosition, volume: 0.8 });
 }
+// ---- ПОГЛАДИТЬ ЛИСИЧКУ: a pat on the head of Savi's fox, hearts and a happy chirp ----
+const FOX_REACH = 3; // her pick: arm's length plus a step
+const HEARTS = `fx
+pop heart burst=7..10 on=sphere(.18) life=.9..1.4 v=up(.9..1.5)+sdir()*.35 size=.07..0.12 acc=buoy(.4)+drag(1.6) col=hdr(2.4,.55,.8) a=0>.1:1>.7:1>0 sz=$size*(.4>.15:1.2>1) r=sprite(heart,add)
+pop spark burst=12 on=sphere(.25) life=.4..0.7 v=sdir()*(.6..1.2) size=.02..0.04 acc=drag(2.5) col=hdr(3,2.4,1.2) a=1>0 r=sprite(ember,add)`;
+function petFox(ctx) {
+  const m = g(ctx), now = ctx.now();
+  if (now < (m.petAt ?? 0)) return; m.petAt = now + 600;
+  const fox = ctx.query({ tags: ["helper"], radius: FOX_REACH })[0];
+  if (!fox) return;
+  const f = fox.feetPosition, head = { x: f.x, y: f.y + 1.75, z: f.z };
+  m.pets = (m.pets ?? 0) + 1;
+  ctx.emit("fx", { position: head, script: HEARTS });
+  ctx.emit("squash", { target: fox.id, axis: "y", intensity: 0.12, duration: 0.3 });
+  ctx.emit("playSound", { clip: "cdn/moodboard-toon-vibrant/sfx-fox-happy-chirp-soft.mp3", position: head, volume: 0.8, pitch: 0.95 + ctx.random() * 0.15 });
+  const words = ["♥", "мур~", "хи-хи", "♥ ♥", "ну хватит, в бой!"];
+  ctx.emit("damageNumber", { position: head, text: m.pets % 5 === 0 ? words[4] : words[Math.floor(ctx.random() * 4)], color: "#ff9ec4", size: 1.2 });
+}
 export function onInput(ctx, input) {
   const s = ctx.self.state, m = g(ctx), a = input.axes, now = ctx.now(), P = ctx.place.state;
   const yaw = Math.atan2(a.aimYawSin ?? 0, a.aimYawCos ?? 1), pitch = (a.aimPitchN ?? 0) * 1.2;
@@ -124,6 +142,7 @@ export function onInput(ctx, input) {
   m.lastYaw = yaw; m.lastPitch = pitch;
   // the corner button (or Backspace) stops a running match: the referee sends everyone back to waiting
   if (input.pressed.stop && (P.phase === "live" || P.phase === "ending")) s.stopAt = now;
+  if (input.pressed.pet) petFox(ctx);
   if (s.dead) return;
   const touch = a.touchActive === 1;
   // the corner button (or Enter) starts the fight; between matches too
@@ -206,6 +225,8 @@ export function onInput(ctx, input) {
 export function update(ctx, dt) {
   const s = ctx.self.state, m = g(ctx), now = ctx.now(), P = ctx.place.state;
   if (!ctx.self.isLocal) return;
+  // the fox (Savi's body) near you: the ПОГЛАДИТЬ button shows; checked twice a second, written on change
+  if (now >= (m.foxAt ?? 0)) { m.foxAt = now + 500; const near = ctx.query({ tags: ["helper"], radius: FOX_REACH }).length > 0; if (!!s.nearFox !== near) s.nearFox = near; }
   // the viewmodel, mine alone
   // a viewmodel from an older build (left hand baked into the gun) is replaced once
   const VM = 7 + (s.weapon === "sniper" ? 100 : 0);

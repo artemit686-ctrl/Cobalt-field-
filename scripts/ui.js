@@ -107,6 +107,8 @@ export default function render(ctx, player) {
   else if (phase === "ending") h += banner(P.winner === me ? "РАУНД ЗА НАМИ" : "РАУНД ПОТЕРЯН", `счёт ${wins[me]} : ${wins[them]}`, P.winner === me ? AL : EN);
   if (s.dead) h += `<div style="position:absolute;left:0;right:0;top:58%;text-align:center;font-size:18px;color:#ff8a6a">УБИТ${s.killedBy ? ` · ${s.killedBy.name}` : ""}</div>`;
   h += touchPad(s);
+  // the fox is near: one pink button to pat her (F on a keyboard)
+  if (s.nearFox) h += `<button onpointerdown="padDown(event,'pet')" onpointerup="padUp(event,'pet')" onpointercancel="padUp(event,'pet')" style="pointer-events:auto;touch-action:none;position:absolute;left:50%;top:66%;transform:translateX(-50%);background:oklch(0.62 0.16 350 / 0.85);border:2px solid #ffd6e6;border-radius:22px;color:#fff;font-size:15px;font-weight:800;letter-spacing:1px;padding:10px 18px;font-family:inherit">🦊 ПОГЛАДИТЬ ЛИСИЧКУ</button>`;
   // start the match: top-left corner, while no fight runs
   if (phase === "waiting" || phase === "over") h += `<button onpointerdown="padDown(event,'start')" onpointerup="padUp(event,'start')" onpointercancel="padUp(event,'start')" style="pointer-events:auto;touch-action:none;position:absolute;top:10px;left:14px;background:oklch(0.45 0.16 30 / 0.9);border:2px solid #f3ead8aa;color:#f3ead8;font-size:15px;font-weight:800;letter-spacing:1px;padding:11px 18px;font-family:inherit">▶ ${phase === "over" ? "НОВЫЙ МАТЧ" : "НАЧАТЬ МАТЧ"}</button>`;
   // stop the match: same corner while a fight runs
