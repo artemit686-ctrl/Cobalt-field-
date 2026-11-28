@@ -1,4 +1,12 @@
 # spawn-scene v2 yaml x0z1
+port-cont-34:
+  feetPosition: {x: 24, y: {terrain: 0}, z: 64}
+  id: port-cont-34
+  material: {roughness: 0.85}
+  physics: static
+  primitive: {kind: scripted, params: {d: 2.4, h: 2.6, kind: container, tint: oklch(0.66 0.02 250), w: 6}, script: scripts/gen/props.js}
+  rotation: 0
+  tags: [cover-hard]
 port-wall-s0:
   feetPosition: {x: -43.5, y: -0.5, z: 78}
   id: port-wall-s0

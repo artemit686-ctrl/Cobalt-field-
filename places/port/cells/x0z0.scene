@@ -1,10 +1,410 @@
 # spawn-scene v2 yaml x0z0
+port-cont-0:
+  feetPosition: {x: -22, y: {terrain: 0}, z: -46}
+  id: port-cont-0
+  material: {roughness: 0.85}
+  physics: static
+  primitive: {kind: scripted, params: {d: 2.4, h: 2.6, kind: container, tint: oklch(0.62 0.15 30), w: 6}, script: scripts/gen/props.js}
+  rotation: 0
+  tags: [cover-hard]
+port-cont-0-up:
+  feetPosition: {x: -22, y: {terrain: 2.6}, z: -46}
+  id: port-cont-0-up
+  material: {roughness: 0.85}
+  physics: static
+  primitive: {kind: scripted, params: {d: 2.4, h: 2.6, kind: container, tint: oklch(0.58 0.1 150), w: 6}, script: scripts/gen/props.js}
+  rotation: 0
+  tags: [cover-hard]
+port-cont-1:
+  feetPosition: {x: -31, y: {terrain: 0}, z: -38}
+  id: port-cont-1
+  material: {roughness: 0.85}
+  physics: static
+  primitive: {kind: scripted, params: {d: 2.4, h: 2.6, kind: container, tint: oklch(0.72 0.14 60), w: 6}, script: scripts/gen/props.js}
+  rotation: 90
+  tags: [cover-hard]
+port-cont-10:
+  feetPosition: {x: 27, y: {terrain: 0}, z: -27}
+  id: port-cont-10
+  material: {roughness: 0.85}
+  physics: static
+  primitive: {kind: scripted, params: {d: 2.4, h: 2.6, kind: container, tint: oklch(0.58 0.1 150), w: 6}, script: scripts/gen/props.js}
+  rotation: 0
+  tags: [cover-hard]
+port-cont-11:
+  feetPosition: {x: -38, y: {terrain: 0}, z: -52}
+  id: port-cont-11
+  material: {roughness: 0.85}
+  physics: static
+  primitive: {kind: scripted, params: {d: 2.4, h: 2.6, kind: container, tint: oklch(0.6 0.09 200), w: 6}, script: scripts/gen/props.js}
+  rotation: 90
+  tags: [cover-hard]
+port-cont-12:
+  feetPosition: {x: -38, y: {terrain: 0}, z: -22}
+  id: port-cont-12
+  material: {roughness: 0.85}
+  physics: static
+  primitive: {kind: scripted, params: {d: 2.4, h: 2.6, kind: container, tint: oklch(0.55 0.11 250), w: 6}, script: scripts/gen/props.js}
+  rotation: 90
+  tags: [cover-hard]
+port-cont-12-up:
+  feetPosition: {x: -38, y: {terrain: 2.6}, z: -22}
+  id: port-cont-12-up
+  material: {roughness: 0.85}
+  physics: static
+  primitive: {kind: scripted, params: {d: 2.4, h: 2.6, kind: container, tint: oklch(0.72 0.14 60), w: 6}, script: scripts/gen/props.js}
+  rotation: 90
+  tags: [cover-hard]
+port-cont-13:
+  feetPosition: {x: -13, y: {terrain: 0}, z: -10}
+  id: port-cont-13
+  material: {roughness: 0.85}
+  physics: static
+  primitive: {kind: scripted, params: {d: 2.4, h: 2.6, kind: container, tint: oklch(0.66 0.02 250), w: 6}, script: scripts/gen/props.js}
+  rotation: 90
+  tags: [cover-hard]
+port-cont-14:
+  feetPosition: {x: 13, y: {terrain: 0}, z: -9}
+  id: port-cont-14
+  material: {roughness: 0.85}
+  physics: static
+  primitive: {kind: scripted, params: {d: 2.4, h: 2.6, kind: container, tint: oklch(0.62 0.15 30), w: 6}, script: scripts/gen/props.js}
+  rotation: 90
+  tags: [cover-hard]
+port-cont-14-up:
+  feetPosition: {x: 13, y: {terrain: 2.6}, z: -9}
+  id: port-cont-14-up
+  material: {roughness: 0.85}
+  physics: static
+  primitive: {kind: scripted, params: {d: 2.4, h: 2.6, kind: container, tint: oklch(0.58 0.1 150), w: 6}, script: scripts/gen/props.js}
+  rotation: 90
+  tags: [cover-hard]
+port-cont-15:
+  feetPosition: {x: 32, y: {terrain: 0}, z: 8}
+  id: port-cont-15
+  material: {roughness: 0.85}
+  physics: static
+  primitive: {kind: scripted, params: {d: 2.4, h: 2.6, kind: container, tint: oklch(0.72 0.14 60), w: 6}, script: scripts/gen/props.js}
+  rotation: 0
+  tags: [cover-hard]
+port-cont-15-up:
+  feetPosition: {x: 32, y: {terrain: 2.6}, z: 8}
+  id: port-cont-15-up
+  material: {roughness: 0.85}
+  physics: static
+  primitive: {kind: scripted, params: {d: 2.4, h: 2.6, kind: container, tint: oklch(0.6 0.09 200), w: 6}, script: scripts/gen/props.js}
+  rotation: 0
+  tags: [cover-hard]
+port-cont-16:
+  feetPosition: {x: 33, y: {terrain: 0}, z: 24}
+  id: port-cont-16
+  material: {roughness: 0.85}
+  physics: static
+  primitive: {kind: scripted, params: {d: 2.4, h: 2.6, kind: container, tint: oklch(0.5 0.12 20), w: 6}, script: scripts/gen/props.js}
+  rotation: 0
+  tags: [cover-hard]
+port-cont-16-up:
+  feetPosition: {x: 33, y: {terrain: 2.6}, z: 24}
+  id: port-cont-16-up
+  material: {roughness: 0.85}
+  physics: static
+  primitive: {kind: scripted, params: {d: 2.4, h: 2.6, kind: container, tint: oklch(0.55 0.11 250), w: 6}, script: scripts/gen/props.js}
+  rotation: 0
+  tags: [cover-hard]
+port-cont-17:
+  feetPosition: {x: 39, y: {terrain: 0}, z: 16}
+  id: port-cont-17
+  material: {roughness: 0.85}
+  physics: static
+  primitive: {kind: scripted, params: {d: 2.4, h: 2.6, kind: container, tint: oklch(0.58 0.1 150), w: 6}, script: scripts/gen/props.js}
+  rotation: 90
+  tags: [cover-hard]
+port-cont-18:
+  feetPosition: {x: 17, y: {terrain: 0}, z: 25}
+  id: port-cont-18
+  material: {roughness: 0.85}
+  physics: static
+  primitive: {kind: scripted, params: {d: 2.4, h: 2.6, kind: container, tint: oklch(0.6 0.09 200), w: 6}, script: scripts/gen/props.js}
+  rotation: 0
+  tags: [cover-hard]
+port-cont-19:
+  feetPosition: {x: 17, y: {terrain: 0}, z: 7}
+  id: port-cont-19
+  material: {roughness: 0.85}
+  physics: static
+  primitive: {kind: scripted, params: {d: 2.4, h: 2.6, kind: container, tint: oklch(0.55 0.11 250), w: 6}, script: scripts/gen/props.js}
+  rotation: 0
+  tags: [cover-hard]
+port-cont-2:
+  feetPosition: {x: -16, y: {terrain: 0}, z: -31}
+  id: port-cont-2
+  material: {roughness: 0.85}
+  physics: static
+  primitive: {kind: scripted, params: {d: 2.4, h: 2.6, kind: container, tint: oklch(0.5 0.12 20), w: 6}, script: scripts/gen/props.js}
+  rotation: 0
+  tags: [cover-hard]
+port-cont-20:
+  feetPosition: {x: 50, y: {terrain: 0}, z: -30}
+  id: port-cont-20
+  material: {roughness: 0.85}
+  physics: static
+  primitive: {kind: scripted, params: {d: 2.4, h: 2.6, kind: container, tint: oklch(0.66 0.02 250), w: 6}, script: scripts/gen/props.js}
+  rotation: 90
+  tags: [cover-hard]
+port-cont-21:
+  feetPosition: {x: 50, y: {terrain: 0}, z: 0}
+  id: port-cont-21
+  material: {roughness: 0.85}
+  physics: static
+  primitive: {kind: scripted, params: {d: 2.4, h: 2.6, kind: container, tint: oklch(0.62 0.15 30), w: 6}, script: scripts/gen/props.js}
+  rotation: 90
+  tags: [cover-hard]
+port-cont-21-up:
+  feetPosition: {x: 50, y: {terrain: 2.6}, z: 0}
+  id: port-cont-21-up
+  material: {roughness: 0.85}
+  physics: static
+  primitive: {kind: scripted, params: {d: 2.4, h: 2.6, kind: container, tint: oklch(0.58 0.1 150), w: 6}, script: scripts/gen/props.js}
+  rotation: 90
+  tags: [cover-hard]
+port-cont-22:
+  feetPosition: {x: 50, y: {terrain: 0}, z: 40}
+  id: port-cont-22
+  material: {roughness: 0.85}
+  physics: static
+  primitive: {kind: scripted, params: {d: 2.4, h: 2.6, kind: container, tint: oklch(0.72 0.14 60), w: 6}, script: scripts/gen/props.js}
+  rotation: 90
+  tags: [cover-hard]
+port-cont-23:
+  feetPosition: {x: -20, y: {terrain: 0}, z: 32}
+  id: port-cont-23
+  material: {roughness: 0.85}
+  physics: static
+  primitive: {kind: scripted, params: {d: 2.4, h: 2.6, kind: container, tint: oklch(0.5 0.12 20), w: 6}, script: scripts/gen/props.js}
+  rotation: 0
+  tags: [cover-hard]
+port-cont-24:
+  feetPosition: {x: -36, y: {terrain: 0}, z: 41}
+  id: port-cont-24
+  material: {roughness: 0.85}
+  physics: static
+  primitive: {kind: scripted, params: {d: 2.4, h: 2.6, kind: container, tint: oklch(0.58 0.1 150), w: 6}, script: scripts/gen/props.js}
+  rotation: 90
+  tags: [cover-hard]
+port-cont-24-up:
+  feetPosition: {x: -36, y: {terrain: 2.6}, z: 41}
+  id: port-cont-24-up
+  material: {roughness: 0.85}
+  physics: static
+  primitive: {kind: scripted, params: {d: 2.4, h: 2.6, kind: container, tint: oklch(0.66 0.02 250), w: 6}, script: scripts/gen/props.js}
+  rotation: 90
+  tags: [cover-hard]
+port-cont-25:
+  feetPosition: {x: 20, y: {terrain: 0}, z: 41}
+  id: port-cont-25
+  material: {roughness: 0.85}
+  physics: static
+  primitive: {kind: scripted, params: {d: 2.4, h: 2.6, kind: container, tint: oklch(0.6 0.09 200), w: 6}, script: scripts/gen/props.js}
+  rotation: 0
+  tags: [cover-hard]
+port-cont-25-up:
+  feetPosition: {x: 20, y: {terrain: 2.6}, z: 41}
+  id: port-cont-25-up
+  material: {roughness: 0.85}
+  physics: static
+  primitive: {kind: scripted, params: {d: 2.4, h: 2.6, kind: container, tint: oklch(0.62 0.15 30), w: 6}, script: scripts/gen/props.js}
+  rotation: 0
+  tags: [cover-hard]
+port-cont-26:
+  feetPosition: {x: 34, y: {terrain: 0}, z: 45}
+  id: port-cont-26
+  material: {roughness: 0.85}
+  physics: static
+  primitive: {kind: scripted, params: {d: 2.4, h: 2.6, kind: container, tint: oklch(0.55 0.11 250), w: 6}, script: scripts/gen/props.js}
+  rotation: 90
+  tags: [cover-hard]
+port-cont-27:
+  feetPosition: {x: -12, y: {terrain: 0}, z: 48}
+  id: port-cont-27
+  material: {roughness: 0.85}
+  physics: static
+  primitive: {kind: scripted, params: {d: 2.4, h: 2.6, kind: container, tint: oklch(0.66 0.02 250), w: 6}, script: scripts/gen/props.js}
+  rotation: 0
+  tags: [cover-hard]
+port-cont-28:
+  feetPosition: {x: 14, y: {terrain: 0}, z: 54}
+  id: port-cont-28
+  material: {roughness: 0.85}
+  physics: static
+  primitive: {kind: scripted, params: {d: 2.4, h: 2.6, kind: container, tint: oklch(0.62 0.15 30), w: 6}, script: scripts/gen/props.js}
+  rotation: 90
+  tags: [cover-hard]
+port-cont-29:
+  feetPosition: {x: 40, y: {terrain: 0}, z: 58}
+  id: port-cont-29
+  material: {roughness: 0.85}
+  physics: static
+  primitive: {kind: scripted, params: {d: 2.4, h: 2.6, kind: container, tint: oklch(0.72 0.14 60), w: 6}, script: scripts/gen/props.js}
+  rotation: 0
+  tags: [cover-hard]
+port-cont-3:
+  feetPosition: {x: -28, y: {terrain: 0}, z: -27}
+  id: port-cont-3
+  material: {roughness: 0.85}
+  physics: static
+  primitive: {kind: scripted, params: {d: 2.4, h: 2.6, kind: container, tint: oklch(0.58 0.1 150), w: 6}, script: scripts/gen/props.js}
+  rotation: 0
+  tags: [cover-hard]
+port-cont-3-up:
+  feetPosition: {x: -28, y: {terrain: 2.6}, z: -27}
+  id: port-cont-3-up
+  material: {roughness: 0.85}
+  physics: static
+  primitive: {kind: scripted, params: {d: 2.4, h: 2.6, kind: container, tint: oklch(0.66 0.02 250), w: 6}, script: scripts/gen/props.js}
+  rotation: 0
+  tags: [cover-hard]
+port-cont-30:
+  feetPosition: {x: -40, y: {terrain: 0}, z: 58}
+  id: port-cont-30
+  material: {roughness: 0.85}
+  physics: static
+  primitive: {kind: scripted, params: {d: 2.4, h: 2.6, kind: container, tint: oklch(0.5 0.12 20), w: 6}, script: scripts/gen/props.js}
+  rotation: 0
+  tags: [cover-hard]
+port-cont-31:
+  feetPosition: {x: -50, y: {terrain: 0}, z: -60}
+  id: port-cont-31
+  material: {roughness: 0.85}
+  physics: static
+  primitive: {kind: scripted, params: {d: 2.4, h: 2.6, kind: container, tint: oklch(0.58 0.1 150), w: 6}, script: scripts/gen/props.js}
+  rotation: 90
+  tags: [cover-hard]
+port-cont-32:
+  feetPosition: {x: 50, y: {terrain: 0}, z: -62}
+  id: port-cont-32
+  material: {roughness: 0.85}
+  physics: static
+  primitive: {kind: scripted, params: {d: 2.4, h: 2.6, kind: container, tint: oklch(0.6 0.09 200), w: 6}, script: scripts/gen/props.js}
+  rotation: 90
+  tags: [cover-hard]
+port-cont-32-up:
+  feetPosition: {x: 50, y: {terrain: 2.6}, z: -62}
+  id: port-cont-32-up
+  material: {roughness: 0.85}
+  physics: static
+  primitive: {kind: scripted, params: {d: 2.4, h: 2.6, kind: container, tint: oklch(0.62 0.15 30), w: 6}, script: scripts/gen/props.js}
+  rotation: 90
+  tags: [cover-hard]
+port-cont-33:
+  feetPosition: {x: -24, y: {terrain: 0}, z: -62}
+  id: port-cont-33
+  material: {roughness: 0.85}
+  physics: static
+  primitive: {kind: scripted, params: {d: 2.4, h: 2.6, kind: container, tint: oklch(0.55 0.11 250), w: 6}, script: scripts/gen/props.js}
+  rotation: 0
+  tags: [cover-hard]
+port-cont-4:
+  feetPosition: {x: -12, y: {terrain: 0}, z: -48}
+  id: port-cont-4
+  material: {roughness: 0.85}
+  physics: static
+  primitive: {kind: scripted, params: {d: 2.4, h: 2.6, kind: container, tint: oklch(0.6 0.09 200), w: 6}, script: scripts/gen/props.js}
+  rotation: 90
+  tags: [cover-hard]
+port-cont-5:
+  feetPosition: {x: 12, y: {terrain: 0}, z: -47}
+  id: port-cont-5
+  material: {roughness: 0.85}
+  physics: static
+  primitive: {kind: scripted, params: {d: 2.4, h: 2.6, kind: container, tint: oklch(0.55 0.11 250), w: 6}, script: scripts/gen/props.js}
+  rotation: 90
+  tags: [cover-hard]
+port-cont-5-up:
+  feetPosition: {x: 12, y: {terrain: 2.6}, z: -47}
+  id: port-cont-5-up
+  material: {roughness: 0.85}
+  physics: static
+  primitive: {kind: scripted, params: {d: 2.4, h: 2.6, kind: container, tint: oklch(0.72 0.14 60), w: 6}, script: scripts/gen/props.js}
+  rotation: 90
+  tags: [cover-hard]
+port-cont-6:
+  feetPosition: {x: 15, y: {terrain: 0}, z: -31}
+  id: port-cont-6
+  material: {roughness: 0.85}
+  physics: static
+  primitive: {kind: scripted, params: {d: 2.4, h: 2.6, kind: container, tint: oklch(0.66 0.02 250), w: 6}, script: scripts/gen/props.js}
+  rotation: 0
+  tags: [cover-hard]
+port-cont-7:
+  feetPosition: {x: 24, y: {terrain: 0}, z: -45}
+  id: port-cont-7
+  material: {roughness: 0.85}
+  physics: static
+  primitive: {kind: scripted, params: {d: 2.4, h: 2.6, kind: container, tint: oklch(0.62 0.15 30), w: 6}, script: scripts/gen/props.js}
+  rotation: 0
+  tags: [cover-hard]
+port-cont-7-up:
+  feetPosition: {x: 24, y: {terrain: 2.6}, z: -45}
+  id: port-cont-7-up
+  material: {roughness: 0.85}
+  physics: static
+  primitive: {kind: scripted, params: {d: 2.4, h: 2.6, kind: container, tint: oklch(0.58 0.1 150), w: 6}, script: scripts/gen/props.js}
+  rotation: 0
+  tags: [cover-hard]
+port-cont-8:
+  feetPosition: {x: 32, y: {terrain: 0}, z: -36}
+  id: port-cont-8
+  material: {roughness: 0.85}
+  physics: static
+  primitive: {kind: scripted, params: {d: 2.4, h: 2.6, kind: container, tint: oklch(0.72 0.14 60), w: 6}, script: scripts/gen/props.js}
+  rotation: 90
+  tags: [cover-hard]
+port-cont-9:
+  feetPosition: {x: 41, y: {terrain: 0}, z: -46}
+  id: port-cont-9
+  material: {roughness: 0.85}
+  physics: static
+  primitive: {kind: scripted, params: {d: 2.4, h: 2.6, kind: container, tint: oklch(0.5 0.12 20), w: 6}, script: scripts/gen/props.js}
+  rotation: 0
+  tags: [cover-hard]
 port-crane:
   feetPosition: {x: 28, y: 0, z: 16}
   id: port-crane
   physics: static
   primitive: {kind: scripted, params: {gauge: 28, h: 20, hang: 9, kind: crane, span: 30, trolley: -3}, script: scripts/gen/port-kit.js}
   tags: [building]
+port-forklift-3:
+  feetPosition: {x: -29, y: {terrain: 0}, z: 25}
+  id: port-forklift-3
+  physics: static
+  primitive: {kind: scripted, params: {box: oklch(0.72 0.14 60), kind: forklift, load: true, tint: oklch(0.85 0.16 85)}, script: scripts/gen/port-kit.js}
+  rotation: 30
+  tags: [cover-hard]
+  visibleRange: {max: 60}
+port-forklift-4:
+  feetPosition: {x: 24, y: {terrain: 0}, z: 7}
+  id: port-forklift-4
+  physics: static
+  primitive: {kind: scripted, params: {box: oklch(0.66 0.02 250), kind: forklift, load: true, tint: oklch(0.85 0.16 85)}, script: scripts/gen/port-kit.js}
+  rotation: -20
+  tags: [cover-hard]
+  visibleRange: {max: 60}
+port-forklift-5:
+  feetPosition: {x: 10, y: {terrain: 0}, z: -22}
+  id: port-forklift-5
+  physics: static
+  primitive: {kind: scripted, params: {box: oklch(0.6 0.09 200), kind: forklift, load: true, tint: oklch(0.85 0.16 85)}, script: scripts/gen/port-kit.js}
+  rotation: 80
+  tags: [cover-hard]
+  visibleRange: {max: 60}
+port-forklift-6:
+  feetPosition: {x: -45, y: {terrain: 0}, z: 12}
+  id: port-forklift-6
+  physics: static
+  primitive: {kind: scripted, params: {box: oklch(0.5 0.12 20), kind: forklift, load: true, tint: oklch(0.85 0.16 85)}, script: scripts/gen/port-kit.js}
+  rotation: 0
+  tags: [cover-hard]
+  visibleRange: {max: 60}
 port-hanglamp:
   children: [{feetPosition: {x: 0, y: -0.4, z: 0}, id: glow, light: {color: "#ffd9a8", distance: 16, intensity: 30, kind: point, shadow: {enabled: false}}}]
   feetPosition: {x: -24, y: 5.6, z: 12}
@@ -52,6 +452,27 @@ port-markings:
   id: port-markings
   primitive: {kind: scripted, params: {kind: markings}, script: scripts/gen/port-kit.js}
   receiveShadow: true
+port-opencont-0:
+  feetPosition: {x: 30, y: {terrain: 0}, z: 16}
+  id: port-opencont-0
+  physics: static
+  primitive: {kind: scripted, params: {kind: opencont, tint: oklch(0.58 0.1 150)}, script: scripts/gen/port-kit.js}
+  rotation: 0
+  tags: [cover-hard]
+port-opencont-1:
+  feetPosition: {x: -4, y: {terrain: 0}, z: 30}
+  id: port-opencont-1
+  physics: static
+  primitive: {kind: scripted, params: {kind: opencont, tint: oklch(0.72 0.14 60)}, script: scripts/gen/port-kit.js}
+  rotation: 90
+  tags: [cover-hard]
+port-opencont-2:
+  feetPosition: {x: -46, y: {terrain: 0}, z: -6}
+  id: port-opencont-2
+  physics: static
+  primitive: {kind: scripted, params: {kind: opencont, tint: oklch(0.66 0.02 250)}, script: scripts/gen/port-kit.js}
+  rotation: 90
+  tags: [cover-hard]
 port-quay:
   feetPosition: {x: -56, y: 0, z: 0}
   id: port-quay
@@ -82,6 +503,27 @@ port-site-b:
   rotation: {pitch: -90, roll: 0, yaw: 0}
   tags: [site-letter]
   vector: "<svg viewBox='0 0 100 100' width='3.2m'><text x='50' y='86' text-anchor='middle' font-family='display' font-size='100' font-weight='bold' fill='oklch(0.92 0.15 90)' opacity='0.82'>B</text><g fill='oklch(0.25 0.01 250)' opacity='0.7'><circle cx='38' cy='40' r='3'/><circle cx='62' cy='66' r='4'/><circle cx='47' cy='78' r='2.5'/><rect x='20' y='55' width='16' height='2' transform='rotate(-12 28 56)'/><circle cx='70' cy='30' r='2'/><rect x='55' y='20' width='9' height='1.6'/></g></svg>"
+port-truck-0:
+  feetPosition: {x: -46, y: {terrain: 0}, z: -34}
+  id: port-truck-0
+  physics: static
+  primitive: {kind: scripted, params: {box: oklch(0.62 0.15 30), kind: truck, load: true, tint: oklch(0.7 0.13 25)}, script: scripts/gen/port-kit.js}
+  rotation: 0
+  tags: [cover-hard]
+port-truck-1:
+  feetPosition: {x: 4, y: {terrain: 0}, z: 22}
+  id: port-truck-1
+  physics: static
+  primitive: {kind: scripted, params: {box: oklch(0.55 0.11 250), kind: truck, load: true, tint: oklch(0.75 0.03 250)}, script: scripts/gen/port-kit.js}
+  rotation: 90
+  tags: [cover-hard]
+port-truck-2:
+  feetPosition: {x: 47, y: {terrain: 0}, z: 20}
+  id: port-truck-2
+  physics: static
+  primitive: {kind: scripted, params: {box: oklch(0.58 0.1 150), kind: truck, load: false, tint: oklch(0.68 0.12 145)}, script: scripts/gen/port-kit.js}
+  rotation: 0
+  tags: [cover-hard]
 port-wall-e0:
   feetPosition: {x: 58, y: -0.5, z: -58.5}
   id: port-wall-e0
@@ -116,3 +558,17 @@ port-warehouse:
   physics: static
   primitive: {kind: scripted, params: {cols: [[-6, -4.5], [6, -4.5], [-6, 4.5], [6, 4.5]], d: 16, doors: {e: [[0, 5, 4.4, 3]], n: [[-3, 6, 4.6, 3.2]], s: [[3, 6, 4.6, 3.4]], w: [[3, 4, 4.2, 2.9]]}, h: 7.5, kind: warehouse, pdoor: {w: -5}, w: 20}, script: scripts/gen/port-kit.js}
   tags: [building]
+port-wreck-0:
+  feetPosition: {x: -6, y: {terrain: 0}, z: -24}
+  id: port-wreck-0
+  physics: static
+  primitive: {kind: scripted, params: {kind: wreck}, script: scripts/gen/props.js}
+  rotation: 20
+  tags: [cover-hard]
+port-wreck-1:
+  feetPosition: {x: 30, y: {terrain: 0}, z: -12}
+  id: port-wreck-1
+  physics: static
+  primitive: {kind: scripted, params: {kind: wreck}, script: scripts/gen/props.js}
+  rotation: -30
+  tags: [cover-hard]
