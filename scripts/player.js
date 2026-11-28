@@ -1,7 +1,7 @@
 // The body's legs: stick or WASD relative to the look, jump, gravity, slowed by a crouch or the red dot.
 import PLAYER from './lib/data/player.yml'
 import C from './lib/data/combat.yml'
-const BREATH = { calm: 'cdn/moodboard-realistic-gritty/sfx-gas-mask-slow-calm-breathing-respirator-loop.mp3', heavy: 'cdn/moodboard-realistic-gritty/sfx-gas-mask-heavy-fast-breathing-after-running-loop.mp3' }
+const BREATH = { calm: 'cdn/moodboard-realistic-gritty/sfx-man-breathing-slowly-through-gas-mask-inhale-exhale-hollow-rubber-v2-loop.mp3', heavy: 'cdn/moodboard-realistic-gritty/sfx-man-panting-hard-through-gas-mask-fast-inhale-exhale-v2-loop.mp3' }
 function walkOf(ctx) { return (ctx.self.session['player.js'] ??= {}) }
 // the touch-button editor (scripts/ui.js) sends its edits here as the "pad" action
 const PAD_KEYS = ['fire', 'aim', 'reload', 'jump', 'crouch', 'sprint', 'swap', 'fly']
