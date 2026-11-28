@@ -43,7 +43,9 @@ for s, S in (("L", "Left"), ("R", "Right")):
     J[S+"ToeBase"] = joint(s+"_Foot", s+"_Toe")
     J[S+"ToeEnd"] = cen(s+"_Toe")
     J[S+"Shoulder"] = joint("Spine4", s+"_Clavicle")
-    J[S+"Arm"] = joint(s+"_Clavicle", s+"_Shoulder")
+    J[S+"Arm"] = joint(s+"_Clavicle", s+"_Shoulder", 0.05) or joint(s+"_Clavicle", s+"_Shoulder_Twst1", 0.05) or joint("Spine4", s+"_Shoulder", 0.05)
+    if J[S+"Arm"] is None:  # where the collarbone's weight ends along the line toward the elbow
+        J[S+"Arm"] = J[S+"Shoulder"].lerp(J[S+"ForeArm"], 0.3)
     J[S+"ForeArm"] = joint(s+"_Shoulder", s+"_Elbow") or joint(s+"_Shoulder_Twst3", s+"_Elbow")
     J[S+"Hand"] = joint(s+"_Elbow", s+"_Hand") or joint(s+"_Elbow_Twst3", s+"_Hand")
     J[S+"HandEnd"] = cen(s+"_Middle2") or cen(s+"_Hand")
