@@ -27,6 +27,7 @@ def bounds(objs):
     P = [o.matrix_world @ v.co for o in objs for v in o.data.vertices]
     return Vector([min(p[i] for p in P) for i in range(3)]), Vector([max(p[i] for p in P) for i in range(3)])
 mn, mx = bounds(body); BC = Vector(((mn.x + mx.x) / 2, (mn.y + mx.y) / 2, mn.z))
+if CFG.get("frame") == "raw": BC = Vector((0, 0, 0))   # the gun's own origin is where the game stands it (grip top)
 MAGC = sum(bounds(mag), Vector()) / 2 if mag else BC
 # ---------- the arms
 bpy.ops.import_scene.gltf(filepath="/workspace/arms/arms.glb")
@@ -100,8 +101,8 @@ for pb in arm.pose.bones: pb.rotation_quaternion = (1, 0, 0, 0)
 CAM = BC + b((-CFG["hip"][0], -CFG["hip"][1], CFG["hip"][2]))
 shL = arm.data.bones[SIDES["L"]["shoulder"]].head_local.copy(); shR = arm.data.bones[SIDES["R"]["shoulder"]].head_local.copy()
 mid = (shL + shR) / 2
-sp = CFG.get("shoulders", [-0.09, -0.24, -0.13, -22])
-place = Matrix.Translation(BC + Vector(sp[:3])) @ Matrix.Rotation(math.radians(sp[3]), 4, "Z") @ Matrix.Translation(-mid)
+sp = CFG.get("shoulders", [0.025, 0.23, -0.355, -22])   # from the eye: a little right, ahead and well below
+place = Matrix.Translation(CAM + Vector(sp[:3])) @ Matrix.Rotation(math.radians(sp[3]), 4, "Z") @ Matrix.Translation(-mid)
 arm.data.transform(place)
 for o in amesh: o.data.transform(place)
 bpy.context.view_layer.objects.active = arm; bpy.ops.object.mode_set(mode="EDIT")
@@ -240,6 +241,11 @@ if pm:
                 for f in range(t0, t1 + 1):
                     t = (f - t0) / FPS
                     rows[f] = Matrix.Translation(v * t + Vector((0, 0, -4.9 * t * t))) @ W0 @ Matrix.Rotation(t * 7, 4, "X")
+            elif kind == "drop":   # released from the well, falls free
+                H0 = gw(t0) @ (pg.bone.matrix_local.inverted() @ pm.bone.matrix_local)
+                for f in range(t0, t1 + 1):
+                    t = (f - t0) / FPS
+                    rows[f] = Matrix.Translation(Vector((-0.2 * t, -0.05 * t, -4.9 * t * t))) @ H0 @ Matrix.Rotation(-t * 2.5, 4, "Y")
             elif kind == "hide":
                 for f in range(t0, t1 + 1): rows[f] = Matrix.Translation(Vector((0, 0, -3))) @ gw(f) @ (pg.bone.matrix_local.inverted() @ pm.bone.matrix_local)
         for f in sorted(rows):
@@ -288,6 +294,6 @@ if os.environ.get("EXPORT"):
         ev = o.evaluated_get(dg); me = ev.to_mesh(); P += [o.matrix_world @ v.co for v in me.vertices]; ev.to_mesh_clear()
     lo = Vector([min(p[i] for p in P) for i in range(3)]); hi = Vector([max(p[i] for p in P) for i in range(3)])
     bcN = Vector(((lo.x + hi.x) / 2, (lo.y + hi.y) / 2, lo.z))
-    off = [round(bcN.x - BC.x, 4), round(bcN.z - BC.z, 4), round(-(bcN.y - BC.y), 4)]
+    off = [0, round(lo.z - BC.z, 4), 0]   # the engine stands a model on its lowest point: this puts the gun back where it stood
     json.dump({"BC": list(BC), "BC_REST": list(bcN), "offset": off, "clips": {k: c["sec"] for k, c in CFG["clips"].items()}}, open(f"{OUT}/fp_{W}.json", "w"))
     print("OFFSET", off)
