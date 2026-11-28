@@ -1,0 +1,23 @@
+# Every map: its place, name, spawns and the two bomb sites (her picks, 2026-11-28).
+# Red attacks from the north (−Z), blue defends the south (+Z); sites sit on the defenders' half.
+# Offline (ПОЛИГОН С БОТАМИ) plays the "<id>-solo" copy of each place: the same ground, you alone with bots.
+main:
+  name: КОМПАУНД
+  blurb: пыльная база за бетонной стеной, гроза
+  spawns: { blue: { x: 0, z: 58 }, red: { x: 0, z: -60 } }
+  sites: { A: { x: -16, z: 21, r: 4 }, B: { x: 17, z: 20, r: 4 } }
+depo:
+  name: ДЕПО
+  blurb: заброшенное железнодорожное депо, снег, серое утро
+  spawns: { blue: { x: 0, z: 62 }, red: { x: 0, z: -64 } }
+  sites: { A: { x: -22, z: 12, r: 4 }, B: { x: 24, z: 16, r: 4 } }
+village:
+  name: ДЕРЕВНЯ
+  blurb: брошенная деревня, осень, закат
+  spawns: { blue: { x: 0, z: 64 }, red: { x: 0, z: -64 } }
+  sites: { A: { x: -20, z: 10, r: 4 }, B: { x: 22, z: 14, r: 4 } }
+port:
+  name: ПОРТ
+  blurb: контейнерный порт ночью, натриевые фонари, мокрый асфальт
+  spawns: { blue: { x: 0, z: 64 }, red: { x: 0, z: -64 } }
+  sites: { A: { x: -24, z: 12, r: 4 }, B: { x: 22, z: 16, r: 4 } }
