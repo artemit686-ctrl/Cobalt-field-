@@ -1,4 +1,144 @@
 # spawn-scene v2 yaml x0z0
+port-barrel-0:
+  feetPosition: {x: -40, y: {terrain: 0}, z: -42}
+  id: port-barrel-0
+  physics: static
+  primitive: {kind: scripted, params: {kind: barrel, tint: oklch(0.55 0.13 250)}, script: scripts/gen/props.js}
+  rotation: 0
+  visibleRange: {max: 60}
+port-barrel-1:
+  feetPosition: {x: -39, y: {terrain: 0}, z: -41.2}
+  id: port-barrel-1
+  physics: static
+  primitive: {kind: scripted, params: {kind: barrel, tint: oklch(0.6 0.15 30)}, script: scripts/gen/props.js}
+  rotation: 37
+  visibleRange: {max: 60}
+port-barrel-2:
+  feetPosition: {x: 22, y: {terrain: 0}, z: -38}
+  id: port-barrel-2
+  physics: static
+  primitive: {kind: scripted, params: {kind: barrel, tint: oklch(0.7 0.13 140)}, script: scripts/gen/props.js}
+  rotation: 74
+  visibleRange: {max: 60}
+port-barrel-3:
+  feetPosition: {x: 36, y: {terrain: 0}, z: -26}
+  id: port-barrel-3
+  physics: static
+  primitive: {kind: scripted, params: {kind: barrel, tint: oklch(0.55 0.13 250)}, script: scripts/gen/props.js}
+  rotation: 111
+  visibleRange: {max: 60}
+port-barrel-4:
+  feetPosition: {x: -20, y: {terrain: 0}, z: 40}
+  id: port-barrel-4
+  physics: static
+  primitive: {kind: scripted, params: {kind: barrel, tint: oklch(0.6 0.15 30)}, script: scripts/gen/props.js}
+  rotation: 148
+  visibleRange: {max: 60}
+port-barrel-5:
+  feetPosition: {x: 38, y: {terrain: 0}, z: 36}
+  id: port-barrel-5
+  physics: static
+  primitive: {kind: scripted, params: {kind: barrel, tint: oklch(0.7 0.13 140)}, script: scripts/gen/props.js}
+  rotation: 185
+  visibleRange: {max: 60}
+port-barrel-6:
+  feetPosition: {x: -8, y: {terrain: 0}, z: -42}
+  id: port-barrel-6
+  physics: static
+  primitive: {kind: scripted, params: {kind: barrel, tint: oklch(0.55 0.13 250)}, script: scripts/gen/props.js}
+  rotation: 222
+  visibleRange: {max: 60}
+port-barrel-7:
+  feetPosition: {x: 6, y: {terrain: 0}, z: 46}
+  id: port-barrel-7
+  physics: static
+  primitive: {kind: scripted, params: {kind: barrel, tint: oklch(0.6 0.15 30)}, script: scripts/gen/props.js}
+  rotation: 259
+  visibleRange: {max: 60}
+port-barrel-8:
+  feetPosition: {x: 52, y: {terrain: 0}, z: -14}
+  id: port-barrel-8
+  physics: static
+  primitive: {kind: scripted, params: {kind: barrel, tint: oklch(0.7 0.13 140)}, script: scripts/gen/props.js}
+  rotation: 296
+  visibleRange: {max: 60}
+port-barrel-9:
+  feetPosition: {x: -52, y: {terrain: 0}, z: 20}
+  id: port-barrel-9
+  physics: static
+  primitive: {kind: scripted, params: {kind: barrel, tint: oklch(0.55 0.13 250)}, script: scripts/gen/props.js}
+  rotation: 333
+  visibleRange: {max: 60}
+port-barrier-0:
+  feetPosition: {x: 0, y: {terrain: 0}, z: -28}
+  id: port-barrier-0
+  physics: static
+  primitive: {kind: scripted, params: {kind: barrier, len: 3}, script: scripts/gen/props.js}
+  rotation: 0
+  visibleRange: {max: 60}
+port-barrier-1:
+  feetPosition: {x: 0, y: {terrain: 0}, z: 8}
+  id: port-barrier-1
+  physics: static
+  primitive: {kind: scripted, params: {kind: barrier, len: 3}, script: scripts/gen/props.js}
+  rotation: 0
+  visibleRange: {max: 60}
+port-barrier-2:
+  feetPosition: {x: -9, y: {terrain: 0}, z: 24}
+  id: port-barrier-2
+  physics: static
+  primitive: {kind: scripted, params: {kind: barrier, len: 3}, script: scripts/gen/props.js}
+  rotation: 90
+  visibleRange: {max: 60}
+port-barrier-3:
+  feetPosition: {x: 40, y: {terrain: 0}, z: 30}
+  id: port-barrier-3
+  physics: static
+  primitive: {kind: scripted, params: {kind: barrier, len: 3}, script: scripts/gen/props.js}
+  rotation: 0
+  visibleRange: {max: 60}
+port-barrier-4:
+  feetPosition: {x: -48, y: {terrain: 0}, z: -24}
+  id: port-barrier-4
+  physics: static
+  primitive: {kind: scripted, params: {kind: barrier, len: 3}, script: scripts/gen/props.js}
+  rotation: 0
+  visibleRange: {max: 60}
+port-barrier-5:
+  feetPosition: {x: 48, y: {terrain: 0}, z: -10}
+  id: port-barrier-5
+  physics: static
+  primitive: {kind: scripted, params: {kind: barrier, len: 3}, script: scripts/gen/props.js}
+  rotation: 90
+  visibleRange: {max: 60}
+port-barrier-6:
+  feetPosition: {x: -14, y: {terrain: 0}, z: 62}
+  id: port-barrier-6
+  physics: static
+  primitive: {kind: scripted, params: {kind: barrier, len: 3}, script: scripts/gen/props.js}
+  rotation: 0
+  visibleRange: {max: 60}
+port-barrier-7:
+  feetPosition: {x: 14, y: {terrain: 0}, z: -62}
+  id: port-barrier-7
+  physics: static
+  primitive: {kind: scripted, params: {kind: barrier, len: 3}, script: scripts/gen/props.js}
+  rotation: 0
+  visibleRange: {max: 60}
+port-barrier-8:
+  feetPosition: {x: 36, y: {terrain: 0}, z: -56}
+  id: port-barrier-8
+  physics: static
+  primitive: {kind: scripted, params: {kind: barrier, len: 3}, script: scripts/gen/props.js}
+  rotation: 0
+  visibleRange: {max: 60}
+port-barrier-9:
+  feetPosition: {x: -34, y: {terrain: 0}, z: 54}
+  id: port-barrier-9
+  physics: static
+  primitive: {kind: scripted, params: {kind: barrier, len: 3}, script: scripts/gen/props.js}
+  rotation: 90
+  visibleRange: {max: 60}
 port-cont-0:
   feetPosition: {x: -22, y: {terrain: 0}, z: -46}
   id: port-cont-0
@@ -473,6 +613,62 @@ port-opencont-2:
   primitive: {kind: scripted, params: {kind: opencont, tint: oklch(0.66 0.02 250)}, script: scripts/gen/port-kit.js}
   rotation: 90
   tags: [cover-hard]
+port-pallets-0:
+  feetPosition: {x: -32, y: {terrain: 0}, z: 6}
+  id: port-pallets-0
+  physics: static
+  primitive: {kind: scripted, params: {kind: cargo, n: 3}, script: scripts/gen/port-kit.js}
+  rotation: 0
+  visibleRange: {max: 60}
+port-pallets-1:
+  feetPosition: {x: -18, y: {terrain: 0}, z: 17}
+  id: port-pallets-1
+  physics: static
+  primitive: {kind: scripted, params: {kind: cargo, n: 2}, script: scripts/gen/port-kit.js}
+  rotation: 0
+  visibleRange: {max: 60}
+port-pallets-2:
+  feetPosition: {x: -32, y: {terrain: 0}, z: 18}
+  id: port-pallets-2
+  physics: static
+  primitive: {kind: scripted, params: {kind: cargo, n: 3}, script: scripts/gen/port-kit.js}
+  rotation: 0
+  visibleRange: {max: 60}
+port-pallets-3:
+  feetPosition: {x: 25, y: {terrain: 0}, z: 21}
+  id: port-pallets-3
+  physics: static
+  primitive: {kind: scripted, params: {kind: cargo, n: 2}, script: scripts/gen/port-kit.js}
+  rotation: 0
+  visibleRange: {max: 60}
+port-pallets-4:
+  feetPosition: {x: -10, y: {terrain: 0}, z: 34}
+  id: port-pallets-4
+  physics: static
+  primitive: {kind: scripted, params: {kind: cargo, n: 3}, script: scripts/gen/port-kit.js}
+  rotation: 0
+  visibleRange: {max: 60}
+port-pallets-5:
+  feetPosition: {x: 44, y: {terrain: 0}, z: -40}
+  id: port-pallets-5
+  physics: static
+  primitive: {kind: scripted, params: {kind: cargo, n: 2}, script: scripts/gen/port-kit.js}
+  rotation: 0
+  visibleRange: {max: 60}
+port-pallets-6:
+  feetPosition: {x: -52, y: {terrain: 0}, z: -46}
+  id: port-pallets-6
+  physics: static
+  primitive: {kind: scripted, params: {kind: cargo, n: 1}, script: scripts/gen/port-kit.js}
+  rotation: 0
+  visibleRange: {max: 60}
+port-pallets-7:
+  feetPosition: {x: -34, y: {terrain: 0}, z: -8}
+  id: port-pallets-7
+  physics: static
+  primitive: {kind: scripted, params: {kind: cargo, n: 3}, script: scripts/gen/port-kit.js}
+  rotation: 0
+  visibleRange: {max: 60}
 port-quay:
   feetPosition: {x: -56, y: 0, z: 0}
   id: port-quay
@@ -491,6 +687,285 @@ port-rain:
   fx: {script: "fx follow=camera\npop drops n=?ultra:6000|high:3000|medium:900|low:200|1200 on=box(36,1,36).c(14) wrap=36;0;36 life=1.5..1.8 v=<0,-9,0>+wind()*.6+sdir()*.15 size=.01..0.016\n  col=oklch(.82 .05 70) a=0>.15:.4>.8:.4>0 sz=$size floor=die collide=die r=sprite(droplet,alpha,velocity,.03)\npop mist n=?ultra:50|high:24|0 on=box(60,2,60).c(1) wrap=60;2;60 life=6..10 v=wind()*.3 size=5..8 acc=curl(.2)*.3 col=oklch(.5 .06 60) a=0>.07:.3>.7:.12>0 sz=$size r=sprite(smoke-puff,alpha)"}
   id: port-rain
   tags: [weather]
+port-sandbags-0:
+  feetPosition: {x: -4, y: {terrain: 0}, z: -56}
+  id: port-sandbags-0
+  physics: static
+  primitive: {kind: scripted, params: {len: 4, rows: 4}, script: scripts/gen/sandbags.js}
+  rotation: 0
+  state: {axis: x, len: 4}
+  tags: [cover]
+  visibleRange: {max: 90}
+port-sandbags-1:
+  feetPosition: {x: 4, y: {terrain: 0}, z: -56}
+  id: port-sandbags-1
+  physics: static
+  primitive: {kind: scripted, params: {len: 4, rows: 5}, script: scripts/gen/sandbags.js}
+  rotation: 0
+  state: {axis: x, len: 4}
+  tags: [cover]
+  visibleRange: {max: 90}
+port-sandbags-10:
+  feetPosition: {x: 6, y: {terrain: 0}, z: -14}
+  id: port-sandbags-10
+  physics: static
+  primitive: {kind: scripted, params: {len: 4, rows: 5}, script: scripts/gen/sandbags.js}
+  rotation: 90
+  state: {axis: z, len: 4}
+  tags: [cover]
+  visibleRange: {max: 90}
+port-sandbags-11:
+  feetPosition: {x: 20, y: {terrain: 0}, z: -6}
+  id: port-sandbags-11
+  physics: static
+  primitive: {kind: scripted, params: {len: 4, rows: 5}, script: scripts/gen/sandbags.js}
+  rotation: 0
+  state: {axis: x, len: 4}
+  tags: [cover]
+  visibleRange: {max: 90}
+port-sandbags-12:
+  feetPosition: {x: -24, y: {terrain: 0}, z: -4}
+  id: port-sandbags-12
+  physics: static
+  primitive: {kind: scripted, params: {len: 5, rows: 4}, script: scripts/gen/sandbags.js}
+  rotation: 0
+  state: {axis: x, len: 5}
+  tags: [cover]
+  visibleRange: {max: 90}
+port-sandbags-13:
+  feetPosition: {x: -50, y: {terrain: 0}, z: 2}
+  id: port-sandbags-13
+  physics: static
+  primitive: {kind: scripted, params: {len: 4, rows: 5}, script: scripts/gen/sandbags.js}
+  rotation: 90
+  state: {axis: z, len: 4}
+  tags: [cover]
+  visibleRange: {max: 90}
+port-sandbags-14:
+  feetPosition: {x: 46, y: {terrain: 0}, z: 8}
+  id: port-sandbags-14
+  physics: static
+  primitive: {kind: scripted, params: {len: 4, rows: 5}, script: scripts/gen/sandbags.js}
+  rotation: 90
+  state: {axis: z, len: 4}
+  tags: [cover]
+  visibleRange: {max: 90}
+port-sandbags-15:
+  feetPosition: {x: -4, y: {terrain: 0}, z: 56}
+  id: port-sandbags-15
+  physics: static
+  primitive: {kind: scripted, params: {len: 4, rows: 4}, script: scripts/gen/sandbags.js}
+  rotation: 0
+  state: {axis: x, len: 4}
+  tags: [cover]
+  visibleRange: {max: 90}
+port-sandbags-16:
+  feetPosition: {x: 4, y: {terrain: 0}, z: 56}
+  id: port-sandbags-16
+  physics: static
+  primitive: {kind: scripted, params: {len: 4, rows: 5}, script: scripts/gen/sandbags.js}
+  rotation: 0
+  state: {axis: x, len: 4}
+  tags: [cover]
+  visibleRange: {max: 90}
+port-sandbags-17:
+  feetPosition: {x: -46, y: {terrain: 0}, z: 46}
+  id: port-sandbags-17
+  physics: static
+  primitive: {kind: scripted, params: {len: 4, rows: 5}, script: scripts/gen/sandbags.js}
+  rotation: 90
+  state: {axis: z, len: 4}
+  tags: [cover]
+  visibleRange: {max: 90}
+port-sandbags-18:
+  feetPosition: {x: 46, y: {terrain: 0}, z: 48}
+  id: port-sandbags-18
+  physics: static
+  primitive: {kind: scripted, params: {len: 4, rows: 4}, script: scripts/gen/sandbags.js}
+  rotation: 90
+  state: {axis: z, len: 4}
+  tags: [cover]
+  visibleRange: {max: 90}
+port-sandbags-19:
+  feetPosition: {x: 0, y: {terrain: 0}, z: 40}
+  id: port-sandbags-19
+  physics: static
+  primitive: {kind: scripted, params: {len: 5, rows: 5}, script: scripts/gen/sandbags.js}
+  rotation: 0
+  state: {axis: x, len: 5}
+  tags: [cover]
+  visibleRange: {max: 90}
+port-sandbags-2:
+  feetPosition: {x: -46, y: {terrain: 0}, z: -46}
+  id: port-sandbags-2
+  physics: static
+  primitive: {kind: scripted, params: {len: 4, rows: 5}, script: scripts/gen/sandbags.js}
+  rotation: 90
+  state: {axis: z, len: 4}
+  tags: [cover]
+  visibleRange: {max: 90}
+port-sandbags-20:
+  feetPosition: {x: -24, y: {terrain: 0}, z: 26}
+  id: port-sandbags-20
+  physics: static
+  primitive: {kind: scripted, params: {len: 4, rows: 5}, script: scripts/gen/sandbags.js}
+  rotation: 0
+  state: {axis: x, len: 4}
+  tags: [cover]
+  visibleRange: {max: 90}
+port-sandbags-21:
+  feetPosition: {x: 27, y: {terrain: 0}, z: 35}
+  id: port-sandbags-21
+  physics: static
+  primitive: {kind: scripted, params: {len: 4, rows: 4}, script: scripts/gen/sandbags.js}
+  rotation: 0
+  state: {axis: x, len: 4}
+  tags: [cover]
+  visibleRange: {max: 90}
+port-sandbags-22:
+  feetPosition: {x: -8, y: {terrain: 0}, z: 18}
+  id: port-sandbags-22
+  physics: static
+  primitive: {kind: scripted, params: {len: 4, rows: 5}, script: scripts/gen/sandbags.js}
+  rotation: 90
+  state: {axis: z, len: 4}
+  tags: [cover]
+  visibleRange: {max: 90}
+port-sandbags-23:
+  feetPosition: {x: 9, y: {terrain: 0}, z: 10}
+  id: port-sandbags-23
+  physics: static
+  primitive: {kind: scripted, params: {len: 4, rows: 5}, script: scripts/gen/sandbags.js}
+  rotation: 90
+  state: {axis: z, len: 4}
+  tags: [cover]
+  visibleRange: {max: 90}
+port-sandbags-24:
+  feetPosition: {x: -31, y: {terrain: 0}, z: 12}
+  id: port-sandbags-24
+  physics: static
+  primitive: {kind: scripted, params: {len: 3, rows: 4}, script: scripts/gen/sandbags.js}
+  rotation: 90
+  state: {axis: z, len: 3}
+  tags: [cover]
+  visibleRange: {max: 90}
+port-sandbags-25:
+  feetPosition: {x: 15, y: {terrain: 0}, z: 16}
+  id: port-sandbags-25
+  physics: static
+  primitive: {kind: scripted, params: {len: 3, rows: 5}, script: scripts/gen/sandbags.js}
+  rotation: 90
+  state: {axis: z, len: 3}
+  tags: [cover]
+  visibleRange: {max: 90}
+port-sandbags-26:
+  feetPosition: {x: 28, y: {terrain: 0}, z: 12}
+  id: port-sandbags-26
+  physics: static
+  primitive: {kind: scripted, params: {len: 3, rows: 5}, script: scripts/gen/sandbags.js}
+  rotation: 0
+  state: {axis: x, len: 3}
+  tags: [cover]
+  visibleRange: {max: 90}
+port-sandbags-27:
+  feetPosition: {x: -42, y: {terrain: 0}, z: 28}
+  id: port-sandbags-27
+  physics: static
+  primitive: {kind: scripted, params: {len: 4, rows: 4}, script: scripts/gen/sandbags.js}
+  rotation: 90
+  state: {axis: z, len: 4}
+  tags: [cover]
+  visibleRange: {max: 90}
+port-sandbags-28:
+  feetPosition: {x: -16, y: {terrain: 0}, z: -22}
+  id: port-sandbags-28
+  physics: static
+  primitive: {kind: scripted, params: {len: 4, rows: 5}, script: scripts/gen/sandbags.js}
+  rotation: 0
+  state: {axis: x, len: 4}
+  tags: [cover]
+  visibleRange: {max: 90}
+port-sandbags-29:
+  feetPosition: {x: -22, y: {terrain: 0}, z: 48}
+  id: port-sandbags-29
+  physics: static
+  primitive: {kind: scripted, params: {len: 4, rows: 5}, script: scripts/gen/sandbags.js}
+  rotation: 0
+  state: {axis: x, len: 4}
+  tags: [cover]
+  visibleRange: {max: 90}
+port-sandbags-3:
+  feetPosition: {x: 46, y: {terrain: 0}, z: -52}
+  id: port-sandbags-3
+  physics: static
+  primitive: {kind: scripted, params: {len: 4, rows: 4}, script: scripts/gen/sandbags.js}
+  rotation: 90
+  state: {axis: z, len: 4}
+  tags: [cover]
+  visibleRange: {max: 90}
+port-sandbags-30:
+  feetPosition: {x: 26, y: {terrain: 0}, z: 52}
+  id: port-sandbags-30
+  physics: static
+  primitive: {kind: scripted, params: {len: 4, rows: 4}, script: scripts/gen/sandbags.js}
+  rotation: 0
+  state: {axis: x, len: 4}
+  tags: [cover]
+  visibleRange: {max: 90}
+port-sandbags-4:
+  feetPosition: {x: 0, y: {terrain: 0}, z: -38}
+  id: port-sandbags-4
+  physics: static
+  primitive: {kind: scripted, params: {len: 5, rows: 5}, script: scripts/gen/sandbags.js}
+  rotation: 0
+  state: {axis: x, len: 5}
+  tags: [cover]
+  visibleRange: {max: 90}
+port-sandbags-5:
+  feetPosition: {x: -30, y: {terrain: 0}, z: -18}
+  id: port-sandbags-5
+  physics: static
+  primitive: {kind: scripted, params: {len: 4, rows: 5}, script: scripts/gen/sandbags.js}
+  rotation: 0
+  state: {axis: x, len: 4}
+  tags: [cover]
+  visibleRange: {max: 90}
+port-sandbags-6:
+  feetPosition: {x: 30, y: {terrain: 0}, z: -20}
+  id: port-sandbags-6
+  physics: static
+  primitive: {kind: scripted, params: {len: 4, rows: 4}, script: scripts/gen/sandbags.js}
+  rotation: 0
+  state: {axis: x, len: 4}
+  tags: [cover]
+  visibleRange: {max: 90}
+port-sandbags-7:
+  feetPosition: {x: -46, y: {terrain: 0}, z: -16}
+  id: port-sandbags-7
+  physics: static
+  primitive: {kind: scripted, params: {len: 4, rows: 5}, script: scripts/gen/sandbags.js}
+  rotation: 90
+  state: {axis: z, len: 4}
+  tags: [cover]
+  visibleRange: {max: 90}
+port-sandbags-8:
+  feetPosition: {x: 44, y: {terrain: 0}, z: -20}
+  id: port-sandbags-8
+  physics: static
+  primitive: {kind: scripted, params: {len: 4, rows: 5}, script: scripts/gen/sandbags.js}
+  rotation: 90
+  state: {axis: z, len: 4}
+  tags: [cover]
+  visibleRange: {max: 90}
+port-sandbags-9:
+  feetPosition: {x: -6, y: {terrain: 0}, z: -6}
+  id: port-sandbags-9
+  physics: static
+  primitive: {kind: scripted, params: {len: 4, rows: 4}, script: scripts/gen/sandbags.js}
+  rotation: 90
+  state: {axis: z, len: 4}
+  tags: [cover]
+  visibleRange: {max: 90}
 port-site-a:
   feetPosition: {x: -24, y: 0.07, z: 12}
   id: port-site-a
