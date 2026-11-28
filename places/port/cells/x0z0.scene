@@ -556,7 +556,7 @@ port-harbour:
   id: port-harbour
   tags: [ambience]
 port-lamp-0:
-  children: [{feetPosition: {x: 0, y: -0.35, z: 0}, id: beam, light: {aim: {x: 0, y: -1, z: 0}, angle: 62, color: "#ff9a3c", distance: 34, intensity: 160, kind: spot, penumbra: 0.7, shadow: {enabled: false}}}]
+  children: [{feetPosition: {x: 0, y: -0.35, z: 0}, id: beam, light: {aim: {x: 0, y: -1, z: 0}, angle: 70, color: "#ff9a3c", distance: 40, intensity: 260, kind: spot, penumbra: 0.7, shadow: {enabled: false}}}]
   feetPosition: {x: -8, y: {terrain: 11}, z: -36}
   id: port-lamp-0
   physics: static
@@ -564,7 +564,7 @@ port-lamp-0:
   rotation: 90
   tags: [lamp]
 port-lamp-1:
-  children: [{feetPosition: {x: 0, y: -0.35, z: 0}, id: beam, light: {aim: {x: 0, y: -1, z: 0}, angle: 62, color: "#ff9a3c", distance: 34, intensity: 160, kind: spot, penumbra: 0.7, shadow: {enabled: false}}}]
+  children: [{feetPosition: {x: 0, y: -0.35, z: 0}, id: beam, light: {aim: {x: 0, y: -1, z: 0}, angle: 70, color: "#ff9a3c", distance: 40, intensity: 260, kind: spot, penumbra: 0.7, shadow: {enabled: false}}}]
   feetPosition: {x: 8, y: {terrain: 11}, z: 40}
   id: port-lamp-1
   physics: static
@@ -572,7 +572,7 @@ port-lamp-1:
   rotation: -90
   tags: [lamp]
 port-lamp-2:
-  children: [{feetPosition: {x: 0, y: -0.35, z: 0}, id: beam, light: {aim: {x: 0, y: -1, z: 0}, angle: 62, color: "#ff9a3c", distance: 34, intensity: 160, kind: spot, penumbra: 0.7, shadow: {enabled: false}}}]
+  children: [{feetPosition: {x: 0, y: -0.35, z: 0}, id: beam, light: {aim: {x: 0, y: -1, z: 0}, angle: 70, color: "#ff9a3c", distance: 40, intensity: 260, kind: spot, penumbra: 0.7, shadow: {enabled: false}}}]
   feetPosition: {x: -42, y: {terrain: 11}, z: -10}
   id: port-lamp-2
   physics: static
@@ -580,7 +580,7 @@ port-lamp-2:
   rotation: -90
   tags: [lamp]
 port-lamp-3:
-  children: [{feetPosition: {x: 0, y: -0.35, z: 0}, id: beam, light: {aim: {x: 0, y: -1, z: 0}, angle: 62, color: "#ff9a3c", distance: 34, intensity: 160, kind: spot, penumbra: 0.7, shadow: {enabled: false}}}]
+  children: [{feetPosition: {x: 0, y: -0.35, z: 0}, id: beam, light: {aim: {x: 0, y: -1, z: 0}, angle: 70, color: "#ff9a3c", distance: 40, intensity: 260, kind: spot, penumbra: 0.7, shadow: {enabled: false}}}]
   feetPosition: {x: 42, y: {terrain: 11}, z: -6}
   id: port-lamp-3
   physics: static
