@@ -11,7 +11,7 @@ const L_ARM = { model: "/cdn/value.7f077292db79768b9b8d20e98b5be2b27d0059e3f1714
 // the creator's sniper rifle (art/sniper/build.py), 1.2 m like a Mosin, the bolt its own piece. Frame: its feet = bottom centre;
 // wrist of the stock (0.004, 0.075, 0.25), scope line y 0.2167 x -0.0034, bolt seat (0.0092, 0.1138, 0.1206), muzzle (0, 0.168, -0.6)
 const SN = { model: "/cdn/value.961fc27b06058497d6a87382b3bafab21aba026561f2f7693403bf3ba6d29e7c.glb", bolt: "/cdn/value.40c7eaa1398069767c34d67145385718c94c2f434ab07e430f2c4bd257262a91.glb",
-  BOLT: { x: 0.0092, y: 0.1138, z: 0.1206 }, HIP: { x: 0.115, y: -0.207, depth: 0.67 }, ADS: { x: 0.0034, y: -0.2167, depth: 0.5 },
+  BOLT: { x: 0.0092, y: 0.1138, z: 0.1206 }, HIP: { x: 0.17, y: -0.285, depth: 0.6 }, ADS: { x: 0.0034, y: -0.2167, depth: 0.5 },
   R: { x: 0.043, y: -0.06, z: 0.37 }, L: { x: -0.028, y: 0.0, z: -0.1 }, HANDLE: { x: 0.03, y: 0.06, z: -0.13 } };
 const stats = (s) => (s.weapon === "sniper" ? C.sniper : C);
 function stashAmmo(s) { s.ammo = { ...(s.ammo ?? {}), [s.weapon ?? "m4"]: { mag: s.mag, reserve: s.reserve } }; }
