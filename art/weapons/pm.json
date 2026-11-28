@@ -1,0 +1,46 @@
+{
+ "id": "pm",
+ "name": "ПМ (Пистолет Макарова)",
+ "kind": "pistol",
+ "rearSight": [
+  0.0,
+  0.04,
+  0.0095
+ ],
+ "frontSight": [
+  0.0,
+  0.04,
+  -0.1315
+ ],
+ "muzzle": [
+  0.0,
+  0.025,
+  -0.1413
+ ],
+ "support": [
+  0.0,
+  -0.03,
+  -0.0145
+ ],
+ "magOffset": [
+  0.0,
+  -0.0387,
+  0.0117
+ ],
+ "length": 0.1867,
+ "tris": 13522,
+ "magTris": 2462,
+ "body": "/cdn/value.657873db334549fd8d544ab487aab7f854e82147fa8c4d4d3f8fe47724f38593.glb",
+ "mag": "/cdn/value.47479aaba04de4f5967e2509afc6af884463e8ad8991c2bb3c8735b041f6f2a6.glb",
+ "bodyOffset": [
+  0,
+  -0.086,
+  -0.048
+ ],
+ "magModelOffset": [
+  0,
+  -0.09,
+  0.012
+ ],
+ "note": "Upload re-centred each file on its bottom; place as model:{id, offset: bodyOffset|magModelOffset} so the grip origin is the object's origin and both sit assembled."
+}
