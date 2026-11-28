@@ -18,6 +18,8 @@ function camo(ctx, x0, y0, z0, x1, y1, z1, rnd) {
 export function geometry(ctx) {
   const hands = ctx.params?.hands, fine = ctx.lod <= 2;
   const metal = "#2a2c2e", tan = "#8c7757", dark = "#18191a", mid = "#3a3c3e";
+  // far away (a bot's gun across the valley): one dark silhouette
+  if (!hands && ctx.lod >= 4) { ctx.roughness(0.7); ctx.color(metal); box(ctx, -0.02, -0.03, -0.66, 0.02, 0.09, 0.45); box(ctx, -0.016, -0.17, -0.05, 0.016, -0.03, 0.03); return; }
   ctx.roughness(0.5); ctx.metalness(0.65);
   // receivers with a chamfered top edge
   ctx.color(metal);
