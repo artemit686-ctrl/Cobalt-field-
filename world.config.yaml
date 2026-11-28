@@ -27,7 +27,6 @@ inputs:
     crouch:
       keys:
         - c
-        - control
   axes:
     moveX:
       keys: a/d
