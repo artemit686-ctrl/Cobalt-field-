@@ -31,11 +31,6 @@ inputs:
       keys:
         - shift
     pad: {}
-    fly:
-      keys:
-        - g
-      touch:
-        button: false
     pet:
       keys:
         - f

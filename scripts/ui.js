@@ -11,7 +11,6 @@ const PAD = {
   crouch: { icon: "/cdn/value.877c665dc90986786f79093d669c76dd1f3ae8c1f767ba5ca48bb64ac91fb0b4.png", label: "ПРИСЕД", x: 55, y: 89, d: 62 },
   sprint: { icon: "/cdn/value.04ddff2d4c060e43dede257f77de89312915180e9115a183c1fef05266bd55a1.png", label: "БЕГ", x: 67, y: 62, d: 60 },
   swap: { icon: "/cdn/value.95ee94c19548508a760f9ccfc3a8742edb63dbed1de8a0364351f1f6cc394fee.png", label: "СМЕНА", x: 91, y: 62, d: 58 },
-  fly: { icon: "/cdn/value.4095ee1aee8f8e3d86bf2b2a1c67721d22df02b08f6b6fee9acbb7d3098a038e.png", label: "ПОЛЁТ", x: 91, y: 38, d: 58 },
 };
 let grab = null; // { k, x, y } while a finger drags a button in the editor
 export function padDown(e, k) { e.preventDefault(); sendAction(k, undefined, { down: true }); }

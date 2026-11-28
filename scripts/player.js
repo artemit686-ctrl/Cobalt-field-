@@ -4,7 +4,7 @@ import C from './lib/data/combat.yml'
 const BREATH = { calm: 'cdn/moodboard-realistic-gritty/sfx-man-breathing-slowly-through-gas-mask-inhale-exhale-hollow-rubber-v2-loop.mp3', heavy: 'cdn/moodboard-realistic-gritty/sfx-man-panting-hard-through-gas-mask-fast-inhale-exhale-v2-loop.mp3' }
 function walkOf(ctx) { return (ctx.self.session['player.js'] ??= {}) }
 // the touch-button editor (scripts/ui.js) sends its edits here as the "pad" action
-const PAD_KEYS = ['fire', 'aim', 'reload', 'jump', 'crouch', 'sprint', 'swap', 'fly']
+const PAD_KEYS = ['fire', 'aim', 'reload', 'jump', 'crouch', 'sprint', 'swap']
 function padEdit(ctx, d) {
   const s = ctx.self.state, pad = { ...(s.pad ?? {}) }
   if (d.edit != null) s.padEdit = !!d.edit
@@ -19,8 +19,7 @@ export function onInput(ctx, input) {
   const s = ctx.self.state
   if (input.pressed.pad && input.actionData?.pad) padEdit(ctx, input.actionData.pad)
   if (s.menu !== false) { walkOf(ctx).moveIntent = { x: 0, z: 0 }; return } // the main menu holds the body still
-  if (input.pressed.fly && !s.dead) { s.flying = !s.flying; if (s.flying) s.crouch = false }
-  if (s.dead && s.flying) s.flying = false
+  if (s.flying) s.flying = false // flight removed (creator, 2026-11-28)
   const facingSin = input.axes.aimYawSin ?? 0, facingCos = input.axes.aimYawCos ?? 1
   const moveX = input.axes.moveX ?? 0, moveZ = input.axes.moveZ ?? 0
   const mag = Math.hypot(moveX, moveZ), nx = mag > 1 ? moveX / mag : moveX, nz = mag > 1 ? moveZ / mag : moveZ
