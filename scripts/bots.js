@@ -149,11 +149,12 @@ export function update(ctx, dt) {
     let vx = 0, vz = 0;
     const holding = m.plan === "suppress" && target;
     if (gd > 0.7 && !holding) {
-      if (!m.route || now - m.route.at > 2500 || m.route.partial) {
+      if ((!m.route || now - m.route.at > 2500 || m.route.partial) && mem._pathTick !== now) {
+        mem._pathTick = now; // one route a tick across the squad: no burst of path searches in a single tick
         const r = findPath(ctx, me, { x: m.goal.x, y: m.goal.y ?? me.y, z: m.goal.z });
         m.route = { pts: r.points ?? [], i: 0, at: now, partial: r.partial };
       }
-      let p = m.route.pts[m.route.i];
+      let p = m.route?.pts[m.route.i];
       while (p && d2(me, p) < 0.6 && m.route.i < m.route.pts.length - 1) p = m.route.pts[++m.route.i];
       p ??= m.goal;
       const dx = p.x - me.x, dz = p.z - me.z, l = Math.hypot(dx, dz) || 1, sp = B.speed * (target ? 0.75 : 1);
