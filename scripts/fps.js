@@ -152,9 +152,9 @@ const MENU_ANIMS = [
   { w: 1, clip: "cdn/clip-angry.glb", sec: 3 },
   { w: 1, clip: "cdn/clip-slide-hip-hop-dance-loop.glb", loop: true, sec: 6 },
 ];
-const stats = (s) => (s.weapon === "sniper" ? C.sniper : s.weapon === "ak74" ? { ...C, ...C.ak74 } : C);
+const stats = (s) => (s.weapon === "sniper" ? C.sniper : C[s.weapon] && s.weapon !== "m4" ? { ...C, ...C[s.weapon] } : C);
 function stashAmmo(s) { s.ammo = { ...(s.ammo ?? {}), [s.weapon ?? "m4"]: { mag: s.mag, reserve: s.reserve } }; }
-function fullAmmo(s) { s.ammo = { m4: { mag: C.mag, reserve: C.reserve }, ak74: { mag: C.ak74.mag, reserve: C.ak74.reserve }, sniper: { mag: C.sniper.mag, reserve: C.sniper.reserve } }; const a = s.ammo[s.weapon ?? "m4"]; s.mag = a.mag; s.reserve = a.reserve; }
+function fullAmmo(s) { s.ammo = { m4: { mag: C.mag, reserve: C.reserve }, ak74: { mag: C.ak74.mag, reserve: C.ak74.reserve }, pm: { mag: C.pm.mag, reserve: C.pm.reserve }, glock: { mag: C.glock.mag, reserve: C.glock.reserve }, sniper: { mag: C.sniper.mag, reserve: C.sniper.reserve } }; const a = s.ammo[s.weapon ?? "m4"]; s.mag = a.mag; s.reserve = a.reserve; }
 function swapWeapon(ctx) {
   const s = ctx.self.state, m = g(ctx), now = ctx.now();
   if (now < (m.swapAt ?? 0) + 450) return;
@@ -214,7 +214,12 @@ const RIFLES = {
     // the arms sit where they sit on the M4, measured from the grip top (the M4's origin is its grip bottom, 0.1 lower)
     R: { x: 0.036, y: -0.19, z: 0.2 }, L: { x: -0.035, y: -0.135, z: -0.24 }, MAG: { x: 0, y: 0, z: 0 } },
 };
-const ORDER = ["m4", "ak74", "sniper"];
+// the pistols (art/weapons/pm, art/weapons/glock): held out at arm's length, both hands on the grip; origin at the grip
+const PISTOL = (body, mag, rear, muzzle) => ({ model: body, mag, muzzle, HIP: { x: 0.1, y: -0.105, depth: 0.4 }, ADS: { x: 0, y: -rear - 0.003, depth: 0.33 }, ADS_ROT: { yaw: 0, pitch: 0 },
+  R: { x: 0.036, y: -0.2, z: 0.21 }, L: { x: -0.05, y: -0.19, z: 0.12 }, MAG: { x: 0, y: 0, z: 0 } });
+RIFLES.pm = PISTOL({ id: "/cdn/value.657873db334549fd8d544ab487aab7f854e82147fa8c4d4d3f8fe47724f38593.glb", offset: [0, -0.086, -0.048] }, { id: "/cdn/value.47479aaba04de4f5967e2509afc6af884463e8ad8991c2bb3c8735b041f6f2a6.glb", offset: [0, -0.09, 0.012] }, 0.04, [0, 0.025, -0.141]);
+RIFLES.glock = PISTOL({ id: "/cdn/value.3c9853cc2d36b5a8f60426614bb92357a56f422864ddd1975c3b35c0847159bd.glb", offset: [0, -0.09, -0.062] }, { id: "/cdn/value.cd085321fbc86e1220fb6d4f995516711534fbb5ed5f4fcde3328814aef15ec6.glb", offset: [0, -0.099, 0.017] }, 0.0434, [0, 0.029, -0.17]);
+const ORDER = ["m4", "ak74", "pm", "glock", "sniper"];
 const REST = { gx: 0, gy: 0, gz: 0, yaw: 0, pitch: 0, roll: 0, hx: 0, hy: 0, hz: 0, mx: 0, my: 0, mz: 0, mr: 0, mp: 0, mv: true };
 function reloadPose(u, on, m, ctx) {
   if (!on || u <= 0) { m.relBeat = 0; return REST; }
@@ -416,7 +421,7 @@ export function update(ctx, dt) {
   if (m.tpWeapon !== s.weapon && ctx.getObject(ctx.self.id + "/gun")) { m.tpWeapon = s.weapon; showWeapon(ctx, ctx.self.id, s.weapon); }
   // the viewmodel, mine alone
   // a viewmodel from an older build (left hand baked into the gun) is replaced once
-  const VM = 7 + (s.weapon === "sniper" ? 100 : s.weapon === "ak74" ? 200 : 0), RF = RIFLES[s.weapon] ?? RIFLES.m4;
+  const VM = 7 + ({ sniper: 100, ak74: 200, pm: 300, glock: 400 }[s.weapon] ?? 0), RF = RIFLES[s.weapon] ?? RIFLES.m4;
   if (m.gunId && m.vm !== VM) { for (const id of [m.gunId, m.handId, m.magId, m.rArmId]) if (id && ctx.getObject(id)) ctx.destroy(id); m.gunId = m.handId = m.magId = m.rArmId = null; }
   if (s.weapon === "sniper" && (!m.gunId || !ctx.getObject(m.gunId) || !m.handId || !ctx.getObject(m.handId))) {
     for (const id of [m.gunId, m.handId, m.magId, m.rArmId]) if (id && ctx.getObject(id)) ctx.destroy(id);

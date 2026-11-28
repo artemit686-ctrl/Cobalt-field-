@@ -36,6 +36,26 @@ ak74:              # АК-74М: a touch slower, a heavier hit (her picks, 2026-1
   spreadHip: 2.4
   spreadAds: 0.3
   reloadMs: 2500
+pm:                # ПМ: 8 rounds, slow and soft (her picks)
+  mag: 8
+  reserve: 64
+  rateMs: 190
+  dmg: 26
+  headDmg: 70
+  range: 60
+  spreadHip: 1.6
+  spreadAds: 0.5
+  reloadMs: 1700
+glock:             # Glock 17: 17 rounds, quicker trigger (her picks)
+  mag: 17
+  reserve: 102
+  rateMs: 150
+  dmg: 24
+  headDmg: 65
+  range: 70
+  spreadHip: 1.4
+  spreadAds: 0.45
+  reloadMs: 1600
 bot:
   hp: 100
   dmg: 13
