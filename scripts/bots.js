@@ -48,7 +48,7 @@ function coverPoints(ctx) {
 }
 function enemiesOf(ctx, team) {
   const out = [];
-  for (const p of ctx.place.players) if (p.state.team && p.state.team !== team && !p.state.dead) out.push(p);
+  for (const p of ctx.place.players) if (p.state.team && p.state.team !== team && !p.state.dead && !p.state.observer) out.push(p); // observer: Savi's body, never a target
   for (const b of ctx.query({ tags: ["bot", other(team)], center: { x: 0, y: 0, z: 0 }, radius: 500 })) if (!b.state.dead) out.push(b);
   return out;
 }

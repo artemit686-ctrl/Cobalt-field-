@@ -15,8 +15,8 @@ export function tick(ctx) {
   s.phase ??= "waiting"; s.wins ??= { blue: 0, red: 0 }; s.tickets ??= { blue: C.tickets, red: C.tickets }; s.feed ??= [];
   // teams: the side with fewer people
   const humans = { blue: 0, red: 0 };
-  for (const p of ctx.place.players) if (p.state.team) humans[p.state.team]++;
-  for (const p of ctx.place.players) if (!p.state.team) { const t = humans.blue <= humans.red ? "blue" : "red"; p.state.team = t; humans[t]++; }
+  for (const p of ctx.place.players) if (p.state.team && !p.state.observer) humans[p.state.team]++;
+  for (const p of ctx.place.players) if (!p.state.team && !p.state.observer) { const t = humans.blue <= humans.red ? "blue" : "red"; p.state.team = t; humans[t]++; }
   const seats = { blue: Math.max(0, C.teamSize - humans.blue), red: Math.max(0, C.teamSize - humans.red) };
   if (!s.seats || s.seats.blue !== seats.blue || s.seats.red !== seats.red) s.seats = seats;
   // the first press
