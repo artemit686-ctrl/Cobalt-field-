@@ -223,7 +223,7 @@ function swapWeapon(ctx) {
 function goFight(ctx) {
   const s = ctx.self.state, m = g(ctx), sel = s.sel ?? {};
   const map = MAPS[sel.map]?.ready ? sel.map : "main", mode = MODES[sel.mode] ? sel.mode : "tdm3", online = !!sel.online;
-  const target = online ? map : map + "-solo";
+  const target = map === "range" ? "range-solo" : online ? map : map + "-solo"; // the range has one shared place, never an online twin
   s.pick = { map, mode, online, at: ctx.now() };
   s.sel = { ...sel, page: null };
   s.menu = false; s.use = false;
