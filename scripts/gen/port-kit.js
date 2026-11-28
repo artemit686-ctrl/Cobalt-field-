@@ -231,6 +231,6 @@ export function collider(ctx) {
     for (const x of [-sx, sx]) for (const z of [-sz, sz]) { o.push({ kind: "box", width: 1, height: H, depth: 1, center: [x, H / 2, z] }); o.push({ kind: "box", width: 0.9, height: 0.9, depth: 3.2, center: [x, 0.45, z] }); }
     return o; }
   if (p.kind === "quay") { const L = p.len ?? 156; return { kind: "box", width: 1.2, height: 5.5, depth: L, center: [0, -1.75, 0] }; }
-  // warehouse: no box can hold its doors open; the faces it draws are its shell
-  return undefined;
+  if (p.kind === "warehouse") { warehouse(ctx, p); return; } // its drawn faces are its shell: doors stay open
+  return { kind: "box", width: 1.4, height: 2.2, depth: 3.1, center: [0, 1.1, 0.2] };
 }
