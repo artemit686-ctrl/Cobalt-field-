@@ -168,7 +168,7 @@ function swapWeapon(ctx) {
 // В БОЙ: the picked map and mode. Online is the map's shared place, offline its "-solo" copy (you and bots alone)
 function goFight(ctx) {
   const s = ctx.self.state, m = g(ctx), sel = s.sel ?? {};
-  const map = MAPS[sel.map] ? sel.map : "main", mode = MODES[sel.mode] ? sel.mode : "tdm3", online = !!sel.online;
+  const map = MAPS[sel.map]?.ready ? sel.map : "main", mode = MODES[sel.mode] ? sel.mode : "tdm3", online = !!sel.online;
   const target = online ? map : map + "-solo";
   s.pick = { map, mode, online, at: ctx.now() };
   s.sel = { ...sel, page: null };

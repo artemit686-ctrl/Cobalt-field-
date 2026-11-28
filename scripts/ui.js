@@ -76,8 +76,9 @@ function pages(ctx, s) {
     return back("mode") + head(`ШАГ 3 ИЗ 3 · ${M.name}`, "КАРТА") + wrap(Object.entries(MAPS).map(([k, mp]) => {
       let live = "";
       if (sel.online) { const st = ctx.world?.places?.[k]?.state; const n = ctx.world?.places?.[k]?.playerCount; if (st?.phase === "live" && n) live = ` · <span style="color:#ff8a6a">идёт ${MODES[st.mode]?.short ?? ""}, игроков ${n}</span>`; }
+      if (!mp.ready) return `<div style="opacity:.45;filter:grayscale(.7);flex:1 1 min(190px,40vw);max-width:300px;min-width:min(190px,40vw);background:#120f0acc;border:1px dashed #c8b08a55;padding:min(12px,1.8vh) 14px"><div style="font-size:min(17px,3vh);font-weight:900;letter-spacing:2px">${mp.name}</div><div style="font-size:min(11px,1.9vh);margin-top:4px">🔨 строится…</div></div>`;
       return card(pick({ map: k }), mp.name, mp.blurb + live, MAP_TINT[k] ?? "#3a3326", sel.map === k);
-    }).join("")) + `<div style="margin-top:1.6vh">${sel.map ? `<button onclick="sendAction('go')" style="pointer-events:auto;touch-action:manipulation;background:oklch(0.45 0.16 30 / 0.95);border:2px solid #f3ead8;color:#f3ead8;font-family:inherit;font-weight:900;letter-spacing:4px;font-size:min(20px,3.4vh);padding:min(12px,1.8vh) 34px">▶ В БОЙ · ${MAPS[sel.map]?.name}</button>` : `<div style="opacity:.7;font-size:min(12px,2vh)">выбери карту</div>`}</div>`;
+    }).join("")) + `<div style="margin-top:1.6vh">${sel.map && MAPS[sel.map]?.ready ? `<button onclick="sendAction('go')" style="pointer-events:auto;touch-action:manipulation;background:oklch(0.45 0.16 30 / 0.95);border:2px solid #f3ead8;color:#f3ead8;font-family:inherit;font-weight:900;letter-spacing:4px;font-size:min(20px,3.4vh);padding:min(12px,1.8vh) 34px">▶ В БОЙ · ${MAPS[sel.map]?.name}</button>` : `<div style="opacity:.7;font-size:min(12px,2vh)">выбери карту</div>`}</div>`;
   }
   return null;
 }
