@@ -19,8 +19,8 @@ function body(ctx, team, i) {
     feetPosition: { x, y: (ctx.place.terrain.heightAt(x, z) ?? 0) + 0.3, z },
     state: { team, hp: B.hp, name: NAMES[team][i % 5], turnTo: "none", deaths: 0, slot: i },
     children: [
-      { primitive: { kind: "scripted", script: "scripts/gen/soldier.js", params: { part: "vest", team } }, castShadow: false, attachment: { bone: "Spine02" }, visibleRange: { max: 90 }, feetPosition: { x: 0, y: -0.06, z: 0 } },
-      { primitive: { kind: "scripted", script: "scripts/gen/soldier.js", params: { part: "helmet", team } }, castShadow: false, attachment: { bone: "Head" }, visibleRange: { max: 90 }, feetPosition: { x: 0, y: 0.04, z: 0.01 } },
+      { primitive: { kind: "scripted", script: "scripts/gen/soldier.js", params: { part: "vest", team } }, castShadow: false, attachment: { bone: "Spine" }, visibleRange: { max: 90 }, feetPosition: { x: 0, y: -0.1, z: 0 }, scale: 0.85, rotation: { yaw: 180, pitch: 0, roll: 0 } },
+      { primitive: { kind: "scripted", script: "scripts/gen/soldier.js", params: { part: "helmet", team } }, castShadow: false, attachment: { bone: "Head" }, visibleRange: { max: 90 }, feetPosition: { x: 0, y: 0.18, z: 0 }, scale: 1.85, rotation: { yaw: 180, pitch: 0, roll: 0 } },
       { primitive: { kind: "scripted", script: "scripts/gen/rifle.js" }, attachment: { bone: "RightHand" }, visibleRange: { max: 45 }, feetPosition: { x: 0, y: 0.02, z: 0.08 }, rotation: { yaw: 0, pitch: 90, roll: 0 } },
     ],
   });
