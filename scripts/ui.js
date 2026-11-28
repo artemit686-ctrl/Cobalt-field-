@@ -49,9 +49,30 @@ function touchPad(s) {
   }
   return h + `</div>`;
 }
+// the main menu: drawn from the first frame of a visit, the world circling behind it
+const EMBLEM = "/cdn/value.ef071f652a481f08cdedd06d777cce597d677750724ad0f05450ffa0e9f72ff5.png";
+function mainMenu(P, people) {
+  const ph = P.phase ?? "waiting", live = ph === "live" || ph === "ending";
+  const btn = (label, on, main) => `<button ${on} style="pointer-events:auto;touch-action:none;display:block;width:${main ? 260 : 200}px;margin:${main ? "0 0 10px" : "0 0 8px"};padding:${main ? "14px" : "9px"} 0;background:${main ? "oklch(0.45 0.16 30 / 0.92)" : "#1a160fcc"};border:${main ? 2 : 1}px solid ${main ? "#f3ead8" : "#c8b08a88"};color:#f3ead8;font-family:inherit;font-size:${main ? 22 : 14}px;font-weight:800;letter-spacing:${main ? 4 : 2}px;text-align:left;padding-left:18px">${label}</button>`;
+  return `<style>@keyframes mm-in{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:none}}@keyframes mm-blink{50%{opacity:.35}}</style>
+  <div style="position:fixed;inset:0;font-family:inherit;color:#f3ead8;text-shadow:0 2px 4px #000c;background:linear-gradient(90deg,#0b0906f2 0%,#0b0906c0 38%,#0b090630 70%,transparent 100%),linear-gradient(0deg,#000a,transparent 30%)">
+    <div style="position:absolute;left:6vw;top:50%;transform:translateY(-50%);animation:mm-in .6s ease-out both">
+      <img src="${EMBLEM}" style="width:120px;height:120px;filter:invert(1) sepia(.35) brightness(.9) drop-shadow(0 0 10px #000);opacity:.92">
+      <div style="font-size:12px;letter-spacing:6px;color:#c8b08a;margin-top:6px">ОТРЯД АЛЬФА · 3 НА 3</div>
+      <div style="font-size:44px;font-weight:900;letter-spacing:5px;line-height:1.05;margin:4px 0 4px">ОПЕРАЦИЯ<br>ТИШИНА</div>
+      <div style="width:220px;height:2px;background:linear-gradient(90deg,oklch(0.72 0.17 30),transparent);margin:8px 0 18px"></div>
+      ${btn("▶ ИГРАТЬ", `onpointerdown="padDown(event,'play')" onpointerup="padUp(event,'play')" onpointercancel="padUp(event,'play')"`, true)}
+      ${btn("⚙ КНОПКИ", `onclick="padDown(event,'play');padUp(event,'play');padSet({ edit: true })"`)}
+      ${btn("⌨ КЛАВИШИ", `onclick="padSet({ keys: true })"`)}
+      <div style="font-size:11px;opacity:.7;margin-top:12px;letter-spacing:1px">${live ? `<span style="color:oklch(0.72 0.17 30);animation:mm-blink 1.4s infinite">●</span> идёт бой · раунд ${P.round ?? 1}` : "база ждёт · бой начнётся по твоей команде"} · бойцов здесь: ${people}</div>
+    </div>
+    <div style="position:absolute;right:16px;bottom:12px;font-size:10px;opacity:.5;letter-spacing:2px">ENTER — ИГРАТЬ</div>
+  </div>`;
+}
 const AL = "oklch(0.8 0.12 230)", EN = "oklch(0.72 0.17 30)";
 export default function render(ctx, player) {
   const P = ctx.place.state ?? {}, s = player.state ?? {}, now = ctx.now();
+  if (s.menu !== false) return mainMenu(P, ctx.place.players?.length ?? 1);
   const me = s.team ?? "blue", them = me === "blue" ? "red" : "blue";
   const wins = P.wins ?? { blue: 0, red: 0 }, tk = P.tickets ?? { blue: 20, red: 20 }, max = 20;
   const phase = P.phase ?? "waiting";

@@ -18,6 +18,7 @@ function padEdit(ctx, d) {
 export function onInput(ctx, input) {
   const s = ctx.self.state
   if (input.pressed.pad && input.actionData?.pad) padEdit(ctx, input.actionData.pad)
+  if (s.menu !== false) { walkOf(ctx).moveIntent = { x: 0, z: 0 }; return } // the main menu holds the body still
   if (input.pressed.fly && !s.dead) { s.flying = !s.flying; if (s.flying) s.crouch = false }
   if (s.dead && s.flying) s.flying = false
   const facingSin = input.axes.aimYawSin ?? 0, facingCos = input.axes.aimYawCos ?? 1

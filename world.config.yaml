@@ -56,6 +56,11 @@ inputs:
         - backspace
       touch:
         button: false
+    play:
+      keys:
+        - enter
+      touch:
+        button: false
   axes:
     moveX:
       keys: a/d
@@ -69,6 +74,12 @@ inputs:
         sticks:
           - { x: moveX, y: moveZ, zone: left, anchor: fixed, position: { x: 0.3, y: 0.72 }, visibility: always }
         buttons: []   # the five buttons are drawn by scripts/ui.js so each player can move and size them
+      menu:
+        orientation: landscape
+        look: false
+        sticks: []
+        buttons: []
+    active: scripts/controls.js
     style: |
       [data-part="button"] { background: oklch(0.22 0.02 80 / 0.55); border: 2px solid oklch(0.8 0.08 80 / 0.8); color: oklch(0.95 0.04 85); font-weight: 800; letter-spacing: 0.04em; }
       [data-part="button"][data-action="fire"] { background: oklch(0.45 0.16 30 / 0.7); border-color: oklch(0.85 0.12 40); }
@@ -78,6 +89,7 @@ inputs:
 player: templates/player.js#player
 ui:
   render: scripts/ui.js
+  startScreen: true  # the main menu draws from the first frame (creator's ask)
 # nametag: the tag over other players' heads: this file, yours to edit: export default function (ctx, tag) { return html }, the shape ui.js has.
 nametag: ui/nametag.js
 authoring:

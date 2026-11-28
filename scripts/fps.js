@@ -14,6 +14,7 @@ const L_ARM = { model: "/cdn/value.7f077292db79768b9b8d20e98b5be2b27d0059e3f1714
 const SN = { model: "/cdn/value.961fc27b06058497d6a87382b3bafab21aba026561f2f7693403bf3ba6d29e7c.glb", bolt: "/cdn/value.40c7eaa1398069767c34d67145385718c94c2f434ab07e430f2c4bd257262a91.glb",
   BOLT: { x: 0.0092, y: 0.1138, z: 0.1206 }, HIP: { x: 0.17, y: -0.285, depth: 0.6 }, ADS: { x: 0.0034, y: -0.2167, depth: 0.5 },
   R: { x: 0.043, y: -0.06, z: 0.37 }, L: { x: -0.028, y: 0.0, z: -0.1 }, HANDLE: { x: 0.03, y: 0.06, z: -0.13 } };
+const MENU_MUSIC = "cdn/moodboard-realistic-gritty/music-tense-dark-military-cinematic-slow-drums-strings-and-distant-radio-static-title-menu-60-seconds-loop.mp3";
 const stats = (s) => (s.weapon === "sniper" ? C.sniper : C);
 function stashAmmo(s) { s.ammo = { ...(s.ammo ?? {}), [s.weapon ?? "m4"]: { mag: s.mag, reserve: s.reserve } }; }
 function fullAmmo(s) { s.ammo = { m4: { mag: C.mag, reserve: C.reserve }, sniper: { mag: C.sniper.mag, reserve: C.sniper.reserve } }; const a = s.ammo[s.weapon ?? "m4"]; s.mag = a.mag; s.reserve = a.reserve; }
@@ -140,6 +141,8 @@ export function onInput(ctx, input) {
   const yaw = Math.atan2(a.aimYawSin ?? 0, a.aimYawCos ?? 1), pitch = (a.aimPitchN ?? 0) * 1.2;
   if (m.lastYaw != null) { const dy = Math.atan2(Math.sin(yaw - m.lastYaw), Math.cos(yaw - m.lastYaw)); m.pullX = Math.max(-0.05, Math.min(0.05, m.pullX + dy * 0.9)); m.pullY = Math.max(-0.04, Math.min(0.04, m.pullY - (pitch - m.lastPitch) * 0.7)); }
   m.lastYaw = yaw; m.lastPitch = pitch;
+  // the main menu: nothing but ИГРАТЬ (Enter) answers until it closes
+  if (s.menu !== false) { if (input.pressed.play) s.menu = false; return; }
   // the corner button (or Backspace) stops a running match: the referee sends everyone back to waiting
   if (input.pressed.stop && (P.phase === "live" || P.phase === "ending")) s.stopAt = now;
   if (input.pressed.pet) petFox(ctx);
@@ -227,6 +230,13 @@ export function update(ctx, dt) {
   if (!ctx.self.isLocal) return;
   // the fox (Savi's body) near you: the ПОГЛАДИТЬ button shows; checked twice a second, written on change
   if (now >= (m.foxAt ?? 0)) { m.foxAt = now + 500; const near = ctx.query({ tags: ["helper"], radius: FOX_REACH }).length > 0; if (!!s.nearFox !== near) s.nearFox = near; }
+  // the main menu: opens on every fresh visit, the camera circling the compound, its music on this screen alone
+  if (!ctx.session.menuSeen) { ctx.session.menuSeen = true; s.menu = true; }
+  if (s.menu !== false) {
+    if (!m.menuMusic || !ctx.getObject(m.menuMusic)) m.menuMusic = ctx.spawn({ audience: "local", scope: "session", audio: { clip: MENU_MUSIC, loop: true, spatial: false, gain: 0.55, bus: "Music" } });
+    const a = now / 1000 * (2 * Math.PI / 90); // one lap in 90 s, her pick
+    ctx.view.camera = { eye: { x: Math.cos(a) * 42, y: 13, z: Math.sin(a) * 42 }, aim: { x: 0, y: 2, z: 0 }, fov: 55 };
+  } else if (m.menuMusic) { if (ctx.getObject(m.menuMusic)) ctx.destroy(m.menuMusic); m.menuMusic = null; ctx.view.camera = null; }
   // the rifle others see on my body follows the weapon in my hands
   if (m.tpWeapon !== s.weapon && ctx.getObject(ctx.self.id + "/gun")) { m.tpWeapon = s.weapon; showWeapon(ctx, ctx.self.id, s.weapon); }
   // the viewmodel, mine alone
