@@ -1,0 +1,53 @@
+instance: solo        # ПОЛИГОН С БОТАМИ: a copy per player, you and the bots alone
+persistence: ephemeral
+atmosphere:
+  clouds:
+    enabled: false
+  fog:
+    kind: linear
+    near: 45
+    far: 240
+    color: oklch(0.74 0.06 62)
+  look:
+    script: scripts/look-default.js
+    params:
+      bloomStrength: 0 # no glow pass: the tablet's GPU keeps the time
+  moon:
+    intensity: 3
+  sky:
+    kind: realistic
+    model: hosek
+  stars:
+    enabled: false
+  sun:
+    orbit: { noonYaw: 200, maxElevation: 55 }
+  timeOfDay: 17.6 # the engine's sun touches the horizon at 18: 17.6 is the low gold sun of the brief's 18.2
+  wind:
+    direction: 250
+    speed: 4
+  rain: 0
+  wet: 0.15
+defaultSpawnPoint:
+  x: 0
+  y:
+    terrain: 0
+  z: 64
+gravity:
+  x: 0
+  y: -24
+  z: 0
+mode: 3d
+terrain:
+  generator: scripts/terrain-village.js
+  kind: heightmap
+  material: {kind: scripted, script: scripts/ground-material.js}
+  materials:
+    - {albedo: cdn/texture-terrain-autumn-meadow-grass-realistic-albedo.png, antiTiling: stochastic, id: grass, textureScale: 3, tint: oklch(0.86 0.06 85)}
+    - {albedo: cdn/texture-terrain-dirt-road-realistic-albedo.png, antiTiling: stochastic, id: dirt, textureScale: 2.5, tint: oklch(0.82 0.04 65)}
+    - {albedo: cdn/texture-terrain-wet-mud-realistic-albedo.png, antiTiling: stochastic, id: mud, textureScale: 2, tint: oklch(0.7 0.04 60)}
+  seed: 7
+  marks:
+    cutNorth: {kind: hole, points: [[-3000, -80], [3000, -80], [3000, -3000], [-3000, -3000]]}
+    cutEast: {kind: hole, points: [[60, -80], [3000, -80], [3000, 80], [60, 80]]}
+    cutSouth: {kind: hole, points: [[-3000, 3000], [3000, 3000], [3000, 80], [-3000, 80]]}
+    cutWest: {kind: hole, points: [[-3000, -80], [-60, -80], [-60, 80], [-3000, 80]]}

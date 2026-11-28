@@ -18,6 +18,8 @@ const SN = { model: "/cdn/value.961fc27b06058497d6a87382b3bafab21aba026561f2f769
 const MENU_MUSIC = "cdn/moodboard-realistic-gritty/music-tense-dark-military-cinematic-slow-drums-strings-and-distant-radio-static-title-menu-60-seconds-loop.mp3";
 // the menu stage: a platform high over the compound, one soldier under a spotlight, a camera on him (creator's ask)
 const STAGE = { x: 0, y: 70, z: 0 };
+// each map's weather, hidden behind the menu (online ids and their offline "-s" copies)
+const MENU_HIDE = ["storm-rain", "village-leaves", "depo-snow", "port-rain"].flatMap((id) => [id, id + "-s"]);
 // the menu pose: the carbine at low ready across the body, grip at the right hip, muzzle angled down to his left (her numbers)
 const MENU_GUN = { at: { x: 0.08, y: 1.08, z: -0.26 }, rot: { yaw: 58, pitch: 6, roll: -5 } };
 const MENU_CURL = {}; for (const sd of ["Left", "Right"]) for (const f of ["Index", "Middle", "Ring", "Pinky"]) for (const j of [1, 2, 3]) MENU_CURL[sd + "Hand" + f + j] = { pitch: 70 };
@@ -392,13 +394,13 @@ export function update(ctx, dt) {
   if (s.menu !== false) {
     if (!m.menuMusic || !ctx.getObject(m.menuMusic)) m.menuMusic = ctx.spawn({ audience: "local", scope: "session", audio: { clip: MENU_MUSIC, loop: true, spatial: false, gain: 0.55, bus: "Music" } });
     menuStage(ctx, m, now);
-    if (!m.rainHidden) { m.rainHidden = true; ctx.self.hidden = [...(ctx.self.hidden ?? []), "storm-rain", "storm-rain-s"]; }
+    if (!m.rainHidden) { m.rainHidden = true; ctx.self.hidden = [...(ctx.self.hidden ?? []), ...MENU_HIDE]; }
     const vm = m.gunId && ctx.getObject(m.gunId); if (vm && vm.visible !== false) vm.visible = false; // the rifle in your eye waits off screen
     return;
   } else if (m.menuMusic || m.stage) {
     if (m.menuMusic && ctx.getObject(m.menuMusic)) ctx.destroy(m.menuMusic); m.menuMusic = null;
     for (const id of m.stage ?? []) if (ctx.getObject(id)) ctx.destroy(id); m.stage = null; m.menuSoldier = null;
-    if (m.rainHidden) { m.rainHidden = false; ctx.self.hidden = (ctx.self.hidden ?? []).filter((h) => h !== "storm-rain" && h !== "storm-rain-s"); }
+    if (m.rainHidden) { m.rainHidden = false; ctx.self.hidden = (ctx.self.hidden ?? []).filter((h) => !MENU_HIDE.includes(h)); }
     ctx.view.camera = null; const vm = m.gunId && ctx.getObject(m.gunId); if (vm) vm.visible = true;
   }
   // the rifle others see on my body follows the weapon in my hands
