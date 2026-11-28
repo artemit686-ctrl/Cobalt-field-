@@ -14,13 +14,13 @@ function body(ctx, team, i) {
   const sp = C.spawns[team], x = sp.x + (i - 2) * 3, z = sp.z + (ctx.random() - 0.5) * 3;
   const col = team === "blue" ? "#4f6a8a" : "#8a4a3a";
   return ctx.spawn({
-    model: "/cdn/neutral-default-avatar.glb", physics: "character",
+    model: "/cdn/neutral-default-avatar.glb", material: { color: "#6b6548", roughness: 0.95 }, physics: "character",
     behavior: ["scripts/humanoid-locomotion.js"], tags: ["bot", "soldier", team],
     feetPosition: { x, y: (ctx.place.terrain.heightAt(x, z) ?? 0) + 0.3, z },
     state: { team, hp: B.hp, name: NAMES[team][i % 5], turnTo: "none", deaths: 0, slot: i },
     children: [
-      { primitive: { kind: "box", width: 0.42, height: 0.42, depth: 0.28 }, material: { color: col, roughness: 0.9 }, attachment: { bone: "Spine02" }, visibleRange: { max: 70 }, feetPosition: { x: 0, y: -0.12, z: 0 } },
-      { primitive: { kind: "sphere", radius: 0.15, widthSegments: 10, heightSegments: 6, thetaLength: 1.7 }, material: { color: "#5c5a44", roughness: 0.8 }, attachment: { bone: "Head" }, visibleRange: { max: 70 }, feetPosition: { x: 0, y: 0.06, z: 0.01 } },
+      { primitive: { kind: "scripted", script: "scripts/gen/soldier.js", params: { part: "vest", team } }, castShadow: false, attachment: { bone: "Spine02" }, visibleRange: { max: 90 }, feetPosition: { x: 0, y: -0.06, z: 0 } },
+      { primitive: { kind: "scripted", script: "scripts/gen/soldier.js", params: { part: "helmet", team } }, castShadow: false, attachment: { bone: "Head" }, visibleRange: { max: 90 }, feetPosition: { x: 0, y: 0.04, z: 0.01 } },
       { primitive: { kind: "scripted", script: "scripts/gen/rifle.js" }, attachment: { bone: "RightHand" }, visibleRange: { max: 45 }, feetPosition: { x: 0, y: 0.02, z: 0.08 }, rotation: { yaw: 0, pitch: 90, roll: 0 } },
     ],
   });
