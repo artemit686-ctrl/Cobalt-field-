@@ -22,13 +22,12 @@ function body(ctx, team, i) {
   const sp = C.spawns[team], x = sp.x + (i - 2) * 3, z = sp.z + (ctx.random() - 0.5) * 3;
   const col = team === "blue" ? "#4f6a8a" : "#8a4a3a";
   return ctx.spawn({
-    model: "/cdn/neutral-default-avatar.glb", material: { color: "#6b6548", roughness: 0.95 }, physics: "character",
+    model: "/cdn/value.b2fc509dddd98b2cc30c79a08266aa8ca9ad21ec1ff1eb3b7a0ed08b255dd066.glb", physics: "character", // the creator's body, re-rigged for the library clips (art/bot-body/build.py)
     behavior: ["scripts/humanoid-locomotion.js"], tags: ["bot", "soldier", team],
     feetPosition: { x, y: (ctx.place.terrain.heightAt(x, z) ?? 0) + 0.3, z },
     state: { team, hp: B.hp, name: NAMES[team][i % 5], turnTo: "none", deaths: 0, slot: i },
     children: [
-      { primitive: { kind: "scripted", script: "scripts/gen/soldier.js", params: { part: "vest", team } }, castShadow: false, attachment: { bone: "Spine" }, visibleRange: { max: 55 }, feetPosition: { x: 0, y: -0.1, z: 0 }, scale: 0.85, rotation: { yaw: 180, pitch: 0, roll: 0 } },
-      { primitive: { kind: "scripted", script: "scripts/gen/soldier.js", params: { part: "helmet", team } }, castShadow: false, attachment: { bone: "Head" }, visibleRange: { max: 55 }, feetPosition: { x: 0, y: 0.18, z: 0 }, scale: 1.85, rotation: { yaw: 180, pitch: 0, roll: 0 } },
+      { primitive: { kind: "box", width: 0.13, height: 0.09, depth: 0.13 }, material: { color: col, emissive: col, emissiveIntensity: 0.6 }, castShadow: false, attachment: { bone: "LeftArm" }, visibleRange: { max: 60 }, feetPosition: { x: 0, y: 0.12, z: 0 } }, // team armband
       { primitive: { kind: "scripted", script: "scripts/gen/rifle.js" }, attachment: { bone: "RightHand" }, visibleRange: { max: 30 }, feetPosition: { x: 0, y: 0.02, z: 0.08 }, rotation: { yaw: 0, pitch: 90, roll: 0 } },
     ],
   });
