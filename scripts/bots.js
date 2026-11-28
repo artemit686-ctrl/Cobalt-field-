@@ -1,0 +1,196 @@
+// One squad brain for every bot on both sides. Each bot: sees by raycast, moves by findPath,
+// shoots in bursts, and picks a plan (cover / flank / suppress / advance) from jev:decide every few seconds.
+import { raycast } from "builtin/physics";
+import { findPath } from "builtin/nav";
+import C from "./lib/data/combat.yml";
+import { MUZZLE, TRACER, DUST, STRIKE, SND } from "./lib/fx.js";
+const B = C.bot;
+const NAMES = { blue: ["Гром", "Сокол", "Витязь", "Тень", "Медведь"], red: ["Шакал", "Кобра", "Ворон", "Скорпион", "Волк"] };
+const mem = {};
+const other = (t) => (t === "blue" ? "red" : "blue");
+const d2 = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
+
+function body(ctx, team, i) {
+  const sp = C.spawns[team], x = sp.x + (i - 2) * 3, z = sp.z + (ctx.random() - 0.5) * 3;
+  const col = team === "blue" ? "#4f6a8a" : "#8a4a3a";
+  return ctx.spawn({
+    model: "/cdn/neutral-default-avatar.glb", physics: "character",
+    behavior: ["scripts/humanoid-locomotion.js"], tags: ["bot", "soldier", team],
+    feetPosition: { x, y: (ctx.place.terrain.heightAt(x, z) ?? 0) + 0.3, z },
+    state: { team, hp: B.hp, name: NAMES[team][i % 5], turnTo: "none", deaths: 0, slot: i },
+    children: [
+      { primitive: { kind: "box", width: 0.42, height: 0.42, depth: 0.28 }, material: { color: col, roughness: 0.9 }, attachment: { bone: "Spine02" }, feetPosition: { x: 0, y: -0.12, z: 0 } },
+      { primitive: { kind: "sphere", radius: 0.15, widthSegments: 10, heightSegments: 6, thetaLength: 1.7 }, material: { color: "#5c5a44", roughness: 0.8 }, attachment: { bone: "Head" }, feetPosition: { x: 0, y: 0.06, z: 0.01 } },
+      { primitive: { kind: "scripted", script: "scripts/gen/rifle.js" }, attachment: { bone: "RightHand" }, feetPosition: { x: 0, y: 0.02, z: 0.08 }, rotation: { yaw: 0, pitch: 90, roll: 0 } },
+    ],
+  });
+}
+function coverPoints(ctx) {
+  const pts = [];
+  for (const c of ctx.query({ tags: ["cover"], center: { x: 0, y: 0, z: 0 }, radius: 400 })) {
+    const len = c.state.len ?? 4, along = c.state.axis === "z";
+    for (let o = -len / 2 + 0.6; o <= len / 2 - 0.5; o += 1.3) {
+      for (const side of [-1, 1]) {
+        const p = along ? { x: c.feetPosition.x + side * 0.95, z: c.feetPosition.z + o } : { x: c.feetPosition.x + o, z: c.feetPosition.z + side * 0.95 };
+        // which way the wall shields: from the opposite side
+        pts.push({ ...p, y: c.feetPosition.y, shield: along ? { x: -side, z: 0 } : { x: 0, z: -side } });
+      }
+    }
+  }
+  return pts;
+}
+function enemiesOf(ctx, team) {
+  const out = [];
+  for (const p of ctx.place.players) if (p.state.team && p.state.team !== team && !p.state.dead) out.push(p);
+  for (const b of ctx.query({ tags: ["bot", other(team)], center: { x: 0, y: 0, z: 0 }, radius: 500 })) if (!b.state.dead) out.push(b);
+  return out;
+}
+function sees(ctx, bot, t) {
+  const eye = { x: bot.feetPosition.x, y: bot.feetPosition.y + 1.55, z: bot.feetPosition.z };
+  const aim = { x: t.feetPosition.x, y: t.feetPosition.y + (t.state.crouch ? 0.9 : 1.35), z: t.feetPosition.z };
+  const dx = aim.x - eye.x, dy = aim.y - eye.y, dz = aim.z - eye.z, d = Math.hypot(dx, dy, dz);
+  if (d > B.range) return null;
+  const hit = raycast(ctx, eye, { x: dx / d, y: dy / d, z: dz / d }, { distance: d, ignoreEntities: [bot.id] });
+  if (!hit || hit.id === t.id || hit.distance > d - 0.7) return { d, eye, aim };
+  return null;
+}
+function pickGoal(ctx, bot, m, plan, target) {
+  const me = bot.feetPosition, team = bot.state.team, foe = C.spawns[other(team)];
+  const threat = target?.feetPosition ?? m.lastSeen ?? { x: foe.x, z: foe.z * 0.4 };
+  const covers = ctx.place.state._covers ?? [];
+  const good = covers.filter((c) => { const tx = threat.x - c.x, tz = threat.z - c.z, l = Math.hypot(tx, tz) || 1; return (tx * c.shield.x + tz * c.shield.z) / l > 0.5; });
+  const score = (c, w) => d2(c, me) * w.me + d2(c, threat) * w.threat + (ctx.random() * 6);
+  let best = null, bs = Infinity;
+  const pool = good.length ? good : covers;
+  const W = plan === "advance" ? { me: 0.3, threat: 1 } : plan === "cover" ? { me: 1, threat: 0.15 } : plan === "flank" ? { me: 0.2, threat: 0.4 } : { me: 1.5, threat: 0.1 };
+  for (const c of pool) {
+    if (plan === "flank") { const side = (bot.state.slot % 2 ? 1 : -1); if (Math.sign(c.x - threat.x) !== side) continue; }
+    if (plan !== "advance" && d2(c, threat) < 12) continue;
+    const s = score(c, W); if (s < bs) { bs = s; best = c; }
+  }
+  if (!best && plan === "advance") best = { x: threat.x * 0.5 + me.x * 0.5, z: threat.z * 0.5 + me.z * 0.5 };
+  return best ?? { x: me.x, z: me.z };
+}
+function ask(ctx, bot, m, vis, nearest, allies, foes) {
+  m.askAt = ctx.now() + 8000 + ctx.random() * 5000;
+  ctx.job("jev:decide", {
+    state: { role: "soldier in a 5-man squad, desert compound firefight", hp: bot.state.hp, ammo: m.mag, enemiesVisible: vis, nearestEnemyMeters: nearest ? Math.round(nearest) : null, alliesAlive: allies, enemiesAlive: foes, inCover: !!m.inCover, underFireSecondsAgo: m.hurtAt ? Math.round((ctx.now() - m.hurtAt) / 1000) : null, recent: m.recent ?? [] },
+    questions: { act: { type: "choice", instructions: "What does this soldier do for the next ten seconds?", criteria: { cover: "falls back to the nearest wall that shields him and holds", flank: "swings wide to hit the enemy from the side", suppress: "stays put and lays fire on the enemy to pin them", advance: "pushes forward to the next cover toward the enemy" } } },
+  }, "decided", { id: bot.id });
+}
+export function decided(ctx, r, payload) {
+  const m = mem[payload?.id]; if (!m || !r.ok) return;
+  const act = r.data.answers.act; let roll = ctx.random(), pick = act.choice;
+  for (const [o, p] of Object.entries(act.probabilities)) if ((roll -= p) <= 0) { pick = o; break; }
+  m.plan = pick; m.goal = null; m.recent = [...(m.recent ?? []).slice(-3), pick];
+}
+function respawnBot(ctx, b) {
+  const sp = C.spawns[b.state.team], x = sp.x + (b.state.slot - 2) * 3, z = sp.z + (ctx.random() - 0.5) * 3;
+  b.feetPosition = { x, y: (ctx.place.terrain.heightAt(x, z) ?? 0) + 0.3, z };
+  b.velocity = { x: 0, y: 0, z: 0 };
+  b.state.hp = B.hp; b.state.dead = false; b.state.crouch = false; b.state.lastBy = null;
+  b.anim.die = null; b.anim.crouch = null;
+  mem[b.id] = { mag: B.mag, plan: "advance" };
+}
+export function update(ctx, dt) {
+  const P = ctx.place.state, now = ctx.now();
+  if (!ctx.place.players.length) { ctx.sleep(1); return; }
+  if (!P._covers) P._covers = coverPoints(ctx);
+  // seats
+  for (const team of ["blue", "red"]) {
+    const want = P.seats?.[team] ?? 0, have = ctx.query({ tags: ["bot", team], center: { x: 0, y: 0, z: 0 }, radius: 500 });
+    const used = new Set(have.map((b) => b.state.slot));
+    for (let i = 0; have.length < want && i < 5; i++) if (!used.has(i)) { body(ctx, team, i); used.add(i); have.push({}); }
+    if (have.length > want) for (const b of have.slice(want)) if (b.id) ctx.destroy(b.id);
+  }
+  const live = P.phase === "live";
+  const all = ctx.query({ tags: ["bot"], center: { x: 0, y: 0, z: 0 }, radius: 500 });
+  const roundChanged = ctx.self.state.round !== P.roundId;
+  if (roundChanged) ctx.self.state.round = P.roundId;
+  for (const b of all) {
+    const m = (mem[b.id] ??= { mag: B.mag, plan: "advance" });
+    if (roundChanged && P.roundId != null) { respawnBot(ctx, b); continue; }
+    const v = b.velocity;
+    if (b.state.dead) { if (live && now >= (m.respawnAt ?? 0)) respawnBot(ctx, b); else b.velocity = { x: 0, y: v.y + ctx.place.gravity.y * dt, z: 0 }; continue; }
+    if (b.state.hp <= 0) {
+      b.state.dead = true; b.state.deaths = (b.state.deaths ?? 0) + 1; b.state.killedBy = b.state.lastBy ?? null;
+      b.anim.die = { clip: "cdn/clip-die.glb", weight: 10, clampWhenFinished: true };
+      m.respawnAt = now + B.respawnMs; b.velocity = { x: 0, y: 0, z: 0 }; continue;
+    }
+    if (b.state.hitAt && b.state.hitAt !== m.seenHit) { m.seenHit = b.state.hitAt; m.hurtAt = now; if (b.state.hp < 45 && m.plan !== "cover") { m.plan = "cover"; m.goal = null; } }
+    // eyes, a few times a second, staggered
+    if (now >= (m.lookAt ?? 0)) {
+      m.lookAt = now + 280 + ctx.random() * 120;
+      let best = null, bd = Infinity, vis = 0;
+      for (const e of enemiesOf(ctx, b.state.team)) { const s = sees(ctx, b, e); if (s) { vis++; if (s.d < bd) { bd = s.d; best = e; } } }
+      if (best && m.targetId !== best.id) m.spotAt = now;
+      m.targetId = best?.id ?? null; m.vis = vis; m.dist = best ? bd : null;
+      if (best) m.lastSeen = { x: best.feetPosition.x, z: best.feetPosition.z };
+      if (live && now >= (m.askAt ?? now + 1000 * (b.state.slot + 1))) {
+        const foes = enemiesOf(ctx, b.state.team).length, allies = all.filter((o) => o.state.team === b.state.team && !o.state.dead).length;
+        ask(ctx, b, m, vis, bd === Infinity ? null : bd, allies, foes);
+      }
+      if (m.askAt == null) m.askAt = now + 1000 * (b.state.slot + 1);
+    }
+    const target = m.targetId ? (ctx.place.players.find((p) => p.id === m.targetId) ?? ctx.getObject(m.targetId)) : null;
+    // where to stand
+    if (!live) { b.velocity = { x: 0, y: v.y + ctx.place.gravity.y * dt, z: 0 }; continue; }
+    if (!m.goal || now > (m.goalUntil ?? 0)) { m.goal = pickGoal(ctx, b, m, m.plan, target); m.goalUntil = now + 9000; m.route = null; }
+    const me = b.feetPosition, gd = d2(me, m.goal);
+    let vx = 0, vz = 0;
+    const holding = m.plan === "suppress" && target;
+    if (gd > 0.7 && !holding) {
+      if (!m.route || now - m.route.at > 1500 || m.route.partial) {
+        const r = findPath(ctx, me, { x: m.goal.x, y: m.goal.y ?? me.y, z: m.goal.z });
+        m.route = { pts: r.points ?? [], i: 0, at: now, partial: r.partial };
+      }
+      let p = m.route.pts[m.route.i];
+      while (p && d2(me, p) < 0.6 && m.route.i < m.route.pts.length - 1) p = m.route.pts[++m.route.i];
+      p ??= m.goal;
+      const dx = p.x - me.x, dz = p.z - me.z, l = Math.hypot(dx, dz) || 1, sp = B.speed * (target ? 0.75 : 1);
+      vx = (dx / l) * sp; vz = (dz / l) * sp;
+    }
+    m.inCover = gd <= 1.2;
+    b.velocity = { x: vx, y: v.y + ctx.place.gravity.y * dt, z: vz };
+    // face the fight, else the walk
+    const fx = target ? target.feetPosition.x - me.x : vx, fz = target ? target.feetPosition.z - me.z : vz;
+    if (Math.hypot(fx, fz) > 0.01) b.rotation = { yaw: (Math.atan2(-fx, -fz) * 180) / Math.PI };
+    // crouch behind cover while not shooting or reloading
+    const wantCrouch = m.inCover && (!target || now < (m.burstPause ?? 0) || m.reloadUntil > now);
+    if (wantCrouch !== !!b.state.crouch) { b.state.crouch = wantCrouch; b.anim.crouch = wantCrouch ? { clip: "cdn/clip-crouch-idle-loop.glb", weight: 3 } : null; }
+    // the trigger
+    if (m.reloadUntil && now >= m.reloadUntil) { m.reloadUntil = 0; m.mag = B.mag; }
+    if (!target || m.reloadUntil || now - (m.spotAt ?? now) < B.reactionMs || now < (m.nextShot ?? 0)) continue;
+    if (m.burst == null || m.burst <= 0) { if (now < (m.burstPause ?? 0)) continue; m.burst = B.burstMin + Math.floor(ctx.random() * (B.burstMax - B.burstMin + 1)); }
+    m.burst--; m.mag--; m.nextShot = now + B.burstGapMs;
+    if (m.burst <= 0) m.burstPause = now + B.pauseMinMs + ctx.random() * (B.pauseMaxMs - B.pauseMinMs);
+    if (m.mag <= 0) { m.reloadUntil = now + B.reloadMs; m.burst = 0; }
+    fire(ctx, b, m, target);
+  }
+}
+function fire(ctx, b, m, t) {
+  const now = ctx.now(), me = b.feetPosition;
+  const yaw = Math.atan2(t.feetPosition.x - me.x, t.feetPosition.z - me.z);
+  const muzzle = { x: me.x + Math.sin(yaw) * 0.55, y: me.y + 1.4, z: me.z + Math.cos(yaw) * 0.55 };
+  const aim = { x: t.feetPosition.x, y: t.feetPosition.y + (t.state.crouch ? 0.85 : 1.3), z: t.feetPosition.z };
+  const d = Math.hypot(aim.x - muzzle.x, aim.y - muzzle.y, aim.z - muzzle.z);
+  const moving = Math.hypot(b.velocity.x, b.velocity.z) > 1, tMoving = Math.hypot(t.velocity?.x ?? 0, t.velocity?.z ?? 0) > 2;
+  let chance = B.acc * Math.max(0.15, 1 - d / 90) * (moving ? 0.55 : 1) * (tMoving ? 0.7 : 1) * (t.state.crouch ? 0.6 : 1) * (m.plan === "suppress" ? 0.7 : 1);
+  const hitIt = ctx.random() < chance;
+  let end = aim;
+  if (!hitIt) { const s = 0.6 + ctx.random() * 1.6; end = { x: aim.x + (ctx.random() - 0.5) * s, y: aim.y + (ctx.random() - 0.3) * s, z: aim.z + (ctx.random() - 0.5) * s }; }
+  const dx = end.x - muzzle.x, dy = end.y - muzzle.y, dz = end.z - muzzle.z, l = Math.hypot(dx, dy, dz), dir = { x: dx / l, y: dy / l, z: dz / l };
+  ctx.emit("fx", { position: muzzle, script: MUZZLE, params: { dir } }, { audience: { nearby: muzzle, radius: 160 } });
+  ctx.emit("fx", { position: muzzle, script: TRACER, params: { dir, life: Math.max(0.02, l / 420) } }, { audience: { nearby: muzzle, radius: 160 } });
+  ctx.emit("playSound", { clip: d > 45 ? SND.far : SND.shot, position: muzzle, volume: 0.7, pitch: 0.92 + ctx.random() * 0.12, maxDistance: 260 });
+  if (hitIt) {
+    t.state.hp -= B.dmg; t.state.hitAt = now; t.state.hitFrom = { x: me.x, z: me.z };
+    t.state.lastBy = { id: b.id, name: b.state.name, team: b.state.team };
+    ctx.emit("fx", { position: aim, script: STRIKE, params: { normal: { x: -dir.x, y: 0, z: -dir.z } } });
+    ctx.emit("playSound", { clip: SND.flesh, position: aim, volume: 0.5 });
+  } else {
+    const hit = raycast(ctx, muzzle, dir, { distance: l + 25, ignoreEntities: [b.id] });
+    if (hit) { const n = hit.normal ?? { x: 0, y: 1, z: 0 }; ctx.emit("fx", { position: hit.position, script: DUST, params: { normal: n } }); ctx.emit("decal", { position: hit.position, normal: n, texture: "cdn/decal-bullet-hole-concrete.png", size: 0.1, lifetime: 25 }); }
+    if (t.tags?.includes("player")) ctx.emit("playSound", { clip: SND.whiz, position: end, volume: 0.6 }, { audience: { player: t.id } });
+  }
+}
