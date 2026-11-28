@@ -18,7 +18,7 @@ function cylX(ctx, cy, cz, r, x0, x1, seg = 10) {
 
 function container(ctx, p) {
   const w = p.w ?? 6, h = p.h ?? 2.6, d = p.d ?? 2.4, hw = w / 2, hd = d / 2, fine = ctx.lod <= 2;
-  ctx.albedo(ctx.lod <= 2 ? STEEL : null); ctx.metalness(0.45); ctx.roughness(0.75);
+  ctx.albedo(ctx.lod <= 2 && ctx.quality !== "low" && ctx.device?.quality !== "low" ? STEEL : null); ctx.metalness(0.45); ctx.roughness(0.75);
   ctx.color(p.tint ?? "oklch(0.92 0.08 35)");
   box(ctx, -hw + 0.08, 0.1, -hd + 0.04, hw - 0.08, h - 0.08, hd - 0.04); // the skin
   if (!fine) return;
@@ -52,7 +52,7 @@ function container(ctx, p) {
 
 function barrel(ctx, p) {
   const r = p.r ?? 0.3, h = p.h ?? 0.9, fine = ctx.lod <= 2, seg = fine ? 16 : 8;
-  ctx.albedo(ctx.lod <= 2 ? STEEL : null); ctx.metalness(0.5); ctx.roughness(0.65);
+  ctx.albedo(ctx.lod <= 2 && ctx.quality !== "low" && ctx.device?.quality !== "low" ? STEEL : null); ctx.metalness(0.5); ctx.roughness(0.65);
   ctx.color(p.tint ?? "oklch(0.92 0.06 150)");
   if (fine) ctx.smooth();
   cylY(ctx, 0, 0, r, 0.02, h - 0.02, seg);
@@ -71,7 +71,7 @@ function barrier(ctx, p) {
   const len = p.len ?? 3, hl = len / 2;
   // jersey profile (z, y), front half mirrored: wide foot, sloped shin, narrow upright crown
   const prof = [[-0.3, 0], [0.3, 0], [0.3, 0.08], [0.17, 0.33], [0.1, 0.85], [-0.1, 0.85], [-0.17, 0.33], [-0.3, 0.08]];
-  ctx.albedo(ctx.lod <= 2 ? CONCRETE : null); ctx.roughness(0.95);
+  ctx.albedo(ctx.lod <= 2 && ctx.quality !== "low" && ctx.device?.quality !== "low" ? CONCRETE : null); ctx.roughness(0.95);
   ctx.color("oklch(0.95 0.01 80)");
   const segs = ctx.lod <= 1 ? 3 : 1; // chipped joints between castings up close
   for (let s = 0; s < segs; s++) {
@@ -95,7 +95,7 @@ function barrier(ctx, p) {
 
 function wreck(ctx, p) {
   const fine = ctx.lod <= 2;
-  ctx.albedo(ctx.lod <= 2 ? BURNT : null); ctx.metalness(0.55); ctx.roughness(0.9);
+  ctx.albedo(ctx.lod <= 2 && ctx.quality !== "low" && ctx.device?.quality !== "low" ? BURNT : null); ctx.metalness(0.55); ctx.roughness(0.9);
   ctx.color("oklch(0.9 0.02 50)");
   // sagging body on its rims: sills, the tub, a bonnet that slopes down, a boot
   box(ctx, -0.95, 0.28, -2.15, 0.95, 0.85, 2.15);

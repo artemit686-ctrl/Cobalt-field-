@@ -31,7 +31,7 @@ export function geometry(ctx) {
   const { w = 10, d = 8, h = 3.2, ruined = false, stairs = false } = ctx.params ?? {};
   const hw = w / 2, hd = d / 2, fine = ctx.lod <= 2;
   // texture only up close (lod 1); farther the wall is plain painted concrete
-  ctx.albedo(ctx.lod <= 1 ? "cdn/texture-weathered-concrete-wall.png" : null);
+  ctx.albedo(ctx.lod <= 1 && ctx.quality !== "low" && ctx.device?.quality !== "low" ? "cdn/texture-weathered-concrete-wall.png" : null);
   ctx.roughness(0.95);
   ctx.color("oklch(0.93 0.025 75)");
   // footing, sunk into the ground, and the floor slab

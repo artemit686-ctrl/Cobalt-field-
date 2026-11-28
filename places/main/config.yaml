@@ -44,6 +44,7 @@ mode: 3d
 terrain:
   generator: scripts/terrain.js
   kind: heightmap
+  material: {kind: scripted, script: scripts/ground-material.js}
   materials:
     - {albedo: cdn/texture-terrain-desert-sand-realistic-albedo.png, antiTiling: stochastic, id: grass, textureScale: 3, tint: oklch(0.8 0.05 72)}
     - {albedo: cdn/texture-terrain-gravel-realistic-albedo.png, antiTiling: stochastic, id: gravel, textureScale: 2, tint: oklch(0.75 0.03 70)}

@@ -6,7 +6,7 @@ export function geometry(ctx) {
   ctx.roughness(1);
   if (ctx.lod >= 2) { ctx.color("#9a8462"); box(ctx, -len / 2, 0, -0.3, len / 2, rows * 0.19, 0.3); return; }
   ctx.smooth();
-  ctx.albedo(ctx.lod <= 1 ? "cdn/texture-burlap-sandbag-coarse-weave.png" : null);
+  ctx.albedo(ctx.lod <= 1 && ctx.quality !== "low" && ctx.device?.quality !== "low" ? "cdn/texture-burlap-sandbag-coarse-weave.png" : null);
   for (let r = 0; r < rows; r++) {
     const off = r % 2 ? 0.27 : 0, w = 0.56;
     for (let x = -len / 2 + off; x < len / 2 - 0.1; x += w) {
