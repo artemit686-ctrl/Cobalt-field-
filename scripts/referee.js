@@ -2,7 +2,7 @@
 // phase: waiting → live → ending (5 s) → live … → over (8 s) → a fresh match on its own.
 // Mode and map: scripts/lib/match.js (mode = place.state.mode, set by the player who picks it).
 import C from "./lib/data/combat.yml";
-import { MODES, mapOf, modeOf } from "./lib/match.js";
+import { MODES, mapOf, modeOf, isSolo } from "./lib/match.js";
 export const cadence = "200ms";
 const other = (t) => (t === "blue" ? "red" : "blue");
 const BEEP = "cdn/moodboard-realistic-gritty/sfx-c4-bomb-beep-short.mp3";
@@ -118,8 +118,14 @@ export function tick(ctx) {
   const humans = { blue: 0, red: 0 };
   for (const p of players) if (p.state.team) humans[p.state.team]++;
   for (const p of players) if (!p.state.team && p.state.menu === false) { const t = humans.blue <= humans.red ? "blue" : "red"; p.state.team = t; humans[t]++; }
-  const seats = { blue: Math.max(0, M.teamSize - humans.blue), red: Math.max(0, M.teamSize - humans.red) };
+  // bots only on the range copies (creator's ask, 2026-11-28): online seats stay empty, live people alone
+  const solo = isSolo(ctx);
+  const seats = solo ? { blue: Math.max(0, M.teamSize - humans.blue), red: Math.max(0, M.teamSize - humans.red) } : { blue: 0, red: 0 };
   if (!s.seats || s.seats.blue !== seats.blue || s.seats.red !== seats.red) s.seats = seats;
+  // online: no fight until both sides have a person in it
+  const lonely = !solo && (!humans.blue || !humans.red);
+  if (s.lonely !== lonely) s.lonely = lonely;
+  if (lonely) { if (s.phase !== "waiting") s.phase = "waiting"; return; }
   if (s.phase === "waiting") { if (players.some((p) => p.state.menu === false)) startRound(ctx, true); return; }
   if (s.phase === "over") { if (now >= (s.waitSince ?? 0) + 8000) startRound(ctx, true); return; }
   // deaths, from people and bots alike

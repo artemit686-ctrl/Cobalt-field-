@@ -109,6 +109,7 @@ export default function render(ctx, player) {
   const M = MODES[P.mode] ?? MODES.tdm3, bombMode = P.mode === "bomb";
   const wins = P.wins ?? { blue: 0, red: 0 }, tk = P.tickets ?? { blue: 20, red: 20 }, max = M.tickets ?? 20;
   const phase = P.phase ?? "waiting";
+  const waitBanner = P.lonely ? `<div style="position:fixed;top:30%;left:50%;transform:translateX(-50%);pointer-events:none;background:#1a160fdd;border:1px solid #c8b08a88;padding:12px 22px;text-align:center;color:#f3ead8;font-family:inherit;text-shadow:0 1px 2px #000"><div style="font-size:20px;font-weight:900;letter-spacing:3px">ЖДЁМ СОПЕРНИКА</div><div style="font-size:12px;opacity:.8;margin-top:4px">в мультиплеере без ботов · позови друга через Invite</div></div>` : "";
   const bar = (n, c, flip) => `<div style="width:120px;height:6px;background:#0007;border:1px solid #fff3;${flip ? "transform:scaleX(-1)" : ""}"><div style="height:100%;width:${(n / max) * 100}%;background:${c}"></div></div>`;
   let h = `<style>.tpad{display:none}@media (pointer:coarse){.tpad{display:block}}</style><div style="position:fixed;inset:0;pointer-events:none;font-family:inherit;color:#f3ead8;text-shadow:0 1px 2px #000a">`;
   // top: rounds, and tickets (team fights) or the clock and the bomb (bomb rounds)
