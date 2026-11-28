@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "basedOnSpecVersion": 76,
-  "updatedAt": "2026-11-28T18:24:17.838Z",
+  "basedOnSpecVersion": 82,
+  "updatedAt": "2026-11-28T18:32:22.759Z",
   "summary": "Операция Тишина is a multiplayer first-person 3D team shooter in one walled compound, with 3v3 squads, tactical bots, tickets and rounds to three wins. World config wires the player/camera templates, HUD and lighting; procedural battlefield geometry and shared combat/referee systems drive play, while bots use an authored body and the local player carries an authored M4 viewmodel with separate arms and magazine.",
   "scriptPaths": [],
   "places": [
@@ -75,10 +75,10 @@
   "migrationNotes": [
     "scripts/lib/data/combat.yml remains the source for team spawn positions and combat/referee values; teamSize 3 drives 3v3 seats, and player and bots write soldier hp/death fields consumed by sim.js.",
     "Player movement intent, FPS weapon timing/recoil/reload choreography and camera recoil spring are session-local; durable soldier/HUD facts live on soldier state, match facts on ctx.place.state.",
-    "fps.js positions the authored M4 with HIP {x:0.115,y:-0.225,depth:0.55} and HIP_ROT {yaw:0,pitch:3,roll:0}; ADS remains {x:0,y:-0.233,depth:0.25}. The magazine needs its seated MAG_AT offset {x:-0.003,y:-0.043,z:0.009} added to reload motion.",
-    "fps.js reload pose deliberately translates the M4 forward/down and rolls it toward the left hand (current tilt terms: gx -0.05, gy -0.04, gz 0.1, yaw 15, pitch 6, roll 25 times tilt); preserve the pose/reload track and left-hand-to-magazine choreography when adjusting viewmodel offsets.",
-    "The local viewmodel arms remain separate authored assets: right arm stays on the grip and left hand moves to the magazine during reload. Keep their pairing/offsets and magazine visibility/rotation choreography in scripts/fps.js; the M4 muzzle socket is aligned to the authored weapon model.",
-    "Bot bodies use the imported bot-body model re-rigged by art/bot-body/build.py for library locomotion clips; bots.js attaches the procedural rifle and team-colored armband. scripts/gen/rifle.js still serves bots, not the local M4. Match starts from input.pressed.start (HUD padDown('start') and Enter); the fixed left touch stick is configured in world.config.yaml while HUD owns button placement/editing."
+    "scripts/fps.js authored M4 viewmodel: HIP {x:0.115,y:-0.225,depth:0.55}, HIP_ROT {yaw:0,pitch:3,roll:0}; ADS {x:0.0039,y:-0.2282,depth:0.25}, ADS_ROT {yaw:0,pitch:1.12}. ADS rotation aligns the mesh's rear aperture and front post line with the eye axis; preserve the sights-to-crosshair alignment. Magazine seated offset is MAG_AT {x:-0.003,y:-0.043,z:0.009}.",
+    "fps.js reload pose deliberately translates the M4 forward/down and rolls it toward the left hand (current tilt terms: gx -0.05, gy -0.04, gz 0.1, yaw 15, pitch 6, roll 25 times tilt); preserve the pose/reload track and left-hand-to-magazin…",
+    "The local viewmodel arms remain separate authored assets: right arm stays on the grip and left hand moves to the magazine during reload. Keep their pairing/offsets and magazine visibility/rotation choreography in scripts/fps.js; the M4 muz…",
+    "Bot bodies use the imported bot-body model re-rigged by art/bot-body/build.py for library locomotion clips; bots.js attaches the procedural rifle and team-colored armband. scripts/gen/rifle.js still serves bots, not the local M4. Match sta…"
   ],
-  "basedOnManifest": "91dc6eaf1f3b6b3543817d71b3bd278db08ab050ff69d2b869674db4c8335e95"
+  "basedOnManifest": "c1d233ad6c1435d627c05924298f8cd1192937eafe055fde723aee4ffc03204c"
 }
