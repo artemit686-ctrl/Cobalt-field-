@@ -1,11 +1,18 @@
 atmosphere:
   clouds:
-    enabled: false
+    enabled: true
+    altitude: 380
+    color: "#4b525c"
+    density: 0.82
+    opacity: 0.9
+    shadow: 1
+    speed: 3
+    thickness: 450
   fog:
-    far: 380
+    far: 230
     kind: linear
-    near: 120
-    color: oklch(0.78 0.06 65)
+    near: 35
+    color: oklch(0.62 0.02 240)
   look:
     script: scripts/look-default.js
     params:
@@ -19,8 +26,10 @@ atmosphere:
     enabled: false
   timeOfDay: 17.3
   wind:
-    direction: 230
-    speed: 2
+    direction: 250
+    speed: 10
+  rain: 0.8
+  wet: 0.85
 defaultSpawnPoint:
   x: 0
   y:
