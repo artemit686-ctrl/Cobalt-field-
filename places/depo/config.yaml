@@ -14,9 +14,9 @@ atmosphere:
   moon:
     intensity: 1
   sky:
-    kind: realistic
-    model: hosek
-    turbidity: 10
+    kind: gradient # overcast: a flat grey lid, no blue, no sun disc
+    horizon: oklch(0.76 0.015 240)
+    zenith: oklch(0.6 0.02 248)
   stars:
     enabled: false
   sun:
