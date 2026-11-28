@@ -210,8 +210,9 @@ const MAG_AT = { x: -0.003, y: -0.043, z: 0.009 };
 const AK = { body: { id: "/cdn/value.66822db1b70a220cee85546878e7bef6332e5bf026e39863edd9984b486d6846.glb", offset: [0.007, -0.118, -0.111] }, mag: { id: "/cdn/value.927f23483b35faee2ec08eabd265e13fef9650517bf21caf713aa8ac80577f4c.glb", offset: [0, -0.219, -0.146] } }; // art/weapons/ak74/build.py, origin at the grip top
 const RIFLES = {
   m4: { model: "/cdn/value.818edfb3581bf350108ed92c160e810affc930258d876d49f0a90eb923dce168.glb", mag: "/cdn/value.53a5d7faaf3bbee4c55f992700a7fa7634fb5257b250106cad9a32c5f47c47af.glb", muzzle: [0, 0.153, -0.43], HIP, ADS, ADS_ROT, R: R_ARM.at, L: L_ARM.at, MAG: MAG_AT },
-  ak74: { model: AK.body, mag: AK.mag, muzzle: [0, 0.03, -0.64], HIP: { x: 0.115, y: -0.088, depth: 0.16 }, ADS: { x: 0, y: -0.0875, depth: 0.05 }, ADS_ROT: { yaw: 0, pitch: 0.1 },
-    R: { x: 0.03, y: -0.13, z: 0.06 }, L: { x: -0.035, y: 0.0, z: -0.25 }, MAG: { x: 0, y: 0, z: 0 } },
+  ak74: { model: AK.body, mag: AK.mag, muzzle: [0, 0.03, -0.64], HIP: { x: 0.115, y: -0.086, depth: 0.25 }, ADS: { x: 0, y: -0.084, depth: 0.03 }, ADS_ROT: { yaw: 0, pitch: 0.1 },
+    // the arms sit where they sit on the M4, measured from the grip top (the M4's origin is its grip bottom, 0.1 lower)
+    R: { x: 0.036, y: -0.19, z: 0.2 }, L: { x: -0.035, y: -0.135, z: -0.24 }, MAG: { x: 0, y: 0, z: 0 } },
 };
 const ORDER = ["m4", "ak74", "sniper"];
 const REST = { gx: 0, gy: 0, gz: 0, yaw: 0, pitch: 0, roll: 0, hx: 0, hy: 0, hz: 0, mx: 0, my: 0, mz: 0, mr: 0, mp: 0, mv: true };
