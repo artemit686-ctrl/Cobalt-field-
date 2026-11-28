@@ -3,7 +3,7 @@
 import CAMERA from './lib/data/camera.yml'
 const RAD = 180 / Math.PI
 export function update(ctx, dt) {
-  ctx.self.hideLocalPlayer = true
+  ctx.self.hideLocalPlayer = false // your own soldier body draws from your eye: legs and torso, arms and head hidden (fps.js)
   const target = ctx.self.target
   if (!target) return
   const st = ctx.player?.state ?? {}, c = ctx.self.state

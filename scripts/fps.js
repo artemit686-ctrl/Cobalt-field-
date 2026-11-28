@@ -105,6 +105,8 @@ export function onSpawn(ctx) {
   const s = ctx.self.state;
   s.hp ??= C.hp; s.weapon ??= "m4"; s.mag ??= stats(s).mag; s.reserve ??= stats(s).reserve; s.deaths ??= 0;
   s.turnTo = "camera";
+  // in your own eye the body's arms and head step aside for the viewmodel; legs and torso stay, walking under you
+  for (const b of ["LeftShoulder", "RightShoulder", "Neck"]) ctx.self.bones[b] = { ...(ctx.self.bones[b] ?? {}), visibleInFirstPerson: false };
 }
 function startReload(ctx) {
   const s = ctx.self.state, m = g(ctx);
