@@ -118,6 +118,8 @@ export function onInput(ctx, input) {
   const yaw = Math.atan2(a.aimYawSin ?? 0, a.aimYawCos ?? 1), pitch = (a.aimPitchN ?? 0) * 1.2;
   if (m.lastYaw != null) { const dy = Math.atan2(Math.sin(yaw - m.lastYaw), Math.cos(yaw - m.lastYaw)); m.pullX = Math.max(-0.05, Math.min(0.05, m.pullX + dy * 0.9)); m.pullY = Math.max(-0.04, Math.min(0.04, m.pullY - (pitch - m.lastPitch) * 0.7)); }
   m.lastYaw = yaw; m.lastPitch = pitch;
+  // the corner button (or Backspace) stops a running match: the referee sends everyone back to waiting
+  if (input.pressed.stop && (P.phase === "live" || P.phase === "ending")) s.stopAt = now;
   if (s.dead) return;
   const touch = a.touchActive === 1;
   // the corner button (or Enter) starts the fight; between matches too

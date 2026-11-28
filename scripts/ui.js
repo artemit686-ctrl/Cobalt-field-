@@ -100,7 +100,7 @@ export default function render(ctx, player) {
     ${s.crouch ? `<div style="font-size:11px;opacity:.7;margin-top:3px">ПРИСЕД</div>` : ""}</div>`;
   // kill feed, top-left
   const feed = (P.feed ?? []).filter((f) => now - f.at < 7000);
-  h += `<div style="position:absolute;left:14px;top:${phase === "waiting" || phase === "over" ? 62 : 12}px;font-size:12px;display:flex;flex-direction:column;gap:3px">${feed.map((f) => `<div style="background:#000a;padding:2px 7px"><span style="color:${f.kt === me ? AL : EN}">${f.k}</span> ${f.head ? "⌖" : "▸"} <span style="color:${f.vt === me ? AL : EN}">${f.v}</span></div>`).join("")}</div>`;
+  h += `<div style="position:absolute;left:14px;top:${62}px;font-size:12px;display:flex;flex-direction:column;gap:3px">${feed.map((f) => `<div style="background:#000a;padding:2px 7px"><span style="color:${f.kt === me ? AL : EN}">${f.k}</span> ${f.head ? "⌖" : "▸"} <span style="color:${f.vt === me ? AL : EN}">${f.v}</span></div>`).join("")}</div>`;
   // banners
   const banner = (big, small, c = "#f3ead8") => `<div style="position:absolute;left:0;right:0;top:32%;text-align:center"><div style="display:inline-block;background:#120f0add;border-top:2px solid ${c};border-bottom:2px solid ${c};padding:12px 40px"><div style="font-size:34px;font-weight:800;letter-spacing:3px;color:${c}">${big}</div><div style="font-size:14px;opacity:.85;margin-top:4px">${small}</div></div></div>`;
   if (phase === "over" && now - (P.waitSince ?? 0) < 5000) h += banner(wins[me] > wins[them] ? "МАТЧ ВЫИГРАН" : "МАТЧ ПРОИГРАН", `${wins[me]} : ${wins[them]} · НАЧАТЬ МАТЧ в углу — ещё раз`, wins[me] > wins[them] ? AL : EN);
@@ -109,6 +109,8 @@ export default function render(ctx, player) {
   h += touchPad(s);
   // start the match: top-left corner, while no fight runs
   if (phase === "waiting" || phase === "over") h += `<button onpointerdown="padDown(event,'start')" onpointerup="padUp(event,'start')" onpointercancel="padUp(event,'start')" style="pointer-events:auto;touch-action:none;position:absolute;top:10px;left:14px;background:oklch(0.45 0.16 30 / 0.9);border:2px solid #f3ead8aa;color:#f3ead8;font-size:15px;font-weight:800;letter-spacing:1px;padding:11px 18px;font-family:inherit">▶ ${phase === "over" ? "НОВЫЙ МАТЧ" : "НАЧАТЬ МАТЧ"}</button>`;
+  // stop the match: same corner while a fight runs
+  if (phase === "live" || phase === "ending") h += `<button onpointerdown="padDown(event,'stop')" onpointerup="padUp(event,'stop')" onpointercancel="padUp(event,'stop')" style="pointer-events:auto;touch-action:none;position:absolute;top:10px;left:14px;background:#1a160fcc;border:1px solid #c8b08a88;color:#f3ead8;font-size:12px;font-weight:800;letter-spacing:1px;padding:7px 10px;font-family:inherit">■ СТОП</button>`;
   // settings: move and size the touch buttons, keys in Spawn's settings
   h += `<button onclick="padSet({ edit: ${!s.padEdit} })" style="pointer-events:auto;position:absolute;top:10px;right:104px;background:#1a160fcc;border:1px solid #c8b08a88;color:#f3ead8;font-size:12px;padding:7px 10px;font-family:inherit">⚙ КНОПКИ</button>`;
   // full screen toggle, top-right corner

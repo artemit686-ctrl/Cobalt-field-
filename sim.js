@@ -19,6 +19,16 @@ export function tick(ctx) {
   for (const p of ctx.place.players) if (!p.state.team && !p.state.observer) { const t = humans.blue <= humans.red ? "blue" : "red"; p.state.team = t; humans[t]++; }
   const seats = { blue: Math.max(0, C.teamSize - humans.blue), red: Math.max(0, C.teamSize - humans.red) };
   if (!s.seats || s.seats.blue !== seats.blue || s.seats.red !== seats.red) s.seats = seats;
+  // the stop button: anyone ends the running match, back to waiting
+  if (s.phase === "live" || s.phase === "ending") {
+    for (const c of ctx.changed("place.players.*.state.stopAt")) if (c.value && c.value > (s.startedAt ?? 0)) {
+      s.phase = "waiting"; s.waitSince = now; s.winner = null; s.wins = { blue: 0, red: 0 }; s.round = 0;
+      s.tickets = { blue: C.tickets, red: C.tickets };
+      const who = ctx.place.players.find((p) => p.id === c.path.split(".")[2]);
+      s.feed = [...s.feed.slice(-4), { at: now, k: who?.displayName ?? "—", kt: who?.state.team ?? "blue", v: "матч остановлен", vt: who?.state.team ?? "blue" }];
+      return;
+    }
+  }
   // the first press
   if (s.phase === "waiting" || s.phase === "over") {
     for (const c of ctx.changed("place.players.*.state.ready")) if (c.value && c.value > (s.waitSince ?? -1)) { startRound(ctx, true); break; }
