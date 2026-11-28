@@ -28,8 +28,8 @@ const menuBones = (id) => ({ ...MENU_CURL,
 const TILE = "cdn/texture-dirty-cracked-white-subway-wall-tiles.png", CONC = "cdn/texture-cracked-stained-concrete-floor.png";
 function metro(ctx, L, S) {
   const y0 = S.y - 0.3, b = (x, y, z, w, h, d, mat, extra = {}) => ctx.spawn({ ...L, feetPosition: { x: S.x + x, y: y0 + y, z: S.z + z }, primitive: { kind: "box", width: w, height: h, depth: d }, material: mat, castShadow: false, ...extra });
-  const conc = { texture: CONC, wrap: "repeat", repeat: [0.35, 0.35], color: "oklch(0.62 0.01 80)", roughness: 0.95 };
-  const tile = { texture: TILE, wrap: "repeat", repeat: [0.5, 0.5], color: "oklch(0.78 0.02 110)", roughness: 0.5 };
+  const conc = { texture: CONC, wrap: "repeat", repeat: [0.35, 0.35], color: "oklch(0.36 0.01 80)", roughness: 0.95 };
+  const tile = { texture: TILE, wrap: "repeat", repeat: [0.5, 0.5], color: "oklch(0.4 0.02 120)", roughness: 0.6 }; // grimed down: the station sits in half-dark (creator: "мрачным")
   const dark = { color: "oklch(0.2 0.01 250)", roughness: 0.9 };
   const ids = [
     b(0, -0.3, 1.5, 26, 0.3, 11, conc),                       // the platform
@@ -47,7 +47,7 @@ function metro(ctx, L, S) {
     b(2.2, -0.9, -1.47, 1.1, 2.1, 0.05, { color: "oklch(0.1 0 0)" }),
     // the station name on the far wall
     ctx.spawn({ ...L, feetPosition: { x: S.x - 2.5, y: y0 + 2.6, z: S.z - 5.38 }, primitive: { kind: "box", width: 3.6, height: 0.7, depth: 0.05 }, material: { color: "oklch(0.3 0.02 250)" },
-      ui: '<div face="back" class="w-full h-full flex items-center justify-center" style="font-weight:800;letter-spacing:0.2em;font-size:300px;color:#d8d2c0">ТИШИНА</div>' }),
+      ui: '<div face="back" class="w-full h-full flex items-center justify-center" style="font-weight:800;letter-spacing:0.2em;font-size:300px;color:#8a8474">ТИШИНА</div>' }),
     // debris: a toppled bench, a crate, rubble
     b(-3, 0, 4.2, 1.8, 0.45, 0.5, { color: "oklch(0.35 0.05 50)", roughness: 0.9 }, { rotation: { yaw: 25, roll: 12 } }),
     b(-6.5, 0, 0.8, 0.8, 0.8, 0.8, { color: "oklch(0.4 0.05 70)", roughness: 1 }, { rotation: { yaw: 35 } }),
@@ -105,8 +105,8 @@ pop glow n=1 life=1e9 g=flick(4,.35)*flick(11,.15) r=light(<1,.5,.2>,$g*4,7)` } 
 }
 function menuStage(ctx, m, now) {
   const L = { audience: "local", scope: "session" }, S = STAGE;
-  if (!m.stage || m.stageV !== 7 || !m.menuSoldier || !ctx.getObject(m.menuSoldier)) {
-    m.stageV = 7;
+  if (!m.stage || m.stageV !== 8 || !m.menuSoldier || !ctx.getObject(m.menuSoldier)) {
+    m.stageV = 8;
     for (const id of m.stage ?? []) if (ctx.getObject(id)) ctx.destroy(id);
     m.stage = [
       ctx.spawn({ ...L, feetPosition: { x: S.x, y: S.y - 0.3, z: S.z }, primitive: { kind: "cylinder", radiusTop: 1.6, radiusBottom: 1.8, height: 0.3, radialSegments: 40 }, material: { color: "#23241f", roughness: 0.6, metalness: 0.5 } }),
