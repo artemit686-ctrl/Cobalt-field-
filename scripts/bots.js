@@ -218,7 +218,7 @@ function fire(ctx, b, m, t) {
   ctx.emit("fx", { position: muzzle, script: MUZZLE, params: { dir } }, { audience: { nearby: muzzle, radius: 70 } });
   m.shots = (m.shots ?? 0) + 1;
   if (m.shots % 2) ctx.emit("fx", { position: muzzle, script: TRACER, params: { dir, life: Math.max(0.02, l / 420) } }, { audience: { nearby: muzzle, radius: 90 } });
-  ctx.emit("playSound", { clip: d > 45 ? SND.far : (GUN_SND[b.state.weapon] ?? GUN_SND.m4), position: muzzle, volume: 0.7, pitch: 0.92 + ctx.random() * 0.12, maxDistance: 260 });
+  ctx.emit("playSound", { clip: GUN_SND[b.state.weapon] ?? GUN_SND.m4, position: muzzle, volume: d > 45 ? 0.45 : 0.7, pitch: (d > 45 ? 0.85 : 0.94) + ctx.random() * 0.08, maxDistance: 260 });
   if (hitIt) {
     t.state.hp -= B.dmg; t.state.hitAt = now; t.state.hitFrom = { x: me.x, z: me.z }; t.state.hitPow = pushOf(B.dmg);
     t.state.lastBy = { id: b.id, name: b.state.name, team: b.state.team };

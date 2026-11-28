@@ -17,7 +17,7 @@ pop puff burst=3..4 life=.25..0.45 v=<%normal|0,1,0>*(1..2.5)+sdir()*.8 size=.08
 pop thread burst=3 life=.2..0.35 v=sdir()*(1.5..3) size=.012 acc=grav() col=<.3,.28,.2> a=1>0 r=sprite(stalk,alpha,velocity,.015)`;
 // one shot per gun (creator's ask, 2026-11-28): loud, close, each with its own body
 const G = "cdn/moodboard-realistic-gritty/";
-export const GUN_SND_NEW = { // held by today's sound limit: swap in for GUN_SND once they serve
+export const GUN_SND_NEW = {
   m4: G + "sfx-m4-carbine-5-56-gunshot-sharp-powerful-crack-close.mp3",
   ak74: G + "sfx-ak-74-assault-rifle-gunshot-deep-heavy-bark-close.mp3",
   mp5: G + "sfx-mp5-submachine-gun-9mm-gunshot-snappy-punchy-close.mp3",
@@ -28,8 +28,8 @@ export const GUN_SND_NEW = { // held by today's sound limit: swap in for GUN_SND
 };
 // until then: the two shots already made, each gun its own pitch (heavier = lower)
 const CRACK = G + "sfx-rifle-shot-sharp-crack.mp3", BOOM = G + "sfx-sniper-rifle-shot-heavy-boom.mp3";
-export const GUN_SND = { m4: CRACK, ak74: GUN_SND_NEW.ak74, mp5: CRACK, saiga: BOOM, pm: CRACK, glock: CRACK, sniper: BOOM };
-export const GUN_PITCH = { m4: 1, ak74: 1, mp5: 1.18, saiga: 0.72, pm: 1.38, glock: 1.3, sniper: 1 };
+export const GUN_SND = GUN_SND_NEW; // all seven serve now (checked 2026-11-28 22:36); CRACK/BOOM stay as spares
+export const GUN_PITCH = { m4: 1, ak74: 1, mp5: 1, saiga: 1, pm: 1, glock: 1, sniper: 1 };
 export const GUN_VOL = { m4: 0.95, ak74: 1, mp5: 0.85, saiga: 1, pm: 0.8, glock: 0.82, sniper: 1 }; // her picks
 export const SND = {
   sniper: "cdn/moodboard-realistic-gritty/sfx-sniper-rifle-shot-heavy-boom.mp3",
