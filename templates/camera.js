@@ -4,5 +4,7 @@ export const camera = {
   kind: "custom",
   orientation: { source: "look" },
   sensitivity: 3,
+  fov: 70,
+  clip: { near: 0.05, far: 250 },
   state: { pitch: 0, yaw: 0 },
 };
