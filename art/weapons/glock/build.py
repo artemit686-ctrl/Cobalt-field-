@@ -82,14 +82,15 @@ trig = prism("trig", [(47, -9), (48.6, -16), (50.6, -23), (51.4, -28), (50.6, -3
 boolean(trig, box("slot", -1.0, 1.0, 46, 53, -30, -14, None))
 blade = prism("blade", [(47.4, -15), (48.8, -21), (49.4, -28.6), (48.0, -28.8), (47.2, -22), (46.0, -15)], 'x', -0.85, 0.85, PW)
 bevel(trig, 0.9, 2, 30, worn=1)
-A = Vector((12, -12)); dv = Vector((-math.sin(20 * D2R), -math.cos(20 * D2R))); nv = Vector((math.cos(20 * D2R), -math.sin(20 * D2R)))
-tf, tb = A + 21 * nv, A - 26 * nv
-bf, bb = tf + 90 * dv + Vector((0, 0)), tb + 86 * dv
+GA = 18
+A = Vector((16, -12)); dv = Vector((-math.sin(GA * D2R), -math.cos(GA * D2R))); nv = Vector((math.cos(GA * D2R), -math.sin(GA * D2R)))
+tf, tb = A + 20 * nv, A - 22 * nv
+bf, bb = tf + 86 * dv, tb + 82 * dv
 gp = [(32, -9), (tf.x, tf.y), (bf.x - 0.6, bf.y), (bf.x - 3, bf.y - 2.5), (bb.x + 2, bb.y - 1.2), (bb.x, bb.y),
       (tb.x, tb.y), (tb.x - 4.6, tb.y + 0.6), (tb.x - 5.4, tb.y + 2.6), (tb.x - 3, tb.y + 4.6), (-6, -1)]
 grip = prism("grip", gp, 'x', -14.6, 14.6, [stip, polyw])
-gc = [lathe("fg", [(10, -20), (10, 20)], 20, None, T(0, *(tf + dv * t + nv * 7.6)), axis='x') for t in (25, 46, 67)]
-MM = T(0, A.x, A.y) @ R('X', -20)
+gc = [lathe("fg", [(10, -20), (10, 20)], 20, None, T(0, *(tf + dv * t + nv * 7.6)), axis='x') for t in (24, 44, 64)]
+MM = T(0, A.x, A.y) @ R('X', -GA)
 gc.append(prism("well", rrect(-11.4, -16.6, 11.4, 16.6, 3, 4), 'z', -100, -55, None, MM))
 gc.append(box("thumb", -16, -13.6, -6, 26, -40, -22, None))
 boolean(grip, gc)
@@ -150,4 +151,4 @@ print("INFO", json.dumps(info, ensure_ascii=False))
 json.dump(info, open(OUT + "/info.json", "w"), ensure_ascii=False)
 export([body], OUT + "/glock-body.glb"); export([magj], OUT + "/glock-mag.glb")
 if "--proof" in sys.argv:
-    proof([body, magj], "/tmp/glock/proof", (bmn + bmx) / 2, 0.4)
+    print("CENTER", (bmn + bmx) / 2); proof([body, magj], "/tmp/glock/proof", Vector(((bmn + bmx) / 2).tolist()), 0.4)
