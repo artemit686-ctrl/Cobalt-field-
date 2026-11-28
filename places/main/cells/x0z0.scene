@@ -586,7 +586,7 @@ player_c_actor_pa_9de45b835f50d39793df38dc9b01b2e4-primitive-106692:
   feetPosition: {x: -25.56994680018203, y: {terrain: 3.585230131812346}, z: -1.8063595724433354}
   id: player_c_actor_pa_9de45b835f50d39793df38dc9b01b2e4-primitive-106692
   physics: {body: static}
-  primitive: {kind: sphere, radius: 0.6731624682329738}
+  primitive: {kind: sphere, radius: 0.5868989423151444}
   rotation: {w: 0.7071067690849304, x: 0, y: 0.7071067690849304, z: 0}
 squad-brain:
   behavior: scripts/bots.js
