@@ -1,5 +1,5 @@
 # name: the game's name: fill it once you know what this is. description: one line for the box art.
-name: "Операция Тишина"
+name: "Cobalt Field"
 description: ""
 camera: templates/camera.js#camera
 lighting: scripts/lighting.js
