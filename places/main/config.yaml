@@ -1,6 +1,6 @@
 atmosphere:
   clouds:
-    enabled: true
+    enabled: false
     altitude: 380
     color: "#4b525c"
     density: 0.82
