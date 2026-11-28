@@ -114,6 +114,30 @@ function mainMenu(ctx, P, people, s) {
   </div>`;
 }
 const AL = "oklch(0.8 0.12 230)", EN = "oklch(0.72 0.17 30)";
+
+// the minimap (creator's ask): north up, your arrow turns with your look; allies always, enemies only while close and in front of you
+function minimap(ctx, player, P, s, me) {
+  const mk = (ctx.place.mintedFrom ?? player.place ?? "main").replace(/-solo.*$/, ""), MP = MAPS[mk];
+  if (!MP || mk === "range") return "";
+  const pos = player.position ?? { x: 0, z: 0 }, R = Math.max(Math.abs(MP.spawns?.red?.z ?? 60), Math.abs(MP.spawns?.blue?.z ?? 60)) + 10, S = 104;
+  const px = (x) => ((x + R) / (2 * R)) * S, pz = (z) => ((z + R) / (2 * R)) * S;
+  const yaw = player.camera?.rotation?.yaw ?? 0, f = { x: -Math.sin(yaw * Math.PI / 180), z: -Math.cos(yaw * Math.PI / 180) };
+  let g = "";
+  for (const [k, st] of Object.entries(MP.sites ?? {})) g += `<circle cx="${px(st.x)}" cy="${pz(st.z)}" r="${(st.r / (2 * R)) * S + 2}" fill="#ffd27a22" stroke="#ffd27a99"/><text x="${px(st.x)}" y="${pz(st.z) + 3.5}" font-size="10" font-weight="800" fill="#ffd27a" text-anchor="middle">${k}</text>`;
+  for (const t of ["blue", "red"]) { const sp = MP.spawns?.[t]; if (sp) g += `<rect x="${px(sp.x) - 7}" y="${pz(sp.z) - 3}" width="14" height="6" fill="${t === me ? "#5ab0ff33" : "#ff5a3a33"}"/>`; }
+  const dot = (p, c, r) => `<circle cx="${px(p.x).toFixed(1)}" cy="${pz(p.z).toFixed(1)}" r="${r}" fill="${c}" stroke="#000a" stroke-width="1"/>`;
+  for (const o of ctx.query({ tags: ["soldier"], center: { x: pos.x, y: 0, z: pos.z }, radius: 2 * R })) {
+    if (o.id === player.id || o.state?.dead) continue;
+    const team = o.state?.team ?? (o.tags?.includes("red") ? "red" : o.tags?.includes("blue") ? "blue" : null), p = o.feetPosition;
+    if (!team || !p) continue;
+    if (team === me) g += dot(p, "#5ab0ff", 2.6);
+    else { const dx = p.x - pos.x, dz = p.z - pos.z, d = Math.hypot(dx, dz); if (d < 30 && (dx * f.x + dz * f.z) / (d || 1) > 0.5) g += dot(p, "#ff5a3a", 2.6); }
+  }
+  const b = P.bomb; if (b && (b.state === "planted" || b.state === "dropped") && b.at) g += `<text x="${px(b.at.x)}" y="${pz(b.at.z) + 4}" font-size="11" text-anchor="middle">💣</text>`;
+  const a = `translate(${px(pos.x).toFixed(1)},${pz(pos.z).toFixed(1)}) rotate(${(-yaw).toFixed(0)})`;
+  g += `<g transform="${a}"><path d="M0,-6 L4,4 L0,2 L-4,4 Z" fill="#fff" stroke="#000" stroke-width="1"/></g>`;
+  return `<div style="position:absolute;left:8px;top:50px;width:${S}px;height:${S}px;background:#0d0b08b8;border:1px solid #c8b08a66;border-radius:6px;overflow:hidden;pointer-events:none"><svg width="${S}" height="${S}" viewBox="0 0 ${S} ${S}"><line x1="0" y1="${S / 2}" x2="${S}" y2="${S / 2}" stroke="#ffffff14"/><line x1="${S / 2}" y1="0" x2="${S / 2}" y2="${S}" stroke="#ffffff14"/>${g}</svg></div>`;
+}
 export default function render(ctx, player) {
   const P = ctx.place.state ?? {}, s = player.state ?? {}, now = ctx.now();
   if (s.menu !== false) return mainMenu(ctx, P, ctx.place.players?.length ?? 1, s);
@@ -124,6 +148,7 @@ export default function render(ctx, player) {
   const waitBanner = P.lonely ? `<div style="position:fixed;top:30%;left:50%;transform:translateX(-50%);pointer-events:none;background:#1a160fdd;border:1px solid #c8b08a88;padding:12px 22px;text-align:center;color:#f3ead8;font-family:inherit;text-shadow:0 1px 2px #000"><div style="font-size:20px;font-weight:900;letter-spacing:3px">ЖДЁМ СОПЕРНИКА</div><div style="font-size:12px;opacity:.8;margin-top:4px">в мультиплеере без ботов · позови друга через Invite</div></div>` : "";
   const bar = (n, c, flip) => `<div style="width:120px;height:6px;background:#0007;border:1px solid #fff3;${flip ? "transform:scaleX(-1)" : ""}"><div style="height:100%;width:${(n / max) * 100}%;background:${c}"></div></div>`;
   let h = `<style>.tpad{display:none}@media (pointer:coarse){.tpad{display:block}}</style><div style="position:fixed;inset:0;pointer-events:none;font-family:inherit;color:#f3ead8;text-shadow:0 1px 2px #000a">`;
+  h += minimap(ctx, player, P, s, me);
   // top: rounds, and tickets (team fights) or the clock and the bomb (bomb rounds)
   const left = P.roundEndsAt ? Math.max(0, Math.ceil((P.roundEndsAt - now) / 1000)) : null, clock = left == null ? "" : `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`;
   const side = (t) => (t === "red" ? "АТАКА" : "ЗАЩИТА");
