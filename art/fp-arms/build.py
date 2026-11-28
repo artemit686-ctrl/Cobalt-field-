@@ -21,14 +21,19 @@ for k, S in SIDES.items():
     for chain in S["fingers"]:
         for j, n in enumerate(chain): turn(find(n), (0, 1, 0), S["sign"] * (45 if j == 0 else 60))
     for n in S["thumb"]: turn(find(n), (0, 0, 1), -S["sign"] * 25)
-    turn(find(S["elbow"]), (1, 0, 0), 95)   # forearm forward
 bpy.context.view_layer.update()
 def head(n): return arm.matrix_world @ arm.pose.bones[find(n)].head
 dg = bpy.context.evaluated_depsgraph_get()
 meshes = [o for o in bpy.data.objects if o.type == "MESH"]
 out = {}
 for m in meshes:
+    # the upper arm stays out of the viewmodel: drop what rides the shoulder bone more than the forearm
+    up = {g.index for g in m.vertex_groups if g.name.startswith(("joint_00", "joint24_"))}
+    drop = {v.index for v in m.data.vertices if sum(g.weight for g in v.groups if g.group in up) > 0.5}
     ev = m.evaluated_get(dg); me = bpy.data.meshes.new_from_object(ev, depsgraph=dg)
+    import bmesh
+    bm = bmesh.new(); bm.from_mesh(me); bm.verts.ensure_lookup_table()
+    bmesh.ops.delete(bm, geom=[bm.verts[i] for i in drop if i < len(bm.verts)], context="VERTS"); bm.to_mesh(me); bm.free()
     me.transform(m.matrix_world)
     cx = sum(v.co.x for v in me.vertices) / len(me.vertices)
     side = "L" if cx < 0 else "R"
