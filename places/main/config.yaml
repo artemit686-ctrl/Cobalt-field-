@@ -36,7 +36,7 @@ gravity:
 # 3d: the engine draws this place, so it needs 3D graphics to open. A game that is only its HTML screen is mode ui.
 mode: 3d
 terrain:
-  generator: scripts/flat-starter-terrain.js
+  generator: scripts/terrain.js
   kind: heightmap
   materials:
     - {albedo: cdn/texture-terrain-sand-realistic-albedo.png, id: grass, pbr: true, tint: oklch(0.74 0.06 70)}
