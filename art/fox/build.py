@@ -20,7 +20,7 @@ body = bpy.context.view_layer.objects.active
 bpy.ops.object.parent_clear(type="CLEAR_KEEP_TRANSFORM")
 bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
 bpy.ops.object.mode_set(mode="EDIT"); bpy.ops.mesh.select_all(action="SELECT"); bpy.ops.mesh.remove_doubles(threshold=0.0005); bpy.ops.object.mode_set(mode="OBJECT")
-dec = body.modifiers.new("dec", "DECIMATE"); dec.ratio = 45000 / 495244; dec.use_collapse_triangulate = True
+dec = body.modifiers.new("dec", "DECIMATE"); dec.ratio = 12000 / 495244; dec.use_collapse_triangulate = True
 bpy.ops.object.modifier_apply(modifier="dec")
 # 1.7 m tall, feet at 0, centred
 zs = [v.co.z for v in body.data.vertices]; s = 1.7 / (max(zs) - min(zs))
@@ -29,8 +29,8 @@ xs=[v.co.x for v in body.data.vertices]; ys=[v.co.y for v in body.data.vertices]
 body.location = (-(min(xs)+max(xs))/2, -(min(ys)+max(ys))/2, -min(zs)); bpy.ops.object.transform_apply(location=True)
 bpy.ops.object.shade_smooth()
 # one clean material: base colour + normal, 2048
-img = bpy.data.images["Image_0"]; img.scale(2048, 2048)
-nimg = bpy.data.images["Image_2"]; nimg.scale(1024, 1024)
+img = bpy.data.images["Image_0"]; img.scale(1024, 1024)
+nimg = bpy.data.images["Image_2"]; nimg.scale(512, 512)
 nt = mat.node_tree
 for n in list(nt.nodes): nt.nodes.remove(n)
 out = nt.nodes.new("ShaderNodeOutputMaterial"); b = nt.nodes.new("ShaderNodeBsdfPrincipled")
