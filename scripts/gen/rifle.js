@@ -3,6 +3,7 @@
 // params.hands: first-person spec-ops hands: tan gloves with knuckle pads, fingers wrapped on grip and handguard,
 // multicam sleeves with a watch on the left wrist.
 import { box, cylZ, cylY } from "./shapes.js";
+import { leftHand as roundLeft, rightHand as roundRight } from "./hands.js";
 function camo(ctx, x0, y0, z0, x1, y1, z1, rnd) {
   ctx.color("#6b6a4b"); box(ctx, x0, y0, z0, x1, y1, z1);
   const cols = ["#8a7a55", "#4a4a33", "#a39572", "#5d5a3c", "#3b3a2a"];
@@ -15,37 +16,7 @@ function camo(ctx, x0, y0, z0, x1, y1, z1, rnd) {
     else box(ctx, x0 + (x1 - x0) * rnd() * 0.5, y1, zc, Math.min(x1, x0 + (x1 - x0) * 0.5 + w), y1 + e, Math.min(z1, zc + l));
   }
 }
-function leftHand(ctx, fine, rnd) {
-  const seg = (x0, y0, z0, x1, y1, z1) => box(ctx, x0, y0, z0, x1, y1, z1);
-  ctx.metalness(0); ctx.roughness(0.88);
-  const glove = "#7d6b4d", leather = "#5a4a35", pad = "#2f2a22", seam = "#3d3427";
-  // LEFT HAND wrapped on the handguard: palm under, thumb along the left rail, four fingers over the top and down the right
-  ctx.color(leather); seg(-0.046, -0.03, -0.322, 0.004, 0.006, -0.218);          // palm leather
-  ctx.color(glove); seg(-0.056, -0.028, -0.32, -0.032, 0.05, -0.22);           // heel of the hand on the left side
-  ctx.color(seam); seg(-0.0565, 0.0, -0.32, -0.0555, 0.003, -0.22);
-  // thumb: two segments forward along the rail, tip pad
-  ctx.color(glove); seg(-0.046, 0.04, -0.3, -0.03, 0.06, -0.26); seg(-0.044, 0.044, -0.34, -0.031, 0.06, -0.3);
-  ctx.color(leather); seg(-0.043, 0.046, -0.352, -0.032, 0.059, -0.34);
-  for (let i = 0; i < 4; i++) {
-    const z = -0.318 + i * 0.025, wdt = i === 3 ? 0.017 : 0.02, k = i === 3 ? 0.85 : 1;
-    ctx.color(glove);
-    seg(-0.028, 0.07, z, 0.006, 0.085 * k + 0.0, z + wdt);                     // proximal over the top
-    ctx.color(seam); seg(0.006, 0.07, z, 0.009, 0.086, z + wdt);                  // knuckle crease
-    ctx.color(glove); seg(0.009, 0.068, z + 0.001, 0.031, 0.084, z + wdt - 0.001); // middle
-    seg(0.031, 0.03, z + 0.001, 0.047, 0.08, z + wdt - 0.001);                    // down the right side
-    ctx.color(leather); seg(0.032, 0.012, z + 0.002, 0.045, 0.03, z + wdt - 0.002); // fingertip
-    ctx.color(pad); if (fine) { seg(0.047, 0.05, z + 0.002, 0.052, 0.074, z + wdt - 0.002); seg(-0.006, 0.085, z + 0.002, 0.004, 0.089, z + wdt - 0.002); } // armoured knuckles
-  }
-  ctx.color(pad); seg(-0.062, 0.0, -0.31, -0.056, 0.042, -0.235);                // hard pad on the back
-  ctx.color("#2a2921"); seg(-0.072, -0.045, -0.225, -0.004, 0.032, -0.19);
-  ctx.color("#1e1d18"); seg(-0.075, -0.02, -0.215, -0.071, 0.02, -0.195);
-  camo(ctx, -0.115, -0.09, -0.2, -0.02, 0.02, 0.06, rnd);
-  camo(ctx, -0.2, -0.2, 0.04, -0.075, -0.06, 0.36, rnd);
-  // watch on the left wrist: strap, case, lit face
-  ctx.color("#151515"); seg(-0.077, -0.034, -0.19, -0.064, 0.034, -0.165);
-  ctx.metalness(0.6); ctx.color("#222"); seg(-0.08, -0.016, -0.189, -0.075, 0.016, -0.166);
-  ctx.metalness(0); ctx.color("#2e3a2c"); ctx.emissive("#3f6a3f"); seg(-0.0815, -0.011, -0.185, -0.08, 0.011, -0.17); ctx.emissive(null);
-}
+function leftHand(ctx, fine, rnd) { roundLeft(ctx, fine); }
 function mag(ctx, fine) {
   // curved PMAG with ribs
   ctx.metalness(0.05); ctx.roughness(0.9); ctx.color("#232425");
@@ -141,29 +112,5 @@ export function geometry(ctx) {
   // a finger: three phalanges, each a little narrower, joints with a dark crease, a leather tip
   const seg = (x0, y0, z0, x1, y1, z1) => { box(ctx, x0, y0, z0, x1, y1, z1); };
   if (!split) leftHand(ctx, fine, rnd);
-  // RIGHT HAND on the pistol grip
-  ctx.color(leather); seg(-0.02, -0.115, 0.115, 0.022, -0.03, 0.15);            // palm
-  ctx.color(glove); seg(-0.024, -0.112, 0.13, 0.026, -0.02, 0.16);             // back of the hand
-  ctx.color(pad); if (fine) { seg(0.026, -0.1, 0.13, 0.03, -0.04, 0.155); seg(-0.03, -0.1, 0.13, -0.024, -0.04, 0.155); }
-  for (let i = 0; i < 3; i++) {
-    const y = -0.107 + i * 0.025;
-    ctx.color(glove); seg(0.012, y, 0.075, 0.026, y + 0.021, 0.115);            // proximal down the right side
-    ctx.color(seam); seg(0.012, y, 0.072, 0.026, y + 0.021, 0.075);
-    ctx.color(glove); seg(-0.02, y, 0.056, 0.024, y + 0.021, 0.072);            // middle across the front
-    ctx.color(leather); seg(-0.024, y + 0.002, 0.06, -0.016, y + 0.019, 0.085); // tips on the left
-  }
-  // index finger straight along the frame above the trigger guard, three segments
-  ctx.color(glove); seg(0.017, -0.03, 0.04, 0.03, -0.014, 0.09); ctx.color(seam); seg(0.017, -0.03, 0.037, 0.03, -0.014, 0.04);
-  ctx.color(glove); seg(0.018, -0.029, 0.005, 0.029, -0.015, 0.037); ctx.color(leather); seg(0.019, -0.028, -0.012, 0.028, -0.016, 0.005);
-  // thumb over the left of the receiver
-  ctx.color(glove); seg(-0.034, -0.012, 0.09, -0.021, 0.012, 0.14); seg(-0.033, -0.008, 0.06, -0.022, 0.01, 0.09);
-  ctx.color(leather); seg(-0.032, -0.006, 0.048, -0.023, 0.008, 0.06);
-  // cuffs with velcro tabs
-  ctx.color("#2a2921"); seg(-0.032, -0.135, 0.155, 0.036, -0.018, 0.19);
-  ctx.color("#1e1d18"); seg(0.036, -0.11, 0.16, 0.04, -0.06, 0.185);
-  // multicam sleeves back to the elbows, a shoulder-pocket flap on the right
-  camo(ctx, -0.035, -0.15, 0.18, 0.05, -0.03, 0.42, rnd);
-  camo(ctx, 0.01, -0.28, 0.38, 0.14, -0.12, 0.64, rnd);
-  ctx.color("#585638"); seg(0.14, -0.25, 0.42, 0.146, -0.16, 0.52);
-  ctx.color("#3f3e2a"); seg(0.146, -0.18, 0.43, 0.15, -0.16, 0.51);
+  roundRight(ctx, fine);
 }
