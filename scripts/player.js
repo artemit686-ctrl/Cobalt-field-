@@ -2,8 +2,21 @@
 import PLAYER from './lib/data/player.yml'
 import C from './lib/data/combat.yml'
 function walkOf(ctx) { return (ctx.self.session['player.js'] ??= {}) }
+// the touch-button editor (scripts/ui.js) sends its edits here as the "pad" action
+const PAD_KEYS = ['fire', 'aim', 'reload', 'jump', 'crouch']
+function padEdit(ctx, d) {
+  const s = ctx.self.state, pad = { ...(s.pad ?? {}) }
+  if (d.edit != null) s.padEdit = !!d.edit
+  if (d.keys) ctx.emit('openSettings', { page: 'keys' })
+  if (d.reset) { s.pad = {}; return }
+  if (typeof d.size === 'number') pad.size = Math.max(0.6, Math.min(1.8, d.size))
+  if (typeof d.alpha === 'number') pad.alpha = Math.max(0.2, Math.min(1, d.alpha))
+  if (PAD_KEYS.includes(d.k) && typeof d.x === 'number' && typeof d.y === 'number') pad[d.k] = { x: Math.max(3, Math.min(97, d.x)), y: Math.max(3, Math.min(97, d.y)) }
+  if (d.edit == null && !d.keys) s.pad = pad
+}
 export function onInput(ctx, input) {
   const s = ctx.self.state
+  if (input.pressed.pad && input.actionData?.pad) padEdit(ctx, input.actionData.pad)
   const facingSin = input.axes.aimYawSin ?? 0, facingCos = input.axes.aimYawCos ?? 1
   const moveX = input.axes.moveX ?? 0, moveZ = input.axes.moveZ ?? 0
   const mag = Math.hypot(moveX, moveZ), nx = mag > 1 ? moveX / mag : moveX, nz = mag > 1 ? moveZ / mag : moveZ

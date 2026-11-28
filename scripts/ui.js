@@ -1,5 +1,51 @@
 // The HUD: score and tickets on top, crosshair and hitmarker, hurt arrow, health bottom-left,
 // magazine bottom-left above it (the right side is your thumbs'), the feed, banners for each phase.
+
+// ---- touch buttons: drawn here so each player can drag them and size them (saved in player.state.pad) ----
+const PAD = {
+  fire: { label: "ОГОНЬ", x: 80, y: 70, d: 96, hot: true },
+  aim: { label: "ПРИЦЕЛ", x: 67, y: 85, d: 66 },
+  reload: { label: "ПЕРЕЗАР", x: 80, y: 44, d: 62 },
+  jump: { label: "ПРЫЖОК", x: 91, y: 89, d: 62 },
+  crouch: { label: "ПРИСЕД", x: 55, y: 89, d: 62 },
+};
+let grab = null; // { k, x, y } while a finger drags a button in the editor
+export function padDown(e, k) { e.preventDefault(); sendAction(k, undefined, { down: true }); }
+export function padUp(e, k) { e.preventDefault(); sendAction(k, undefined, { down: false }); }
+export function padGrab(e, k) { e.preventDefault(); e.currentTarget.setPointerCapture?.(e.pointerId); grab = { k, x: (e.clientX / innerWidth) * 100, y: (e.clientY / innerHeight) * 100 }; padMove(e); }
+export function padMove(e) {
+  if (!grab) return;
+  grab.x = (e.clientX / innerWidth) * 100; grab.y = (e.clientY / innerHeight) * 100;
+  const el = document.getElementById("pad-" + grab.k); if (el) { el.style.left = grab.x + "%"; el.style.top = grab.y + "%"; }
+}
+export function padDrop() { if (!grab) return; sendAction("pad", { k: grab.k, x: grab.x, y: grab.y }); const g = grab; setTimeout(() => { if (grab === g) grab = null; }, 400); }
+export function padSet(v) { sendAction("pad", v); }
+function touchPad(s) {
+  const L = s.pad ?? {}, size = L.size ?? 1, alpha = L.alpha ?? 0.75, edit = !!s.padEdit;
+  let h = `<div class="tpad" style="position:absolute;inset:0">`;
+  for (const [k, b] of Object.entries(PAD)) {
+    const at = grab?.k === k ? grab : L[k] ?? b, d = Math.round(b.d * size);
+    const on = k === "aim" ? s.ads : k === "crouch" ? s.crouch : false;
+    const bg = b.hot ? `oklch(0.45 0.16 30 / ${alpha})` : on ? `oklch(0.62 0.1 75 / ${alpha})` : `oklch(0.22 0.02 80 / ${alpha * 0.8})`;
+    const ev = edit
+      ? `onpointerdown="padGrab(event,'${k}')" onpointermove="padMove(event)" onpointerup="padDrop()" onpointercancel="padDrop()"`
+      : `onpointerdown="padDown(event,'${k}')" onpointerup="padUp(event,'${k}')" onpointercancel="padUp(event,'${k}')" onpointerleave="padUp(event,'${k}')"`;
+    h += `<button id="pad-${k}" data-interactive ${ev} style="pointer-events:auto;touch-action:none;position:absolute;left:${at.x}%;top:${at.y}%;width:${d}px;height:${d}px;transform:translate(-50%,-50%);border-radius:50%;background:${bg};border:2px ${edit ? "dashed oklch(0.9 0.15 85)" : `solid oklch(0.85 0.1 75 / ${Math.min(1, alpha + 0.15)})`};color:oklch(0.96 0.03 85 / ${Math.min(1, alpha + 0.25)});font-family:inherit;font-weight:800;font-size:${Math.round(Math.max(10, d * 0.17))}px;letter-spacing:.03em;user-select:none;-webkit-user-select:none">${b.label}</button>`;
+  }
+  if (edit) {
+    h += `<div data-interactive style="pointer-events:auto;position:absolute;left:50%;top:14px;transform:translateX(-50%);background:#1a160fee;border:2px solid #c8b08a;padding:10px 14px;display:flex;flex-direction:column;gap:8px;min-width:280px;font-size:13px">
+      <div style="font-weight:800;letter-spacing:2px;color:#ffd9a0">НАСТРОЙКА КНОПОК</div>
+      <div style="opacity:.8">тащи любую кнопку пальцем туда, где удобно</div>
+      <label style="display:flex;align-items:center;gap:8px">РАЗМЕР <input type="range" min="0.6" max="1.8" step="0.05" value="${size}" onchange="padSet({ size: +this.value })" style="flex:1"></label>
+      <label style="display:flex;align-items:center;gap:8px">ПРОЗРАЧН. <input type="range" min="0.2" max="1" step="0.05" value="${alpha}" onchange="padSet({ alpha: +this.value })" style="flex:1"></label>
+      <div style="display:flex;gap:6px">
+        <button onclick="padSet({ reset: true })" style="flex:1;padding:7px;background:#3a2f22;border:1px solid #c8b08a88;color:#f3ead8;font-family:inherit">СБРОС</button>
+        <button onclick="padSet({ keys: true })" style="flex:1;padding:7px;background:#3a2f22;border:1px solid #c8b08a88;color:#f3ead8;font-family:inherit">КЛАВИШИ</button>
+        <button onclick="padSet({ edit: false })" style="flex:1;padding:7px;background:#5a7a3a;border:1px solid #c8e08a;color:#fff;font-family:inherit;font-weight:800">ГОТОВО</button>
+      </div></div>`;
+  }
+  return h + `</div>`;
+}
 const AL = "oklch(0.8 0.12 230)", EN = "oklch(0.72 0.17 30)";
 export default function render(ctx, player) {
   const P = ctx.place.state ?? {}, s = player.state ?? {}, now = ctx.now();
@@ -7,7 +53,7 @@ export default function render(ctx, player) {
   const wins = P.wins ?? { blue: 0, red: 0 }, tk = P.tickets ?? { blue: 20, red: 20 }, max = 20;
   const phase = P.phase ?? "waiting";
   const bar = (n, c, flip) => `<div style="width:120px;height:6px;background:#0007;border:1px solid #fff3;${flip ? "transform:scaleX(-1)" : ""}"><div style="height:100%;width:${(n / max) * 100}%;background:${c}"></div></div>`;
-  let h = `<div style="position:fixed;inset:0;pointer-events:none;font-family:inherit;color:#f3ead8;text-shadow:0 1px 2px #000a">`;
+  let h = `<style>.tpad{display:none}@media (pointer:coarse){.tpad{display:block}}</style><div style="position:fixed;inset:0;pointer-events:none;font-family:inherit;color:#f3ead8;text-shadow:0 1px 2px #000a">`;
   // top: rounds and tickets
   h += `<div style="position:absolute;top:10px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;background:#1a160fcc;padding:6px 12px;border:1px solid #c8b08a55">
     <div style="text-align:right"><div style="font-size:11px;color:${AL}">АЛЬФА · ${tk[me]}</div>${bar(tk[me], AL, true)}</div>
@@ -50,6 +96,9 @@ export default function render(ctx, player) {
   else if (phase === "over") h += banner(wins[me] > wins[them] ? "МАТЧ ВЫИГРАН" : "МАТЧ ПРОИГРАН", `${wins[me]} : ${wins[them]} · жми ОГОНЬ для нового матча`, wins[me] > wins[them] ? AL : EN);
   else if (phase === "ending") h += banner(P.winner === me ? "РАУНД ЗА НАМИ" : "РАУНД ПОТЕРЯН", `счёт ${wins[me]} : ${wins[them]}`, P.winner === me ? AL : EN);
   if (s.dead) h += `<div style="position:absolute;left:0;right:0;top:58%;text-align:center;font-size:18px;color:#ff8a6a">УБИТ${s.killedBy ? ` · ${s.killedBy.name}` : ""}</div>`;
+  h += touchPad(s);
+  // settings: move and size the touch buttons, keys in Spawn's settings
+  h += `<button onclick="padSet({ edit: ${!s.padEdit} })" style="pointer-events:auto;position:absolute;top:10px;right:104px;background:#1a160fcc;border:1px solid #c8b08a88;color:#f3ead8;font-size:12px;padding:7px 10px;font-family:inherit">⚙ КНОПКИ</button>`;
   // full screen toggle, top-right corner
   h += `<button onclick="document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()" style="pointer-events:auto;position:absolute;top:10px;right:14px;background:#1a160fcc;border:1px solid #c8b08a88;color:#f3ead8;font-size:12px;padding:7px 10px;font-family:inherit">⛶ ЭКРАН</button>`;
   return h + `</div>`;
