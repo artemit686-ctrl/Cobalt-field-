@@ -144,7 +144,12 @@ export function update(ctx, dt) {
   const s = ctx.self.state, m = g(ctx), now = ctx.now(), P = ctx.place.state;
   if (!ctx.self.isLocal) return;
   // the viewmodel, mine alone
-  if (!m.gunId || !ctx.getObject(m.gunId)) {
+  // a viewmodel from an older build (left hand baked into the gun) is replaced once
+  const VM = 2;
+  if (m.gunId && m.vm !== VM) { for (const id of [m.gunId, m.handId, m.magId]) if (id && ctx.getObject(id)) ctx.destroy(id); m.gunId = m.handId = m.magId = null; }
+  if (!m.gunId || !ctx.getObject(m.gunId) || !m.handId || !ctx.getObject(m.handId)) {
+    for (const id of [m.gunId, m.handId, m.magId]) if (id && ctx.getObject(id)) ctx.destroy(id);
+    m.vm = VM;
     m.gunId = ctx.spawn({ audience: "local", scope: "session", interpolation: null, castShadow: false, feetPosition: { attach: "camera", ...HIP, fov: 52 },
       primitive: { kind: "scripted", script: "scripts/gen/rifle.js", params: { hands: true, split: true }, sockets: { muzzle: [0, 0.04, -0.67] } } });
     s.gunId = m.gunId;
