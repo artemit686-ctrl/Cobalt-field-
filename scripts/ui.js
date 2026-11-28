@@ -4,14 +4,14 @@ import { MAPS, MODES } from "./lib/match.js";
 
 // ---- touch buttons: drawn here so each player can drag them and size them (saved in player.state.pad) ----
 const PAD = {
-  fire: { label: "ОГОНЬ", x: 80, y: 70, d: 96, hot: true },
-  aim: { label: "ПРИЦЕЛ", x: 67, y: 85, d: 66 },
-  reload: { label: "ПЕРЕЗАР", x: 80, y: 44, d: 62 },
-  jump: { label: "ПРЫЖОК", x: 91, y: 89, d: 62 },
-  crouch: { label: "ПРИСЕД", x: 55, y: 89, d: 62 },
-  sprint: { label: "БЕГ", x: 67, y: 62, d: 60 },
-  swap: { label: "СМЕНА", x: 91, y: 62, d: 58 },
-  fly: { label: "ПОЛЁТ", x: 91, y: 38, d: 58 },
+  fire: { icon: "/cdn/value.7d627c800b4993a517b78c96411e31dc9b8799ef880d93a4663c9911f87ad3a3.png", label: "ОГОНЬ", x: 80, y: 70, d: 96, hot: true },
+  aim: { icon: "/cdn/value.be43e3a4f340c5d88cf260990a6458d1fd7a09e1f29bee98085917731c8040b5.png", label: "ПРИЦЕЛ", x: 67, y: 85, d: 66 },
+  reload: { icon: "/cdn/value.0864f60def9ff218e01904f0d9e4204f1aac4fd98a79d9bca77bfc9b48e1e68e.png", label: "ПЕРЕЗАР", x: 80, y: 44, d: 62 },
+  jump: { icon: "/cdn/value.1d5950353c066d726469ca0121909144526d16d2d417c710fc8e435856520cd3.png", label: "ПРЫЖОК", x: 91, y: 89, d: 62 },
+  crouch: { icon: "/cdn/value.877c665dc90986786f79093d669c76dd1f3ae8c1f767ba5ca48bb64ac91fb0b4.png", label: "ПРИСЕД", x: 55, y: 89, d: 62 },
+  sprint: { icon: "/cdn/value.04ddff2d4c060e43dede257f77de89312915180e9115a183c1fef05266bd55a1.png", label: "БЕГ", x: 67, y: 62, d: 60 },
+  swap: { icon: "/cdn/value.95ee94c19548508a760f9ccfc3a8742edb63dbed1de8a0364351f1f6cc394fee.png", label: "СМЕНА", x: 91, y: 62, d: 58 },
+  fly: { icon: "/cdn/value.4095ee1aee8f8e3d86bf2b2a1c67721d22df02b08f6b6fee9acbb7d3098a038e.png", label: "ПОЛЁТ", x: 91, y: 38, d: 58 },
 };
 let grab = null; // { k, x, y } while a finger drags a button in the editor
 export function padDown(e, k) { e.preventDefault(); sendAction(k, undefined, { down: true }); }
@@ -34,7 +34,7 @@ function touchPad(s) {
     const ev = edit
       ? `onpointerdown="padGrab(event,'${k}')" onpointermove="padMove(event)" onpointerup="padDrop()" onpointercancel="padDrop()"`
       : `onpointerdown="padDown(event,'${k}')" onpointerup="padUp(event,'${k}')" onpointercancel="padUp(event,'${k}')" onpointerleave="padUp(event,'${k}')"`;
-    h += `<button id="pad-${k}" data-interactive ${ev} style="pointer-events:auto;touch-action:none;position:absolute;left:${at.x}%;top:${at.y}%;width:${d}px;height:${d}px;transform:translate(-50%,-50%);border-radius:50%;background:${bg};border:2px ${edit ? "dashed oklch(0.9 0.15 85)" : `solid oklch(0.85 0.1 75 / ${Math.min(1, alpha + 0.15)})`};color:oklch(0.96 0.03 85 / ${Math.min(1, alpha + 0.25)});font-family:inherit;font-weight:800;font-size:${Math.round(Math.max(10, d * 0.17))}px;letter-spacing:.03em;user-select:none;-webkit-user-select:none">${b.label}</button>`;
+    h += `<button id="pad-${k}" data-interactive ${ev} style="pointer-events:auto;touch-action:none;position:absolute;left:${at.x}%;top:${at.y}%;width:${d}px;height:${d}px;transform:translate(-50%,-50%);border-radius:50%;background:${bg};border:2px ${edit ? "dashed oklch(0.9 0.15 85)" : `solid oklch(0.85 0.1 75 / ${Math.min(1, alpha + 0.15)})`};color:oklch(0.96 0.03 85 / ${Math.min(1, alpha + 0.25)});font-family:inherit;font-weight:800;font-size:${Math.round(Math.max(10, d * 0.17))}px;letter-spacing:.03em;user-select:none;-webkit-user-select:none;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0;gap:1px"><img src="${b.icon}" alt="" draggable="false" style="width:${Math.round(d * 0.5)}px;height:${Math.round(d * 0.5)}px;object-fit:contain;pointer-events:none;filter:drop-shadow(0 1px 2px #000a)"><span style="font-size:${Math.round(Math.max(7, d * 0.11))}px;line-height:1;opacity:.85;pointer-events:none">${b.label}</span></button>`;
   }
   if (edit) {
     h += `<div data-interactive style="pointer-events:auto;position:absolute;left:50%;top:14px;transform:translateX(-50%);background:#1a160fee;border:2px solid #c8b08a;padding:10px 14px;display:flex;flex-direction:column;gap:8px;min-width:280px;font-size:13px">
