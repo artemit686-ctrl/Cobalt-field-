@@ -1,4 +1,5 @@
 import { MAPS, MODES } from "./lib/match.js";
+import SHOP from "./lib/data/shop.yml";
 // The HUD: score and tickets on top, crosshair and hitmarker, hurt arrow, health bottom-left,
 // magazine bottom-left above it (the right side is your thumbs'), the feed, banners for each phase.
 
@@ -11,6 +12,8 @@ const PAD = {
   crouch: { icon: "/cdn/value.877c665dc90986786f79093d669c76dd1f3ae8c1f767ba5ca48bb64ac91fb0b4.png", label: "ПРИСЕД", x: 55, y: 89, d: 62 },
   sprint: { icon: "/cdn/value.04ddff2d4c060e43dede257f77de89312915180e9115a183c1fef05266bd55a1.png", label: "БЕГ", x: 67, y: 62, d: 60 },
   swap: { icon: "/cdn/value.95ee94c19548508a760f9ccfc3a8742edb63dbed1de8a0364351f1f6cc394fee.png", label: "СМЕНА", x: 91, y: 62, d: 58 },
+  nade: { icon: "/cdn/value.ffb8cdd7350a21f6fb3b61b904015353464575cda54a589083a9a83e529d939d.png", label: "ГРАНАТА", x: 55, y: 66, d: 60, bomb: true }, // hold: the arc; let go: the throw
+  shop: { icon: "/cdn/value.7f75326d662d21dcaf50d20e730eadad5272f966bf0b7fa2e2efcf4ca58c0eaf.png", label: "ЗАКУП", x: 91, y: 38, d: 54, bomb: true },
 };
 let grab = null; // { k, x, y } while a finger drags a button in the editor
 export function padDown(e, k) { e.preventDefault(); sendAction(k, undefined, { down: true }); }
@@ -23,10 +26,11 @@ export function padMove(e) {
 }
 export function padDrop() { if (!grab) return; sendAction("pad", { k: grab.k, x: grab.x, y: grab.y }); const g = grab; setTimeout(() => { if (grab === g) grab = null; }, 400); }
 export function padSet(v) { sendAction("pad", v); }
-function touchPad(s) {
+function touchPad(s, bomb) {
   const L = s.pad ?? {}, size = L.size ?? 1, alpha = L.alpha ?? 0.75, edit = !!s.padEdit;
   let h = `<div class="tpad" style="position:absolute;inset:0">`;
   for (const [k, b] of Object.entries(PAD)) {
+    if (b.bomb && !bomb) continue;
     const at = grab?.k === k ? grab : L[k] ?? b, d = Math.round(b.d * size);
     const on = k === "aim" ? s.ads : k === "crouch" ? s.crouch : k === "sprint" ? s.sprint : k === "fly" ? s.flying : false;
     const bg = b.hot ? `oklch(0.45 0.16 30 / ${alpha})` : on ? `oklch(0.62 0.1 75 / ${alpha})` : `oklch(0.22 0.02 80 / ${alpha * 0.8})`;
@@ -53,7 +57,7 @@ function touchPad(s) {
 const FS = `onclick="(function(b){var d=document,e=d.documentElement;if(d.fullscreenElement||d.webkitFullscreenElement){(d.exitFullscreen||d.webkitExitFullscreen).call(d);return}var f=e.requestFullscreen||e.webkitRequestFullscreen;var no=function(){b.textContent='открой в Chrome';setTimeout(function(){b.textContent='⛶ ЭКРАН'},2500)};if(!f||d.fullscreenEnabled===false){no();return}try{var r=f.call(e,{navigationUI:'hide'});if(r&&r.catch)r.catch(no)}catch(x){no()}})(this)"`;
 const EMBLEM = "/cdn/value.ef071f652a481f08cdedd06d777cce597d677750724ad0f05450ffa0e9f72ff5.png";
 // the menu's pages (creator's ask): ИГРАТЬ → ПОЛИГОН С БОТАМИ | МУЛЬТИПЛЕЕР → режим → карта → В БОЙ
-const MAP_TINT = { main: "#6b4a2a", depo: "#4a5a6a", village: "#7a5420", port: "#2a3550" };
+const MAP_TINT = { main: "#6b4a2a", depo: "#4a5a6a", village: "#7a5420", port: "#2a3550", mirage: "#8a6a3a" };
 const MODE_ICON = { bomb: "💣", tdm5: "⚔", tdm3: "⚔", tdm1: "🎯", tdm20: "☠" };
 const pick = (o) => `onclick="sendAction('pick', ${JSON.stringify(o).replace(/"/g, "&quot;")})"`;
 function card(on, title, sub, tint, sel) {
@@ -73,7 +77,7 @@ function pages(ctx, s) {
   }).join(""));
   if (sel.page === "map") {
     const M = MODES[sel.mode] ?? MODES.tdm3;
-    return back("mode") + head(`ШАГ 3 ИЗ 3 · ${M.name}`, "КАРТА") + wrap(Object.entries(MAPS).filter(([, mp]) => !mp.hidden).map(([k, mp]) => {
+    return back("mode") + head(`ШАГ 3 ИЗ 3 · ${M.name}`, "КАРТА") + wrap(Object.entries(MAPS).filter(([, mp]) => !mp.hidden && (!mp.bombOnly || sel.mode === "bomb")).map(([k, mp]) => {
       let live = "";
       if (sel.online) { const st = ctx.world?.places?.[k]?.state; const n = ctx.world?.places?.[k]?.playerCount; if (st?.phase === "live" && n) live = ` · <span style="color:#ff8a6a">идёт ${MODES[st.mode]?.short ?? ""}, игроков ${n}</span>`; }
       if (!mp.ready) return `<div style="opacity:.45;filter:grayscale(.7);flex:1 1 min(190px,40vw);max-width:300px;min-width:min(190px,40vw);background:#120f0acc;border:1px dashed #c8b08a55;padding:min(12px,1.8vh) 14px"><div style="font-size:min(17px,3vh);font-weight:900;letter-spacing:2px">${mp.name}</div><div style="font-size:min(11px,1.9vh);margin-top:4px">🔨 строится…</div></div>`;
@@ -183,10 +187,41 @@ export default function render(ctx, player) {
   if (phase === "over") h += banner(wins[me] > wins[them] ? "МАТЧ ВЫИГРАН" : "МАТЧ ПРОИГРАН", `${wins[me]} : ${wins[them]} · новый матч через ${Math.max(0, Math.ceil((P.waitSince + 8000 - now) / 1000))} с`, wins[me] > wins[them] ? AL : EN);
   else if (phase === "ending") h += banner(P.winner === me ? "РАУНД ЗА НАМИ" : "РАУНД ПОТЕРЯН", `${P.why ? P.why + " · " : ""}счёт ${wins[me]} : ${wins[them]}`, P.winner === me ? AL : EN);
   if (s.dead) h += `<div style="position:absolute;left:0;right:0;top:58%;text-align:center;font-size:18px;color:#ff8a6a">УБИТ${s.killedBy ? ` · ${s.killedBy.name}` : ""}${M.respawn === false && phase === "live" ? `<div style="font-size:13px;opacity:.8;margin-top:4px">вернёшься в следующем раунде</div>` : ""}</div>`;
-  h += touchPad(s);
+  if (bombMode) h += econHud(ctx, P, s, now);
+  h += touchPad(s, bombMode);
   // the fox is near: one pink button to pat her (F on a keyboard)
   if (s.nearFox) h += `<button onpointerdown="padDown(event,'pet')" onpointerup="padUp(event,'pet')" onpointercancel="padUp(event,'pet')" style="pointer-events:auto;touch-action:none;position:absolute;left:50%;top:66%;transform:translateX(-50%);background:oklch(0.62 0.16 350 / 0.85);border:2px solid #ffd6e6;border-radius:22px;color:#fff;font-size:15px;font-weight:800;letter-spacing:1px;padding:10px 18px;font-family:inherit">🦊 ПОГЛАДИТЬ ЛИСИЧКУ</button>`;
   // one corner button opens the main menu: the match, the buttons and the screen live there
   h += `<button onpointerdown="padDown(event,'menu')" onpointerup="padUp(event,'menu')" onpointercancel="padUp(event,'menu')" style="pointer-events:auto;touch-action:none;position:absolute;top:10px;left:14px;background:#1a160fcc;border:1px solid #c8b08a88;color:#f3ead8;font-size:12px;font-weight:800;letter-spacing:1px;padding:7px 12px;font-family:inherit">☰ МЕНЮ</button>`;
+  if ((s.blindUntil ?? 0) > now) { const f = Math.min(1, ((s.blindUntil - now) / 1000) / Math.max(0.4, (s.blindSec ?? 2) * 0.6)); h += `<div style="position:absolute;inset:0;background:#fff;opacity:${f.toFixed(2)}"></div>`; }
   return h + waitBanner + `</div>`;
+}
+// ---- ЗАКЛАДКА: money, armor, grenades and the shop (shop.yml) ----
+const CAT = [["ПИСТОЛЕТЫ", ["pm", "glock"]], ["ОРУЖИЕ", ["mp5", "saiga", "ak74", "m4", "sniper"]], ["БРОНЯ", ["vest", "helmet"]], ["ГРАНАТЫ", ["flash", "smoke", "he", "molly"]]];
+const NADE_ICON = { he: "💣", flash: "💥", smoke: "💨", molly: "🔥" };
+function econHud(ctx, P, s, now) {
+  const buyLeft = P.phase === "live" && P.buyUntil ? Math.max(0, Math.ceil((P.buyUntil - now) / 1000)) : 0, money = s.money ?? 0;
+  let h = `<div style="position:absolute;left:18px;bottom:270px;background:#1a160fcc;border:1px solid #c8b08a55;padding:5px 10px;min-width:170px;display:flex;justify-content:space-between;align-items:center">
+    <span style="font-size:20px;font-weight:900;color:#8fe08a">$${money}</span>
+    <span style="font-size:12px">${(s.armor ?? 0) > 0 ? `${s.helmet ? "⛑" : "🦺"} ${Math.round(s.armor)}` : `<span style="opacity:.5">без брони</span>`}</span></div>`;
+  const have = ["he", "flash", "smoke", "molly"].filter((k) => s.nades?.[k] > 0);
+  if (have.length) h += `<button onclick="sendAction('nadesel')" style="pointer-events:auto;position:absolute;left:18px;bottom:236px;background:#1a160fcc;border:1px solid #c8b08a55;color:#f3ead8;font-family:inherit;padding:4px 8px;display:flex;gap:8px;font-size:15px">${have.map((k) => `<span style="opacity:${s.nadeSel === k ? 1 : 0.45};${s.nadeSel === k ? "border-bottom:2px solid #ffd27a" : ""}">${NADE_ICON[k]}${s.nades[k] > 1 ? `×${s.nades[k]}` : ""}</span>`).join("")}<span class="mm-key" style="font-size:10px;opacity:.6">4 · G</span></button>`;
+  if (buyLeft > 0 && !s.shop && !s.dead) h += `<div style="position:absolute;left:50%;top:84px;transform:translateX(-50%);font-size:12px;letter-spacing:1px;background:#000a;padding:3px 10px;color:#8fe08a">ЗАКУПКА ЕЩЁ ${buyLeft} с · <span class="mm-key">B</span><span class="tpad" style="display:inline">кнопка ЗАКУП</span></div>`;
+  if (!s.shop || buyLeft <= 0 || s.dead) return h;
+  const own = (k) => (SHOP.items[k].kind === "weapon" && s.owned?.includes(k)) || (k === "vest" && (s.armor ?? 0) >= 100) || (k === "helmet" && s.helmet && (s.armor ?? 0) >= 100) || (SHOP.items[k].kind === "nade" && (s.nades?.[k] ?? 0) >= SHOP.items[k].max);
+  const price = (k) => (k === "helmet" && (s.armor ?? 0) >= 100 && !s.helmet ? SHOP.items.helmet.price - SHOP.items.vest.price : SHOP.items[k].price);
+  h += `<div data-interactive style="pointer-events:auto;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#120f0af2;border:2px solid #c8b08a;padding:min(14px,2vh) 16px;width:min(620px,78vw);max-height:84vh;overflow:auto;font-family:inherit">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><div style="font-size:min(20px,3.6vh);font-weight:900;letter-spacing:3px">ЗАКУПКА</div>
+    <div style="font-size:min(20px,3.6vh);font-weight:900;color:#8fe08a">$${money}</div><div style="font-size:12px;opacity:.7">${buyLeft} с</div>
+    <button onclick="sendAction('shop')" style="background:#3a2f22;border:1px solid #c8b08a88;color:#f3ead8;font-family:inherit;padding:6px 12px;font-weight:800">✕</button></div>`;
+  for (const [title, keys] of CAT) {
+    h += `<div style="font-size:11px;letter-spacing:3px;color:#c8b08a;margin:6px 0 4px">${title}</div><div style="display:flex;flex-wrap:wrap;gap:6px">`;
+    for (const k of keys) {
+      const it = SHOP.items[k], pr = price(k), have = own(k), poor = money < pr;
+      h += `<button onclick="sendAction('buy', { item: '${k}' })" ${have || poor ? "disabled" : ""} style="flex:1 1 min(130px,22vw);min-height:min(52px,9vh);text-align:left;background:${have ? "#2a3a22" : poor ? "#1a1612" : "#2e261b"};border:1px solid ${have ? "#8fe08a88" : "#c8b08a66"};color:${poor && !have ? "#f3ead866" : "#f3ead8"};font-family:inherit;padding:6px 9px;touch-action:manipulation">
+        <div style="font-size:min(14px,2.6vh);font-weight:800">${it.icon} ${it.name}</div><div style="font-size:12px;color:${have ? "#8fe08a" : poor ? "#e5483a99" : "#ffd27a"}">${have ? "есть" : "$" + pr}</div></button>`;
+    }
+    h += `</div>`;
+  }
+  return h + `<div style="font-size:11px;opacity:.6;margin-top:8px">деньги: +$${SHOP.killReward} за убийство, +$${SHOP.winBonus} за победу в раунде, +$${SHOP.lossBonus} за поражение. умер — снаряжение пропадает</div></div>`;
 }
