@@ -9,6 +9,14 @@ const NAMES = { blue: ["Гром", "Сокол", "Витязь", "Тень", "М
 const mem = {};
 const other = (t) => (t === "blue" ? "red" : "blue");
 const d2 = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
+// a body's velocity is held until rewritten: a grounded bot keeping its stride sends nothing
+function move(ctx, b, m, vx, vz, dt) {
+  const g = ctx.place.gravity.y * dt;
+  if (b.grounded && m.vx === vx && m.vz === vz && m.vSet) return;
+  m.vx = vx; m.vz = vz; m.vSet = b.grounded;
+  b.velocity = { x: vx, y: b.grounded ? g : b.velocity.y + g, z: vz };
+}
+function face(b, m, yaw) { if (m.yaw == null || Math.abs(((yaw - m.yaw + 540) % 360) - 180) > 4) { m.yaw = yaw; b.rotation = { yaw }; } }
 
 function body(ctx, team, i) {
   const sp = C.spawns[team], x = sp.x + (i - 2) * 3, z = sp.z + (ctx.random() - 0.5) * 3;
@@ -19,9 +27,9 @@ function body(ctx, team, i) {
     feetPosition: { x, y: (ctx.place.terrain.heightAt(x, z) ?? 0) + 0.3, z },
     state: { team, hp: B.hp, name: NAMES[team][i % 5], turnTo: "none", deaths: 0, slot: i },
     children: [
-      { primitive: { kind: "scripted", script: "scripts/gen/soldier.js", params: { part: "vest", team } }, castShadow: false, attachment: { bone: "Spine" }, visibleRange: { max: 90 }, feetPosition: { x: 0, y: -0.1, z: 0 }, scale: 0.85, rotation: { yaw: 180, pitch: 0, roll: 0 } },
-      { primitive: { kind: "scripted", script: "scripts/gen/soldier.js", params: { part: "helmet", team } }, castShadow: false, attachment: { bone: "Head" }, visibleRange: { max: 90 }, feetPosition: { x: 0, y: 0.18, z: 0 }, scale: 1.85, rotation: { yaw: 180, pitch: 0, roll: 0 } },
-      { primitive: { kind: "scripted", script: "scripts/gen/rifle.js" }, attachment: { bone: "RightHand" }, visibleRange: { max: 45 }, feetPosition: { x: 0, y: 0.02, z: 0.08 }, rotation: { yaw: 0, pitch: 90, roll: 0 } },
+      { primitive: { kind: "scripted", script: "scripts/gen/soldier.js", params: { part: "vest", team } }, castShadow: false, attachment: { bone: "Spine" }, visibleRange: { max: 55 }, feetPosition: { x: 0, y: -0.1, z: 0 }, scale: 0.85, rotation: { yaw: 180, pitch: 0, roll: 0 } },
+      { primitive: { kind: "scripted", script: "scripts/gen/soldier.js", params: { part: "helmet", team } }, castShadow: false, attachment: { bone: "Head" }, visibleRange: { max: 55 }, feetPosition: { x: 0, y: 0.18, z: 0 }, scale: 1.85, rotation: { yaw: 180, pitch: 0, roll: 0 } },
+      { primitive: { kind: "scripted", script: "scripts/gen/rifle.js" }, attachment: { bone: "RightHand" }, visibleRange: { max: 30 }, feetPosition: { x: 0, y: 0.02, z: 0.08 }, rotation: { yaw: 0, pitch: 90, roll: 0 } },
     ],
   });
 }
@@ -96,13 +104,14 @@ export function update(ctx, dt) {
   const P = ctx.place.state, now = ctx.now();
   if (!ctx.place.players.length) { ctx.sleep(1); return; }
   if (!P._covers) P._covers = coverPoints(ctx);
-  // seats
+  // seats, once a second
+  if (now >= (mem._seatsAt ?? 0)) { mem._seatsAt = now + 1000;
   for (const team of ["blue", "red"]) {
     const want = P.seats?.[team] ?? 0, have = ctx.query({ tags: ["bot", team], center: { x: 0, y: 0, z: 0 }, radius: 500 });
     const used = new Set(have.map((b) => b.state.slot));
     for (let i = 0; have.length < want && i < 5; i++) if (!used.has(i)) { body(ctx, team, i); used.add(i); have.push({}); }
     if (have.length > want) for (const b of have.slice(want)) if (b.id) ctx.destroy(b.id);
-  }
+  } }
   const live = P.phase === "live";
   const all = ctx.query({ tags: ["bot"], center: { x: 0, y: 0, z: 0 }, radius: 500 });
   const roundChanged = ctx.self.state.round !== P.roundId;
@@ -111,11 +120,11 @@ export function update(ctx, dt) {
     const m = (mem[b.id] ??= { mag: B.mag, plan: "advance" });
     if (roundChanged && P.roundId != null) { respawnBot(ctx, b); continue; }
     const v = b.velocity;
-    if (b.state.dead) { if (live && now >= (m.respawnAt ?? 0)) respawnBot(ctx, b); else b.velocity = { x: 0, y: v.y + ctx.place.gravity.y * dt, z: 0 }; continue; }
+    if (b.state.dead) { if (live && now >= (m.respawnAt ?? 0)) respawnBot(ctx, b); else move(ctx, b, m, 0, 0, dt); continue; }
     if (b.state.hp <= 0) {
       b.state.dead = true; b.state.deaths = (b.state.deaths ?? 0) + 1; b.state.killedBy = b.state.lastBy ?? null;
       b.anim.die = { clip: "cdn/clip-die.glb", weight: 10, clampWhenFinished: true };
-      m.respawnAt = now + B.respawnMs; b.velocity = { x: 0, y: 0, z: 0 }; continue;
+      m.respawnAt = now + B.respawnMs; b.velocity = { x: 0, y: 0, z: 0 }; m.vSet = false; continue;
     }
     if (b.state.hitAt && b.state.hitAt !== m.seenHit) { m.seenHit = b.state.hitAt; m.hurtAt = now; if (b.state.hp < 45 && m.plan !== "cover") { m.plan = "cover"; m.goal = null; } }
     // eyes, a few times a second, staggered
@@ -134,7 +143,7 @@ export function update(ctx, dt) {
     }
     const target = m.targetId ? (ctx.place.players.find((p) => p.id === m.targetId) ?? ctx.getObject(m.targetId)) : null;
     // where to stand
-    if (!live) { b.velocity = { x: 0, y: v.y + ctx.place.gravity.y * dt, z: 0 }; continue; }
+    if (!live) { move(ctx, b, m, 0, 0, dt); continue; }
     if (!m.goal || now > (m.goalUntil ?? 0)) { m.goal = pickGoal(ctx, b, m, m.plan, target); m.goalUntil = now + 9000; m.route = null; }
     const me = b.feetPosition, gd = d2(me, m.goal);
     let vx = 0, vz = 0;
@@ -151,10 +160,10 @@ export function update(ctx, dt) {
       vx = (dx / l) * sp; vz = (dz / l) * sp;
     }
     m.inCover = gd <= 1.2;
-    b.velocity = { x: vx, y: v.y + ctx.place.gravity.y * dt, z: vz };
+    move(ctx, b, m, Math.round(vx * 20) / 20, Math.round(vz * 20) / 20, dt);
     // face the fight, else the walk
     const fx = target ? target.feetPosition.x - me.x : vx, fz = target ? target.feetPosition.z - me.z : vz;
-    if (Math.hypot(fx, fz) > 0.01) b.rotation = { yaw: (Math.atan2(-fx, -fz) * 180) / Math.PI };
+    if (Math.hypot(fx, fz) > 0.01) face(b, m, (Math.atan2(-fx, -fz) * 180) / Math.PI);
     // crouch behind cover while not shooting or reloading
     const wantCrouch = m.inCover && (!target || now < (m.burstPause ?? 0) || m.reloadUntil > now);
     if (wantCrouch !== !!b.state.crouch) { b.state.crouch = wantCrouch; b.anim.crouch = wantCrouch ? { clip: "cdn/clip-crouch-idle-loop.glb", weight: 3 } : null; }
@@ -180,8 +189,9 @@ function fire(ctx, b, m, t) {
   let end = aim;
   if (!hitIt) { const s = 0.6 + ctx.random() * 1.6; end = { x: aim.x + (ctx.random() - 0.5) * s, y: aim.y + (ctx.random() - 0.3) * s, z: aim.z + (ctx.random() - 0.5) * s }; }
   const dx = end.x - muzzle.x, dy = end.y - muzzle.y, dz = end.z - muzzle.z, l = Math.hypot(dx, dy, dz), dir = { x: dx / l, y: dy / l, z: dz / l };
-  ctx.emit("fx", { position: muzzle, script: MUZZLE, params: { dir } }, { audience: { nearby: muzzle, radius: 90 } });
-  ctx.emit("fx", { position: muzzle, script: TRACER, params: { dir, life: Math.max(0.02, l / 420) } }, { audience: { nearby: muzzle, radius: 90 } });
+  ctx.emit("fx", { position: muzzle, script: MUZZLE, params: { dir } }, { audience: { nearby: muzzle, radius: 70 } });
+  m.shots = (m.shots ?? 0) + 1;
+  if (m.shots % 2) ctx.emit("fx", { position: muzzle, script: TRACER, params: { dir, life: Math.max(0.02, l / 420) } }, { audience: { nearby: muzzle, radius: 90 } });
   ctx.emit("playSound", { clip: d > 45 ? SND.far : SND.shot, position: muzzle, volume: 0.7, pitch: 0.92 + ctx.random() * 0.12, maxDistance: 260 });
   if (hitIt) {
     t.state.hp -= B.dmg; t.state.hitAt = now; t.state.hitFrom = { x: me.x, z: me.z };
@@ -190,7 +200,7 @@ function fire(ctx, b, m, t) {
     ctx.emit("playSound", { clip: SND.flesh, position: aim, volume: 0.5 });
   } else {
     const hit = raycast(ctx, muzzle, dir, { distance: l + 25, ignoreEntities: [b.id] });
-    if (hit && ctx.random() < 0.5) { const n = hit.normal ?? { x: 0, y: 1, z: 0 }; ctx.emit("fx", { position: hit.position, script: DUST, params: { normal: n } }); ctx.emit("decal", { position: hit.position, normal: n, texture: "cdn/decal-bullet-hole-concrete.png", size: 0.1, lifetime: 8 }); }
+    if (hit && ctx.random() < 0.2) { const n = hit.normal ?? { x: 0, y: 1, z: 0 }; ctx.emit("fx", { position: hit.position, script: DUST, params: { normal: n } }); ctx.emit("decal", { position: hit.position, normal: n, texture: "cdn/decal-bullet-hole-concrete.png", size: 0.1, lifetime: 5 }); }
     if (t.tags?.includes("player")) ctx.emit("playSound", { clip: SND.whiz, position: end, volume: 0.6 }, { audience: { player: t.id } });
   }
 }
