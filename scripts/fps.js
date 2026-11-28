@@ -8,6 +8,25 @@ const g = (ctx) => (ctx.self.session.fps ??= { kick: 0, kickV: 0, swayX: 0, sway
 const lerp = (a, b, t) => a + (b - a) * t;
 const R_ARM = { model: "/cdn/value.089517bf1831c4c03f5605b5ad30f959ac1ff5b7ea6adf02ae7f8665a1105f60.glb", at: { x: 0.036, y: -0.09, z: 0.185 }, rot: { yaw: 15, pitch: 18, roll: 0 } };
 const L_ARM = { model: "/cdn/value.7f077292db79768b9b8d20e98b5be2b27d0059e3f1714b625643f2421e369f17.glb", at: { x: -0.035, y: -0.015, z: -0.19 }, rot: { yaw: -30, pitch: 40, roll: -10 } };
+// the creator's sniper rifle (art/sniper/build.py), 1.2 m like a Mosin, the bolt its own piece. Frame: its feet = bottom centre;
+// wrist of the stock (0.004, 0.075, 0.25), scope line y 0.2167 x -0.0034, bolt seat (0.0092, 0.1138, 0.1206), muzzle (0, 0.168, -0.6)
+const SN = { model: "/cdn/value.961fc27b06058497d6a87382b3bafab21aba026561f2f7693403bf3ba6d29e7c.glb", bolt: "/cdn/value.40c7eaa1398069767c34d67145385718c94c2f434ab07e430f2c4bd257262a91.glb",
+  BOLT: { x: 0.0092, y: 0.1138, z: 0.1206 }, HIP: { x: 0.115, y: -0.207, depth: 0.67 }, ADS: { x: 0.0034, y: -0.2167, depth: 0.5 },
+  R: { x: 0.043, y: -0.06, z: 0.37 }, L: { x: -0.028, y: 0.0, z: -0.1 }, HANDLE: { x: 0.03, y: 0.06, z: -0.13 } };
+const stats = (s) => (s.weapon === "sniper" ? C.sniper : C);
+function stashAmmo(s) { s.ammo = { ...(s.ammo ?? {}), [s.weapon ?? "m4"]: { mag: s.mag, reserve: s.reserve } }; }
+function fullAmmo(s) { s.ammo = { m4: { mag: C.mag, reserve: C.reserve }, sniper: { mag: C.sniper.mag, reserve: C.sniper.reserve } }; const a = s.ammo[s.weapon ?? "m4"]; s.mag = a.mag; s.reserve = a.reserve; }
+function swapWeapon(ctx) {
+  const s = ctx.self.state, m = g(ctx), now = ctx.now();
+  if (now < (m.swapAt ?? 0) + 450) return;
+  if (!s.ammo) fullAmmo(s);
+  stashAmmo(s);
+  s.weapon = (s.weapon ?? "m4") === "m4" ? "sniper" : "m4";
+  const a = s.ammo[s.weapon]; s.mag = a.mag; s.reserve = a.reserve;
+  s.reloading = false; m.reloadUntil = 0; m.cycleUntil = 0; m.adsOn = false; s.ads = false; m.ads = 0; m.swapAt = now;
+  m.nextShotAt = now + 450;
+  ctx.emit("playSound", { clip: SND.swap, position: ctx.self.feetPosition, volume: 0.7 }, { audience: { player: ctx.self.id } });
+}
 
 function spawnPoint(ctx, team) {
   const b = C.spawns[team] ?? C.spawns.blue, x = b.x + (ctx.random() - 0.5) * 10, z = b.z + (ctx.random() - 0.5) * 4;
@@ -17,8 +36,8 @@ function respawn(ctx) {
   const s = ctx.self.state, m = g(ctx);
   ctx.self.feetPosition = spawnPoint(ctx, s.team);
   ctx.self.velocity = { x: 0, y: 0, z: 0 };
-  s.hp = C.hp; s.dead = false; s.mag = C.mag; s.reserve = C.reserve; s.reloading = false; s.crouch = false;
-  m.reloadUntil = 0; m.respawnAt = 0;
+  s.hp = C.hp; s.dead = false; fullAmmo(s); s.reloading = false; s.crouch = false;
+  m.reloadUntil = 0; m.respawnAt = 0; m.cycleUntil = 0;
   ctx.self.vignette = 0;
 }
 // The reload, u 0..1 over C.reloadMs, all in the LEFT hand (the right never leaves the grip): it leaves the
@@ -57,16 +76,42 @@ function reloadPose(u, on, m, ctx) {
   return { gx: -0.05 * tilt, gy: -0.04 * tilt + 0.01 * seat, gz: 0.1 * tilt, yaw: 15 * tilt - 6 * rack, pitch: 6 * tilt + 3 * seat, roll: 25 * tilt - 10 * rack,
     hx: h[0], hy: h[1], hz: h[2], mx, my, mz, mr, mp, mv };
 }
+// the bolt: after a shot the right hand leaves the wrist, lifts and runs the bolt back and home, returns.
+// the reload: bolt open, the gun rolls toward you, the left hand thumbs rounds into the action, bolt home.
+function sniperPose(ctx, s, m, now) {
+  const P = { gx: 0, gy: 0, gz: 0, yaw: 0, pitch: 0, roll: 0, hx: 0, hy: 0, hz: 0, rx: 0, ry: 0, rz: 0, bz: 0 };
+  const hand = (k, pull) => { P.rx = SN.HANDLE.x * k; P.ry = SN.HANDLE.y * k; P.rz = SN.HANDLE.z * k + pull; P.bz = pull; };
+  if (s.reloading) {
+    const u = 1 - Math.max(0, (m.reloadUntil - now) / (m.reloadMs ?? C.sniper.reloadMs));
+    const tilt = ss(Math.min(1, u / 0.12)) * ss(Math.min(1, (1 - u) / 0.12));
+    const open = u < 0.15 ? ss(u / 0.15) : u > 0.85 ? 1 - ss((u - 0.85) / 0.1) : 1;
+    hand(Math.min(1, tilt * 1.5), 0.075 * open);
+    const feed = u > 0.2 && u < 0.82 ? ss(Math.min(1, (u - 0.2) / 0.08)) * ss(Math.min(1, (0.82 - u) / 0.08)) : 0;
+    const push = Math.abs(Math.sin(u * Math.PI * 10)) * feed; // a round a press
+    P.hx = 0.03 * feed; P.hy = 0.1 * feed - 0.025 * push; P.hz = 0.2 * feed;
+    Object.assign(P, { gx: -0.04 * tilt, gy: -0.03 * tilt, gz: 0.06 * tilt, yaw: 8 * tilt, pitch: 5 * tilt, roll: 22 * tilt });
+    return P;
+  }
+  if (m.cycleAt && now >= m.cycleAt && now < m.cycleUntil) {
+    const u = (now - m.cycleAt) / C.sniper.cycleMs;
+    const k = u < 0.2 ? ss(u / 0.2) : u > 0.7 ? 1 - ss((u - 0.7) / 0.3) : 1;
+    const pull = u < 0.2 ? 0 : u < 0.42 ? ss((u - 0.2) / 0.22) : u < 0.62 ? 1 - ss((u - 0.42) / 0.2) : 0;
+    hand(k, 0.075 * pull);
+    P.roll = 10 * k; P.yaw = 3 * k; P.gy = -0.015 * k;
+  }
+  return P;
+}
 export function onSpawn(ctx) {
   const s = ctx.self.state;
-  s.hp ??= C.hp; s.mag ??= C.mag; s.reserve ??= C.reserve; s.deaths ??= 0;
+  s.hp ??= C.hp; s.weapon ??= "m4"; s.mag ??= stats(s).mag; s.reserve ??= stats(s).reserve; s.deaths ??= 0;
   s.turnTo = "camera";
 }
 function startReload(ctx) {
   const s = ctx.self.state, m = g(ctx);
-  if (s.reloading || s.mag >= C.mag || s.reserve <= 0 || s.dead) return;
-  s.reloading = true; m.reloadUntil = ctx.now() + C.reloadMs;
-  ctx.emit("playSound", { clip: SND.reload, position: ctx.self.feetPosition, volume: 0.8 });
+  const W = stats(s);
+  if (s.reloading || s.mag >= W.mag || s.reserve <= 0 || s.dead) return;
+  s.reloading = true; m.reloadMs = W.reloadMs; m.reloadUntil = ctx.now() + W.reloadMs;
+  ctx.emit("playSound", { clip: s.weapon === "sniper" ? SND.boltReload : SND.reload, position: ctx.self.feetPosition, volume: 0.8 });
 }
 export function onInput(ctx, input) {
   const s = ctx.self.state, m = g(ctx), a = input.axes, now = ctx.now(), P = ctx.place.state;
@@ -76,25 +121,28 @@ export function onInput(ctx, input) {
   if (s.dead) return;
   const touch = a.touchActive === 1;
   // the corner button (or Enter) starts the fight; between matches too
+  if (input.pressed.swap) swapWeapon(ctx);
   if ((P.phase ?? "waiting") === "waiting" || P.phase === "over") { if (input.pressed.start) s.ready = now; return; }
   if (touch) { if (input.pressed.aim) m.adsOn = !m.adsOn; } else m.adsOn = !!input.held.aim;
-  if (s.reloading) m.adsOn = false;
+  if (s.reloading || now < (m.cycleUntil ?? 0)) m.adsOn = s.weapon === "sniper" && !s.reloading ? m.adsOn : false;
   if (!!s.ads !== m.adsOn) s.ads = m.adsOn;
   if (input.pressed.crouch) s.crouch = !s.crouch;
   if (input.pressed.jump && s.crouch) s.crouch = false;
   if (input.pressed.reload) startReload(ctx);
   if (P.phase !== "live") return;
-  if (!input.held.fire || s.reloading || now < (m.nextShotAt ?? 0)) return;
+  const W = stats(s), sniper = s.weapon === "sniper";
+  if (!(sniper ? input.pressed.fire : input.held.fire) || s.reloading || now < (m.nextShotAt ?? 0) || now < (m.cycleUntil ?? 0)) return;
   if (s.mag <= 0) {
     if (input.pressed.fire) { ctx.emit("playSound", { clip: SND.dry, position: ctx.self.feetPosition, volume: 0.6 }, { audience: { player: ctx.self.id } }); startReload(ctx); }
     return;
   }
-  m.nextShotAt = now + C.rateMs;
+  m.nextShotAt = now + W.rateMs;
   s.mag -= 1;
-  m.kickV += m.ads > 0.5 ? 4 : 7;
+  m.kickV += (m.ads > 0.5 ? 4 : 7) * (sniper ? 2.6 : 1);
+  if (sniper && s.mag > 0) { m.cycleAt = now + 180; m.cycleUntil = now + 180 + C.sniper.cycleMs; m.cycleSnd = false; }
   // recoil: a punch the eye recovers from (up and to a side), plus a small climb the look keeps.
   // the side drifts: it leans one way for a few shots, then the other, never a straight line up
-  const k = m.ads > 0.5 ? 0.55 : 1;
+  const k = (m.ads > 0.5 ? 0.55 : 1) * (sniper ? 4.5 : 1);
   m.drift = Math.max(-1, Math.min(1, (m.drift ?? 0) * 0.85 + (ctx.random() - 0.5) * 0.9));
   m.recP = (m.recP ?? 0) + 0.0085 * k; m.recY = (m.recY ?? 0) + (m.drift * 0.007 + (ctx.random() - 0.5) * 0.003) * k;
   m.climb = (m.climb ?? 0) + 0.0018 * k; m.climbX = (m.climbX ?? 0) + m.drift * 0.0012 * k;
@@ -102,7 +150,7 @@ export function onInput(ctx, input) {
   const ray = getInputRay(ctx, input);
   if (!ray) return;
   const v = ctx.self.velocity, moving = Math.hypot(v.x, v.z) > 1;
-  const spreadDeg = m.ads > 0.5 ? C.spreadAds : C.spreadHip + (moving ? C.spreadMove : 0);
+  const spreadDeg = m.ads > 0.5 ? W.spreadAds : W.spreadHip + (moving ? C.spreadMove : 0);
   const sp = (spreadDeg * Math.PI) / 180, r1 = (ctx.random() - 0.5) * 2 * sp, r2 = (ctx.random() - 0.5) * 2 * sp;
   const d0 = ray.direction, up = Math.abs(d0.y) < 0.95 ? { x: 0, y: 1, z: 0 } : { x: 1, y: 0, z: 0 };
   const rx = { x: d0.y * up.z - d0.z * up.y, y: d0.z * up.x - d0.x * up.z, z: d0.x * up.y - d0.y * up.x };
@@ -111,17 +159,17 @@ export function onInput(ctx, input) {
   let dir = { x: d0.x + rx.x * r1 + uy.x * r2, y: d0.y + rx.y * r1 + uy.y * r2, z: d0.z + rx.z * r1 + uy.z * r2 };
   const dl = Math.hypot(dir.x, dir.y, dir.z); dir = { x: dir.x / dl, y: dir.y / dl, z: dir.z / dl };
   const ign = [ctx.self.id]; if (m.gunId) ign.push(m.gunId);
-  const hit = raycast(ctx, ray.origin, dir, { distance: C.range, ignoreEntities: ign });
-  const end = hit ? hit.position : { x: ray.origin.x + dir.x * C.range, y: ray.origin.y + dir.y * C.range, z: ray.origin.z + dir.z * C.range };
+  const hit = raycast(ctx, ray.origin, dir, { distance: W.range, ignoreEntities: ign });
+  const end = hit ? hit.position : { x: ray.origin.x + dir.x * W.range, y: ray.origin.y + dir.y * W.range, z: ray.origin.z + dir.z * W.range };
   const mz = m.gunId ? ctx.getObjectSocket(m.gunId, "muzzle") : null;
   const from = mz?.position ?? { x: ray.origin.x + dir.x * 0.6, y: ray.origin.y - 0.15, z: ray.origin.z + dir.z * 0.6 };
-  if (m.gunId) ctx.emit("fx", { position: from, attachTo: m.gunId, script: MUZZLE, params: { dir } }, { audience: { player: ctx.self.id } });
+  if (m.gunId && !s.scoped) ctx.emit("fx", { position: from, attachTo: m.gunId, script: MUZZLE, params: { dir } }, { audience: { player: ctx.self.id } });
   const far = { x: ctx.self.feetPosition.x + dir.x * 0.7, y: ctx.self.feetPosition.y + 1.45, z: ctx.self.feetPosition.z + dir.z * 0.7 };
   ctx.emit("fx", { position: far, script: MUZZLE, params: { dir } }, { audience: { nearby: far, radius: 150 } });
   const dist = Math.hypot(end.x - from.x, end.y - from.y, end.z - from.z);
   ctx.emit("fx", { position: from, script: TRACER, params: { dir, life: Math.max(0.02, dist / 420) } });
-  ctx.emit("cameraPunch", { direction: { x: 0, y: 0.3, z: -1 }, intensity: m.ads > 0.5 ? 0.12 : 0.22 }, { audience: { player: ctx.self.id } });
-  ctx.emit("playSound", { clip: SND.shot, position: ray.origin, volume: 0.9, pitch: 0.95 + ctx.random() * 0.1, maxDistance: 300 });
+  ctx.emit("cameraPunch", { direction: { x: 0, y: 0.3, z: -1 }, intensity: (m.ads > 0.5 ? 0.12 : 0.22) * (sniper ? 2.2 : 1) }, { audience: { player: ctx.self.id } });
+  ctx.emit("playSound", { clip: sniper ? SND.sniper : SND.shot, position: ray.origin, volume: sniper ? 1 : 0.9, pitch: 0.95 + ctx.random() * 0.1, maxDistance: sniper ? 450 : 300 });
   if (s.mag === 0) startReload(ctx);
   if (!hit) return;
   const t = hit.id ? ctx.getObject(hit.id) : null;
@@ -130,7 +178,7 @@ export function onInput(ctx, input) {
     const rel = hit.position.y - t.feetPosition.y;
     if (t.state.crouch && rel > 1.25) { ctx.emit("fx", { position: hit.position, script: DUST, params: { normal: hit.normal ?? { x: 0, y: 1, z: 0 } } }); return; }
     if (t.state.team === s.team) return; // no friendly fire
-    const head = rel > 1.5, dmg = head ? C.headDmg : C.dmg;
+    const head = rel > 1.5, dmg = head ? W.headDmg : W.dmg;
     const kill = (t.state.hp ?? 100) - dmg <= 0;
     t.state.hp -= dmg;
     t.state.hitAt = now;
@@ -154,8 +202,18 @@ export function update(ctx, dt) {
   if (!ctx.self.isLocal) return;
   // the viewmodel, mine alone
   // a viewmodel from an older build (left hand baked into the gun) is replaced once
-  const VM = 7;
+  const VM = 7 + (s.weapon === "sniper" ? 100 : 0);
   if (m.gunId && m.vm !== VM) { for (const id of [m.gunId, m.handId, m.magId, m.rArmId]) if (id && ctx.getObject(id)) ctx.destroy(id); m.gunId = m.handId = m.magId = m.rArmId = null; }
+  if (s.weapon === "sniper" && (!m.gunId || !ctx.getObject(m.gunId) || !m.handId || !ctx.getObject(m.handId))) {
+    for (const id of [m.gunId, m.handId, m.magId, m.rArmId]) if (id && ctx.getObject(id)) ctx.destroy(id);
+    m.vm = VM;
+    const vm = { audience: "local", scope: "session", interpolation: null, castShadow: false };
+    m.gunId = ctx.spawn({ ...vm, feetPosition: { attach: "camera", ...SN.HIP, fov: 52 }, model: SN.model, sockets: { muzzle: [0, 0.168, -0.6] } });
+    s.gunId = m.gunId;
+    m.rArmId = ctx.spawn({ ...vm, parent: m.gunId, feetPosition: SN.R, rotation: R_ARM.rot, model: R_ARM.model });
+    m.handId = ctx.spawn({ ...vm, parent: m.gunId, feetPosition: SN.L, rotation: L_ARM.rot, model: L_ARM.model });
+    m.magId = ctx.spawn({ ...vm, parent: m.gunId, feetPosition: SN.BOLT, model: SN.bolt }); // the bolt rides where the M4's magazine did
+  }
   if (!m.gunId || !ctx.getObject(m.gunId) || !m.handId || !ctx.getObject(m.handId)) {
     for (const id of [m.gunId, m.handId, m.magId, m.rArmId]) if (id && ctx.getObject(id)) ctx.destroy(id);
     m.vm = VM;
@@ -184,7 +242,11 @@ export function update(ctx, dt) {
     return;
   }
   // reload, regen
-  if (s.reloading && now >= m.reloadUntil) { const need = C.mag - s.mag, take = Math.min(need, s.reserve); s.mag += take; s.reserve -= take; s.reloading = false; }
+  if (s.reloading && now >= m.reloadUntil) { const need = stats(s).mag - s.mag, take = Math.min(need, s.reserve); s.mag += take; s.reserve -= take; s.reloading = false; }
+  if (m.cycleAt && now >= m.cycleAt && !m.cycleSnd) { m.cycleSnd = true; ctx.emit("playSound", { clip: SND.bolt, position: ctx.self.feetPosition, volume: 0.75 }); }
+  // the scope: once the eye is down the tube, the rifle leaves the picture and the HUD draws the glass
+  const scoped = s.weapon === "sniper" && m.adsOn && m.ads > 0.85 && !s.reloading;
+  if (!!s.scoped !== scoped) s.scoped = scoped;
   if (s.hp < C.hp && now - (s.hitAt ?? 0) > C.regenDelayMs && now - (m.regenAt ?? 0) > 250) { m.regenAt = now; s.hp = Math.min(C.hp, s.hp + C.regenPerSec / 4); }
   // hurt: a pulse that rises as you bleed
   const hurt = Math.max(0, (70 - s.hp) / 70) * 0.32 + (now - (s.hitAt ?? -1e9) < 220 ? 0.14 : 0);
@@ -211,18 +273,29 @@ export function update(ctx, dt) {
   const breathe = Math.sin(t * 1.6) * 0.004 * (1 - m.ads * 0.7), breatheR = Math.sin(t * 0.8) * 0.6;
   const sw = 1 - m.ads * 0.8;
   // reload choreography
-  const R = reloadPose(s.reloading ? 1 - Math.max(0, (m.reloadUntil - now) / C.reloadMs) : 0, s.reloading, m, ctx);
-  const S = m.spr;
+  const sn = s.weapon === "sniper";
+  const R = sn ? sniperPose(ctx, s, m, now) : reloadPose(s.reloading ? 1 - Math.max(0, (m.reloadUntil - now) / C.reloadMs) : 0, s.reloading, m, ctx);
+  const S = m.spr, H = sn ? SN.HIP : HIP, A = sn ? SN.ADS : ADS;
+  // a swap: the old rifle is gone, the new one rises into the hands
+  const up = Math.min(1, (now - (m.swapAt ?? -1e9)) / 420), drop = (1 - ss(up)) * 0.28;
+  if (gun.visible !== !s.scoped) gun.visible = !s.scoped;
   gun.feetPosition = { attach: "camera",
-    x: lerp(HIP.x, ADS.x, m.ads) + (m.swayX + bobX) * sw + S * 0.06 + R.gx,
-    y: lerp(HIP.y, ADS.y, m.ads) + (m.swayY + bobY + breathe) * sw + m.kick * (0.03 - m.ads * 0.02) + R.gy - S * 0.07 + m.land * 0.05 - air * 0.02,
-    depth: lerp(HIP.depth, ADS.depth, m.ads) - m.kick * 0.2 + R.gz - S * 0.04,
+    x: lerp(H.x, A.x, m.ads) + (m.swayX + bobX) * sw + S * 0.06 + R.gx,
+    y: lerp(H.y, A.y, m.ads) + (m.swayY + bobY + breathe) * sw + m.kick * (0.03 - m.ads * 0.02) + R.gy - S * 0.07 + m.land * 0.05 - air * 0.02 - drop,
+    depth: lerp(H.depth, A.depth, m.ads) - m.kick * 0.2 + R.gz - S * 0.04,
     fov: lerp(52, 40, m.ads) };
   gun.rotation = {
     yaw: HIP_ROT.yaw * (1 - m.ads) + ADS_ROT.yaw * m.ads - m.swayX * 140 * sw + S * 38 + R.yaw + Math.sin(m.ph) * 3 * S - m.kick * (m.kickSide ?? 0) * 6 * (1 - m.ads * 0.7),
-    pitch: HIP_ROT.pitch * (1 - m.ads) + ADS_ROT.pitch * m.ads + m.kick * (9 - m.ads * 6) + m.swayY * 140 * sw + R.pitch - S * 14 + m.land * 6 + air * 3 + breatheR * 0.4 * sw,
+    pitch: HIP_ROT.pitch * (1 - m.ads) + (sn ? 0 : ADS_ROT.pitch) * m.ads - drop * 120 + m.kick * (9 - m.ads * 6) + m.swayY * 140 * sw + R.pitch - S * 14 + m.land * 6 + air * 3 + breatheR * 0.4 * sw,
     roll: HIP_ROT.roll * (1 - m.ads) - m.swayX * 70 * sw + R.roll - m.kick * (m.kickSide ?? 0) * 5 - S * 18 + Math.cos(m.ph) * 4 * S };
   const hand = ctx.getObject(m.handId), mag = ctx.getObject(m.magId);
+  if (sn) {
+    const rArm = ctx.getObject(m.rArmId);
+    if (rArm) rArm.feetPosition = { x: SN.R.x + R.rx, y: SN.R.y + R.ry, z: SN.R.z + R.rz };
+    if (hand) hand.feetPosition = { x: SN.L.x + R.hx, y: SN.L.y + R.hy, z: SN.L.z + R.hz };
+    if (mag) mag.feetPosition = { x: SN.BOLT.x, y: SN.BOLT.y, z: SN.BOLT.z + R.bz };
+    return;
+  }
   if (hand) {
     // the reload track was laid from the old handguard spot; on the M4 the hand rests higher and further back, so the track shifts by RELOAD_SHIFT as the hand leaves
     const away = Math.min(1, Math.hypot(R.hx, R.hy, R.hz) / 0.15);
