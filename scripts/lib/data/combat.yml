@@ -1,6 +1,6 @@
 # Every tuned number of the fight. (her picks, 2026-11-28)
 mag: 30            # rounds a magazine
-reserve: 120       # spare rounds
+reserve: 360       # spare rounds (creator: more ammo, was 120)
 rateMs: 100        # 600 rpm
 dmg: 30            # body hit; 4 to drop a soldier
 headDmg: 100       # head hit: one
