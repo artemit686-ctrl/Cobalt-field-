@@ -176,6 +176,7 @@ def key_shape(k, f):
     S = SIDES[k]
     for n in [n for ch in S["fingers"] for n in ch] + S["thumb"]: arm.pose.bones[n].keyframe_insert("rotation_quaternion", frame=f)
 Z6 = [0, 0, 0, 0, 0, 0]
+for k, spec in CFG.get("restPose", {}).items(): HAND[k] = pose_mat(k, spec)   # the hold measured on the gun, not the old static arms
 arm.animation_data_create()
 ACT = {}
 for name, C in CFG["clips"].items():
