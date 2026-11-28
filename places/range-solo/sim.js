@@ -7,7 +7,9 @@ const IDLE = { clip: "cdn/clip-rifle-aiming-idle-loop.glb", weight: 1, loop: tru
 const SIGN = (d) => `<svg viewBox='0 0 120 60' width='1.4m' billboard='none'><rect x='2' y='2' width='116' height='56' rx='4' fill='#1d1a14' stroke='#e8d9b0' stroke-width='3'/><text x='60' y='44' font-family='display' font-size='36' text-anchor='middle' fill='#f3ead8'>${d} м</text></svg>`;
 export function tick(ctx) {
   const s = ctx.place.state, now = ctx.now();
-  s.phase = "range"; s.mode = "range";
+  // fps.js fires only in phase "live" and only for a player with a side: the range is always live, you are blue, the targets red
+  if (s.phase !== "live") s.phase = "live";
+  for (const p of ctx.place.players) if (p.state.team !== "blue" && p.state.menu === false) p.state.team = "blue";
   if (!s.laid) {
     s.laid = true;
     LINES.forEach((d, li) => {
