@@ -222,7 +222,7 @@ RIFLES.glock = PISTOL({ id: "/cdn/value.3c9853cc2d36b5a8f60426614bb92357a56f4228
 // MP5 and Сайга-12 (art/weapons/mp5, art/weapons/saiga): held like the АК, origin at the grip top; eye 0.2 m behind the rear sight
 const LONG = (body, mag, rear, muzzle) => ({ model: body, mag, muzzle, HIP: { x: 0.115, y: -rear[1] + 0.002, depth: 0.2 + rear[2] + 0.22 }, ADS: { x: 0, y: -rear[1] + 0.003, depth: 0.2 + rear[2] }, ADS_ROT: { yaw: 0, pitch: 0.1 },
   R: { x: 0.036, y: -0.19, z: 0.2 }, L: { x: -0.035, y: -0.135, z: -0.24 }, MAG: { x: 0, y: 0, z: 0 } });
-RIFLES.mp5 = LONG({ id: "/cdn/value.153de41286b7baa2c9ff79273b25f3fc1967070a1de53debfe4e3125d9f72511.glb", offset: [-0.006, -0.395, 0.011] }, { id: "/cdn/value.590cb6c215bb0790ed503c5da1ab46216ca82f189c74bcd99ba93720e077ca4f.glb", offset: [0, -0.199, -0.142] }, [0, 0.082, 0.03], [0, 0.025, -0.4]);
+RIFLES.mp5 = LONG({ id: "/cdn/value.153de41286b7baa2c9ff79273b25f3fc1967070a1de53debfe4e3125d9f72511.glb", offset: [-0.006, -0.109, -0.037] }, { id: "/cdn/value.590cb6c215bb0790ed503c5da1ab46216ca82f189c74bcd99ba93720e077ca4f.glb", offset: [0, -0.199, -0.142] }, [0, 0.082, 0.03], [0, 0.025, -0.4]);
 RIFLES.saiga = LONG({ id: "/cdn/value.5131c0305599c330889de47fd36d8618ed8373c9d639aefb0f2e78a87ebd2df1.glb", offset: [0.009, -0.112, -0.121] }, { id: "/cdn/value.626241088d8292aa2689f1a2828aef02d915f1fd1d4c0aa02c94915c874a8a45.glb", offset: [0, -0.148, -0.118] }, [0, 0.088, -0.175], [0, 0.032, -0.665]);
 const ORDER = ["m4", "ak74", "mp5", "saiga", "pm", "glock", "sniper"];
 const REST = { gx: 0, gy: 0, gz: 0, yaw: 0, pitch: 0, roll: 0, hx: 0, hy: 0, hz: 0, mx: 0, my: 0, mz: 0, mr: 0, mp: 0, mv: true };
