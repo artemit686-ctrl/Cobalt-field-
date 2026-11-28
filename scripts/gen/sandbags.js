@@ -11,7 +11,7 @@ export function geometry(ctx) {
     for (let x = -len / 2 + off; x < len / 2 - 0.1; x += w) {
       const cx = Math.min(x + w / 2, len / 2 - w / 2), shade = 0.5 + ctx.random() * 0.08;
       ctx.color(`oklch(${shade} 0.05 72)`);
-      blob(ctx, cx, 0.1 + r * 0.19, (ctx.random() - 0.5) * 0.04, 0.3, 0.11, 0.32, 6, 4);
+      blob(ctx, cx, 0.1 + r * 0.19, (ctx.random() - 0.5) * 0.04, 0.3, 0.11, 0.32, 5, 3); // 30 quads a bag: rounded from a step away, cheap for 22 walls
     }
   }
 }
