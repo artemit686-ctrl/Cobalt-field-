@@ -19,25 +19,39 @@ function respawn(ctx) {
   m.reloadUntil = 0; m.respawnAt = 0;
   ctx.self.vignette = 0;
 }
-// The reload, u 0..1 over C.reloadMs: the left hand leaves the handguard for the magazine, strips it,
-// drops to the pouch, brings a fresh one up, seats it with a slap, racks the charging handle and returns.
-const W = [0.03, -0.17, 0.27], P = [-0.06, -0.5, 0.32], CH = [0.0, 0.05, 0.49], CH2 = [0.0, 0.05, 0.56], Z3 = [0, 0, 0];
-const KEYS = [[0, Z3], [0.12, W], [0.22, W], [0.36, P], [0.46, P], [0.58, W], [0.64, W], [0.74, CH], [0.8, CH2], [0.86, CH], [1, Z3]];
+// The reload, u 0..1 over C.reloadMs, all in the LEFT hand (the right never leaves the grip): it leaves the
+// handguard for the magazine, strips it down, flicks it away (the empty tumbles off on its own arc), drops to the
+// vest pouch, brings a fresh one up, seats it with a slap, racks the charging handle and returns to the handguard.
+const W = [0.03, -0.17, 0.27], WD = [0.03, -0.3, 0.27], T = [-0.16, -0.26, 0.3], P = [-0.1, -0.48, 0.36];
+const CH = [0.0, 0.05, 0.49], CH2 = [0.0, 0.05, 0.56], Z3 = [0, 0, 0];
+const KEYS = [[0, Z3], [0.1, W], [0.18, W], [0.28, WD], [0.34, T], [0.44, P], [0.52, P], [0.64, WD], [0.71, W], [0.77, CH], [0.82, CH2], [0.87, CH], [1, Z3]];
 const ss = (x) => x * x * (3 - 2 * x);
 function track(u) {
   for (let i = 0; i < KEYS.length - 1; i++) { const [u0, a] = KEYS[i], [u1, b] = KEYS[i + 1]; if (u <= u1) { const k = ss(Math.max(0, Math.min(1, (u - u0) / (u1 - u0)))); return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k]; } }
   return Z3;
 }
-function reloadPose(u, on, m) {
-  if (!on || u <= 0) { m.relBeat = 0; return { gx: 0, gy: 0, gz: 0, yaw: 0, pitch: 0, roll: 0, hx: 0, hy: 0, hz: 0, mx: 0, my: 0, mz: 0 }; }
-  const h = track(u), inMag = u > 0.22 && u < 0.64;
-  // beats: the slap seats the mag, the rack jolts the gun back
-  if (u >= 0.64 && (m.relBeat ?? 0) < 1) { m.relBeat = 1; m.kickV += 5; }
-  if (u >= 0.8 && m.relBeat < 2) { m.relBeat = 2; m.kickV += 4; }
-  const tilt = ss(Math.min(1, u / 0.12)) * ss(Math.min(1, (1 - u) / 0.12));
-  const rack = u > 0.7 && u < 0.9 ? Math.sin(((u - 0.7) / 0.2) * Math.PI) : 0;
-  return { gx: -0.04 * tilt, gy: -0.03 * tilt, gz: 0.02 * tilt, yaw: 12 * tilt - 10 * rack, pitch: 10 * tilt, roll: 32 * tilt - 18 * rack,
-    hx: h[0], hy: h[1], hz: h[2], mx: inMag ? h[0] - W[0] : 0, my: inMag ? h[1] - W[1] : 0, mz: inMag ? h[2] - W[2] : 0 };
+const REST = { gx: 0, gy: 0, gz: 0, yaw: 0, pitch: 0, roll: 0, hx: 0, hy: 0, hz: 0, mx: 0, my: 0, mz: 0, mr: 0, mp: 0, mv: true };
+function reloadPose(u, on, m, ctx) {
+  if (!on || u <= 0) { m.relBeat = 0; return REST; }
+  const h = track(u);
+  // beats: the empty leaves the hand, the slap seats the fresh one, the rack jolts the gun back
+  if (u >= 0.34 && (m.relBeat ?? 0) < 1) { m.relBeat = 1; m.throwFrom = [h[0] - W[0], h[1] - W[1], h[2] - W[2]]; }
+  if (u >= 0.71 && m.relBeat < 2) { m.relBeat = 2; m.kickV += 5; }
+  if (u >= 0.82 && m.relBeat < 3) { m.relBeat = 3; m.kickV += 4; }
+  // the magazine: seated, in the hand, flying, gone, then the fresh one in the hand, then seated
+  let mx = 0, my = 0, mz = 0, mr = 0, mp = 0, mv = true;
+  if ((u > 0.18 && u < 0.34) || (u >= 0.52 && u < 0.71)) { mx = h[0] - W[0]; my = h[1] - W[1]; mz = h[2] - W[2]; }
+  else if (u >= 0.34 && u < 0.52) {
+    const t = ((u - 0.34) * C.reloadMs) / 1000, f = m.throwFrom ?? [0, -0.1, 0];
+    mx = f[0] - 1.3 * t; my = f[1] + 0.5 * t - 4.5 * t * t; mz = f[2] + 0.25 * t; mr = t * 600; mp = t * 260;
+    mv = u < 0.47;
+  }
+  // the gun turns its magazine well toward the left hand, steady otherwise
+  const tilt = ss(Math.min(1, u / 0.1)) * ss(Math.min(1, (1 - u) / 0.12));
+  const rack = u > 0.74 && u < 0.9 ? Math.sin(((u - 0.74) / 0.16) * Math.PI) : 0;
+  const seat = u > 0.69 && u < 0.75 ? Math.sin(((u - 0.69) / 0.06) * Math.PI) : 0;
+  return { gx: -0.02 * tilt, gy: -0.015 * tilt + 0.01 * seat, gz: 0.01 * tilt, yaw: 6 * tilt - 6 * rack, pitch: 7 * tilt + 3 * seat, roll: 16 * tilt - 10 * rack,
+    hx: h[0], hy: h[1], hz: h[2], mx, my, mz, mr, mp, mv };
 }
 export function onSpawn(ctx) {
   const s = ctx.self.state;
@@ -181,7 +195,7 @@ export function update(ctx, dt) {
   const breathe = Math.sin(t * 1.6) * 0.004 * (1 - m.ads * 0.7), breatheR = Math.sin(t * 0.8) * 0.6;
   const sw = 1 - m.ads * 0.8;
   // reload choreography
-  const R = reloadPose(m.rel > 0.02 && s.reloading ? 1 - Math.max(0, (m.reloadUntil - now) / C.reloadMs) : 0, s.reloading, m);
+  const R = reloadPose(s.reloading ? 1 - Math.max(0, (m.reloadUntil - now) / C.reloadMs) : 0, s.reloading, m, ctx);
   const S = m.spr;
   gun.feetPosition = { attach: "camera",
     x: lerp(HIP.x, ADS.x, m.ads) + (m.swayX + bobX) * sw + S * 0.06 + R.gx,
@@ -194,5 +208,5 @@ export function update(ctx, dt) {
     roll: -m.swayX * 70 * sw + R.roll - S * 18 + Math.cos(m.ph) * 4 * S };
   const hand = ctx.getObject(m.handId), mag = ctx.getObject(m.magId);
   if (hand) hand.feetPosition = { x: R.hx, y: R.hy, z: R.hz };
-  if (mag) mag.feetPosition = { x: R.mx, y: R.my, z: R.mz };
+  if (mag) { mag.feetPosition = { x: R.mx, y: R.my, z: R.mz }; mag.rotation = { yaw: 0, pitch: R.mp, roll: R.mr }; if (mag.visible !== R.mv) mag.visible = R.mv; }
 }
