@@ -1,4 +1,4 @@
-import { holdBones, showWeapon } from "./lib/hold.js";
+import { holdBones, showWeapon, GUN_AT, M4_MODEL, M4_MAG } from "./lib/hold.js";
 // The soldier you are: the rifle on your eye (hip, red-dot ADS, recoil spring, sway, bob, reload dip),
 // hitscan from the eye, health, regen, death and a respawn inside a second at your team's safe ground.
 import { getInputRay, raycast } from "builtin/physics";
@@ -15,6 +15,50 @@ const SN = { model: "/cdn/value.961fc27b06058497d6a87382b3bafab21aba026561f2f769
   BOLT: { x: 0.0092, y: 0.1138, z: 0.1206 }, HIP: { x: 0.17, y: -0.285, depth: 0.6 }, ADS: { x: 0.0034, y: -0.2167, depth: 0.5 },
   R: { x: 0.043, y: -0.06, z: 0.37 }, L: { x: -0.028, y: 0.0, z: -0.1 }, HANDLE: { x: 0.03, y: 0.06, z: -0.13 } };
 const MENU_MUSIC = "cdn/moodboard-realistic-gritty/music-tense-dark-military-cinematic-slow-drums-strings-and-distant-radio-static-title-menu-60-seconds-loop.mp3";
+// the menu stage: a platform high over the compound, one soldier under a spotlight, a camera on him (creator's ask)
+const STAGE = { x: 0, y: 70, z: 0 };
+// what he does between your presses: weight, clip, seconds; rifle: he holds it; the rest drop it out of sight. Her picks, funny ones included
+const MENU_ANIMS = [
+  { w: 4, clip: "cdn/clip-rifle-aiming-idle-loop.glb", loop: true, sec: 6, rifle: true },
+  { w: 2, clip: "cdn/clip-salute.glb", sec: 3 },
+  { w: 2, clip: "cdn/clip-thumbs-up.glb", sec: 2.5 },
+  { w: 2, clip: "cdn/clip-chicken-dance-loop.glb", loop: true, sec: 6 },
+  { w: 1, clip: "cdn/clip-backflip.glb", sec: 2.6 },
+  { w: 2, clip: "cdn/clip-locking-hip-hop-dance-loop.glb", loop: true, sec: 6 },
+  { w: 1, clip: "cdn/clip-laugh-loop.glb", loop: true, sec: 4 },
+  { w: 1, clip: "cdn/clip-shrug.glb", sec: 2.5 },
+  { w: 1, clip: "cdn/clip-waving-both-hands-loop.glb", loop: true, sec: 4 },
+  { w: 1, clip: "cdn/clip-angry.glb", sec: 3 },
+  { w: 1, clip: "cdn/clip-slide-hip-hop-dance-loop.glb", loop: true, sec: 6 },
+];
+function menuStage(ctx, m, now) {
+  const L = { audience: "local", scope: "session" }, S = STAGE;
+  if (!m.stage || !m.menuSoldier || !ctx.getObject(m.menuSoldier)) {
+    for (const id of m.stage ?? []) if (ctx.getObject(id)) ctx.destroy(id);
+    m.stage = [
+      ctx.spawn({ ...L, feetPosition: { x: S.x, y: S.y - 0.3, z: S.z }, primitive: { kind: "cylinder", radiusTop: 1.6, radiusBottom: 1.8, height: 0.3, radialSegments: 40 }, material: { color: "#23241f", roughness: 0.6, metalness: 0.5 } }),
+      ctx.spawn({ ...L, feetPosition: { x: S.x, y: S.y + 0.005, z: S.z }, rotation: { pitch: -90 }, primitive: { kind: "ring", innerRadius: 1.45, outerRadius: 1.52, thetaSegments: 48 }, material: { color: "#ff9a4a", emissive: "#ff7a2a", emissiveIntensity: 2.5 } }),
+      ctx.spawn({ ...L, feetPosition: { x: S.x, y: S.y - 2.4, z: S.z }, primitive: { kind: "cylinder", radiusTop: 1.75, radiusBottom: 0.4, height: 2.1, radialSegments: 24 }, material: { color: "#15161a", roughness: 0.8 } }),
+      ctx.spawn({ ...L, feetPosition: { x: S.x + 1.2, y: S.y + 4.2, z: S.z + 2.4 }, light: { kind: "spot", color: "#ffe3c0", intensity: 30, distance: 12, angle: 30, penumbra: 0.6, aim: { x: S.x, y: S.y + 0.9, z: S.z } } }),
+      ctx.spawn({ ...L, feetPosition: { x: S.x - 2, y: S.y + 1.5, z: S.z - 1.5 }, light: { kind: "point", color: "#ff8a3a", intensity: 4, distance: 6 } }),
+    ];
+    m.menuSoldier = ctx.spawn({ ...L, feetPosition: { x: S.x, y: S.y, z: S.z }, rotation: { yaw: 160 }, model: "cdn/model-humanoid-spetsnaz-soldier-gas-mask-helmet-tactical-vest.glb",
+      children: [{ id: "gun", model: M4_MODEL, feetPosition: GUN_AT, children: [{ id: "mag", model: M4_MAG }] }] });
+    m.stage.push(m.menuSoldier); m.animUntil = 0; m.animLast = -1;
+  }
+  // the camera: in front of him, a little to his left, so he stands right of the menu; a slow breath of drift
+  const d = Math.sin(now / 4000) * 0.15;
+  ctx.view.camera = { eye: { x: S.x - 1.2 + d, y: S.y + 1.35, z: S.z + 4.3 }, aim: { x: S.x - 1.0, y: S.y + 0.95, z: S.z }, fov: 45 };
+  if (now < m.animUntil) return;
+  const tot = MENU_ANIMS.reduce((a, b) => a + b.w, 0); let r = ctx.random() * tot, i = 0;
+  for (; i < MENU_ANIMS.length - 1; i++) { if ((r -= MENU_ANIMS[i].w) < 0) break; }
+  if (i === m.animLast) i = 0; // never twice in a row: back to the rifle
+  m.animLast = i; const A = MENU_ANIMS[i]; m.animUntil = now + A.sec * 1000;
+  const sol = ctx.getObject(m.menuSoldier), gun = ctx.getObject(m.menuSoldier + "/gun");
+  sol.anim.base = { clip: A.clip, loop: !!A.loop, weight: 1 };
+  if (gun) gun.visible = !!A.rifle;
+  sol.bones = null; if (A.rifle) sol.bones = holdBones(m.menuSoldier);
+}
 const stats = (s) => (s.weapon === "sniper" ? C.sniper : C);
 function stashAmmo(s) { s.ammo = { ...(s.ammo ?? {}), [s.weapon ?? "m4"]: { mag: s.mag, reserve: s.reserve } }; }
 function fullAmmo(s) { s.ammo = { m4: { mag: C.mag, reserve: C.reserve }, sniper: { mag: C.sniper.mag, reserve: C.sniper.reserve } }; const a = s.ammo[s.weapon ?? "m4"]; s.mag = a.mag; s.reserve = a.reserve; }
@@ -234,11 +278,14 @@ export function update(ctx, dt) {
   if (!ctx.session.menuSeen) { ctx.session.menuSeen = true; s.menu = true; }
   if (s.menu !== false) {
     if (!m.menuMusic || !ctx.getObject(m.menuMusic)) m.menuMusic = ctx.spawn({ audience: "local", scope: "session", audio: { clip: MENU_MUSIC, loop: true, spatial: false, gain: 0.55, bus: "Music" } });
-    const a = now / 1000 * (2 * Math.PI / 90); // one lap in 90 s, her pick
-    ctx.view.camera = { eye: { x: Math.cos(a) * 42, y: 13, z: Math.sin(a) * 42 }, aim: { x: 0, y: 2, z: 0 }, fov: 55 };
+    menuStage(ctx, m, now);
     const vm = m.gunId && ctx.getObject(m.gunId); if (vm && vm.visible !== false) vm.visible = false; // the rifle in your eye waits off screen
     return;
-  } else if (m.menuMusic) { if (ctx.getObject(m.menuMusic)) ctx.destroy(m.menuMusic); m.menuMusic = null; ctx.view.camera = null; const vm = m.gunId && ctx.getObject(m.gunId); if (vm) vm.visible = true; }
+  } else if (m.menuMusic || m.stage) {
+    if (m.menuMusic && ctx.getObject(m.menuMusic)) ctx.destroy(m.menuMusic); m.menuMusic = null;
+    for (const id of m.stage ?? []) if (ctx.getObject(id)) ctx.destroy(id); m.stage = null; m.menuSoldier = null;
+    ctx.view.camera = null; const vm = m.gunId && ctx.getObject(m.gunId); if (vm) vm.visible = true;
+  }
   // the rifle others see on my body follows the weapon in my hands
   if (m.tpWeapon !== s.weapon && ctx.getObject(ctx.self.id + "/gun")) { m.tpWeapon = s.weapon; showWeapon(ctx, ctx.self.id, s.weapon); }
   // the viewmodel, mine alone
