@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 1,
+  "basedOnSpecVersion": 3,
+  "updatedAt": "2026-11-28T17:18:44.766Z",
+  "summary": "Операция Тишина is a multiplayer 3D world whose default place is main, a heightmap valley with a first-person camera and humanoid player. World-level config wires arrival, lighting, HUD and nametag behavior; player movement and locomotion are split across two body behaviors.",
+  "scriptPaths": [],
+  "places": [
+    "places/main/config.yaml (main; no title specified) - 3D heightmap place with realistic evening atmosphere, gravity and spawn; scripts/terrain.js supplies terrain height and grass/gravel/rock weights.",
+    "places/main/cells/x0z0.scene - contains three placed instances of object/x0823d71d419cbba8; the cell bytes do not expose their individual roles here."
+  ],
+  "roots": [
+    "world.config.yaml - world entry: names Операция Тишина, selects main, player/camera templates, engine arrival behavior, lighting, multiplayer, HUD and nametag.",
+    "places/main/config.yaml - main place entry: terrain generator, material palette, spawn, gravity and atmosphere.",
+    "templates/player.js#player - player-body definition; attaches humanoid-locomotion.js and player.js to a character body.",
+    "templates/camera.js#camera - custom look-oriented camera definition; attaches scripts/camera.js.",
+    "scripts/lighting.js - world-wide surface lighting function selected by world.config.yaml.",
+    "scripts/ui.js - world HUD render entry selected by world.config.yaml.",
+    "ui/nametag.js - per-tag HTML renderer selected by world.config.yaml."
+  ],
+  "shared": [
+    "scripts/lib/data/player.yml - shared player/locomotion tuning read by the body behaviors: movement speeds, turning and gait defaults.",
+    "scripts/lib/data/camera.yml - camera tuning data; currently defines eyeHeight: 1.6 for scripts/camera.js.",
+    "scripts/lib/data/world.yml - shared terrain default data, including baseHeight: 0."
+  ],
+  "notableExports": [
+    "scripts/player.js - exports onInput, update.",
+    "scripts/humanoid-locomotion.js - exports sit, onInput, update.",
+    "scripts/camera.js - exports finiteNumber, update.",
+    "scripts/terrain.js - exports heightAt, materialAt.",
+    "scripts/arrival.js - exports onArrive, onLeave.",
+    "scripts/sim.js - exports cadence, tick.",
+    "scripts/lighting.js - exports lighting.",
+    "scripts/ui.js and ui/nametag.js - each exports default."
+  ],
+  "ownership": [
+    "scripts/player.js - owns the player's movement intent in ctx.self.session['player.js']; writes body velocity for movement and jumping.",
+    "scripts/humanoid-locomotion.js - owns gait/turn scratch in its session namespace and body yaw, animation channels, and gaitSeated/gaitSit state for the humanoid.",
+    "scripts/camera.js - owns the camera rig's eye placement and local hideLocalPlayer behavior; the camera template declares look orientation and initial pitch/yaw state.",
+    "scripts/terrain.js - owns generated height and terrain material weights for places/main's heightmap.",
+    "scripts/sim.js - owns derived shared ctx.world.state rows, according to its referee role; those rows survive a restart.",
+    "scripts/ui.js - renders the HUD from read-only world context and the viewing player's body; it currently renders nothing.",
+    "scripts/arrival.js - world doorway callbacks onArrive/onLeave; both are currently empty and do not save or restore player position."
+  ],
+  "flows": [
+    "world.config.yaml engine.behaviors → scripts/arrival.js onArrive/onLeave when a player enters or leaves the world; same-world place crossings do not invoke these callbacks.",
+    "inputs.actions.jump and axes.moveX/moveZ → templates/player.js behaviors → scripts/player.js onInput stores local intent and handles grounded jump; update writes velocity using place gravity.",
+    "templates/player.js → scripts/humanoid-locomotion.js onInput/update → body yaw, gait animation channels and seat state; gait selection reads movement, body configuration and measured model gait paces.",
+    "templates/camera.js look orientation and mouse integration → scripts/camera.js reads ctx.self.view and positions the camera at the player's eye.",
+    "places/main/config.yaml terrain.generator → scripts/terrain.js heightAt/materialAt → heightmap height and weights mapped to grass, gravel and rock materials.",
+    "world.config.yaml lighting → scripts/lighting.js lighting → shading for lit world surfaces.",
+    "world.config.yaml ui.render → scripts/ui.js default(ctx, player) → HUD HTML for the viewer.",
+    "world.config.yaml nametag → ui/nametag.js default(ctx, tag) → HTML for tags whose facts or reads changed.",
+    "scripts/sim.js cadence/tick → reads changed behavior rows and writes derived ctx.world.state rows shared across places and retained across restart."
+  ],
+  "behaviorFamilies": [],
+  "probableOrphans": [],
+  "migrationNotes": [
+    "Movement values in scripts/lib/data/player.yml are metres per second; scripts/player.js applies gravity from ctx.place.gravity and the jump action writes vertical velocity only when grounded and not parented.",
+    "Player movement intent is machine-local session scratch, not a replicated state key; keep it out of ctx.self.state to avoid sending it every tick.",
+    "Humanoid gait uses the body's measured movement and model gait paces; seated/parented bodies switch to sit behavior and clear gait channels rather than walking in place.",
+    "The camera contract is orientation.source 'look'; the engine owns integrated look, while scripts/camera.js reads ctx.self.view. Eye-height tuning lives in scripts/lib/data/camera.yml.",
+    "scripts/sim.js distinguishes behavior-owned rows from derived shared ctx.world.state; shared rows persist across restart, while the player arrival hooks currently leave durable body position to the engine."
+  ],
+  "basedOnManifest": "efcca46ae32435c96005021fbd2284d5b7d6872d0c05ac2630fce72a5fc25a75"
+}
