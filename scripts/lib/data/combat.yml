@@ -1,0 +1,38 @@
+# Every tuned number of the fight. (her picks, 2026-11-28)
+mag: 30            # rounds a magazine
+reserve: 120       # spare rounds
+rateMs: 100        # 600 rpm
+dmg: 30            # body hit; 4 to drop a soldier
+headDmg: 100       # head hit: one
+range: 250
+spreadHip: 2.0     # degrees off the crosshair from the hip
+spreadAds: 0.25    # aimed down the red dot
+spreadMove: 1.5    # added while running, hip
+reloadMs: 2200
+respawnMs: 900     # back on your feet within a second
+hp: 100
+regenDelayMs: 5000
+regenPerSec: 20
+crouchSpeed: 0.45
+adsSpeed: 0.55
+bot:
+  hp: 100
+  dmg: 13
+  acc: 0.42        # hit chance at point blank, falls with distance
+  range: 85
+  burstMin: 3
+  burstMax: 5
+  burstGapMs: 115
+  pauseMinMs: 650
+  pauseMaxMs: 1300
+  reactionMs: 450
+  speed: 4.3
+  mag: 30
+  reloadMs: 2500
+  respawnMs: 4000
+teamSize: 5
+tickets: 20
+roundsToWin: 3
+spawns:
+  blue: { x: 0, z: 58 }
+  red: { x: 0, z: -60 }

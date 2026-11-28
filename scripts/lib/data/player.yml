@@ -10,5 +10,5 @@ jumpSpeed: 10
 turnInPlace: 90
 turnSmoothing: 0.06
 turnSpeed: 900
-turnTo: movement
-walkSpeed: 6
+turnTo: camera
+walkSpeed: 5.2
