@@ -27,6 +27,9 @@ inputs:
     crouch:
       keys:
         - c
+    sprint:
+      keys:
+        - shift
     pad: {}
   axes:
     moveX:

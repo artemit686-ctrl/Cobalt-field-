@@ -12,3 +12,4 @@ turnSmoothing: 0.06
 turnSpeed: 900
 turnTo: camera
 walkSpeed: 5.2
+runSpeed: 8.4    # sprint, her pick

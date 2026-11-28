@@ -19,6 +19,26 @@ function respawn(ctx) {
   m.reloadUntil = 0; m.respawnAt = 0;
   ctx.self.vignette = 0;
 }
+// The reload, u 0..1 over C.reloadMs: the left hand leaves the handguard for the magazine, strips it,
+// drops to the pouch, brings a fresh one up, seats it with a slap, racks the charging handle and returns.
+const W = [0.03, -0.17, 0.27], P = [-0.06, -0.5, 0.32], CH = [0.0, 0.05, 0.49], CH2 = [0.0, 0.05, 0.56], Z3 = [0, 0, 0];
+const KEYS = [[0, Z3], [0.12, W], [0.22, W], [0.36, P], [0.46, P], [0.58, W], [0.64, W], [0.74, CH], [0.8, CH2], [0.86, CH], [1, Z3]];
+const ss = (x) => x * x * (3 - 2 * x);
+function track(u) {
+  for (let i = 0; i < KEYS.length - 1; i++) { const [u0, a] = KEYS[i], [u1, b] = KEYS[i + 1]; if (u <= u1) { const k = ss(Math.max(0, Math.min(1, (u - u0) / (u1 - u0)))); return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k]; } }
+  return Z3;
+}
+function reloadPose(u, on, m) {
+  if (!on || u <= 0) { m.relBeat = 0; return { gx: 0, gy: 0, gz: 0, yaw: 0, pitch: 0, roll: 0, hx: 0, hy: 0, hz: 0, mx: 0, my: 0, mz: 0 }; }
+  const h = track(u), inMag = u > 0.22 && u < 0.64;
+  // beats: the slap seats the mag, the rack jolts the gun back
+  if (u >= 0.64 && (m.relBeat ?? 0) < 1) { m.relBeat = 1; m.kickV += 5; }
+  if (u >= 0.8 && m.relBeat < 2) { m.relBeat = 2; m.kickV += 4; }
+  const tilt = ss(Math.min(1, u / 0.12)) * ss(Math.min(1, (1 - u) / 0.12));
+  const rack = u > 0.7 && u < 0.9 ? Math.sin(((u - 0.7) / 0.2) * Math.PI) : 0;
+  return { gx: -0.04 * tilt, gy: -0.03 * tilt, gz: 0.02 * tilt, yaw: 12 * tilt - 10 * rack, pitch: 10 * tilt, roll: 32 * tilt - 18 * rack,
+    hx: h[0], hy: h[1], hz: h[2], mx: inMag ? h[0] - W[0] : 0, my: inMag ? h[1] - W[1] : 0, mz: inMag ? h[2] - W[2] : 0 };
+}
 export function onSpawn(ctx) {
   const s = ctx.self.state;
   s.hp ??= C.hp; s.mag ??= C.mag; s.reserve ??= C.reserve; s.deaths ??= 0;
@@ -112,8 +132,11 @@ export function update(ctx, dt) {
   // the viewmodel, mine alone
   if (!m.gunId || !ctx.getObject(m.gunId)) {
     m.gunId = ctx.spawn({ audience: "local", scope: "session", interpolation: null, castShadow: false, feetPosition: { attach: "camera", ...HIP, fov: 52 },
-      primitive: { kind: "scripted", script: "scripts/gen/rifle.js", params: { hands: true }, sockets: { muzzle: [0, 0.04, -0.67] } } });
+      primitive: { kind: "scripted", script: "scripts/gen/rifle.js", params: { hands: true, split: true }, sockets: { muzzle: [0, 0.04, -0.67] } } });
     s.gunId = m.gunId;
+    // the left hand and the magazine move on their own for the reload
+    m.handId = ctx.spawn({ parent: m.gunId, audience: "local", scope: "session", interpolation: null, castShadow: false, feetPosition: { x: 0, y: 0, z: 0 }, primitive: { kind: "scripted", script: "scripts/gen/rifle.js", params: { part: "lhand" } } });
+    m.magId = ctx.spawn({ parent: m.gunId, audience: "local", scope: "session", interpolation: null, castShadow: false, feetPosition: { x: 0, y: 0, z: 0 }, primitive: { kind: "scripted", script: "scripts/gen/rifle.js", params: { part: "mag" } } });
   }
   // team placement and round resets
   if (s.team && m.placedTeam !== s.team) { m.placedTeam = s.team; respawn(ctx); }
@@ -143,9 +166,33 @@ export function update(ctx, dt) {
   m.pullX *= Math.max(0, 1 - dt * 6); m.pullY *= Math.max(0, 1 - dt * 6);
   m.swayX += (m.pullX - m.swayX) * Math.min(1, dt * 14); m.swayY += (m.pullY - m.swayY) * Math.min(1, dt * 14);
   m.rel += ((s.reloading ? 1 : 0) - m.rel) * Math.min(1, dt * 9);
-  const v = ctx.self.velocity, w = Math.min(1, Math.hypot(v.x, v.z) / 5) * (1 - m.ads * 0.85), t = now / 1000;
-  const bobX = Math.sin(t * 9) * 0.012 * w, bobY = Math.abs(Math.cos(t * 9)) * 0.01 * w;
+  m.spr = (m.spr ?? 0) + ((s.sprint ? 1 : 0) - (m.spr ?? 0)) * Math.min(1, dt * 10);
+  // landing dip and jump lift
+  const gr = !!ctx.self.grounded, vy = ctx.self.velocity.y;
+  if (gr && m.wasAir) m.landV = (m.landV ?? 0) - Math.min(1.6, Math.abs(m.airVy ?? 0) * 0.12);
+  m.wasAir = !gr; if (!gr) m.airVy = vy;
+  m.landV = (m.landV ?? 0) + (-160 * (m.land ?? 0) - 16 * (m.landV ?? 0)) * dt; m.land = (m.land ?? 0) + m.landV * dt;
+  const air = gr ? 0 : Math.max(-1, Math.min(1, vy / 10));
+  const v = ctx.self.velocity, sp = Math.hypot(v.x, v.z), w = Math.min(1, sp / 5) * (1 - m.ads * 0.85) * (gr ? 1 : 0.2), t = now / 1000;
+  // stride: walk 9 rad/s, sprint 12 and much wider
+  m.ph = (m.ph ?? 0) + dt * (9 + m.spr * 3) * Math.min(1, sp / 3 + 0.2);
+  const amp = 1 + m.spr * 2.4;
+  const bobX = Math.sin(m.ph) * 0.012 * w * amp, bobY = Math.abs(Math.cos(m.ph)) * 0.011 * w * amp;
+  const breathe = Math.sin(t * 1.6) * 0.004 * (1 - m.ads * 0.7), breatheR = Math.sin(t * 0.8) * 0.6;
   const sw = 1 - m.ads * 0.8;
-  gun.feetPosition = { attach: "camera", x: lerp(HIP.x, ADS.x, m.ads) + (m.swayX + bobX) * sw, y: lerp(HIP.y, ADS.y, m.ads) + (m.swayY + bobY) * sw + m.kick * 0.08 - m.rel * 0.12, depth: lerp(HIP.depth, ADS.depth, m.ads) - m.kick * 0.25, fov: lerp(52, 40, m.ads) };
-  gun.rotation = { yaw: -m.swayX * 140 * sw, pitch: m.kick * 30 + m.swayY * 140 * sw - m.rel * 25, roll: -m.swayX * 70 * sw + m.rel * 35 };
+  // reload choreography
+  const R = reloadPose(m.rel > 0.02 && s.reloading ? 1 - Math.max(0, (m.reloadUntil - now) / C.reloadMs) : 0, s.reloading, m);
+  const S = m.spr;
+  gun.feetPosition = { attach: "camera",
+    x: lerp(HIP.x, ADS.x, m.ads) + (m.swayX + bobX) * sw + S * 0.06 + R.gx,
+    y: lerp(HIP.y, ADS.y, m.ads) + (m.swayY + bobY + breathe) * sw + m.kick * 0.08 + R.gy - S * 0.07 + m.land * 0.05 - air * 0.02,
+    depth: lerp(HIP.depth, ADS.depth, m.ads) - m.kick * 0.25 + R.gz - S * 0.04,
+    fov: lerp(52, 40, m.ads) };
+  gun.rotation = {
+    yaw: -m.swayX * 140 * sw + S * 38 + R.yaw + Math.sin(m.ph) * 3 * S,
+    pitch: m.kick * 30 + m.swayY * 140 * sw + R.pitch - S * 14 + m.land * 6 + air * 3 + breatheR * 0.4 * sw,
+    roll: -m.swayX * 70 * sw + R.roll - S * 18 + Math.cos(m.ph) * 4 * S };
+  const hand = ctx.getObject(m.handId), mag = ctx.getObject(m.magId);
+  if (hand) hand.feetPosition = { x: R.hx, y: R.hy, z: R.hz };
+  if (mag) mag.feetPosition = { x: R.mx, y: R.my, z: R.mz };
 }

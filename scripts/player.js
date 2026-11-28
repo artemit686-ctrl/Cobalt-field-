@@ -3,7 +3,7 @@ import PLAYER from './lib/data/player.yml'
 import C from './lib/data/combat.yml'
 function walkOf(ctx) { return (ctx.self.session['player.js'] ??= {}) }
 // the touch-button editor (scripts/ui.js) sends its edits here as the "pad" action
-const PAD_KEYS = ['fire', 'aim', 'reload', 'jump', 'crouch']
+const PAD_KEYS = ['fire', 'aim', 'reload', 'jump', 'crouch', 'sprint']
 function padEdit(ctx, d) {
   const s = ctx.self.state, pad = { ...(s.pad ?? {}) }
   if (d.edit != null) s.padEdit = !!d.edit
@@ -20,7 +20,15 @@ export function onInput(ctx, input) {
   const facingSin = input.axes.aimYawSin ?? 0, facingCos = input.axes.aimYawCos ?? 1
   const moveX = input.axes.moveX ?? 0, moveZ = input.axes.moveZ ?? 0
   const mag = Math.hypot(moveX, moveZ), nx = mag > 1 ? moveX / mag : moveX, nz = mag > 1 ? moveZ / mag : moveZ
-  const k = s.dead ? 0 : s.crouch ? C.crouchSpeed : s.ads ? C.adsSpeed : 1
+  // sprint: Shift held, the БЕГ button (a toggle) or the stick pushed all the way; forward only, no aim, no fire
+  const touch = input.axes.touchActive === 1, w = walkOf(ctx)
+  if (input.pressed.sprint && touch) w.sprintT = !w.sprintT
+  const fwd = moveZ > 0.45 && Math.abs(moveX) < 0.8
+  if (!fwd || input.held.fire || input.held.aim || s.ads || s.dead) w.sprintT = false
+  const want = fwd && !s.ads && !s.dead && !input.held.fire && (input.held.sprint && !touch || w.sprintT || touch && mag > 0.96)
+  if (want && s.crouch) s.crouch = false
+  if (!!s.sprint !== want) s.sprint = want
+  const k = s.dead ? 0 : want ? PLAYER.runSpeed / PLAYER.walkSpeed : s.crouch ? C.crouchSpeed : s.ads ? C.adsSpeed : 1
   walkOf(ctx).moveIntent = { x: (facingCos * nx - facingSin * nz) * PLAYER.walkSpeed * k, z: -(facingSin * nx + facingCos * nz) * PLAYER.walkSpeed * k }
   if (input.pressed.jump && ctx.self.grounded && !ctx.self.parent && !s.dead) {
     const v = ctx.self.velocity
