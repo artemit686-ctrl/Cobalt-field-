@@ -292,6 +292,29 @@ function showArc(ctx, m, a) {
   if (r) { if (a) { r.feetPosition = { x: a.end.x, y: a.end.y + 0.04, z: a.end.z }; r.rotation = { yaw: 0, pitch: 90, roll: 0 }; if (r.visible === false) r.visible = true; } else if (r.visible !== false) r.visible = false; }
 }
 function hideArc(ctx, m) { if (!m.arcIds || m.arcHidden) return; m.arcHidden = true; for (const id of m.arcIds) { const o = ctx.getObject(id); if (o && o.visible !== false) o.visible = false; } }
+// the throw, seen from the eye: the rifle dips out of the way, the right arm comes up behind the shoulder with the grenade, then whips forward
+function throwPose(ctx, m, now, gun) {
+  const swing = m.throwAt ? (now - m.throwAt) / 320 : 9, cocked = !!m.nadeHeld;
+  if (m.throwAt && swing > 1.6) { m.throwAt = null; if (ctx.self.anim.throw) ctx.self.anim.throw = null; }
+  const showArm = cocked || swing <= 1;
+  const dip = cocked ? Math.min(1, (now - (m.cockAt ?? now)) / 180) : swing <= 1.6 ? 1 - ss(Math.max(0, swing - 0.6)) : 0;
+  if (dip > 0.001) { const p = gun.feetPosition, r = gun.rotation; gun.feetPosition = { attach: "camera", x: p.x + 0.04 * dip, y: p.y - 0.22 * dip, depth: p.depth, fov: p.fov ?? 52 }; gun.rotation = { yaw: r.yaw, pitch: r.pitch - 35 * dip, roll: r.roll - 20 * dip }; }
+  if (showArm && (!m.armT || !ctx.getObject(m.armT))) {
+    const vm = { audience: "local", scope: "session", interpolation: null, castShadow: false };
+    m.armT = ctx.spawn({ ...vm, feetPosition: { attach: "camera", x: 0.2, y: -0.3, depth: 0.3, fov: 52 } });
+    ctx.spawn({ ...vm, parent: m.armT, feetPosition: { x: 0, y: 0, z: 0 }, rotation: R_ARM.rot, model: R_ARM.model });
+    m.armNade = ctx.spawn({ ...vm, parent: m.armT, feetPosition: { x: 0.0, y: 0.03, z: -0.04 }, pivot: "center", primitive: { kind: "capsule", radius: 0.032, halfHeight: 0.03 }, material: { color: "#3d4a2e", roughness: 0.6, metalness: 0.5 } });
+  }
+  const T = m.armT && ctx.getObject(m.armT); if (!T) return;
+  if (!showArm) { if (T.visible !== false) T.visible = false; return; }
+  if (T.visible === false) T.visible = true;
+  const nd = ctx.getObject(m.armNade);
+  if (nd) { const c = (NADE_LOOK[m.cockKind] ?? NADE_LOOK.he).color; if (nd.material?.color !== c) nd.material = { color: c, roughness: 0.6, metalness: m.cockKind === "molly" ? 0 : 0.5 }; nd.visible = cocked || swing < 0.45; }
+  if (cocked) { const k = ss(Math.min(1, (now - (m.cockAt ?? now)) / 220)), b = Math.sin(now / 260) * 0.004;
+    T.feetPosition = { attach: "camera", x: 0.2 - 0.04 * k, y: -0.3 + 0.27 * k + b, depth: 0.3 - 0.04 * k, fov: 52 }; T.rotation = { yaw: -10 * k, pitch: 35 * k, roll: -15 * k };
+  } else { const k = ss(Math.min(1, swing));
+    T.feetPosition = { attach: "camera", x: 0.16 - 0.1 * k, y: -0.03 - 0.3 * k, depth: 0.26 + 0.3 * k, fov: 52 }; T.rotation = { yaw: -10 + 10 * k, pitch: 35 - 95 * k, roll: -15 + 10 * k }; }
+}
 const NADE_LOOK = { he: { color: "#3d4a2e" }, flash: { color: "#8a8f94" }, smoke: { color: "#5e6670" }, molly: { color: "#6a3a18" } };
 function throwNade(ctx, ray) {
   const s = ctx.self.state, k = s.nadeSel; if (!k || !(s.nades?.[k] > 0)) return;
@@ -473,15 +496,22 @@ export function onInput(ctx, input) {
   if (s.dead) { hideArc(ctx, m); return; }
   if (input.pressed.shop) s.shop = !s.shop && canBuy(ctx);
   if (input.pressed.buy && input.actionData?.buy?.item) buy(ctx, input.actionData.buy.item);
-  if (input.pressed.nadesel && kit(ctx)) { const have = NADES.filter((n) => s.nades?.[n] > 0); if (have.length) s.nadeSel = have[(have.indexOf(s.nadeSel) + 1) % have.length]; }
-  // the grenade: hold to see where it lands, let go to throw
-  if (input.held.nade && s.nadeSel && s.nades?.[s.nadeSel] > 0 && P.phase === "live" && now >= (P.freezeUntil ?? 0)) {
+  if (input.pressed.nadesel && kit(ctx)) {
+    const pk = input.actionData?.nadesel?.k, have = NADES.filter((n) => s.nades?.[n] > 0);
+    if (pk) { if (s.nades?.[pk] > 0) s.nadeSel = pk; s.nadePick = false; }
+    else if (have.length) s.nadeSel = have[(have.indexOf(s.nadeSel) + 1) % have.length];
+  }
+  // ГРАНАТА: a tap opens the little picker, a hold (past 0.25 s) shows where it lands, let go to throw
+  if (input.pressed.nade) m.nadeDownAt = now;
+  if (input.released.nade && !m.nadeHeld && now - (m.nadeDownAt ?? 0) < 250 && kit(ctx)) s.nadePick = !s.nadePick && NADES.some((n) => s.nades?.[n] > 0);
+  if (input.held.nade && now - (m.nadeDownAt ?? 0) >= 250 && s.nadeSel && s.nades?.[s.nadeSel] > 0 && P.phase === "live" && now >= (P.freezeUntil ?? 0)) {
+    if (!m.nadeHeld) { s.nadePick = false; m.cockAt = now; m.cockKind = s.nadeSel; }
     const ray = getInputRay(ctx, input);
     if (ray && now >= (m.arcAt ?? 0)) { m.arcAt = now + 60; m.arcHidden = false; const o = { x: ray.origin.x + ray.direction.x * 0.5, y: ray.origin.y + ray.direction.y * 0.5, z: ray.origin.z + ray.direction.z * 0.5 }; showArc(ctx, m, arc(ctx, o, throwVel(ray, s), [ctx.self.id, ...(m.gunId ? [m.gunId] : [])])); }
     m.nadeHeld = true;
   } else if (m.nadeHeld) {
     m.nadeHeld = false; hideArc(ctx, m);
-    if (input.released.nade || !input.held.nade) { const ray = getInputRay(ctx, input); if (ray && P.phase === "live") throwNade(ctx, ray); }
+    if (input.released.nade || !input.held.nade) { const ray = getInputRay(ctx, input); if (ray && P.phase === "live") { throwNade(ctx, ray); m.throwAt = now; ctx.self.anim.throw = { clip: "cdn/clip-throw.glb", weight: 4, mask: { from: "Spine" } }; } }
   }
   const touch = a.touchActive === 1;
   // the corner button (or Enter) starts the fight; between matches too
@@ -677,6 +707,7 @@ export function update(ctx, dt) {
     yaw: HIP_ROT.yaw * (1 - m.ads) + RF.ADS_ROT.yaw * m.ads - m.swayX * 140 * sw + S * 38 + R.yaw + Math.sin(m.ph) * 3 * S - m.kick * (m.kickSide ?? 0) * 6 * (1 - m.ads * 0.7),
     pitch: HIP_ROT.pitch * (1 - m.ads) + (sn ? 0 : RF.ADS_ROT.pitch) * m.ads - drop * 120 + m.kick * (9 - m.ads * 6) * (m.flip ?? 1) + m.swayY * 140 * sw + R.pitch - S * 14 + m.land * 6 + air * 3 + breatheR * 0.4 * sw,
     roll: HIP_ROT.roll * (1 - m.ads) - m.swayX * 70 * sw - swing + R.roll - m.kick * (m.kickSide ?? 0) * 5 - S * 18 + Math.cos(m.ph) * 4 * S };
+  throwPose(ctx, m, now, gun);
   const hand = ctx.getObject(m.handId), mag = ctx.getObject(m.magId);
   if (sn) {
     const rArm = ctx.getObject(m.rArmId);
