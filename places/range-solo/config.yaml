@@ -1,6 +1,4 @@
-# СТРЕЛЬБИЩЕ: you alone, bots standing still at 10, 25, 50 and 100 m (creator's ask, 2026-11-28)
-instance: solo
-persistence: ephemeral
+# СТРЕЛЬБИЩЕ: one shared range for everyone in the room, bots standing still at 10, 25, 50 and 100 m (creator's ask, 2026-11-28: "давай общее стрельбище")
 atmosphere:
   clouds:
     enabled: false

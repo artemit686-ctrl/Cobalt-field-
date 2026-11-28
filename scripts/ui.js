@@ -66,7 +66,7 @@ function pages(ctx, s) {
   if (sel.page === "type") return back(null) + head("ШАГ 1 ИЗ 3", "КАК ИГРАЕМ") + wrap(
     card(pick({ page: "mode", online: false }), "🎯 ПОЛИГОН С БОТАМИ", "только ты и боты, своя копия карты", "#3a4a2a") +
     card(pick({ page: "mode", online: true }), "🌐 МУЛЬТИПЛЕЕР", "живые игроки, боты занимают пустые места", "#2a3a5a") +
-    card(`onclick="sendAction('pick', { map: 'range', mode: 'tdm1', online: false, page: null });sendAction('go')"`, "🎯 СТРЕЛЬБИЩЕ", "ровное поле, боты просто стоят на 10–100 м", "#4a3a1a"));
+    card(`onclick="sendAction('pick', { map: 'range', mode: 'tdm1', online: false, page: null });sendAction('go')"`, "🎯 СТРЕЛЬБИЩЕ", "общее поле для всех, боты стоят на 10–100 м", "#4a3a1a"));
   if (sel.page === "mode") return back("type") + head(`ШАГ 2 ИЗ 3 · ${sel.online ? "МУЛЬТИПЛЕЕР" : "ПОЛИГОН"}`, "РЕЖИМ") + wrap(MODES.order.map((k) => {
     const M = MODES[k], sub = k === "bomb" ? "атака закладывает, защита обезвреживает · одна жизнь" : `${M.teamSize} на ${M.teamSize} · ${M.tickets} жизней на команду`;
     return card(pick({ page: "map", mode: k }), `${MODE_ICON[k]} ${M.name}`, sub, k === "bomb" ? "#5a2a1a" : "#3a3326", sel.mode === k);
