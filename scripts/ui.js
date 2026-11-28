@@ -50,6 +50,7 @@ function touchPad(s) {
   return h + `</div>`;
 }
 // the main menu: drawn from the first frame of a visit, the world circling behind it
+const FS = `onclick="(function(b){var d=document,e=d.documentElement;if(d.fullscreenElement||d.webkitFullscreenElement){(d.exitFullscreen||d.webkitExitFullscreen).call(d);return}var f=e.requestFullscreen||e.webkitRequestFullscreen;var no=function(){b.textContent='открой в Chrome';setTimeout(function(){b.textContent='⛶ ЭКРАН'},2500)};if(!f||d.fullscreenEnabled===false){no();return}try{var r=f.call(e,{navigationUI:'hide'});if(r&&r.catch)r.catch(no)}catch(x){no()}})(this)"`;
 const EMBLEM = "/cdn/value.ef071f652a481f08cdedd06d777cce597d677750724ad0f05450ffa0e9f72ff5.png";
 function mainMenu(P, people) {
   const ph = P.phase ?? "waiting", live = ph === "live" || ph === "ending";
@@ -62,8 +63,10 @@ function mainMenu(P, people) {
       <div class="mm-title" style="font-size:min(44px,8.5vw,7vh);font-weight:900;letter-spacing:4px;line-height:1.05;margin:4px 0">ОПЕРАЦИЯ<br>ТИШИНА</div>
       <div style="width:220px;height:2px;background:linear-gradient(90deg,oklch(0.72 0.17 30),transparent);margin:1vh 0 2.2vh"></div>
       <div class="mm-btns">${btn("▶ ИГРАТЬ", `onpointerdown="padDown(event,'play')" onpointerup="padUp(event,'play')" onpointercancel="padUp(event,'play')"`, true)}
+      ${live ? btn("■ СТОП МАТЧ", `onpointerdown="padDown(event,'stop')" onpointerup="padUp(event,'stop')" onpointercancel="padUp(event,'stop')"`) : btn(ph === "over" ? "⚔ НОВЫЙ МАТЧ" : "⚔ НАЧАТЬ МАТЧ", `onpointerdown="padDown(event,'start')" onpointerup="padUp(event,'start')" onpointercancel="padUp(event,'start')"`)}
       ${btn("⚙ КНОПКИ", `onclick="padDown(event,'play');padUp(event,'play');padSet({ edit: true })"`)}
-      ${btn("⌨ КЛАВИШИ", `onclick="padSet({ keys: true })"`)}</div>
+      ${btn("⌨ КЛАВИШИ", `onclick="padSet({ keys: true })"`)}
+      ${btn("⛶ ЭКРАН", FS)}</div>
       <div style="font-size:min(11px,1.9vh);opacity:.7;margin-top:1.2vh;letter-spacing:1px">${live ? `<span style="color:oklch(0.72 0.17 30);animation:mm-blink 1.4s infinite">●</span> идёт бой · раунд ${P.round ?? 1}` : "база ждёт · бой начнётся по твоей команде"} · бойцов здесь: ${people}</div>
     </div>
     <div class="mm-key" style="position:absolute;right:70px;bottom:12px;font-size:10px;opacity:.5;letter-spacing:2px">ENTER — ИГРАТЬ</div>
@@ -131,13 +134,7 @@ export default function render(ctx, player) {
   h += touchPad(s);
   // the fox is near: one pink button to pat her (F on a keyboard)
   if (s.nearFox) h += `<button onpointerdown="padDown(event,'pet')" onpointerup="padUp(event,'pet')" onpointercancel="padUp(event,'pet')" style="pointer-events:auto;touch-action:none;position:absolute;left:50%;top:66%;transform:translateX(-50%);background:oklch(0.62 0.16 350 / 0.85);border:2px solid #ffd6e6;border-radius:22px;color:#fff;font-size:15px;font-weight:800;letter-spacing:1px;padding:10px 18px;font-family:inherit">🦊 ПОГЛАДИТЬ ЛИСИЧКУ</button>`;
-  // start the match: top-left corner, while no fight runs
-  if (phase === "waiting" || phase === "over") h += `<button onpointerdown="padDown(event,'start')" onpointerup="padUp(event,'start')" onpointercancel="padUp(event,'start')" style="pointer-events:auto;touch-action:none;position:absolute;top:10px;left:14px;background:oklch(0.45 0.16 30 / 0.9);border:2px solid #f3ead8aa;color:#f3ead8;font-size:15px;font-weight:800;letter-spacing:1px;padding:11px 18px;font-family:inherit">▶ ${phase === "over" ? "НОВЫЙ МАТЧ" : "НАЧАТЬ МАТЧ"}</button>`;
-  // stop the match: same corner while a fight runs
-  if (phase === "live" || phase === "ending") h += `<button onpointerdown="padDown(event,'stop')" onpointerup="padUp(event,'stop')" onpointercancel="padUp(event,'stop')" style="pointer-events:auto;touch-action:none;position:absolute;top:10px;left:14px;background:#1a160fcc;border:1px solid #c8b08a88;color:#f3ead8;font-size:12px;font-weight:800;letter-spacing:1px;padding:7px 10px;font-family:inherit">■ СТОП</button>`;
-  // settings: move and size the touch buttons, keys in Spawn's settings
-  h += `<button onclick="padSet({ edit: ${!s.padEdit} })" style="pointer-events:auto;position:absolute;top:10px;right:104px;background:#1a160fcc;border:1px solid #c8b08a88;color:#f3ead8;font-size:12px;padding:7px 10px;font-family:inherit">⚙ КНОПКИ</button>`;
-  // full screen toggle, top-right corner
-  h += `<button onclick="(function(b){var d=document,e=d.documentElement;if(d.fullscreenElement||d.webkitFullscreenElement){(d.exitFullscreen||d.webkitExitFullscreen).call(d);return}var f=e.requestFullscreen||e.webkitRequestFullscreen;var no=function(){b.textContent='открой в Chrome';setTimeout(function(){b.textContent='⛶ ЭКРАН'},2500)};if(!f||d.fullscreenEnabled===false){no();return}try{var r=f.call(e,{navigationUI:'hide'});if(r&&r.catch)r.catch(no)}catch(x){no()}})(this)" style="pointer-events:auto;position:absolute;top:10px;right:14px;background:#1a160fcc;border:1px solid #c8b08a88;color:#f3ead8;font-size:12px;padding:7px 10px;font-family:inherit">⛶ ЭКРАН</button>`;
+  // one corner button opens the main menu: the match, the buttons and the screen live there
+  h += `<button onpointerdown="padDown(event,'menu')" onpointerup="padUp(event,'menu')" onpointercancel="padUp(event,'menu')" style="pointer-events:auto;touch-action:none;position:absolute;top:10px;left:14px;background:#1a160fcc;border:1px solid #c8b08a88;color:#f3ead8;font-size:12px;font-weight:800;letter-spacing:1px;padding:7px 12px;font-family:inherit">☰ МЕНЮ</button>`;
   return h + `</div>`;
 }

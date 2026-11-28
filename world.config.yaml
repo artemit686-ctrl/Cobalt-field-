@@ -56,6 +56,11 @@ inputs:
         - backspace
       touch:
         button: false
+    menu:
+      keys:
+        - escape
+      touch:
+        button: false
     play:
       keys:
         - enter
