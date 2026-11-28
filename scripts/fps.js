@@ -18,11 +18,11 @@ const MENU_MUSIC = "cdn/moodboard-realistic-gritty/music-tense-dark-military-cin
 // the menu stage: a platform high over the compound, one soldier under a spotlight, a camera on him (creator's ask)
 const STAGE = { x: 0, y: 70, z: 0 };
 // the menu pose: the carbine at low ready across the body, grip at the right hip, muzzle angled down to his left (her numbers)
-const MENU_GUN = { at: { x: 0.08, y: 1.02, z: -0.26 }, rot: { yaw: 58, pitch: -8, roll: -5 } };
+const MENU_GUN = { at: { x: 0.08, y: 1.08, z: -0.26 }, rot: { yaw: 58, pitch: 6, roll: -5 } };
 const MENU_CURL = {}; for (const sd of ["Left", "Right"]) for (const f of ["Index", "Middle", "Ring", "Pinky"]) for (const j of [1, 2, 3]) MENU_CURL[sd + "Hand" + f + j] = { pitch: 70 };
 const menuBones = (id) => ({ ...MENU_CURL,
-  RightHand: { reach: { to: { object: id + "/gun", offset: { x: 0, y: 0.04, z: 0.06 } } } }, // on the pistol grip
-  LeftHand: { reach: { to: { object: id + "/gun", offset: { x: -0.02, y: -0.02, z: -0.2 } } } } }); // under the handguard
+  RightHand: { reach: { to: { object: id + "/gun", offset: { x: 0.01, y: 0.1, z: 0.05 } } } }, // on the pistol grip (the gun stands on its grip bottom)
+  LeftHand: { reach: { to: { object: id + "/gun", offset: { x: -0.02, y: 0.1, z: -0.22 } } } } }); // under the handguard
 // the abandoned metro behind him: platform, track pit, a dead carriage, tiled wall, columns, mostly-dead lamps. Local to this screen
 const TILE = "cdn/texture-dirty-cracked-white-subway-wall-tiles.png", CONC = "cdn/texture-cracked-stained-concrete-floor.png";
 function metro(ctx, L, S) {
@@ -62,8 +62,8 @@ pop dust n=?mobile:25|50 on=box(6,3,4).c(1.5) life=4..8 v=sdir()*.03 size=.01..0
 }
 function menuStage(ctx, m, now) {
   const L = { audience: "local", scope: "session" }, S = STAGE;
-  if (!m.stage || m.stageV !== 2 || !m.menuSoldier || !ctx.getObject(m.menuSoldier)) {
-    m.stageV = 2;
+  if (!m.stage || m.stageV !== 3 || !m.menuSoldier || !ctx.getObject(m.menuSoldier)) {
+    m.stageV = 3;
     for (const id of m.stage ?? []) if (ctx.getObject(id)) ctx.destroy(id);
     m.stage = [
       ctx.spawn({ ...L, feetPosition: { x: S.x, y: S.y - 0.3, z: S.z }, primitive: { kind: "cylinder", radiusTop: 1.6, radiusBottom: 1.8, height: 0.3, radialSegments: 40 }, material: { color: "#23241f", roughness: 0.6, metalness: 0.5 } }),
