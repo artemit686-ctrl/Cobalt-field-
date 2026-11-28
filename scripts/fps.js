@@ -17,20 +17,8 @@ const SN = { model: "/cdn/value.961fc27b06058497d6a87382b3bafab21aba026561f2f769
 const MENU_MUSIC = "cdn/moodboard-realistic-gritty/music-tense-dark-military-cinematic-slow-drums-strings-and-distant-radio-static-title-menu-60-seconds-loop.mp3";
 // the menu stage: a platform high over the compound, one soldier under a spotlight, a camera on him (creator's ask)
 const STAGE = { x: 0, y: 70, z: 0 };
-// what he does between your presses: weight, clip, seconds; rifle: he holds it; the rest drop it out of sight. Her picks, funny ones included
-const MENU_ANIMS = [
-  { w: 4, clip: "cdn/clip-idle-loop.glb", loop: true, sec: 6 }, // calm stand until the creator's pose lands
-  { w: 2, clip: "cdn/clip-salute.glb", sec: 3 },
-  { w: 2, clip: "cdn/clip-thumbs-up.glb", sec: 2.5 },
-  { w: 2, clip: "cdn/clip-chicken-dance-loop.glb", loop: true, sec: 6 },
-  { w: 1, clip: "cdn/clip-backflip.glb", sec: 2.6 },
-  { w: 2, clip: "cdn/clip-locking-hip-hop-dance-loop.glb", loop: true, sec: 6 },
-  { w: 1, clip: "cdn/clip-laugh-loop.glb", loop: true, sec: 4 },
-  { w: 1, clip: "cdn/clip-shrug.glb", sec: 2.5 },
-  { w: 1, clip: "cdn/clip-waving-both-hands-loop.glb", loop: true, sec: 4 },
-  { w: 1, clip: "cdn/clip-angry.glb", sec: 3 },
-  { w: 1, clip: "cdn/clip-slide-hip-hop-dance-loop.glb", loop: true, sec: 6 },
-];
+// the menu pose: the carbine at low ready across the body, grip at the right hip, muzzle angled down to his left (her numbers)
+const MENU_GUN = { at: { x: 0.13, y: 1.02, z: -0.22 }, rot: { yaw: 50, pitch: -18, roll: -15 } };
 function menuStage(ctx, m, now) {
   const L = { audience: "local", scope: "session" }, S = STAGE;
   if (!m.stage || !m.menuSoldier || !ctx.getObject(m.menuSoldier)) {
@@ -44,20 +32,19 @@ function menuStage(ctx, m, now) {
     ];
     m.menuSoldier = ctx.spawn({ ...L, feetPosition: { x: S.x, y: S.y, z: S.z }, rotation: { yaw: 160 }, model: "cdn/model-humanoid-spetsnaz-soldier-gas-mask-helmet-tactical-vest.glb",
       children: [{ id: "gun", model: M4_MODEL, feetPosition: GUN_AT, children: [{ id: "mag", model: M4_MAG }] }] });
-    m.stage.push(m.menuSoldier); m.animUntil = 0; m.animLast = -1;
+    m.stage.push(m.menuSoldier); m.posed = false;
   }
   // the camera: in front of him, a little to his left, so he stands right of the menu; a slow breath of drift
   const d = Math.sin(now / 4000) * 0.15;
   ctx.view.camera = { eye: { x: S.x - 0.9 + d, y: S.y + 1.25, z: S.z + 3.1 }, aim: { x: S.x - 0.75, y: S.y + 0.9, z: S.z }, fov: 45 };
-  if (now < m.animUntil) return;
-  const tot = MENU_ANIMS.reduce((a, b) => a + b.w, 0); let r = ctx.random() * tot, i = 0;
-  for (; i < MENU_ANIMS.length - 1; i++) { if ((r -= MENU_ANIMS[i].w) < 0) break; }
-  if (i === m.animLast) i = 0; // never twice in a row: back to the rifle
-  m.animLast = i; const A = MENU_ANIMS[i]; m.animUntil = now + A.sec * 1000;
+  if (m.posed) return;
+  // one still pose (creator's reference): standing tall, the rifle low across the chest, muzzle down to his left
   const sol = ctx.getObject(m.menuSoldier), gun = ctx.getObject(m.menuSoldier + "/gun");
-  sol.anim.base = { clip: A.clip, loop: !!A.loop, weight: 1 };
-  if (gun) gun.visible = !!A.rifle;
-  sol.bones = null; if (A.rifle) sol.bones = holdBones(m.menuSoldier);
+  if (!sol || !gun) return;
+  sol.anim.base = { clip: "cdn/clip-idle-loop.glb", loop: true, weight: 1 };
+  gun.feetPosition = MENU_GUN.at; gun.rotation = MENU_GUN.rot; gun.visible = true;
+  sol.bones = holdBones(m.menuSoldier);
+  m.posed = true;
 }
 const stats = (s) => (s.weapon === "sniper" ? C.sniper : C);
 function stashAmmo(s) { s.ammo = { ...(s.ammo ?? {}), [s.weapon ?? "m4"]: { mag: s.mag, reserve: s.reserve } }; }
