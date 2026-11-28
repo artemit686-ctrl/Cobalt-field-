@@ -1,0 +1,22 @@
+# spawn-scene v2 yaml x0z0
+object/x0823d71d419cbba8/0:
+  feetPosition: {x: 0, y: {terrain: 0}, z: -25}
+  id: object/x0823d71d419cbba8/0
+  material: {color: oklch(0.72 0.03 70), roughness: 0.9}
+  physics: static
+  primitive: {depth: 10, height: 6, kind: box, width: 12}
+  tags: [sketch]
+object/x0823d71d419cbba8/1:
+  feetPosition: {x: -14, y: {terrain: 0}, z: -30}
+  id: object/x0823d71d419cbba8/1
+  material: {color: oklch(0.68 0.03 65), roughness: 0.9}
+  physics: static
+  primitive: {depth: 8, height: 4, kind: box, width: 8}
+  tags: [sketch]
+object/x0823d71d419cbba8/2:
+  feetPosition: {x: 4, y: {terrain: 0}, z: -10}
+  id: object/x0823d71d419cbba8/2
+  material: {color: oklch(0.6 0.05 80), roughness: 0.9}
+  physics: static
+  primitive: {depth: 1, height: 1, kind: box, width: 4}
+  tags: [sketch]
