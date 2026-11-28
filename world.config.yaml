@@ -88,6 +88,11 @@ inputs:
     skin:
       touch:
         button: false
+    inspect:
+      keys:
+        - f
+      touch:
+        button: false
     nadesel:
       keys:
         - "4"

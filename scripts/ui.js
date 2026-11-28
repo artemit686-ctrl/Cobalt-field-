@@ -14,6 +14,7 @@ const PAD = {
   sprint: { icon: "/cdn/value.04ddff2d4c060e43dede257f77de89312915180e9115a183c1fef05266bd55a1.png", label: "БЕГ", x: 67, y: 62, d: 60 },
   swap: { icon: "/cdn/value.95ee94c19548508a760f9ccfc3a8742edb63dbed1de8a0364351f1f6cc394fee.png", label: "СМЕНА", x: 91, y: 62, d: 58 },
   nade: { icon: "/cdn/value.ffb8cdd7350a21f6fb3b61b904015353464575cda54a589083a9a83e529d939d.png", label: "ГРАНАТА", x: 55, y: 66, d: 60, bomb: true }, // hold: the arc; let go: the throw
+  inspect: { icon: "/cdn/value.7fa15b7d6bc2cbe539c03691309817e6da17a8d40907b3dee9450e411c8ecb28.png", label: "ОСМОТР", x: 44, y: 89, d: 52 },
   shop: { icon: "/cdn/value.7f75326d662d21dcaf50d20e730eadad5272f966bf0b7fa2e2efcf4ca58c0eaf.png", label: "ЗАКУП", x: 91, y: 38, d: 54, bomb: true },
 };
 let grab = null; // { k, x, y } while a finger drags a button in the editor

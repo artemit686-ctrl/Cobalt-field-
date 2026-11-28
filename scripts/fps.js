@@ -292,6 +292,26 @@ function showArc(ctx, m, a) {
   if (r) { if (a) { r.feetPosition = { x: a.end.x, y: a.end.y + 0.04, z: a.end.z }; r.rotation = { yaw: 0, pitch: 90, roll: 0 }; if (r.visible === false) r.visible = true; } else if (r.visible !== false) r.visible = false; }
 }
 function hideArc(ctx, m) { if (!m.arcIds || m.arcHidden) return; m.arcHidden = true; for (const id of m.arcIds) { const o = ctx.getObject(id); if (o && o.visible !== false) o.visible = false; } }
+// ОСМОТР (creator's ask): each gun its own look. Keys: [t 0..1, x, y, depth, yaw, pitch, roll] added onto the pose, eased between
+const INSPECT = {
+  m4:     { ms: 3200, k: [[0, 0, 0, 0, 0, 0, 0], [.18, -.06, .05, -.03, 55, 10, 35], [.42, -.06, .05, -.03, 60, 8, 40], [.55, -.04, .07, -.04, -20, 25, -70], [.78, -.04, .06, -.04, -25, 20, -75], [1, 0, 0, 0, 0, 0, 0]] }, // turns it to read the left side, then flips to the ejection port
+  ak74:   { ms: 3400, k: [[0, 0, 0, 0, 0, 0, 0], [.15, -.05, .06, -.02, 40, 15, 60], [.35, -.05, .07, -.02, 45, 10, 75], [.5, -.02, .02, 0, 0, -25, 0], [.6, -.02, .03, 0, 0, -20, 0], [.75, -.05, .06, -.03, -35, 20, -55], [1, 0, 0, 0, 0, 0, 0]] }, // rolls it over on its side, a tug at the mag, then the right side
+  mp5:    { ms: 2600, k: [[0, 0, 0, 0, 0, 0, 0], [.2, -.04, .06, -.04, 30, 30, 20], [.4, -.04, .07, -.04, -30, 30, -20], [.6, -.04, .07, -.04, 30, 30, 20], [.8, -.02, .04, -.02, 0, 10, 0], [1, 0, 0, 0, 0, 0, 0]] }, // a quick swing left-right-left, muzzle up
+  saiga:  { ms: 3000, k: [[0, 0, 0, 0, 0, 0, 0], [.2, -.03, .1, -.02, 10, 55, 10], [.45, -.03, .1, -.02, 15, 60, 15], [.6, -.06, .02, -.02, 70, -5, 80], [.82, -.06, .03, -.02, 70, 0, 85], [1, 0, 0, 0, 0, 0, 0]] }, // shouldered high, muzzle to the sky, then laid flat on its side
+  pm:     { ms: 2400, k: [[0, 0, 0, 0, 0, 0, 0], [.2, -.06, .04, -.06, 70, 5, 0], [.45, -.06, .04, -.06, 75, 5, 0], [.55, -.06, .04, -.06, 90, 0, 180], [.62, -.06, .04, -.06, 105, 0, 360], [.85, -.03, .02, -.03, 30, 5, 360], [1, 0, 0, 0, 0, 0, 360]] }, // turned to show the side, a full flip in the hand
+  glock:  { ms: 2400, k: [[0, 0, 0, 0, 0, 0, 0], [.2, -.05, .05, -.05, -70, 10, 0], [.4, -.05, .05, -.05, -75, 10, 0], [.55, -.05, .06, -.05, 70, 10, 0], [.75, -.05, .06, -.05, 75, 10, 0], [1, 0, 0, 0, 0, 0, 0]] }, // one side, then the other, slide to the eye
+  sniper: { ms: 3800, k: [[0, 0, 0, 0, 0, 0, 0], [.2, -.08, .06, .02, 35, 12, 25], [.45, -.08, .07, .03, 40, 15, 30], [.6, -.02, .05, -.01, -10, 30, -10], [.8, -.02, .05, -.01, -12, 32, -12], [1, 0, 0, 0, 0, 0, 0]] }, // the long rifle drawn back and turned, then the scope lifted to the light
+};
+function inspectPose(ctx, m, now, gun, w) {
+  if (!m.inspectAt) return;
+  const A = INSPECT[w] ?? INSPECT.m4, t = (now - m.inspectAt) / A.ms;
+  if (t >= 1) { m.inspectAt = null; return; }
+  let i = 0; while (i < A.k.length - 2 && A.k[i + 1][0] <= t) i++;
+  const a = A.k[i], b = A.k[i + 1], u = ss(Math.max(0, Math.min(1, (t - a[0]) / (b[0] - a[0] || 1)))), L = (j) => a[j] + (b[j] - a[j]) * u;
+  const p = gun.feetPosition, r = gun.rotation;
+  gun.feetPosition = { attach: "camera", x: p.x + L(1), y: p.y + L(2), depth: Math.max(0.08, p.depth + L(3)), fov: p.fov ?? 52 };
+  gun.rotation = { yaw: r.yaw + L(4), pitch: r.pitch + L(5), roll: r.roll + L(6) };
+}
 // the throw, seen from the eye: the rifle dips out of the way, the right arm comes up behind the shoulder with the grenade, then whips forward
 function throwPose(ctx, m, now, gun) {
   const swing = m.throwAt ? (now - m.throwAt) / 320 : 9, cocked = !!m.nadeHeld;
@@ -522,6 +542,8 @@ export function onInput(ctx, input) {
   if (!!s.ads !== m.adsOn) s.ads = m.adsOn;
   if (input.pressed.crouch && !s.flying) s.crouch = !s.crouch;
   if (input.pressed.jump && s.crouch) s.crouch = false;
+  if (input.pressed.inspect && !s.reloading && !m.adsOn && !s.scoped) { m.inspectAt = now; m.inspectW = s.weapon; ctx.emit("playSound", { clip: SND.swap, position: ctx.self.feetPosition, volume: 0.35, pitch: 1.15 }, { audience: { player: ctx.self.id } }); }
+  if (m.inspectAt && (input.pressed.fire || input.pressed.reload || input.held.aim || input.pressed.swap || input.held.nade || s.reloading || m.inspectW !== s.weapon)) m.inspectAt = null; // anything you do ends the look
   if (input.pressed.reload) startReload(ctx);
   if (P.phase !== "live" || now < (P.freezeUntil ?? 0)) return; // the buy freeze: no shots yet
   const W = stats(s), sniper = s.weapon === "sniper";
@@ -707,6 +729,7 @@ export function update(ctx, dt) {
     yaw: HIP_ROT.yaw * (1 - m.ads) + RF.ADS_ROT.yaw * m.ads - m.swayX * 140 * sw + S * 38 + R.yaw + Math.sin(m.ph) * 3 * S - m.kick * (m.kickSide ?? 0) * 6 * (1 - m.ads * 0.7),
     pitch: HIP_ROT.pitch * (1 - m.ads) + (sn ? 0 : RF.ADS_ROT.pitch) * m.ads - drop * 120 + m.kick * (9 - m.ads * 6) * (m.flip ?? 1) + m.swayY * 140 * sw + R.pitch - S * 14 + m.land * 6 + air * 3 + breatheR * 0.4 * sw,
     roll: HIP_ROT.roll * (1 - m.ads) - m.swayX * 70 * sw - swing + R.roll - m.kick * (m.kickSide ?? 0) * 5 - S * 18 + Math.cos(m.ph) * 4 * S };
+  inspectPose(ctx, m, now, gun, s.weapon);
   throwPose(ctx, m, now, gun);
   const hand = ctx.getObject(m.handId), mag = ctx.getObject(m.magId);
   if (sn) {
