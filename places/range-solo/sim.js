@@ -31,10 +31,10 @@ export function tick(ctx) {
   }
   if (!s.props) { // loose things that the bullets push: cans on the bench, barrels and crates among the lines
     s.props = true;
-    for (let i = 0; i < 6; i++) ctx.spawn(`can-${i}`, { primitive: { kind: "cylinder", radiusTop: 0.04, radiusBottom: 0.04, height: 0.12 }, material: { color: ["#8a2a1e", "#3a5a2a", "#c8b08a"][i % 3], metalness: 0.7, roughness: 0.35 }, physics: { body: "dynamic", collider: "cylinder", mass: 0.3, restitution: 0.3 }, feetPosition: { x: -2.4 + i * 0.9, z: 1.2, y: 0.92 } });
+    for (let i = 0; i < 6; i++) ctx.spawn(`range-can-${i}`, { primitive: { kind: "cylinder", radiusTop: 0.04, radiusBottom: 0.04, height: 0.12 }, material: { color: ["#8a2a1e", "#3a5a2a", "#c8b08a"][i % 3], metalness: 0.7, roughness: 0.35 }, physics: { body: "dynamic", collider: "cylinder", mass: 0.3, restitution: 0.3 }, feetPosition: { x: -2.4 + i * 0.9, z: 1.2, y: 0.92 } });
     [[-9, -16], [8, -18], [-6, -38], [10, -40], [-12, -62], [5, -75]].forEach(([x, z], i) => {
-      ctx.spawn(`barrel-${i}`, { primitive: { kind: "cylinder", radiusTop: 0.29, radiusBottom: 0.29, height: 0.88 }, material: { color: i % 2 ? "#2f4a6a" : "#7a3a1a", metalness: 0.55, roughness: 0.55 }, physics: { body: "dynamic", collider: "cylinder", mass: 25, friction: 0.6 }, feetPosition: { x, z, y: { terrain: 0 } } });
-      ctx.spawn(`crate-${i}`, { primitive: { kind: "box", width: 0.6, height: 0.6, depth: 0.6 }, material: { texture: "cdn/texture-weathered-wooden-planks.png", color: "#b89870", roughness: 0.85 }, physics: { body: "dynamic", collider: "box", mass: 12, friction: 0.7 }, feetPosition: { x: x + 1.1, z: z + 0.4, y: { terrain: 0 } }, rotation: i * 23 });
+      ctx.spawn(`range-barrel-${i}`, { primitive: { kind: "cylinder", radiusTop: 0.29, radiusBottom: 0.29, height: 0.88 }, material: { color: i % 2 ? "#2f4a6a" : "#7a3a1a", metalness: 0.55, roughness: 0.55 }, physics: { body: "dynamic", collider: "cylinder", mass: 25, friction: 0.6 }, feetPosition: { x, z, y: { terrain: 0 } } });
+      ctx.spawn(`range-crate-${i}`, { primitive: { kind: "box", width: 0.6, height: 0.6, depth: 0.6 }, material: { texture: "cdn/texture-weathered-wooden-planks.png", color: "#b89870", roughness: 0.85 }, physics: { body: "dynamic", collider: "box", mass: 12, friction: 0.7 }, feetPosition: { x: x + 1.1, z: z + 0.4, y: { terrain: 0 } }, rotation: i * 23 });
     });
   }
   for (const q of ctx.query({ tags: ["dummy"], center: { x: 0, y: 0, z: 0 }, radius: 400 })) {
