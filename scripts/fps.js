@@ -19,7 +19,7 @@ const MENU_MUSIC = "cdn/moodboard-realistic-gritty/music-tense-dark-military-cin
 const STAGE = { x: 0, y: 70, z: 0 };
 // what he does between your presses: weight, clip, seconds; rifle: he holds it; the rest drop it out of sight. Her picks, funny ones included
 const MENU_ANIMS = [
-  { w: 4, clip: "cdn/clip-rifle-aiming-idle-loop.glb", loop: true, sec: 6, rifle: true },
+  { w: 4, clip: "cdn/clip-idle-loop.glb", loop: true, sec: 6 }, // calm stand until the creator's pose lands
   { w: 2, clip: "cdn/clip-salute.glb", sec: 3 },
   { w: 2, clip: "cdn/clip-thumbs-up.glb", sec: 2.5 },
   { w: 2, clip: "cdn/clip-chicken-dance-loop.glb", loop: true, sec: 6 },
