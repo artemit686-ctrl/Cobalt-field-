@@ -8,6 +8,8 @@ atmosphere:
     color: oklch(0.78 0.06 65)
   look:
     script: scripts/look-default.js
+    params:
+      bloomStrength: 0 # no glow pass: the phone's GPU keeps the time
   moon:
     intensity: 3
   sky:
