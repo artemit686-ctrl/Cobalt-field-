@@ -1,5 +1,7 @@
 # ПП MP5 for Cobalt Field (her build). Shared helpers: art/weapons/lib_head.py (the AK's parts kit). Origin = grip top behind the trigger.
 exec(open("/workspace/world/art/weapons/lib_head.py").read())
+def qb(a, c, b, n):
+    return [((1-u)**2*a[0] + 2*(1-u)*u*c[0] + u*u*b[0], (1-u)**2*a[1] + 2*(1-u)*u*c[1] + u*u*b[1]) for u in [i/(n-1) for i in range(n)]]
 # receiver: a pressed tube, flats on the sides, welded seams, the cocking tube above
 cyl("receiver_tube", (0, 0.06, 0.028), 0.024, 0.3, STEEL, seg=28)
 box("receiver_flat", (0, 0.06, 0.012), (0.044, 0.29, 0.028), STEEL, bev=0.003)
