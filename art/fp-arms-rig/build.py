@@ -1,15 +1,18 @@
-# Rigged first-person arms holding the creator's M4: one skinned file, its own clips (idle, reload, inspect).
-# Source: /workspace/arms/arms.glb (the creator's arms, rigged), the M4 body + magazine glbs (art/m4/build.py).
-# Frame: the M4's own glb frame (Blender Z up, barrel +Y); the game draws it like the old M4 (bottom-centre + offset).
-# Hands sit exactly where the static arms sat (scripts/fps.js R_ARM / L_ARM), solved by IK from the shoulders.
-import bpy, math, bmesh, json, sys
+# Rigged first-person arms holding a gun: one skinned file per weapon, clips keyed by hand (idle / reload / inspect).
+# The creator's camo arms (/workspace/arms/arms.glb, full skeleton: shoulder, elbow, wrist, hand, three bones a finger,
+# thumb) + the weapon's own glb parts. Hands are IK'd to targets that ride the gun; fingers are keyed hand shapes;
+# every track is a bezier through keys (anticipation, overshoot, settle), then baked to the bones.
+# Frame: the gun's own glb frame (Blender Z up, barrel +Y). The game draws it with model.offset (printed BC_*).
+import bpy, math, json, sys, os
 from mathutils import Vector, Matrix, Quaternion, Euler
-OUT = "/workspace/fprig"; FPS = 30
+W = os.environ.get("FPW", "m4"); OUT = "/workspace/fprig"; FPS = 30
+PROOF = os.environ.get("PROOF", "")      # "clip:t,clip:t" seconds; "pose" = rest only
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sc = bpy.context.scene; sc.render.fps = FPS
 def b(v): return Vector((v[0], -v[2], v[1]))           # engine (x right, y up, z back) -> Blender
-def Rb(yaw=0, pitch=0, roll=0):                        # engine YXZ euler (deg) -> Blender 4x4
+def Rb(yaw=0, pitch=0, roll=0):
     return (Matrix.Rotation(math.radians(yaw), 4, "Z") @ Matrix.Rotation(math.radians(pitch), 4, "X") @ Matrix.Rotation(math.radians(roll), 4, Vector((0, -1, 0))))
+CFG = json.load(open(os.path.join(os.path.dirname(__file__), W + ".json")))
 # ---------- the gun
 def imp(path):
     before = set(bpy.data.objects); bpy.ops.import_scene.gltf(filepath=path)
@@ -19,14 +22,12 @@ def imp(path):
     for o in new:
         if o.type != "MESH": bpy.data.objects.remove(o, do_unlink=True)
     return [o for o in new if o.name in bpy.data.objects]
-body = imp(OUT + "/818edfb3581bf350108ed92c160e810affc930258d876d49f0a90eb923dce168.glb")
-mag = imp(OUT + "/53a5d7faaf3bbee4c55f992700a7fa7634fb5257b250106cad9a32c5f47c47af.glb")
+body = imp(CFG["body"]); mag = imp(CFG["mag"]) if CFG.get("mag") else []
 def bounds(objs):
     P = [o.matrix_world @ v.co for o in objs for v in o.data.vertices]
     return Vector([min(p[i] for p in P) for i in range(3)]), Vector([max(p[i] for p in P) for i in range(3)])
-mn, mx = bounds(body); BC = Vector(((mn.x + mx.x) / 2, (mn.y + mx.y) / 2, mn.z))   # where the game stood the old M4
-mmn, mmx = bounds(mag); MAGC = (mmn + mmx) / 2
-print("BC_M4", tuple(round(c, 4) for c in BC))
+mn, mx = bounds(body); BC = Vector(((mn.x + mx.x) / 2, (mn.y + mx.y) / 2, mn.z))
+MAGC = sum(bounds(mag), Vector()) / 2 if mag else BC
 # ---------- the arms
 bpy.ops.import_scene.gltf(filepath="/workspace/arms/arms.glb")
 if "Icosphere" in bpy.data.objects: bpy.data.objects.remove(bpy.data.objects["Icosphere"], do_unlink=True)
@@ -46,56 +47,59 @@ for o in amesh:
         if m.type == "ARMATURE": m.object = arm
 def find(prefix): return next(bn.name for bn in arm.data.bones if bn.name.startswith(prefix + "_"))
 SIDES = {
-  "L": dict(sh="joint", el="joint2", wr="joint3", hd="joint4", fingers=[["joint5","joint18","joint19"],["joint6","joint7","joint8"],["joint10","joint11","joint12"],["joint14","joint15","joint16"]], thumb=["joint21","joint22"], sign=-1,
-            at=(-0.035, -0.015, -0.19), rot=(-30, 40, -10), shoulder="joint_00"),
-  "R": dict(sh="joint24", el="joint25", wr="joint26", hd="joint27", fingers=[["joint28","joint29","joint30"],["joint32","joint33","joint34"],["joint36","joint37","joint38"],["joint40","joint41","joint42"]], thumb=["joint44","joint45"], sign=1,
-            at=(0.036, -0.09, 0.185), rot=(15, 18, 0), shoulder=None),
+  "L": dict(sh="joint", el="joint2", wr="joint3", hd="joint4", fingers=[["joint5","joint18","joint19"],["joint6","joint7","joint8"],["joint10","joint11","joint12"],["joint14","joint15","joint16"]], thumb=["joint21","joint22","joint23"], sign=-1),
+  "R": dict(sh="joint24", el="joint25", wr="joint26", hd="joint27", fingers=[["joint28","joint29","joint30"],["joint32","joint33","joint34"],["joint36","joint37","joint38"],["joint40","joint41","joint42"]], thumb=["joint44","joint45","joint46"], sign=1),
 }
-SIDES["L"]["shoulder"] = "joint_00"; SIDES["R"]["shoulder"] = find("joint24")
-SIDES["L"]["el"] = find("joint2"); SIDES["R"]["el"] = find("joint25")
-for S in SIDES.values(): S["wr"] = find(S["wr"]); S["hd"] = find(S["hd"])
-# the old static-arm pipeline, replayed to learn where each hand stood in the game (wrist frame + bottom-centre)
-def turn(name, world_axis, deg):
-    pb = arm.pose.bones[name]; bn = pb.bone
-    ax = (bn.matrix_local.to_3x3().inverted() @ Vector(world_axis)).normalized()
-    pb.rotation_mode = "QUATERNION"; pb.rotation_quaternion = Quaternion(ax, math.radians(deg)) @ pb.rotation_quaternion
 for k, S in SIDES.items():
-    for chain in S["fingers"]:
-        for j, n in enumerate(chain): turn(find(n), (0, 1, 0), S["sign"] * (45 if j == 0 else 60))
-    for n in S["thumb"]: turn(find(n), (0, 0, 1), S["sign"] * 40)
-bpy.context.view_layer.update()
-dg = bpy.context.evaluated_depsgraph_get()
+    S["shoulder"] = "joint_00" if k == "L" else find("joint24")
+    for key in ("el", "wr", "hd"): S[key] = find(S[key])
+    S["fingers"] = [[find(n) for n in ch] for ch in S["fingers"]]; S["thumb"] = [find(n) for n in S["thumb"]]
+# local axes of each finger bone: curl (world Y in the source rest), spread (world X), thumb curl (world Z)
+AX = {}
+for S in SIDES.values():
+    for ch in S["fingers"] + [S["thumb"]]:
+        for n in ch:
+            ml = arm.data.bones[n].matrix_local.to_3x3().inverted()
+            AX[n] = dict(curl=(ml @ Vector((0, 1, 0))).normalized(), spread=(ml @ Vector((1, 0, 0))).normalized(), tc=(ml @ Vector((0, 0, 1))).normalized())
+def finger_q(S, n, chain_i, j, ang, spread=0, thumb=False):
+    if thumb: return Quaternion(AX[n]["tc"], math.radians(S["sign"] * ang)) @ Quaternion(AX[n]["curl"], math.radians(S["sign"] * spread))
+    return Quaternion(AX[n]["curl"], math.radians(S["sign"] * ang)) @ Quaternion(AX[n]["spread"], math.radians(spread if j == 0 else 0))
+# ---------- where the old game hands stood (the calibrated grip): the static-arm pipeline replayed
+OLD = CFG["old"]
+for pb in arm.pose.bones: pb.rotation_mode = "QUATERNION"
+for k, S in SIDES.items():
+    for ch in S["fingers"]:
+        for j, n in enumerate(ch[:3]): arm.pose.bones[n].rotation_quaternion = finger_q(S, n, 0, 1, 45 if j == 0 else 60)
+    for n in S["thumb"][:2]: arm.pose.bones[n].rotation_quaternion = finger_q(S, n, 0, 0, 40, thumb=True)
+bpy.context.view_layer.update(); dg = bpy.context.evaluated_depsgraph_get()
 HAND = {}
 for k, S in SIDES.items():
     w = arm.pose.bones[S["wr"]].head.copy(); h = arm.pose.bones[S["hd"]].head.copy(); d = (h - w).normalized()
-    Rd = d.rotation_difference(Vector((0, 1, 0))).to_matrix().to_4x4()
-    F = Rd @ Matrix.Translation(-w)
+    F = d.rotation_difference(Vector((0, 1, 0))).to_matrix().to_4x4() @ Matrix.Translation(-w)
     pts = []
     for m in amesh:
         up = {g.index for g in m.vertex_groups if g.name.startswith(("joint_00", "joint24_"))}
         ev = m.evaluated_get(dg); me = ev.to_mesh()
-        orig = m.data
         for i, v in enumerate(me.vertices):
-            ov = orig.vertices[i] if i < len(orig.vertices) else None
-            if ov and sum(g.weight for g in ov.groups if g.group in up) > 0.5: continue
+            ov = m.data.vertices[i]
+            if sum(g.weight for g in ov.groups if g.group in up) > 0.5: continue
             p = m.matrix_world @ v.co
-            side = "L" if p.x < 0 else "R"
-            if side == k: pts.append(F @ p)
+            if ("L" if p.x < 0 else "R") == k: pts.append(F @ p)
         ev.to_mesh_clear()
     lo = Vector([min(p[i] for p in pts) for i in range(3)]); hi = Vector([max(p[i] for p in pts) for i in range(3)])
     bc = Vector(((lo.x + hi.x) / 2, (lo.y + hi.y) / 2, lo.z))
-    T = Matrix.Translation(BC + b(S["at"])) @ Rb(*S["rot"]) @ Matrix.Translation(-bc) @ F
-    HAND[k] = T @ arm.pose.bones[S["wr"]].matrix      # the hand bone's frame where the game drew it (gun at rest)
-    print("HAND", k, tuple(round(c, 3) for c in HAND[k].translation))
-# ---------- shoulders: the rig moved so the arms come up from below the screen
-CAM = BC + b((-0.115, 0.225, 0.47))
+    at, rot = OLD[k]
+    T = Matrix.Translation(BC + b(at)) @ Rb(*rot) @ Matrix.Translation(-bc) @ F
+    HAND[k] = T @ arm.pose.bones[S["wr"]].matrix
+for pb in arm.pose.bones: pb.rotation_quaternion = (1, 0, 0, 0)
+# ---------- shoulders below the view, arms up into it
+CAM = BC + b((-CFG["hip"][0], -CFG["hip"][1], CFG["hip"][2]))
 shL = arm.data.bones[SIDES["L"]["shoulder"]].head_local.copy(); shR = arm.data.bones[SIDES["R"]["shoulder"]].head_local.copy()
 mid = (shL + shR) / 2
-place = Matrix.Translation(BC + Vector((-0.09, -0.24, -0.13))) @ Matrix.Rotation(math.radians(-22), 4, "Z") @ Matrix.Translation(-mid)
-# move rig + skin together (data transform), so rest = placed
+sp = CFG.get("shoulders", [-0.09, -0.24, -0.13, -22])
+place = Matrix.Translation(BC + Vector(sp[:3])) @ Matrix.Rotation(math.radians(sp[3]), 4, "Z") @ Matrix.Translation(-mid)
 arm.data.transform(place)
 for o in amesh: o.data.transform(place)
-# tidy tails so IK chains run shoulder->elbow->wrist
 bpy.context.view_layer.objects.active = arm; bpy.ops.object.mode_set(mode="EDIT")
 eb = arm.data.edit_bones
 for S in SIDES.values():
@@ -103,105 +107,83 @@ for S in SIDES.values():
     s.use_connect = e.use_connect = w.use_connect = False
     s.tail = e.head.copy(); e.tail = w.head.copy()
 g = eb.new("gun"); g.head = BC; g.tail = BC + Vector((0, 0.1, 0)); g.roll = 0
-mg = eb.new("mag"); mg.head = MAGC; mg.tail = MAGC + Vector((0, 0.06, 0)); mg.roll = 0; mg.parent = g
-root = eb.get("_rootJoint")
-if root: g.parent = root
+if eb.get("_rootJoint"): g.parent = eb["_rootJoint"]
+if mag: mg = eb.new("mag"); mg.head = MAGC; mg.tail = MAGC + Vector((0, 0.06, 0)); mg.roll = 0; mg.parent = g
+for nm, part in CFG.get("parts", {}).items():   # moving gun parts (bolt, slide): a bone each
+    pc = sum(bounds([o for o in body if o.name.startswith(part)]), Vector()) / 2
+    pbn = eb.new(nm); pbn.head = pc; pbn.tail = pc + Vector((0, 0.04, 0)); pbn.roll = 0; pbn.parent = g
 bpy.ops.object.mode_set(mode="OBJECT")
 for o in body + mag:
-    vg = o.vertex_groups.new(name="gun" if o in body else "mag"); vg.add(list(range(len(o.data.vertices))), 1.0, "REPLACE")
+    grp = "mag" if o in mag else next((nm for nm, part in CFG.get("parts", {}).items() if o.name.startswith(part)), "gun")
+    vg = o.vertex_groups.new(name=grp); vg.add(list(range(len(o.data.vertices))), 1.0, "REPLACE")
     o.parent = arm; o.matrix_parent_inverse = arm.matrix_world.inverted()
     o.modifiers.new("skin", "ARMATURE").object = arm
-print("SHOULDERS", tuple(round(c,3) for c in (place @ shL)), tuple(round(c,3) for c in (place @ shR)), "CAM", tuple(round(c,3) for c in CAM))
-# ---------- targets (children of the gun bone) and constraints
+# ---------- IK targets riding the gun, poles beside the elbows
 def empty(name, parent_bone=None):
-    e = bpy.data.objects.new(name, None); sc.collection.objects.link(e); e.empty_display_size = 0.03
+    e = bpy.data.objects.new(name, None); sc.collection.objects.link(e); e.rotation_mode = "QUATERNION"
     if parent_bone: e.parent = arm; e.parent_type = "BONE"; e.parent_bone = parent_bone
     return e
 bpy.context.view_layer.update()
-P_REST = Matrix.Translation(BC + Vector((0, 0.1, 0)))   # the gun bone's tail frame at rest
-TGT = {}
+P_REST = Matrix.Translation(BC + Vector((0, 0.1, 0)))
+TGT, POLE = {}, {}
 for k, S in SIDES.items():
     t = empty("tgt_" + k, "gun"); t.matrix_parent_inverse = Matrix.Identity(4); t.matrix_basis = P_REST.inverted() @ HAND[k]; TGT[k] = t
-    sh = place @ (shL if k == "L" else shR)
-    pole = empty("pole_" + k); out = -1 if k == "L" else 1
-    pole.location = sh + Vector((0.35 * out, 0.15, -0.45))
+    sh = place @ (shL if k == "L" else shR); out = -1 if k == "L" else 1
+    pole = empty("pole_" + k); pole.location = sh + Vector((0.35 * out, 0.1, -0.5)); POLE[k] = pole; S["pole0"] = pole.location.copy()
     pbE = arm.pose.bones[S["el"]]; ik = pbE.constraints.new("IK"); ik.target = t; ik.chain_count = 2; ik.pole_target = pole; ik.pole_angle = math.radians(-90)
-    pbW = arm.pose.bones[S["wr"]]; cr = pbW.constraints.new("COPY_ROTATION"); cr.target = t
-    S["sh_world"] = sh
+    cr = arm.pose.bones[S["wr"]].constraints.new("COPY_ROTATION"); cr.target = t
+# ---------- hand shapes: four fingers [base, middle, tip] degrees, thumb [base, mid, tip], spread per finger
+SH = CFG["shapes"]
+def shape(name): s = SH[name]; return s
+def mix(a, c, u): return [x + (y - x) * u for x, y in zip(a, c)]
 # ---------- clips
-pg = arm.pose.bones["gun"]; pm = arm.pose.bones["mag"]
-for pb in arm.pose.bones: pb.rotation_mode = "QUATERNION"
-def lerp(a, c, u): return [x + (y - x) * u for x, y in zip(a, c)]
-def ss(x): return x * x * (3 - 2 * x)
-def track(keys, u):   # keys: [(u, [values...])]
-    for i in range(len(keys) - 1):
-        u0, a = keys[i]; u1, c = keys[i + 1]
-        if u <= u1: return lerp(a, c, ss(max(0, min(1, (u - u0) / ((u1 - u0) or 1)))))
-    return keys[-1][1]
-Z7 = [0, 0, 0, 0, 0, 0]
-CLIPS = {
-  # gun: [x, y, z (engine, m), yaw, pitch, roll (deg)]; left: [x, y, z, yaw, pitch, roll] offset of the left hand in the gun's frame
-  "idle": dict(sec=3.0, loop=True,
-    gun=[(0, Z7), (0.5, [0, 0.0025, 0, 0, 0.5, 0.3]), (1, Z7)],
-    left=[(0, Z7), (0.5, [0, 0.002, 0, 0, 0, 0]), (1, Z7)]),
-  "reload": dict(sec=2.2, loop=False,
-    gun=[(0, Z7), (0.12, [-0.02, 0.02, 0, 6, 8, -24]), (0.66, [-0.02, 0.025, 0, 6, 10, -26]), (0.72, [-0.01, 0.03, 0, 4, 14, -18]), (0.8, [0.0, 0.01, 0.01, 0, 6, -6]), (0.86, [0.0, 0.0, 0.02, 0, 4, -4]), (1, Z7)],
-    left=[(0, Z7), (0.1, [0.06, -0.12, 0.17, 20, -30, 40]), (0.18, [0.06, -0.12, 0.17, 20, -30, 40]), (0.28, [0.06, -0.24, 0.2, 25, -40, 50]),
-          (0.34, [-0.12, -0.22, 0.24, 30, -50, 40]), (0.44, [-0.08, -0.45, 0.3, 30, -60, 40]), (0.52, [-0.08, -0.45, 0.3, 30, -60, 40]),
-          (0.64, [0.06, -0.25, 0.2, 25, -40, 50]), (0.71, [0.06, -0.12, 0.17, 20, -30, 40]), (0.75, [0.06, -0.13, 0.17, 20, -30, 40]),
-          (0.8, [0.03, 0.06, 0.4, 0, -10, 0]), (0.84, [0.03, 0.06, 0.47, 0, -10, 0]), (0.88, [0.03, 0.06, 0.4, 0, -10, 0]), (1, Z7)],
-    mag=dict(grab=0.18, toss=0.31, fresh=0.44, seat=0.71)),
-  "inspect": dict(sec=3.2, loop=False,
-    gun=[(0, Z7), (0.18, [-0.06, 0.05, -0.03, 50, 10, 35]), (0.42, [-0.06, 0.05, -0.03, 56, 8, 40]), (0.55, [-0.03, 0.07, -0.04, -18, 22, -65]), (0.8, [-0.03, 0.06, -0.04, -22, 18, -70]), (1, Z7)],
-    left=[(0, Z7), (1, Z7)]),
-}
-def gun_mat(v):   # pose of the gun bone (rest axes == armature axes)
-    return Matrix.Translation(b(v[:3])) @ Rb(*v[3:])
-def set_left(v):
-    p = HAND["L"].translation
-    M = Matrix.Translation(b(v[:3])) @ Matrix.Translation(p) @ Rb(*v[3:]) @ Matrix.Translation(-p) @ HAND["L"]
-    TGT["L"].matrix_basis = P_REST.inverted() @ M
+pg = arm.pose.bones["gun"]; pm = arm.pose.bones.get("mag")
+def fr(t): return 1 + round(t * FPS)
+def key_obj(o, f):
+    o.keyframe_insert("location", frame=f); o.keyframe_insert("rotation_quaternion", frame=f)
+def set_hand(k, v):
+    p = HAND[k].translation
+    M = Matrix.Translation(b(v[:3])) @ Matrix.Translation(p) @ Rb(*v[3:6]) @ Matrix.Translation(-p) @ HAND[k]
+    TGT[k].matrix_basis = P_REST.inverted() @ M
+def set_shape(k, nm):
+    S = SIDES[k]; s = SH[nm]
+    for i, ch in enumerate(S["fingers"]):
+        for j, n in enumerate(ch):
+            pb = arm.pose.bones[n]; pb.rotation_quaternion = finger_q(S, n, i, j, s["f"][i][j], s.get("s", [0, 0, 0, 0])[i])
+    for j, n in enumerate(S["thumb"]):
+        pb = arm.pose.bones[n]; pb.rotation_quaternion = finger_q(S, n, 0, 0, s["t"][j], s.get("ts", 0) if j == 0 else 0, thumb=True)
+def key_shape(k, f):
+    S = SIDES[k]
+    for n in [n for ch in S["fingers"] for n in ch] + S["thumb"]: arm.pose.bones[n].keyframe_insert("rotation_quaternion", frame=f)
+Z6 = [0, 0, 0, 0, 0, 0]
 arm.animation_data_create()
-for name, C in CLIPS.items():
+ACT = {}
+for name, C in CFG["clips"].items():
     N = round(C["sec"] * FPS)
+    for o in list(TGT.values()) + list(POLE.values()): o.animation_data_clear()
     act = bpy.data.actions.new(name); act.use_fake_user = True; arm.animation_data.action = act
-    TGT["L"].animation_data_clear(); 
-    for f in range(0, N + 1):
-        u = f / N
-        G = gun_mat(track(C["gun"], u)); pg.location = G.translation; pg.rotation_quaternion = G.to_quaternion()
-        pg.keyframe_insert("location", frame=f + 1); pg.keyframe_insert("rotation_quaternion", frame=f + 1)
-        set_left(track(C["left"], u)); TGT["L"].keyframe_insert("location", frame=f + 1); TGT["L"].keyframe_insert("rotation_euler", frame=f + 1)
+    for pb in arm.pose.bones: pb.location = (0, 0, 0); pb.rotation_quaternion = (1, 0, 0, 0)
+    for t, v in C["gun"]:
+        G = Matrix.Translation(b(v[:3])) @ Rb(*v[3:6]); pg.location = G.translation; pg.rotation_quaternion = G.to_quaternion(); pg.keyframe_insert("location", frame=fr(t)); pg.keyframe_insert("rotation_quaternion", frame=fr(t))
+    for k in ("L", "R"):
+        for t, v in C.get(k, [(0, Z6), (C["sec"], Z6)]): set_hand(k, v); key_obj(TGT[k], fr(t))
+        for t, nm in C.get(k + "f", [(0, CFG["rest"][k])]): set_shape(k, nm); key_shape(k, fr(t))
+        for t, v in C.get("pole" + k, [(0, [0, 0, 0])]): POLE[k].location = SIDES[k]["pole0"] + b(v); POLE[k].keyframe_insert("location", frame=fr(t))
+    for nm in CFG.get("parts", {}):
+        pp = arm.pose.bones[nm]
+        for t, v in C.get(nm, [(0, [0, 0, 0])]): pp.location = b(v); pp.keyframe_insert("location", frame=fr(t))
     sc.frame_start, sc.frame_end = 1, N + 1
     bpy.ops.object.select_all(action="DESELECT"); arm.select_set(True); bpy.context.view_layer.objects.active = arm
     bpy.ops.object.mode_set(mode="POSE"); bpy.ops.pose.select_all(action="SELECT")
     bpy.ops.nla.bake(frame_start=1, frame_end=N + 1, only_selected=True, visual_keying=True, clear_constraints=False, use_current_action=True, bake_types={"POSE"})
     bpy.ops.object.mode_set(mode="OBJECT")
-    C["action"] = arm.animation_data.action; C["action"].name = name; C["N"] = N
-# constraints off: the baked keys are the motion now
+    a = arm.animation_data.action; a.name = name; ACT[name] = (a, N, C)
 for S in SIDES.values():
     for n in (S["el"], S["wr"]):
         for c in list(arm.pose.bones[n].constraints): arm.pose.bones[n].constraints.remove(c)
-# ---------- the magazine rides the left hand through the reload
-C = CLIPS["reload"]; arm.animation_data.action = C["action"]; N = C["N"]; MG = C["mag"]
-def lw(f): sc.frame_set(f); bpy.context.view_layer.update(); return arm.matrix_world @ arm.pose.bones[SIDES["L"]["wr"]].matrix
-def magw(f): sc.frame_set(f); bpy.context.view_layer.update(); return arm.matrix_world @ pm.matrix
-fg = round(MG["grab"] * N) + 1; OFF = lw(fg).inverted() @ magw(fg)
-ft = round(MG["toss"] * N) + 1; ff = round(MG["fresh"] * N) + 1; fs = round(MG["seat"] * N) + 1
-toss0 = lw(ft) @ OFF
-fc = act_fc = None
-rows = {}
-for f in range(1, N + 2):
-    if fg <= f < ft or ff <= f < fs: W = lw(f) @ OFF
-    elif ft <= f < ff:
-        t = (f - ft) / FPS; W = Matrix.Translation(Vector((-1.4 * t, 0.4 * t, 0.9 * t - 4.9 * t * t))) @ toss0 @ Matrix.Rotation(t * 9, 4, "Y")
-    else: continue
-    rows[f] = W
-for f, W in rows.items():
-    sc.frame_set(f); bpy.context.view_layer.update()
-    pm.matrix = arm.matrix_world.inverted() @ W; bpy.context.view_layer.update()
-    pm.keyframe_insert("location", frame=f); pm.keyframe_insert("rotation_quaternion", frame=f)
-for f in (fs, fs + 1):  # back home, seated
-    pm.location = (0, 0, 0); pm.rotation_quaternion = (1, 0, 0, 0); pm.keyframe_insert("location", frame=f); pm.keyframe_insert("rotation_quaternion", frame=f)
+for o in list(bpy.data.objects):
+    if o.type == "EMPTY": bpy.data.objects.remove(o, do_unlink=True)
+# ---------- the magazine rides the left hand where the clip says, and flies when thrown
 def fcurves(act):
     if hasattr(act, "fcurves"): return list(act.fcurves)
     out = []
@@ -209,43 +191,73 @@ def fcurves(act):
         for st in L.strips:
             for cb in st.channelbags: out += list(cb.fcurves)
     return out
-for fcv in fcurves(C["action"]):
-    if 'pose.bones["mag"]' in fcv.data_path:
-        for kp in fcv.keyframe_points: kp.interpolation = "LINEAR"
-for o in list(bpy.data.objects):
-    if o.type == "EMPTY": bpy.data.objects.remove(o, do_unlink=True)
+def lw(f): sc.frame_set(f); bpy.context.view_layer.update(); return arm.matrix_world @ arm.pose.bones[SIDES["L"]["wr"]].matrix
+def gw(f): sc.frame_set(f); bpy.context.view_layer.update(); return arm.matrix_world @ pg.matrix
+if pm:
+    for name, (a, N, C) in ACT.items():
+        MG = C.get("mag"); arm.animation_data.action = a
+        if not MG: continue
+        rows = {}
+        for seg in MG:   # [kind, t0, t1]: "hand" rides the hand (offset taken at t0 from where the mag sits), "home" in the well, "fly" thrown, "hide" far below
+            kind, t0, t1 = seg[0], fr(seg[1]), fr(seg[2])
+            if kind == "hand":
+                if seg[3] == "grab": OFF = lw(t0).inverted() @ (gw(t0) @ (pg.bone.matrix_local.inverted() @ pm.bone.matrix_local))
+                else: OFF = lw(t1).inverted() @ (gw(t1) @ (pg.bone.matrix_local.inverted() @ pm.bone.matrix_local) @ Matrix.Translation(b(seg[4])))
+                for f in range(t0, t1 + 1): rows[f] = lw(f) @ OFF
+            elif kind == "fly":
+                W0 = rows[t0 - 1] if t0 - 1 in rows else lw(t0) @ OFF
+                v = (lw(t0).translation - lw(t0 - 2).translation) * (FPS / 2)
+                for f in range(t0, t1 + 1):
+                    t = (f - t0) / FPS
+                    rows[f] = Matrix.Translation(v * t + Vector((0, 0, -4.9 * t * t))) @ W0 @ Matrix.Rotation(t * 7, 4, "X")
+            elif kind == "hide":
+                for f in range(t0, t1 + 1): rows[f] = Matrix.Translation(Vector((0, 0, -3))) @ gw(f) @ (pg.bone.matrix_local.inverted() @ pm.bone.matrix_local)
+        for f in sorted(rows):
+            sc.frame_set(f); bpy.context.view_layer.update()
+            pm.matrix = arm.matrix_world.inverted() @ rows[f]; bpy.context.view_layer.update()
+            pm.keyframe_insert("location", frame=f); pm.keyframe_insert("rotation_quaternion", frame=f)
+        for f in range(1, N + 2):
+            if f not in rows:
+                pm.location = (0, 0, 0); pm.rotation_quaternion = (1, 0, 0, 0); pm.keyframe_insert("location", frame=f); pm.keyframe_insert("rotation_quaternion", frame=f)
+        for fcv in fcurves(a):
+            if 'pose.bones["mag"]' in fcv.data_path:
+                for kp in fcv.keyframe_points: kp.interpolation = "LINEAR"
 # ---------- proofs from the game's eye
 cam = bpy.data.objects.new("cam", bpy.data.cameras.new("cam")); sc.collection.objects.link(cam); sc.camera = cam
 cam.data.sensor_fit = "VERTICAL"; cam.data.angle = math.radians(52); cam.data.clip_start = 0.02
-cam.location = CAM; cam.rotation_euler = (math.radians(90 - 3), 0, 0)
-sun = bpy.data.objects.new("sun", bpy.data.lights.new("sun", "SUN")); sun.data.energy = 3; sun.rotation_euler = (0.8, 0.3, 0.4); sc.collection.objects.link(sun)
-w = bpy.data.worlds.new("w"); sc.world = w; w.use_nodes = True; w.node_tree.nodes["Background"].inputs[0].default_value = (0.55, 0.5, 0.42, 1); w.node_tree.nodes["Background"].inputs[1].default_value = 0.6
+sun = bpy.data.objects.new("sun", bpy.data.lights.new("sun", "SUN")); sun.data.energy = 3.5; sun.rotation_euler = (0.9, 0.2, -0.5); sc.collection.objects.link(sun)
+fill = bpy.data.objects.new("fill", bpy.data.lights.new("fill", "SUN")); fill.data.energy = 1.2; fill.rotation_euler = (-1.2, 0, 2.5); sc.collection.objects.link(fill)
+wd = bpy.data.worlds.new("w"); sc.world = wd; wd.use_nodes = True; wd.node_tree.nodes["Background"].inputs[0].default_value = (0.55, 0.52, 0.46, 1); wd.node_tree.nodes["Background"].inputs[1].default_value = 0.7
 sc.render.engine = "BLENDER_EEVEE_NEXT" if "BLENDER_EEVEE_NEXT" in [e.identifier for e in bpy.types.RenderSettings.bl_rna.properties["engine"].enum_items] else "BLENDER_EEVEE"
-sc.render.resolution_x, sc.render.resolution_y = 640, 300
-shots = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else ["idle:0", "reload:0.15", "reload:0.3", "reload:0.48", "reload:0.6", "reload:0.82", "inspect:0.3", "inspect:0.7"]
-side = "--side" in shots
-for s in shots:
-    if s == "--side": continue
-    clip, u = s.split(":"); u = float(u); Cc = CLIPS[clip]; arm.animation_data.action = Cc["action"]
-    sc.frame_set(round(u * Cc["N"]) + 1)
-    sc.render.filepath = f"/tmp/fprig/{clip}_{u:.2f}.png"; bpy.ops.render.render(write_still=True)
-# side view for the arms' line
-cam.location = BC + Vector((0.9, -0.3, 0.05)); cam.rotation_euler = (math.radians(88), 0, math.radians(90)); cam.data.angle = math.radians(60)
-arm.animation_data.action = CLIPS["idle"]["action"]; sc.frame_set(1); sc.render.filepath = "/tmp/fprig/side.png"; bpy.ops.render.render(write_still=True)
-cam.location = BC + Vector((-0.9, -0.3, 0.05)); cam.rotation_euler = (math.radians(88), 0, math.radians(-90))
-sc.render.filepath = "/tmp/fprig/side_l.png"; bpy.ops.render.render(write_still=True)
+os.makedirs("/tmp/fprig", exist_ok=True)
+def shoot(path, clip, t, view):
+    a, N, C = ACT[clip]; arm.animation_data.action = a; sc.frame_set(fr(t)); bpy.context.view_layer.update()
+    if view == "eye":
+        sc.render.resolution_x, sc.render.resolution_y = 640, 294; cam.data.angle = math.radians(52)
+        cam.location = CAM; cam.rotation_euler = (math.radians(90 - 3), 0, 0)
+    else:   # close: around the hands, from the left-below
+        sc.render.resolution_x, sc.render.resolution_y = 420, 294; cam.data.angle = math.radians(40)
+        c = (arm.matrix_world @ pg.matrix).translation
+        cam.location = c + Vector(view); d = c - cam.location; cam.rotation_euler = d.to_track_quat("-Z", "Y").to_euler()
+    sc.render.filepath = path; bpy.ops.render.render(write_still=True)
+if PROOF:
+    for i, s in enumerate(PROOF.split(",")):
+        clip, t, *v = s.split(":")
+        view = "eye" if not v or v[0] == "eye" else {"left": (-0.45, -0.2, 0.05), "right": (0.45, -0.25, 0.05), "under": (-0.2, -0.1, -0.45), "front": (0.1, 0.55, 0.05)}[v[0]]
+        shoot(f"/tmp/fprig/{W}_{i:02d}_{clip}_{t}.png", clip, float(t), view)
 # ---------- export
-bpy.ops.object.select_all(action="DESELECT")
-for o in [arm] + amesh + body + mag: o.select_set(True)
-arm.animation_data.action = CLIPS["idle"]["action"]; sc.frame_set(1)
-bpy.ops.export_scene.gltf(filepath=OUT + "/fp_m4.glb", use_selection=True, export_animation_mode="ACTIONS", export_force_sampling=True, export_apply=False)
-# rest-pose bounds, for the game's offset
-for pb in arm.pose.bones: pb.matrix_basis = Matrix.Identity(4)
-arm.animation_data.action = None; bpy.context.view_layer.update(); dg = bpy.context.evaluated_depsgraph_get()
-P = []
-for o in amesh + body + mag:
-    ev = o.evaluated_get(dg); me = ev.to_mesh(); P += [o.matrix_world @ v.co for v in me.vertices]; ev.to_mesh_clear()
-lo = Vector([min(p[i] for p in P) for i in range(3)]); hi = Vector([max(p[i] for p in P) for i in range(3)])
-bcN = Vector(((lo.x + hi.x) / 2, (lo.y + hi.y) / 2, lo.z))
-json.dump({"BC_M4": list(BC), "BC_REST": list(bcN), "clips": {k: c["sec"] for k, c in CLIPS.items()}}, open(OUT + "/fp_m4.json", "w"))
-print("BC_REST", tuple(round(c, 4) for c in bcN))
+if os.environ.get("EXPORT"):
+    bpy.ops.object.select_all(action="DESELECT")
+    for o in [arm] + amesh + body + mag: o.select_set(True)
+    arm.animation_data.action = ACT["idle"][0]; sc.frame_set(1)
+    bpy.ops.export_scene.gltf(filepath=f"{OUT}/fp_{W}.glb", use_selection=True, export_animation_mode="ACTIONS", export_force_sampling=True, export_apply=False)
+    for pb in arm.pose.bones: pb.matrix_basis = Matrix.Identity(4)
+    arm.animation_data.action = None; bpy.context.view_layer.update(); dg = bpy.context.evaluated_depsgraph_get()
+    P = []
+    for o in amesh + body + mag:
+        ev = o.evaluated_get(dg); me = ev.to_mesh(); P += [o.matrix_world @ v.co for v in me.vertices]; ev.to_mesh_clear()
+    lo = Vector([min(p[i] for p in P) for i in range(3)]); hi = Vector([max(p[i] for p in P) for i in range(3)])
+    bcN = Vector(((lo.x + hi.x) / 2, (lo.y + hi.y) / 2, lo.z))
+    off = [round(bcN.x - BC.x, 4), round(bcN.z - BC.z, 4), round(-(bcN.y - BC.y), 4)]
+    json.dump({"BC": list(BC), "BC_REST": list(bcN), "offset": off, "clips": {k: c["sec"] for k, c in CFG["clips"].items()}}, open(f"{OUT}/fp_{W}.json", "w"))
+    print("OFFSET", off)
