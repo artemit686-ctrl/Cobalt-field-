@@ -87,9 +87,14 @@ export function onInput(ctx, input) {
   }
   m.nextShotAt = now + C.rateMs;
   s.mag -= 1;
-  m.kickV += m.ads > 0.5 ? 5 : 9;
-  m.climb = (m.climb ?? 0) + (m.ads > 0.5 ? 0.006 : 0.011);
-  m.climbX = (m.climbX ?? 0) + (ctx.random() - 0.5) * 0.008;
+  m.kickV += m.ads > 0.5 ? 4 : 7;
+  // recoil: a punch the eye recovers from (up and to a side), plus a small climb the look keeps.
+  // the side drifts: it leans one way for a few shots, then the other, never a straight line up
+  const k = m.ads > 0.5 ? 0.55 : 1;
+  m.drift = Math.max(-1, Math.min(1, (m.drift ?? 0) * 0.85 + (ctx.random() - 0.5) * 0.9));
+  m.recP = (m.recP ?? 0) + 0.0085 * k; m.recY = (m.recY ?? 0) + (m.drift * 0.007 + (ctx.random() - 0.5) * 0.003) * k;
+  m.climb = (m.climb ?? 0) + 0.0018 * k; m.climbX = (m.climbX ?? 0) + m.drift * 0.0012 * k;
+  m.kickSide = m.drift;
   const ray = getInputRay(ctx, input);
   if (!ray) return;
   const v = ctx.self.velocity, moving = Math.hypot(v.x, v.z) > 1;
@@ -204,13 +209,13 @@ export function update(ctx, dt) {
   const S = m.spr;
   gun.feetPosition = { attach: "camera",
     x: lerp(HIP.x, ADS.x, m.ads) + (m.swayX + bobX) * sw + S * 0.06 + R.gx,
-    y: lerp(HIP.y, ADS.y, m.ads) + (m.swayY + bobY + breathe) * sw + m.kick * 0.08 + R.gy - S * 0.07 + m.land * 0.05 - air * 0.02,
-    depth: lerp(HIP.depth, ADS.depth, m.ads) - m.kick * 0.25 + R.gz - S * 0.04,
+    y: lerp(HIP.y, ADS.y, m.ads) + (m.swayY + bobY + breathe) * sw + m.kick * (0.03 - m.ads * 0.02) + R.gy - S * 0.07 + m.land * 0.05 - air * 0.02,
+    depth: lerp(HIP.depth, ADS.depth, m.ads) - m.kick * 0.2 + R.gz - S * 0.04,
     fov: lerp(52, 40, m.ads) };
   gun.rotation = {
-    yaw: -m.swayX * 140 * sw + S * 38 + R.yaw + Math.sin(m.ph) * 3 * S,
-    pitch: m.kick * 30 + m.swayY * 140 * sw + R.pitch - S * 14 + m.land * 6 + air * 3 + breatheR * 0.4 * sw,
-    roll: -m.swayX * 70 * sw + R.roll - S * 18 + Math.cos(m.ph) * 4 * S };
+    yaw: -m.swayX * 140 * sw + S * 38 + R.yaw + Math.sin(m.ph) * 3 * S - m.kick * (m.kickSide ?? 0) * 6 * (1 - m.ads * 0.7),
+    pitch: m.kick * (9 - m.ads * 6) + m.swayY * 140 * sw + R.pitch - S * 14 + m.land * 6 + air * 3 + breatheR * 0.4 * sw,
+    roll: -m.swayX * 70 * sw + R.roll - m.kick * (m.kickSide ?? 0) * 5 - S * 18 + Math.cos(m.ph) * 4 * S };
   const hand = ctx.getObject(m.handId), mag = ctx.getObject(m.magId);
   if (hand) hand.feetPosition = { x: R.hx, y: R.hy, z: R.hz };
   if (mag) { mag.feetPosition = { x: R.mx, y: R.my, z: R.mz }; mag.rotation = { yaw: 0, pitch: R.mp, roll: R.mr }; if (mag.visible !== R.mv) mag.visible = R.mv; }

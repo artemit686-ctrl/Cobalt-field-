@@ -22,5 +22,12 @@ export function update(ctx, dt) {
     c.pitch = view.pitch + fps.climb; c.yaw = view.yaw + (fps.climbX ?? 0)
     fps.climb = 0; fps.climbX = 0
   }
-  if (view) ctx.self.rotation = { yaw: view.yaw * RAD, pitch: view.pitch * RAD }
+  // the punch: each shot throws the eye up and to a side, a spring brings it back onto the line
+  if (fps && (fps.recP || fps.recY)) { c.rpV = (c.rpV ?? 0) + fps.recP * 22; c.ryV = (c.ryV ?? 0) + fps.recY * 22; fps.recP = 0; fps.recY = 0 }
+  const K = 160, D = 22
+  c.rpV = (c.rpV ?? 0) + (-K * (c.rp ?? 0) - D * c.rpV) * dt; c.rp = (c.rp ?? 0) + c.rpV * dt
+  c.ryV = (c.ryV ?? 0) + (-K * (c.ry ?? 0) - D * c.ryV) * dt; c.ry = (c.ry ?? 0) + c.ryV * dt
+  if (Math.abs(c.rp) < 1e-5 && Math.abs(c.rpV) < 1e-4) { c.rp = 0; c.rpV = 0 }
+  if (Math.abs(c.ry) < 1e-5 && Math.abs(c.ryV) < 1e-4) { c.ry = 0; c.ryV = 0 }
+  if (view) ctx.self.rotation = { yaw: (view.yaw + c.ry) * RAD, pitch: (view.pitch + c.rp) * RAD }
 }
