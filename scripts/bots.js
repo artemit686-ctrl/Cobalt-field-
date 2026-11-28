@@ -1,3 +1,4 @@
+import { knock, standUp, pushOf } from "./lib/ragdoll.js";
 import { holdBones, gunChild, GUN_AT } from "./lib/hold.js";
 // One squad brain for every bot on both sides. Each bot: sees by raycast, moves by findPath,
 // shoots in bursts, and picks a plan (cover / flank / suppress / advance) from jev:decide every few seconds.
@@ -119,7 +120,7 @@ function respawnBot(ctx, b) {
   b.feetPosition = { x, y: (ctx.place.terrain.heightAt(x, z) ?? 0) + 0.3, z };
   b.velocity = { x: 0, y: 0, z: 0 };
   b.state.hp = B.hp; b.state.dead = false; b.state.crouch = false; b.state.lastBy = null;
-  b.anim.die = null; b.anim.crouch = null;
+  b.anim.die = null; b.anim.crouch = null; standUp(b);
   mem[b.id] = { mag: B.mag, plan: "advance" };
 }
 export function update(ctx, dt) {
@@ -145,7 +146,7 @@ export function update(ctx, dt) {
     if (b.state.dead) { if (live && respawns && now >= (m.respawnAt ?? 0)) respawnBot(ctx, b); else move(ctx, b, m, 0, 0, dt); continue; }
     if (b.state.hp <= 0) {
       b.state.dead = true; b.state.deaths = (b.state.deaths ?? 0) + 1; b.state.killedBy = b.state.lastBy ?? null;
-      b.anim.die = { clip: "cdn/clip-die.glb", weight: 10, clampWhenFinished: true };
+      knock(b); // limp, thrown along the killing shot
       m.respawnAt = now + B.respawnMs; b.velocity = { x: 0, y: 0, z: 0 }; m.vSet = false; continue;
     }
     if (b.state.hitAt && b.state.hitAt !== m.seenHit) { m.seenHit = b.state.hitAt; m.hurtAt = now; if (b.state.hp < 45 && m.plan !== "cover") { m.plan = "cover"; m.goal = null; } }
@@ -219,7 +220,7 @@ function fire(ctx, b, m, t) {
   if (m.shots % 2) ctx.emit("fx", { position: muzzle, script: TRACER, params: { dir, life: Math.max(0.02, l / 420) } }, { audience: { nearby: muzzle, radius: 90 } });
   ctx.emit("playSound", { clip: d > 45 ? SND.far : SND.shot, position: muzzle, volume: 0.7, pitch: 0.92 + ctx.random() * 0.12, maxDistance: 260 });
   if (hitIt) {
-    t.state.hp -= B.dmg; t.state.hitAt = now; t.state.hitFrom = { x: me.x, z: me.z };
+    t.state.hp -= B.dmg; t.state.hitAt = now; t.state.hitFrom = { x: me.x, z: me.z }; t.state.hitPow = pushOf(B.dmg);
     t.state.lastBy = { id: b.id, name: b.state.name, team: b.state.team };
     ctx.emit("fx", { position: aim, script: STRIKE, params: { normal: { x: -dir.x, y: 0, z: -dir.z } } });
     ctx.emit("playSound", { clip: SND.flesh, position: aim, volume: 0.5 });

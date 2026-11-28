@@ -1,3 +1,4 @@
+import { knock, standUp, pushOf } from "./lib/ragdoll.js";
 import { holdBones, showWeapon, GUN_AT, M4_MODEL, M4_MAG } from "./lib/hold.js";
 // The soldier you are: the rifle on your eye (hip, red-dot ADS, recoil spring, sway, bob, reload dip),
 // hitscan from the eye, health, regen, death and a respawn inside a second at your team's safe ground.
@@ -189,6 +190,7 @@ function respawn(ctx) {
   const s = ctx.self.state, m = g(ctx);
   ctx.self.feetPosition = spawnPoint(ctx, s.team);
   ctx.self.velocity = { x: 0, y: 0, z: 0 };
+  standUp(ctx.self);
   s.hp = C.hp; s.dead = false; fullAmmo(s); s.reloading = false; s.crouch = false;
   m.reloadUntil = 0; m.respawnAt = 0; m.cycleUntil = 0;
   ctx.self.vignette = 0;
@@ -388,7 +390,7 @@ export function onInput(ctx, input) {
     const kill = (t.state.hp ?? 100) - dmg <= 0;
     t.state.hp -= dmg;
     t.state.hitAt = now;
-    t.state.hitFrom = { x: ctx.self.feetPosition.x, z: ctx.self.feetPosition.z };
+    t.state.hitFrom = { x: ctx.self.feetPosition.x, z: ctx.self.feetPosition.z }; t.state.hitPow = pushOf(dmg);
     t.state.lastBy = { id: ctx.self.id, name: ctx.self.displayName ?? "Игрок", team: s.team, head };
     s.hm = now; if (kill) { s.km = now; s.kills = (s.kills ?? 0) + 1; }
     ctx.emit("fx", { position: hit.position, script: STRIKE, params: { normal: { x: -dir.x, y: -dir.y, z: -dir.z } } });
@@ -398,6 +400,7 @@ export function onInput(ctx, input) {
     ctx.emit("hitstop", { duration: kill ? 0.05 : 0.02 }, { audience: { player: ctx.self.id } });
   } else {
     const n = hit.normal ?? { x: 0, y: 1, z: 0 };
+    if (t && t.physics?.body === "dynamic") { const k = pushOf(W.dmg) * 0.25; ctx.emit("impulse", { target: t.id, impulse: { x: dir.x * k, y: dir.y * k + k * 0.15, z: dir.z * k }, position: hit.position }); } // her pick: a quarter of a body's push
     ctx.emit("decal", { position: hit.position, normal: n, texture: "cdn/decal-bullet-hole-concrete.png", size: 0.11, lifetime: 6 });
     ctx.emit("fx", { position: hit.position, script: DUST, params: { normal: n } });
     ctx.emit("playSound", { clip: SND.impact, position: hit.position, volume: 0.45, pitch: 0.9 + ctx.random() * 0.2 });
@@ -458,6 +461,7 @@ export function update(ctx, dt) {
     s.use = false; s.dead = true; s.deaths = (s.deaths ?? 0) + 1; s.killedBy = s.lastBy ?? null; s.ads = false; s.reloading = false;
     m.respawnAt = now + C.respawnMs; m.adsOn = false;
     ctx.emit("screenShake", { intensity: 0.4, duration: 0.25 }, { audience: { player: ctx.self.id } });
+    knock(ctx.self); // others see you thrown along the shot
   }
   if (s.dead) {
     ctx.self.velocity = { x: 0, y: ctx.self.velocity.y + ctx.place.gravity.y * dt, z: 0 };
