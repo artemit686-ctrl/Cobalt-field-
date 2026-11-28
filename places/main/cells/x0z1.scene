@@ -2,91 +2,91 @@
 perimeter-cap-1:
   feetPosition: {x: 0, y: 5, z: 78}
   id: perimeter-cap-1
-  material: {color: oklch(0.6 0.025 65), roughness: 0.9}
+  material: {color: oklch(0.6 0.025 65), repeat: [0.5, 0.5], roughness: 0.9, texture: cdn/texture-weathered-concrete-wall.png, wrap: repeat}
   primitive: {depth: 0.8999999999999999, height: 0.25, kind: box, width: 116.89999999999999}
   tags: [perimeter]
 perimeter-post-1:
   feetPosition: {x: -53, y: -2, z: 77.55}
   id: perimeter-post-1
-  material: {color: oklch(0.66 0.03 68), roughness: 0.95}
+  material: {color: oklch(0.66 0.03 68), repeat: [0.5, 0.5], roughness: 0.95, texture: cdn/texture-weathered-concrete-wall.png, wrap: repeat}
   primitive: {depth: 0.4, height: 7.1, kind: box, width: 0.7}
   tags: [perimeter]
 perimeter-post-11:
   feetPosition: {x: -3, y: -2, z: 77.55}
   id: perimeter-post-11
-  material: {color: oklch(0.66 0.03 68), roughness: 0.95}
+  material: {color: oklch(0.66 0.03 68), repeat: [0.5, 0.5], roughness: 0.95, texture: cdn/texture-weathered-concrete-wall.png, wrap: repeat}
   primitive: {depth: 0.4, height: 7.1, kind: box, width: 0.7}
   tags: [perimeter]
 perimeter-post-13:
   feetPosition: {x: 7, y: -2, z: 77.55}
   id: perimeter-post-13
-  material: {color: oklch(0.66 0.03 68), roughness: 0.95}
+  material: {color: oklch(0.66 0.03 68), repeat: [0.5, 0.5], roughness: 0.95, texture: cdn/texture-weathered-concrete-wall.png, wrap: repeat}
   primitive: {depth: 0.4, height: 7.1, kind: box, width: 0.7}
   tags: [perimeter]
 perimeter-post-15:
   feetPosition: {x: 17, y: -2, z: 77.55}
   id: perimeter-post-15
-  material: {color: oklch(0.66 0.03 68), roughness: 0.95}
+  material: {color: oklch(0.66 0.03 68), repeat: [0.5, 0.5], roughness: 0.95, texture: cdn/texture-weathered-concrete-wall.png, wrap: repeat}
   primitive: {depth: 0.4, height: 7.1, kind: box, width: 0.7}
   tags: [perimeter]
 perimeter-post-17:
   feetPosition: {x: 27, y: -2, z: 77.55}
   id: perimeter-post-17
-  material: {color: oklch(0.66 0.03 68), roughness: 0.95}
+  material: {color: oklch(0.66 0.03 68), repeat: [0.5, 0.5], roughness: 0.95, texture: cdn/texture-weathered-concrete-wall.png, wrap: repeat}
   primitive: {depth: 0.4, height: 7.1, kind: box, width: 0.7}
   tags: [perimeter]
 perimeter-post-19:
   feetPosition: {x: 37, y: -2, z: 77.55}
   id: perimeter-post-19
-  material: {color: oklch(0.66 0.03 68), roughness: 0.95}
+  material: {color: oklch(0.66 0.03 68), repeat: [0.5, 0.5], roughness: 0.95, texture: cdn/texture-weathered-concrete-wall.png, wrap: repeat}
   primitive: {depth: 0.4, height: 7.1, kind: box, width: 0.7}
   tags: [perimeter]
 perimeter-post-21:
   feetPosition: {x: 47, y: -2, z: 77.55}
   id: perimeter-post-21
-  material: {color: oklch(0.66 0.03 68), roughness: 0.95}
+  material: {color: oklch(0.66 0.03 68), repeat: [0.5, 0.5], roughness: 0.95, texture: cdn/texture-weathered-concrete-wall.png, wrap: repeat}
   primitive: {depth: 0.4, height: 7.1, kind: box, width: 0.7}
   tags: [perimeter]
 perimeter-post-3:
   feetPosition: {x: -43, y: -2, z: 77.55}
   id: perimeter-post-3
-  material: {color: oklch(0.66 0.03 68), roughness: 0.95}
+  material: {color: oklch(0.66 0.03 68), repeat: [0.5, 0.5], roughness: 0.95, texture: cdn/texture-weathered-concrete-wall.png, wrap: repeat}
   primitive: {depth: 0.4, height: 7.1, kind: box, width: 0.7}
   tags: [perimeter]
 perimeter-post-5:
   feetPosition: {x: -33, y: -2, z: 77.55}
   id: perimeter-post-5
-  material: {color: oklch(0.66 0.03 68), roughness: 0.95}
+  material: {color: oklch(0.66 0.03 68), repeat: [0.5, 0.5], roughness: 0.95, texture: cdn/texture-weathered-concrete-wall.png, wrap: repeat}
   primitive: {depth: 0.4, height: 7.1, kind: box, width: 0.7}
   tags: [perimeter]
 perimeter-post-50:
   feetPosition: {x: -57.55, y: -2, z: 67}
   id: perimeter-post-50
-  material: {color: oklch(0.66 0.03 68), roughness: 0.95}
+  material: {color: oklch(0.66 0.03 68), repeat: [0.5, 0.5], roughness: 0.95, texture: cdn/texture-weathered-concrete-wall.png, wrap: repeat}
   primitive: {depth: 0.7, height: 7.1, kind: box, width: 0.4}
   tags: [perimeter]
 perimeter-post-51:
   feetPosition: {x: 57.55, y: -2, z: 67}
   id: perimeter-post-51
-  material: {color: oklch(0.66 0.03 68), roughness: 0.95}
+  material: {color: oklch(0.66 0.03 68), repeat: [0.5, 0.5], roughness: 0.95, texture: cdn/texture-weathered-concrete-wall.png, wrap: repeat}
   primitive: {depth: 0.7, height: 7.1, kind: box, width: 0.4}
   tags: [perimeter]
 perimeter-post-7:
   feetPosition: {x: -23, y: -2, z: 77.55}
   id: perimeter-post-7
-  material: {color: oklch(0.66 0.03 68), roughness: 0.95}
+  material: {color: oklch(0.66 0.03 68), repeat: [0.5, 0.5], roughness: 0.95, texture: cdn/texture-weathered-concrete-wall.png, wrap: repeat}
   primitive: {depth: 0.4, height: 7.1, kind: box, width: 0.7}
   tags: [perimeter]
 perimeter-post-9:
   feetPosition: {x: -13, y: -2, z: 77.55}
   id: perimeter-post-9
-  material: {color: oklch(0.66 0.03 68), roughness: 0.95}
+  material: {color: oklch(0.66 0.03 68), repeat: [0.5, 0.5], roughness: 0.95, texture: cdn/texture-weathered-concrete-wall.png, wrap: repeat}
   primitive: {depth: 0.4, height: 7.1, kind: box, width: 0.7}
   tags: [perimeter]
 perimeter-wall-1:
   feetPosition: {x: 0, y: -2, z: 78}
   id: perimeter-wall-1
-  material: {color: oklch(0.72 0.03 70), roughness: 0.95}
+  material: {color: oklch(0.72 0.03 70), repeat: [0.5, 0.5], roughness: 0.95, texture: cdn/texture-weathered-concrete-wall.png, wrap: repeat}
   physics: static
   primitive: {depth: 0.6, height: 7, kind: box, width: 116.6}
   tags: [perimeter]
