@@ -98,7 +98,7 @@ def boolean(o, cutters, op='DIFFERENCE', transfer=False):
     cs = cutters if isinstance(cutters, (list, tuple)) else [cutters]
     if not cs: return o
     c = join(cs, "cut") if len(cs) > 1 else cs[0]
-    md = o.modifiers.new("b", 'BOOLEAN'); md.operation = op; md.object = c; md.solver = 'EXACT'
+    md = o.modifiers.new("b", 'BOOLEAN'); md.operation = op; md.object = c; md.solver = 'EXACT'; md.use_self = True
     if transfer: md.material_mode = 'TRANSFER'
     apply(o); bpy.data.objects.remove(c)
     return o
