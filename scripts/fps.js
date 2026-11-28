@@ -6,8 +6,8 @@ import { MUZZLE, TRACER, DUST, STRIKE, SND } from "./lib/fx.js";
 const HIP = { x: 0.17, y: -0.155, depth: 0.4 }, ADS = { x: 0, y: -0.118, depth: 0.3 };
 const g = (ctx) => (ctx.self.session.fps ??= { kick: 0, kickV: 0, swayX: 0, swayY: 0, pullX: 0, pullY: 0, ads: 0, adsOn: false, rel: 0 });
 const lerp = (a, b, t) => a + (b - a) * t;
-const R_ARM = { model: "/cdn/value.089517bf1831c4c03f5605b5ad30f959ac1ff5b7ea6adf02ae7f8665a1105f60.glb", at: { x: 0.036, y: -0.085, z: 0.16 }, rot: { yaw: 15, pitch: 18, roll: 0 } };
-const L_ARM = { model: "/cdn/value.7f077292db79768b9b8d20e98b5be2b27d0059e3f1714b625643f2421e369f17.glb", at: { x: -0.045, y: -0.055, z: -0.27 }, rot: { yaw: -30, pitch: 40, roll: -10 } };
+const R_ARM = { model: "/cdn/value.089517bf1831c4c03f5605b5ad30f959ac1ff5b7ea6adf02ae7f8665a1105f60.glb", at: { x: 0.036, y: -0.09, z: 0.185 }, rot: { yaw: 15, pitch: 18, roll: 0 } };
+const L_ARM = { model: "/cdn/value.7f077292db79768b9b8d20e98b5be2b27d0059e3f1714b625643f2421e369f17.glb", at: { x: -0.035, y: -0.015, z: -0.19 }, rot: { yaw: -30, pitch: 40, roll: -10 } };
 
 function spawnPoint(ctx, team) {
   const b = C.spawns[team] ?? C.spawns.blue, x = b.x + (ctx.random() - 0.5) * 10, z = b.z + (ctx.random() - 0.5) * 4;
@@ -152,7 +152,7 @@ export function update(ctx, dt) {
   if (!ctx.self.isLocal) return;
   // the viewmodel, mine alone
   // a viewmodel from an older build (left hand baked into the gun) is replaced once
-  const VM = 6;
+  const VM = 7;
   if (m.gunId && m.vm !== VM) { for (const id of [m.gunId, m.handId, m.magId, m.rArmId]) if (id && ctx.getObject(id)) ctx.destroy(id); m.gunId = m.handId = m.magId = m.rArmId = null; }
   if (!m.gunId || !ctx.getObject(m.gunId) || !m.handId || !ctx.getObject(m.handId)) {
     for (const id of [m.gunId, m.handId, m.magId, m.rArmId]) if (id && ctx.getObject(id)) ctx.destroy(id);
@@ -222,9 +222,10 @@ export function update(ctx, dt) {
     roll: -m.swayX * 70 * sw + R.roll - m.kick * (m.kickSide ?? 0) * 5 - S * 18 + Math.cos(m.ph) * 4 * S };
   const hand = ctx.getObject(m.handId), mag = ctx.getObject(m.magId);
   if (hand) {
-    hand.feetPosition = { x: L_ARM.at.x + R.hx, y: L_ARM.at.y + R.hy, z: L_ARM.at.z + R.hz };
-    // while the hand works the magazine the forearm drops away under the gun, so the hand reads, not the sleeve
+    // the reload track was laid from the old handguard spot; on the M4 the hand rests higher and further back, so the track shifts by RELOAD_SHIFT as the hand leaves
     const away = Math.min(1, Math.hypot(R.hx, R.hy, R.hz) / 0.15);
+    hand.feetPosition = { x: L_ARM.at.x + R.hx - 0.01 * away, y: L_ARM.at.y + R.hy - 0.04 * away, z: L_ARM.at.z + R.hz - 0.08 * away };
+    // while the hand works the magazine the forearm drops away under the gun, so the hand reads, not the sleeve
     hand.rotation = { yaw: L_ARM.rot.yaw + 20 * away, pitch: L_ARM.rot.pitch + 30 * away, roll: L_ARM.rot.roll };
   }
   if (mag) { mag.feetPosition = { x: R.mx, y: R.my, z: R.mz }; mag.rotation = { yaw: 0, pitch: R.mp, roll: R.mr }; if (mag.visible !== R.mv) mag.visible = R.mv; }
