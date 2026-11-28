@@ -199,6 +199,14 @@ for name, C in CFG["clips"].items():
     bpy.ops.nla.bake(frame_start=1, frame_end=N + 1, only_selected=True, visual_keying=True, clear_constraints=False, use_current_action=True, bake_types={"POSE"})
     bpy.ops.object.mode_set(mode="OBJECT")
     a = arm.animation_data.action; a.name = name; ACT[name] = (a, N, C)
+if os.environ.get("DEBUG"):
+    for name, (a, N, C) in ACT.items():
+        arm.animation_data.action = a
+        for tt in (0, 0.27, 0.6, 1.0):
+            if tt > C["sec"]: continue
+            sc.frame_set(fr(tt)); bpy.context.view_layer.update(); m = pg.matrix_basis
+            print("DBG", name, tt, [round(math.degrees(x), 1) for x in m.to_euler()], [round(x, 3) for x in m.translation], [round(math.degrees(x),1) for x in pg.matrix.to_euler()])
+    sys.exit(0)
 for S in SIDES.values():
     for n in (S["el"], S["wr"]):
         for c in list(arm.pose.bones[n].constraints): arm.pose.bones[n].constraints.remove(c)
