@@ -63,6 +63,7 @@ function metro(ctx, L, S) {
   ids.push(ctx.spawn({ ...L, feetPosition: { x: S.x + 6.6, y: y0 + 4.7, z: S.z - 0.5 }, fx: { script: `fx
 pop tube n=1 life=1e9 g=flick(7,.85)*flick(.6,.7) r=light(<.62,1,.75>,$g*1.6,8)` } }));
   ids.push(...metroDeep(ctx, L, S, b, conc, tile, dark));
+  ids.push(...metroBack(ctx, L, S, b, conc, tile, dark));
   ids.push(ctx.spawn({ ...L, feetPosition: { x: S.x, y: y0 + 0.2, z: S.z }, fx: { script: `fx
 pop dust n=?mobile:25|50 on=box(6,3,4).c(1.5) life=4..8 v=sdir()*.03 size=.01..0.025 acc=curl(.1)*.05 col=<.9,.95,.85> a=0>.2:.5>.8:.5>0 r=sprite(soft-disc,add)` } }));
   return ids;
@@ -106,10 +107,60 @@ pop glow n=1 life=1e9 g=flick(4,.35)*flick(11,.15) r=light(<1,.5,.2>,$g*4,7)` } 
   ];
   return ids;
 }
+// the wall behind the soldier (creator: "проработай… то что позади персонажа"): the dead train with its last lit windows,
+// a tiled wall with a dark wainscot and niches, the framed station name, a stopped clock, a line map, graffiti, a glowing exit,
+// a red signal deep in the tunnel mouth. Boxes and panels, two small lights: the menu stays cheap on a tablet
+function metroBack(ctx, L, S, b, conc, tile, dark) {
+  const y0 = S.y - 0.3, Wz = -5.38, steel = { color: "oklch(0.3 0.01 250)", metalness: 0.7, roughness: 0.45 };
+  const panel = (x, y, z, w, h, html, extra = {}) => ctx.spawn({ ...L, feetPosition: { x: S.x + x, y: y0 + y, z: S.z + z }, primitive: { kind: "box", width: w, height: h, depth: 0.03 }, material: { color: "oklch(0.12 0 0)" }, castShadow: false, ui: html, ...extra });
+  const svg = (x, y, z, w, s, extra = {}) => ctx.spawn({ ...L, feetPosition: { x: S.x + x, y: y0 + y, z: S.z + z }, vector: s, castShadow: false, ...extra });
+  const ids = [
+    // the wall: a dark wainscot, a brown accent stripe, a cornice under the vault
+    b(0, -1.5, Wz + 0.02, 26, 2.6, 0.06, { ...tile, color: "oklch(0.26 0.03 150)" }),
+    b(0, 1.1, Wz + 0.03, 26, 0.16, 0.05, { color: "oklch(0.32 0.06 45)", roughness: 0.6 }),
+    b(0, 2.0, Wz + 0.03, 26, 0.06, 0.05, { color: "oklch(0.32 0.06 45)", roughness: 0.6 }),
+    b(0, 4.6, Wz + 0.08, 26, 0.25, 0.18, { ...conc, color: "oklch(0.3 0.01 80)" }),
+    // niches between the pilasters, each a dark recess with a tiled reveal
+    ...[-9, -4.5, 4.5, 9].flatMap((x) => [b(x, 2.3, Wz + 0.03, 2.2, 2.1, 0.04, { color: "oklch(0.1 0.01 150)", roughness: 1 }),
+      b(x - 1.15, 2.3, Wz + 0.08, 0.12, 2.1, 0.14, tile), b(x + 1.15, 2.3, Wz + 0.08, 0.12, 2.1, 0.14, tile), b(x, 4.4, Wz + 0.08, 2.42, 0.14, 0.14, tile)]),
+    ...[-11.25, -6.75, -2.25, 2.25, 6.75, 11.25].map((x) => b(x, -1.5, Wz + 0.12, 0.5, 6.1, 0.22, { ...tile, color: "oklch(0.34 0.02 120)" })),
+    // the station name in a steel frame, lit from below by a strip
+    b(-2.5, 2.2, Wz + 0.05, 3.9, 0.08, 0.1, steel), b(-2.5, 3.0, Wz + 0.05, 3.9, 0.08, 0.1, steel),
+    b(-2.5, 2.14, Wz + 0.12, 3.6, 0.03, 0.05, { color: "#ffe2b0", emissive: "#ffc070", emissiveIntensity: 1.6 }),
+    // the stopped clock: 04:17, the minute the lights went
+    panel(2.25, 3.2, Wz + 0.06, 1.3, 0.5, '<div face="front" class="w-full h-full flex items-center justify-center" style="background:#0b0c0a;border:24px solid #2b2d2a;font-family:monospace;font-weight:800;font-size:300px;color:#ff4a2a;text-shadow:0 0 60px #ff2a00">04:17</div>'),
+    // the line map: three lines, the stations, one crossed out
+    svg(-9, 2.0, Wz + 0.07, 1.8, `<svg viewBox='0 0 180 150' width='1.8m'><rect x='3' y='3' width='174' height='144' rx='6' fill='#d8d0bc' opacity='.55' stroke='#3a3a34' stroke-width='5'/><path d='M20 40 L90 75 L160 40' stroke='#b8352a' stroke-width='7' fill='none'/><path d='M20 120 L90 75 L160 120' stroke='#2a5a9a' stroke-width='7' fill='none'/><path d='M90 20 L90 130' stroke='#3a8a3a' stroke-width='7'/><circle cx='90' cy='75' r='11' fill='#f3ead8' stroke='#222' stroke-width='4'/><circle cx='20' cy='40' r='6' fill='#f3ead8' stroke='#222' stroke-width='3'/><circle cx='160' cy='120' r='6' fill='#f3ead8' stroke='#222' stroke-width='3'/><path d='M80 65 L100 85 M100 65 L80 85' stroke='#c01010' stroke-width='5'/><text x='90' y='146' font-family='sans-serif' font-size='13' text-anchor='middle' fill='#222'>СХЕМА ЛИНИЙ</text></svg>`),
+    // spray on the tiles: a warning someone left
+    svg(4.5, 1.3, Wz + 0.07, 2.2, `<svg viewBox='0 0 220 90' width='2.2m'><text x='110' y='42' font-family='display' font-size='34' text-anchor='middle' fill='#a01a12' opacity='.85' transform='rotate(-4 110 40)'>НЕ ВЫХОДИ</text><text x='118' y='78' font-family='display' font-size='22' text-anchor='middle' fill='#a01a12' opacity='.7' transform='rotate(-3 110 70)'>НАВЕРХУ ГАЗ</text></svg>`),
+    // the exit sign over the stairs, still on battery
+    panel(9, 4.0, Wz + 0.1, 1.5, 0.42, '<div face="front" class="w-full h-full flex items-center justify-center" style="background:#5a0806;font-weight:800;letter-spacing:.12em;font-size:220px;color:#ffb0a0;text-shadow:0 0 80px #ff2010">ВЫХОД →</div>', { material: { color: "#300", emissive: "#ff2010", emissiveIntensity: 0.8 } }),
+    ctx.spawn({ ...L, feetPosition: { x: S.x + 9, y: y0 + 3.6, z: S.z + Wz + 0.6 }, light: { kind: "point", color: "#ff3a20", intensity: 0.6, distance: 4 } }),
+    // the dead train: roof, a red waist stripe, window frames, its last three windows lit dim, one flickering, wheels in the pit
+    b(5.5, 1.8, -2.85, 9, 0.25, 2.5, { color: "oklch(0.35 0.05 160)", roughness: 0.8, metalness: 0.3 }),
+    b(5.5, -0.15, -1.47, 9, 0.14, 0.03, { color: "oklch(0.42 0.12 28)", roughness: 0.7 }),
+    ...[2, 3.6, 5.2, 6.8, 8.4].map((x, i) => b(x, 0.5, -1.45, 1.2, 0.8, 0.03, i === 1 || i === 3 ? { color: "#c8e8b0", emissive: "#9ac870", emissiveIntensity: 0.55 } : i === 2 ? { color: "#c8e8b0", emissive: "#9ac870", emissiveIntensity: 0.25 } : dark)),
+    ...[1.35, 2.8, 4.4, 6, 7.6, 9.2].map((x) => b(x, 0.4, -1.44, 0.1, 1.0, 0.04, steel)),
+    ...[2.6, 4.2, 6.8, 8.4].map((x) => b(x, -1.4, -1.6, 0.6, 0.35, 0.2, { color: "oklch(0.15 0 0)", metalness: 0.6 })),
+    b(1.05, -0.4, -2.85, 0.08, 0.3, 0.3, { color: "#fff1c0", emissive: "#ffd070", emissiveIntensity: 0.9 }),
+    // the tunnel mouth on the left: a black arch, and a red signal far in
+    b(-12.4, -1.5, -2.85, 0.5, 4.2, 4.4, { color: "oklch(0.05 0 0)", roughness: 1 }),
+    b(-12.1, 1.3, -4.2, 0.12, 0.12, 0.05, { color: "#ff2a1a", emissive: "#ff1a0a", emissiveIntensity: 3 }),
+    ctx.spawn({ ...L, feetPosition: { x: S.x - 11.8, y: y0 + 1.3, z: S.z - 4.2 }, light: { kind: "point", color: "#ff2010", intensity: 0.5, distance: 3.5 } }),
+    // a bench left by the wall, a rusted bin, newspapers
+    b(-4.5, 0, 5.8, 2.0, 0.08, 0.45, { color: "oklch(0.32 0.05 55)", roughness: 0.9 }), b(-5.3, 0, 5.8, 0.08, 0.45, 0.4, steel), b(-3.7, 0, 5.8, 0.08, 0.45, 0.4, steel),
+    b(-1.1, 0, -0.65, 0.7, 0.02, 0.5, { color: "oklch(0.7 0.01 90)", roughness: 1 }, { rotation: { yaw: 17 } }),
+    b(0.7, 0, -0.75, 0.5, 0.02, 0.4, { color: "oklch(0.62 0.01 90)", roughness: 1 }, { rotation: { yaw: -30 } }),
+  ];
+  // the flickering window: an fx light behind it, no script
+  ids.push(ctx.spawn({ ...L, feetPosition: { x: S.x + 5.2, y: y0 + 0.9, z: S.z - 2.0 }, fx: { script: `fx
+pop win n=1 life=1e9 g=flick(3,.9)*flick(.4,.6) r=light(<.7,1,.55>,$g*0.8,3.5)` } }));
+  return ids;
+}
 function menuStage(ctx, m, now) {
   const L = { audience: "local", scope: "session" }, S = STAGE;
-  if (!m.stage || m.stageV !== 8 || !m.menuSoldier || !ctx.getObject(m.menuSoldier)) {
-    m.stageV = 8;
+  if (!m.stage || m.stageV !== 9 || !m.menuSoldier || !ctx.getObject(m.menuSoldier)) {
+    m.stageV = 9;
     for (const id of m.stage ?? []) if (ctx.getObject(id)) ctx.destroy(id);
     m.stage = [
       ctx.spawn({ ...L, feetPosition: { x: S.x, y: S.y - 0.3, z: S.z }, primitive: { kind: "cylinder", radiusTop: 1.6, radiusBottom: 1.8, height: 0.3, radialSegments: 40 }, material: { color: "#23241f", roughness: 0.6, metalness: 0.5 } }),
