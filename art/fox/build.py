@@ -18,7 +18,7 @@ bpy.context.view_layer.objects.active = meshes[0]
 bpy.ops.object.join()
 body = bpy.context.view_layer.objects.active
 bpy.ops.object.parent_clear(type="CLEAR_KEEP_TRANSFORM")
-body.rotation_euler = (0, 0, -1.5708)  # the source faces +X: turn its face to -Y (glTF +Z)
+body.rotation_mode = "XYZ"; body.rotation_euler = (0, 0, -1.5708)  # the source faces +X: turn its face to -Y (glTF +Z)
 bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
 bpy.ops.object.mode_set(mode="EDIT"); bpy.ops.mesh.select_all(action="SELECT"); bpy.ops.mesh.remove_doubles(threshold=0.0005); bpy.ops.object.mode_set(mode="OBJECT")
 dec = body.modifiers.new("dec", "DECIMATE"); dec.ratio = 12000 / 495244; dec.use_collapse_triangulate = True
