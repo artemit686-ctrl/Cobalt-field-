@@ -6,6 +6,8 @@ import { MUZZLE, TRACER, DUST, STRIKE, SND } from "./lib/fx.js";
 const HIP = { x: 0.17, y: -0.155, depth: 0.4 }, ADS = { x: 0, y: -0.115, depth: 0.3 };
 const g = (ctx) => (ctx.self.session.fps ??= { kick: 0, kickV: 0, swayX: 0, swayY: 0, pullX: 0, pullY: 0, ads: 0, adsOn: false, rel: 0 });
 const lerp = (a, b, t) => a + (b - a) * t;
+const R_ARM = { model: "/cdn/value.6003bc9a7359670547d4ba0cfdd93bbd4851e72eebe1b29c1264b92d303dae7e.glb", at: { x: 0.03, y: -0.12, z: 0.2 }, rot: { yaw: 0, pitch: 55, roll: 0 } };
+const L_ARM = { model: "/cdn/value.c972d0821c5d3ad55a8972f9d670961a9a8c0b65b08f56fc7a80b5173583c6d6.glb", at: { x: -0.05, y: -0.03, z: -0.15 }, rot: { yaw: 0, pitch: 0, roll: -70 } };
 
 function spawnPoint(ctx, team) {
   const b = C.spawns[team] ?? C.spawns.blue, x = b.x + (ctx.random() - 0.5) * 10, z = b.z + (ctx.random() - 0.5) * 4;
@@ -150,16 +152,18 @@ export function update(ctx, dt) {
   if (!ctx.self.isLocal) return;
   // the viewmodel, mine alone
   // a viewmodel from an older build (left hand baked into the gun) is replaced once
-  const VM = 2;
-  if (m.gunId && m.vm !== VM) { for (const id of [m.gunId, m.handId, m.magId]) if (id && ctx.getObject(id)) ctx.destroy(id); m.gunId = m.handId = m.magId = null; }
+  const VM = 3;
+  if (m.gunId && m.vm !== VM) { for (const id of [m.gunId, m.handId, m.magId, m.rArmId]) if (id && ctx.getObject(id)) ctx.destroy(id); m.gunId = m.handId = m.magId = m.rArmId = null; }
   if (!m.gunId || !ctx.getObject(m.gunId) || !m.handId || !ctx.getObject(m.handId)) {
-    for (const id of [m.gunId, m.handId, m.magId]) if (id && ctx.getObject(id)) ctx.destroy(id);
+    for (const id of [m.gunId, m.handId, m.magId, m.rArmId]) if (id && ctx.getObject(id)) ctx.destroy(id);
     m.vm = VM;
     m.gunId = ctx.spawn({ audience: "local", scope: "session", interpolation: null, castShadow: false, feetPosition: { attach: "camera", ...HIP, fov: 52 },
-      primitive: { kind: "scripted", script: "scripts/gen/rifle.js", params: { hands: true, split: true }, sockets: { muzzle: [0, 0.04, -0.67] } } });
+      primitive: { kind: "scripted", script: "scripts/gen/rifle.js", params: { hands: false, split: true }, sockets: { muzzle: [0, 0.04, -0.67] } } });
     s.gunId = m.gunId;
     // the left hand and the magazine move on their own for the reload
-    m.handId = ctx.spawn({ parent: m.gunId, audience: "local", scope: "session", interpolation: null, castShadow: false, feetPosition: { x: 0, y: 0, z: 0 }, primitive: { kind: "scripted", script: "scripts/gen/rifle.js", params: { part: "lhand" } } });
+    // the creator's camo arms (art/fp-arms/build.py): the right on the grip, the left on the handguard, moving for the reload
+    m.rArmId = ctx.spawn({ parent: m.gunId, audience: "local", scope: "session", interpolation: null, castShadow: false, feetPosition: R_ARM.at, rotation: R_ARM.rot, model: R_ARM.model });
+    m.handId = ctx.spawn({ parent: m.gunId, audience: "local", scope: "session", interpolation: null, castShadow: false, feetPosition: L_ARM.at, rotation: L_ARM.rot, model: L_ARM.model });
     m.magId = ctx.spawn({ parent: m.gunId, audience: "local", scope: "session", interpolation: null, castShadow: false, feetPosition: { x: 0, y: 0, z: 0 }, primitive: { kind: "scripted", script: "scripts/gen/rifle.js", params: { part: "mag" } } });
   }
   // team placement and round resets
@@ -217,6 +221,6 @@ export function update(ctx, dt) {
     pitch: m.kick * (9 - m.ads * 6) + m.swayY * 140 * sw + R.pitch - S * 14 + m.land * 6 + air * 3 + breatheR * 0.4 * sw,
     roll: -m.swayX * 70 * sw + R.roll - m.kick * (m.kickSide ?? 0) * 5 - S * 18 + Math.cos(m.ph) * 4 * S };
   const hand = ctx.getObject(m.handId), mag = ctx.getObject(m.magId);
-  if (hand) hand.feetPosition = { x: R.hx, y: R.hy, z: R.hz };
+  if (hand) hand.feetPosition = { x: L_ARM.at.x + R.hx, y: L_ARM.at.y + R.hy, z: L_ARM.at.z + R.hz };
   if (mag) { mag.feetPosition = { x: R.mx, y: R.my, z: R.mz }; mag.rotation = { yaw: 0, pitch: R.mp, roll: R.mr }; if (mag.visible !== R.mv) mag.visible = R.mv; }
 }
