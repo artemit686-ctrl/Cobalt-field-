@@ -3,7 +3,7 @@
 import { getInputRay, raycast } from "builtin/physics";
 import C from "./lib/data/combat.yml";
 import { MUZZLE, TRACER, DUST, STRIKE, SND } from "./lib/fx.js";
-const HIP = { x: 0.115, y: -0.225, depth: 0.55 }, HIP_ROT = { yaw: 3, pitch: 1, roll: 0 }, ADS = { x: 0, y: -0.233, depth: 0.25 } // the M4 stands on its grip bottom: rear aperture 0.22 up, 0.14 behind the origin;
+const HIP = { x: 0.115, y: -0.225, depth: 0.55 }, HIP_ROT = { yaw: 0, pitch: 3, roll: 0 }, ADS = { x: 0, y: -0.233, depth: 0.25 } // the M4 stands on its grip bottom: rear aperture 0.22 up, 0.14 behind the origin;
 const g = (ctx) => (ctx.self.session.fps ??= { kick: 0, kickV: 0, swayX: 0, swayY: 0, pullX: 0, pullY: 0, ads: 0, adsOn: false, rel: 0 });
 const lerp = (a, b, t) => a + (b - a) * t;
 const R_ARM = { model: "/cdn/value.089517bf1831c4c03f5605b5ad30f959ac1ff5b7ea6adf02ae7f8665a1105f60.glb", at: { x: 0.036, y: -0.09, z: 0.185 }, rot: { yaw: 15, pitch: 18, roll: 0 } };
@@ -32,6 +32,8 @@ function track(u) {
   for (let i = 0; i < KEYS.length - 1; i++) { const [u0, a] = KEYS[i], [u1, b] = KEYS[i + 1]; if (u <= u1) { const k = ss(Math.max(0, Math.min(1, (u - u0) / (u1 - u0)))); return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k]; } }
   return Z3;
 }
+// the M4 magazine seated, in the gun's frame (both files stand on their own bottom centre; art/m4/build.py bounds)
+const MAG_AT = { x: -0.003, y: -0.043, z: 0.009 };
 const REST = { gx: 0, gy: 0, gz: 0, yaw: 0, pitch: 0, roll: 0, hx: 0, hy: 0, hz: 0, mx: 0, my: 0, mz: 0, mr: 0, mp: 0, mv: true };
 function reloadPose(u, on, m, ctx) {
   if (!on || u <= 0) { m.relBeat = 0; return REST; }
@@ -52,7 +54,7 @@ function reloadPose(u, on, m, ctx) {
   const tilt = ss(Math.min(1, u / 0.1)) * ss(Math.min(1, (1 - u) / 0.12));
   const rack = u > 0.74 && u < 0.9 ? Math.sin(((u - 0.74) / 0.16) * Math.PI) : 0;
   const seat = u > 0.69 && u < 0.75 ? Math.sin(((u - 0.69) / 0.06) * Math.PI) : 0;
-  return { gx: -0.07 * tilt, gy: 0.1 * tilt + 0.01 * seat, gz: 0.05 * tilt, yaw: 6 * tilt - 6 * rack, pitch: 7 * tilt + 3 * seat, roll: 16 * tilt - 10 * rack,
+  return { gx: -0.03 * tilt, gy: 0.02 * tilt + 0.01 * seat, gz: 0.03 * tilt, yaw: 10 * tilt - 6 * rack, pitch: 10 * tilt + 3 * seat, roll: 24 * tilt - 10 * rack,
     hx: h[0], hy: h[1], hz: h[2], mx, my, mz, mr, mp, mv };
 }
 export function onSpawn(ctx) {
@@ -228,5 +230,5 @@ export function update(ctx, dt) {
     // while the hand works the magazine the forearm drops away under the gun, so the hand reads, not the sleeve
     hand.rotation = { yaw: L_ARM.rot.yaw + 20 * away, pitch: L_ARM.rot.pitch - 25 * away, roll: L_ARM.rot.roll };
   }
-  if (mag) { mag.feetPosition = { x: R.mx, y: R.my, z: R.mz }; mag.rotation = { yaw: 0, pitch: R.mp, roll: R.mr }; if (mag.visible !== R.mv) mag.visible = R.mv; }
+  if (mag) { mag.feetPosition = { x: MAG_AT.x + R.mx, y: MAG_AT.y + R.my, z: MAG_AT.z + R.mz }; mag.rotation = { yaw: 0, pitch: R.mp, roll: R.mr }; if (mag.visible !== R.mv) mag.visible = R.mv; }
 }
