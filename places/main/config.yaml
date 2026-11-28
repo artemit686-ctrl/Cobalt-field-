@@ -50,3 +50,8 @@ terrain:
     - {albedo: cdn/texture-terrain-gravel-realistic-albedo.png, antiTiling: stochastic, id: gravel, textureScale: 2, tint: oklch(0.75 0.03 70)}
     - {albedo: cdn/texture-terrain-rock-cliff-realistic-albedo.png, antiTiling: stochastic, id: rock, textureScale: 4, tint: oklch(0.72 0.03 60)}
   seed: 1
+  marks:
+    cutNorth: {kind: hole, points: [[-3000, -80], [3000, -80], [3000, -3000], [-3000, -3000]]}
+    cutEast: {kind: hole, points: [[60, -80], [3000, -80], [3000, 80], [60, 80]]}
+    cutSouth: {kind: hole, points: [[-3000, 3000], [3000, 3000], [3000, 80], [-3000, 80]]}
+    cutWest: {kind: hole, points: [[-3000, -80], [-60, -80], [-60, 80], [-3000, 80]]}
