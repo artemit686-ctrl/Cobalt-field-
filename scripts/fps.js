@@ -239,6 +239,7 @@ function econ(ctx) {
   if (fresh) { s.money = SHOP.startMoney; freshKit(s); }
   else { if (P.prevWinner) pay(s, P.prevWinner === s.team ? SHOP.winBonus : SHOP.lossBonus); if (s.dead) freshKit(s); }
   if (!s.owned.includes(s.weapon)) s.weapon = ORDER.find((w) => s.owned.includes(w));
+  s.shop = true; // the freeze opens the shop on its own
 }
 const canBuy = (ctx) => ctx.place.state?.mode === "bomb" && ctx.place.state.phase === "live" && ctx.now() < (ctx.place.state.buyUntil ?? 0) && !ctx.self.state.dead;
 function buy(ctx, k) {
