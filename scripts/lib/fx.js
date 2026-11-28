@@ -15,6 +15,18 @@ pop spark burst=1..2 life=.08..0.16 v=<%normal|0,1,0>*3+sdir()*3 size=.018 col=h
 export const STRIKE = `fx
 pop puff burst=3..4 life=.25..0.45 v=<%normal|0,1,0>*(1..2.5)+sdir()*.8 size=.08..0.16 acc=drag(3) col=<.38,.34,.28> a=.8>0 sz=$size*(.7>1.6) r=sprite(smoke-puff,alpha)
 pop thread burst=3 life=.2..0.35 v=sdir()*(1.5..3) size=.012 acc=grav() col=<.3,.28,.2> a=1>0 r=sprite(stalk,alpha,velocity,.015)`;
+// one shot per gun (creator's ask, 2026-11-28): loud, close, each with its own body
+const G = "cdn/moodboard-realistic-gritty/";
+export const GUN_SND = {
+  m4: G + "sfx-m4-carbine-5-56-gunshot-sharp-powerful-crack-close.mp3",
+  ak74: G + "sfx-ak-74-assault-rifle-gunshot-deep-heavy-bark-close.mp3",
+  mp5: G + "sfx-mp5-submachine-gun-9mm-gunshot-snappy-punchy-close.mp3",
+  saiga: G + "sfx-saiga-12-shotgun-blast-massive-booming-close.mp3",
+  pm: G + "sfx-makarov-pm-pistol-gunshot-dry-sharp-pop-close.mp3",
+  glock: G + "sfx-glock-17-pistol-gunshot-crisp-loud-crack-close.mp3",
+  sniper: G + "sfx-bolt-action-sniper-rifle-gunshot-thunderous-boom-echo.mp3",
+};
+export const GUN_VOL = { m4: 0.95, ak74: 1, mp5: 0.85, saiga: 1, pm: 0.8, glock: 0.82, sniper: 1 }; // her picks
 export const SND = {
   sniper: "cdn/moodboard-realistic-gritty/sfx-sniper-rifle-shot-heavy-boom.mp3",
   bolt: "cdn/moodboard-realistic-gritty/sfx-bolt-action-rifle-cycle-click-clack.mp3",

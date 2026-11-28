@@ -6,7 +6,7 @@ import { raycast } from "builtin/physics";
 import { findPath } from "builtin/nav";
 import C from "./lib/data/combat.yml";
 import { mapOf, modeOf, seat } from "./lib/match.js";
-import { BOT_MUZZLE as MUZZLE, TRACER, DUST, STRIKE, SND } from "./lib/fx.js";
+import { BOT_MUZZLE as MUZZLE, TRACER, DUST, STRIKE, SND, GUN_SND } from "./lib/fx.js";
 const B = C.bot;
 const NAMES = { blue: ["Гром", "Сокол", "Витязь", "Тень", "Медведь", "Барс", "Кедр", "Рысь", "Буран", "Беркут"], red: ["Шакал", "Кобра", "Ворон", "Скорпион", "Волк", "Гюрза", "Варан", "Койот", "Гиена", "Фаланга"] };
 const nameOf = (team, i) => NAMES[team][i % 10] + (i >= 10 ? "-" + (Math.floor(i / 10) + 1) : "");
@@ -218,7 +218,7 @@ function fire(ctx, b, m, t) {
   ctx.emit("fx", { position: muzzle, script: MUZZLE, params: { dir } }, { audience: { nearby: muzzle, radius: 70 } });
   m.shots = (m.shots ?? 0) + 1;
   if (m.shots % 2) ctx.emit("fx", { position: muzzle, script: TRACER, params: { dir, life: Math.max(0.02, l / 420) } }, { audience: { nearby: muzzle, radius: 90 } });
-  ctx.emit("playSound", { clip: d > 45 ? SND.far : SND.shot, position: muzzle, volume: 0.7, pitch: 0.92 + ctx.random() * 0.12, maxDistance: 260 });
+  ctx.emit("playSound", { clip: d > 45 ? SND.far : (GUN_SND[b.state.weapon] ?? GUN_SND.m4), position: muzzle, volume: 0.7, pitch: 0.92 + ctx.random() * 0.12, maxDistance: 260 });
   if (hitIt) {
     t.state.hp -= B.dmg; t.state.hitAt = now; t.state.hitFrom = { x: me.x, z: me.z }; t.state.hitPow = pushOf(B.dmg);
     t.state.lastBy = { id: b.id, name: b.state.name, team: b.state.team };
