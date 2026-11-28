@@ -20,7 +20,7 @@ SIDES = {  # elbow, wrist, hand, finger chains, thumb chain, curl sign (toward t
 for k, S in SIDES.items():
     for chain in S["fingers"]:
         for j, n in enumerate(chain): turn(find(n), (0, 1, 0), S["sign"] * (45 if j == 0 else 60))
-    for n in S["thumb"]: turn(find(n), (0, 0, 1), -S["sign"] * 25)
+    for n in S["thumb"]: turn(find(n), (0, 0, 1), S["sign"] * 40)   # the thumb swings round toward the palm, wrapping the grip
 bpy.context.view_layer.update()
 def head(n): return arm.matrix_world @ arm.pose.bones[find(n)].head
 dg = bpy.context.evaluated_depsgraph_get()
