@@ -216,7 +216,8 @@ function markings(ctx, p) { // flat paint on a flat yard, world-aligned: placed 
 }
 export function geometry(ctx) {
   const p = P(ctx);
-  ({ warehouse, crane, lamp, hanglamp, forklift, truck, cargo, quay, opencont, markings })[p.kind](ctx, p);
+  const f = ({ warehouse, crane, lamp, hanglamp, forklift, truck, cargo, quay, opencont, markings })[p.kind] ?? forklift;
+  f(ctx, p);
 }
 export function collider(ctx) {
   const p = P(ctx);
