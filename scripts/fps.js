@@ -55,23 +55,65 @@ function metro(ctx, L, S) {
   ];
   // the lamps: a row of tubes, most dead; two still glow a sick green and light the wall
   for (let i = 0; i < 6; i++) { const lit = i === 1 || i === 4; ids.push(b(-11 + i * 4.4, 5.05, -0.5, 1.4, 0.08, 0.15, lit ? { color: "#d8ffe0", emissive: "#b8ffd0", emissiveIntensity: 3 } : { color: "oklch(0.3 0 0)" })); }
-  ids.push(ctx.spawn({ ...L, feetPosition: { x: S.x - 6.6, y: y0 + 4.7, z: S.z - 0.5 }, light: { kind: "point", color: "#b8ffcc", intensity: 3, distance: 10 } }));
-  ids.push(ctx.spawn({ ...L, feetPosition: { x: S.x + 6.6, y: y0 + 4.7, z: S.z - 0.5 }, light: { kind: "point", color: "#b8ffcc", intensity: 2, distance: 9 } }));
+  ids.push(ctx.spawn({ ...L, feetPosition: { x: S.x - 6.6, y: y0 + 4.7, z: S.z - 0.5 }, light: { kind: "point", color: "#9fe8b8", intensity: 0.9, distance: 8 } }));
+  // the far tube flickers, dying (an fx light: no script ticking)
+  ids.push(ctx.spawn({ ...L, feetPosition: { x: S.x + 6.6, y: y0 + 4.7, z: S.z - 0.5 }, fx: { script: `fx
+pop tube n=1 life=1e9 g=flick(7,.85)*flick(.6,.7) r=light(<.62,1,.75>,$g*1.6,8)` } }));
+  ids.push(...metroDeep(ctx, L, S, b, conc, tile, dark));
   ids.push(ctx.spawn({ ...L, feetPosition: { x: S.x, y: y0 + 0.2, z: S.z }, fx: { script: `fx
 pop dust n=?mobile:25|50 on=box(6,3,4).c(1.5) life=4..8 v=sdir()*.03 size=.01..0.025 acc=curl(.1)*.05 col=<.9,.95,.85> a=0>.2:.5>.8:.5>0 r=sprite(soft-disc,add)` } }));
   return ids;
 }
+// more of the dead station (creator: "больше интерьера… мрачным"): pipes and cables under the vault, a hanging lamp,
+// puddles, a sandbag barricade, a burning drum (the one warm light), a stretcher, scattered crates, torn posters, a gas mask
+function metroDeep(ctx, L, S, b, conc, tile, dark) {
+  const y0 = S.y - 0.3, rust = { color: "oklch(0.34 0.05 45)", roughness: 0.75, metalness: 0.6 }, black = { color: "oklch(0.12 0 0)", roughness: 0.9 };
+  const cyl = (x, y, z, r, len, mat, rot) => ctx.spawn({ ...L, feetPosition: { x: S.x + x, y: y0 + y, z: S.z + z }, rotation: rot, pivot: "center", primitive: { kind: "cylinder", radiusTop: r, radiusBottom: r, height: len, radialSegments: 10 }, material: mat, castShadow: false });
+  const ids = [
+    // three pipes along the vault and one down the far wall, a cable bundle sagging between
+    cyl(0, 4.6, -4.9, 0.16, 26, rust, { roll: 90 }), cyl(0, 4.25, -5.0, 0.09, 26, rust, { roll: 90 }), cyl(0, 4.8, 6.4, 0.12, 26, rust, { roll: 90 }),
+    cyl(-7.8, 1.6, -5.25, 0.1, 6.5, rust), cyl(0, 3.9, -5.1, 0.04, 26, black, { roll: 90 }), cyl(0, 3.75, -5.1, 0.03, 26, black, { roll: 89 }),
+    // a lamp hanging off its cable, tilted, dead
+    cyl(-1.8, 4.1, 0.6, 0.012, 1.2, black), b(-1.8, 3.35, 0.6, 0.5, 0.1, 0.25, { color: "oklch(0.25 0 0)", metalness: 0.5 }, { rotation: { roll: 18 } }),
+    // puddles that catch the light
+    ctx.spawn({ ...L, feetPosition: { x: S.x - 2.2, y: y0 + 0.01, z: S.z + 2.6 }, rotation: { pitch: -90 }, primitive: { kind: "circle", radius: 1.3, segments: 24 }, material: { color: "oklch(0.15 0.01 240)", roughness: 0.05, metalness: 0.3 }, scale: { x: 1.6, y: 1, z: 1 }, castShadow: false }),
+    ctx.spawn({ ...L, feetPosition: { x: S.x + 3.5, y: y0 + 0.01, z: S.z + 3.8 }, rotation: { pitch: -90 }, primitive: { kind: "circle", radius: 0.8, segments: 20 }, material: { color: "oklch(0.15 0.01 240)", roughness: 0.05, metalness: 0.3 }, castShadow: false }),
+    // a sandbag barricade across the far platform, two rows, one sack slumped
+    ...[0, 1, 2, 3, 4].map((i) => b(-11.4 + i * 0.75, 0, 3.4, 0.7, 0.32, 0.42, { color: "oklch(0.38 0.03 80)", roughness: 1 }, { rotation: { yaw: (i % 2) * 6 - 3 } })),
+    ...[0, 1, 2, 3].map((i) => b(-11.0 + i * 0.75, 0.32, 3.42, 0.7, 0.3, 0.4, { color: "oklch(0.35 0.03 80)", roughness: 1 }, { rotation: { yaw: (i % 2) * -5 + 2 } })),
+    // the burning drum by the barricade: the one warm light in the station
+    cyl(-8.2, 0.45, 4.6, 0.3, 0.9, rust),
+    ctx.spawn({ ...L, feetPosition: { x: S.x - 8.2, y: y0 + 0.92, z: S.z + 4.6 }, fx: { script: `fx
+pop flame rate=?mobile:18|30 on=disc(.22) life=.4..0.8 v=up(1.1)+cone(18)*(.2..0.5) size=.16..0.3 acc=curl(.5)+buoy(1.6)+drag(1.4) sz=$size*(.6>1:.3>.2) col=hdr(3.6,1.6,.4)>.5:hdr(1.6,.45,.08)>hdr(.4,.1,.02) a=0>.1:1>.7:.8>0 rot=spin(.3) r=sprite(flame-wisp,add)
+pop smoke on=@flame?.3 inh=p;v:$v*.4 life=2..3.5 size=.25..0.4 acc=buoy(.7)+curl(.3)*.5+drag(.8) sz=$size*(.7>3) col=<.12,.11,.1> a=0>.3:.35>.7:.2>0 r=sprite(smoke-puff,alpha)
+pop glow n=1 life=1e9 g=flick(4,.35)*flick(11,.15) r=light(<1,.5,.2>,$g*4,7)` } }),
+    // a stretcher with a grey sheet, crates stacked by the columns, a gas mask face up on the tiles
+    b(1.8, 0.18, 5.0, 2.0, 0.08, 0.6, { color: "oklch(0.3 0.03 140)", roughness: 0.9 }, { rotation: { yaw: -12 } }),
+    b(1.8, 0.26, 5.0, 1.6, 0.1, 0.55, { color: "oklch(0.5 0.005 90)", roughness: 1 }, { rotation: { yaw: -10, roll: 3 } }),
+    b(-10.4, 0, 1.4, 0.9, 0.9, 0.9, { color: "oklch(0.34 0.05 75)", roughness: 1 }, { rotation: { yaw: 8 } }),
+    b(-10.4, 0.9, 1.5, 0.7, 0.6, 0.7, { color: "oklch(0.3 0.05 75)", roughness: 1 }, { rotation: { yaw: -14 } }),
+    b(8.5, 0, 3.2, 1.2, 0.7, 0.8, { color: "oklch(0.3 0.04 120)", roughness: 0.9 }, { rotation: { yaw: 20 } }),
+    ctx.spawn({ ...L, feetPosition: { x: S.x + 1.1, y: y0 + 0.02, z: S.z + 1.9 }, rotation: { pitch: -80, yaw: 30 }, primitive: { kind: "sphere", radius: 0.13, widthSegments: 12, heightSegments: 8 }, scale: { x: 1, y: 1.25, z: 0.6 }, material: { color: "oklch(0.22 0.01 120)", roughness: 0.8 }, castShadow: false }),
+    // torn, faded posters on the back wall and a rust streak under the pipe
+    b(-8.6, 1.6, 6.78, 1.1, 1.5, 0.02, { color: "oklch(0.45 0.04 60)", roughness: 1 }, { rotation: { roll: 3 } }),
+    b(8.8, 1.9, 6.78, 0.9, 1.2, 0.02, { color: "oklch(0.38 0.05 25)", roughness: 1 }, { rotation: { roll: -5 } }),
+    b(-7.8, -1.5, -5.37, 0.35, 3.2, 0.02, { color: "oklch(0.3 0.06 45 / 0.8)", roughness: 1 }),
+    // rubble where the vault let go, and the broken tiles under it
+    ...[[-5.8, 4.5], [-5.2, 4.9], [-6.1, 5.3], [6.6, 5.2], [7.1, 4.6]].map(([x, z], i) => b(x, 0, z, 0.3 + (i % 3) * 0.12, 0.18 + (i % 2) * 0.1, 0.3, conc, { rotation: { yaw: i * 47, roll: i * 9 } })),
+  ];
+  return ids;
+}
 function menuStage(ctx, m, now) {
   const L = { audience: "local", scope: "session" }, S = STAGE;
-  if (!m.stage || m.stageV !== 6 || !m.menuSoldier || !ctx.getObject(m.menuSoldier)) {
-    m.stageV = 6;
+  if (!m.stage || m.stageV !== 7 || !m.menuSoldier || !ctx.getObject(m.menuSoldier)) {
+    m.stageV = 7;
     for (const id of m.stage ?? []) if (ctx.getObject(id)) ctx.destroy(id);
     m.stage = [
       ctx.spawn({ ...L, feetPosition: { x: S.x, y: S.y - 0.3, z: S.z }, primitive: { kind: "cylinder", radiusTop: 1.6, radiusBottom: 1.8, height: 0.3, radialSegments: 40 }, material: { color: "#23241f", roughness: 0.6, metalness: 0.5 } }),
-      ctx.spawn({ ...L, feetPosition: { x: S.x, y: S.y + 0.005, z: S.z }, rotation: { pitch: -90 }, primitive: { kind: "ring", innerRadius: 1.45, outerRadius: 1.52, thetaSegments: 48 }, material: { color: "#ff9a4a", emissive: "#ff7a2a", emissiveIntensity: 2.5 } }),
+      ctx.spawn({ ...L, feetPosition: { x: S.x, y: S.y + 0.005, z: S.z }, rotation: { pitch: -90 }, primitive: { kind: "ring", innerRadius: 1.45, outerRadius: 1.52, thetaSegments: 48 }, material: { color: "#ff9a4a", emissive: "#ff5a1a", emissiveIntensity: 1.1 } }),
       ctx.spawn({ ...L, feetPosition: { x: S.x, y: S.y - 2.4, z: S.z }, primitive: { kind: "cylinder", radiusTop: 1.75, radiusBottom: 0.4, height: 2.1, radialSegments: 24 }, material: { color: "#15161a", roughness: 0.8 } }),
-      ctx.spawn({ ...L, feetPosition: { x: S.x + 1.2, y: S.y + 4.2, z: S.z + 2.4 }, light: { kind: "spot", color: "#ffe3c0", intensity: 30, distance: 12, angle: 30, penumbra: 0.6, aim: { x: S.x, y: S.y + 0.9, z: S.z } } }),
-      ctx.spawn({ ...L, feetPosition: { x: S.x - 2, y: S.y + 1.5, z: S.z - 1.5 }, light: { kind: "point", color: "#ff8a3a", intensity: 4, distance: 6 } }),
+      ctx.spawn({ ...L, feetPosition: { x: S.x + 1.2, y: S.y + 4.2, z: S.z + 2.4 }, light: { kind: "spot", color: "#ffd8a8", intensity: 9, distance: 10, angle: 26, penumbra: 0.8, aim: { x: S.x, y: S.y + 0.9, z: S.z } } }),
+      ctx.spawn({ ...L, feetPosition: { x: S.x - 2, y: S.y + 1.5, z: S.z - 1.5 }, light: { kind: "point", color: "#ff7a2a", intensity: 1.2, distance: 5 } }),
     ];
     m.menuSoldier = ctx.spawn({ ...L, feetPosition: { x: S.x, y: S.y, z: S.z }, rotation: { yaw: 160 }, model: "cdn/model-humanoid-spetsnaz-soldier-gas-mask-helmet-tactical-vest.glb",
       children: [{ id: "gun", model: M4_MODEL, feetPosition: GUN_AT, children: [{ id: "mag", model: M4_MAG }] }] });
