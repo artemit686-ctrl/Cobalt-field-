@@ -9,7 +9,10 @@ for o in meshes:
     o.select_set(True)
     # bake the material's Y flip into the base-colour UVs, drop the rest
     uv = o.data.uv_layers["UVMap"]
-    for d in uv.data: d.uv = (d.uv[0], 1.0 - d.uv[1])
+    def pp(y):
+        t = y % 2.0
+        return t if t <= 1.0 else 2.0 - t
+    for d in uv.data: d.uv = (d.uv[0], pp(d.uv[1]))  # the material's PINGPONG(y, 1) baked in
     for name in [u.name for u in o.data.uv_layers if u.name != "UVMap"]: o.data.uv_layers.remove(o.data.uv_layers[name])
 bpy.context.view_layer.objects.active = meshes[0]
 bpy.ops.object.join()
