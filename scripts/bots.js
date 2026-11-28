@@ -4,9 +4,11 @@ import { holdBones, gunChild, GUN_AT } from "./lib/hold.js";
 import { raycast } from "builtin/physics";
 import { findPath } from "builtin/nav";
 import C from "./lib/data/combat.yml";
+import { mapOf, modeOf, seat } from "./lib/match.js";
 import { BOT_MUZZLE as MUZZLE, TRACER, DUST, STRIKE, SND } from "./lib/fx.js";
 const B = C.bot;
-const NAMES = { blue: ["Гром", "Сокол", "Витязь", "Тень", "Медведь"], red: ["Шакал", "Кобра", "Ворон", "Скорпион", "Волк"] };
+const NAMES = { blue: ["Гром", "Сокол", "Витязь", "Тень", "Медведь", "Барс", "Кедр", "Рысь", "Буран", "Беркут"], red: ["Шакал", "Кобра", "Ворон", "Скорпион", "Волк", "Гюрза", "Варан", "Койот", "Гиена", "Фаланга"] };
+const nameOf = (team, i) => NAMES[team][i % 10] + (i >= 10 ? "-" + (Math.floor(i / 10) + 1) : "");
 const mem = {};
 const other = (t) => (t === "blue" ? "red" : "blue");
 const d2 = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
@@ -20,13 +22,13 @@ function move(ctx, b, m, vx, vz, dt) {
 function face(b, m, yaw) { if (m.yaw == null || Math.abs(((yaw - m.yaw + 540) % 360) - 180) > 4) { m.yaw = yaw; b.rotation = { yaw }; } }
 
 function body(ctx, team, i) {
-  const sp = C.spawns[team], x = sp.x + (i - 2) * 3, z = sp.z + (ctx.random() - 0.5) * 3;
+  const sp = seat(mapOf(ctx), team, i), x = sp.x, z = sp.z + (ctx.random() - 0.5);
   const col = team === "blue" ? "#4f6a8a" : "#8a4a3a";
   const id = ctx.spawn({
     model: "cdn/model-humanoid-spetsnaz-soldier-gas-mask-helmet-tactical-vest.glb", physics: "character", // spetsnaz in a gas mask, helmet and vest, same as the players (creator's ask)
     behavior: ["scripts/humanoid-locomotion.js"], tags: ["bot", "soldier", team],
     feetPosition: { x, y: (ctx.place.terrain.heightAt(x, z) ?? 0) + 0.3, z },
-    state: { team, hp: B.hp, name: NAMES[team][i % 5], turnTo: "none", deaths: 0, slot: i },
+    state: { team, hp: B.hp, name: nameOf(team, i), turnTo: "none", deaths: 0, slot: i },
     children: [
       { primitive: { kind: "box", width: 0.13, height: 0.09, depth: 0.13 }, material: { color: col, emissive: col, emissiveIntensity: 0.6 }, castShadow: false, attachment: { bone: "LeftArm" }, visibleRange: { max: 60 }, feetPosition: { x: 0, y: 0.12, z: 0 } }, // team armband
       gunChild(),
@@ -65,7 +67,7 @@ function sees(ctx, bot, t) {
   return null;
 }
 function pickGoal(ctx, bot, m, plan, target) {
-  const me = bot.feetPosition, team = bot.state.team, foe = C.spawns[other(team)];
+  const me = bot.feetPosition, team = bot.state.team, foe = mapOf(ctx).spawns[other(team)];
   const threat = target?.feetPosition ?? m.lastSeen ?? { x: foe.x, z: foe.z * 0.4 };
   const covers = ctx.place.state._covers ?? [];
   const good = covers.filter((c) => { const tx = threat.x - c.x, tz = threat.z - c.z, l = Math.hypot(tx, tz) || 1; return (tx * c.shield.x + tz * c.shield.z) / l > 0.5; });
@@ -81,6 +83,24 @@ function pickGoal(ctx, bot, m, plan, target) {
   if (!best && plan === "advance") best = { x: threat.x * 0.5 + me.x * 0.5, z: threat.z * 0.5 + me.z * 0.5 };
   return best ?? { x: me.x, z: me.z };
 }
+function all0(ctx) { return ctx.query({ tags: ["bot"], center: { x: 0, y: 0, z: 0 }, radius: 600, select: "ids" }).length; }
+// the bomb round: red carries it to the site and plants, the rest escort; blue holds both sites, then runs to the bomb
+function bombGoal(ctx, bot, m, P) {
+  const B = P.bomb, map = mapOf(ctx), team = bot.state.team, j = () => (ctx.random() - 0.5) * 7;
+  if (!B) return null;
+  if (team === "red") {
+    if (B.state === "carried" && B.carrier === bot.id) { const st = map.sites[B.target ?? "A"]; return { x: st.x, z: st.z }; }
+    if (B.state === "carried" && !B.carrier && B.at) {
+      const reds = ctx.query({ tags: ["bot", "red"], center: B.at, radius: 600 }).filter((r) => !r.state.dead);
+      if (reds[0]?.id === bot.id) return { x: B.at.x, z: B.at.z };
+    }
+    const st = B.at && B.state === "planted" ? B.at : map.sites[B.target ?? "A"];
+    return { x: st.x + j(), z: st.z + j() - (B.state === "planted" ? 0 : 6) };
+  }
+  if (B.state === "planted") return bot.state.slot % 2 === 0 ? { x: B.at.x, z: B.at.z } : { x: B.at.x + j(), z: B.at.z + j() };
+  const st = map.sites[bot.state.slot % 2 ? "B" : "A"];
+  return { x: st.x + j(), z: st.z + j() + 3 };
+}
 function ask(ctx, bot, m, vis, nearest, allies, foes) {
   m.askAt = ctx.now() + 8000 + ctx.random() * 5000;
   ctx.job("jev:decide", {
@@ -95,7 +115,7 @@ export function decided(ctx, r, payload) {
   m.plan = pick; m.goal = null; m.recent = [...(m.recent ?? []).slice(-3), pick];
 }
 function respawnBot(ctx, b) {
-  const sp = C.spawns[b.state.team], x = sp.x + (b.state.slot - 2) * 3, z = sp.z + (ctx.random() - 0.5) * 3;
+  const sp = seat(mapOf(ctx), b.state.team, b.state.slot), x = sp.x, z = sp.z + (ctx.random() - 0.5);
   b.feetPosition = { x, y: (ctx.place.terrain.heightAt(x, z) ?? 0) + 0.3, z };
   b.velocity = { x: 0, y: 0, z: 0 };
   b.state.hp = B.hp; b.state.dead = false; b.state.crouch = false; b.state.lastBy = null;
@@ -111,10 +131,10 @@ export function update(ctx, dt) {
   for (const team of ["blue", "red"]) {
     const want = P.seats?.[team] ?? 0, have = ctx.query({ tags: ["bot", team], center: { x: 0, y: 0, z: 0 }, radius: 500 });
     const used = new Set(have.map((b) => b.state.slot));
-    for (let i = 0; have.length < want && i < 5; i++) if (!used.has(i)) { body(ctx, team, i); used.add(i); have.push({}); }
+    for (let i = 0; have.length < want && i < 20; i++) if (!used.has(i)) { body(ctx, team, i); used.add(i); have.push({}); }
     if (have.length > want) for (const b of have.slice(want)) if (b.id) ctx.destroy(b.id);
   } }
-  const live = P.phase === "live";
+  const live = P.phase === "live", M = modeOf(ctx), respawns = M.respawn !== false, crowd = all0(ctx);
   const all = ctx.query({ tags: ["bot"], center: { x: 0, y: 0, z: 0 }, radius: 500 });
   const roundChanged = ctx.self.state.round !== P.roundId;
   if (roundChanged) ctx.self.state.round = P.roundId;
@@ -122,7 +142,7 @@ export function update(ctx, dt) {
     const m = (mem[b.id] ??= { mag: B.mag, plan: "advance" });
     if (roundChanged && P.roundId != null) { respawnBot(ctx, b); continue; }
     const v = b.velocity;
-    if (b.state.dead) { if (live && now >= (m.respawnAt ?? 0)) respawnBot(ctx, b); else move(ctx, b, m, 0, 0, dt); continue; }
+    if (b.state.dead) { if (live && respawns && now >= (m.respawnAt ?? 0)) respawnBot(ctx, b); else move(ctx, b, m, 0, 0, dt); continue; }
     if (b.state.hp <= 0) {
       b.state.dead = true; b.state.deaths = (b.state.deaths ?? 0) + 1; b.state.killedBy = b.state.lastBy ?? null;
       b.anim.die = { clip: "cdn/clip-die.glb", weight: 10, clampWhenFinished: true };
@@ -131,13 +151,13 @@ export function update(ctx, dt) {
     if (b.state.hitAt && b.state.hitAt !== m.seenHit) { m.seenHit = b.state.hitAt; m.hurtAt = now; if (b.state.hp < 45 && m.plan !== "cover") { m.plan = "cover"; m.goal = null; } }
     // eyes, a few times a second, staggered
     if (now >= (m.lookAt ?? 0)) {
-      m.lookAt = now + 450 + ctx.random() * 200; // her pick: eyes ~2x/s, was ~3x
+      m.lookAt = now + (450 + ctx.random() * 200) * Math.max(1, crowd / 12); // her pick: eyes ~2x/s, was ~3x
       let best = null, bd = Infinity, vis = 0;
       for (const e of enemiesOf(ctx, b.state.team)) { const s = sees(ctx, b, e); if (s) { vis++; if (s.d < bd) { bd = s.d; best = e; } } }
       if (best && m.targetId !== best.id) m.spotAt = now;
       m.targetId = best?.id ?? null; m.vis = vis; m.dist = best ? bd : null;
       if (best) m.lastSeen = { x: best.feetPosition.x, z: best.feetPosition.z };
-      if (live && now >= (m.askAt ?? now + 1000 * (b.state.slot + 1))) {
+      if (live && M.teamSize <= 5 && P.mode !== "bomb" && now >= (m.askAt ?? now + 1000 * (b.state.slot + 1))) {
         const foes = enemiesOf(ctx, b.state.team).length, allies = all.filter((o) => o.state.team === b.state.team && !o.state.dead).length;
         ask(ctx, b, m, vis, bd === Infinity ? null : bd, allies, foes);
       }
@@ -146,7 +166,9 @@ export function update(ctx, dt) {
     const target = m.targetId ? (ctx.place.players.find((p) => p.id === m.targetId) ?? ctx.getObject(m.targetId)) : null;
     // where to stand
     if (!live) { move(ctx, b, m, 0, 0, dt); continue; }
-    if (!m.goal || now > (m.goalUntil ?? 0)) { m.goal = pickGoal(ctx, b, m, m.plan, target); m.goalUntil = now + 9000; m.route = null; }
+    const bk = P.mode === "bomb" ? `${P.bomb?.state}|${P.bomb?.carrier}|${P.bomb?.at?.x}` : "";
+    if (bk !== m.bk) { m.bk = bk; m.goal = null; }
+    if (!m.goal || now > (m.goalUntil ?? 0)) { m.goal = P.mode === "bomb" ? bombGoal(ctx, b, m, P) ?? pickGoal(ctx, b, m, m.plan, target) : pickGoal(ctx, b, m, m.plan, target); m.goalUntil = now + 9000; m.route = null; }
     const me = b.feetPosition, gd = d2(me, m.goal);
     let vx = 0, vz = 0;
     const holding = m.plan === "suppress" && target;
