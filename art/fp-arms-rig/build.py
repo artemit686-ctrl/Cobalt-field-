@@ -273,7 +273,7 @@ def shoot(path, clip, t, view):
 if PROOF:
     for i, s in enumerate(PROOF.split(",")):
         clip, t, *v = s.split(":")
-        view = "eye" if not v or v[0] == "eye" else {"left": (-0.45, -0.2, 0.05), "right": (0.45, -0.25, 0.05), "under": (-0.2, -0.1, -0.45), "front": (0.1, 0.55, 0.05)}[v[0]]
+        view = "eye" if not v or v[0] == "eye" else {"left": (-0.45, -0.2, 0.05), "right": (0.45, -0.25, 0.05), "under": (-0.2, -0.1, -0.45), "front": (0.1, 0.55, 0.05), "fl": (-0.3, 0.35, -0.1)}[v[0]]
         shoot(f"/tmp/fprig/{W}_{i:02d}_{clip}_{t}.png", clip, float(t), view)
 # ---------- export
 if os.environ.get("EXPORT"):
