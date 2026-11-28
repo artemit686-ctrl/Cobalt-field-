@@ -93,8 +93,7 @@ export default function render(ctx, player) {
   h += `<div style="position:absolute;left:14px;top:${phase === "waiting" || phase === "over" ? 62 : 12}px;font-size:12px;display:flex;flex-direction:column;gap:3px">${feed.map((f) => `<div style="background:#000a;padding:2px 7px"><span style="color:${f.kt === me ? AL : EN}">${f.k}</span> ${f.head ? "⌖" : "▸"} <span style="color:${f.vt === me ? AL : EN}">${f.v}</span></div>`).join("")}</div>`;
   // banners
   const banner = (big, small, c = "#f3ead8") => `<div style="position:absolute;left:0;right:0;top:32%;text-align:center"><div style="display:inline-block;background:#120f0add;border-top:2px solid ${c};border-bottom:2px solid ${c};padding:12px 40px"><div style="font-size:34px;font-weight:800;letter-spacing:3px;color:${c}">${big}</div><div style="font-size:14px;opacity:.85;margin-top:4px">${small}</div></div></div>`;
-  if (phase === "waiting") h += banner("ОПЕРАЦИЯ ТИШИНА", "захвати долину: 3 на 3, до 3 побед · жми НАЧАТЬ МАТЧ в левом верхнем углу");
-  else if (phase === "over") h += banner(wins[me] > wins[them] ? "МАТЧ ВЫИГРАН" : "МАТЧ ПРОИГРАН", `${wins[me]} : ${wins[them]} · НАЧАТЬ МАТЧ в углу — ещё раз`, wins[me] > wins[them] ? AL : EN);
+  if (phase === "over") h += banner(wins[me] > wins[them] ? "МАТЧ ВЫИГРАН" : "МАТЧ ПРОИГРАН", `${wins[me]} : ${wins[them]} · НАЧАТЬ МАТЧ в углу — ещё раз`, wins[me] > wins[them] ? AL : EN);
   else if (phase === "ending") h += banner(P.winner === me ? "РАУНД ЗА НАМИ" : "РАУНД ПОТЕРЯН", `счёт ${wins[me]} : ${wins[them]}`, P.winner === me ? AL : EN);
   if (s.dead) h += `<div style="position:absolute;left:0;right:0;top:58%;text-align:center;font-size:18px;color:#ff8a6a">УБИТ${s.killedBy ? ` · ${s.killedBy.name}` : ""}</div>`;
   h += touchPad(s);
