@@ -1,89 +1,92 @@
 {
   "schemaVersion": 1,
-  "basedOnSpecVersion": 209,
-  "updatedAt": "2026-11-28T21:12:06.995Z",
-  "summary": "Операция Тишина is a multiplayer first-person 3D team shooter set in a walled compound, with 3v3 squads, tactical bots, tickets and rounds to three wins. World config wires shared spetsnaz player and bot bodies, humanoid locomotion, a custom first-person camera, HUD, controls, lighting and arrival callbacks; the main place combines procedural battlefield geometry, scripted terrain/materials and combat/referee systems. A per-player opening menu stages an unarmed soldier with weighted idle/gesture/dance animations in a locally spawned abandoned metro scene.",
+  "basedOnSpecVersion": 273,
+  "updatedAt": "2026-11-28T21:43:44.986Z",
+  "summary": "Cobalt Field is a multiplayer first-person team shooter with four selectable maps, online matches or per-player solo copies against bots, configurable team deathmatch and bomb modes, and a shared HUD/menu. World config wires a shared spetsnaz player, custom camera, controls, lighting and UI; each map supplies its own terrain, scene and referee entry, while shared match, combat and bot systems drive all variants. The player's seven selectable authored weapons share first-person handling and third-person body rigs.",
   "scriptPaths": [],
   "places": [
-    "places/main/config.yaml (main) - 3D heightmap compound with terrain.js, grass/gravel/rock palette, ground-material.js, spawn/gravity and stormy evening atmosphere; clouds are disabled and rain/wetness are configured here.",
-    "places/main/cells/* - x0z0.scene holds the compound, six procedural buildings, 22 sandbag walls and tagged hard cover/props; perimeter walls, posts and caps span x0z-1.scene, x0z0.scene and x0z1.scene."
+    "places/main/ (КОМПАУНД) and places/main-solo/ - the stormy walled compound; the solo place is an ephemeral per-player copy for the bot range. places/main/cells/* and places/main-solo/cells/* hold compound/building/cover scenes and perimeter walls across cells; terrain.js provides the shared compound height/material weights.",
+    "places/depo/ (ДЕПО) and places/depo-solo/ - snowy abandoned Soviet rail depot, with tracks, engine shed, wagons, signal tower, platform, dock, water tower and yard wall; solo is its ephemeral per-player bot-range copy. Their cells span the depot layout; terrain-depo.js keeps the tracks, sites and spawns level and blends snow/ballast/mud.",
+    "places/port/ (ПОРТ) and places/port-solo/ - night container port with quay, container stacks, cranes, vehicles, cargo and sodium lamps; solo is its ephemeral per-player bot-range copy. Their cells hold the port layout; terrain-port.js keeps the yard flat and drops the west edge toward the harbour.",
+    "places/village/ (ДЕРЕВНЯ) and places/village-solo/ - autumn village around a dirt street, palisade, izbas, barn, ruined church, fences and yards; solo is its ephemeral per-player bot-range copy. Their cells hold the village layout; terrain-village.js provides the street/yard ground and material bands."
   ],
   "roots": [
-    "world.config.yaml - world entry for Операция Тишина; selects main, multiplayer, soldier player/camera templates, arrival behavior, lighting, HUD, dynamic controls and nametag.",
-    "templates/player.js#player - player soldier entry using the spetsnaz gas-mask/helmet/vest model; runs humanoid-locomotion.js, player.js and fps.js with a hidden-in-first-person third-person gun child.",
-    "templates/camera.js#camera - custom look-oriented first-person camera entry; runs scripts/camera.js with look state and clip/FOV.",
-    "places/main/config.yaml - heightmap terrain, scripted terrain material, palette, spawn, gravity and atmosphere entry.",
-    "sim.js - referee entry assigning teams/bot seats and ticking rounds, tickets, kill feed and stop/reset behavior.",
-    "scripts/ui.js - HUD renderer and touch-button editor entry selected by world.config.yaml; renders the opening menu as well as in-game HUD.",
-    "scripts/controls.js - active touch-surface selector: menu surface until player state.menu is false, then default play controls.",
-    "scripts/lighting.js and ui/nametag.js - world-wide surface lighting function and per-tag HTML renderer selected by world.config.yaml."
+    "world.config.yaml - multiplayer world entry, default main place, player/camera templates, arrival behavior, lighting, HUD, dynamic touch controls and nametag.",
+    "templates/player.js#player - shared spetsnaz soldier entry running humanoid-locomotion.js, player.js and fps.js, with third-person gun and magazine children.",
+    "templates/camera.js#camera - custom look-oriented first-person camera running scripts/camera.js.",
+    "places/main/config.yaml, places/depo/config.yaml, places/port/config.yaml, places/village/config.yaml - four terrain, spawn, atmosphere and map-scene entries; each map has a corresponding -solo ephemeral instance config.",
+    "places/<map>/sim.js and places/<map>-solo/sim.js - map-local adapters to scripts/referee.js; the root sim.js is intentionally empty.",
+    "scripts/ui.js - world HUD and menu renderer, including game type, mode and map selection plus touch-button editor.",
+    "scripts/controls.js, scripts/lighting.js and ui/nametag.js - world-selected touch surface, lighting function and nametag renderer."
   ],
   "shared": [
-    "scripts/lib/data/combat.yml - shared M4/sniper, bot, team, round and spawn tuning read by fps.js, bots.js, player.js and sim.js; teamSize is 3.",
-    "scripts/lib/data/player.yml - movement/jump/acceleration and gait tuning read by player.js and humanoid-locomotion.js; rifle-aiming idle clip is shared by player and bots; camera.yml and world.yml hold camera-eye and common terrain defaults.",
-    "scripts/lib/fx.js - shared effects and sound identifiers emitted by player and bot combat.",
-    "scripts/lib/hold.js - shared third-person rifle models, attachment position, two-hand reach/curl setup and weapon visual switch; used by player fps.js and bots.js, and by the menu soldier's gun setup.",
-    "scripts/gen/shapes.js - low-level procedural box/cylinder/blob emitters reused by building, sandbags, props, hands and soldier geometry.",
-    "scripts/concrete-material.js - scripted concrete material reused by 60 perimeter wall/post/cap placements; low graphics use flat paint, higher levels use weathered concrete projected in world metres.",
-    "scripts/ground-material.js - scripted terrain material selected by places/main/config.yaml; plain ground at the lowest graphics level and textured terrain at higher levels."
+    "scripts/lib/data/maps.yml and scripts/lib/data/modes.yml - selectable map names/spawns/sites and mode order/team sizes/round rules; consumed by match.js, bots.js, referee.js, fps.js and ui.js.",
+    "scripts/lib/data/combat.yml - shared tuning for M4, AK-74M, MP5, Saiga-12, PM, Glock 17, sniper, bots, health and movement modifiers; read by fps.js, bots.js, player.js and referee.js.",
+    "scripts/lib/match.js - shared map/mode lookup, online-versus-<map>-solo normalization and team spawn-seat layout for fps.js, bots.js and referee.js.",
+    "scripts/lib/data/player.yml and scripts/lib/data/camera.yml - player acceleration, speeds, gait idle and eye height; consumed by player.js, humanoid-locomotion.js and camera.js.",
+    "scripts/lib/hold.js - common two-hand bone reach, body gun-child placement and third-person weapon model switch; used by player/FPS and bot body setups.",
+    "scripts/lib/fx.js - shared combat muzzle, tracer, impact and sound assets emitted by player and bot gunfire.",
+    "scripts/gen/shapes.js - procedural primitive helpers reused by map generators, hands, buildings, props and soldier geometry.",
+    "scripts/gen/depo-lib.js and scripts/gen/village-kit.js - shared wall/collider/texture construction helpers for depot and village generator families; scripts/gen/port-kit.js is the port's parameterized structure/prop kit."
   ],
   "notableExports": [
     "scripts/fps.js - exports onSpawn, onInput, update; scripts/bots.js - exports decided, update.",
-    "sim.js - exports cadence, tick; scripts/player.js - exports onInput, update; scripts/camera.js exports update.",
-    "scripts/terrain.js - exports heightAt, materialAt; scripts/arrival.js exports onArrive, onLeave; scripts/controls.js exports default.",
-    "scripts/concrete-material.js and scripts/ground-material.js - export material; scripts/gen/props.js exports geometry, collider.",
-    "scripts/gen/building.js and scripts/gen/rifle.js export geometry; scripts/gen/sandbags.js exports geometry, collider; scripts/gen/soldier.js exports geometry.",
-    "scripts/gen/hands.js - exports tube, ball, finger, leftHand, rightHand; scripts/gen/shapes.js exports box, cylZ, cylY, blob.",
-    "scripts/lib/hold.js - exports GUN_AT, holdBones, M4_MODEL, M4_MAG, SNIPER_TP, gunChild, showWeapon; scripts/ui.js exports padDown, padUp, padGrab, padMove, padDrop, padSet, default; ui/nametag.js exports default."
+    "scripts/referee.js - exports cadence, tick; places/<map>/sim.js and places/<map>-solo/sim.js re-export them.",
+    "scripts/lib/match.js - exports MAPS, MODES, mapKey, mapOf, modeOf, isSolo, seat.",
+    "scripts/ui.js - exports padDown, padUp, padGrab, padMove, padDrop, padSet, default; ui/nametag.js exports default.",
+    "scripts/player.js - exports onInput, update; scripts/camera.js and scripts/humanoid-locomotion.js export update; scripts/arrival.js exports onArrive, onLeave.",
+    "scripts/terrain.js, scripts/terrain-depo.js, scripts/terrain-port.js, scripts/terrain-village.js - export heightAt, materialAt; scripts/ground-material.js exports material.",
+    "scripts/gen/depo-rails.js, depo-shed.js, depo-tower.js, depo-wagon.js, depo-yard.js, port-kit.js, village-barn.js, village-church.js, village-izba.js, village-props.js - procedural geometry and/or collider exports; scripts/gen/depo-lib.js and village-kit.js export shared construction helpers.",
+    "scripts/lib/hold.js - exports GUN_AT, holdBones, M4_MODEL, M4_MAG, SNIPER_TP, AK_TP, PISTOL_TP, LONG_TP, gunChild, showWeapon; scripts/gen/building.js, props.js and sandbags.js export geometry (props and sandbags also collider)."
   ],
   "ownership": [
-    "scripts/fps.js - owns local combat input, weapon selection/ammo, recoil/reload timing, hitscan and respawn orchestration; writes soldier combat/health fields, stopAt and nearby-fox/pet state; session state tracks viewmodel, menu stage IDs and animation timing.",
-    "scripts/player.js - owns local movement intent and breath/audio selection in ctx.self.session['player.js']; writes body movement/jump/flight velocity, crouch and sprint state, flying toggle and player touch-pad preferences.",
-    "scripts/camera.js - owns first-person eye placement, eased eye height/FOV and camera rotation; consumes fps recoil impulses into springing look offset.",
-    "scripts/bots.js - owns AI soldier creation/seating, bot movement/combat/death/respawn and tactical plans; caches cover in place state _covers and throttles squad path requests.",
-    "sim.js - owns place match state: phase, teams/bot seats, rounds/wins/tickets/winner/timing and kill feed; processes stopAt to reset a running match.",
-    "scripts/humanoid-locomotion.js - owns humanoid yaw and gait animation channels/scratch for player and spawned bot bodies.",
-    "scripts/ui.js - renders HUD from player and place match state, including menu, match controls, weapon/ammo, sniper scope, nearby-fox pat button and in-game menu button; scripts/player.js handles touch-pad edit events.",
-    "scripts/terrain.js - owns generated height and grass/gravel/rock material weights for the main heightmap."
+    "scripts/fps.js - owns local weapon/ammo selection, recoil/reload/fire timing, hitscan, respawn and menu transition orchestration; writes player combat/health/pick/menu state and session-local viewmodel/menu-stage state.",
+    "scripts/player.js - owns movement intent and breath/audio in player session; writes body velocity, jump/flight, crouch/sprint and touch-pad preferences.",
+    "scripts/camera.js - owns camera eye-height/FOV/recoil spring state and camera placement; sets hideLocalPlayer so the player's entire body is hidden from their own first-person view.",
+    "scripts/bots.js - owns squad bot spawn/seating, AI movement/combat/death/respawn and per-bot tactical memory; caches sampled cover points in place state _covers.",
+    "scripts/referee.js - owns each place's match phase, mode, team bot seats, round/wins/tickets, bomb progress, timing and kill feed.",
+    "scripts/humanoid-locomotion.js - owns yaw and gait animation channels/scratch for shared player and spawned bot soldier bodies.",
+    "scripts/ui.js - renders menu/HUD from player and place state; scripts/player.js owns the persisted touch-pad edits it sends.",
+    "scripts/terrain.js, terrain-depo.js, terrain-port.js and terrain-village.js - own generated height and surface-material weights for their respective terrain configs."
   ],
   "flows": [
-    "world.config.yaml engine.behaviors → scripts/arrival.js onArrive/onLeave on world entry/exit; these callbacks are distinct from same-world place changes.",
-    "world.config.yaml player → templates/player.js → humanoid-locomotion.js, player.js and fps.js; configured actions drive movement, jump, aim/fire/reload/crouch/sprint, swap, start/stop, play/menu, pet and fly.",
-    "world.config.yaml controls.active → scripts/controls.js default → menu touch surface while player.state.menu is not false, otherwise default play touch controls.",
-    "templates/player.js and scripts/bots.js spawn the same spetsnaz gas-mask soldier model → humanoid-locomotion.js animates both; player.yml supplies their shared rifle-aiming idle clip, while bots.js adds team armband and a gun child.",
-    "scripts/fps.js onSpawn calls scripts/lib/hold.js holdBones for player two-hand reach and hides upper-body bones in first person; scripts/camera.js keeps the local body visible.",
-    "scripts/fps.js sets player.state.menu on first visit; Escape or scripts/ui.js ☰ МЕНЮ opens it, Enter/ИГРАТЬ closes it, and menu match buttons send start/stop inputs to fps.js which writes ready/stopAt for sim.js.",
-    "scripts/fps.js update creates session-local menu music, soldier and abandoned metro set; menuStage rebuilds local stage when stageV or soldier validity requires it, places the camera, hides the soldier's gun and selects weighted idle/gesture/dance clips with timed changes.",
-    "scripts/fps.js menu branch adds storm-rain to ctx.self.hidden while the menu is open and removes that entry on exit; it also hides/restores the first-person viewmodel and destroys menu music/stage on exit.",
-    "scripts/ui.js renders the menu from player menu state and place phase; its buttons call padDown/padUp or padSet for play, start/stop, touch editing, key help and fullscreen; in play it exposes one menu button.",
-    "scripts/ui.js swap touch button / world.config.yaml Q action → scripts/fps.js onInput changes soldier weapon/ammo; fps.js update calls scripts/lib/hold.js showWeapon so the third-person gun child switches between M4 and sniper models.",
-    "scripts/ui.js flight touch button / world.config.yaml G action → scripts/player.js toggles soldier state.flying; while flying stick movement follows look at 9 m/s and held jump/crouch climb or descend at 6 m/s; death clears flight.",
-    "scripts/player.js reads move axes and player.yml/combat.yml → body velocity; sprint requires forward movement and not firing/aiming/dead, using player.yml runSpeed; it sets ctx.self.audio to looped spatial gas-mask breath while alive."
+    "world.config.yaml engine.behaviors → scripts/arrival.js onArrive/onLeave on world entry/exit; same-world map changes are handled by fps.js, not these callbacks.",
+    "world.config.yaml player → templates/player.js → humanoid-locomotion.js, player.js and fps.js; configured actions/axes drive movement, combat, menu, mode/map selection, bomb use and flight.",
+    "world.config.yaml controls.active → scripts/controls.js → menu surface unless player.state.menu is false, then default gameplay touch surface.",
+    "scripts/ui.js pick actions update player.state.sel; go action → scripts/fps.js goFight writes player.state.pick/menu and changes to selected map or <map>-solo; its solo copy is per-player.",
+    "places/<map>/sim.js or places/<map>-solo/sim.js → scripts/referee.js tick; referee reads player.state.pick, owns place match state and creates the per-place scripts/bots.js squad brain.",
+    "scripts/referee.js writes place.state.phase/mode/seats/tickets/rounds/bomb/feed → scripts/ui.js renders match HUD; bots.js reads phase/mode/seats and map spawn/site data to fill empty seats and act.",
+    "scripts/bots.js asks jev:decide → exported decided callback updates bot tactical plan; its update reads map cover tags and bomb/site state, writes bot movement/combat/death state and shared body animations.",
+    "templates/player.js and scripts/bots.js use the same spetsnaz model → humanoid-locomotion.js and scripts/lib/hold.js; holdBones reaches both hands to child gun and fps.js/hold.js switch the third-person model to match the selected weapon.",
+    "world.config.yaml actions fire/aim/reload/swap → scripts/fps.js; fps.js reads combat.yml and writes weapon/ammo/health state, emits combat effects and exposes recoil impulses → scripts/camera.js springing eye rotation.",
+    "scripts/ui.js touch-pad edits → pad action → scripts/player.js writes player.state.pad; scripts/player.js consumes movement/actions and player.yml/combat.yml to write body velocity, stance and flight.",
+    "places/<map>/config.yaml and its -solo counterpart select map terrain generator/material, atmosphere and scene cells; generator heightAt/materialAt → engine terrain, while scripts/lib/data/maps.yml supplies matching team spawns and bomb sites.",
+    "art/tools/make_solo.py copies a map's scenes/config into <map>-solo, suffixes scene object ids with -s and omits the squad brain; each copy still uses the shared map referee/bot system."
   ],
   "behaviorFamilies": [
-    "scripts/gen/building.js - reused by 6 battlefield buildings, varied by width/depth/height, ruined and stairs parameters; weathered-concrete texture is skipped on low graphics settings.",
-    "scripts/gen/sandbags.js - reused by 22 tagged cover placements, varied by length/rows and scene rotation; state.len/state.axis feeds bot cover sampling, with burlap texture gated by graphics quality.",
-    "scripts/gen/props.js - reused by 26 tagged battlefield props: containers, barriers, barrels and wrecked cars; varied by params.kind and dimensions, with close LOD textures and simpler distant forms.",
-    "scripts/concrete-material.js - reused by 60 perimeter wall/post/cap placements; tint and scale vary by placement, with flat low-quality and textured higher-quality output.",
-    "scripts/gen/hands.js - procedural helper geometry for left/right first-person hands, with detail controlled by LOD.",
-    "scripts/lib/hold.js - shared two-hand rifle rig for the player and bots: M4 by default, sniper model for switched player; grip, finger curl and hand reach are shared, while bot crouch lowers its gun child.",
-    "scripts/fps.js menuStage - per-player local soldier and abandoned metro backdrop; weighted animation clips rotate through idle, salute, dance and gesture variants, with the M4 child hidden and the calm idle's sway reduced to a faint overlay.",
-    "cdn/model-humanoid-spetsnaz-soldier-gas-mask-helmet-tactical-vest.glb - one soldier model reused by player template, spawned bots and the menu soldier; player.yml gait configuration is shared by player and bots."
+    "scripts/gen/depo-rails.js, depo-shed.js, depo-tower.js, depo-wagon.js and depo-yard.js - procedural railway/depot structures reused by places/depo/cells/* and places/depo-solo/cells/*; variants use track length, wagon kind, yard piece kind and dimensions.",
+    "scripts/gen/port-kit.js - one parameterized generator for port warehouse, crane, lights, trucks, forklift, cargo, quay, open containers and yard markings; scene placements vary kind and dimensions in port and port-solo.",
+    "scripts/gen/village-izba.js, village-barn.js and village-church.js - reusable timber/brick village buildings varied by size, roof, damage and opening params across village and village-solo.",
+    "scripts/gen/village-props.js - parameterized village perimeter/picket fences, hay cover, well, tractor, birches, plots and crates; reused across both village copies by kind and placement.",
+    "scripts/gen/building.js, sandbags.js and props.js - reusable compound buildings, tagged cover walls and battlefield props; parameters and placement rotation vary the repeated structures across main and main-solo.",
+    "scripts/lib/hold.js - shared two-hand rig for player and bots, with weapon-specific authored models/offsets for M4, AK-74M, MP5, Saiga-12, PM, Glock and sniper; bot crouch lowers the body gun child.",
+    "scripts/fps.js RIFLES/PISTOL/LONG weapon definitions - seven first-person weapons share hand pose, viewmodel/reload flow where applicable, with sights, muzzle, magazine and combat stats varied per weapon.",
+    "art/weapons/lib/gunkit.py and art/weapons/lib_head.py - shared Blender mesh/material/export helpers reused by the AK-74M, PM, Glock, MP5 and Saiga build scripts; weapon-specific build.py files define the authored parts."
   ],
   "probableOrphans": [
-    "scripts/gen/rifle.js - procedural third-person rifle geometry has no active caller since player and bot gun children use imported authored weapon models.",
-    "world.assets/1a/~2fcdn~2fvalue.e479adcb9865259209476cb3c7c312b434ab4dd1df9e57ddb5e522f4ec9c1cac.glb.yaml - uploaded savi-fox-body model; no active template, script or placement references it.",
-    "world.assets/d7/~2fcdn~2fvalue.a76957ab393c906d326da7e68a7d8a36c7f04712603d40e97fe063299a9f06d8.glb.yaml - uploaded savi-fox-body-light model; no active template, script or placement references it.",
-    "world.assets/a1/~2fcdn~2fvalue.c4b82867f129ccbec54c672a3d22249f477799040602329a3c523d4916b8a9f9.glb.yaml - uploaded savi-fox-body-light-2 model; no active template, script or placement references it.",
-    "world.assets/f0/~2fcdn~2fvalue.590e0131593676fd628682863e28c28a2c978e6c5ed8814e5063de735e3b0a9a.glb.yaml - former bot-body-lite model; bots now spawn the shared external spetsnaz model and no active file references this uploaded asset."
+    "scripts/gen/rifle.js - procedural third-person rifle geometry has no active caller; player/bot children use authored weapon models.",
+    "world.assets/1a/~2fcdn~2fvalue.e479adcb9865259209476cb3c7c312b434ab4dd1df9e57ddb5e522f4ec9c1cac.glb.yaml - uploaded savi-fox-body model; previous map found no active template, script or placement reference.",
+    "world.assets/d7/~2fcdn~2fvalue.a76957ab393c906d326da7e68a7d8a36c7f04712603d40e97fe063299a9f06d8.glb.yaml - uploaded savi-fox-body-light model; previous map found no active template, script or placement reference.",
+    "world.assets/a1/~2fcdn~2fvalue.c4b82867f129ccbec54c672a3d22249f477799040602329a3c523d4916b8a9f9.glb.yaml - uploaded savi-fox-body-light-2 model; previous map found no active template, script or placement reference.",
+    "world.assets/f0/~2fcdn~2fvalue.590e0131593676fd628682863e68c28a2c978e6c5ed8814e5063de735e3b0a9a.glb.yaml - former bot-body-lite model; current bots use the shared external spetsnaz model."
   ],
   "migrationNotes": [
-    "scripts/lib/data/combat.yml remains the source for team spawn positions and combat/referee values; teamSize 3 drives 3v3 seats, and player and bots write soldier hp/death fields consumed by sim.js.",
-    "Player movement intent, FPS weapon timing/recoil/reload choreography and camera recoil spring are session-local; durable soldier/HUD facts live on soldier state, match facts on ctx.place.state.",
-    "scripts/fps.js keeps independent M4/sniper ammo under state.ammo and mirrors selected weapon mag/reserve at top level; respawn refills both via fullAmmo, while swap stashes/restores each weapon.",
-    "scripts/lib/hold.js GUN_AT {x:0.15,y:1.0,z:-0.32} matches the player template gun child feetPosition; bots use its imported M4/mag default, and lower y by 0.44 and z by 0.08 while crouched, restoring GUN_AT on stand.",
-    "scripts/fps.js menu stage is audience local and scope session; stageV invalidates/rebuilds the spawned metro and soldier. The menu soldier's animations are timed/weighted in menuStage, the gun child is hidden, and exit must destroy stage IDs and restore the viewmodel/camera.",
-    "scripts/fps.js hides only the storm-rain entry it adds to ctx.self.hidden during menu and filters that entry back out on exit; preserve other hidden items."
+    "scripts/lib/data/maps.yml and modes.yml are selection/runtime sources; map ids are main, depo, port and village, while offline clones use the exact <map>-solo suffix and mapKey strips it to retain matching spawn/site data.",
+    "art/tools/make_solo.py keeps solo scene object ids suffixed -s and leaves out the bot brain; the referee spawns a uniquely named squad brain in each actual place.",
+    "Match state (including seats, phase, bomb, tickets and feed) is per place; local weapon selection/ammo and menu/camera/viewmodel scratch are per player, while soldier health, weapon and team fields are on player/bot state.",
+    "scripts/fps.js keeps separate ammo records in state.ammo for all seven weapons and mirrors the selected weapon's mag/reserve at top level; the ordered swap cycle is m4, ak74, mp5, saiga, pm, glock, sniper.",
+    "scripts/lib/hold.js GUN_AT {x:0.15,y:1.0,z:-0.32} aligns the standard body gun child with the spetsnaz hands; per-weapon first/third-person offsets must remain coordinated, including the crouch lowering in bots.js.",
+    "scripts/camera.js sets hideLocalPlayer=true (not just upper-body bone hiding); its eye, scope FOV and recoil spring consume player state and fps.js session recoil/climb, while other players still see the soldier body."
   ],
-  "basedOnManifest": "c50d0810adf54f19760c64507389fce380c6de18d0b1e62cbe47347d6c1481ed"
+  "basedOnManifest": "9cff42114c38a128433cff93fa56ee0a812a7576fd69ead1c62517f467eab008"
 }
