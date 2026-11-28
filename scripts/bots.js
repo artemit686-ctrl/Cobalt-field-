@@ -3,7 +3,7 @@
 import { raycast } from "builtin/physics";
 import { findPath } from "builtin/nav";
 import C from "./lib/data/combat.yml";
-import { MUZZLE, TRACER, DUST, STRIKE, SND } from "./lib/fx.js";
+import { BOT_MUZZLE as MUZZLE, TRACER, DUST, STRIKE, SND } from "./lib/fx.js";
 const B = C.bot;
 const NAMES = { blue: ["Гром", "Сокол", "Витязь", "Тень", "Медведь"], red: ["Шакал", "Кобра", "Ворон", "Скорпион", "Волк"] };
 const mem = {};
@@ -19,9 +19,9 @@ function body(ctx, team, i) {
     feetPosition: { x, y: (ctx.place.terrain.heightAt(x, z) ?? 0) + 0.3, z },
     state: { team, hp: B.hp, name: NAMES[team][i % 5], turnTo: "none", deaths: 0, slot: i },
     children: [
-      { primitive: { kind: "box", width: 0.42, height: 0.42, depth: 0.28 }, material: { color: col, roughness: 0.9 }, attachment: { bone: "Spine02" }, feetPosition: { x: 0, y: -0.12, z: 0 } },
-      { primitive: { kind: "sphere", radius: 0.15, widthSegments: 10, heightSegments: 6, thetaLength: 1.7 }, material: { color: "#5c5a44", roughness: 0.8 }, attachment: { bone: "Head" }, feetPosition: { x: 0, y: 0.06, z: 0.01 } },
-      { primitive: { kind: "scripted", script: "scripts/gen/rifle.js" }, attachment: { bone: "RightHand" }, feetPosition: { x: 0, y: 0.02, z: 0.08 }, rotation: { yaw: 0, pitch: 90, roll: 0 } },
+      { primitive: { kind: "box", width: 0.42, height: 0.42, depth: 0.28 }, material: { color: col, roughness: 0.9 }, attachment: { bone: "Spine02" }, visibleRange: { max: 70 }, feetPosition: { x: 0, y: -0.12, z: 0 } },
+      { primitive: { kind: "sphere", radius: 0.15, widthSegments: 10, heightSegments: 6, thetaLength: 1.7 }, material: { color: "#5c5a44", roughness: 0.8 }, attachment: { bone: "Head" }, visibleRange: { max: 70 }, feetPosition: { x: 0, y: 0.06, z: 0.01 } },
+      { primitive: { kind: "scripted", script: "scripts/gen/rifle.js" }, attachment: { bone: "RightHand" }, visibleRange: { max: 45 }, feetPosition: { x: 0, y: 0.02, z: 0.08 }, rotation: { yaw: 0, pitch: 90, roll: 0 } },
     ],
   });
 }
@@ -120,7 +120,7 @@ export function update(ctx, dt) {
     if (b.state.hitAt && b.state.hitAt !== m.seenHit) { m.seenHit = b.state.hitAt; m.hurtAt = now; if (b.state.hp < 45 && m.plan !== "cover") { m.plan = "cover"; m.goal = null; } }
     // eyes, a few times a second, staggered
     if (now >= (m.lookAt ?? 0)) {
-      m.lookAt = now + 280 + ctx.random() * 120;
+      m.lookAt = now + 450 + ctx.random() * 200; // her pick: eyes ~2x/s, was ~3x
       let best = null, bd = Infinity, vis = 0;
       for (const e of enemiesOf(ctx, b.state.team)) { const s = sees(ctx, b, e); if (s) { vis++; if (s.d < bd) { bd = s.d; best = e; } } }
       if (best && m.targetId !== best.id) m.spotAt = now;
@@ -140,7 +140,7 @@ export function update(ctx, dt) {
     let vx = 0, vz = 0;
     const holding = m.plan === "suppress" && target;
     if (gd > 0.7 && !holding) {
-      if (!m.route || now - m.route.at > 1500 || m.route.partial) {
+      if (!m.route || now - m.route.at > 2500 || m.route.partial) {
         const r = findPath(ctx, me, { x: m.goal.x, y: m.goal.y ?? me.y, z: m.goal.z });
         m.route = { pts: r.points ?? [], i: 0, at: now, partial: r.partial };
       }
@@ -180,8 +180,8 @@ function fire(ctx, b, m, t) {
   let end = aim;
   if (!hitIt) { const s = 0.6 + ctx.random() * 1.6; end = { x: aim.x + (ctx.random() - 0.5) * s, y: aim.y + (ctx.random() - 0.3) * s, z: aim.z + (ctx.random() - 0.5) * s }; }
   const dx = end.x - muzzle.x, dy = end.y - muzzle.y, dz = end.z - muzzle.z, l = Math.hypot(dx, dy, dz), dir = { x: dx / l, y: dy / l, z: dz / l };
-  ctx.emit("fx", { position: muzzle, script: MUZZLE, params: { dir } }, { audience: { nearby: muzzle, radius: 160 } });
-  ctx.emit("fx", { position: muzzle, script: TRACER, params: { dir, life: Math.max(0.02, l / 420) } }, { audience: { nearby: muzzle, radius: 160 } });
+  ctx.emit("fx", { position: muzzle, script: MUZZLE, params: { dir } }, { audience: { nearby: muzzle, radius: 90 } });
+  ctx.emit("fx", { position: muzzle, script: TRACER, params: { dir, life: Math.max(0.02, l / 420) } }, { audience: { nearby: muzzle, radius: 90 } });
   ctx.emit("playSound", { clip: d > 45 ? SND.far : SND.shot, position: muzzle, volume: 0.7, pitch: 0.92 + ctx.random() * 0.12, maxDistance: 260 });
   if (hitIt) {
     t.state.hp -= B.dmg; t.state.hitAt = now; t.state.hitFrom = { x: me.x, z: me.z };
@@ -190,7 +190,7 @@ function fire(ctx, b, m, t) {
     ctx.emit("playSound", { clip: SND.flesh, position: aim, volume: 0.5 });
   } else {
     const hit = raycast(ctx, muzzle, dir, { distance: l + 25, ignoreEntities: [b.id] });
-    if (hit) { const n = hit.normal ?? { x: 0, y: 1, z: 0 }; ctx.emit("fx", { position: hit.position, script: DUST, params: { normal: n } }); ctx.emit("decal", { position: hit.position, normal: n, texture: "cdn/decal-bullet-hole-concrete.png", size: 0.1, lifetime: 25 }); }
+    if (hit && ctx.random() < 0.5) { const n = hit.normal ?? { x: 0, y: 1, z: 0 }; ctx.emit("fx", { position: hit.position, script: DUST, params: { normal: n } }); ctx.emit("decal", { position: hit.position, normal: n, texture: "cdn/decal-bullet-hole-concrete.png", size: 0.1, lifetime: 8 }); }
     if (t.tags?.includes("player")) ctx.emit("playSound", { clip: SND.whiz, position: end, volume: 0.6 }, { audience: { player: t.id } });
   }
 }

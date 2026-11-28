@@ -30,7 +30,8 @@ function windows(a0, a1, door) {
 export function geometry(ctx) {
   const { w = 10, d = 8, h = 3.2, ruined = false, stairs = false } = ctx.params ?? {};
   const hw = w / 2, hd = d / 2, fine = ctx.lod <= 2;
-  ctx.albedo("cdn/texture-weathered-concrete-wall.png");
+  // texture only up close (lod 1); farther the wall is plain painted concrete
+  ctx.albedo(ctx.lod <= 1 ? "cdn/texture-weathered-concrete-wall.png" : null);
   ctx.roughness(0.95);
   ctx.color("oklch(0.93 0.025 75)");
   // footing, sunk into the ground, and the floor slab
@@ -74,8 +75,8 @@ export function geometry(ctx) {
   }
   // rubble heaps at a ruin's broken corner
   if (ruined) {
-    ctx.albedo("cdn/texture-weathered-concrete-wall.png");
-    for (let i = 0; i < (fine ? 22 : 8); i++) {
+    ctx.albedo(null);
+    for (let i = 0; i < (fine ? 12 : 5); i++) {
       const x = hw - 3 + ctx.random() * 4.5, z = -hd - 1.4 + ctx.random() * 3.2, s = 0.2 + ctx.random() * 0.45;
       ctx.color(`oklch(${0.7 + ctx.random() * 0.2} 0.02 70)`);
       box(ctx, x - s, 0, z - s * 0.8, x + s, s * (0.6 + ctx.random()), z + s * 0.8);

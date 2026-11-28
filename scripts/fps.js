@@ -101,7 +101,7 @@ export function onInput(ctx, input) {
     ctx.emit("hitstop", { duration: kill ? 0.05 : 0.02 }, { audience: { player: ctx.self.id } });
   } else {
     const n = hit.normal ?? { x: 0, y: 1, z: 0 };
-    ctx.emit("decal", { position: hit.position, normal: n, texture: "cdn/decal-bullet-hole-concrete.png", size: 0.11, lifetime: 30 });
+    ctx.emit("decal", { position: hit.position, normal: n, texture: "cdn/decal-bullet-hole-concrete.png", size: 0.11, lifetime: 12 });
     ctx.emit("fx", { position: hit.position, script: DUST, params: { normal: n } });
     ctx.emit("playSound", { clip: SND.impact, position: hit.position, volume: 0.45, pitch: 0.9 + ctx.random() * 0.2 });
   }
