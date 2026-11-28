@@ -1,3 +1,4 @@
+import { holdBones, gunChild } from "./lib/hold.js";
 // One squad brain for every bot on both sides. Each bot: sees by raycast, moves by findPath,
 // shoots in bursts, and picks a plan (cover / flank / suppress / advance) from jev:decide every few seconds.
 import { raycast } from "builtin/physics";
@@ -21,16 +22,18 @@ function face(b, m, yaw) { if (m.yaw == null || Math.abs(((yaw - m.yaw + 540) % 
 function body(ctx, team, i) {
   const sp = C.spawns[team], x = sp.x + (i - 2) * 3, z = sp.z + (ctx.random() - 0.5) * 3;
   const col = team === "blue" ? "#4f6a8a" : "#8a4a3a";
-  return ctx.spawn({
+  const id = ctx.spawn({
     model: "/cdn/value.b2fc509dddd98b2cc30c79a08266aa8ca9ad21ec1ff1eb3b7a0ed08b255dd066.glb", physics: "character", // the creator's body, re-rigged for the library clips (art/bot-body/build.py)
     behavior: ["scripts/humanoid-locomotion.js"], tags: ["bot", "soldier", team],
     feetPosition: { x, y: (ctx.place.terrain.heightAt(x, z) ?? 0) + 0.3, z },
     state: { team, hp: B.hp, name: NAMES[team][i % 5], turnTo: "none", deaths: 0, slot: i },
     children: [
       { primitive: { kind: "box", width: 0.13, height: 0.09, depth: 0.13 }, material: { color: col, emissive: col, emissiveIntensity: 0.6 }, castShadow: false, attachment: { bone: "LeftArm" }, visibleRange: { max: 60 }, feetPosition: { x: 0, y: 0.12, z: 0 } }, // team armband
-      { primitive: { kind: "scripted", script: "scripts/gen/rifle.js" }, attachment: { bone: "RightHand" }, visibleRange: { max: 30 }, feetPosition: { x: 0, y: 0.02, z: 0.08 }, rotation: { yaw: 0, pitch: 90, roll: 0 } },
+      gunChild(),
     ],
   });
+  const o = ctx.getObject(id); if (o) o.bones = holdBones(id);
+  return id;
 }
 function coverPoints(ctx) {
   const pts = [];

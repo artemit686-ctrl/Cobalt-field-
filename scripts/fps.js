@@ -1,3 +1,4 @@
+import { holdBones } from "./lib/hold.js";
 // The soldier you are: the rifle on your eye (hip, red-dot ADS, recoil spring, sway, bob, reload dip),
 // hitscan from the eye, health, regen, death and a respawn inside a second at your team's safe ground.
 import { getInputRay, raycast } from "builtin/physics";
@@ -107,7 +108,7 @@ export function onSpawn(ctx) {
   s.turnTo = "camera";
   // in your own eye the body's arms and head step aside for the viewmodel; legs and torso stay, walking under you
   // in your eye: everything from the chest up hides (Spine1 carries chest, arms, neck, head), hips and legs stay
-  ctx.self.bones = { Spine1: { visibleInFirstPerson: false }, "mixamorig:Spine1": { visibleInFirstPerson: false } };
+  ctx.self.bones = holdBones(ctx.self.id, { Spine1: { visibleInFirstPerson: false }, "mixamorig:Spine1": { visibleInFirstPerson: false } });
 }
 function startReload(ctx) {
   const s = ctx.self.state, m = g(ctx);

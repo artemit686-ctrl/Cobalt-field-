@@ -7,6 +7,7 @@ export const player = {
   tags: ["player", "soldier"],
   children: [
     // the carbine others see in your hands; your own eye has the M4 viewmodel instead
-    { primitive: { kind: "scripted", script: "scripts/gen/rifle.js" }, attachment: { bone: "RightHand" }, visibleInFirstPerson: false, visibleRange: { max: 30 }, castShadow: true, feetPosition: { x: 0, y: 0.02, z: 0.08 }, rotation: { yaw: 0, pitch: 90, roll: 0 } },
+    // held at the shoulder, barrel ahead; scripts/lib/hold.js puts both hands on it
+    { id: "gun", primitive: { kind: "scripted", script: "scripts/gen/rifle.js" }, visibleInFirstPerson: false, visibleRange: { max: 30 }, castShadow: true, feetPosition: { x: 0.16, y: 1.32, z: -0.32 } },
   ],
 };
