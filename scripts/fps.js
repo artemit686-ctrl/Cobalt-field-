@@ -1,4 +1,4 @@
-import { holdBones } from "./lib/hold.js";
+import { holdBones, showWeapon } from "./lib/hold.js";
 // The soldier you are: the rifle on your eye (hip, red-dot ADS, recoil spring, sway, bob, reload dip),
 // hitscan from the eye, health, regen, death and a respawn inside a second at your team's safe ground.
 import { getInputRay, raycast } from "builtin/physics";
@@ -227,6 +227,8 @@ export function update(ctx, dt) {
   if (!ctx.self.isLocal) return;
   // the fox (Savi's body) near you: the ПОГЛАДИТЬ button shows; checked twice a second, written on change
   if (now >= (m.foxAt ?? 0)) { m.foxAt = now + 500; const near = ctx.query({ tags: ["helper"], radius: FOX_REACH }).length > 0; if (!!s.nearFox !== near) s.nearFox = near; }
+  // the rifle others see on my body follows the weapon in my hands
+  if (m.tpWeapon !== s.weapon && ctx.getObject(ctx.self.id + "/gun")) { m.tpWeapon = s.weapon; showWeapon(ctx, ctx.self.id, s.weapon); }
   // the viewmodel, mine alone
   // a viewmodel from an older build (left hand baked into the gun) is replaced once
   const VM = 7 + (s.weapon === "sniper" ? 100 : 0);

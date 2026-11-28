@@ -10,4 +10,15 @@ export function holdBones(id, extra = {}) {
     LeftHand: { reach: { to: { object: gun, offset: { x: 0, y: -0.04, z: -0.315 } }, pole: { object: id, offset: { x: -0.6, y: 0.8, z: -0.2 } } } },
   };
 }
-export const gunChild = (extra = {}) => ({ id: "gun", primitive: { kind: "scripted", script: "scripts/gen/rifle.js" }, feetPosition: GUN_AT, castShadow: true, visibleRange: { max: 30 }, ...extra });
+// the same rifles the first-person eye holds (creator's ask): the M4 (origin at the grip) and the sniper, its stock wrist moved onto the grip
+export const M4_MODEL = "/cdn/value.818edfb3581bf350108ed92c160e810affc930258d876d49f0a90eb923dce168.glb";
+export const M4_MAG = "/cdn/value.53a5d7faaf3bbee4c55f992700a7fa7634fb5257b250106cad9a32c5f47c47af.glb";
+export const SNIPER_TP = { id: "/cdn/value.961fc27b06058497d6a87382b3bafab21aba026561f2f7693403bf3ba6d29e7c.glb", offset: [-0.004, -0.075, -0.25] };
+export const gunChild = (extra = {}) => ({ id: "gun", model: M4_MODEL, feetPosition: GUN_AT, castShadow: true, visibleRange: { max: 40 }, children: [{ id: "mag", model: M4_MAG, castShadow: false, visibleRange: { max: 25 } }], ...extra });
+// a body's third-person rifle follows its weapon: "m4" or "sniper"
+export function showWeapon(ctx, bodyId, weapon) {
+  const g = ctx.getObject(bodyId + "/gun"), mag = ctx.getObject(bodyId + "/gun/mag");
+  if (!g) return;
+  g.primitive = null; g.model = weapon === "sniper" ? SNIPER_TP : M4_MODEL;
+  if (mag) mag.visible = weapon !== "sniper";
+}
