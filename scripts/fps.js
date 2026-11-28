@@ -3,7 +3,7 @@
 import { getInputRay, raycast } from "builtin/physics";
 import C from "./lib/data/combat.yml";
 import { MUZZLE, TRACER, DUST, STRIKE, SND } from "./lib/fx.js";
-const HIP = { x: 0.19, y: -0.2, depth: 0.42 }, ADS = { x: 0, y: -0.115, depth: 0.3 };
+const HIP = { x: 0.17, y: -0.155, depth: 0.4 }, ADS = { x: 0, y: -0.115, depth: 0.3 };
 const g = (ctx) => (ctx.self.session.fps ??= { kick: 0, kickV: 0, swayX: 0, swayY: 0, pullX: 0, pullY: 0, ads: 0, adsOn: false, rel: 0 });
 const lerp = (a, b, t) => a + (b - a) * t;
 
