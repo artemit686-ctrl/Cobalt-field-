@@ -350,13 +350,13 @@ export function update(ctx, dt) {
   if (s.menu !== false) {
     if (!m.menuMusic || !ctx.getObject(m.menuMusic)) m.menuMusic = ctx.spawn({ audience: "local", scope: "session", audio: { clip: MENU_MUSIC, loop: true, spatial: false, gain: 0.55, bus: "Music" } });
     menuStage(ctx, m, now);
-    if (!m.rainHidden) { m.rainHidden = true; ctx.self.hidden = [...(ctx.self.hidden ?? []), "storm-rain"]; }
+    if (!m.rainHidden) { m.rainHidden = true; ctx.self.hidden = [...(ctx.self.hidden ?? []), "storm-rain", "storm-rain-s"]; }
     const vm = m.gunId && ctx.getObject(m.gunId); if (vm && vm.visible !== false) vm.visible = false; // the rifle in your eye waits off screen
     return;
   } else if (m.menuMusic || m.stage) {
     if (m.menuMusic && ctx.getObject(m.menuMusic)) ctx.destroy(m.menuMusic); m.menuMusic = null;
     for (const id of m.stage ?? []) if (ctx.getObject(id)) ctx.destroy(id); m.stage = null; m.menuSoldier = null;
-    if (m.rainHidden) { m.rainHidden = false; ctx.self.hidden = (ctx.self.hidden ?? []).filter((h) => h !== "storm-rain"); }
+    if (m.rainHidden) { m.rainHidden = false; ctx.self.hidden = (ctx.self.hidden ?? []).filter((h) => h !== "storm-rain" && h !== "storm-rain-s"); }
     ctx.view.camera = null; const vm = m.gunId && ctx.getObject(m.gunId); if (vm) vm.visible = true;
   }
   // the rifle others see on my body follows the weapon in my hands

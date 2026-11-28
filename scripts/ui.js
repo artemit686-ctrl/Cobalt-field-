@@ -1,3 +1,4 @@
+import { MAPS, MODES } from "./lib/match.js";
 // The HUD: score and tickets on top, crosshair and hitmarker, hurt arrow, health bottom-left,
 // magazine bottom-left above it (the right side is your thumbs'), the feed, banners for each phase.
 
@@ -52,41 +53,90 @@ function touchPad(s) {
 // the main menu: drawn from the first frame of a visit, the world circling behind it
 const FS = `onclick="(function(b){var d=document,e=d.documentElement;if(d.fullscreenElement||d.webkitFullscreenElement){(d.exitFullscreen||d.webkitExitFullscreen).call(d);return}var f=e.requestFullscreen||e.webkitRequestFullscreen;var no=function(){b.textContent='открой в Chrome';setTimeout(function(){b.textContent='⛶ ЭКРАН'},2500)};if(!f||d.fullscreenEnabled===false){no();return}try{var r=f.call(e,{navigationUI:'hide'});if(r&&r.catch)r.catch(no)}catch(x){no()}})(this)"`;
 const EMBLEM = "/cdn/value.ef071f652a481f08cdedd06d777cce597d677750724ad0f05450ffa0e9f72ff5.png";
-function mainMenu(P, people) {
-  const ph = P.phase ?? "waiting", live = ph === "live" || ph === "ending";
+// the menu's pages (creator's ask): ИГРАТЬ → ПОЛИГОН С БОТАМИ | МУЛЬТИПЛЕЕР → режим → карта → В БОЙ
+const MAP_TINT = { main: "#6b4a2a", depo: "#4a5a6a", village: "#7a5420", port: "#2a3550" };
+const MODE_ICON = { bomb: "💣", tdm5: "⚔", tdm3: "⚔", tdm1: "🎯", tdm20: "☠" };
+const pick = (o) => `onclick="sendAction('pick', ${JSON.stringify(o).replace(/"/g, "&quot;")})"`;
+function card(on, title, sub, tint, sel) {
+  return `<button ${on} style="pointer-events:auto;touch-action:manipulation;text-align:left;cursor:pointer;background:linear-gradient(135deg,${tint}ee,#120f0aee 75%);border:${sel ? "2px solid #ffd9a0" : "1px solid #c8b08a66"};color:#f3ead8;font-family:inherit;padding:min(12px,1.8vh) 14px;min-width:min(190px,40vw);flex:1 1 min(190px,40vw);max-width:300px"><div style="font-size:min(17px,3vh);font-weight:900;letter-spacing:2px">${title}</div><div style="font-size:min(11px,1.9vh);opacity:.8;margin-top:4px;letter-spacing:.5px">${sub}</div></button>`;
+}
+function pages(ctx, s) {
+  const sel = s.sel ?? {}, back = (pg) => `<button ${pick({ page: pg })} style="pointer-events:auto;background:none;border:none;color:#c8b08a;font-family:inherit;font-size:min(13px,2.2vh);letter-spacing:2px;padding:6px 0;margin-bottom:1vh">← НАЗАД</button>`;
+  const head = (a, b) => `<div style="font-size:min(12px,2vh);letter-spacing:4px;color:#c8b08a">${a}</div><div style="font-size:min(30px,6vh);font-weight:900;letter-spacing:3px;margin:2px 0 1.6vh">${b}</div>`;
+  const wrap = (x) => `<div style="display:flex;flex-wrap:wrap;gap:min(10px,1.5vh);max-width:min(640px,88vw)">${x}</div>`;
+  if (sel.page === "type") return back(null) + head("ШАГ 1 ИЗ 3", "КАК ИГРАЕМ") + wrap(
+    card(pick({ page: "mode", online: false }), "🎯 ПОЛИГОН С БОТАМИ", "только ты и боты, своя копия карты", "#3a4a2a") +
+    card(pick({ page: "mode", online: true }), "🌐 МУЛЬТИПЛЕЕР", "живые игроки, боты занимают пустые места", "#2a3a5a"));
+  if (sel.page === "mode") return back("type") + head(`ШАГ 2 ИЗ 3 · ${sel.online ? "МУЛЬТИПЛЕЕР" : "ПОЛИГОН"}`, "РЕЖИМ") + wrap(MODES.order.map((k) => {
+    const M = MODES[k], sub = k === "bomb" ? "атака закладывает, защита обезвреживает · одна жизнь" : `${M.teamSize} на ${M.teamSize} · ${M.tickets} жизней на команду`;
+    return card(pick({ page: "map", mode: k }), `${MODE_ICON[k]} ${M.name}`, sub, k === "bomb" ? "#5a2a1a" : "#3a3326", sel.mode === k);
+  }).join(""));
+  if (sel.page === "map") {
+    const M = MODES[sel.mode] ?? MODES.tdm3;
+    return back("mode") + head(`ШАГ 3 ИЗ 3 · ${M.name}`, "КАРТА") + wrap(Object.entries(MAPS).map(([k, mp]) => {
+      let live = "";
+      if (sel.online) { const st = ctx.world?.places?.[k]?.state; const n = ctx.world?.places?.[k]?.playerCount; if (st?.phase === "live" && n) live = ` · <span style="color:#ff8a6a">идёт ${MODES[st.mode]?.short ?? ""}, игроков ${n}</span>`; }
+      return card(pick({ map: k }), mp.name, mp.blurb + live, MAP_TINT[k] ?? "#3a3326", sel.map === k);
+    }).join("")) + `<div style="margin-top:1.6vh">${sel.map ? `<button onclick="sendAction('go')" style="pointer-events:auto;touch-action:manipulation;background:oklch(0.45 0.16 30 / 0.95);border:2px solid #f3ead8;color:#f3ead8;font-family:inherit;font-weight:900;letter-spacing:4px;font-size:min(20px,3.4vh);padding:min(12px,1.8vh) 34px">▶ В БОЙ · ${MAPS[sel.map]?.name}</button>` : `<div style="opacity:.7;font-size:min(12px,2vh)">выбери карту</div>`}</div>`;
+  }
+  return null;
+}
+function mainMenu(ctx, P, people, s) {
+  const page = pages(ctx, s), inFight = !!(s.pick && s.team), M = MODES[P.mode] ?? MODES.tdm3, mp = MAPS[String(ctx.place?.mintedFrom ?? ctx.place?.id ?? "main").replace(/-solo$/, "")] ?? MAPS.main;
   const btn = (label, on, main) => `<button ${on} style="pointer-events:auto;touch-action:none;display:block;width:${main ? "min(260px,62vw)" : "min(200px,50vw)"};margin:${main ? "0 0 1.4vh" : "0 0 1vh"};padding:${main ? "min(14px,2vh)" : "min(9px,1.3vh)"} 0;background:${main ? "oklch(0.45 0.16 30 / 0.92)" : "#1a160fcc"};border:${main ? 2 : 1}px solid ${main ? "#f3ead8" : "#c8b08a88"};color:#f3ead8;font-family:inherit;font-size:${main ? "min(22px,3.4vh)" : "min(14px,2.4vh)"};font-weight:800;letter-spacing:${main ? 4 : 2}px;text-align:left;padding-left:18px">${label}</button>`;
-  return `<style>@keyframes mm-in{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:none}}@keyframes mm-blink{50%{opacity:.35}}@media (pointer:coarse){.mm-key{display:none}}@media (max-height:640px){.mm-emb{width:min(80px,13vh)!important;height:min(80px,13vh)!important}.mm-title{font-size:min(30px,11vh)!important}.mm-btns{display:flex;gap:8px;flex-wrap:wrap}.mm-btns button{width:auto!important;margin:0!important;padding:9px 16px!important;font-size:14px!important;letter-spacing:2px!important}}</style>
-  <div style="position:fixed;inset:0;font-family:inherit;color:#f3ead8;text-shadow:0 2px 4px #000c;background:linear-gradient(90deg,#0b0906f2 0%,#0b0906c0 38%,#0b090630 70%,transparent 100%),linear-gradient(0deg,#000a,transparent 30%)">
-    <div style="position:absolute;left:max(5vw,12px);top:50%;transform:translateY(-50%);max-width:min(78vw,calc(100vw - 70px));animation:mm-in .6s ease-out both">
-      <img class="mm-emb" src="${EMBLEM}" style="width:min(120px,15vh);height:min(120px,15vh);filter:invert(1) sepia(.35) brightness(.9) drop-shadow(0 0 10px #000);opacity:.92">
-      <div style="font-size:min(12px,2vh);letter-spacing:4px;color:#c8b08a;margin-top:4px">ОТРЯД АЛЬФА · 3 НА 3</div>
+  const home = `<img class="mm-emb" src="${EMBLEM}" style="width:min(120px,15vh);height:min(120px,15vh);filter:invert(1) sepia(.35) brightness(.9) drop-shadow(0 0 10px #000);opacity:.92">
+      <div style="font-size:min(12px,2vh);letter-spacing:4px;color:#c8b08a;margin-top:4px">${inFight ? `${mp.name} · ${M.name}` : "ОТРЯД АЛЬФА"}</div>
       <div class="mm-title" style="font-size:min(44px,8.5vw,7vh);font-weight:900;letter-spacing:4px;line-height:1.05;margin:4px 0">ОПЕРАЦИЯ<br>ТИШИНА</div>
       <div style="width:220px;height:2px;background:linear-gradient(90deg,oklch(0.72 0.17 30),transparent);margin:1vh 0 2.2vh"></div>
-      <div class="mm-btns">${btn("▶ ИГРАТЬ", `onpointerdown="padDown(event,'play')" onpointerup="padUp(event,'play')" onpointercancel="padUp(event,'play')"`, true)}
-      ${live ? btn("■ СТОП МАТЧ", `onpointerdown="padDown(event,'stop')" onpointerup="padUp(event,'stop')" onpointercancel="padUp(event,'stop')"`) : btn(ph === "over" ? "⚔ НОВЫЙ МАТЧ" : "⚔ НАЧАТЬ МАТЧ", `onpointerdown="padDown(event,'start')" onpointerup="padUp(event,'start')" onpointercancel="padUp(event,'start')"`)}
+      <div class="mm-btns">${inFight ? btn("▶ ПРОДОЛЖИТЬ", `onpointerdown="padDown(event,'play')" onpointerup="padUp(event,'play')" onpointercancel="padUp(event,'play')"`, true) + btn("⚔ СМЕНИТЬ РЕЖИМ", pick({ page: "type" })) : btn("▶ ИГРАТЬ", pick({ page: "type" }), true)}
       ${btn("⚙ КНОПКИ", `onclick="padDown(event,'play');padUp(event,'play');padSet({ edit: true })"`)}
       ${btn("⌨ КЛАВИШИ", `onclick="padSet({ keys: true })"`)}
       ${btn("⛶ ЭКРАН", FS)}</div>
-      <div style="font-size:min(11px,1.9vh);opacity:.7;margin-top:1.2vh;letter-spacing:1px">${live ? `<span style="color:oklch(0.72 0.17 30);animation:mm-blink 1.4s infinite">●</span> идёт бой · раунд ${P.round ?? 1}` : "база ждёт · бой начнётся по твоей команде"} · бойцов здесь: ${people}</div>
-    </div>
+      <div style="font-size:min(11px,1.9vh);opacity:.7;margin-top:1.2vh;letter-spacing:1px">${inFight ? `<span style="color:oklch(0.72 0.17 30);animation:mm-blink 1.4s infinite">●</span> идёт бой · раунд ${P.round ?? 1}` : "выбери режим и карту"} · бойцов здесь: ${people}</div>`;
+  return `<style>@keyframes mm-in{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:none}}@keyframes mm-blink{50%{opacity:.35}}@media (pointer:coarse){.mm-key{display:none}}@media (max-height:640px){.mm-emb{width:min(80px,13vh)!important;height:min(80px,13vh)!important}.mm-title{font-size:min(30px,11vh)!important}.mm-btns{display:flex;gap:8px;flex-wrap:wrap}.mm-btns button{width:auto!important;margin:0!important;padding:9px 16px!important;font-size:14px!important;letter-spacing:2px!important}}</style>
+  <div style="position:fixed;inset:0;font-family:inherit;color:#f3ead8;text-shadow:0 2px 4px #000c;background:linear-gradient(90deg,#0b0906f2 0%,#0b0906c0 ${page ? 60 : 38}%,#0b090630 ${page ? 85 : 70}%,transparent 100%),linear-gradient(0deg,#000a,transparent 30%)">
+    <div style="position:absolute;left:max(5vw,12px);top:50%;transform:translateY(-50%);max-width:min(78vw,calc(100vw - 70px));max-height:96vh;overflow:auto;animation:mm-in .5s ease-out both">${page ?? home}</div>
     <div class="mm-key" style="position:absolute;right:70px;bottom:12px;font-size:10px;opacity:.5;letter-spacing:2px">ENTER — ИГРАТЬ</div>
   </div>`;
 }
 const AL = "oklch(0.8 0.12 230)", EN = "oklch(0.72 0.17 30)";
 export default function render(ctx, player) {
   const P = ctx.place.state ?? {}, s = player.state ?? {}, now = ctx.now();
-  if (s.menu !== false) return mainMenu(P, ctx.place.players?.length ?? 1);
+  if (s.menu !== false) return mainMenu(ctx, P, ctx.place.players?.length ?? 1, s);
   const me = s.team ?? "blue", them = me === "blue" ? "red" : "blue";
-  const wins = P.wins ?? { blue: 0, red: 0 }, tk = P.tickets ?? { blue: 20, red: 20 }, max = 20;
+  const M = MODES[P.mode] ?? MODES.tdm3, bombMode = P.mode === "bomb";
+  const wins = P.wins ?? { blue: 0, red: 0 }, tk = P.tickets ?? { blue: 20, red: 20 }, max = M.tickets ?? 20;
   const phase = P.phase ?? "waiting";
   const bar = (n, c, flip) => `<div style="width:120px;height:6px;background:#0007;border:1px solid #fff3;${flip ? "transform:scaleX(-1)" : ""}"><div style="height:100%;width:${(n / max) * 100}%;background:${c}"></div></div>`;
   let h = `<style>.tpad{display:none}@media (pointer:coarse){.tpad{display:block}}</style><div style="position:fixed;inset:0;pointer-events:none;font-family:inherit;color:#f3ead8;text-shadow:0 1px 2px #000a">`;
-  // top: rounds and tickets
-  h += `<div style="position:absolute;top:10px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;background:#1a160fcc;padding:6px 12px;border:1px solid #c8b08a55">
+  // top: rounds, and tickets (team fights) or the clock and the bomb (bomb rounds)
+  const left = P.roundEndsAt ? Math.max(0, Math.ceil((P.roundEndsAt - now) / 1000)) : null, clock = left == null ? "" : `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`;
+  const side = (t) => (t === "red" ? "АТАКА" : "ЗАЩИТА");
+  if (bombMode) h += `<div style="position:absolute;top:10px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:12px;background:#1a160fcc;padding:6px 14px;border:1px solid #c8b08a55">
+    <div style="font-size:11px;color:${AL}">МЫ · ${side(me)}</div>
+    <div style="font-size:22px;font-weight:800;letter-spacing:2px">${wins[me]}<span style="opacity:.5"> : </span>${wins[them]}</div>
+    <div style="font-size:11px;color:${EN}">${side(them)} · ОНИ</div>
+    <div style="font-size:18px;font-weight:800;min-width:52px;text-align:center;color:${P.bomb?.state === "planted" ? "#ff5a3a" : "#f3ead8"}">${P.bomb?.state === "planted" ? "💣 " : ""}${clock}</div></div>
+    <div style="position:absolute;top:58px;left:50%;transform:translateX(-50%);font-size:11px;opacity:.75;text-align:center">РАУНД ${P.round ?? 1} · ДО ${M.roundsToWin} ПОБЕД · ЗАКЛАДКА БОМБЫ</div>`;
+  else h += `<div style="position:absolute;top:10px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;background:#1a160fcc;padding:6px 12px;border:1px solid #c8b08a55">
     <div style="text-align:right"><div style="font-size:11px;color:${AL}">АЛЬФА · ${tk[me]}</div>${bar(tk[me], AL, true)}</div>
     <div style="font-size:22px;font-weight:800;letter-spacing:2px">${wins[me]}<span style="opacity:.5"> : </span>${wins[them]}</div>
     <div><div style="font-size:11px;color:${EN}">${tk[them]} · ПРОТИВНИК</div>${bar(tk[them], EN)}</div></div>
-    <div style="position:absolute;top:64px;left:50%;transform:translateX(-50%);font-size:11px;opacity:.7">РАУНД ${P.round ?? 1} · ДО 3 ПОБЕД</div>`;
+    <div style="position:absolute;top:64px;left:50%;transform:translateX(-50%);font-size:11px;opacity:.7">РАУНД ${P.round ?? 1} · ДО ${M.roundsToWin} ПОБЕД · ${M.name}</div>`;
+  // the bomb: who has it, where it is, the plant / defuse bar and the hold button
+  if (bombMode && P.bomb && phase === "live" && !s.dead) {
+    const B = P.bomb, mp = MAPS[String(ctx.place?.mintedFrom ?? ctx.place?.id ?? "main").replace(/-solo$/, "")] ?? MAPS.main, pos = player.position;
+    const mine = B.carrier === player.id, near = (a, r) => pos && a && Math.hypot(pos.x - a.x, pos.z - a.z) < r;
+    const onSite = mine && Object.values(mp.sites).some((st) => near(st, st.r));
+    const atBomb = B.state === "planted" && me === "blue" && near(B.at, 1.9);
+    let msg = "";
+    if (B.state === "carried") msg = mine ? (onSite ? "ТЫ НА ТОЧКЕ · ДЕРЖИ ДЕЙСТВИЕ, ЧТОБЫ ЗАЛОЖИТЬ" : "💣 БОМБА У ТЕБЯ · НЕСИ НА ТОЧКУ A ИЛИ B") : !B.carrier && B.at ? (me === "red" ? "БОМБА ВЫПАЛА · ПОДБЕРИ ЕЁ" : "БОМБА НА ЗЕМЛЕ") : me === "red" ? `БОМБА У ${B.carrierName ?? "СВОИХ"} · ПРИКРОЙ` : "ЗАЩИЩАЙ ТОЧКИ A И B";
+    else if (B.state === "planted") msg = me === "blue" ? (atBomb ? "ДЕРЖИ ДЕЙСТВИЕ, ЧТОБЫ РАЗМИНИРОВАТЬ" : `БОМБА НА ТОЧКЕ ${B.site} · БЕГИ РАЗМИНИРОВАТЬ`) : `БОМБА ЗАЛОЖЕНА НА ${B.site} · ДЕРЖИ ТОЧКУ`;
+    const prog = B.state === "planted" ? B.dprog : B.prog;
+    h += `<div style="position:absolute;left:50%;top:84px;transform:translateX(-50%);text-align:center;font-size:13px;font-weight:800;letter-spacing:1px;color:${B.state === "planted" ? "#ff8a6a" : "#ffd27a"};background:#000a;padding:4px 12px">${msg}</div>`;
+    if (prog > 0) h += `<div style="position:absolute;left:50%;top:60%;transform:translateX(-50%);width:240px;text-align:center"><div style="font-size:12px;letter-spacing:2px;margin-bottom:4px">${B.state === "planted" ? "РАЗМИНИРОВАНИЕ" : "ЗАКЛАДКА"}</div><div style="height:8px;background:#0009;border:1px solid #fff4"><div style="height:100%;width:${prog * 100}%;background:${B.state === "planted" ? AL : EN}"></div></div></div>`;
+    if (onSite || atBomb) h += `<button onpointerdown="padDown(event,'use')" onpointerup="padUp(event,'use')" onpointercancel="padUp(event,'use')" onpointerleave="padUp(event,'use')" style="pointer-events:auto;touch-action:none;position:absolute;left:50%;top:68%;transform:translateX(-50%);background:${atBomb ? "oklch(0.5 0.13 240 / 0.9)" : "oklch(0.5 0.17 30 / 0.9)"};border:2px solid #f3ead8;border-radius:12px;color:#fff;font-family:inherit;font-weight:900;letter-spacing:2px;font-size:16px;padding:14px 26px;user-select:none;-webkit-user-select:none">${atBomb ? "✂ РАЗМИНИРОВАТЬ" : "💣 ЗАЛОЖИТЬ"} <span class="mm-key" style="opacity:.6;font-size:11px">(E)</span></button>`;
+  }
   // the scope: black tube, the glass, a thin cross with mil dots
   if (s.scoped && !s.dead) h += `<div style="position:absolute;inset:0;background:radial-gradient(circle at 50% 50%, transparent 0, transparent 41vh, #000c 41.5vh, #000 43vh)"></div>
     <div style="position:absolute;left:50%;top:50%;width:84vh;height:84vh;transform:translate(-50%,-50%);border-radius:50%;box-shadow:inset 0 0 6vh #000a">
@@ -128,9 +178,9 @@ export default function render(ctx, player) {
   h += `<div style="position:absolute;left:14px;top:${62}px;font-size:12px;display:flex;flex-direction:column;gap:3px">${feed.map((f) => `<div style="background:#000a;padding:2px 7px"><span style="color:${f.kt === me ? AL : EN}">${f.k}</span> ${f.head ? "⌖" : "▸"} <span style="color:${f.vt === me ? AL : EN}">${f.v}</span></div>`).join("")}</div>`;
   // banners
   const banner = (big, small, c = "#f3ead8") => `<div style="position:absolute;left:0;right:0;top:32%;text-align:center"><div style="display:inline-block;background:#120f0add;border-top:2px solid ${c};border-bottom:2px solid ${c};padding:12px 40px"><div style="font-size:34px;font-weight:800;letter-spacing:3px;color:${c}">${big}</div><div style="font-size:14px;opacity:.85;margin-top:4px">${small}</div></div></div>`;
-  if (phase === "over" && now - (P.waitSince ?? 0) < 5000) h += banner(wins[me] > wins[them] ? "МАТЧ ВЫИГРАН" : "МАТЧ ПРОИГРАН", `${wins[me]} : ${wins[them]} · НАЧАТЬ МАТЧ в углу — ещё раз`, wins[me] > wins[them] ? AL : EN);
-  else if (phase === "ending") h += banner(P.winner === me ? "РАУНД ЗА НАМИ" : "РАУНД ПОТЕРЯН", `счёт ${wins[me]} : ${wins[them]}`, P.winner === me ? AL : EN);
-  if (s.dead) h += `<div style="position:absolute;left:0;right:0;top:58%;text-align:center;font-size:18px;color:#ff8a6a">УБИТ${s.killedBy ? ` · ${s.killedBy.name}` : ""}</div>`;
+  if (phase === "over") h += banner(wins[me] > wins[them] ? "МАТЧ ВЫИГРАН" : "МАТЧ ПРОИГРАН", `${wins[me]} : ${wins[them]} · новый матч через ${Math.max(0, Math.ceil((P.waitSince + 8000 - now) / 1000))} с`, wins[me] > wins[them] ? AL : EN);
+  else if (phase === "ending") h += banner(P.winner === me ? "РАУНД ЗА НАМИ" : "РАУНД ПОТЕРЯН", `${P.why ? P.why + " · " : ""}счёт ${wins[me]} : ${wins[them]}`, P.winner === me ? AL : EN);
+  if (s.dead) h += `<div style="position:absolute;left:0;right:0;top:58%;text-align:center;font-size:18px;color:#ff8a6a">УБИТ${s.killedBy ? ` · ${s.killedBy.name}` : ""}${M.respawn === false && phase === "live" ? `<div style="font-size:13px;opacity:.8;margin-top:4px">вернёшься в следующем раунде</div>` : ""}</div>`;
   h += touchPad(s);
   // the fox is near: one pink button to pat her (F on a keyboard)
   if (s.nearFox) h += `<button onpointerdown="padDown(event,'pet')" onpointerup="padUp(event,'pet')" onpointercancel="padUp(event,'pet')" style="pointer-events:auto;touch-action:none;position:absolute;left:50%;top:66%;transform:translateX(-50%);background:oklch(0.62 0.16 350 / 0.85);border:2px solid #ffd6e6;border-radius:22px;color:#fff;font-size:15px;font-weight:800;letter-spacing:1px;padding:10px 18px;font-family:inherit">🦊 ПОГЛАДИТЬ ЛИСИЧКУ</button>`;
