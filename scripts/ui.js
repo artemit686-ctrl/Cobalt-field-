@@ -13,7 +13,7 @@ export default function render(ctx, player) {
     <div style="text-align:right"><div style="font-size:11px;color:${AL}">АЛЬФА · ${tk[me]}</div>${bar(tk[me], AL, true)}</div>
     <div style="font-size:22px;font-weight:800;letter-spacing:2px">${wins[me]}<span style="opacity:.5"> : </span>${wins[them]}</div>
     <div><div style="font-size:11px;color:${EN}">${tk[them]} · ПРОТИВНИК</div>${bar(tk[them], EN)}</div></div>
-    <div style="position:absolute;top:58px;left:50%;transform:translateX(-50%);font-size:11px;opacity:.7">РАУНД ${P.round ?? 1} · ДО 3 ПОБЕД</div>`;
+    <div style="position:absolute;top:64px;left:50%;transform:translateX(-50%);font-size:11px;opacity:.7">РАУНД ${P.round ?? 1} · ДО 3 ПОБЕД</div>`;
   // crosshair (hidden on the red dot), hitmarker
   if (!s.ads && !s.dead) {
     const g = 7, l = 7;
@@ -50,5 +50,7 @@ export default function render(ctx, player) {
   else if (phase === "over") h += banner(wins[me] > wins[them] ? "МАТЧ ВЫИГРАН" : "МАТЧ ПРОИГРАН", `${wins[me]} : ${wins[them]} · жми ОГОНЬ для нового матча`, wins[me] > wins[them] ? AL : EN);
   else if (phase === "ending") h += banner(P.winner === me ? "РАУНД ЗА НАМИ" : "РАУНД ПОТЕРЯН", `счёт ${wins[me]} : ${wins[them]}`, P.winner === me ? AL : EN);
   if (s.dead) h += `<div style="position:absolute;left:0;right:0;top:58%;text-align:center;font-size:18px;color:#ff8a6a">УБИТ${s.killedBy ? ` · ${s.killedBy.name}` : ""}</div>`;
+  // full screen toggle, top-right corner
+  h += `<button onclick="document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()" style="pointer-events:auto;position:absolute;top:10px;right:14px;background:#1a160fcc;border:1px solid #c8b08a88;color:#f3ead8;font-size:12px;padding:7px 10px;font-family:inherit">⛶ ЭКРАН</button>`;
   return h + `</div>`;
 }
