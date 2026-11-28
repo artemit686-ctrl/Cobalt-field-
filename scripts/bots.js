@@ -169,7 +169,7 @@ export function update(ctx, dt) {
     if (Math.hypot(fx, fz) > 0.01) face(b, m, (Math.atan2(-fx, -fz) * 180) / Math.PI);
     // crouch behind cover while not shooting or reloading
     const wantCrouch = m.inCover && (!target || now < (m.burstPause ?? 0) || m.reloadUntil > now);
-    if (wantCrouch !== !!b.state.crouch) { b.state.crouch = wantCrouch; b.anim.crouch = wantCrouch ? { clip: "cdn/clip-crouch-idle-loop.glb", weight: 3 } : null; }
+    if (wantCrouch !== !!b.state.crouch) { b.state.crouch = wantCrouch; b.anim.crouch = wantCrouch ? { clip: "cdn/clip-crouch-idle-loop.glb", weight: 3 } : null; const g = ctx.getObject(b.id + "/gun"); if (g) g.feetPosition = wantCrouch ? { x: GUN_AT.x, y: 0.82, z: GUN_AT.z - 0.08 } : GUN_AT; } // the rifle sinks to chest height with the crouch
     // the trigger
     if (m.reloadUntil && now >= m.reloadUntil) { m.reloadUntil = 0; m.mag = B.mag; }
     if (!target || m.reloadUntil || now - (m.spotAt ?? now) < B.reactionMs || now < (m.nextShot ?? 0)) continue;
