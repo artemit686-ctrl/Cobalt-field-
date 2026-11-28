@@ -202,7 +202,14 @@ for f, W in rows.items():
     pm.keyframe_insert("location", frame=f); pm.keyframe_insert("rotation_quaternion", frame=f)
 for f in (fs, fs + 1):  # back home, seated
     pm.location = (0, 0, 0); pm.rotation_quaternion = (1, 0, 0, 0); pm.keyframe_insert("location", frame=f); pm.keyframe_insert("rotation_quaternion", frame=f)
-for fcv in C["action"].fcurves:
+def fcurves(act):
+    if hasattr(act, "fcurves"): return list(act.fcurves)
+    out = []
+    for L in act.layers:
+        for st in L.strips:
+            for cb in st.channelbags: out += list(cb.fcurves)
+    return out
+for fcv in fcurves(C["action"]):
     if 'pose.bones["mag"]' in fcv.data_path:
         for kp in fcv.keyframe_points: kp.interpolation = "LINEAR"
 for o in list(bpy.data.objects):
