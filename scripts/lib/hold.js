@@ -1,6 +1,6 @@
 // The rifle held at the shoulder, as everyone else sees a soldier: the carbine rides the body (child "gun"),
 // stock in the right shoulder, barrel straight ahead; the hands reach onto its pistol grip and foregrip.
-// Numbers are her pick: grip 1.32 m up, 0.16 m right, 0.32 m ahead of the body's centre.
+// Numbers are her pick: grip 1.2 m up, 0.16 m right, 0.3 m ahead of the body centre (spetsnaz body, shoulder at 1.26).
 export const GUN_AT = { x: 0.16, y: 1.2, z: -0.3 }; // lowered for the spetsnaz body: stock in the shoulder, cheek on the sight
 // the fingers close round the grip and the handguard (the spetsnaz rig: <Side>Hand<Finger>1..3, curled by roll)
 const CURL = {};
