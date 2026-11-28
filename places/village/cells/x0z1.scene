@@ -1,4 +1,18 @@
 # spawn-scene v2 yaml x0z1
+birch-8:
+  feetPosition: {x: -40, y: {terrain: 0}, z: 64}
+  id: birch-8
+  physics: static
+  primitive: {kind: scripted, params: {h: 9, kind: birch}, script: scripts/gen/village-props.js}
+  rotation: -40
+  tags: [tree]
+birch-9:
+  feetPosition: {x: 30, y: {terrain: 0}, z: 64}
+  id: birch-9
+  physics: static
+  primitive: {kind: scripted, params: {h: 8, kind: birch}, script: scripts/gen/village-props.js}
+  rotation: 30
+  tags: [tree]
 perim-s:
   feetPosition: {x: 0, y: {terrain: 0}, z: 78}
   id: perim-s
