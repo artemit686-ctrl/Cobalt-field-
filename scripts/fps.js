@@ -151,7 +151,7 @@ export function onInput(ctx, input) {
   if (touch) { if (input.pressed.aim) m.adsOn = !m.adsOn; } else m.adsOn = !!input.held.aim;
   if (s.reloading || now < (m.cycleUntil ?? 0)) m.adsOn = s.weapon === "sniper" && !s.reloading ? m.adsOn : false;
   if (!!s.ads !== m.adsOn) s.ads = m.adsOn;
-  if (input.pressed.crouch) s.crouch = !s.crouch;
+  if (input.pressed.crouch && !s.flying) s.crouch = !s.crouch;
   if (input.pressed.jump && s.crouch) s.crouch = false;
   if (input.pressed.reload) startReload(ctx);
   if (P.phase !== "live") return;

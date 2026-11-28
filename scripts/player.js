@@ -3,7 +3,7 @@ import PLAYER from './lib/data/player.yml'
 import C from './lib/data/combat.yml'
 function walkOf(ctx) { return (ctx.self.session['player.js'] ??= {}) }
 // the touch-button editor (scripts/ui.js) sends its edits here as the "pad" action
-const PAD_KEYS = ['fire', 'aim', 'reload', 'jump', 'crouch', 'sprint', 'swap']
+const PAD_KEYS = ['fire', 'aim', 'reload', 'jump', 'crouch', 'sprint', 'swap', 'fly']
 function padEdit(ctx, d) {
   const s = ctx.self.state, pad = { ...(s.pad ?? {}) }
   if (d.edit != null) s.padEdit = !!d.edit
@@ -17,6 +17,8 @@ function padEdit(ctx, d) {
 export function onInput(ctx, input) {
   const s = ctx.self.state
   if (input.pressed.pad && input.actionData?.pad) padEdit(ctx, input.actionData.pad)
+  if (input.pressed.fly && !s.dead) { s.flying = !s.flying; if (s.flying) s.crouch = false }
+  if (s.dead && s.flying) s.flying = false
   const facingSin = input.axes.aimYawSin ?? 0, facingCos = input.axes.aimYawCos ?? 1
   const moveX = input.axes.moveX ?? 0, moveZ = input.axes.moveZ ?? 0
   const mag = Math.hypot(moveX, moveZ), nx = mag > 1 ? moveX / mag : moveX, nz = mag > 1 ? moveZ / mag : moveZ
@@ -30,6 +32,13 @@ export function onInput(ctx, input) {
   if (!!s.sprint !== want) s.sprint = want
   const k = s.dead ? 0 : want ? PLAYER.runSpeed / PLAYER.walkSpeed : s.crouch ? C.crouchSpeed : s.ads ? C.adsSpeed : 1
   walkOf(ctx).moveIntent = { x: (facingCos * nx - facingSin * nz) * PLAYER.walkSpeed * k, z: -(facingSin * nx + facingCos * nz) * PLAYER.walkSpeed * k }
+  // flight: stick flies where you look, ПРЫЖОК held climbs, ПРИСЕД held sinks (her pick: 9 m/s level, 6 m/s up/down)
+  if (s.flying) {
+    const w2 = walkOf(ctx), F = 9 / PLAYER.walkSpeed
+    w2.moveIntent = { x: w2.moveIntent.x * F / k, z: w2.moveIntent.z * F / k }
+    w2.flyY = (input.held.jump ? 6 : 0) - (input.held.crouch ? 6 : 0)
+    return
+  }
   if (input.pressed.jump && ctx.self.grounded && !ctx.self.parent && !s.dead) {
     const v = ctx.self.velocity
     ctx.self.velocity = { x: v.x, y: PLAYER.jumpSpeed, z: v.z }
@@ -43,6 +52,11 @@ export function update(ctx, dt) {
   const along = intent.x * v.x + intent.z * v.z > 0 || (v.x === 0 && v.z === 0 && (intent.x !== 0 || intent.z !== 0))
   const step = (along ? PLAYER.acceleration : PLAYER.deceleration) * dt
   const dx = intent.x - v.x, dz = intent.z - v.z, gap = Math.hypot(dx, dz), k = gap > step ? step / gap : 1
+  if (ctx.self.state.flying) {
+    const w = walkOf(ctx), a = Math.min(1, dt * 4), fy = w.flyY ?? 0
+    ctx.self.velocity = { x: v.x + (intent.x - v.x) * a, y: v.y + (fy - v.y) * a, z: v.z + (intent.z - v.z) * a }
+    return
+  }
   const vx = v.x + dx * k, vz = v.z + dz * k
   ctx.self.velocity = { x: vx, y: v.y + ctx.place.gravity.y * dt, z: vz }
 }

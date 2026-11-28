@@ -10,6 +10,7 @@ const PAD = {
   crouch: { label: "ПРИСЕД", x: 55, y: 89, d: 62 },
   sprint: { label: "БЕГ", x: 67, y: 62, d: 60 },
   swap: { label: "СМЕНА", x: 91, y: 62, d: 58 },
+  fly: { label: "ПОЛЁТ", x: 91, y: 38, d: 58 },
 };
 let grab = null; // { k, x, y } while a finger drags a button in the editor
 export function padDown(e, k) { e.preventDefault(); sendAction(k, undefined, { down: true }); }
@@ -27,7 +28,7 @@ function touchPad(s) {
   let h = `<div class="tpad" style="position:absolute;inset:0">`;
   for (const [k, b] of Object.entries(PAD)) {
     const at = grab?.k === k ? grab : L[k] ?? b, d = Math.round(b.d * size);
-    const on = k === "aim" ? s.ads : k === "crouch" ? s.crouch : k === "sprint" ? s.sprint : false;
+    const on = k === "aim" ? s.ads : k === "crouch" ? s.crouch : k === "sprint" ? s.sprint : k === "fly" ? s.flying : false;
     const bg = b.hot ? `oklch(0.45 0.16 30 / ${alpha})` : on ? `oklch(0.62 0.1 75 / ${alpha})` : `oklch(0.22 0.02 80 / ${alpha * 0.8})`;
     const ev = edit
       ? `onpointerdown="padGrab(event,'${k}')" onpointermove="padMove(event)" onpointerup="padDrop()" onpointercancel="padDrop()"`
