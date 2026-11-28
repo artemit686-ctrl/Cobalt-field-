@@ -644,7 +644,7 @@ export function update(ctx, dt) {
   if (m.tpWeapon !== tpKey && ctx.getObject(ctx.self.id + "/gun")) { m.tpWeapon = tpKey; showWeapon(ctx, ctx.self.id, s.weapon, skin); }
   // the viewmodel, mine alone
   // a viewmodel from an older build (left hand baked into the gun) is replaced once
-  const VM = 7 + ({ sniper: 100, ak74: 200, pm: 300, glock: 400, mp5: 500, saiga: 600 }[s.weapon] ?? 0) + "|" + skin, RF = RIFLES[s.weapon] ?? RIFLES.m4;
+  const VM = 8 + ({ sniper: 100, ak74: 200, pm: 300, glock: 400, mp5: 500, saiga: 600 }[s.weapon] ?? 0) + "|" + skin, RF = RIFLES[s.weapon] ?? RIFLES.m4;
   if (m.gunId && m.vm !== VM) { for (const id of [m.gunId, m.handId, m.magId, m.rArmId]) if (id && ctx.getObject(id)) ctx.destroy(id); m.gunId = m.handId = m.magId = m.rArmId = null; }
   if (s.weapon === "sniper" && (!m.gunId || !ctx.getObject(m.gunId) || !m.handId || !ctx.getObject(m.handId))) {
     for (const id of [m.gunId, m.handId, m.magId, m.rArmId]) if (id && ctx.getObject(id)) ctx.destroy(id);
