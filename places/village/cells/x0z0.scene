@@ -1,0 +1,134 @@
+# spawn-scene v2 yaml x0z0
+barn:
+  feetPosition: {x: 35, y: {terrain: 0}, z: 14}
+  id: barn
+  physics: static
+  primitive: {kind: scripted, params: {}, script: scripts/gen/village-barn.js}
+  rotation: 0
+  tags: [building]
+church:
+  feetPosition: {x: -31, y: {terrain: 0}, z: 10}
+  id: church
+  physics: static
+  primitive: {kind: scripted, params: {}, script: scripts/gen/village-church.js}
+  rotation: 0
+  tags: [building]
+izba-e1:
+  feetPosition: {x: 9, y: {terrain: 0}, z: -46}
+  id: izba-e1
+  physics: static
+  primitive: {kind: scripted, params: {d: 5.4, hue: 120, roof: tin, state: whole, w: 6}, script: scripts/gen/village-izba.js}
+  rotation: -90
+  tags: [building]
+izba-e2:
+  feetPosition: {x: 9, y: {terrain: 0}, z: -28}
+  id: izba-e2
+  physics: static
+  primitive: {kind: scripted, params: {d: 5.4, hue: 230, roof: plank, state: collapsed, w: 6.2}, script: scripts/gen/village-izba.js}
+  rotation: -90
+  tags: [building]
+izba-e3:
+  feetPosition: {x: 9, y: {terrain: 0}, z: 32}
+  id: izba-e3
+  physics: static
+  primitive: {kind: scripted, params: {d: 5.6, hue: 260, roof: tin, state: whole, w: 6}, script: scripts/gen/village-izba.js}
+  rotation: -90
+  tags: [building]
+izba-e4:
+  feetPosition: {x: 9, y: {terrain: 0}, z: 46}
+  id: izba-e4
+  physics: static
+  primitive: {kind: scripted, params: {d: 5.4, hue: 30, roof: plank, state: burnt, w: 6.4}, script: scripts/gen/village-izba.js}
+  rotation: -90
+  tags: [building]
+izba-m1:
+  feetPosition: {x: -13, y: {terrain: 0}, z: -1}
+  id: izba-m1
+  physics: static
+  primitive: {kind: scripted, params: {d: 5.4, hue: 210, roof: plank, state: whole, w: 6}, script: scripts/gen/village-izba.js}
+  rotation: 0
+  tags: [building]
+izba-m2:
+  feetPosition: {x: 13, y: {terrain: 0}, z: -1}
+  id: izba-m2
+  physics: static
+  primitive: {kind: scripted, params: {d: 5.4, hue: 140, roof: tin, state: whole, w: 6}, script: scripts/gen/village-izba.js}
+  rotation: 0
+  tags: [building]
+izba-w1:
+  feetPosition: {x: -9, y: {terrain: 0}, z: -40}
+  id: izba-w1
+  physics: static
+  primitive: {kind: scripted, params: {d: 5.4, hue: 230, roof: plank, state: whole, w: 6}, script: scripts/gen/village-izba.js}
+  rotation: 90
+  tags: [building]
+izba-w2:
+  feetPosition: {x: -9, y: {terrain: 0}, z: -22}
+  id: izba-w2
+  physics: static
+  primitive: {kind: scripted, params: {d: 5.6, hue: 150, roof: tin, state: burnt, w: 6.4}, script: scripts/gen/village-izba.js}
+  rotation: 90
+  tags: [building]
+izba-w3:
+  feetPosition: {x: -9, y: {terrain: 0}, z: 30}
+  id: izba-w3
+  physics: static
+  primitive: {kind: scripted, params: {d: 5.4, hue: 200, roof: plank, state: whole, w: 6}, script: scripts/gen/village-izba.js}
+  rotation: 90
+  tags: [building]
+izba-w4:
+  feetPosition: {x: -9, y: {terrain: 0}, z: 44}
+  id: izba-w4
+  physics: static
+  primitive: {kind: scripted, params: {d: 5.2, hue: 20, roof: tin, state: collapsed, w: 5.6}, script: scripts/gen/village-izba.js}
+  rotation: 90
+  tags: [building]
+perim-e:
+  feetPosition: {x: 58, y: {terrain: 0}, z: 0}
+  id: perim-e
+  physics: static
+  primitive: {kind: scripted, params: {h: 3.4, kind: palisade, len: 157}, script: scripts/gen/village-props.js}
+  rotation: -90
+  tags: [perimeter]
+perim-w:
+  feetPosition: {x: -58, y: {terrain: 0}, z: 0}
+  id: perim-w
+  physics: static
+  primitive: {kind: scripted, params: {h: 3.4, kind: palisade, len: 157}, script: scripts/gen/village-props.js}
+  rotation: 90
+  tags: [perimeter]
+ruin-e:
+  feetPosition: {x: 40, y: {terrain: 0}, z: -32}
+  id: ruin-e
+  physics: static
+  primitive: {kind: scripted, params: {d: 7, h: 3.4, stairs: true, w: 9}, script: scripts/gen/building.js}
+  rotation: 0
+  tags: [building]
+ruin-w:
+  feetPosition: {x: -40, y: {terrain: 0}, z: -30}
+  id: ruin-w
+  physics: static
+  primitive: {kind: scripted, params: {d: 8, h: 3.4, ruined: true, w: 10}, script: scripts/gen/building.js}
+  rotation: 0
+  tags: [building]
+site-letter-a:
+  feetPosition: {x: -20, y: {terrain: 0.05}, z: 10}
+  id: site-letter-a
+  rotation: {pitch: -90, roll: 0, yaw: 0}
+  tags: [site-letter]
+  vector: "<svg viewBox='0 0 100 100' width='3.2m'><path d='M15 92 L42 8 L58 8 L85 92 L67 92 L61 72 L39 72 L33 92 Z M44 58 L56 58 L50 34 Z' fill='#ece4cc' fill-opacity='0.78' fill-rule='evenodd'/><path d='M30 30 L46 26' stroke='#5a4a32' stroke-opacity='0.55' stroke-width='3' stroke-linecap='round'/><path d='M60 64 L72 70' stroke='#5a4a32' stroke-opacity='0.55' stroke-width='3' stroke-linecap='round'/><path d='M40 80 L52 84' stroke='#5a4a32' stroke-opacity='0.55' stroke-width='3' stroke-linecap='round'/><path d='M24 60 L30 52' stroke='#5a4a32' stroke-opacity='0.55' stroke-width='3' stroke-linecap='round'/><path d='M64 20 L70 30' stroke='#5a4a32' stroke-opacity='0.55' stroke-width='3' stroke-linecap='round'/></svg>"
+site-letter-b:
+  feetPosition: {x: 22, y: {terrain: 0.05}, z: 14}
+  id: site-letter-b
+  rotation: {pitch: -90, roll: 0, yaw: 0}
+  tags: [site-letter]
+  vector: "<svg viewBox='0 0 100 100' width='3.2m'><path d='M22 8 H58 C80 8 84 44 64 48 C88 52 84 92 58 92 H22 Z M38 22 V42 H56 C66 42 66 22 56 22 Z M38 56 V78 H58 C70 78 70 56 58 56 Z' fill='#ece4cc' fill-opacity='0.78' fill-rule='evenodd'/><path d='M30 30 L46 26' stroke='#5a4a32' stroke-opacity='0.55' stroke-width='3' stroke-linecap='round'/><path d='M60 64 L72 70' stroke='#5a4a32' stroke-opacity='0.55' stroke-width='3' stroke-linecap='round'/><path d='M40 80 L52 84' stroke='#5a4a32' stroke-opacity='0.55' stroke-width='3' stroke-linecap='round'/><path d='M24 60 L30 52' stroke='#5a4a32' stroke-opacity='0.55' stroke-width='3' stroke-linecap='round'/><path d='M64 20 L70 30' stroke='#5a4a32' stroke-opacity='0.55' stroke-width='3' stroke-linecap='round'/></svg>"
+village-leaves:
+  feetPosition: {x: 0, z: 0}
+  fx: {script: "fx follow=camera\npop leaves n=?ultra:420|high:220|medium:90|low:30|120 on=box(40,10,40).c(6) wrap=40;12;40 life=6..9 v=<0,-.7,0>+wind()*.5 size=.06..0.11 acc=curl(.6)*.8 col=<.72,.34,.1>..<.86,.6,.18> a=0>.9:.1>.9:.9>0 sz=$size rot=spin(2) r=sprite(leaf,alpha)\npop motes n=?ultra:120|high:60|0 on=box(30,4,30).c(1.5) wrap=30;4;30 life=4..7 v=wind()*.2 size=.015..0.03 acc=curl(.3)*.3 col=hdr(2,1.5,.8) a=0>.5:.5>0 sz=$size r=sprite(mote,add)"}
+  id: village-leaves
+  tags: [weather]
+village-wind:
+  audio: {bus: Ambience, clip: cdn/moodboard-realistic-gritty/sfx-wind-in-dry-grass-distant-crows-loop.mp3, gain: 0.15, loop: true, spatial: false}
+  feetPosition: {x: 0, y: 2, z: 0}
+  id: village-wind

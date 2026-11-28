@@ -1,0 +1,8 @@
+# spawn-scene v2 yaml x0z1
+perim-s:
+  feetPosition: {x: 0, y: {terrain: 0}, z: 78}
+  id: perim-s
+  physics: static
+  primitive: {kind: scripted, params: {h: 3.4, kind: palisade, len: 117}, script: scripts/gen/village-props.js}
+  rotation: 180
+  tags: [perimeter]
