@@ -62,8 +62,8 @@ pop dust n=?mobile:25|50 on=box(6,3,4).c(1.5) life=4..8 v=sdir()*.03 size=.01..0
 }
 function menuStage(ctx, m, now) {
   const L = { audience: "local", scope: "session" }, S = STAGE;
-  if (!m.stage || m.stageV !== 5 || !m.menuSoldier || !ctx.getObject(m.menuSoldier)) {
-    m.stageV = 5;
+  if (!m.stage || m.stageV !== 6 || !m.menuSoldier || !ctx.getObject(m.menuSoldier)) {
+    m.stageV = 6;
     for (const id of m.stage ?? []) if (ctx.getObject(id)) ctx.destroy(id);
     m.stage = [
       ctx.spawn({ ...L, feetPosition: { x: S.x, y: S.y - 0.3, z: S.z }, primitive: { kind: "cylinder", radiusTop: 1.6, radiusBottom: 1.8, height: 0.3, radialSegments: 40 }, material: { color: "#23241f", roughness: 0.6, metalness: 0.5 } }),
@@ -87,7 +87,10 @@ function menuStage(ctx, m, now) {
   m.animLast = i; const A = MENU_ANIMS[i]; m.animUntil = now + A.sec * 1000;
   const sol = ctx.getObject(m.menuSoldier), gun = ctx.getObject(m.menuSoldier + "/gun");
   if (!sol) return;
-  sol.anim.base = { clip: A.clip, loop: !!A.loop, weight: 1 };
+  // the calm stand barely breathes (creator's ask): the idle held still, with a faint, slowed copy of it laid under it
+  const calm = i === 0;
+  sol.anim.base = calm ? { clip: A.clip, loop: true, weight: 1, speed: 0, time: 0.5 } : { clip: A.clip, loop: !!A.loop, weight: 1, speed: 1 };
+  sol.anim.sway = calm ? { clip: A.clip, loop: true, weight: 0.18, speed: 0.6 } : null;
   if (gun && gun.visible !== false) gun.visible = false;
   sol.bones = null;
 }
