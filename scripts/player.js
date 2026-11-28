@@ -3,7 +3,7 @@ import PLAYER from './lib/data/player.yml'
 import C from './lib/data/combat.yml'
 function walkOf(ctx) { return (ctx.self.session['player.js'] ??= {}) }
 // the touch-button editor (scripts/ui.js) sends its edits here as the "pad" action
-const PAD_KEYS = ['fire', 'aim', 'reload', 'jump', 'crouch', 'sprint']
+const PAD_KEYS = ['fire', 'aim', 'reload', 'jump', 'crouch', 'sprint', 'swap']
 function padEdit(ctx, d) {
   const s = ctx.self.state, pad = { ...(s.pad ?? {}) }
   if (d.edit != null) s.padEdit = !!d.edit

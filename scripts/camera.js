@@ -11,10 +11,10 @@ export function update(ctx, dt) {
   c.eye = (c.eye ?? goal) + (goal - (c.eye ?? goal)) * Math.min(1, dt * 10)
   const pos = target.feetPosition
   ctx.self.feetPosition = { x: pos.x, y: pos.y + c.eye, z: pos.z }
-  const fovGoal = st.ads ? 50 : 70
-  c.fov = (c.fov ?? 70) + (fovGoal - (c.fov ?? 70)) * Math.min(1, dt * 12)
+  const fovGoal = st.scoped ? 14 : st.ads ? 50 : 70
+  c.fov = st.scoped && c.fov > 30 ? fovGoal : (c.fov ?? 70) + (fovGoal - (c.fov ?? 70)) * Math.min(1, dt * 12)
   ctx.self.fov = c.fov
-  ctx.self.sensitivity = st.ads ? 1.9 : 3
+  ctx.self.sensitivity = st.scoped ? 0.75 : st.ads ? 1.9 : 3
   const view = ctx.self.view
   // recoil climb: the gun's session sums it, the eye takes it once
   const fps = ctx.player?.session?.fps

@@ -9,6 +9,7 @@ const PAD = {
   jump: { label: "ПРЫЖОК", x: 91, y: 89, d: 62 },
   crouch: { label: "ПРИСЕД", x: 55, y: 89, d: 62 },
   sprint: { label: "БЕГ", x: 67, y: 62, d: 60 },
+  swap: { label: "СМЕНА", x: 91, y: 62, d: 58 },
 };
 let grab = null; // { k, x, y } while a finger drags a button in the editor
 export function padDown(e, k) { e.preventDefault(); sendAction(k, undefined, { down: true }); }
@@ -61,6 +62,14 @@ export default function render(ctx, player) {
     <div style="font-size:22px;font-weight:800;letter-spacing:2px">${wins[me]}<span style="opacity:.5"> : </span>${wins[them]}</div>
     <div><div style="font-size:11px;color:${EN}">${tk[them]} · ПРОТИВНИК</div>${bar(tk[them], EN)}</div></div>
     <div style="position:absolute;top:64px;left:50%;transform:translateX(-50%);font-size:11px;opacity:.7">РАУНД ${P.round ?? 1} · ДО 3 ПОБЕД</div>`;
+  // the scope: black tube, the glass, a thin cross with mil dots
+  if (s.scoped && !s.dead) h += `<div style="position:absolute;inset:0;background:radial-gradient(circle at 50% 50%, transparent 0, transparent 41vh, #000c 41.5vh, #000 43vh)"></div>
+    <div style="position:absolute;left:50%;top:50%;width:84vh;height:84vh;transform:translate(-50%,-50%);border-radius:50%;box-shadow:inset 0 0 6vh #000a">
+      <div style="position:absolute;left:0;right:0;top:50%;height:1px;background:#000"></div><div style="position:absolute;top:0;bottom:0;left:50%;width:1px;background:#000"></div>
+      <div style="position:absolute;left:0;width:30%;top:50%;height:3px;margin-top:-1px;background:#000"></div><div style="position:absolute;right:0;width:30%;top:50%;height:3px;margin-top:-1px;background:#000"></div>
+      <div style="position:absolute;bottom:0;height:30%;left:50%;width:3px;margin-left:-1px;background:#000"></div>
+      ${[-3, -2, -1, 1, 2, 3].map((i) => `<div style="position:absolute;left:calc(50% + ${i * 4}vh - 2px);top:calc(50% - 2px);width:4px;height:4px;border-radius:50%;background:#000"></div><div style="position:absolute;top:calc(50% + ${i * 4}vh - 2px);left:calc(50% - 2px);width:4px;height:4px;border-radius:50%;background:#000"></div>`).join("")}
+      <div style="position:absolute;left:50%;top:50%;width:3px;height:3px;margin:-1px;background:#e0302a;border-radius:50%"></div></div>`;
   // crosshair (hidden on the red dot), hitmarker
   if (!s.ads && !s.dead) {
     const g = 7, l = 7;
@@ -80,12 +89,13 @@ export default function render(ctx, player) {
     h += `<div style="position:absolute;left:50%;top:50%;width:0;height:0;transform:rotate(${rel}deg)"><div style="position:absolute;left:-26px;top:-120px;width:52px;height:14px;border-radius:50% 50% 0 0;border-top:4px solid rgba(255,60,40,${op})"></div></div>`;
   }
   // health and ammo, bottom-left (right side belongs to the thumb buttons)
-  const hp = Math.max(0, Math.round(s.hp ?? 100)), mag = s.mag ?? 30, res = s.reserve ?? 360;
+  const hp = Math.max(0, Math.round(s.hp ?? 100)), mag = s.mag ?? 30, res = s.reserve ?? 360, sn = s.weapon === "sniper", cap = sn ? 5 : 30;
   h += `<div style="position:absolute;left:18px;bottom:150px;background:#1a160fcc;border:1px solid #c8b08a55;padding:8px 10px;min-width:170px">
     <div style="display:flex;justify-content:space-between;font-size:12px"><span>ЗДОРОВЬЕ</span><span>${hp}</span></div>
     <div style="height:7px;background:#0008;margin:3px 0 8px"><div style="height:100%;width:${hp}%;background:${hp < 35 ? "#e5483a" : "#d8c49a"}"></div></div>
-    <div style="display:flex;align-items:flex-end;gap:8px"><span style="font-size:30px;font-weight:800;line-height:1;color:${mag <= 5 ? "#ff6a4a" : "#f3ead8"}">${mag}</span><span style="opacity:.7">/ ${res}</span></div>
-    <div style="display:flex;gap:2px;margin-top:5px">${Array.from({ length: 30 }, (_, i) => `<div style="width:3px;height:9px;background:${i < mag ? "#d8b46a" : "#ffffff22"}"></div>`).join("")}</div>
+    <div style="font-size:11px;letter-spacing:2px;opacity:.8;margin-bottom:2px">${sn ? "СНАЙПЕРКА · ЗАТВОР" : "M4 · АВТОМАТ"} <span style="opacity:.6">[Q / СМЕНА]</span></div>
+    <div style="display:flex;align-items:flex-end;gap:8px"><span style="font-size:30px;font-weight:800;line-height:1;color:${mag <= (sn ? 1 : 5) ? "#ff6a4a" : "#f3ead8"}">${mag}</span><span style="opacity:.7">/ ${res}</span></div>
+    <div style="display:flex;gap:2px;margin-top:5px">${Array.from({ length: cap }, (_, i) => `<div style="width:${sn ? 8 : 3}px;height:9px;background:${i < mag ? "#d8b46a" : "#ffffff22"}"></div>`).join("")}</div>
     ${s.reloading ? `<div style="font-size:12px;color:#ffd27a;margin-top:4px">ПЕРЕЗАРЯДКА…</div>` : s.mag === 0 ? `<div style="font-size:12px;color:#ff6a4a;margin-top:4px">ПУСТО · ПЕРЕЗАРЯДИ</div>` : ""}
     ${s.crouch ? `<div style="font-size:11px;opacity:.7;margin-top:3px">ПРИСЕД</div>` : ""}</div>`;
   // kill feed, top-left

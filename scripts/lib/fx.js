@@ -16,6 +16,10 @@ export const STRIKE = `fx
 pop puff burst=3..4 life=.25..0.45 v=<%normal|0,1,0>*(1..2.5)+sdir()*.8 size=.08..0.16 acc=drag(3) col=<.38,.34,.28> a=.8>0 sz=$size*(.7>1.6) r=sprite(smoke-puff,alpha)
 pop thread burst=3 life=.2..0.35 v=sdir()*(1.5..3) size=.012 acc=grav() col=<.3,.28,.2> a=1>0 r=sprite(stalk,alpha,velocity,.015)`;
 export const SND = {
+  sniper: "cdn/moodboard-realistic-gritty/sfx-sniper-rifle-shot-heavy-boom.mp3",
+  bolt: "cdn/moodboard-realistic-gritty/sfx-bolt-action-rifle-cycle-click-clack.mp3",
+  boltReload: "cdn/moodboard-realistic-gritty/sfx-bolt-action-rifle-loading-rounds.mp3",
+  swap: "cdn/moodboard-realistic-gritty/sfx-weapon-swap-rifle-shoulder-rattle.mp3",
   shot: "cdn/moodboard-realistic-gritty/sfx-rifle-shot-sharp-crack.mp3",
   far: "cdn/moodboard-realistic-gritty/sfx-rifle-shot-distant-echo.mp3",
   reload: "cdn/moodboard-realistic-gritty/sfx-rifle-reload-magazine-swap.mp3",

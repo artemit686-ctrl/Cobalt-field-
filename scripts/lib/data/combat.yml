@@ -15,6 +15,17 @@ regenDelayMs: 5000
 regenPerSec: 20
 crouchSpeed: 0.45
 adsSpeed: 0.55
+sniper:            # the creator's sniper rifle, a Mosin's bolt (her picks, 2026-11-28)
+  mag: 5
+  reserve: 40
+  rateMs: 200
+  cycleMs: 1000    # the bolt after each shot
+  dmg: 90          # body: a hit and a scratch drops him
+  headDmg: 200
+  range: 400
+  spreadHip: 5.0
+  spreadAds: 0.0
+  reloadMs: 3000
 bot:
   hp: 100
   dmg: 13
