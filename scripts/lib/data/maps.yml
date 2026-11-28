@@ -32,3 +32,10 @@ range:
   blurb: ровное поле, боты просто стоят
   spawns: { blue: { x: 0, z: 6 }, red: { x: 0, z: 6 } }
   sites: {}
+mirage:
+  name: МИРАЖ
+  ready: true
+  bombOnly: true   # only the bomb mode plays here
+  blurb: пыльный городок на ближнем востоке, полдень
+  spawns: { blue: { x: 0, z: 62 }, red: { x: 0, z: -66 } }
+  sites: { A: { x: -30, z: 26, r: 5 }, B: { x: 32, z: 22, r: 5 } }
