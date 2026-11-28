@@ -133,7 +133,7 @@ export function geometry(ctx) {
 }
 export function collider(ctx) {
   const p = ctx.params ?? {};
-  if (p.kind === "barrel") return { kind: "cylinder", radius: p.r ?? 0.3, height: p.h ?? 0.9, center: [0, (p.h ?? 0.9) / 2, 0] };
+  if (p.kind === "barrel") return { kind: "cylinder", radiusTop: p.r ?? 0.3, radiusBottom: p.r ?? 0.3, height: p.h ?? 0.9, center: [0, (p.h ?? 0.9) / 2, 0] };
   if (p.kind === "barrier") return { kind: "box", width: p.len ?? 3, height: 0.85, depth: 0.6, center: [0, 0.425, 0] };
   if (p.kind === "wreck") return { kind: "box", width: 1.9, height: 1.45, depth: 4.3, center: [0, 0.72, 0] };
   return { kind: "box", width: p.w ?? 6, height: p.h ?? 2.6, depth: p.d ?? 2.4, center: [0, (p.h ?? 2.6) / 2, 0] };
