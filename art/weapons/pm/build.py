@@ -151,7 +151,7 @@ mn, mx = bounds(magj); mc_ = (mn + mx) / 2
 bmn, bmx = bounds(body)
 info = {"id": "pm", "name": "ПМ", "kind": "pistol",
         "rearSight": g((0, 7.5, 30)), "frontSight": g((0, 148.5, 30)), "muzzle": g((0, 158.3, 15)),
-        "support": g((0, 31.5, -40)), "magOffset": [round(mc_.x, 4), round(mc_.z, 4), round(-mc_.y, 4)],
+        "support": g((0, 31.5, -40)), "magOffset": [round(float(mc_[0]), 4), round(float(mc_[2]), 4), round(float(-mc_[1]), 4)],
         "length": round(float(bmx[1] - bmn[1]), 4), "tris": tris(body), "magTris": tris(magj)}
 print("INFO", json.dumps(info, ensure_ascii=False))
 json.dump(info, open(OUT + "/info.json", "w"), ensure_ascii=False)
