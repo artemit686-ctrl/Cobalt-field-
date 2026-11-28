@@ -13,7 +13,7 @@ const HIP = { x: 0.115, y: -0.225, depth: 0.47 }, HIP_ROT = { yaw: 0, pitch: 3, 
 const g = (ctx) => (ctx.self.session.fps ??= { kick: 0, kickV: 0, swayX: 0, swayY: 0, pullX: 0, pullY: 0, ads: 0, adsOn: false, rel: 0 });
 const lerp = (a, b, t) => a + (b - a) * t;
 // the M4 in rigged arms (art/fp-arms-rig/build.py): one skinned file, clips idle / reload / inspect; offset puts its gun where the old M4 drew
-const FP_M4 = { id: "/cdn/value.ae6e65e05eedc6cbb37f469620f69fbf761259791c4bafe25588d37faad9bfe9.glb", offset: [0, -0.778, 0] };
+const FP_M4 = { id: "/cdn/value.13f830466f4860714bd533cedd7966d87a05d6642f392e600ec6364bdcbee674.glb", offset: [0, -0.778, 0] };
 const R_ARM = { model: "/cdn/value.089517bf1831c4c03f5605b5ad30f959ac1ff5b7ea6adf02ae7f8665a1105f60.glb", at: { x: 0.036, y: -0.09, z: 0.185 }, rot: { yaw: 15, pitch: 18, roll: 0 } };
 const L_ARM = { model: "/cdn/value.7f077292db79768b9b8d20e98b5be2b27d0059e3f1714b625643f2421e369f17.glb", at: { x: -0.035, y: -0.015, z: -0.19 }, rot: { yaw: -30, pitch: 40, roll: -10 } };
 // the creator's sniper rifle (art/sniper/build.py), 1.2 m like a Mosin, the bolt its own piece. Frame: its feet = bottom centre;
@@ -644,7 +644,7 @@ export function update(ctx, dt) {
   if (m.tpWeapon !== tpKey && ctx.getObject(ctx.self.id + "/gun")) { m.tpWeapon = tpKey; showWeapon(ctx, ctx.self.id, s.weapon, skin); }
   // the viewmodel, mine alone
   // a viewmodel from an older build (left hand baked into the gun) is replaced once
-  const VM = 8 + ({ sniper: 100, ak74: 200, pm: 300, glock: 400, mp5: 500, saiga: 600 }[s.weapon] ?? 0) + "|" + skin, RF = RIFLES[s.weapon] ?? RIFLES.m4;
+  const VM = 9 + ({ sniper: 100, ak74: 200, pm: 300, glock: 400, mp5: 500, saiga: 600 }[s.weapon] ?? 0) + "|" + skin, RF = RIFLES[s.weapon] ?? RIFLES.m4;
   if (m.gunId && m.vm !== VM) { for (const id of [m.gunId, m.handId, m.magId, m.rArmId]) if (id && ctx.getObject(id)) ctx.destroy(id); m.gunId = m.handId = m.magId = m.rArmId = null; }
   if (s.weapon === "sniper" && (!m.gunId || !ctx.getObject(m.gunId) || !m.handId || !ctx.getObject(m.handId))) {
     for (const id of [m.gunId, m.handId, m.magId, m.rArmId]) if (id && ctx.getObject(id)) ctx.destroy(id);
