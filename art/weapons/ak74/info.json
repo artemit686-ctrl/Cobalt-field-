@@ -1,1 +1,1 @@
-{"id": "ak74", "name": "АК-74М", "kind": "rifle", "rearSight": [0, 0.087, -0.172], "frontSight": [0, 0.088, -0.535], "muzzle": [0, 0.03, -0.64], "support": [0, -0.01, -0.25], "magOffset": [0, -0.1, -0.13], "length": 1.05, "tris": 13604, "magTris": 1728}
+{"id": "ak74", "name": "АК-74М", "kind": "rifle", "rearSight": [0, 0.087, -0.172], "frontSight": [0, 0.088, -0.535], "muzzle": [0, 0.03, -0.64], "support": [0, -0.01, -0.25], "magOffset": [0, -0.1, -0.13], "length": 1.05, "tris": 13604, "magTris": 1184}

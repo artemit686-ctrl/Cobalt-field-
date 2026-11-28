@@ -87,18 +87,22 @@ box("butt", (0, -0.395, -0.005), (0.036, 0.022, 0.14), PLUM, bev=0.006)
 box("butt_pad", (0, -0.41, -0.005), (0.038, 0.01, 0.145), BLACK, bev=0.004)
 for i in range(5): box("pad_rib", (0, -0.416, -0.06 + i * 0.027), (0.036, 0.003, 0.004), BLACK, bev=0.0008)
 cyl("sling_swivel", (0, -0.38, -0.075), 0.008, 0.004, STEEL2, axis="x", seg=12)
-# the magazine: curved 30-rounder in plum polymer, ribs, steel lips, its own file, same origin
-mag_parts = []
-for i in range(10):
-    t = i / 9; a = math.radians(-8 - t * 22)
-    y = 0.088 + t * 0.065 + t * t * 0.035; z = -0.012 - t * 0.17
-    o = box("mag_seg", (0, y, z), (0.026, 0.07 - t * 0.004, 0.022), PLUM, grp="mag", rot=(math.degrees(a) * 0.9, 0, 0), bev=0.004)
-for i in range(3):
-    t = 0.3 + i * 0.25; y = 0.088 + t * 0.065 + t * t * 0.035 + 0.0; z = -0.012 - t * 0.17
-    box("mag_rib", (0, y, z), (0.028, 0.06, 0.004), PLUM, grp="mag", rot=(-15 - t * 20, 0, 0), bev=0.0015)
-box("mag_lips", (0, 0.085, -0.004), (0.022, 0.05, 0.008), STEEL2, grp="mag", bev=0.001)
-box("mag_round", (0, 0.085, 0.002), (0.008, 0.045, 0.008), mat("brass", (0.55, 0.38, 0.12), 1.0, 0.3), grp="mag", bev=0.002)
-box("mag_floor", (0, 0.19, -0.19), (0.03, 0.074, 0.008), PLUM, grp="mag", rot=(-28, 0, 0), bev=0.003)
+# the magazine: curved 30-rounder in plum polymer, one swept slab (front and back edges two arcs), ribs, steel lips, its own file, same origin
+def qb(a, c, b, n):
+    return [((1-u)**2*a[0] + 2*(1-u)*u*c[0] + u*u*b[0], (1-u)**2*a[1] + 2*(1-u)*u*c[1] + u*u*b[1]) for u in [i/(n-1) for i in range(n)]]
+front = qb((0.118, -0.004), (0.15, -0.09), (0.232, -0.185), 14); back = qb((0.058, -0.004), (0.078, -0.1), (0.162, -0.205), 14)
+prof = front + back[::-1]
+bm = bmesh.new(); vs = [bm.verts.new((-0.013, y, z)) for y, z in prof]; f = bm.faces.new(vs)
+ext = bmesh.ops.extrude_face_region(bm, geom=[f]); bmesh.ops.translate(bm, verts=[v for v in ext["geom"] if isinstance(v, bmesh.types.BMVert)], vec=(0.026, 0, 0))
+bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+me = bpy.data.meshes.new("mag_body"); bm.to_mesh(me); o = bpy.data.objects.new("mag_body", me); bpy.context.collection.objects.link(o); fin(o, PLUM, "mag", bev=0.003)
+for i in range(4):
+    u = 0.25 + i * 0.17; (fy, fz), (by, bz) = qb((0.118, -0.004), (0.15, -0.09), (0.232, -0.185), 101)[int(u*100)], qb((0.058, -0.004), (0.078, -0.1), (0.162, -0.205), 101)[int(u*100)]
+    ang = math.degrees(math.atan2(fz - bz, fy - by))
+    box("mag_rib", (0, (fy + by) / 2, (fz + bz) / 2), (0.028, math.hypot(fy - by, fz - bz) * 0.92, 0.004), PLUM, grp="mag", rot=(ang, 0, 0), bev=0.0012)
+box("mag_lips", (0, 0.088, 0.0), (0.02, 0.055, 0.008), STEEL2, grp="mag", bev=0.001)
+cyl("mag_round", (0, 0.09, 0.006), 0.0028, 0.04, mat("brass", (0.55, 0.38, 0.12), 1.0, 0.3), grp="mag", seg=12)
+box("mag_floor", (0, 0.198, -0.198), (0.03, 0.078, 0.008), PLUM, grp="mag", rot=(-28, 0, 0), bev=0.003)
 def export(names, path):
     bpy.ops.object.select_all(action="DESELECT")
     for o in names: o.select_set(True)
@@ -109,6 +113,7 @@ def export(names, path):
     bpy.ops.object.select_all(action="DESELECT")
     for o in names: o.select_set(True)
     bpy.context.view_layer.objects.active = names[0]; bpy.ops.object.join(); j = bpy.context.object
+    bpy.context.scene.cursor.location = (0, 0, 0); bpy.ops.object.origin_set(type="ORIGIN_CURSOR")   # the origin stays the grip, not the first part
     bpy.ops.object.shade_smooth_by_angle(angle=math.radians(35)) if hasattr(bpy.ops.object, "shade_smooth_by_angle") else bpy.ops.object.shade_smooth()
     tris = sum(len(p.vertices) - 2 for p in j.data.polygons)
     bpy.ops.export_scene.gltf(filepath=path, use_selection=True, export_format="GLB", export_yup=True, export_apply=True)
