@@ -114,6 +114,6 @@ export default function render(ctx, player) {
   // settings: move and size the touch buttons, keys in Spawn's settings
   h += `<button onclick="padSet({ edit: ${!s.padEdit} })" style="pointer-events:auto;position:absolute;top:10px;right:104px;background:#1a160fcc;border:1px solid #c8b08a88;color:#f3ead8;font-size:12px;padding:7px 10px;font-family:inherit">⚙ КНОПКИ</button>`;
   // full screen toggle, top-right corner
-  h += `<button onclick="document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()" style="pointer-events:auto;position:absolute;top:10px;right:14px;background:#1a160fcc;border:1px solid #c8b08a88;color:#f3ead8;font-size:12px;padding:7px 10px;font-family:inherit">⛶ ЭКРАН</button>`;
+  h += `<button onclick="(function(b){var d=document,e=d.documentElement;if(d.fullscreenElement||d.webkitFullscreenElement){(d.exitFullscreen||d.webkitExitFullscreen).call(d);return}var f=e.requestFullscreen||e.webkitRequestFullscreen;var no=function(){b.textContent='открой в Chrome';setTimeout(function(){b.textContent='⛶ ЭКРАН'},2500)};if(!f||d.fullscreenEnabled===false){no();return}try{var r=f.call(e,{navigationUI:'hide'});if(r&&r.catch)r.catch(no)}catch(x){no()}})(this)" style="pointer-events:auto;position:absolute;top:10px;right:14px;background:#1a160fcc;border:1px solid #c8b08a88;color:#f3ead8;font-size:12px;padding:7px 10px;font-family:inherit">⛶ ЭКРАН</button>`;
   return h + `</div>`;
 }
