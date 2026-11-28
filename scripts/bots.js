@@ -23,7 +23,7 @@ function body(ctx, team, i) {
   const sp = C.spawns[team], x = sp.x + (i - 2) * 3, z = sp.z + (ctx.random() - 0.5) * 3;
   const col = team === "blue" ? "#4f6a8a" : "#8a4a3a";
   const id = ctx.spawn({
-    model: "/cdn/value.590e0131593676fd628682863e68c28a2c978e6c5ed8814e5063de735e3b0a9a.glb", physics: "character", // the creator's body, re-rigged for the library clips (art/bot-body/build.py)
+    model: "/cdn/neutral-default-avatar.glb", physics: "character", // a plain human body, like the players' (creator's ask: people, not the old soldier model)
     behavior: ["scripts/humanoid-locomotion.js"], tags: ["bot", "soldier", team],
     feetPosition: { x, y: (ctx.place.terrain.heightAt(x, z) ?? 0) + 0.3, z },
     state: { team, hp: B.hp, name: NAMES[team][i % 5], turnTo: "none", deaths: 0, slot: i },
