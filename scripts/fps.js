@@ -159,8 +159,8 @@ pop win n=1 life=1e9 g=flick(3,.9)*flick(.4,.6) r=light(<.7,1,.55>,$g*0.8,3.5)` 
 }
 function menuStage(ctx, m, now) {
   const L = { audience: "local", scope: "session" }, S = STAGE;
-  if (!m.stage || m.stageV !== 9 || !m.menuSoldier || !ctx.getObject(m.menuSoldier)) {
-    m.stageV = 9;
+  if (!m.stage || m.stageV !== 10 || !m.menuSoldier || !ctx.getObject(m.menuSoldier)) {
+    m.stageV = 10;
     for (const id of m.stage ?? []) if (ctx.getObject(id)) ctx.destroy(id);
     m.stage = [
       ctx.spawn({ ...L, feetPosition: { x: S.x, y: S.y - 0.3, z: S.z }, primitive: { kind: "cylinder", radiusTop: 1.6, radiusBottom: 1.8, height: 0.3, radialSegments: 40 }, material: { color: "#23241f", roughness: 0.6, metalness: 0.5 } }),
