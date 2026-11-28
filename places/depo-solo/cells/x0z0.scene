@@ -1,0 +1,682 @@
+# spawn-scene v2 yaml x0z0
+depo-barrier-0-s:
+  feetPosition: {x: -26, y: {terrain: 0}, z: -50}
+  id: depo-barrier-0-s
+  material: {roughness: 0.85}
+  physics: static
+  primitive: {kind: scripted, params: {kind: barrier, len: 3}, script: scripts/gen/props.js}
+  rotation: 0
+  tags: [cover-hard]
+  visibleRange: {max: 60}
+depo-barrier-1-s:
+  feetPosition: {x: 22, y: {terrain: 0}, z: -50}
+  id: depo-barrier-1-s
+  material: {roughness: 0.85}
+  physics: static
+  primitive: {kind: scripted, params: {kind: barrier, len: 3}, script: scripts/gen/props.js}
+  rotation: 0
+  tags: [cover-hard]
+  visibleRange: {max: 60}
+depo-barrier-2-s:
+  feetPosition: {x: -24, y: {terrain: 0}, z: 56}
+  id: depo-barrier-2-s
+  material: {roughness: 0.85}
+  physics: static
+  primitive: {kind: scripted, params: {kind: barrier, len: 3}, script: scripts/gen/props.js}
+  rotation: 0
+  tags: [cover-hard]
+  visibleRange: {max: 60}
+depo-barrier-3-s:
+  feetPosition: {x: 24, y: {terrain: 0}, z: 56}
+  id: depo-barrier-3-s
+  material: {roughness: 0.85}
+  physics: static
+  primitive: {kind: scripted, params: {kind: barrier, len: 3}, script: scripts/gen/props.js}
+  rotation: 0
+  tags: [cover-hard]
+  visibleRange: {max: 60}
+depo-barrier-4-s:
+  feetPosition: {x: -48, y: {terrain: 0}, z: 40}
+  id: depo-barrier-4-s
+  material: {roughness: 0.85}
+  physics: static
+  primitive: {kind: scripted, params: {kind: barrier, len: 3}, script: scripts/gen/props.js}
+  rotation: 90
+  tags: [cover-hard]
+  visibleRange: {max: 60}
+depo-barrier-5-s:
+  feetPosition: {x: 48, y: {terrain: 0}, z: -48}
+  id: depo-barrier-5-s
+  material: {roughness: 0.85}
+  physics: static
+  primitive: {kind: scripted, params: {kind: barrier, len: 3}, script: scripts/gen/props.js}
+  rotation: 90
+  tags: [cover-hard]
+  visibleRange: {max: 60}
+depo-barrier-6-s:
+  feetPosition: {x: 26, y: {terrain: 0}, z: -4}
+  id: depo-barrier-6-s
+  material: {roughness: 0.85}
+  physics: static
+  primitive: {kind: scripted, params: {kind: barrier, len: 3}, script: scripts/gen/props.js}
+  rotation: 0
+  tags: [cover-hard]
+  visibleRange: {max: 60}
+depo-barrier-7-s:
+  feetPosition: {x: -36, y: {terrain: 0}, z: 0}
+  id: depo-barrier-7-s
+  material: {roughness: 0.85}
+  physics: static
+  primitive: {kind: scripted, params: {kind: barrier, len: 3}, script: scripts/gen/props.js}
+  rotation: 90
+  tags: [cover-hard]
+  visibleRange: {max: 60}
+depo-cont-1-s:
+  feetPosition: {x: -46, y: {terrain: 0}, z: 0}
+  id: depo-cont-1-s
+  material: {roughness: 0.85}
+  physics: static
+  primitive: {kind: scripted, params: {d: 2.4, h: 2.6, kind: container, w: 6}, script: scripts/gen/props.js}
+  rotation: 90
+  tags: [cover-hard]
+depo-cont-2-s:
+  feetPosition: {x: 47, y: {terrain: 0}, z: 6}
+  id: depo-cont-2-s
+  material: {roughness: 0.85}
+  physics: static
+  primitive: {kind: scripted, params: {d: 2.4, h: 2.6, kind: container, w: 6}, script: scripts/gen/props.js}
+  rotation: 90
+  tags: [cover-hard]
+depo-cont-3-s:
+  feetPosition: {x: 40, y: {terrain: 0}, z: -36}
+  id: depo-cont-3-s
+  material: {roughness: 0.85}
+  physics: static
+  primitive: {kind: scripted, params: {d: 2.4, h: 2.6, kind: container, w: 6}, script: scripts/gen/props.js}
+  rotation: 0
+  tags: [cover-hard]
+depo-cont-4-s:
+  feetPosition: {x: -38, y: {terrain: 0}, z: -38}
+  id: depo-cont-4-s
+  material: {roughness: 0.85}
+  physics: static
+  primitive: {kind: scripted, params: {d: 2.4, h: 2.6, kind: container, w: 6}, script: scripts/gen/props.js}
+  rotation: 0
+  tags: [cover-hard]
+depo-cont-5-s:
+  feetPosition: {x: -40, y: {terrain: 0}, z: 22}
+  id: depo-cont-5-s
+  material: {roughness: 0.85}
+  physics: static
+  primitive: {kind: scripted, params: {d: 2.4, h: 2.6, kind: container, w: 6}, script: scripts/gen/props.js}
+  rotation: 90
+  tags: [cover-hard]
+depo-cont-6-s:
+  feetPosition: {x: 44, y: {terrain: 0}, z: 22}
+  id: depo-cont-6-s
+  material: {roughness: 0.85}
+  physics: static
+  primitive: {kind: scripted, params: {d: 2.4, h: 2.6, kind: container, w: 6}, script: scripts/gen/props.js}
+  rotation: 90
+  tags: [cover-hard]
+depo-cover-0-s:
+  feetPosition: {x: 0, y: {terrain: 0}, z: -56}
+  id: depo-cover-0-s
+  physics: static
+  primitive: {kind: scripted, params: {len: 4, rows: 5}, script: scripts/gen/sandbags.js}
+  rotation: 0
+  state: {axis: x, len: 4}
+  tags: [cover]
+depo-cover-1-s:
+  feetPosition: {x: -7, y: {terrain: 0}, z: -54}
+  id: depo-cover-1-s
+  physics: static
+  primitive: {kind: scripted, params: {len: 3, rows: 5}, script: scripts/gen/sandbags.js}
+  rotation: 0
+  state: {axis: x, len: 3}
+  tags: [cover]
+depo-cover-10-s:
+  feetPosition: {x: 48, y: {terrain: 0}, z: -30}
+  id: depo-cover-10-s
+  physics: static
+  primitive: {kind: scripted, params: {len: 4, rows: 5}, script: scripts/gen/sandbags.js}
+  rotation: 90
+  state: {axis: z, len: 4}
+  tags: [cover]
+depo-cover-11-s:
+  feetPosition: {x: 30, y: {terrain: 0}, z: -14}
+  id: depo-cover-11-s
+  physics: static
+  primitive: {kind: scripted, params: {len: 4, rows: 5}, script: scripts/gen/sandbags.js}
+  rotation: 90
+  state: {axis: z, len: 4}
+  tags: [cover]
+depo-cover-12-s:
+  feetPosition: {x: 16, y: {terrain: 0}, z: -22}
+  id: depo-cover-12-s
+  physics: static
+  primitive: {kind: scripted, params: {len: 4, rows: 5}, script: scripts/gen/sandbags.js}
+  rotation: 0
+  state: {axis: x, len: 4}
+  tags: [cover]
+depo-cover-13-s:
+  feetPosition: {x: 0, y: {terrain: 0}, z: -24}
+  id: depo-cover-13-s
+  physics: static
+  primitive: {kind: scripted, params: {len: 4, rows: 5}, script: scripts/gen/sandbags.js}
+  rotation: 0
+  state: {axis: x, len: 4}
+  tags: [cover]
+depo-cover-14-s:
+  feetPosition: {x: 0, y: {terrain: 0}, z: 55}
+  id: depo-cover-14-s
+  physics: static
+  primitive: {kind: scripted, params: {len: 4, rows: 5}, script: scripts/gen/sandbags.js}
+  rotation: 0
+  state: {axis: x, len: 4}
+  tags: [cover]
+depo-cover-15-s:
+  feetPosition: {x: -7, y: {terrain: 0}, z: 54}
+  id: depo-cover-15-s
+  physics: static
+  primitive: {kind: scripted, params: {len: 3, rows: 5}, script: scripts/gen/sandbags.js}
+  rotation: 0
+  state: {axis: x, len: 3}
+  tags: [cover]
+depo-cover-16-s:
+  feetPosition: {x: 7, y: {terrain: 0}, z: 54}
+  id: depo-cover-16-s
+  physics: static
+  primitive: {kind: scripted, params: {len: 3, rows: 5}, script: scripts/gen/sandbags.js}
+  rotation: 0
+  state: {axis: x, len: 3}
+  tags: [cover]
+depo-cover-17-s:
+  feetPosition: {x: 0, y: {terrain: 0}, z: 30}
+  id: depo-cover-17-s
+  physics: static
+  primitive: {kind: scripted, params: {len: 4, rows: 5}, script: scripts/gen/sandbags.js}
+  rotation: 0
+  state: {axis: x, len: 4}
+  tags: [cover]
+depo-cover-18-s:
+  feetPosition: {x: -14, y: {terrain: 0}, z: 40}
+  id: depo-cover-18-s
+  physics: static
+  primitive: {kind: scripted, params: {len: 4, rows: 5}, script: scripts/gen/sandbags.js}
+  rotation: 90
+  state: {axis: z, len: 4}
+  tags: [cover]
+depo-cover-19-s:
+  feetPosition: {x: 14, y: {terrain: 0}, z: 40}
+  id: depo-cover-19-s
+  physics: static
+  primitive: {kind: scripted, params: {len: 4, rows: 5}, script: scripts/gen/sandbags.js}
+  rotation: 90
+  state: {axis: z, len: 4}
+  tags: [cover]
+depo-cover-2-s:
+  feetPosition: {x: 7, y: {terrain: 0}, z: -54}
+  id: depo-cover-2-s
+  physics: static
+  primitive: {kind: scripted, params: {len: 3, rows: 5}, script: scripts/gen/sandbags.js}
+  rotation: 0
+  state: {axis: x, len: 3}
+  tags: [cover]
+depo-cover-20-s:
+  feetPosition: {x: -25, y: {terrain: 0}, z: 6}
+  id: depo-cover-20-s
+  physics: static
+  primitive: {kind: scripted, params: {len: 3, rows: 5}, script: scripts/gen/sandbags.js}
+  rotation: 0
+  state: {axis: x, len: 3}
+  tags: [cover]
+depo-cover-21-s:
+  feetPosition: {x: -19, y: {terrain: 0}, z: 18}
+  id: depo-cover-21-s
+  physics: static
+  primitive: {kind: scripted, params: {len: 3, rows: 5}, script: scripts/gen/sandbags.js}
+  rotation: 0
+  state: {axis: x, len: 3}
+  tags: [cover]
+depo-cover-22-s:
+  feetPosition: {x: -35, y: {terrain: 0}, z: 12}
+  id: depo-cover-22-s
+  physics: static
+  primitive: {kind: scripted, params: {len: 4, rows: 5}, script: scripts/gen/sandbags.js}
+  rotation: 90
+  state: {axis: z, len: 4}
+  tags: [cover]
+depo-cover-23-s:
+  feetPosition: {x: 24, y: {terrain: 0}, z: 9}
+  id: depo-cover-23-s
+  physics: static
+  primitive: {kind: scripted, params: {len: 4, rows: 5}, script: scripts/gen/sandbags.js}
+  rotation: 0
+  state: {axis: x, len: 4}
+  tags: [cover]
+depo-cover-24-s:
+  feetPosition: {x: 29, y: {terrain: 0}, z: 20}
+  id: depo-cover-24-s
+  physics: static
+  primitive: {kind: scripted, params: {len: 3, rows: 5}, script: scripts/gen/sandbags.js}
+  rotation: 90
+  state: {axis: z, len: 3}
+  tags: [cover]
+depo-cover-25-s:
+  feetPosition: {x: 20, y: {terrain: 0}, z: 23}
+  id: depo-cover-25-s
+  physics: static
+  primitive: {kind: scripted, params: {len: 3, rows: 5}, script: scripts/gen/sandbags.js}
+  rotation: 0
+  state: {axis: x, len: 3}
+  tags: [cover]
+depo-cover-26-s:
+  feetPosition: {x: -42, y: {terrain: 0}, z: 30}
+  id: depo-cover-26-s
+  physics: static
+  primitive: {kind: scripted, params: {len: 5, rows: 5}, script: scripts/gen/sandbags.js}
+  rotation: 0
+  state: {axis: x, len: 5}
+  tags: [cover]
+depo-cover-27-s:
+  feetPosition: {x: -30, y: {terrain: 0}, z: 42}
+  id: depo-cover-27-s
+  physics: static
+  primitive: {kind: scripted, params: {len: 4, rows: 5}, script: scripts/gen/sandbags.js}
+  rotation: 90
+  state: {axis: z, len: 4}
+  tags: [cover]
+depo-cover-28-s:
+  feetPosition: {x: 42, y: {terrain: 0}, z: 32}
+  id: depo-cover-28-s
+  physics: static
+  primitive: {kind: scripted, params: {len: 5, rows: 5}, script: scripts/gen/sandbags.js}
+  rotation: 0
+  state: {axis: x, len: 5}
+  tags: [cover]
+depo-cover-29-s:
+  feetPosition: {x: 30, y: {terrain: 0}, z: 40}
+  id: depo-cover-29-s
+  physics: static
+  primitive: {kind: scripted, params: {len: 4, rows: 5}, script: scripts/gen/sandbags.js}
+  rotation: 90
+  state: {axis: z, len: 4}
+  tags: [cover]
+depo-cover-3-s:
+  feetPosition: {x: -20, y: {terrain: 0}, z: -30}
+  id: depo-cover-3-s
+  physics: static
+  primitive: {kind: scripted, params: {len: 4, rows: 5}, script: scripts/gen/sandbags.js}
+  rotation: 0
+  state: {axis: x, len: 4}
+  tags: [cover]
+depo-cover-30-s:
+  feetPosition: {x: 14, y: {terrain: 0}, z: 8}
+  id: depo-cover-30-s
+  physics: static
+  primitive: {kind: scripted, params: {len: 4, rows: 5}, script: scripts/gen/sandbags.js}
+  rotation: 90
+  state: {axis: z, len: 4}
+  tags: [cover]
+depo-cover-31-s:
+  feetPosition: {x: 0, y: {terrain: 0}, z: 14}
+  id: depo-cover-31-s
+  physics: static
+  primitive: {kind: scripted, params: {len: 4, rows: 5}, script: scripts/gen/sandbags.js}
+  rotation: 0
+  state: {axis: x, len: 4}
+  tags: [cover]
+depo-cover-4-s:
+  feetPosition: {x: -14, y: {terrain: 0}, z: -36}
+  id: depo-cover-4-s
+  physics: static
+  primitive: {kind: scripted, params: {len: 4, rows: 5}, script: scripts/gen/sandbags.js}
+  rotation: 90
+  state: {axis: z, len: 4}
+  tags: [cover]
+depo-cover-5-s:
+  feetPosition: {x: 14, y: {terrain: 0}, z: -36}
+  id: depo-cover-5-s
+  physics: static
+  primitive: {kind: scripted, params: {len: 4, rows: 5}, script: scripts/gen/sandbags.js}
+  rotation: 90
+  state: {axis: z, len: 4}
+  tags: [cover]
+depo-cover-6-s:
+  feetPosition: {x: -35, y: {terrain: 0}, z: -30}
+  id: depo-cover-6-s
+  physics: static
+  primitive: {kind: scripted, params: {len: 5, rows: 5}, script: scripts/gen/sandbags.js}
+  rotation: 0
+  state: {axis: x, len: 5}
+  tags: [cover]
+depo-cover-7-s:
+  feetPosition: {x: -45, y: {terrain: 0}, z: -10}
+  id: depo-cover-7-s
+  physics: static
+  primitive: {kind: scripted, params: {len: 4, rows: 5}, script: scripts/gen/sandbags.js}
+  rotation: 90
+  state: {axis: z, len: 4}
+  tags: [cover]
+depo-cover-8-s:
+  feetPosition: {x: -34, y: {terrain: 0}, z: -14}
+  id: depo-cover-8-s
+  physics: static
+  primitive: {kind: scripted, params: {len: 4, rows: 5}, script: scripts/gen/sandbags.js}
+  rotation: 90
+  state: {axis: z, len: 4}
+  tags: [cover]
+depo-cover-9-s:
+  feetPosition: {x: 35, y: {terrain: 0}, z: -28}
+  id: depo-cover-9-s
+  physics: static
+  primitive: {kind: scripted, params: {len: 5, rows: 5}, script: scripts/gen/sandbags.js}
+  rotation: 0
+  state: {axis: x, len: 5}
+  tags: [cover]
+depo-drum-0-s:
+  feetPosition: {x: -17, y: {terrain: 0}, z: -12}
+  id: depo-drum-0-s
+  material: {roughness: 0.85}
+  physics: static
+  primitive: {kind: scripted, params: {h: 0.9, kind: barrel, r: 0.3}, script: scripts/gen/props.js}
+  visibleRange: {max: 60}
+depo-drum-1-s:
+  feetPosition: {x: -16.3, y: {terrain: 0}, z: -11.4}
+  id: depo-drum-1-s
+  material: {roughness: 0.85}
+  physics: static
+  primitive: {kind: scripted, params: {h: 0.9, kind: barrel, r: 0.3}, script: scripts/gen/props.js}
+  visibleRange: {max: 60}
+depo-drum-10-s:
+  feetPosition: {x: 27, y: {terrain: 0}, z: -40}
+  id: depo-drum-10-s
+  material: {roughness: 0.85}
+  physics: static
+  primitive: {kind: scripted, params: {h: 0.9, kind: barrel, r: 0.3}, script: scripts/gen/props.js}
+  visibleRange: {max: 60}
+depo-drum-11-s:
+  feetPosition: {x: -48, y: {terrain: 0}, z: 18}
+  id: depo-drum-11-s
+  material: {roughness: 0.85}
+  physics: static
+  primitive: {kind: scripted, params: {h: 0.9, kind: barrel, r: 0.3}, script: scripts/gen/props.js}
+  visibleRange: {max: 60}
+depo-drum-2-s:
+  feetPosition: {x: -17.4, y: {terrain: 0}, z: -11}
+  id: depo-drum-2-s
+  material: {roughness: 0.85}
+  physics: static
+  primitive: {kind: scripted, params: {h: 0.9, kind: barrel, r: 0.3}, script: scripts/gen/props.js}
+  visibleRange: {max: 60}
+depo-drum-3-s:
+  feetPosition: {x: 15, y: {terrain: 0}, z: 28}
+  id: depo-drum-3-s
+  material: {roughness: 0.85}
+  physics: static
+  primitive: {kind: scripted, params: {h: 0.9, kind: barrel, r: 0.3}, script: scripts/gen/props.js}
+  visibleRange: {max: 60}
+depo-drum-4-s:
+  feetPosition: {x: 15.7, y: {terrain: 0}, z: 28.6}
+  id: depo-drum-4-s
+  material: {roughness: 0.85}
+  physics: static
+  primitive: {kind: scripted, params: {h: 0.9, kind: barrel, r: 0.3}, script: scripts/gen/props.js}
+  visibleRange: {max: 60}
+depo-drum-5-s:
+  feetPosition: {x: 33, y: {terrain: 0}, z: -18}
+  id: depo-drum-5-s
+  material: {roughness: 0.85}
+  physics: static
+  primitive: {kind: scripted, params: {h: 0.9, kind: barrel, r: 0.3}, script: scripts/gen/props.js}
+  visibleRange: {max: 60}
+depo-drum-6-s:
+  feetPosition: {x: 33.6, y: {terrain: 0}, z: -17.4}
+  id: depo-drum-6-s
+  material: {roughness: 0.85}
+  physics: static
+  primitive: {kind: scripted, params: {h: 0.9, kind: barrel, r: 0.3}, script: scripts/gen/props.js}
+  visibleRange: {max: 60}
+depo-drum-7-s:
+  feetPosition: {x: -28, y: {terrain: 0}, z: 36}
+  id: depo-drum-7-s
+  material: {roughness: 0.85}
+  physics: static
+  primitive: {kind: scripted, params: {h: 0.9, kind: barrel, r: 0.3}, script: scripts/gen/props.js}
+  visibleRange: {max: 60}
+depo-drum-8-s:
+  feetPosition: {x: -27.3, y: {terrain: 0}, z: 36.5}
+  id: depo-drum-8-s
+  material: {roughness: 0.85}
+  physics: static
+  primitive: {kind: scripted, params: {h: 0.9, kind: barrel, r: 0.3}, script: scripts/gen/props.js}
+  visibleRange: {max: 60}
+depo-drum-9-s:
+  feetPosition: {x: 26, y: {terrain: 0}, z: 22.5}
+  id: depo-drum-9-s
+  material: {roughness: 0.85}
+  physics: static
+  primitive: {kind: scripted, params: {h: 0.9, kind: barrel, r: 0.3}, script: scripts/gen/props.js}
+  visibleRange: {max: 60}
+depo-sleepers-0-s:
+  feetPosition: {x: -16, y: {terrain: 0}, z: 46}
+  id: depo-sleepers-0-s
+  physics: static
+  primitive: {kind: scripted, params: {kind: sleepers, layers: 3}, script: scripts/gen/depo-yard.js}
+  rotation: 0
+  tags: [cover-hard]
+  visibleRange: {max: 60}
+depo-sleepers-1-s:
+  feetPosition: {x: 16, y: {terrain: 0}, z: -46}
+  id: depo-sleepers-1-s
+  physics: static
+  primitive: {kind: scripted, params: {kind: sleepers, layers: 3}, script: scripts/gen/depo-yard.js}
+  rotation: 0
+  tags: [cover-hard]
+  visibleRange: {max: 60}
+depo-sleepers-2-s:
+  feetPosition: {x: -48, y: {terrain: 0}, z: -20}
+  id: depo-sleepers-2-s
+  physics: static
+  primitive: {kind: scripted, params: {kind: sleepers, layers: 4}, script: scripts/gen/depo-yard.js}
+  rotation: 90
+  tags: [cover-hard]
+  visibleRange: {max: 60}
+depo-sleepers-3-s:
+  feetPosition: {x: 26, y: {terrain: 0}, z: 30}
+  id: depo-sleepers-3-s
+  physics: static
+  primitive: {kind: scripted, params: {kind: sleepers, layers: 2}, script: scripts/gen/depo-yard.js}
+  rotation: 90
+  tags: [cover-hard]
+  visibleRange: {max: 60}
+depo-sleepers-4-s:
+  feetPosition: {x: -30, y: {terrain: 0}, z: -22}
+  id: depo-sleepers-4-s
+  physics: static
+  primitive: {kind: scripted, params: {kind: sleepers, layers: 3}, script: scripts/gen/depo-yard.js}
+  rotation: 0
+  tags: [cover-hard]
+  visibleRange: {max: 60}
+depo-sleepers-5-s:
+  feetPosition: {x: 48, y: {terrain: 0}, z: 40}
+  id: depo-sleepers-5-s
+  physics: static
+  primitive: {kind: scripted, params: {kind: sleepers, layers: 3}, script: scripts/gen/depo-yard.js}
+  rotation: 90
+  tags: [cover-hard]
+  visibleRange: {max: 60}
+depo-wreck-1-s:
+  feetPosition: {x: 30, y: {terrain: 0}, z: 0}
+  id: depo-wreck-1-s
+  material: {roughness: 0.85}
+  physics: static
+  primitive: {kind: scripted, params: {kind: wreck}, script: scripts/gen/props.js}
+  rotation: 30
+  tags: [cover-hard]
+depo-wreck-2-s:
+  feetPosition: {x: -46, y: {terrain: 0}, z: 54}
+  id: depo-wreck-2-s
+  material: {roughness: 0.85}
+  physics: static
+  primitive: {kind: scripted, params: {kind: wreck}, script: scripts/gen/props.js}
+  rotation: 100
+  tags: [cover-hard]
+engine-shed-s:
+  feetPosition: {x: -22, y: {terrain: 0}, z: 12}
+  id: engine-shed-s
+  physics: static
+  primitive: {kind: scripted, params: {}, script: scripts/gen/depo-shed.js}
+  tags: [building]
+loading-dock-s:
+  feetPosition: {x: 34, y: {terrain: 0}, z: 16}
+  id: loading-dock-s
+  physics: static
+  primitive: {kind: scripted, params: {kind: dock, len: 18}, script: scripts/gen/depo-yard.js}
+  tags: [building]
+office-ne-s:
+  feetPosition: {x: 30, y: {terrain: 0}, z: -46}
+  id: office-ne-s
+  physics: static
+  primitive: {kind: scripted, params: {d: 7, h: 3.2, stairs: true, w: 9}, script: scripts/gen/building.js}
+  rotation: 180
+  tags: [building]
+office-se-s:
+  feetPosition: {x: 40, y: {terrain: 0}, z: 50}
+  id: office-se-s
+  physics: static
+  primitive: {kind: scripted, params: {d: 7, h: 3.2, ruined: true, w: 8}, script: scripts/gen/building.js}
+  rotation: 180
+  tags: [building]
+office-sw-s:
+  feetPosition: {x: -40, y: {terrain: 0}, z: 48}
+  id: office-sw-s
+  physics: static
+  primitive: {kind: scripted, params: {d: 7, h: 3.2, stairs: true, w: 9}, script: scripts/gen/building.js}
+  rotation: 0
+  tags: [building]
+platform-s:
+  feetPosition: {x: 0, y: {terrain: 0}, z: -6}
+  id: platform-s
+  physics: static
+  primitive: {kind: scripted, params: {kind: platform, len: 24, w: 5}, script: scripts/gen/depo-yard.js}
+  tags: [building]
+shed-lamp-1-s:
+  feetPosition: {x: -22, y: 4, z: 3}
+  id: shed-lamp-1-s
+  light: {color: "#ffb867", distance: 13, intensity: 2.4, kind: point}
+shed-lamp-2-s:
+  feetPosition: {x: -22, y: 4, z: 21}
+  id: shed-lamp-2-s
+  light: {color: "#ffb867", distance: 13, intensity: 2.4, kind: point}
+shed-lamp-3-s:
+  feetPosition: {x: -26, y: 4, z: 28}
+  id: shed-lamp-3-s
+  light: {color: "#ffb867", distance: 10, intensity: 1.6, kind: point}
+signal-tower-s:
+  feetPosition: {x: 42, y: {terrain: 0}, z: -10}
+  id: signal-tower-s
+  physics: static
+  primitive: {kind: scripted, params: {}, script: scripts/gen/depo-tower.js}
+  tags: [building]
+site-letter-A-s:
+  feetPosition: {x: -22, y: 0.06, z: 12}
+  id: site-letter-A-s
+  rotation: {pitch: -90, roll: 0, yaw: 0}
+  tags: [site, site-A]
+  vector: "<svg viewBox='0 0 100 100' width='8.4m'><circle cx='50' cy='50' r='46' fill='none' stroke='#e8e2cf' stroke-opacity='0.55' stroke-width='1.6' stroke-dasharray='7 4'/><text x='50' y='68' text-anchor='middle' font-family='display' font-size='50' font-weight='bold' fill='#e8e2cf' fill-opacity='0.8'>A</text><path d='M30 40 L70 44 M36 58 L60 52 M44 30 L52 72 M28 64 L72 61' stroke='#5a5a5e' stroke-opacity='0.55' stroke-width='2.4'/><circle cx='42' cy='48' r='4' fill='#5a5a5e' fill-opacity='0.5'/><circle cx='60' cy='36' r='3' fill='#5a5a5e' fill-opacity='0.45'/></svg>"
+site-letter-B-s:
+  feetPosition: {x: 24, y: {terrain: 0.04}, z: 16}
+  id: site-letter-B-s
+  rotation: {pitch: -90, roll: 0, yaw: 0}
+  tags: [site, site-B]
+  vector: "<svg viewBox='0 0 100 100' width='8.4m'><circle cx='50' cy='50' r='46' fill='none' stroke='#e8e2cf' stroke-opacity='0.55' stroke-width='1.6' stroke-dasharray='7 4'/><text x='50' y='68' text-anchor='middle' font-family='display' font-size='50' font-weight='bold' fill='#e8e2cf' fill-opacity='0.8'>B</text><path d='M30 40 L70 44 M36 58 L60 52 M44 30 L52 72 M28 64 L72 61' stroke='#5a5a5e' stroke-opacity='0.55' stroke-width='2.4'/><circle cx='42' cy='48' r='4' fill='#5a5a5e' fill-opacity='0.5'/><circle cx='60' cy='36' r='3' fill='#5a5a5e' fill-opacity='0.45'/></svg>"
+snowfall-s:
+  audio: {bus: Ambience, clip: cdn/moodboard-realistic-gritty/sfx-winter-wind-distant-metal-creak-loop.mp3, gain: 0.15, loop: true, spatial: false}
+  feetPosition: {x: 0, y: {terrain: 0}, z: 0}
+  fx: {script: "fx follow=camera\npop flakes n=?ultra:6000|high:3000|medium:1200|low:300|1500 on=box(40,14,40).c(7) wrap=40;14;40 life=7..10 v=<0,-1.1,0>+wind()*.35 size=.018..0.035 acc=curl(.5)*.5\n  col=oklch(.97 .01 240) a=0>.85:.1>.85:.85>0 sz=$size floor=die r=sprite(soft-disc,alpha)\npop drift n=?ultra:40|high:20|0 on=box(60,2,60).c(1) wrap=60;2;60 life=6..10 v=wind()*.8 size=3..6 acc=curl(.2)*.3 col=oklch(.92 .01 240) a=0>.07:.3>.7:.12>0 sz=$size r=sprite(smoke-puff,alpha)"}
+  id: snowfall-s
+  tags: [weather]
+store-nw-s:
+  feetPosition: {x: -40, y: {terrain: 0}, z: -48}
+  id: store-nw-s
+  physics: static
+  primitive: {kind: scripted, params: {d: 7, h: 3.2, ruined: true, w: 8}, script: scripts/gen/building.js}
+  rotation: 0
+  tags: [building]
+tower-lamp-s:
+  feetPosition: {x: 42, y: 6, z: -10}
+  id: tower-lamp-s
+  light: {color: "#ffb867", distance: 9, intensity: 1.6, kind: point}
+track--4.5-s:
+  feetPosition: {x: -4.5, y: {terrain: 0}, z: 0}
+  id: track--4.5-s
+  physics: static
+  primitive: {kind: scripted, params: {len: 108}, script: scripts/gen/depo-rails.js}
+  tags: [rail]
+track--9.5-s:
+  feetPosition: {x: -9.5, y: {terrain: 0}, z: 0}
+  id: track--9.5-s
+  physics: static
+  primitive: {kind: scripted, params: {len: 108}, script: scripts/gen/depo-rails.js}
+  tags: [rail]
+track-4.5-s:
+  feetPosition: {x: 4.5, y: {terrain: 0}, z: 0}
+  id: track-4.5-s
+  physics: static
+  primitive: {kind: scripted, params: {len: 108}, script: scripts/gen/depo-rails.js}
+  tags: [rail]
+track-9.5-s:
+  feetPosition: {x: 9.5, y: {terrain: 0}, z: 0}
+  id: track-9.5-s
+  physics: static
+  primitive: {kind: scripted, params: {len: 108}, script: scripts/gen/depo-rails.js}
+  tags: [rail]
+track-siding-s:
+  feetPosition: {x: 19, y: {terrain: 0}, z: 13}
+  id: track-siding-s
+  physics: static
+  primitive: {kind: scripted, params: {len: 50}, script: scripts/gen/depo-rails.js}
+  tags: [rail]
+wagon-box-s:
+  feetPosition: {x: 19, y: {terrain: 0}, z: 2}
+  id: wagon-box-s
+  physics: static
+  primitive: {kind: scripted, params: {kind: box}, script: scripts/gen/depo-wagon.js}
+  rotation: 90
+  tags: [cover-hard]
+wagon-open-s:
+  feetPosition: {x: 9.5, y: {terrain: 0}, z: 22}
+  id: wagon-open-s
+  physics: static
+  primitive: {kind: scripted, params: {kind: open}, script: scripts/gen/depo-wagon.js}
+  rotation: 90
+  tags: [cover-hard, building]
+wagon-tank-s:
+  feetPosition: {x: -9.5, y: {terrain: 0}, z: -20}
+  id: wagon-tank-s
+  physics: static
+  primitive: {kind: scripted, params: {kind: tank}, script: scripts/gen/depo-wagon.js}
+  rotation: 90
+  tags: [cover-hard]
+wall-east-s:
+  feetPosition: {x: 58, y: {terrain: 0}, z: 0}
+  id: wall-east-s
+  physics: static
+  primitive: {kind: scripted, params: {kind: wall, len: 156}, script: scripts/gen/depo-yard.js}
+  rotation: 90
+  tags: [perimeter]
+wall-west-s:
+  feetPosition: {x: -58, y: {terrain: 0}, z: 0}
+  id: wall-west-s
+  physics: static
+  primitive: {kind: scripted, params: {kind: wall, len: 156}, script: scripts/gen/depo-yard.js}
+  rotation: 90
+  tags: [perimeter]
+water-tower-s:
+  feetPosition: {x: -44, y: {terrain: 0}, z: -24}
+  id: water-tower-s
+  physics: static
+  primitive: {kind: scripted, params: {kind: watertower}, script: scripts/gen/depo-yard.js}
+  tags: [building]
