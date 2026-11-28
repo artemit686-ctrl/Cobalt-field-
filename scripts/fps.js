@@ -3,7 +3,7 @@
 import { getInputRay, raycast } from "builtin/physics";
 import C from "./lib/data/combat.yml";
 import { MUZZLE, TRACER, DUST, STRIKE, SND } from "./lib/fx.js";
-const HIP = { x: 0.115, y: -0.225, depth: 0.55 }, HIP_ROT = { yaw: 0, pitch: 3, roll: 0 }, ADS = { x: 0, y: -0.233, depth: 0.25 } // the M4 stands on its grip bottom: rear aperture 0.22 up, 0.14 behind the origin;
+const HIP = { x: 0.115, y: -0.225, depth: 0.55 }, HIP_ROT = { yaw: 0, pitch: 3, roll: 0 }, ADS = { x: 0.0056, y: -0.2286, depth: 0.25 }, ADS_ROT = { yaw: -0.67, pitch: 1.36 } // the M4 stands on its grip bottom: rear aperture 0.22 up, 0.14 behind the origin;
 const g = (ctx) => (ctx.self.session.fps ??= { kick: 0, kickV: 0, swayX: 0, swayY: 0, pullX: 0, pullY: 0, ads: 0, adsOn: false, rel: 0 });
 const lerp = (a, b, t) => a + (b - a) * t;
 const R_ARM = { model: "/cdn/value.089517bf1831c4c03f5605b5ad30f959ac1ff5b7ea6adf02ae7f8665a1105f60.glb", at: { x: 0.036, y: -0.09, z: 0.185 }, rot: { yaw: 15, pitch: 18, roll: 0 } };
@@ -219,8 +219,8 @@ export function update(ctx, dt) {
     depth: lerp(HIP.depth, ADS.depth, m.ads) - m.kick * 0.2 + R.gz - S * 0.04,
     fov: lerp(52, 40, m.ads) };
   gun.rotation = {
-    yaw: HIP_ROT.yaw * (1 - m.ads) - m.swayX * 140 * sw + S * 38 + R.yaw + Math.sin(m.ph) * 3 * S - m.kick * (m.kickSide ?? 0) * 6 * (1 - m.ads * 0.7),
-    pitch: HIP_ROT.pitch * (1 - m.ads) + m.kick * (9 - m.ads * 6) + m.swayY * 140 * sw + R.pitch - S * 14 + m.land * 6 + air * 3 + breatheR * 0.4 * sw,
+    yaw: HIP_ROT.yaw * (1 - m.ads) + ADS_ROT.yaw * m.ads - m.swayX * 140 * sw + S * 38 + R.yaw + Math.sin(m.ph) * 3 * S - m.kick * (m.kickSide ?? 0) * 6 * (1 - m.ads * 0.7),
+    pitch: HIP_ROT.pitch * (1 - m.ads) + ADS_ROT.pitch * m.ads + m.kick * (9 - m.ads * 6) + m.swayY * 140 * sw + R.pitch - S * 14 + m.land * 6 + air * 3 + breatheR * 0.4 * sw,
     roll: HIP_ROT.roll * (1 - m.ads) - m.swayX * 70 * sw + R.roll - m.kick * (m.kickSide ?? 0) * 5 - S * 18 + Math.cos(m.ph) * 4 * S };
   const hand = ctx.getObject(m.handId), mag = ctx.getObject(m.magId);
   if (hand) {
