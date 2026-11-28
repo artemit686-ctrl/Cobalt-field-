@@ -1,5 +1,6 @@
 import { MAPS, MODES } from "./lib/match.js";
 import SHOP from "./lib/data/shop.yml";
+import { SKINS, SKIN_ORDER } from "./lib/skins.js";
 // The HUD: score and tickets on top, crosshair and hitmarker, hurt arrow, health bottom-left,
 // magazine bottom-left above it (the right side is your thumbs'), the feed, banners for each phase.
 
@@ -67,6 +68,13 @@ function pages(ctx, s) {
   const sel = s.sel ?? {}, back = (pg) => `<button ${pick({ page: pg })} style="pointer-events:auto;background:none;border:none;color:#c8b08a;font-family:inherit;font-size:min(13px,2.2vh);letter-spacing:2px;padding:6px 0;margin-bottom:1vh">← НАЗАД</button>`;
   const head = (a, b) => `<div style="font-size:min(12px,2vh);letter-spacing:4px;color:#c8b08a">${a}</div><div style="font-size:min(30px,6vh);font-weight:900;letter-spacing:3px;margin:2px 0 1.6vh">${b}</div>`;
   const wrap = (x) => `<div style="display:flex;flex-wrap:wrap;gap:min(10px,1.5vh);max-width:min(640px,88vw)">${x}</div>`;
+  if (sel.page === "skins") {
+    const GUNS = [["m4", "M4"], ["ak74", "АК-74М"], ["mp5", "MP5"], ["saiga", "САЙГА-12"], ["pm", "ПМ"], ["glock", "GLOCK 17"], ["sniper", "СНАЙПЕРКА"]], mine = s.skins ?? {};
+    const sw = (w, k) => { const on = (mine[w] ?? null) === k, sk = k && SKINS[k];
+      return `<button onclick="sendAction('skin', { w: '${w}', k: ${k ? `'${k}'` : "null"} })" title="${sk ? sk.name : "СТАНДАРТ"}" style="pointer-events:auto;touch-action:manipulation;width:min(46px,8vh);height:min(46px,8vh);border-radius:8px;cursor:pointer;background:${sk ? sk.swatch : "linear-gradient(135deg,#2a2a2a,#555)"};border:${on ? "3px solid #ffd9a0" : "1px solid #c8b08a55"};box-shadow:${on ? "0 0 10px #ffd9a0" : "none"};font-size:10px;color:#fff;font-weight:800;text-shadow:0 1px 2px #000">${on ? "✓" : ""}</button>`; };
+    return back(null) + head("ОРУЖИЕ", "СКИНЫ") + `<div style="display:flex;flex-direction:column;gap:min(8px,1.2vh)">${GUNS.map(([w, n]) => `<div style="display:flex;align-items:center;gap:min(8px,1.2vh)"><div style="width:min(110px,18vw);font-size:min(13px,2.4vh);font-weight:800;letter-spacing:1px">${n}<div style="font-size:10px;font-weight:400;opacity:.7">${mine[w] ? SKINS[mine[w]]?.name ?? "" : "стандарт"}</div></div>${sw(w, null)}${SKIN_ORDER.map((k) => sw(w, k)).join("")}</div>`).join("")}</div>
+      <div style="font-size:11px;opacity:.65;margin-top:1.2vh">${SKIN_ORDER.map((k) => SKINS[k].name).join(" · ")} · другие игроки видят твой скин</div>`;
+  }
   if (sel.page === "type") return back(null) + head("ШАГ 1 ИЗ 3", "КАК ИГРАЕМ") + wrap(
     card(pick({ page: "mode", online: false }), "🎯 ПОЛИГОН С БОТАМИ", "только ты и боты, своя копия карты", "#3a4a2a") +
     card(pick({ page: "mode", online: true }), "🌐 МУЛЬТИПЛЕЕР", "живые игроки, боты занимают пустые места", "#2a3a5a") +
@@ -94,6 +102,7 @@ function mainMenu(ctx, P, people, s) {
       <div class="mm-title" style="font-size:min(44px,8.5vw,7vh);font-weight:900;letter-spacing:4px;line-height:1.05;margin:4px 0">COBALT<br>FIELD</div>
       <div style="width:220px;height:2px;background:linear-gradient(90deg,oklch(0.72 0.17 30),transparent);margin:1vh 0 2.2vh"></div>
       <div class="mm-btns">${inFight ? btn("▶ ПРОДОЛЖИТЬ", `onpointerdown="padDown(event,'play')" onpointerup="padUp(event,'play')" onpointercancel="padUp(event,'play')"`, true) + btn("⚔ СМЕНИТЬ РЕЖИМ", pick({ page: "type" })) : btn("▶ ИГРАТЬ", pick({ page: "type" }), true)}
+      ${btn("🎨 СКИНЫ", pick({ page: "skins" }))}
       ${btn("⚙ КНОПКИ", `onclick="padDown(event,'play');padUp(event,'play');padSet({ edit: true })"`)}
       ${btn("⌨ КЛАВИШИ", `onclick="padSet({ keys: true })"`)}
       ${btn("⛶ ЭКРАН", FS)}</div>
