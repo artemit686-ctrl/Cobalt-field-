@@ -152,16 +152,16 @@ const MENU_ANIMS = [
   { w: 1, clip: "cdn/clip-angry.glb", sec: 3 },
   { w: 1, clip: "cdn/clip-slide-hip-hop-dance-loop.glb", loop: true, sec: 6 },
 ];
-const stats = (s) => (s.weapon === "sniper" ? C.sniper : C);
+const stats = (s) => (s.weapon === "sniper" ? C.sniper : s.weapon === "ak74" ? { ...C, ...C.ak74 } : C);
 function stashAmmo(s) { s.ammo = { ...(s.ammo ?? {}), [s.weapon ?? "m4"]: { mag: s.mag, reserve: s.reserve } }; }
-function fullAmmo(s) { s.ammo = { m4: { mag: C.mag, reserve: C.reserve }, sniper: { mag: C.sniper.mag, reserve: C.sniper.reserve } }; const a = s.ammo[s.weapon ?? "m4"]; s.mag = a.mag; s.reserve = a.reserve; }
+function fullAmmo(s) { s.ammo = { m4: { mag: C.mag, reserve: C.reserve }, ak74: { mag: C.ak74.mag, reserve: C.ak74.reserve }, sniper: { mag: C.sniper.mag, reserve: C.sniper.reserve } }; const a = s.ammo[s.weapon ?? "m4"]; s.mag = a.mag; s.reserve = a.reserve; }
 function swapWeapon(ctx) {
   const s = ctx.self.state, m = g(ctx), now = ctx.now();
   if (now < (m.swapAt ?? 0) + 450) return;
   if (!s.ammo) fullAmmo(s);
   stashAmmo(s);
-  s.weapon = (s.weapon ?? "m4") === "m4" ? "sniper" : "m4";
-  const a = s.ammo[s.weapon]; s.mag = a.mag; s.reserve = a.reserve;
+  s.weapon = ORDER[(ORDER.indexOf(s.weapon ?? "m4") + 1) % ORDER.length];
+  const a = s.ammo[s.weapon] ?? (s.ammo[s.weapon] = { mag: stats(s).mag, reserve: stats(s).reserve }); s.mag = a.mag; s.reserve = a.reserve;
   s.reloading = false; m.reloadUntil = 0; m.cycleUntil = 0; m.adsOn = false; s.ads = false; m.ads = 0; m.swapAt = now;
   m.nextShotAt = now + 450;
   ctx.emit("playSound", { clip: SND.swap, position: ctx.self.feetPosition, volume: 0.7 }, { audience: { player: ctx.self.id } });
@@ -206,6 +206,14 @@ function track(u) {
 }
 // the M4 magazine seated, in the gun's frame (both files stand on their own bottom centre; art/m4/build.py bounds)
 const MAG_AT = { x: -0.003, y: -0.043, z: 0.009 };
+// the rifles that share the M4's hands and reload: each its model, magazine, sights and where the hands sit (her numbers)
+const AK = { body: { id: "/cdn/value.66822db1b70a220cee85546878e7bef6332e5bf026e39863edd9984b486d6846.glb", offset: [0.007, -0.118, -0.111] }, mag: { id: "/cdn/value.927f23483b35faee2ec08eabd265e13fef9650517bf21caf713aa8ac80577f4c.glb", offset: [0, -0.219, -0.146] } }; // art/weapons/ak74/build.py, origin at the grip top
+const RIFLES = {
+  m4: { model: "/cdn/value.818edfb3581bf350108ed92c160e810affc930258d876d49f0a90eb923dce168.glb", mag: "/cdn/value.53a5d7faaf3bbee4c55f992700a7fa7634fb5257b250106cad9a32c5f47c47af.glb", muzzle: [0, 0.153, -0.43], HIP, ADS, ADS_ROT, R: R_ARM.at, L: L_ARM.at, MAG: MAG_AT },
+  ak74: { model: AK.body, mag: AK.mag, muzzle: [0, 0.03, -0.64], HIP: { x: 0.115, y: -0.088, depth: 0.16 }, ADS: { x: 0, y: -0.0875, depth: 0.05 }, ADS_ROT: { yaw: 0, pitch: 0.1 },
+    R: { x: 0.03, y: -0.13, z: 0.06 }, L: { x: -0.035, y: 0.0, z: -0.25 }, MAG: { x: 0, y: 0, z: 0 } },
+};
+const ORDER = ["m4", "ak74", "sniper"];
 const REST = { gx: 0, gy: 0, gz: 0, yaw: 0, pitch: 0, roll: 0, hx: 0, hy: 0, hz: 0, mx: 0, my: 0, mz: 0, mr: 0, mp: 0, mv: true };
 function reloadPose(u, on, m, ctx) {
   if (!on || u <= 0) { m.relBeat = 0; return REST; }
@@ -407,7 +415,7 @@ export function update(ctx, dt) {
   if (m.tpWeapon !== s.weapon && ctx.getObject(ctx.self.id + "/gun")) { m.tpWeapon = s.weapon; showWeapon(ctx, ctx.self.id, s.weapon); }
   // the viewmodel, mine alone
   // a viewmodel from an older build (left hand baked into the gun) is replaced once
-  const VM = 7 + (s.weapon === "sniper" ? 100 : 0);
+  const VM = 7 + (s.weapon === "sniper" ? 100 : s.weapon === "ak74" ? 200 : 0), RF = RIFLES[s.weapon] ?? RIFLES.m4;
   if (m.gunId && m.vm !== VM) { for (const id of [m.gunId, m.handId, m.magId, m.rArmId]) if (id && ctx.getObject(id)) ctx.destroy(id); m.gunId = m.handId = m.magId = m.rArmId = null; }
   if (s.weapon === "sniper" && (!m.gunId || !ctx.getObject(m.gunId) || !m.handId || !ctx.getObject(m.handId))) {
     for (const id of [m.gunId, m.handId, m.magId, m.rArmId]) if (id && ctx.getObject(id)) ctx.destroy(id);
@@ -422,14 +430,14 @@ export function update(ctx, dt) {
   if (!m.gunId || !ctx.getObject(m.gunId) || !m.handId || !ctx.getObject(m.handId)) {
     for (const id of [m.gunId, m.handId, m.magId, m.rArmId]) if (id && ctx.getObject(id)) ctx.destroy(id);
     m.vm = VM;
-    m.gunId = ctx.spawn({ audience: "local", scope: "session", interpolation: null, castShadow: false, feetPosition: { attach: "camera", ...HIP, fov: 52 },
-      model: "/cdn/value.818edfb3581bf350108ed92c160e810affc930258d876d49f0a90eb923dce168.glb", sockets: { muzzle: [0, 0.153, -0.43] } }); // the creator's M4 (art/m4/build.py), origin at the grip
+    m.gunId = ctx.spawn({ audience: "local", scope: "session", interpolation: null, castShadow: false, feetPosition: { attach: "camera", ...RF.HIP, fov: 52 },
+      model: RF.model, sockets: { muzzle: RF.muzzle } }); // the creator's M4 (art/m4/build.py), origin at the grip
     s.gunId = m.gunId;
     // the left hand and the magazine move on their own for the reload
     // the creator's camo arms (art/fp-arms/build.py): the right on the grip, the left on the handguard, moving for the reload
-    m.rArmId = ctx.spawn({ parent: m.gunId, audience: "local", scope: "session", interpolation: null, castShadow: false, feetPosition: R_ARM.at, rotation: R_ARM.rot, model: R_ARM.model });
-    m.handId = ctx.spawn({ parent: m.gunId, audience: "local", scope: "session", interpolation: null, castShadow: false, feetPosition: L_ARM.at, rotation: L_ARM.rot, model: L_ARM.model });
-    m.magId = ctx.spawn({ parent: m.gunId, audience: "local", scope: "session", interpolation: null, castShadow: false, feetPosition: { x: 0, y: 0, z: 0 }, model: "/cdn/value.53a5d7faaf3bbee4c55f992700a7fa7634fb5257b250106cad9a32c5f47c47af.glb" });
+    m.rArmId = ctx.spawn({ parent: m.gunId, audience: "local", scope: "session", interpolation: null, castShadow: false, feetPosition: RF.R, rotation: R_ARM.rot, model: R_ARM.model });
+    m.handId = ctx.spawn({ parent: m.gunId, audience: "local", scope: "session", interpolation: null, castShadow: false, feetPosition: RF.L, rotation: L_ARM.rot, model: L_ARM.model });
+    m.magId = ctx.spawn({ parent: m.gunId, audience: "local", scope: "session", interpolation: null, castShadow: false, feetPosition: { x: 0, y: 0, z: 0 }, model: RF.mag });
   }
   // team placement and round resets
   if (s.team && m.placedTeam !== s.team) { m.placedTeam = s.team; respawn(ctx); }
@@ -479,8 +487,8 @@ export function update(ctx, dt) {
   const sw = 1 - m.ads * 0.8;
   // reload choreography
   const sn = s.weapon === "sniper";
-  const R = sn ? sniperPose(ctx, s, m, now) : reloadPose(s.reloading ? 1 - Math.max(0, (m.reloadUntil - now) / C.reloadMs) : 0, s.reloading, m, ctx);
-  const S = m.spr, H = sn ? SN.HIP : HIP, A = sn ? SN.ADS : ADS;
+  const R = sn ? sniperPose(ctx, s, m, now) : reloadPose(s.reloading ? 1 - Math.max(0, (m.reloadUntil - now) / (m.reloadMs ?? C.reloadMs)) : 0, s.reloading, m, ctx);
+  const S = m.spr, H = sn ? SN.HIP : RF.HIP, A = sn ? SN.ADS : RF.ADS;
   // a swap: the old rifle is gone, the new one rises into the hands
   const up = Math.min(1, (now - (m.swapAt ?? -1e9)) / 420), drop = (1 - ss(up)) * 0.28;
   if (gun.visible !== !s.scoped) gun.visible = !s.scoped;
@@ -490,8 +498,8 @@ export function update(ctx, dt) {
     depth: lerp(H.depth, A.depth, m.ads) - m.kick * 0.2 + R.gz - S * 0.04,
     fov: lerp(52, 40, m.ads) };
   gun.rotation = {
-    yaw: HIP_ROT.yaw * (1 - m.ads) + ADS_ROT.yaw * m.ads - m.swayX * 140 * sw + S * 38 + R.yaw + Math.sin(m.ph) * 3 * S - m.kick * (m.kickSide ?? 0) * 6 * (1 - m.ads * 0.7),
-    pitch: HIP_ROT.pitch * (1 - m.ads) + (sn ? 0 : ADS_ROT.pitch) * m.ads - drop * 120 + m.kick * (9 - m.ads * 6) + m.swayY * 140 * sw + R.pitch - S * 14 + m.land * 6 + air * 3 + breatheR * 0.4 * sw,
+    yaw: HIP_ROT.yaw * (1 - m.ads) + RF.ADS_ROT.yaw * m.ads - m.swayX * 140 * sw + S * 38 + R.yaw + Math.sin(m.ph) * 3 * S - m.kick * (m.kickSide ?? 0) * 6 * (1 - m.ads * 0.7),
+    pitch: HIP_ROT.pitch * (1 - m.ads) + (sn ? 0 : RF.ADS_ROT.pitch) * m.ads - drop * 120 + m.kick * (9 - m.ads * 6) + m.swayY * 140 * sw + R.pitch - S * 14 + m.land * 6 + air * 3 + breatheR * 0.4 * sw,
     roll: HIP_ROT.roll * (1 - m.ads) - m.swayX * 70 * sw + R.roll - m.kick * (m.kickSide ?? 0) * 5 - S * 18 + Math.cos(m.ph) * 4 * S };
   const hand = ctx.getObject(m.handId), mag = ctx.getObject(m.magId);
   if (sn) {
@@ -504,9 +512,9 @@ export function update(ctx, dt) {
   if (hand) {
     // the reload track was laid from the old handguard spot; on the M4 the hand rests higher and further back, so the track shifts by RELOAD_SHIFT as the hand leaves
     const away = Math.min(1, Math.hypot(R.hx, R.hy, R.hz) / 0.15);
-    hand.feetPosition = { x: L_ARM.at.x + R.hx - 0.01 * away, y: L_ARM.at.y + R.hy - 0.04 * away, z: L_ARM.at.z + R.hz - 0.08 * away };
+    hand.feetPosition = { x: RF.L.x + R.hx - 0.01 * away, y: RF.L.y + R.hy - 0.04 * away, z: RF.L.z + R.hz - 0.08 * away };
     // while the hand works the magazine the forearm drops away under the gun, so the hand reads, not the sleeve
     hand.rotation = { yaw: L_ARM.rot.yaw + 20 * away, pitch: L_ARM.rot.pitch - 25 * away, roll: L_ARM.rot.roll };
   }
-  if (mag) { mag.feetPosition = { x: MAG_AT.x + R.mx, y: MAG_AT.y + R.my, z: MAG_AT.z + R.mz }; mag.rotation = { yaw: 0, pitch: R.mp, roll: R.mr }; if (mag.visible !== R.mv) mag.visible = R.mv; }
+  if (mag) { mag.feetPosition = { x: RF.MAG.x + R.mx, y: RF.MAG.y + R.my, z: RF.MAG.z + R.mz }; mag.rotation = { yaw: 0, pitch: R.mp, roll: R.mr }; if (mag.visible !== R.mv) mag.visible = R.mv; }
 }

@@ -26,6 +26,16 @@ sniper:            # the creator's sniper rifle, a Mosin's bolt (her picks, 2026
   spreadHip: 5.0
   spreadAds: 0.0
   reloadMs: 3000
+ak74:              # АК-74М: a touch slower, a heavier hit (her picks, 2026-11-28)
+  mag: 30
+  reserve: 300
+  rateMs: 92
+  dmg: 34
+  headDmg: 100
+  range: 250
+  spreadHip: 2.4
+  spreadAds: 0.3
+  reloadMs: 2500
 bot:
   hp: 100
   dmg: 13

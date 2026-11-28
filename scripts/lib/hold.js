@@ -17,11 +17,12 @@ export function holdBones(id, extra = {}) {
 export const M4_MODEL = "/cdn/value.818edfb3581bf350108ed92c160e810affc930258d876d49f0a90eb923dce168.glb";
 export const M4_MAG = "/cdn/value.53a5d7faaf3bbee4c55f992700a7fa7634fb5257b250106cad9a32c5f47c47af.glb";
 export const SNIPER_TP = { id: "/cdn/value.961fc27b06058497d6a87382b3bafab21aba026561f2f7693403bf3ba6d29e7c.glb", offset: [-0.004, -0.075, -0.25] };
+export const AK_TP = { id: "/cdn/value.66822db1b70a220cee85546878e7bef6332e5bf026e39863edd9984b486d6846.glb", offset: [0.007, -0.118 + 0.11, -0.111 + 0.05] }; // the АК-74М on the body, grip where the M4's sits
 export const gunChild = (extra = {}) => ({ id: "gun", model: M4_MODEL, feetPosition: GUN_AT, castShadow: true, visibleRange: { max: 40 }, children: [{ id: "mag", model: M4_MAG, castShadow: false, visibleRange: { max: 25 } }], ...extra });
 // a body's third-person rifle follows its weapon: "m4" or "sniper"
 export function showWeapon(ctx, bodyId, weapon) {
   const g = ctx.getObject(bodyId + "/gun"), mag = ctx.getObject(bodyId + "/gun/mag");
   if (!g) return;
-  g.primitive = null; g.model = weapon === "sniper" ? SNIPER_TP : M4_MODEL;
-  if (mag) mag.visible = weapon !== "sniper";
+  g.primitive = null; g.model = weapon === "sniper" ? SNIPER_TP : weapon === "ak74" ? AK_TP : M4_MODEL;
+  if (mag) mag.visible = weapon === "m4";
 }

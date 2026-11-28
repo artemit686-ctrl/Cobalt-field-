@@ -165,11 +165,11 @@ export default function render(ctx, player) {
     h += `<div style="position:absolute;left:50%;top:50%;width:0;height:0;transform:rotate(${rel}deg)"><div style="position:absolute;left:-26px;top:-120px;width:52px;height:14px;border-radius:50% 50% 0 0;border-top:4px solid rgba(255,60,40,${op})"></div></div>`;
   }
   // health and ammo, bottom-left (right side belongs to the thumb buttons)
-  const hp = Math.max(0, Math.round(s.hp ?? 100)), mag = s.mag ?? 30, res = s.reserve ?? 360, sn = s.weapon === "sniper", cap = sn ? 5 : 30;
+  const hp = Math.max(0, Math.round(s.hp ?? 100)), mag = s.mag ?? 30, res = s.reserve ?? 360, sn = s.weapon === "sniper", cap = sn ? 5 : 30, WN = { m4: "M4 · АВТОМАТ", ak74: "АК-74М · АВТОМАТ", sniper: "СНАЙПЕРКА · ЗАТВОР" };
   h += `<div style="position:absolute;left:18px;bottom:150px;background:#1a160fcc;border:1px solid #c8b08a55;padding:8px 10px;min-width:170px">
     <div style="display:flex;justify-content:space-between;font-size:12px"><span>ЗДОРОВЬЕ</span><span>${hp}</span></div>
     <div style="height:7px;background:#0008;margin:3px 0 8px"><div style="height:100%;width:${hp}%;background:${hp < 35 ? "#e5483a" : "#d8c49a"}"></div></div>
-    <div style="font-size:11px;letter-spacing:2px;opacity:.8;margin-bottom:2px">${sn ? "СНАЙПЕРКА · ЗАТВОР" : "M4 · АВТОМАТ"} <span style="opacity:.6">[Q / СМЕНА]</span></div>
+    <div style="font-size:11px;letter-spacing:2px;opacity:.8;margin-bottom:2px">${WN[s.weapon] ?? WN.m4} <span style="opacity:.6">[Q / СМЕНА]</span></div>
     <div style="display:flex;align-items:flex-end;gap:8px"><span style="font-size:30px;font-weight:800;line-height:1;color:${mag <= (sn ? 1 : 5) ? "#ff6a4a" : "#f3ead8"}">${mag}</span><span style="opacity:.7">/ ${res}</span></div>
     <div style="display:flex;gap:2px;margin-top:5px">${Array.from({ length: cap }, (_, i) => `<div style="width:${sn ? 8 : 3}px;height:9px;background:${i < mag ? "#d8b46a" : "#ffffff22"}"></div>`).join("")}</div>
     ${s.reloading ? `<div style="font-size:12px;color:#ffd27a;margin-top:4px">ПЕРЕЗАРЯДКА…</div>` : s.mag === 0 ? `<div style="font-size:12px;color:#ff6a4a;margin-top:4px">ПУСТО · ПЕРЕЗАРЯДИ</div>` : ""}
