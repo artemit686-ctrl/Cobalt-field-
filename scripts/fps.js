@@ -3,7 +3,7 @@
 import { getInputRay, raycast } from "builtin/physics";
 import C from "./lib/data/combat.yml";
 import { MUZZLE, TRACER, DUST, STRIKE, SND } from "./lib/fx.js";
-const HIP = { x: 0.115, y: -0.225, depth: 0.55 }, HIP_ROT = { yaw: 0, pitch: 3, roll: 0 }, ADS = { x: 0.0045, y: -0.2286, depth: 0.25 }, ADS_ROT = { yaw: 1.0, pitch: 1.36 } // the M4 stands on its grip bottom: rear aperture 0.22 up, 0.14 behind the origin;
+const HIP = { x: 0.115, y: -0.225, depth: 0.55 }, HIP_ROT = { yaw: 0, pitch: 3, roll: 0 }, ADS = { x: 0.0042, y: -0.2286, depth: 0.25 }, ADS_ROT = { yaw: 1.7, pitch: 1.3 } // the M4 stands on its grip bottom: rear aperture 0.22 up, 0.14 behind the origin;
 const g = (ctx) => (ctx.self.session.fps ??= { kick: 0, kickV: 0, swayX: 0, swayY: 0, pullX: 0, pullY: 0, ads: 0, adsOn: false, rel: 0 });
 const lerp = (a, b, t) => a + (b - a) * t;
 const R_ARM = { model: "/cdn/value.089517bf1831c4c03f5605b5ad30f959ac1ff5b7ea6adf02ae7f8665a1105f60.glb", at: { x: 0.036, y: -0.09, z: 0.185 }, rot: { yaw: 15, pitch: 18, roll: 0 } };
