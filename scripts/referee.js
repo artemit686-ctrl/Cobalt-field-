@@ -20,6 +20,8 @@ function startRound(ctx, fresh) {
   if (fresh) { s.wins = { blue: 0, red: 0 }; s.round = 0; }
   s.round = (s.round ?? 0) + 1; s.roundId = (s.roundId ?? 0) + 1;
   s.tickets = { blue: M.tickets ?? 0, red: M.tickets ?? 0 };
+  s.prevWinner = fresh ? null : s.winner; // each soldier pays itself its round bonus off this
+  s.buyUntil = s.mode === "bomb" ? now + 20000 : null;
   s.phase = "live"; s.winner = null; s.why = null; s.startedAt = now;
   s.roundEndsAt = M.roundSec ? now + M.roundSec * 1000 : null;
   if (s.mode === "bomb") s.bomb = { state: "carried", carrier: null, at: null, prog: 0, dprog: 0, target: ctx.random() < 0.5 ? "A" : "B" };

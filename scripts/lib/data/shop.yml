@@ -1,0 +1,32 @@
+# ЗАКЛАДКА БОМБЫ economy (creator's ask, 2026-11-28; every number her pick, CS-like)
+startMoney: 800
+maxMoney: 16000
+killReward: 300
+winBonus: 3250
+lossBonus: 1900
+buySec: 20          # seconds after a round starts that the shop stays open
+pistol: { red: glock, blue: pm }   # what each side starts with
+items:
+  # weapons
+  pm:     { name: ПМ,          kind: weapon, price: 0,    icon: "🔫" }
+  glock:  { name: GLOCK 17,    kind: weapon, price: 200,  icon: "🔫" }
+  mp5:    { name: MP5,         kind: weapon, price: 1500, icon: "🔫" }
+  saiga:  { name: САЙГА-12,    kind: weapon, price: 1800, icon: "🔫" }
+  ak74:   { name: АК-74М,      kind: weapon, price: 2700, icon: "🔫" }
+  m4:     { name: M4,          kind: weapon, price: 3100, icon: "🔫" }
+  sniper: { name: СНАЙПЕРКА,   kind: weapon, price: 4750, icon: "🔫" }
+  # armor: soaks half of a body hit; the helmet halves a head hit
+  vest:   { name: БРОНЯ,           kind: armor, price: 650,  icon: "🦺" }
+  helmet: { name: БРОНЯ + ШЛЕМ,    kind: armor, price: 1000, icon: "⛑" }
+  # grenades: one of each kind, two flashes
+  flash:  { name: СВЕТОШУМОВАЯ, kind: nade, price: 200, max: 2, icon: "💥" }
+  smoke:  { name: ДЫМОВАЯ,      kind: nade, price: 300, max: 1, icon: "💨" }
+  he:     { name: ОСКОЛОЧНАЯ,   kind: nade, price: 300, max: 1, icon: "💣" }
+  molly:  { name: МОЛОТОВ,      kind: nade, price: 400, max: 1, icon: "🔥" }
+nades:
+  throwSpeed: 17      # m/s along the look, the arc a real overhand toss makes with gravity 24
+  fuseMs: { he: 1600, flash: 1500 }
+  he: { radius: 7, dmg: 98 }
+  flash: { radius: 22, maxSec: 3.5 }
+  smoke: { radius: 4.5, sec: 16 }
+  molly: { radius: 3.2, sec: 7, dps: 24 }
