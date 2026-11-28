@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "basedOnSpecVersion": 205,
-  "updatedAt": "2026-11-28T21:07:56.138Z",
-  "summary": "Операция Тишина is a multiplayer first-person 3D team shooter set in a walled compound, with 3v3 squads, tactical bots, tickets and rounds to three wins. World config wires matching spetsnaz player and bot bodies, shared humanoid locomotion, a custom first-person camera, HUD, dynamic touch controls, lighting and arrival callbacks; the main place combines procedural battlefield geometry, scripted terrain/materials and combat/referee systems. A per-player opening menu stages a soldier in a locally spawned abandoned metro scene before play, with music, camera and match/settings controls.",
+  "basedOnSpecVersion": 209,
+  "updatedAt": "2026-11-28T21:12:06.995Z",
+  "summary": "Операция Тишина is a multiplayer first-person 3D team shooter set in a walled compound, with 3v3 squads, tactical bots, tickets and rounds to three wins. World config wires shared spetsnaz player and bot bodies, humanoid locomotion, a custom first-person camera, HUD, controls, lighting and arrival callbacks; the main place combines procedural battlefield geometry, scripted terrain/materials and combat/referee systems. A per-player opening menu stages an unarmed soldier with weighted idle/gesture/dance animations in a locally spawned abandoned metro scene.",
   "scriptPaths": [],
   "places": [
     "places/main/config.yaml (main) - 3D heightmap compound with terrain.js, grass/gravel/rock palette, ground-material.js, spawn/gravity and stormy evening atmosphere; clouds are disabled and rain/wetness are configured here.",
@@ -16,16 +16,16 @@
     "sim.js - referee entry assigning teams/bot seats and ticking rounds, tickets, kill feed and stop/reset behavior.",
     "scripts/ui.js - HUD renderer and touch-button editor entry selected by world.config.yaml; renders the opening menu as well as in-game HUD.",
     "scripts/controls.js - active touch-surface selector: menu surface until player state.menu is false, then default play controls.",
-    "scripts/lighting.js - world-wide surface lighting function selected by world.config.yaml; ui/nametag.js is the per-tag HTML renderer."
+    "scripts/lighting.js and ui/nametag.js - world-wide surface lighting function and per-tag HTML renderer selected by world.config.yaml."
   ],
   "shared": [
     "scripts/lib/data/combat.yml - shared M4/sniper, bot, team, round and spawn tuning read by fps.js, bots.js, player.js and sim.js; teamSize is 3.",
     "scripts/lib/data/player.yml - movement/jump/acceleration and gait tuning read by player.js and humanoid-locomotion.js; rifle-aiming idle clip is shared by player and bots; camera.yml and world.yml hold camera-eye and common terrain defaults.",
     "scripts/lib/fx.js - shared effects and sound identifiers emitted by player and bot combat.",
-    "scripts/lib/hold.js - shared third-person rifle models, attachment position, two-hand reach/curl setup and weapon visual switch; used by player fps.js and bots.js, and by the menu soldier's common gun setup.",
+    "scripts/lib/hold.js - shared third-person rifle models, attachment position, two-hand reach/curl setup and weapon visual switch; used by player fps.js and bots.js, and by the menu soldier's gun setup.",
     "scripts/gen/shapes.js - low-level procedural box/cylinder/blob emitters reused by building, sandbags, props, hands and soldier geometry.",
     "scripts/concrete-material.js - scripted concrete material reused by 60 perimeter wall/post/cap placements; low graphics use flat paint, higher levels use weathered concrete projected in world metres.",
-    "scripts/ground-material.js - scripted terrain material selected by places/main/config.yaml; plain ground at the lowest graphics level and textured terrain at higher graphics levels."
+    "scripts/ground-material.js - scripted terrain material selected by places/main/config.yaml; plain ground at the lowest graphics level and textured terrain at higher levels."
   ],
   "notableExports": [
     "scripts/fps.js - exports onSpawn, onInput, update; scripts/bots.js - exports decided, update.",
@@ -37,8 +37,8 @@
     "scripts/lib/hold.js - exports GUN_AT, holdBones, M4_MODEL, M4_MAG, SNIPER_TP, gunChild, showWeapon; scripts/ui.js exports padDown, padUp, padGrab, padMove, padDrop, padSet, default; ui/nametag.js exports default."
   ],
   "ownership": [
-    "scripts/fps.js - owns local combat input, weapon selection/ammo, recoil/reload timing, hitscan and respawn orchestration; writes soldier combat/health fields, stopAt and nearby-fox/pet state; session state also tracks viewmodel and menu stage/music IDs, pose and rain visibility.",
-    "scripts/player.js - owns local movement intent and breath/audio selection in ctx.self.session['player.js']; writes body movement/jump/flight velocity, crouch and sprint state, flying toggle and player touch-pad preferences; holds movement scratch.",
+    "scripts/fps.js - owns local combat input, weapon selection/ammo, recoil/reload timing, hitscan and respawn orchestration; writes soldier combat/health fields, stopAt and nearby-fox/pet state; session state tracks viewmodel, menu stage IDs and animation timing.",
+    "scripts/player.js - owns local movement intent and breath/audio selection in ctx.self.session['player.js']; writes body movement/jump/flight velocity, crouch and sprint state, flying toggle and player touch-pad preferences.",
     "scripts/camera.js - owns first-person eye placement, eased eye height/FOV and camera rotation; consumes fps recoil impulses into springing look offset.",
     "scripts/bots.js - owns AI soldier creation/seating, bot movement/combat/death/respawn and tactical plans; caches cover in place state _covers and throttles squad path requests.",
     "sim.js - owns place match state: phase, teams/bot seats, rounds/wins/tickets/winner/timing and kill feed; processes stopAt to reset a running match.",
@@ -53,12 +53,12 @@
     "templates/player.js and scripts/bots.js spawn the same spetsnaz gas-mask soldier model → humanoid-locomotion.js animates both; player.yml supplies their shared rifle-aiming idle clip, while bots.js adds team armband and a gun child.",
     "scripts/fps.js onSpawn calls scripts/lib/hold.js holdBones for player two-hand reach and hides upper-body bones in first person; scripts/camera.js keeps the local body visible.",
     "scripts/fps.js sets player.state.menu on first visit; Escape or scripts/ui.js ☰ МЕНЮ opens it, Enter/ИГРАТЬ closes it, and menu match buttons send start/stop inputs to fps.js which writes ready/stopAt for sim.js.",
-    "scripts/fps.js update creates session-local menu music, soldier and abandoned metro set; menuStage rebuilds the local stage when its version or soldier is missing, places the camera, applies idle animation and menuBones hand reaches plus the low-ready gun pose.",
+    "scripts/fps.js update creates session-local menu music, soldier and abandoned metro set; menuStage rebuilds local stage when stageV or soldier validity requires it, places the camera, hides the soldier's gun and selects weighted idle/gesture/dance clips with timed changes.",
     "scripts/fps.js menu branch adds storm-rain to ctx.self.hidden while the menu is open and removes that entry on exit; it also hides/restores the first-person viewmodel and destroys menu music/stage on exit.",
     "scripts/ui.js renders the menu from player menu state and place phase; its buttons call padDown/padUp or padSet for play, start/stop, touch editing, key help and fullscreen; in play it exposes one menu button.",
     "scripts/ui.js swap touch button / world.config.yaml Q action → scripts/fps.js onInput changes soldier weapon/ammo; fps.js update calls scripts/lib/hold.js showWeapon so the third-person gun child switches between M4 and sniper models.",
     "scripts/ui.js flight touch button / world.config.yaml G action → scripts/player.js toggles soldier state.flying; while flying stick movement follows look at 9 m/s and held jump/crouch climb or descend at 6 m/s; death clears flight.",
-    "scripts/player.js reads move axes and player.yml/combat.yml → body velocity; sprint requires forward movement and not firing/aiming/dead, using player.yml runSpeed; it sets ctx.self.audio to looped spatial gas-mask breath while alive; fps.js and bots.js write combat/death state and emit effects/sounds through fx.js, then sim.js consumes deaths for ticket changes."
+    "scripts/player.js reads move axes and player.yml/combat.yml → body velocity; sprint requires forward movement and not firing/aiming/dead, using player.yml runSpeed; it sets ctx.self.audio to looped spatial gas-mask breath while alive."
   ],
   "behaviorFamilies": [
     "scripts/gen/building.js - reused by 6 battlefield buildings, varied by width/depth/height, ruined and stairs parameters; weathered-concrete texture is skipped on low graphics settings.",
@@ -67,7 +67,7 @@
     "scripts/concrete-material.js - reused by 60 perimeter wall/post/cap placements; tint and scale vary by placement, with flat low-quality and textured higher-quality output.",
     "scripts/gen/hands.js - procedural helper geometry for left/right first-person hands, with detail controlled by LOD.",
     "scripts/lib/hold.js - shared two-hand rifle rig for the player and bots: M4 by default, sniper model for switched player; grip, finger curl and hand reach are shared, while bot crouch lowers its gun child.",
-    "scripts/fps.js menuStage - per-player local soldier and abandoned metro backdrop, built from session-scoped boxes, lights and dust; menuBones varies the pose with gun/hand reach transforms rather than a weighted animation sequence.",
+    "scripts/fps.js menuStage - per-player local soldier and abandoned metro backdrop; weighted animation clips rotate through idle, salute, dance and gesture variants, with the M4 child hidden and the calm idle's sway reduced to a faint overlay.",
     "cdn/model-humanoid-spetsnaz-soldier-gas-mask-helmet-tactical-vest.glb - one soldier model reused by player template, spawned bots and the menu soldier; player.yml gait configuration is shared by player and bots."
   ],
   "probableOrphans": [
@@ -82,8 +82,8 @@
     "Player movement intent, FPS weapon timing/recoil/reload choreography and camera recoil spring are session-local; durable soldier/HUD facts live on soldier state, match facts on ctx.place.state.",
     "scripts/fps.js keeps independent M4/sniper ammo under state.ammo and mirrors selected weapon mag/reserve at top level; respawn refills both via fullAmmo, while swap stashes/restores each weapon.",
     "scripts/lib/hold.js GUN_AT {x:0.15,y:1.0,z:-0.32} matches the player template gun child feetPosition; bots use its imported M4/mag default, and lower y by 0.44 and z by 0.08 while crouched, restoring GUN_AT on stand.",
-    "scripts/fps.js menu stage is audience local and scope session; stageV invalidates/rebuilds the spawned metro and soldier, and exit must destroy these IDs and restore the viewmodel/camera. Menu gun position/rotation and menuBones hand-reach offsets are a separate low-ready pose from scripts/lib/hold.js player/bot aiming rig.",
+    "scripts/fps.js menu stage is audience local and scope session; stageV invalidates/rebuilds the spawned metro and soldier. The menu soldier's animations are timed/weighted in menuStage, the gun child is hidden, and exit must destroy stage IDs and restore the viewmodel/camera.",
     "scripts/fps.js hides only the storm-rain entry it adds to ctx.self.hidden during menu and filters that entry back out on exit; preserve other hidden items."
   ],
-  "basedOnManifest": "3cc5e36897c2080c10ca320175253ff9ac25507daa5f5377e959be9d8b5ada62"
+  "basedOnManifest": "c50d0810adf54f19760c64507389fce380c6de18d0b1e62cbe47347d6c1481ed"
 }
