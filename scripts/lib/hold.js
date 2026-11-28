@@ -1,16 +1,16 @@
 // The rifle held at the shoulder, as everyone else sees a soldier: the carbine rides the body (child "gun"),
 // stock in the right shoulder, barrel straight ahead; the hands reach onto its pistol grip and foregrip.
-// Numbers are her pick: grip 1.2 m up, 0.16 m right, 0.3 m ahead of the body centre (spetsnaz body, shoulder at 1.26).
-export const GUN_AT = { x: 0.16, y: 1.2, z: -0.3 }; // lowered for the spetsnaz body: stock in the shoulder, cheek on the sight
-// the fingers close round the grip and the handguard (the spetsnaz rig: <Side>Hand<Finger>1..3, curled by roll)
+// Numbers are her pick: grip 1.0 m up, 0.15 m right, 0.32 m ahead of the body centre (spetsnaz body, shoulder at 1.26).
+export const GUN_AT = { x: 0.15, y: 1.0, z: -0.32 }; // at the chest, in the hands, the sight below the mask (creator: "не в моей голове")
+// the fingers close round the grip and the handguard (the spetsnaz rig: <Side>Hand<Finger>1..3, curled by pitch: the bone runs along +Y)
 const CURL = {};
-for (const side of ["Left", "Right"]) for (const f of ["Index", "Middle", "Ring", "Pinky"]) for (const j of [1, 2, 3]) CURL[side + "Hand" + f + j] = { roll: side === "Left" ? 60 : -60 };
+for (const side of ["Left", "Right"]) for (const f of ["Index", "Middle", "Ring", "Pinky"]) for (const j of [1, 2, 3]) CURL[side + "Hand" + f + j] = { pitch: 70 };
 export function holdBones(id, extra = {}) {
   const gun = id + "/gun";
   return {
     ...CURL, ...extra,
-    RightHand: { reach: { to: { object: gun, offset: { x: 0, y: -0.02, z: 0.06 } }, pole: { object: id, offset: { x: 0.7, y: 0.6, z: 0.3 } } } }, // on the pistol grip
-    LeftHand: { reach: { to: { object: gun, offset: { x: 0, y: 0.02, z: -0.28 } }, pole: { object: id, offset: { x: -0.6, y: 0.5, z: -0.1 } } } }, // palm up under the handguard
+    RightHand: { reach: { to: { object: gun, offset: { x: 0, y: 0.04, z: 0.06 } }, pole: { object: id, offset: { x: 0.7, y: 0.6, z: 0.3 } } } }, // on the pistol grip
+    LeftHand: { reach: { to: { object: gun, offset: { x: 0, y: -0.06, z: -0.26 } }, pole: { object: id, offset: { x: -0.6, y: 0.5, z: -0.1 } } } }, // palm up under the handguard
   };
 }
 // the same rifles the first-person eye holds (creator's ask): the M4 (origin at the grip) and the sniper, its stock wrist moved onto the grip
