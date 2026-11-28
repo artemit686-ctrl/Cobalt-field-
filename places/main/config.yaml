@@ -15,7 +15,7 @@ atmosphere:
     model: hosek
   stars:
     enabled: false
-  timeOfDay: 18.2
+  timeOfDay: 17.3
   wind:
     direction: 230
     speed: 2
