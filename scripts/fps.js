@@ -501,14 +501,14 @@ export function onInput(ctx, input) {
   s.mag -= 1;
   // each gun kicks in the hands its own way (her picks): push = shove back, flip = muzzle up, snap = how fast it settles
   const KF = VM_KICK[s.weapon] ?? VM_KICK.m4;
-  m.kickV += (m.ads > 0.5 ? 4 : 7) * (sniper ? 2.6 : 1) * KF.push; m.flip = KF.flip; m.snap = KF.snap;
+  m.kickV += (m.ads > 0.5 ? 6 : 10) * (sniper ? 2.6 : 1) * KF.push; m.flip = KF.flip; m.snap = KF.snap;
   if (sniper && s.mag > 0) { m.cycleAt = now + 180; m.cycleUntil = now + 180 + C.sniper.cycleMs; m.cycleSnd = false; }
   // recoil: a punch the eye recovers from (up and to a side), plus a small climb the look keeps.
   // the side drifts: it leans one way for a few shots, then the other, never a straight line up
   const k = (m.ads > 0.5 ? 0.55 : 1) * (sniper ? 4.5 : 1);
   m.drift = Math.max(-1, Math.min(1, (m.drift ?? 0) * 0.85 + (ctx.random() - 0.5) * 0.9));
-  m.recP = (m.recP ?? 0) + 0.0085 * k; m.recY = (m.recY ?? 0) + (m.drift * 0.007 + (ctx.random() - 0.5) * 0.003) * k;
-  m.climb = (m.climb ?? 0) + 0.0018 * k; m.climbX = (m.climbX ?? 0) + m.drift * 0.0012 * k;
+  m.recP = (m.recP ?? 0) + 0.013 * k; m.recY = (m.recY ?? 0) + (m.drift * 0.0105 + (ctx.random() - 0.5) * 0.0045) * k; // creator: stronger kick on every gun (was 0.0085 / 0.007)
+  m.climb = (m.climb ?? 0) + 0.0028 * k; m.climbX = (m.climbX ?? 0) + m.drift * 0.0018 * k; // was 0.0018 / 0.0012
   m.kickSide = m.drift;
   const ray = getInputRay(ctx, input);
   if (!ray) return;
