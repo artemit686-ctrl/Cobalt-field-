@@ -1,4 +1,4 @@
-import { holdBones, gunChild } from "./lib/hold.js";
+import { holdBones, gunChild, GUN_AT } from "./lib/hold.js";
 // One squad brain for every bot on both sides. Each bot: sees by raycast, moves by findPath,
 // shoots in bursts, and picks a plan (cover / flank / suppress / advance) from jev:decide every few seconds.
 import { raycast } from "builtin/physics";
