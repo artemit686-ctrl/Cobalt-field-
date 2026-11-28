@@ -583,7 +583,7 @@ perimeter-wall-3:
   primitive: {depth: 156.6, height: 7, kind: box, width: 0.6}
   tags: [perimeter]
 player_c_actor_pa_9de45b835f50d39793df38dc9b01b2e4-primitive-106692:
-  feetPosition: {x: -25.56994680018203, y: {terrain: 3.528845131346129}, z: -1.8063595724433354}
+  feetPosition: {x: -25.56994680018203, y: {terrain: 3.585230131812346}, z: -1.8063595724433354}
   id: player_c_actor_pa_9de45b835f50d39793df38dc9b01b2e4-primitive-106692
   physics: {body: static}
   primitive: {kind: sphere, radius: 0.6731624682329738}
