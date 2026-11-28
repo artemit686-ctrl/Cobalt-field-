@@ -18,7 +18,48 @@ const MENU_MUSIC = "cdn/moodboard-realistic-gritty/music-tense-dark-military-cin
 // the menu stage: a platform high over the compound, one soldier under a spotlight, a camera on him (creator's ask)
 const STAGE = { x: 0, y: 70, z: 0 };
 // the menu pose: the carbine at low ready across the body, grip at the right hip, muzzle angled down to his left (her numbers)
-const MENU_GUN = { at: { x: 0.13, y: 1.02, z: -0.22 }, rot: { yaw: 50, pitch: -18, roll: -15 } };
+const MENU_GUN = { at: { x: 0.08, y: 1.02, z: -0.26 }, rot: { yaw: 58, pitch: -8, roll: -5 } };
+const MENU_CURL = {}; for (const sd of ["Left", "Right"]) for (const f of ["Index", "Middle", "Ring", "Pinky"]) for (const j of [1, 2, 3]) MENU_CURL[sd + "Hand" + f + j] = { pitch: 70 };
+const menuBones = (id) => ({ ...MENU_CURL,
+  RightHand: { reach: { to: { object: id + "/gun", offset: { x: 0, y: 0.04, z: 0.06 } } } }, // on the pistol grip
+  LeftHand: { reach: { to: { object: id + "/gun", offset: { x: -0.02, y: -0.02, z: -0.2 } } } } }); // under the handguard
+// the abandoned metro behind him: platform, track pit, a dead carriage, tiled wall, columns, mostly-dead lamps. Local to this screen
+const TILE = "cdn/texture-dirty-cracked-white-subway-wall-tiles.png", CONC = "cdn/texture-cracked-stained-concrete-floor.png";
+function metro(ctx, L, S) {
+  const y0 = S.y - 0.3, b = (x, y, z, w, h, d, mat, extra = {}) => ctx.spawn({ ...L, feetPosition: { x: S.x + x, y: y0 + y, z: S.z + z }, primitive: { kind: "box", width: w, height: h, depth: d }, material: mat, castShadow: false, ...extra });
+  const conc = { texture: CONC, wrap: "repeat", repeat: [0.35, 0.35], color: "oklch(0.62 0.01 80)", roughness: 0.95 };
+  const tile = { texture: TILE, wrap: "repeat", repeat: [0.5, 0.5], color: "oklch(0.78 0.02 110)", roughness: 0.5 };
+  const dark = { color: "oklch(0.2 0.01 250)", roughness: 0.9 };
+  const ids = [
+    b(0, -0.3, 1.5, 26, 0.3, 11, conc),                       // the platform
+    b(0, -0.3, -0.15, 26, 0.32, 0.35, { color: "oklch(0.55 0.1 85)", roughness: 0.7 }), // its worn yellow edge
+    b(0, -1.5, -2.8, 26, 0.2, 5, { color: "oklch(0.18 0.01 60)", roughness: 1 }),   // the track bed
+    b(0, -1.3, -2.1, 26, 0.12, 0.08, { color: "oklch(0.42 0.04 50)", metalness: 0.7, roughness: 0.5 }), // rails
+    b(0, -1.3, -3.6, 26, 0.12, 0.08, { color: "oklch(0.42 0.04 50)", metalness: 0.7, roughness: 0.5 }),
+    b(0, -1.5, -5.6, 26, 7, 0.4, tile),                         // the far wall
+    b(-13, -0.3, 0, 0.4, 7, 16, tile), b(13, -0.3, 0, 0.4, 7, 16, tile), b(0, -0.3, 7, 26, 7, 0.4, tile),
+    b(0, 5.2, 0, 26, 0.5, 16, { ...conc, color: "oklch(0.4 0.01 80)" }), // the vault
+    b(-4.5, 0, 2, 0.7, 5.2, 0.7, tile), b(4.5, 0, 2, 0.7, 5.2, 0.7, tile), b(-9.5, 0, 2, 0.7, 5.2, 0.7, tile), // columns
+    // the dead carriage in the pit, off to his left: body, a band of dark windows, a door left open
+    b(5.5, -1.3, -2.85, 9, 3.1, 2.7, { color: "oklch(0.42 0.06 160)", roughness: 0.8, metalness: 0.3 }),
+    b(5.5, 0.5, -1.48, 8.4, 0.9, 0.05, dark),
+    b(2.2, -0.9, -1.47, 1.1, 2.1, 0.05, { color: "oklch(0.1 0 0)" }),
+    // the station name on the far wall
+    ctx.spawn({ ...L, feetPosition: { x: S.x - 2.5, y: y0 + 2.6, z: S.z - 5.38 }, primitive: { kind: "box", width: 3.6, height: 0.7, depth: 0.05 }, material: { color: "oklch(0.3 0.02 250)" },
+      ui: '<div face="back" class="w-full h-full flex items-center justify-center" style="font-weight:800;letter-spacing:0.2em;font-size:300px;color:#d8d2c0">ТИШИНА</div>' }),
+    // debris: a toppled bench, a crate, rubble
+    b(-3, 0, 4.2, 1.8, 0.45, 0.5, { color: "oklch(0.35 0.05 50)", roughness: 0.9 }, { rotation: { yaw: 25, roll: 12 } }),
+    b(-6.5, 0, 0.8, 0.8, 0.8, 0.8, { color: "oklch(0.4 0.05 70)", roughness: 1 }, { rotation: { yaw: 35 } }),
+    b(3.2, 0, 1.4, 0.6, 0.25, 0.5, conc, { rotation: { yaw: 70, pitch: 8 } }),
+  ];
+  // the lamps: a row of tubes, most dead; two still glow a sick green and light the wall
+  for (let i = 0; i < 6; i++) { const lit = i === 1 || i === 4; ids.push(b(-11 + i * 4.4, 5.05, -0.5, 1.4, 0.08, 0.15, lit ? { color: "#d8ffe0", emissive: "#b8ffd0", emissiveIntensity: 3 } : { color: "oklch(0.3 0 0)" })); }
+  ids.push(ctx.spawn({ ...L, feetPosition: { x: S.x - 6.6, y: y0 + 4.7, z: S.z - 0.5 }, light: { kind: "point", color: "#b8ffcc", intensity: 3, distance: 10 } }));
+  ids.push(ctx.spawn({ ...L, feetPosition: { x: S.x + 6.6, y: y0 + 4.7, z: S.z - 0.5 }, light: { kind: "point", color: "#b8ffcc", intensity: 2, distance: 9 } }));
+  ids.push(ctx.spawn({ ...L, feetPosition: { x: S.x, y: y0 + 0.2, z: S.z }, fx: { script: `fx
+pop dust n=?mobile:25|50 on=box(6,3,4).c(1.5) life=4..8 v=sdir()*.03 size=.01..0.025 acc=curl(.1)*.05 col=<.9,.95,.85> a=0>.2:.5>.8:.5>0 r=sprite(soft-disc,add)` } }));
+  return ids;
+}
 function menuStage(ctx, m, now) {
   const L = { audience: "local", scope: "session" }, S = STAGE;
   if (!m.stage || !m.menuSoldier || !ctx.getObject(m.menuSoldier)) {
@@ -32,7 +73,7 @@ function menuStage(ctx, m, now) {
     ];
     m.menuSoldier = ctx.spawn({ ...L, feetPosition: { x: S.x, y: S.y, z: S.z }, rotation: { yaw: 160 }, model: "cdn/model-humanoid-spetsnaz-soldier-gas-mask-helmet-tactical-vest.glb",
       children: [{ id: "gun", model: M4_MODEL, feetPosition: GUN_AT, children: [{ id: "mag", model: M4_MAG }] }] });
-    m.stage.push(m.menuSoldier); m.posed = false;
+    m.stage.push(m.menuSoldier, ...metro(ctx, L, S)); m.posed = false;
   }
   // the camera: in front of him, a little to his left, so he stands right of the menu; a slow breath of drift
   const d = Math.sin(now / 4000) * 0.15;
@@ -43,7 +84,7 @@ function menuStage(ctx, m, now) {
   if (!sol || !gun) return;
   sol.anim.base = { clip: "cdn/clip-idle-loop.glb", loop: true, weight: 1 };
   gun.feetPosition = MENU_GUN.at; gun.rotation = MENU_GUN.rot; gun.visible = true;
-  sol.bones = holdBones(m.menuSoldier);
+  sol.bones = menuBones(m.menuSoldier);
   m.posed = true;
 }
 const stats = (s) => (s.weapon === "sniper" ? C.sniper : C);
@@ -272,11 +313,13 @@ export function update(ctx, dt) {
   if (s.menu !== false) {
     if (!m.menuMusic || !ctx.getObject(m.menuMusic)) m.menuMusic = ctx.spawn({ audience: "local", scope: "session", audio: { clip: MENU_MUSIC, loop: true, spatial: false, gain: 0.55, bus: "Music" } });
     menuStage(ctx, m, now);
+    if (!m.rainHidden) { m.rainHidden = true; ctx.self.hidden = [...(ctx.self.hidden ?? []), "storm-rain"]; }
     const vm = m.gunId && ctx.getObject(m.gunId); if (vm && vm.visible !== false) vm.visible = false; // the rifle in your eye waits off screen
     return;
   } else if (m.menuMusic || m.stage) {
     if (m.menuMusic && ctx.getObject(m.menuMusic)) ctx.destroy(m.menuMusic); m.menuMusic = null;
     for (const id of m.stage ?? []) if (ctx.getObject(id)) ctx.destroy(id); m.stage = null; m.menuSoldier = null;
+    if (m.rainHidden) { m.rainHidden = false; ctx.self.hidden = (ctx.self.hidden ?? []).filter((h) => h !== "storm-rain"); }
     ctx.view.camera = null; const vm = m.gunId && ctx.getObject(m.gunId); if (vm) vm.visible = true;
   }
   // the rifle others see on my body follows the weapon in my hands
