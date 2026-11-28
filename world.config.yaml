@@ -85,6 +85,9 @@ inputs:
         - g
       touch:
         button: false
+    skin:
+      touch:
+        button: false
     nadesel:
       keys:
         - "4"

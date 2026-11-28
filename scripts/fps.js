@@ -6,6 +6,7 @@ import { getInputRay, raycast } from "builtin/physics";
 import C from "./lib/data/combat.yml";
 import SHOP from "./lib/data/shop.yml";
 import { hurt } from "./lib/armor.js";
+import { skinned } from "./lib/skins.js";
 import { MAPS, MODES, mapOf, mapKey, modeOf, isSolo } from "./lib/match.js";
 import { MUZZLE, TRACER, DUST, STRIKE, SND, GUN_SND, GUN_VOL, GUN_PITCH } from "./lib/fx.js";
 const HIP = { x: 0.115, y: -0.225, depth: 0.47 }, HIP_ROT = { yaw: 0, pitch: 3, roll: 0 }, ADS = { x: 0.0039, y: -0.2282, depth: 0.25 }, ADS_ROT = { yaw: 0, pitch: 1.12 } // solved from the M4 mesh: rear ring (−0.0039, 0.2311, +0.1442) and front post tip (−0.0039, 0.2231, −0.2638) from the stand point; pitch 1.12° lays that line on the eye axis // the M4 stands on its grip bottom: rear aperture 0.22 up, 0.14 behind the origin;
@@ -461,6 +462,7 @@ export function onInput(ctx, input) {
     if (input.pressed.pick) { const d = input.actionData?.pick ?? {}; s.sel = { ...(s.sel ?? {}), ...d }; }
     if (input.pressed.play) { if (s.pick && s.team) s.menu = false; else s.sel = { ...(s.sel ?? {}), page: "type" }; } // Enter: back into a running fight, else the choice
     if (input.pressed.go) goFight(ctx);
+    if (input.pressed.skin) { const d = input.actionData?.skin ?? {}; if (d.w) s.skins = { ...(s.skins ?? {}), [d.w]: d.k ?? null }; }
     return;
   }
   if (input.pressed.menu) { s.menu = true; return; }
@@ -583,16 +585,17 @@ export function update(ctx, dt) {
     ctx.view.camera = null; const vm = m.gunId && ctx.getObject(m.gunId); if (vm) vm.visible = true;
   }
   // the rifle others see on my body follows the weapon in my hands
-  if (m.tpWeapon !== s.weapon && ctx.getObject(ctx.self.id + "/gun")) { m.tpWeapon = s.weapon; showWeapon(ctx, ctx.self.id, s.weapon); }
+  const skin = s.skins?.[s.weapon] ?? null, tpKey = s.weapon + "|" + skin;
+  if (m.tpWeapon !== tpKey && ctx.getObject(ctx.self.id + "/gun")) { m.tpWeapon = tpKey; showWeapon(ctx, ctx.self.id, s.weapon, skin); }
   // the viewmodel, mine alone
   // a viewmodel from an older build (left hand baked into the gun) is replaced once
-  const VM = 7 + ({ sniper: 100, ak74: 200, pm: 300, glock: 400, mp5: 500, saiga: 600 }[s.weapon] ?? 0), RF = RIFLES[s.weapon] ?? RIFLES.m4;
+  const VM = 7 + ({ sniper: 100, ak74: 200, pm: 300, glock: 400, mp5: 500, saiga: 600 }[s.weapon] ?? 0) + "|" + skin, RF = RIFLES[s.weapon] ?? RIFLES.m4;
   if (m.gunId && m.vm !== VM) { for (const id of [m.gunId, m.handId, m.magId, m.rArmId]) if (id && ctx.getObject(id)) ctx.destroy(id); m.gunId = m.handId = m.magId = m.rArmId = null; }
   if (s.weapon === "sniper" && (!m.gunId || !ctx.getObject(m.gunId) || !m.handId || !ctx.getObject(m.handId))) {
     for (const id of [m.gunId, m.handId, m.magId, m.rArmId]) if (id && ctx.getObject(id)) ctx.destroy(id);
     m.vm = VM;
     const vm = { audience: "local", scope: "session", interpolation: null, castShadow: false };
-    m.gunId = ctx.spawn({ ...vm, feetPosition: { attach: "camera", ...SN.HIP, fov: 52 }, model: SN.model, sockets: { muzzle: [0, 0.168, -0.6] } });
+    m.gunId = ctx.spawn({ ...vm, feetPosition: { attach: "camera", ...SN.HIP, fov: 52 }, model: skinned(SN.model, "sniper", skin), sockets: { muzzle: [0, 0.168, -0.6] } });
     s.gunId = m.gunId;
     m.rArmId = ctx.spawn({ ...vm, parent: m.gunId, feetPosition: SN.R, rotation: R_ARM.rot, model: R_ARM.model });
     m.handId = ctx.spawn({ ...vm, parent: m.gunId, feetPosition: SN.L, rotation: L_ARM.rot, model: L_ARM.model });
@@ -602,7 +605,7 @@ export function update(ctx, dt) {
     for (const id of [m.gunId, m.handId, m.magId, m.rArmId]) if (id && ctx.getObject(id)) ctx.destroy(id);
     m.vm = VM;
     m.gunId = ctx.spawn({ audience: "local", scope: "session", interpolation: null, castShadow: false, feetPosition: { attach: "camera", ...RF.HIP, fov: 52 },
-      model: RF.model, sockets: { muzzle: RF.muzzle } }); // the creator's M4 (art/m4/build.py), origin at the grip
+      model: skinned(RF.model, s.weapon ?? "m4", skin), sockets: { muzzle: RF.muzzle } }); // the creator's M4 (art/m4/build.py), origin at the grip
     s.gunId = m.gunId;
     // the left hand and the magazine move on their own for the reload
     // the creator's camo arms (art/fp-arms/build.py): the right on the grip, the left on the handguard, moving for the reload

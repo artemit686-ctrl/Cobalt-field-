@@ -22,9 +22,10 @@ export const PISTOL_TP = { pm: { id: "/cdn/value.657873db334549fd8d544ab487aab7f
 export const LONG_TP = { mp5: { id: "/cdn/value.153de41286b7baa2c9ff79273b25f3fc1967070a1de53debfe4e3125d9f72511.glb", offset: [-0.006, -0.109 + 0.11, -0.037 + 0.05] }, saiga: { id: "/cdn/value.5131c0305599c330889de47fd36d8618ed8373c9d639aefb0f2e78a87ebd2df1.glb", offset: [0.009, -0.112 + 0.11, -0.121 + 0.05] } };
 export const gunChild = (extra = {}) => ({ id: "gun", model: M4_MODEL, feetPosition: GUN_AT, castShadow: true, visibleRange: { max: 40 }, children: [{ id: "mag", model: M4_MAG, castShadow: false, visibleRange: { max: 25 } }], ...extra });
 // a body's third-person rifle follows its weapon: "m4" or "sniper"
-export function showWeapon(ctx, bodyId, weapon) {
+import { skinned } from "./skins.js";
+export function showWeapon(ctx, bodyId, weapon, skin) {
   const g = ctx.getObject(bodyId + "/gun"), mag = ctx.getObject(bodyId + "/gun/mag");
   if (!g) return;
-  g.primitive = null; g.model = weapon === "sniper" ? SNIPER_TP : weapon === "ak74" ? AK_TP : PISTOL_TP[weapon] ?? LONG_TP[weapon] ?? M4_MODEL;
+  g.primitive = null; g.model = skinned(weapon === "sniper" ? SNIPER_TP : weapon === "ak74" ? AK_TP : PISTOL_TP[weapon] ?? LONG_TP[weapon] ?? M4_MODEL, weapon, skin);
   if (mag) mag.visible = weapon === "m4";
 }
