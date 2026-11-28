@@ -10,7 +10,7 @@ OUT = "/workspace/weapons/pm"; os.makedirs(OUT, exist_ok=True)
 # ---- materials ----
 blue = material("steel_blued", (0.028, 0.030, 0.038), 0.9, 0.42, rimg=rough_map(0.42, 0.07, "blued_r"))
 worn = material("steel_worn", (0.30, 0.31, 0.33), 1.0, 0.3)
-bak = material("bakelite_checkered", (0.16, 0.055, 0.022), 0.0, 0.42, normal=checker_normal(15, 512, 8), nstr=1.0)
+bak = material("bakelite_checkered", (0.12, 0.042, 0.018), 0.0, 0.42, normal=checker_normal(15, 512, 8), nstr=1.0)
 bakw = material("bakelite_worn", (0.26, 0.10, 0.045), 0.0, 0.3)
 baks = material("bakelite_smooth", (0.14, 0.048, 0.02), 0.0, 0.3)
 dark = material("bore_dark", (0.01, 0.01, 0.012), 0.6, 0.6)
@@ -22,7 +22,7 @@ SW = [blue, worn]
 # ---- slide ----
 sec = [(-11.5, 0), (11.5, 0)] + arc(4.5, 20, 7, 0, 90, 7) + arc(-4.5, 20, 7, 90, 180, 7)
 slide = prism("slide", sec, 'y', -1, 159, SW)
-side = [(0, 0), (152, 0)] + arc(152, 6, 6, -90, 0, 5) + [(158, 32), (0, 32)]
+side = [(-3, -1), (152, -1)] + arc(152, 5, 6, -90, 0, 5) + [(158, 34), (-3, 34)]
 boolean(slide, prism("sideprof", side, 'x', -14, 14, None), 'INTERSECT')
 cuts = [box("hslot", -4.2, 4.2, -1, 9, -1, 13, None),                          # hammer slot
         lathe("bore", [(6.6, 120), (6.6, 165)], 24, None, T(0, 0, 15)),        # muzzle opening
