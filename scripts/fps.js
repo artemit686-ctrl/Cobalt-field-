@@ -54,7 +54,7 @@ function reloadPose(u, on, m, ctx) {
   const tilt = ss(Math.min(1, u / 0.1)) * ss(Math.min(1, (1 - u) / 0.12));
   const rack = u > 0.74 && u < 0.9 ? Math.sin(((u - 0.74) / 0.16) * Math.PI) : 0;
   const seat = u > 0.69 && u < 0.75 ? Math.sin(((u - 0.69) / 0.06) * Math.PI) : 0;
-  return { gx: -0.02 * tilt, gy: -0.03 * tilt + 0.01 * seat, gz: 0.06 * tilt, yaw: 4 * tilt - 6 * rack, pitch: 18 * tilt + 3 * seat, roll: 30 * tilt - 10 * rack,
+  return { gx: -0.05 * tilt, gy: -0.04 * tilt + 0.01 * seat, gz: 0.1 * tilt, yaw: 15 * tilt - 6 * rack, pitch: 6 * tilt + 3 * seat, roll: 25 * tilt - 10 * rack,
     hx: h[0], hy: h[1], hz: h[2], mx, my, mz, mr, mp, mv };
 }
 export function onSpawn(ctx) {
