@@ -1,0 +1,158 @@
+# spawn-scene v2 yaml x0z0
+engine-shed:
+  feetPosition: {x: -22, y: {terrain: 0}, z: 12}
+  id: engine-shed
+  physics: static
+  primitive: {kind: scripted, params: {}, script: scripts/gen/depo-shed.js}
+  tags: [building]
+loading-dock:
+  feetPosition: {x: 34, y: {terrain: 0}, z: 16}
+  id: loading-dock
+  physics: static
+  primitive: {kind: scripted, params: {kind: dock, len: 18}, script: scripts/gen/depo-yard.js}
+  tags: [building]
+office-ne:
+  feetPosition: {x: 30, y: {terrain: 0}, z: -46}
+  id: office-ne
+  physics: static
+  primitive: {kind: scripted, params: {d: 7, h: 3.2, stairs: true, w: 9}, script: scripts/gen/building.js}
+  rotation: 180
+  tags: [building]
+office-se:
+  feetPosition: {x: 40, y: {terrain: 0}, z: 50}
+  id: office-se
+  physics: static
+  primitive: {kind: scripted, params: {d: 7, h: 3.2, ruined: true, w: 8}, script: scripts/gen/building.js}
+  rotation: 180
+  tags: [building]
+office-sw:
+  feetPosition: {x: -40, y: {terrain: 0}, z: 48}
+  id: office-sw
+  physics: static
+  primitive: {kind: scripted, params: {d: 7, h: 3.2, stairs: true, w: 9}, script: scripts/gen/building.js}
+  rotation: 0
+  tags: [building]
+platform:
+  feetPosition: {x: 0, y: {terrain: 0}, z: -6}
+  id: platform
+  physics: static
+  primitive: {kind: scripted, params: {kind: platform, len: 24, w: 5}, script: scripts/gen/depo-yard.js}
+  tags: [building]
+shed-lamp-1:
+  feetPosition: {x: -22, y: 4, z: 3}
+  id: shed-lamp-1
+  light: {color: "#ffb867", distance: 13, intensity: 2.4, kind: point}
+shed-lamp-2:
+  feetPosition: {x: -22, y: 4, z: 21}
+  id: shed-lamp-2
+  light: {color: "#ffb867", distance: 13, intensity: 2.4, kind: point}
+shed-lamp-3:
+  feetPosition: {x: -26, y: 4, z: 28}
+  id: shed-lamp-3
+  light: {color: "#ffb867", distance: 10, intensity: 1.6, kind: point}
+signal-tower:
+  feetPosition: {x: 42, y: {terrain: 0}, z: -10}
+  id: signal-tower
+  physics: static
+  primitive: {kind: scripted, params: {}, script: scripts/gen/depo-tower.js}
+  tags: [building]
+site-letter-A:
+  feetPosition: {x: -22, y: 0.06, z: 12}
+  id: site-letter-A
+  rotation: {pitch: -90, roll: 0, yaw: 0}
+  tags: [site, site-A]
+  vector: "<svg viewBox='0 0 100 100' width='8.4m'><circle cx='50' cy='50' r='46' fill='none' stroke='#e8e2cf' stroke-opacity='0.55' stroke-width='1.6' stroke-dasharray='7 4'/><text x='50' y='68' text-anchor='middle' font-family='display' font-size='50' font-weight='bold' fill='#e8e2cf' fill-opacity='0.8'>A</text><path d='M30 40 L70 44 M36 58 L60 52 M44 30 L52 72 M28 64 L72 61' stroke='#5a5a5e' stroke-opacity='0.55' stroke-width='2.4'/><circle cx='42' cy='48' r='4' fill='#5a5a5e' fill-opacity='0.5'/><circle cx='60' cy='36' r='3' fill='#5a5a5e' fill-opacity='0.45'/></svg>"
+site-letter-B:
+  feetPosition: {x: 24, y: {terrain: 0.04}, z: 16}
+  id: site-letter-B
+  rotation: {pitch: -90, roll: 0, yaw: 0}
+  tags: [site, site-B]
+  vector: "<svg viewBox='0 0 100 100' width='8.4m'><circle cx='50' cy='50' r='46' fill='none' stroke='#e8e2cf' stroke-opacity='0.55' stroke-width='1.6' stroke-dasharray='7 4'/><text x='50' y='68' text-anchor='middle' font-family='display' font-size='50' font-weight='bold' fill='#e8e2cf' fill-opacity='0.8'>B</text><path d='M30 40 L70 44 M36 58 L60 52 M44 30 L52 72 M28 64 L72 61' stroke='#5a5a5e' stroke-opacity='0.55' stroke-width='2.4'/><circle cx='42' cy='48' r='4' fill='#5a5a5e' fill-opacity='0.5'/><circle cx='60' cy='36' r='3' fill='#5a5a5e' fill-opacity='0.45'/></svg>"
+snowfall:
+  audio: {bus: Ambience, clip: cdn/moodboard-realistic-gritty/sfx-winter-wind-distant-metal-creak-loop.mp3, gain: 0.15, loop: true, spatial: false}
+  feetPosition: {x: 0, y: {terrain: 0}, z: 0}
+  fx: {script: "fx follow=camera\npop flakes n=?ultra:6000|high:3000|medium:1200|low:300|1500 on=box(40,14,40).c(7) wrap=40;14;40 life=7..10 v=<0,-1.1,0>+wind()*.35 size=.018..0.035 acc=curl(.5)*.5\n  col=oklch(.97 .01 240) a=0>.85:.1>.85:.85>0 sz=$size floor=die r=sprite(soft-disc,alpha)\npop drift n=?ultra:40|high:20|0 on=box(60,2,60).c(1) wrap=60;2;60 life=6..10 v=wind()*.8 size=3..6 acc=curl(.2)*.3 col=oklch(.92 .01 240) a=0>.07:.3>.7:.12>0 sz=$size r=sprite(smoke-puff,alpha)"}
+  id: snowfall
+  tags: [weather]
+store-nw:
+  feetPosition: {x: -40, y: {terrain: 0}, z: -48}
+  id: store-nw
+  physics: static
+  primitive: {kind: scripted, params: {d: 7, h: 3.2, ruined: true, w: 8}, script: scripts/gen/building.js}
+  rotation: 0
+  tags: [building]
+tower-lamp:
+  feetPosition: {x: 42, y: 6, z: -10}
+  id: tower-lamp
+  light: {color: "#ffb867", distance: 9, intensity: 1.6, kind: point}
+track--4.5:
+  feetPosition: {x: -4.5, y: {terrain: 0}, z: 0}
+  id: track--4.5
+  physics: static
+  primitive: {kind: scripted, params: {len: 108}, script: scripts/gen/depo-rails.js}
+  tags: [rail]
+track--9.5:
+  feetPosition: {x: -9.5, y: {terrain: 0}, z: 0}
+  id: track--9.5
+  physics: static
+  primitive: {kind: scripted, params: {len: 108}, script: scripts/gen/depo-rails.js}
+  tags: [rail]
+track-4.5:
+  feetPosition: {x: 4.5, y: {terrain: 0}, z: 0}
+  id: track-4.5
+  physics: static
+  primitive: {kind: scripted, params: {len: 108}, script: scripts/gen/depo-rails.js}
+  tags: [rail]
+track-9.5:
+  feetPosition: {x: 9.5, y: {terrain: 0}, z: 0}
+  id: track-9.5
+  physics: static
+  primitive: {kind: scripted, params: {len: 108}, script: scripts/gen/depo-rails.js}
+  tags: [rail]
+track-siding:
+  feetPosition: {x: 19, y: {terrain: 0}, z: 13}
+  id: track-siding
+  physics: static
+  primitive: {kind: scripted, params: {len: 50}, script: scripts/gen/depo-rails.js}
+  tags: [rail]
+wagon-box:
+  feetPosition: {x: 19, y: {terrain: 0}, z: 2}
+  id: wagon-box
+  physics: static
+  primitive: {kind: scripted, params: {kind: box}, script: scripts/gen/depo-wagon.js}
+  rotation: 90
+  tags: [cover-hard]
+wagon-open:
+  feetPosition: {x: 9.5, y: {terrain: 0}, z: 22}
+  id: wagon-open
+  physics: static
+  primitive: {kind: scripted, params: {kind: open}, script: scripts/gen/depo-wagon.js}
+  rotation: 90
+  tags: [cover-hard, building]
+wagon-tank:
+  feetPosition: {x: -9.5, y: {terrain: 0}, z: -20}
+  id: wagon-tank
+  physics: static
+  primitive: {kind: scripted, params: {kind: tank}, script: scripts/gen/depo-wagon.js}
+  rotation: 90
+  tags: [cover-hard]
+wall-east:
+  feetPosition: {x: 58, y: {terrain: 0}, z: 0}
+  id: wall-east
+  physics: static
+  primitive: {kind: scripted, params: {kind: wall, len: 156}, script: scripts/gen/depo-yard.js}
+  rotation: 90
+  tags: [perimeter]
+wall-west:
+  feetPosition: {x: -58, y: {terrain: 0}, z: 0}
+  id: wall-west
+  physics: static
+  primitive: {kind: scripted, params: {kind: wall, len: 156}, script: scripts/gen/depo-yard.js}
+  rotation: 90
+  tags: [perimeter]
+water-tower:
+  feetPosition: {x: -44, y: {terrain: 0}, z: -24}
+  id: water-tower
+  physics: static
+  primitive: {kind: scripted, params: {kind: watertower}, script: scripts/gen/depo-yard.js}
+  tags: [building]

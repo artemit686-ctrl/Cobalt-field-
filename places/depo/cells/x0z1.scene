@@ -1,0 +1,7 @@
+# spawn-scene v2 yaml x0z1
+wall-south:
+  feetPosition: {x: 0, y: {terrain: 0}, z: 78}
+  id: wall-south
+  physics: static
+  primitive: {kind: scripted, params: {kind: wall, len: 116}, script: scripts/gen/depo-yard.js}
+  tags: [perimeter]
