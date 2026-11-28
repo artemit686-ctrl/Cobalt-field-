@@ -4,6 +4,8 @@ import { holdBones, showWeapon, GUN_AT, M4_MODEL, M4_MAG } from "./lib/hold.js";
 // hitscan from the eye, health, regen, death and a respawn inside a second at your team's safe ground.
 import { getInputRay, raycast } from "builtin/physics";
 import C from "./lib/data/combat.yml";
+import SHOP from "./lib/data/shop.yml";
+import { hurt } from "./lib/armor.js";
 import { MAPS, MODES, mapOf, mapKey, modeOf, isSolo } from "./lib/match.js";
 import { MUZZLE, TRACER, DUST, STRIKE, SND, GUN_SND, GUN_VOL, GUN_PITCH } from "./lib/fx.js";
 const HIP = { x: 0.115, y: -0.225, depth: 0.47 }, HIP_ROT = { yaw: 0, pitch: 3, roll: 0 }, ADS = { x: 0.0039, y: -0.2282, depth: 0.25 }, ADS_ROT = { yaw: 0, pitch: 1.12 } // solved from the M4 mesh: rear ring (−0.0039, 0.2311, +0.1442) and front post tip (−0.0039, 0.2231, −0.2638) from the stand point; pitch 1.12° lays that line on the eye axis // the M4 stands on its grip bottom: rear aperture 0.22 up, 0.14 behind the origin;
@@ -212,11 +214,95 @@ function swapWeapon(ctx) {
   if (now < (m.swapAt ?? 0) + 450) return;
   if (!s.ammo) fullAmmo(s);
   stashAmmo(s);
-  s.weapon = ORDER[(ORDER.indexOf(s.weapon ?? "m4") + 1) % ORDER.length];
+  const list = kit(ctx) ? ORDER.filter((w) => s.owned.includes(w)) : ORDER; // ЗАКЛАДКА: only what you carry
+  if (list.length < 2 && list[0] === s.weapon) return;
+  s.weapon = list[(list.indexOf(s.weapon ?? "m4") + 1) % list.length] ?? list[0];
   const a = s.ammo[s.weapon] ?? (s.ammo[s.weapon] = { mag: stats(s).mag, reserve: stats(s).reserve }); s.mag = a.mag; s.reserve = a.reserve;
   s.reloading = false; m.reloadUntil = 0; m.cycleUntil = 0; m.adsOn = false; s.ads = false; m.ads = 0; m.swapAt = now;
   m.nextShotAt = now + 450;
   ctx.emit("playSound", { clip: SND.swap, position: ctx.self.feetPosition, volume: 0.7 }, { audience: { player: ctx.self.id } });
+}
+
+// ---- ЗАКЛАДКА БОМБЫ: money, the kit you carry, the shop, grenades (creator's ask; numbers in shop.yml) ----
+const kit = (ctx) => ctx.place.state?.mode === "bomb" && Array.isArray(ctx.self.state.owned);
+const BUY_SND = "cdn/moodboard-realistic-gritty/sfx-gun-shop-purchase-cash-click-and-gear-rattle.mp3";
+const NADES = ["he", "flash", "smoke", "molly"];
+function freshKit(s) { s.owned = [SHOP.pistol[s.team] ?? "pm"]; s.armor = 0; s.helmet = false; s.nades = {}; s.nadeSel = null; }
+function pay(s, n) { s.money = Math.max(0, Math.min(SHOP.maxMoney, (s.money ?? 0) + n)); }
+// once per round, before the respawn: a new match resets the purse; then the round's bonus; the dead lose their kit
+function econ(ctx) {
+  const s = ctx.self.state, P = ctx.place.state;
+  if (P.mode !== "bomb") { if (s.owned) s.owned = null; return; }
+  if (s.paidRound === P.roundId) return;
+  const fresh = (P.round ?? 1) <= 1 || s.money == null || !Array.isArray(s.owned) || s.econMatch !== P.startedAt && (P.round ?? 1) <= 1;
+  s.paidRound = P.roundId;
+  if (fresh) { s.money = SHOP.startMoney; freshKit(s); }
+  else { if (P.prevWinner) pay(s, P.prevWinner === s.team ? SHOP.winBonus : SHOP.lossBonus); if (s.dead) freshKit(s); }
+  if (!s.owned.includes(s.weapon)) s.weapon = ORDER.find((w) => s.owned.includes(w));
+}
+const canBuy = (ctx) => ctx.place.state?.mode === "bomb" && ctx.place.state.phase === "live" && ctx.now() < (ctx.place.state.buyUntil ?? 0) && !ctx.self.state.dead;
+function buy(ctx, k) {
+  const s = ctx.self.state, it = SHOP.items[k];
+  if (!it || !canBuy(ctx) || !kit(ctx)) return;
+  const nades = s.nades ?? {}, total = Object.values(nades).reduce((a, b) => a + b, 0);
+  let price = it.price;
+  if (k === "helmet" && (s.armor ?? 0) >= 100 && !s.helmet) price = it.price - SHOP.items.vest.price; // the vest you wear counts
+  const no = (s.money ?? 0) < price || (it.kind === "weapon" && s.owned.includes(k)) || (k === "vest" && (s.armor ?? 0) >= 100) || (k === "helmet" && s.helmet && (s.armor ?? 0) >= 100) || (it.kind === "nade" && ((nades[k] ?? 0) >= it.max || total >= 4));
+  if (no) { ctx.emit("playSound", { clip: SND.dry, position: ctx.self.feetPosition, volume: 0.5 }, { audience: { player: ctx.self.id } }); return; }
+  pay(s, -price);
+  if (it.kind === "weapon") {
+    const pistol = k === "pm" || k === "glock", keep = s.owned.filter((w) => (w === "pm" || w === "glock") !== pistol);
+    if (!s.ammo) fullAmmo(s); stashAmmo(s);
+    s.owned = [...keep, k];
+    const W = k === "sniper" ? C.sniper : C[k] && k !== "m4" ? { ...C, ...C[k] } : C;
+    s.ammo = { ...s.ammo, [k]: { mag: W.mag, reserve: W.reserve } };
+    s.weapon = k; s.mag = W.mag; s.reserve = W.reserve; s.reloading = false; g(ctx).swapAt = ctx.now(); g(ctx).nextShotAt = ctx.now() + 450;
+  } else if (it.kind === "armor") { s.armor = 100; if (k === "helmet") s.helmet = true; }
+  else { s.nades = { ...nades, [k]: (nades[k] ?? 0) + 1 }; if (!s.nadeSel || !(s.nades[s.nadeSel] > 0)) s.nadeSel = k; }
+  ctx.emit("playSound", { clip: BUY_SND, position: ctx.self.feetPosition, volume: 0.7 }, { audience: { player: ctx.self.id } });
+}
+// the arc a toss makes: the same numbers the thrown body flies by (gravity is the place's)
+function arc(ctx, o, v, ign) {
+  const gy = ctx.place.gravity?.y ?? -24, pts = [o]; let p = o, vel = { ...v };
+  for (let i = 0; i < 40; i++) {
+    const dt = 0.05, q = { x: p.x + vel.x * dt, y: p.y + vel.y * dt + 0.5 * gy * dt * dt, z: p.z + vel.z * dt }; vel.y += gy * dt;
+    const dx = q.x - p.x, dy = q.y - p.y, dz = q.z - p.z, l = Math.hypot(dx, dy, dz) || 1e-6;
+    const hit = raycast(ctx, p, { x: dx / l, y: dy / l, z: dz / l }, { distance: l, ignoreEntities: ign });
+    if (hit) { pts.push(hit.position); return { pts, end: hit.position, normal: hit.normal }; }
+    pts.push(q); p = q;
+  }
+  return { pts, end: p, normal: null };
+}
+function throwVel(ray, s) {
+  const d = ray.direction, sp = SHOP.nades.throwSpeed * (s.crouch ? 0.75 : 1);
+  return { x: d.x * sp, y: d.y * sp + 2.5, z: d.z * sp }; // a lift of 2.5 m/s: the overhand toss leaves the hand rising
+}
+const ARC_N = 14;
+function showArc(ctx, m, a) {
+  if (!m.arcIds) { m.arcIds = []; for (let i = 0; i <= ARC_N; i++) m.arcIds.push(ctx.spawn({ audience: "local", scope: "session", interpolation: null, castShadow: false, primitive: i === ARC_N ? { kind: "torus", radius: 0.45, tube: 0.03 } : { kind: "sphere", radius: 0.035 }, material: { color: i === ARC_N ? "#ffd27a" : "#f3ead8", emissive: i === ARC_N ? "#ffb84a" : "#ffffff", emissiveIntensity: 1.5, opacity: 0.85, transparent: true }, visible: false })); }
+  for (let i = 0; i < ARC_N; i++) {
+    const o = ctx.getObject(m.arcIds[i]); if (!o) continue;
+    const j = Math.floor(((i + 1) / ARC_N) * (a.pts.length - 1)), q = a && a.pts[j];
+    if (!q) { if (o.visible !== false) o.visible = false; continue; }
+    o.feetPosition = q; if (o.visible === false) o.visible = true;
+  }
+  const r = ctx.getObject(m.arcIds[ARC_N]);
+  if (r) { if (a) { r.feetPosition = { x: a.end.x, y: a.end.y + 0.04, z: a.end.z }; r.rotation = { yaw: 0, pitch: 90, roll: 0 }; if (r.visible === false) r.visible = true; } else if (r.visible !== false) r.visible = false; }
+}
+function hideArc(ctx, m) { if (!m.arcIds || m.arcHidden) return; m.arcHidden = true; for (const id of m.arcIds) { const o = ctx.getObject(id); if (o && o.visible !== false) o.visible = false; } }
+const NADE_LOOK = { he: { color: "#3d4a2e" }, flash: { color: "#8a8f94" }, smoke: { color: "#5e6670" }, molly: { color: "#6a3a18" } };
+function throwNade(ctx, ray) {
+  const s = ctx.self.state, k = s.nadeSel; if (!k || !(s.nades?.[k] > 0)) return;
+  const o = { x: ray.origin.x + ray.direction.x * 0.5, y: ray.origin.y + ray.direction.y * 0.5, z: ray.origin.z + ray.direction.z * 0.5 };
+  const v = throwVel(ray, s);
+  const id = ctx.spawn({ feetPosition: o, pivot: "center", primitive: k === "molly" ? { kind: "cylinder", radiusTop: 0.03, radiusBottom: 0.045, height: 0.2 } : { kind: "capsule", radius: 0.04, halfHeight: 0.04 },
+    material: { ...NADE_LOOK[k], roughness: 0.6, metalness: k === "molly" ? 0 : 0.5 }, physics: { body: "dynamic", collider: "sphere", mass: 0.4, restitution: 0.3, friction: 0.8 },
+    behavior: "scripts/grenade.js", tags: ["grenade"], lifetime: 30,
+    state: { kind: k, owner: ctx.self.id, ownerName: ctx.self.displayName ?? "Игрок", team: s.team, v } });
+  const gO = ctx.getObject(id); if (gO) gO.velocity = v;
+  s.nades = { ...s.nades, [k]: s.nades[k] - 1 };
+  if (!(s.nades[k] > 0)) s.nadeSel = NADES.find((n) => s.nades[n] > 0) ?? null;
+  ctx.emit("playSound", { clip: "cdn/moodboard-realistic-gritty/sfx-grenade-pin-pull-and-throw-whoosh.mp3", position: ctx.self.feetPosition, volume: 0.7 });
 }
 
 // В БОЙ: the picked map and mode. Online is the map's shared place, offline its "-solo" copy (you and bots alone)
@@ -243,6 +329,8 @@ function respawn(ctx) {
   ctx.self.velocity = { x: 0, y: 0, z: 0 };
   standUp(ctx.self);
   s.hp = C.hp; s.dead = false; fullAmmo(s); s.reloading = false; s.crouch = false;
+  if (kit(ctx) && !s.owned.includes(s.weapon)) s.weapon = ORDER.find((w) => s.owned.includes(w));
+  if (kit(ctx)) { const a = s.ammo[s.weapon]; if (a) { s.mag = a.mag; s.reserve = a.reserve; } }
   m.reloadUntil = 0; m.respawnAt = 0; m.cycleUntil = 0;
   ctx.self.vignette = 0;
 }
@@ -379,7 +467,19 @@ export function onInput(ctx, input) {
   if (input.pressed.use && !s.use) s.use = true;
   if (input.released.use && s.use) s.use = false;
   if (input.pressed.pet) petFox(ctx);
-  if (s.dead) return;
+  if (s.dead) { hideArc(ctx, m); return; }
+  if (input.pressed.shop) s.shop = !s.shop && canBuy(ctx);
+  if (input.pressed.buy && input.actionData?.buy?.item) buy(ctx, input.actionData.buy.item);
+  if (input.pressed.nadesel && kit(ctx)) { const have = NADES.filter((n) => s.nades?.[n] > 0); if (have.length) s.nadeSel = have[(have.indexOf(s.nadeSel) + 1) % have.length]; }
+  // the grenade: hold to see where it lands, let go to throw
+  if (input.held.nade && s.nadeSel && s.nades?.[s.nadeSel] > 0 && P.phase === "live") {
+    const ray = getInputRay(ctx, input);
+    if (ray && now >= (m.arcAt ?? 0)) { m.arcAt = now + 60; m.arcHidden = false; const o = { x: ray.origin.x + ray.direction.x * 0.5, y: ray.origin.y + ray.direction.y * 0.5, z: ray.origin.z + ray.direction.z * 0.5 }; showArc(ctx, m, arc(ctx, o, throwVel(ray, s), [ctx.self.id, ...(m.gunId ? [m.gunId] : [])])); }
+    m.nadeHeld = true;
+  } else if (m.nadeHeld) {
+    m.nadeHeld = false; hideArc(ctx, m);
+    if (input.released.nade || !input.held.nade) { const ray = getInputRay(ctx, input); if (ray && P.phase === "live") throwNade(ctx, ray); }
+  }
   const touch = a.touchActive === 1;
   // the corner button (or Enter) starts the fight; between matches too
   if (input.pressed.swap) swapWeapon(ctx);
@@ -442,8 +542,9 @@ export function onInput(ctx, input) {
     if (t.state.crouch && rel > 1.25) { ctx.emit("fx", { position: hit.position, script: DUST, params: { normal: hit.normal ?? { x: 0, y: 1, z: 0 } } }); return; }
     if (t.state.team === s.team) return; // no friendly fire
     const head = rel > 1.5, dmg = head ? W.headDmg : W.dmg;
-    const kill = (t.state.hp ?? 100) - dmg <= 0;
-    t.state.hp -= dmg;
+    const was = t.state.hp ?? 100; t.state.hp = was; hurt(t, dmg, head, sniper ? 0.35 : 0);
+    const kill = t.state.hp <= 0;
+    if (kill && kit(ctx)) pay(s, SHOP.killReward);
     t.state.hitAt = now;
     t.state.hitFrom = { x: ctx.self.feetPosition.x, z: ctx.self.feetPosition.z }; t.state.hitPow = pushOf(dmg);
     t.state.lastBy = { id: ctx.self.id, name: ctx.self.displayName ?? "Игрок", team: s.team, head };
@@ -509,8 +610,9 @@ export function update(ctx, dt) {
     m.magId = ctx.spawn({ parent: m.gunId, audience: "local", scope: "session", interpolation: null, castShadow: false, feetPosition: { x: 0, y: 0, z: 0 }, model: RF.mag });
   }
   // team placement and round resets
-  if (s.team && m.placedTeam !== s.team) { m.placedTeam = s.team; respawn(ctx); }
-  if (P.roundId != null && m.round !== P.roundId) { m.round = P.roundId; if (s.team) respawn(ctx); }
+  if (s.team && m.placedTeam !== s.team) { m.placedTeam = s.team; m.round = P.roundId; econ(ctx); respawn(ctx); }
+  if (P.roundId != null && m.round !== P.roundId) { m.round = P.roundId; if (s.team) { econ(ctx); respawn(ctx); } }
+  if (s.shop && !canBuy(ctx)) s.shop = false; // the shop shuts when buy time ends
   // death and the quick way back
   if (!s.dead && (s.hp ?? C.hp) <= 0) {
     s.use = false; s.dead = true; s.deaths = (s.deaths ?? 0) + 1; s.killedBy = s.lastBy ?? null; s.ads = false; s.reloading = false;
