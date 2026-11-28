@@ -66,14 +66,15 @@ function pages(ctx, s) {
   const wrap = (x) => `<div style="display:flex;flex-wrap:wrap;gap:min(10px,1.5vh);max-width:min(640px,88vw)">${x}</div>`;
   if (sel.page === "type") return back(null) + head("ШАГ 1 ИЗ 3", "КАК ИГРАЕМ") + wrap(
     card(pick({ page: "mode", online: false }), "🎯 ПОЛИГОН С БОТАМИ", "только ты и боты, своя копия карты", "#3a4a2a") +
-    card(pick({ page: "mode", online: true }), "🌐 МУЛЬТИПЛЕЕР", "живые игроки, боты занимают пустые места", "#2a3a5a"));
+    card(pick({ page: "mode", online: true }), "🌐 МУЛЬТИПЛЕЕР", "живые игроки, боты занимают пустые места", "#2a3a5a") +
+    card(`onclick="sendAction('pick', { map: 'range', mode: 'tdm1', online: false, page: null });sendAction('go')"`, "🎯 СТРЕЛЬБИЩЕ", "ровное поле, боты просто стоят на 10–100 м", "#4a3a1a"));
   if (sel.page === "mode") return back("type") + head(`ШАГ 2 ИЗ 3 · ${sel.online ? "МУЛЬТИПЛЕЕР" : "ПОЛИГОН"}`, "РЕЖИМ") + wrap(MODES.order.map((k) => {
     const M = MODES[k], sub = k === "bomb" ? "атака закладывает, защита обезвреживает · одна жизнь" : `${M.teamSize} на ${M.teamSize} · ${M.tickets} жизней на команду`;
     return card(pick({ page: "map", mode: k }), `${MODE_ICON[k]} ${M.name}`, sub, k === "bomb" ? "#5a2a1a" : "#3a3326", sel.mode === k);
   }).join(""));
   if (sel.page === "map") {
     const M = MODES[sel.mode] ?? MODES.tdm3;
-    return back("mode") + head(`ШАГ 3 ИЗ 3 · ${M.name}`, "КАРТА") + wrap(Object.entries(MAPS).map(([k, mp]) => {
+    return back("mode") + head(`ШАГ 3 ИЗ 3 · ${M.name}`, "КАРТА") + wrap(Object.entries(MAPS).filter(([, mp]) => !mp.hidden).map(([k, mp]) => {
       let live = "";
       if (sel.online) { const st = ctx.world?.places?.[k]?.state; const n = ctx.world?.places?.[k]?.playerCount; if (st?.phase === "live" && n) live = ` · <span style="color:#ff8a6a">идёт ${MODES[st.mode]?.short ?? ""}, игроков ${n}</span>`; }
       if (!mp.ready) return `<div style="opacity:.45;filter:grayscale(.7);flex:1 1 min(190px,40vw);max-width:300px;min-width:min(190px,40vw);background:#120f0acc;border:1px dashed #c8b08a55;padding:min(12px,1.8vh) 14px"><div style="font-size:min(17px,3vh);font-weight:900;letter-spacing:2px">${mp.name}</div><div style="font-size:min(11px,1.9vh);margin-top:4px">🔨 строится…</div></div>`;

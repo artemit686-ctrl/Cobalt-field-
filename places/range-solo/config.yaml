@@ -1,0 +1,48 @@
+# СТРЕЛЬБИЩЕ: you alone, bots standing still at 10, 25, 50 and 100 m (creator's ask, 2026-11-28)
+instance: solo
+persistence: ephemeral
+atmosphere:
+  clouds:
+    enabled: false
+  fog:
+    kind: linear
+    near: 60
+    far: 260
+    color: oklch(0.74 0.03 230)
+  look:
+    script: scripts/look-default.js
+    params:
+      bloomStrength: 0
+  sky:
+    kind: realistic
+    model: hosek
+  timeOfDay: 14
+  wind:
+    direction: 250
+    speed: 4
+  rain: 0
+  wet: 0
+defaultSpawnPoint:
+  x: 0
+  y:
+    terrain: 0
+  z: 6
+gravity:
+  x: 0
+  y: -24
+  z: 0
+mode: 3d
+terrain:
+  generator: scripts/terrain-range.js
+  kind: heightmap
+  material: {kind: scripted, script: scripts/ground-material.js}
+  materials:
+    - {albedo: cdn/texture-terrain-desert-sand-realistic-albedo.png, antiTiling: stochastic, id: grass, textureScale: 3, tint: oklch(0.8 0.05 72)}
+    - {albedo: cdn/texture-terrain-gravel-realistic-albedo.png, antiTiling: stochastic, id: gravel, textureScale: 2, tint: oklch(0.75 0.03 70)}
+    - {albedo: cdn/texture-terrain-rock-cliff-realistic-albedo.png, antiTiling: stochastic, id: rock, textureScale: 4, tint: oklch(0.72 0.03 60)}
+  seed: 3
+  marks:
+    cut: {kind: hole, points: [[-3000, -130], [3000, -130], [3000, -3000], [-3000, -3000]]}
+    cutS: {kind: hole, points: [[-3000, 3000], [3000, 3000], [3000, 30], [-3000, 30]]}
+    cutE: {kind: hole, points: [[45, -130], [3000, -130], [3000, 30], [45, 30]]}
+    cutW: {kind: hole, points: [[-3000, -130], [-45, -130], [-45, 30], [-3000, 30]]}
