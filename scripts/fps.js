@@ -3,7 +3,7 @@
 import { getInputRay, raycast } from "builtin/physics";
 import C from "./lib/data/combat.yml";
 import { MUZZLE, TRACER, DUST, STRIKE, SND } from "./lib/fx.js";
-const HIP = { x: 0.17, y: -0.155, depth: 0.4 }, ADS = { x: 0, y: -0.115, depth: 0.3 };
+const HIP = { x: 0.17, y: -0.155, depth: 0.4 }, ADS = { x: 0, y: -0.118, depth: 0.3 };
 const g = (ctx) => (ctx.self.session.fps ??= { kick: 0, kickV: 0, swayX: 0, swayY: 0, pullX: 0, pullY: 0, ads: 0, adsOn: false, rel: 0 });
 const lerp = (a, b, t) => a + (b - a) * t;
 const R_ARM = { model: "/cdn/value.089517bf1831c4c03f5605b5ad30f959ac1ff5b7ea6adf02ae7f8665a1105f60.glb", at: { x: 0.036, y: -0.085, z: 0.16 }, rot: { yaw: 15, pitch: 18, roll: 0 } };
@@ -152,19 +152,19 @@ export function update(ctx, dt) {
   if (!ctx.self.isLocal) return;
   // the viewmodel, mine alone
   // a viewmodel from an older build (left hand baked into the gun) is replaced once
-  const VM = 5;
+  const VM = 6;
   if (m.gunId && m.vm !== VM) { for (const id of [m.gunId, m.handId, m.magId, m.rArmId]) if (id && ctx.getObject(id)) ctx.destroy(id); m.gunId = m.handId = m.magId = m.rArmId = null; }
   if (!m.gunId || !ctx.getObject(m.gunId) || !m.handId || !ctx.getObject(m.handId)) {
     for (const id of [m.gunId, m.handId, m.magId, m.rArmId]) if (id && ctx.getObject(id)) ctx.destroy(id);
     m.vm = VM;
     m.gunId = ctx.spawn({ audience: "local", scope: "session", interpolation: null, castShadow: false, feetPosition: { attach: "camera", ...HIP, fov: 52 },
-      primitive: { kind: "scripted", script: "scripts/gen/rifle.js", params: { hands: false, split: true }, sockets: { muzzle: [0, 0.04, -0.67] } } });
+      model: "/cdn/value.818edfb3581bf350108ed92c160e810affc930258d876d49f0a90eb923dce168.glb", sockets: { muzzle: [0, 0.057, -0.564] } }); // the creator's M4 (art/m4/build.py), origin at the grip
     s.gunId = m.gunId;
     // the left hand and the magazine move on their own for the reload
     // the creator's camo arms (art/fp-arms/build.py): the right on the grip, the left on the handguard, moving for the reload
     m.rArmId = ctx.spawn({ parent: m.gunId, audience: "local", scope: "session", interpolation: null, castShadow: false, feetPosition: R_ARM.at, rotation: R_ARM.rot, model: R_ARM.model });
     m.handId = ctx.spawn({ parent: m.gunId, audience: "local", scope: "session", interpolation: null, castShadow: false, feetPosition: L_ARM.at, rotation: L_ARM.rot, model: L_ARM.model });
-    m.magId = ctx.spawn({ parent: m.gunId, audience: "local", scope: "session", interpolation: null, castShadow: false, feetPosition: { x: 0, y: 0, z: 0 }, primitive: { kind: "scripted", script: "scripts/gen/rifle.js", params: { part: "mag" } } });
+    m.magId = ctx.spawn({ parent: m.gunId, audience: "local", scope: "session", interpolation: null, castShadow: false, feetPosition: { x: 0, y: 0, z: 0 }, model: "/cdn/value.53a5d7faaf3bbee4c55f992700a7fa7634fb5257b250106cad9a32c5f47c47af.glb" });
   }
   // team placement and round resets
   if (s.team && m.placedTeam !== s.team) { m.placedTeam = s.team; respawn(ctx); }
