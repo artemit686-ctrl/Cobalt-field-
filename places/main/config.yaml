@@ -1,14 +1,11 @@
 atmosphere:
   clouds:
-    altitude: 600
-    density: 0.5
-    enabled: true
-    opacity: 0.85
-    thickness: 900
+    enabled: false
   fog:
-    far: 600
+    far: 380
     kind: linear
-    near: 300
+    near: 120
+    color: oklch(0.78 0.06 65)
   look:
     script: scripts/look-default.js
   moon:
@@ -17,9 +14,7 @@ atmosphere:
     kind: realistic
     model: hosek
   stars:
-    density: 0.6
-    enabled: true
-    milkyWay: 0.6
+    enabled: false
   timeOfDay: 18.2
   wind:
     direction: 230
