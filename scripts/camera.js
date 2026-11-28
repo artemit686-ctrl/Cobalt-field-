@@ -23,10 +23,11 @@ export function update(ctx, dt) {
     fps.climb = 0; fps.climbX = 0
   }
   // the punch: each shot throws the eye up and to a side, a spring brings it back onto the line
-  if (fps && (fps.recP || fps.recY)) { c.rpV = (c.rpV ?? 0) + fps.recP * 22; c.ryV = (c.ryV ?? 0) + fps.recY * 22; fps.recP = 0; fps.recY = 0 }
-  const K = 160, D = 22
-  c.rpV = (c.rpV ?? 0) + (-K * (c.rp ?? 0) - D * c.rpV) * dt; c.rp = (c.rp ?? 0) + c.rpV * dt
-  c.ryV = (c.ryV ?? 0) + (-K * (c.ry ?? 0) - D * c.ryV) * dt; c.ry = (c.ry ?? 0) + c.ryV * dt
+  if (fps && (fps.recP || fps.recY)) { c.rpV = (c.rpV || 0) + (fps.recP || 0) * 22; c.ryV = (c.ryV || 0) + (fps.recY || 0) * 22; fps.recP = 0; fps.recY = 0 }
+  const K = 160, D = 22, h = Math.min(0.05, Number.isFinite(dt) ? dt : 1 / 60)
+  for (const k of ['rp', 'rpV', 'ry', 'ryV']) if (!Number.isFinite(c[k])) c[k] = 0
+  c.rpV += (-K * c.rp - D * c.rpV) * h; c.rp += c.rpV * h
+  c.ryV += (-K * c.ry - D * c.ryV) * h; c.ry += c.ryV * h
   if (Math.abs(c.rp) < 1e-5 && Math.abs(c.rpV) < 1e-4) { c.rp = 0; c.rpV = 0 }
   if (Math.abs(c.ry) < 1e-5 && Math.abs(c.ryV) < 1e-4) { c.ry = 0; c.ryV = 0 }
   if (view) ctx.self.rotation = { yaw: (view.yaw + c.ry) * RAD, pitch: (view.pitch + c.rp) * RAD }
