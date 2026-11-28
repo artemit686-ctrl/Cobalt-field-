@@ -28,8 +28,8 @@ export const GUN_SND_NEW = { // held by today's sound limit: swap in for GUN_SND
 };
 // until then: the two shots already made, each gun its own pitch (heavier = lower)
 const CRACK = G + "sfx-rifle-shot-sharp-crack.mp3", BOOM = G + "sfx-sniper-rifle-shot-heavy-boom.mp3";
-export const GUN_SND = { m4: CRACK, ak74: CRACK, mp5: CRACK, saiga: BOOM, pm: CRACK, glock: CRACK, sniper: BOOM };
-export const GUN_PITCH = { m4: 1, ak74: 0.82, mp5: 1.18, saiga: 0.72, pm: 1.38, glock: 1.3, sniper: 1 };
+export const GUN_SND = { m4: CRACK, ak74: GUN_SND_NEW.ak74, mp5: CRACK, saiga: BOOM, pm: CRACK, glock: CRACK, sniper: BOOM };
+export const GUN_PITCH = { m4: 1, ak74: 1, mp5: 1.18, saiga: 0.72, pm: 1.38, glock: 1.3, sniper: 1 };
 export const GUN_VOL = { m4: 0.95, ak74: 1, mp5: 0.85, saiga: 1, pm: 0.8, glock: 0.82, sniper: 1 }; // her picks
 export const SND = {
   sniper: "cdn/moodboard-realistic-gritty/sfx-sniper-rifle-shot-heavy-boom.mp3",
