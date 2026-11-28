@@ -3,7 +3,7 @@
 import { getInputRay, raycast } from "builtin/physics";
 import C from "./lib/data/combat.yml";
 import { MUZZLE, TRACER, DUST, STRIKE, SND } from "./lib/fx.js";
-const HIP = { x: 0.17, y: -0.155, depth: 0.4 }, ADS = { x: 0, y: -0.14, depth: 0.34 };
+const HIP = { x: 0.17, y: -0.155, depth: 0.4 }, ADS = { x: 0, y: -0.222, depth: 0.25 } // the M4 stands on its grip bottom: rear aperture 0.22 up, 0.14 behind the origin;
 const g = (ctx) => (ctx.self.session.fps ??= { kick: 0, kickV: 0, swayX: 0, swayY: 0, pullX: 0, pullY: 0, ads: 0, adsOn: false, rel: 0 });
 const lerp = (a, b, t) => a + (b - a) * t;
 const R_ARM = { model: "/cdn/value.089517bf1831c4c03f5605b5ad30f959ac1ff5b7ea6adf02ae7f8665a1105f60.glb", at: { x: 0.036, y: -0.09, z: 0.185 }, rot: { yaw: 15, pitch: 18, roll: 0 } };
@@ -158,7 +158,7 @@ export function update(ctx, dt) {
     for (const id of [m.gunId, m.handId, m.magId, m.rArmId]) if (id && ctx.getObject(id)) ctx.destroy(id);
     m.vm = VM;
     m.gunId = ctx.spawn({ audience: "local", scope: "session", interpolation: null, castShadow: false, feetPosition: { attach: "camera", ...HIP, fov: 52 },
-      model: "/cdn/value.818edfb3581bf350108ed92c160e810affc930258d876d49f0a90eb923dce168.glb", sockets: { muzzle: [0, 0.057, -0.564] } }); // the creator's M4 (art/m4/build.py), origin at the grip
+      model: "/cdn/value.818edfb3581bf350108ed92c160e810affc930258d876d49f0a90eb923dce168.glb", sockets: { muzzle: [0, 0.153, -0.43] } }); // the creator's M4 (art/m4/build.py), origin at the grip
     s.gunId = m.gunId;
     // the left hand and the magazine move on their own for the reload
     // the creator's camo arms (art/fp-arms/build.py): the right on the grip, the left on the handguard, moving for the reload
