@@ -1,0 +1,54 @@
+instance: solo        # ПОЛИГОН С БОТАМИ: a copy per player, you and the bots alone
+persistence: ephemeral
+# МИРАЖ: a dusty sandstone town, noon, clear sky, light haze.
+atmosphere:
+  clouds:
+    enabled: false
+  fog:
+    kind: linear
+    near: 60
+    far: 220
+    color: oklch(0.85 0.04 80)
+  look:
+    script: scripts/look-default.js
+    params:
+      bloomStrength: 0 # no glow pass: the tablet's GPU keeps the time
+  sky:
+    kind: gradient
+    horizon: oklch(0.88 0.04 80)
+    zenith: oklch(0.62 0.11 240)
+  stars:
+    enabled: false
+  sun:
+    orbit: { noonYaw: 200, maxElevation: 62 }
+  timeOfDay: 13
+  wind:
+    direction: 60
+    speed: 3
+  rain: 0
+  wet: 0
+defaultSpawnPoint:
+  x: 0
+  y:
+    terrain: 0
+  z: 62
+defaultSpawnRotation: 180
+gravity:
+  x: 0
+  y: -24
+  z: 0
+mode: 3d
+terrain:
+  generator: scripts/terrain-mirage.js
+  kind: heightmap
+  material: {kind: scripted, script: scripts/ground-material.js}
+  materials:
+    - {albedo: cdn/texture-terrain-dusty-sandstone-paving-realistic-albedo.png, antiTiling: stochastic, id: paving, textureScale: 3, tint: oklch(0.9 0.03 75)}
+    - {albedo: cdn/texture-terrain-desert-sand-dust-realistic-albedo.png, antiTiling: stochastic, id: sand, textureScale: 2.5, tint: oklch(0.88 0.05 75)}
+    - {albedo: cdn/texture-terrain-cracked-dry-earth-realistic-albedo.png, antiTiling: stochastic, id: earth, textureScale: 2.5, tint: oklch(0.8 0.05 65)}
+  seed: 23
+  marks:
+    cutNorth: {kind: hole, points: [[-3000, -80], [3000, -80], [3000, -3000], [-3000, -3000]]}
+    cutEast: {kind: hole, points: [[70, -80], [3000, -80], [3000, 80], [70, 80]]}
+    cutSouth: {kind: hole, points: [[-3000, 3000], [3000, 3000], [3000, 80], [-3000, 80]]}
+    cutWest: {kind: hole, points: [[-3000, -80], [-70, -80], [-70, 80], [-3000, 80]]}
