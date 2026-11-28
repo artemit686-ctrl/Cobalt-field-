@@ -1,6 +1,7 @@
 // Perimeter concrete. Lowest graphics level: flat painted colour, no picture. Higher: the weathered concrete picture,
 // projected in world metres (params.scale tiles per metre) so long walls never stretch it.
-import { MeshStandardNodeMaterial, color, positionWorld, normalWorld, abs, mix, step, float } from "builtin/three";
+import { MeshStandardNodeMaterial } from "builtin/three";
+import { color, positionWorld, normalWorld, abs, mix, step, float } from "builtin/tsl";
 export function material(ctx) {
   const m = new MeshStandardNodeMaterial();
   m.roughness = 0.95; m.metalness = 0;
