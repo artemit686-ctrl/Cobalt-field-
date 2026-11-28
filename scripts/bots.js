@@ -23,7 +23,7 @@ function body(ctx, team, i) {
   const sp = C.spawns[team], x = sp.x + (i - 2) * 3, z = sp.z + (ctx.random() - 0.5) * 3;
   const col = team === "blue" ? "#4f6a8a" : "#8a4a3a";
   const id = ctx.spawn({
-    model: "/cdn/neutral-default-avatar.glb", physics: "character", // a plain human body, like the players' (creator's ask: people, not the old soldier model)
+    model: "cdn/model-humanoid-spetsnaz-soldier-gas-mask-helmet-tactical-vest.glb", physics: "character", // spetsnaz in a gas mask, helmet and vest, same as the players (creator's ask)
     behavior: ["scripts/humanoid-locomotion.js"], tags: ["bot", "soldier", team],
     feetPosition: { x, y: (ctx.place.terrain.heightAt(x, z) ?? 0) + 0.3, z },
     state: { team, hp: B.hp, name: NAMES[team][i % 5], turnTo: "none", deaths: 0, slot: i },
