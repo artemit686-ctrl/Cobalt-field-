@@ -1,0 +1,59 @@
+instance: solo        # ПОЛИГОН С БОТАМИ: a copy per player, you and the bots alone
+persistence: ephemeral
+atmosphere:
+  clouds:
+    enabled: false
+    altitude: 380
+    color: "#4b525c"
+    density: 0.82
+    opacity: 0.9
+    shadow: 0
+    speed: 3
+    thickness: 450
+  fog:
+    far: 230
+    kind: linear
+    near: 35
+    color: oklch(0.62 0.02 240)
+  look:
+    script: scripts/look-default.js
+    params:
+      bloomStrength: 0 # no glow pass: the phone's GPU keeps the time
+  moon:
+    intensity: 3
+  sky:
+    kind: realistic
+    model: hosek
+  stars:
+    enabled: false
+  timeOfDay: 17.3
+  wind:
+    direction: 250
+    speed: 10
+  rain: 0.8
+  wet: 0.85
+defaultSpawnPoint:
+  x: 0
+  y:
+    terrain: 0
+  z: 0
+gravity:
+  x: 0
+  y: -24
+  z: 0
+# 3d: the engine draws this place, so it needs 3D graphics to open. A game that is only its HTML screen is mode ui.
+mode: 3d
+terrain:
+  generator: scripts/terrain.js
+  kind: heightmap
+  material: {kind: scripted, script: scripts/ground-material.js}
+  materials:
+    - {albedo: cdn/texture-terrain-desert-sand-realistic-albedo.png, antiTiling: stochastic, id: grass, textureScale: 3, tint: oklch(0.8 0.05 72)}
+    - {albedo: cdn/texture-terrain-gravel-realistic-albedo.png, antiTiling: stochastic, id: gravel, textureScale: 2, tint: oklch(0.75 0.03 70)}
+    - {albedo: cdn/texture-terrain-rock-cliff-realistic-albedo.png, antiTiling: stochastic, id: rock, textureScale: 4, tint: oklch(0.72 0.03 60)}
+  seed: 1
+  marks:
+    cutNorth: {kind: hole, points: [[-3000, -80], [3000, -80], [3000, -3000], [-3000, -3000]]}
+    cutEast: {kind: hole, points: [[60, -80], [3000, -80], [3000, 80], [60, 80]]}
+    cutSouth: {kind: hole, points: [[-3000, 3000], [3000, 3000], [3000, 80], [-3000, 80]]}
+    cutWest: {kind: hole, points: [[-3000, -80], [-60, -80], [-60, 80], [-3000, 80]]}
