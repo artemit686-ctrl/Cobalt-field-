@@ -48,7 +48,7 @@ function menuStage(ctx, m, now) {
   }
   // the camera: in front of him, a little to his left, so he stands right of the menu; a slow breath of drift
   const d = Math.sin(now / 4000) * 0.15;
-  ctx.view.camera = { eye: { x: S.x - 1.2 + d, y: S.y + 1.35, z: S.z + 4.3 }, aim: { x: S.x - 1.0, y: S.y + 0.95, z: S.z }, fov: 45 };
+  ctx.view.camera = { eye: { x: S.x - 0.9 + d, y: S.y + 1.25, z: S.z + 3.1 }, aim: { x: S.x - 0.75, y: S.y + 0.9, z: S.z }, fov: 45 };
   if (now < m.animUntil) return;
   const tot = MENU_ANIMS.reduce((a, b) => a + b.w, 0); let r = ctx.random() * tot, i = 0;
   for (; i < MENU_ANIMS.length - 1; i++) { if ((r -= MENU_ANIMS[i].w) < 0) break; }
