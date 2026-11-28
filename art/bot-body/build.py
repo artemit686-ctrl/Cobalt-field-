@@ -119,9 +119,20 @@ for m in meshes:
 bpy.data.objects.remove(old, do_unlink=True)
 for o in list(bpy.data.objects):
     if o.type == "EMPTY": bpy.data.objects.remove(o, do_unlink=True)
+# one skinned mesh at ~4k triangles: six soldiers on a tablet skin and draw as six parts, not dozens
+total = sum(len(m.data.polygons) for m in meshes); BUDGET = 4000  # her pick
 for m in meshes:
-    if len(m.data.polygons) > 5000:
-        d = m.modifiers.new("lighten", "DECIMATE"); d.ratio = 0.5
-        bpy.context.view_layer.objects.active = m; bpy.ops.object.modifier_apply(modifier="lighten")
-    print("TRIS", m.name, len(m.data.polygons))
-bpy.ops.export_scene.gltf(filepath="/workspace/omen/bot-body.glb", export_apply=False)
+    bpy.ops.object.select_all(action="DESELECT"); bpy.context.view_layer.objects.active = m; m.select_set(True)
+    bpy.ops.object.mode_set(mode="EDIT"); bpy.ops.mesh.select_all(action="SELECT"); bpy.ops.mesh.quads_convert_to_tris(); bpy.ops.object.mode_set(mode="OBJECT")
+    r = min(1.0, BUDGET / total)
+    if r < 1:
+        d = m.modifiers.new("lighten", "DECIMATE"); d.ratio = r; d.use_collapse_triangulate = True
+        bpy.ops.object.modifier_apply(modifier="lighten")
+    bpy.ops.object.vertex_group_limit_total(limit=4); bpy.ops.object.vertex_group_normalize_all(lock_active=False)
+bpy.ops.object.select_all(action="DESELECT")
+for m in meshes: m.select_set(True)
+bpy.context.view_layer.objects.active = meshes[0]; bpy.ops.object.join()
+body = meshes[0]
+for i, s in enumerate(body.material_slots): pass
+print("TRIS", body.name, len(body.data.polygons), "slots", len(body.material_slots), "from", total)
+bpy.ops.export_scene.gltf(filepath="/workspace/omen/bot-body-lite.glb", export_apply=False)
