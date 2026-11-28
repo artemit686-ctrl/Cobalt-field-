@@ -1,0 +1,594 @@
+# spawn-scene v2 yaml x0z0
+b-ne-s:
+  feetPosition: {x: 17, y: 0.0003323009213909201, z: -18}
+  id: b-ne-s
+  physics: static
+  primitive: {kind: scripted, params: {d: 7, h: 3.2, stairs: true, w: 9}, script: scripts/gen/building.js}
+  rotation: 180
+  tags: [building]
+b-nw-s:
+  feetPosition: {x: -17, y: 7.220530556347533e-24, z: -19}
+  id: b-nw-s
+  physics: static
+  primitive: {kind: scripted, params: {d: 7, h: 3.2, ruined: true, w: 8}, script: scripts/gen/building.js}
+  rotation: 0
+  tags: [building]
+b-se-s:
+  feetPosition: {x: 17, y: 0.0003323009213909201, z: 12}
+  id: b-se-s
+  physics: static
+  primitive: {kind: scripted, params: {d: 8, h: 3.2, ruined: true, w: 8}, script: scripts/gen/building.js}
+  rotation: 180
+  tags: [building]
+b-sw-s:
+  feetPosition: {x: -16, y: -2.6757183994864017e-16, z: 13}
+  id: b-sw-s
+  physics: static
+  primitive: {kind: scripted, params: {d: 7, h: 3.2, stairs: true, w: 8}, script: scripts/gen/building.js}
+  rotation: 0
+  tags: [building]
+b-w-s:
+  feetPosition: {x: -27, y: -0.000004700540291246793, z: -3}
+  id: b-w-s
+  physics: static
+  primitive: {kind: scripted, params: {d: 6, h: 3, ruined: true, w: 7}, script: scripts/gen/building.js}
+  rotation: 90
+  tags: [building]
+hq-s:
+  feetPosition: {x: 0, y: 5.770806293272449e-12, z: -4}
+  id: hq-s
+  physics: static
+  primitive: {kind: scripted, params: {d: 9, h: 3.4, stairs: true, w: 12}, script: scripts/gen/building.js}
+  rotation: 0
+  tags: [building]
+object/x5494ac34a82db643/0-s:
+  feetPosition: {x: -6, y: 1.08274398057544e-15, z: -29}
+  id: object/x5494ac34a82db643/0-s
+  physics: static
+  primitive: {kind: scripted, params: {len: 5, rows: 5}, script: scripts/gen/sandbags.js}
+  rotation: 0
+  state: {axis: x, len: 5}
+  tags: [cover]
+object/x5494ac34a82db643/1-s:
+  feetPosition: {x: 6, y: 9.109970365012322e-9, z: -29}
+  id: object/x5494ac34a82db643/1-s
+  physics: static
+  primitive: {kind: scripted, params: {len: 5, rows: 5}, script: scripts/gen/sandbags.js}
+  rotation: 0
+  state: {axis: x, len: 5}
+  tags: [cover]
+object/x5494ac34a82db643/10-s:
+  feetPosition: {x: 33, y: 0.9734281952224727, z: -6}
+  id: object/x5494ac34a82db643/10-s
+  physics: static
+  primitive: {kind: scripted, params: {len: 5, rows: 5}, script: scripts/gen/sandbags.js}
+  rotation: 90
+  state: {axis: z, len: 5}
+  tags: [cover]
+object/x5494ac34a82db643/11-s:
+  feetPosition: {x: 31, y: 0.5936477026042173, z: 18}
+  id: object/x5494ac34a82db643/11-s
+  physics: static
+  primitive: {kind: scripted, params: {len: 4, rows: 5}, script: scripts/gen/sandbags.js}
+  rotation: 90
+  state: {axis: z, len: 4}
+  tags: [cover]
+object/x5494ac34a82db643/12-s:
+  feetPosition: {x: 0, y: 0.1259288804315778, z: -40}
+  id: object/x5494ac34a82db643/12-s
+  physics: static
+  primitive: {kind: scripted, params: {len: 6, rows: 5}, script: scripts/gen/sandbags.js}
+  rotation: 0
+  state: {axis: x, len: 6}
+  tags: [cover]
+object/x5494ac34a82db643/13-s:
+  feetPosition: {x: 0, y: 0.06900817373484841, z: 38}
+  id: object/x5494ac34a82db643/13-s
+  physics: static
+  primitive: {kind: scripted, params: {len: 6, rows: 5}, script: scripts/gen/sandbags.js}
+  rotation: 0
+  state: {axis: x, len: 6}
+  tags: [cover]
+object/x5494ac34a82db643/14-s:
+  feetPosition: {x: -20, y: -0.06528437826253064, z: -34}
+  id: object/x5494ac34a82db643/14-s
+  physics: static
+  primitive: {kind: scripted, params: {len: 4, rows: 5}, script: scripts/gen/sandbags.js}
+  rotation: 0
+  state: {axis: x, len: 4}
+  tags: [cover]
+object/x5494ac34a82db643/15-s:
+  feetPosition: {x: 20, y: 0.010765918726933242, z: 30}
+  id: object/x5494ac34a82db643/15-s
+  physics: static
+  primitive: {kind: scripted, params: {len: 4, rows: 5}, script: scripts/gen/sandbags.js}
+  rotation: 0
+  state: {axis: x, len: 4}
+  tags: [cover]
+object/x5494ac34a82db643/16-s:
+  feetPosition: {x: -4, y: 0.7005534111680769, z: 54}
+  id: object/x5494ac34a82db643/16-s
+  physics: static
+  primitive: {kind: scripted, params: {len: 5, rows: 5}, script: scripts/gen/sandbags.js}
+  rotation: 0
+  state: {axis: x, len: 5}
+  tags: [cover]
+object/x5494ac34a82db643/17-s:
+  feetPosition: {x: 4, y: 0.8876987004978132, z: 54}
+  id: object/x5494ac34a82db643/17-s
+  physics: static
+  primitive: {kind: scripted, params: {len: 5, rows: 5}, script: scripts/gen/sandbags.js}
+  rotation: 0
+  state: {axis: x, len: 5}
+  tags: [cover]
+object/x5494ac34a82db643/18-s:
+  feetPosition: {x: -4, y: 0.22711152076817948, z: -56}
+  id: object/x5494ac34a82db643/18-s
+  physics: static
+  primitive: {kind: scripted, params: {len: 5, rows: 5}, script: scripts/gen/sandbags.js}
+  rotation: 0
+  state: {axis: x, len: 5}
+  tags: [cover]
+object/x5494ac34a82db643/19-s:
+  feetPosition: {x: 4, y: -0.23777838766006515, z: -56}
+  id: object/x5494ac34a82db643/19-s
+  physics: static
+  primitive: {kind: scripted, params: {len: 5, rows: 5}, script: scripts/gen/sandbags.js}
+  rotation: 0
+  state: {axis: x, len: 5}
+  tags: [cover]
+object/x5494ac34a82db643/2-s:
+  feetPosition: {x: -6, y: 1.154252447229041e-15, z: 25}
+  id: object/x5494ac34a82db643/2-s
+  physics: static
+  primitive: {kind: scripted, params: {len: 5, rows: 5}, script: scripts/gen/sandbags.js}
+  rotation: 0
+  state: {axis: x, len: 5}
+  tags: [cover]
+object/x5494ac34a82db643/20-s:
+  feetPosition: {x: 24, y: 0.02867205614087737, z: -30}
+  id: object/x5494ac34a82db643/20-s
+  physics: static
+  primitive: {kind: scripted, params: {len: 4, rows: 5}, script: scripts/gen/sandbags.js}
+  rotation: 0
+  state: {axis: x, len: 4}
+  tags: [cover]
+object/x5494ac34a82db643/21-s:
+  feetPosition: {x: -22, y: -0.08910775736045123, z: 30}
+  id: object/x5494ac34a82db643/21-s
+  physics: static
+  primitive: {kind: scripted, params: {len: 4, rows: 5}, script: scripts/gen/sandbags.js}
+  rotation: 0
+  state: {axis: x, len: 4}
+  tags: [cover]
+object/x5494ac34a82db643/22-s:
+  feetPosition: {x: -28, y: 0.0669372071507601, z: -24}
+  id: object/x5494ac34a82db643/22-s
+  material: {roughness: 0.85}
+  physics: static
+  primitive: {kind: scripted, params: {d: 2.4, h: 2.6, kind: container, w: 6}, script: scripts/gen/props.js}
+  rotation: 90
+  tags: [cover-hard]
+object/x5494ac34a82db643/23-s:
+  feetPosition: {x: 28, y: 0.2003505098021679, z: 2}
+  id: object/x5494ac34a82db643/23-s
+  material: {roughness: 0.85}
+  physics: static
+  primitive: {kind: scripted, params: {d: 2.4, h: 2.6, kind: container, w: 6}, script: scripts/gen/props.js}
+  rotation: 90
+  tags: [cover-hard]
+object/x5494ac34a82db643/24-s:
+  feetPosition: {x: 5, y: 2.9347352794343352e-9, z: -24}
+  id: object/x5494ac34a82db643/24-s
+  material: {roughness: 0.85}
+  physics: static
+  primitive: {kind: scripted, params: {d: 2.4, h: 2.6, kind: container, w: 6}, script: scripts/gen/props.js}
+  rotation: 0
+  tags: [cover-hard]
+object/x5494ac34a82db643/25-s:
+  feetPosition: {x: -6, y: 1.187502517725351e-15, z: 20}
+  id: object/x5494ac34a82db643/25-s
+  material: {roughness: 0.85}
+  physics: static
+  primitive: {kind: scripted, params: {d: 2.4, h: 2.6, kind: container, w: 6}, script: scripts/gen/props.js}
+  rotation: 0
+  tags: [cover-hard]
+object/x5494ac34a82db643/26-s:
+  feetPosition: {x: 36, y: 1.8100112787474743, z: -20}
+  id: object/x5494ac34a82db643/26-s
+  material: {roughness: 0.85}
+  physics: static
+  primitive: {kind: scripted, params: {d: 2.4, h: 2.6, kind: container, w: 6}, script: scripts/gen/props.js}
+  rotation: 75
+  tags: [cover-hard]
+object/x5494ac34a82db643/27-s:
+  feetPosition: {x: -12, y: 6.345065279757068e-20, z: 0}
+  id: object/x5494ac34a82db643/27-s
+  material: {roughness: 0.85}
+  physics: static
+  primitive: {kind: scripted, params: {kind: barrier, len: 3}, script: scripts/gen/props.js}
+  rotation: 0
+object/x5494ac34a82db643/28-s:
+  feetPosition: {x: 12, y: 0.000004788452503911699, z: -8}
+  id: object/x5494ac34a82db643/28-s
+  material: {roughness: 0.85}
+  physics: static
+  primitive: {kind: scripted, params: {kind: barrier, len: 3}, script: scripts/gen/props.js}
+  rotation: 0
+object/x5494ac34a82db643/29-s:
+  feetPosition: {x: -3, y: 9.792518312560276e-14, z: -18}
+  id: object/x5494ac34a82db643/29-s
+  material: {roughness: 0.85}
+  physics: static
+  primitive: {kind: scripted, params: {kind: barrier, len: 3}, script: scripts/gen/props.js}
+  rotation: 90
+object/x5494ac34a82db643/3-s:
+  feetPosition: {x: 6, y: 9.695952490362558e-9, z: 25}
+  id: object/x5494ac34a82db643/3-s
+  physics: static
+  primitive: {kind: scripted, params: {len: 5, rows: 5}, script: scripts/gen/sandbags.js}
+  rotation: 0
+  state: {axis: x, len: 5}
+  tags: [cover]
+object/x5494ac34a82db643/30-s:
+  feetPosition: {x: 4, y: 9.794871736926578e-10, z: 17}
+  id: object/x5494ac34a82db643/30-s
+  material: {roughness: 0.85}
+  physics: static
+  primitive: {kind: scripted, params: {kind: barrier, len: 3}, script: scripts/gen/props.js}
+  rotation: 90
+object/x5494ac34a82db643/31-s:
+  feetPosition: {x: -24, y: -0.00024309833153107524, z: 20}
+  id: object/x5494ac34a82db643/31-s
+  material: {roughness: 0.85}
+  physics: static
+  primitive: {kind: scripted, params: {kind: barrier, len: 3}, script: scripts/gen/props.js}
+  rotation: 30
+object/x5494ac34a82db643/32-s:
+  feetPosition: {x: 24, y: 0.0312321969254939, z: -14}
+  id: object/x5494ac34a82db643/32-s
+  material: {roughness: 0.85}
+  physics: static
+  primitive: {kind: scripted, params: {kind: barrier, len: 3}, script: scripts/gen/props.js}
+  rotation: -30
+object/x5494ac34a82db643/33-s:
+  feetPosition: {x: 14, y: 0.03444238906670732, z: 40}
+  id: object/x5494ac34a82db643/33-s
+  material: {roughness: 0.85}
+  physics: static
+  primitive: {kind: scripted, params: {kind: barrier, len: 3}, script: scripts/gen/props.js}
+  rotation: 0
+object/x5494ac34a82db643/34-s:
+  feetPosition: {x: -14, y: 0.16239898668641417, z: -44}
+  id: object/x5494ac34a82db643/34-s
+  material: {roughness: 0.85}
+  physics: static
+  primitive: {kind: scripted, params: {kind: barrier, len: 3}, script: scripts/gen/props.js}
+  rotation: 0
+object/x5494ac34a82db643/35-s:
+  feetPosition: {x: -20, y: -2.3247455141459396e-19, z: -15}
+  id: object/x5494ac34a82db643/35-s
+  material: {roughness: 0.85}
+  physics: static
+  primitive: {kind: scripted, params: {h: 0.9, kind: barrel, r: 0.3}, script: scripts/gen/props.js}
+object/x5494ac34a82db643/36-s:
+  feetPosition: {x: -19, y: -1.4385935302389474e-20, z: -14.2}
+  id: object/x5494ac34a82db643/36-s
+  material: {roughness: 0.85}
+  physics: static
+  primitive: {kind: scripted, params: {h: 0.9, kind: barrel, r: 0.3}, script: scripts/gen/props.js}
+object/x5494ac34a82db643/37-s:
+  feetPosition: {x: 6, y: 9.975259763747488e-9, z: -1}
+  id: object/x5494ac34a82db643/37-s
+  material: {roughness: 0.85}
+  physics: static
+  primitive: {kind: scripted, params: {h: 0.9, kind: barrel, r: 0.3}, script: scripts/gen/props.js}
+object/x5494ac34a82db643/38-s:
+  feetPosition: {x: 7, y: 3.0057433176854886e-8, z: -0.2}
+  id: object/x5494ac34a82db643/38-s
+  material: {roughness: 0.85}
+  physics: static
+  primitive: {kind: scripted, params: {h: 0.9, kind: barrel, r: 0.3}, script: scripts/gen/props.js}
+object/x5494ac34a82db643/39-s:
+  feetPosition: {x: 22, y: 0.010044296350600283, z: 7}
+  id: object/x5494ac34a82db643/39-s
+  material: {roughness: 0.85}
+  physics: static
+  primitive: {kind: scripted, params: {h: 0.9, kind: barrel, r: 0.3}, script: scripts/gen/props.js}
+object/x5494ac34a82db643/4-s:
+  feetPosition: {x: 0, y: 5.770806293272449e-12, z: 9}
+  id: object/x5494ac34a82db643/4-s
+  physics: static
+  primitive: {kind: scripted, params: {len: 4, rows: 5}, script: scripts/gen/sandbags.js}
+  rotation: 0
+  state: {axis: x, len: 4}
+  tags: [cover]
+object/x5494ac34a82db643/40-s:
+  feetPosition: {x: 21, y: 0.005453770343060889, z: 7.8}
+  id: object/x5494ac34a82db643/40-s
+  material: {roughness: 0.85}
+  physics: static
+  primitive: {kind: scripted, params: {h: 0.9, kind: barrel, r: 0.3}, script: scripts/gen/props.js}
+object/x5494ac34a82db643/41-s:
+  feetPosition: {x: -2, y: 3.6750901624678173e-13, z: 28}
+  id: object/x5494ac34a82db643/41-s
+  material: {roughness: 0.85}
+  physics: static
+  primitive: {kind: scripted, params: {h: 0.9, kind: barrel, r: 0.3}, script: scripts/gen/props.js}
+object/x5494ac34a82db643/42-s:
+  feetPosition: {x: -1, y: 1.500308038114349e-12, z: 28.8}
+  id: object/x5494ac34a82db643/42-s
+  material: {roughness: 0.85}
+  physics: static
+  primitive: {kind: scripted, params: {h: 0.9, kind: barrel, r: 0.3}, script: scripts/gen/props.js}
+object/x5494ac34a82db643/43-s:
+  feetPosition: {x: 15, y: 0.000063222272387216, z: -26}
+  id: object/x5494ac34a82db643/43-s
+  material: {roughness: 0.85}
+  physics: static
+  primitive: {kind: scripted, params: {h: 0.9, kind: barrel, r: 0.3}, script: scripts/gen/props.js}
+object/x5494ac34a82db643/44-s:
+  feetPosition: {x: -11, y: 3.7604264907223256e-19, z: 9}
+  id: object/x5494ac34a82db643/44-s
+  material: {roughness: 0.85}
+  physics: static
+  primitive: {kind: scripted, params: {h: 0.9, kind: barrel, r: 0.3}, script: scripts/gen/props.js}
+object/x5494ac34a82db643/45-s:
+  children: [{feetPosition: {x: 0, y: 0.9, z: 0.3}, material: {color: "#1d1a18", roughness: 1}, primitive: {depth: 2.1, height: 0.6, kind: box, width: 1.7}}]
+  children.child-0: null
+  feetPosition: {x: -8, y: -0.0004950829096344485, z: -33}
+  id: object/x5494ac34a82db643/45-s
+  material: {roughness: 0.85}
+  physics: static
+  primitive: {kind: scripted, params: {kind: wreck}, script: scripts/gen/props.js}
+  rotation: 20
+object/x5494ac34a82db643/46-s:
+  children: [{feetPosition: {x: 0, y: 0.9, z: 0.3}, material: {color: "#1d1a18", roughness: 1}, primitive: {depth: 2.1, height: 0.6, kind: box, width: 1.7}}]
+  children.child-0: null
+  feetPosition: {x: 10, y: 0.003669319195231049, z: 33}
+  id: object/x5494ac34a82db643/46-s
+  material: {roughness: 0.85}
+  physics: static
+  primitive: {kind: scripted, params: {kind: wreck}, script: scripts/gen/props.js}
+  rotation: -15
+object/x5494ac34a82db643/47-s:
+  children: [{feetPosition: {x: 0, y: 0.9, z: 0.3}, material: {color: "#1d1a18", roughness: 1}, primitive: {depth: 2.1, height: 0.6, kind: box, width: 1.7}}]
+  children.child-0: null
+  feetPosition: {x: 25, y: 0.15148284190459185, z: -38}
+  id: object/x5494ac34a82db643/47-s
+  material: {roughness: 0.85}
+  physics: static
+  primitive: {kind: scripted, params: {kind: wreck}, script: scripts/gen/props.js}
+  rotation: 70
+object/x5494ac34a82db643/5-s:
+  feetPosition: {x: -8, y: 5.08329353229291e-17, z: -12}
+  id: object/x5494ac34a82db643/5-s
+  physics: static
+  primitive: {kind: scripted, params: {len: 4, rows: 5}, script: scripts/gen/sandbags.js}
+  rotation: 0
+  state: {axis: x, len: 4}
+  tags: [cover]
+object/x5494ac34a82db643/6-s:
+  feetPosition: {x: 9, y: 2.5586840973099306e-7, z: 3}
+  id: object/x5494ac34a82db643/6-s
+  physics: static
+  primitive: {kind: scripted, params: {len: 4, rows: 5}, script: scripts/gen/sandbags.js}
+  rotation: 0
+  state: {axis: x, len: 4}
+  tags: [cover]
+object/x5494ac34a82db643/7-s:
+  feetPosition: {x: -9, y: 1.0275948815355872e-17, z: 3}
+  id: object/x5494ac34a82db643/7-s
+  physics: static
+  primitive: {kind: scripted, params: {len: 3.5, rows: 5}, script: scripts/gen/sandbags.js}
+  rotation: 0
+  state: {axis: x, len: 3.5}
+  tags: [cover]
+object/x5494ac34a82db643/8-s:
+  feetPosition: {x: -30, y: -0.054534230832127, z: 8}
+  id: object/x5494ac34a82db643/8-s
+  physics: static
+  primitive: {kind: scripted, params: {len: 4, rows: 5}, script: scripts/gen/sandbags.js}
+  rotation: 90
+  state: {axis: z, len: 4}
+  tags: [cover]
+object/x5494ac34a82db643/9-s:
+  feetPosition: {x: -33, y: -0.019384655873309935, z: -14}
+  id: object/x5494ac34a82db643/9-s
+  physics: static
+  primitive: {kind: scripted, params: {len: 4, rows: 5}, script: scripts/gen/sandbags.js}
+  rotation: 90
+  state: {axis: z, len: 4}
+  tags: [cover]
+perimeter-cap-2-s:
+  feetPosition: {x: -58, y: 5, z: 0}
+  id: perimeter-cap-2-s
+  material: {kind: scripted, params: {scale: 0.5, tint: 4287331697}, script: scripts/concrete-material.js}
+  primitive: {depth: 156.9, height: 0.25, kind: box, width: 0.8999999999999999}
+  tags: [perimeter]
+perimeter-cap-3-s:
+  feetPosition: {x: 58, y: 5, z: 0}
+  id: perimeter-cap-3-s
+  material: {kind: scripted, params: {scale: 0.5, tint: 4287331697}, script: scripts/concrete-material.js}
+  primitive: {depth: 156.9, height: 0.25, kind: box, width: 0.8999999999999999}
+  tags: [perimeter]
+perimeter-post-24-s:
+  feetPosition: {x: -57.55, y: -2, z: -63}
+  id: perimeter-post-24-s
+  material: {kind: scripted, params: {scale: 0.5, tint: 4288647039}, script: scripts/concrete-material.js}
+  primitive: {depth: 0.7, height: 7.1, kind: box, width: 0.4}
+  tags: [perimeter]
+perimeter-post-25-s:
+  feetPosition: {x: 57.55, y: -2, z: -63}
+  id: perimeter-post-25-s
+  material: {kind: scripted, params: {scale: 0.5, tint: 4288647039}, script: scripts/concrete-material.js}
+  primitive: {depth: 0.7, height: 7.1, kind: box, width: 0.4}
+  tags: [perimeter]
+perimeter-post-26-s:
+  feetPosition: {x: -57.55, y: -2, z: -53}
+  id: perimeter-post-26-s
+  material: {kind: scripted, params: {scale: 0.5, tint: 4288647039}, script: scripts/concrete-material.js}
+  primitive: {depth: 0.7, height: 7.1, kind: box, width: 0.4}
+  tags: [perimeter]
+perimeter-post-27-s:
+  feetPosition: {x: 57.55, y: -2, z: -53}
+  id: perimeter-post-27-s
+  material: {kind: scripted, params: {scale: 0.5, tint: 4288647039}, script: scripts/concrete-material.js}
+  primitive: {depth: 0.7, height: 7.1, kind: box, width: 0.4}
+  tags: [perimeter]
+perimeter-post-28-s:
+  feetPosition: {x: -57.55, y: -2, z: -43}
+  id: perimeter-post-28-s
+  material: {kind: scripted, params: {scale: 0.5, tint: 4288647039}, script: scripts/concrete-material.js}
+  primitive: {depth: 0.7, height: 7.1, kind: box, width: 0.4}
+  tags: [perimeter]
+perimeter-post-29-s:
+  feetPosition: {x: 57.55, y: -2, z: -43}
+  id: perimeter-post-29-s
+  material: {kind: scripted, params: {scale: 0.5, tint: 4288647039}, script: scripts/concrete-material.js}
+  primitive: {depth: 0.7, height: 7.1, kind: box, width: 0.4}
+  tags: [perimeter]
+perimeter-post-30-s:
+  feetPosition: {x: -57.55, y: -2, z: -33}
+  id: perimeter-post-30-s
+  material: {kind: scripted, params: {scale: 0.5, tint: 4288647039}, script: scripts/concrete-material.js}
+  primitive: {depth: 0.7, height: 7.1, kind: box, width: 0.4}
+  tags: [perimeter]
+perimeter-post-31-s:
+  feetPosition: {x: 57.55, y: -2, z: -33}
+  id: perimeter-post-31-s
+  material: {kind: scripted, params: {scale: 0.5, tint: 4288647039}, script: scripts/concrete-material.js}
+  primitive: {depth: 0.7, height: 7.1, kind: box, width: 0.4}
+  tags: [perimeter]
+perimeter-post-32-s:
+  feetPosition: {x: -57.55, y: -2, z: -23}
+  id: perimeter-post-32-s
+  material: {kind: scripted, params: {scale: 0.5, tint: 4288647039}, script: scripts/concrete-material.js}
+  primitive: {depth: 0.7, height: 7.1, kind: box, width: 0.4}
+  tags: [perimeter]
+perimeter-post-33-s:
+  feetPosition: {x: 57.55, y: -2, z: -23}
+  id: perimeter-post-33-s
+  material: {kind: scripted, params: {scale: 0.5, tint: 4288647039}, script: scripts/concrete-material.js}
+  primitive: {depth: 0.7, height: 7.1, kind: box, width: 0.4}
+  tags: [perimeter]
+perimeter-post-34-s:
+  feetPosition: {x: -57.55, y: -2, z: -13}
+  id: perimeter-post-34-s
+  material: {kind: scripted, params: {scale: 0.5, tint: 4288647039}, script: scripts/concrete-material.js}
+  primitive: {depth: 0.7, height: 7.1, kind: box, width: 0.4}
+  tags: [perimeter]
+perimeter-post-35-s:
+  feetPosition: {x: 57.55, y: -2, z: -13}
+  id: perimeter-post-35-s
+  material: {kind: scripted, params: {scale: 0.5, tint: 4288647039}, script: scripts/concrete-material.js}
+  primitive: {depth: 0.7, height: 7.1, kind: box, width: 0.4}
+  tags: [perimeter]
+perimeter-post-36-s:
+  feetPosition: {x: -57.55, y: -2, z: -3}
+  id: perimeter-post-36-s
+  material: {kind: scripted, params: {scale: 0.5, tint: 4288647039}, script: scripts/concrete-material.js}
+  primitive: {depth: 0.7, height: 7.1, kind: box, width: 0.4}
+  tags: [perimeter]
+perimeter-post-37-s:
+  feetPosition: {x: 57.55, y: -2, z: -3}
+  id: perimeter-post-37-s
+  material: {kind: scripted, params: {scale: 0.5, tint: 4288647039}, script: scripts/concrete-material.js}
+  primitive: {depth: 0.7, height: 7.1, kind: box, width: 0.4}
+  tags: [perimeter]
+perimeter-post-38-s:
+  feetPosition: {x: -57.55, y: -2, z: 7}
+  id: perimeter-post-38-s
+  material: {kind: scripted, params: {scale: 0.5, tint: 4288647039}, script: scripts/concrete-material.js}
+  primitive: {depth: 0.7, height: 7.1, kind: box, width: 0.4}
+  tags: [perimeter]
+perimeter-post-39-s:
+  feetPosition: {x: 57.55, y: -2, z: 7}
+  id: perimeter-post-39-s
+  material: {kind: scripted, params: {scale: 0.5, tint: 4288647039}, script: scripts/concrete-material.js}
+  primitive: {depth: 0.7, height: 7.1, kind: box, width: 0.4}
+  tags: [perimeter]
+perimeter-post-40-s:
+  feetPosition: {x: -57.55, y: -2, z: 17}
+  id: perimeter-post-40-s
+  material: {kind: scripted, params: {scale: 0.5, tint: 4288647039}, script: scripts/concrete-material.js}
+  primitive: {depth: 0.7, height: 7.1, kind: box, width: 0.4}
+  tags: [perimeter]
+perimeter-post-41-s:
+  feetPosition: {x: 57.55, y: -2, z: 17}
+  id: perimeter-post-41-s
+  material: {kind: scripted, params: {scale: 0.5, tint: 4288647039}, script: scripts/concrete-material.js}
+  primitive: {depth: 0.7, height: 7.1, kind: box, width: 0.4}
+  tags: [perimeter]
+perimeter-post-42-s:
+  feetPosition: {x: -57.55, y: -2, z: 27}
+  id: perimeter-post-42-s
+  material: {kind: scripted, params: {scale: 0.5, tint: 4288647039}, script: scripts/concrete-material.js}
+  primitive: {depth: 0.7, height: 7.1, kind: box, width: 0.4}
+  tags: [perimeter]
+perimeter-post-43-s:
+  feetPosition: {x: 57.55, y: -2, z: 27}
+  id: perimeter-post-43-s
+  material: {kind: scripted, params: {scale: 0.5, tint: 4288647039}, script: scripts/concrete-material.js}
+  primitive: {depth: 0.7, height: 7.1, kind: box, width: 0.4}
+  tags: [perimeter]
+perimeter-post-44-s:
+  feetPosition: {x: -57.55, y: -2, z: 37}
+  id: perimeter-post-44-s
+  material: {kind: scripted, params: {scale: 0.5, tint: 4288647039}, script: scripts/concrete-material.js}
+  primitive: {depth: 0.7, height: 7.1, kind: box, width: 0.4}
+  tags: [perimeter]
+perimeter-post-45-s:
+  feetPosition: {x: 57.55, y: -2, z: 37}
+  id: perimeter-post-45-s
+  material: {kind: scripted, params: {scale: 0.5, tint: 4288647039}, script: scripts/concrete-material.js}
+  primitive: {depth: 0.7, height: 7.1, kind: box, width: 0.4}
+  tags: [perimeter]
+perimeter-post-46-s:
+  feetPosition: {x: -57.55, y: -2, z: 47}
+  id: perimeter-post-46-s
+  material: {kind: scripted, params: {scale: 0.5, tint: 4288647039}, script: scripts/concrete-material.js}
+  primitive: {depth: 0.7, height: 7.1, kind: box, width: 0.4}
+  tags: [perimeter]
+perimeter-post-47-s:
+  feetPosition: {x: 57.55, y: -2, z: 47}
+  id: perimeter-post-47-s
+  material: {kind: scripted, params: {scale: 0.5, tint: 4288647039}, script: scripts/concrete-material.js}
+  primitive: {depth: 0.7, height: 7.1, kind: box, width: 0.4}
+  tags: [perimeter]
+perimeter-post-48-s:
+  feetPosition: {x: -57.55, y: -2, z: 57}
+  id: perimeter-post-48-s
+  material: {kind: scripted, params: {scale: 0.5, tint: 4288647039}, script: scripts/concrete-material.js}
+  primitive: {depth: 0.7, height: 7.1, kind: box, width: 0.4}
+  tags: [perimeter]
+perimeter-post-49-s:
+  feetPosition: {x: 57.55, y: -2, z: 57}
+  id: perimeter-post-49-s
+  material: {kind: scripted, params: {scale: 0.5, tint: 4288647039}, script: scripts/concrete-material.js}
+  primitive: {depth: 0.7, height: 7.1, kind: box, width: 0.4}
+  tags: [perimeter]
+perimeter-wall-2-s:
+  feetPosition: {x: -58, y: -2, z: 0}
+  id: perimeter-wall-2-s
+  material: {kind: scripted, params: {scale: 0.5, tint: 4289831569}, script: scripts/concrete-material.js}
+  physics: static
+  primitive: {depth: 156.6, height: 7, kind: box, width: 0.6}
+  tags: [perimeter]
+perimeter-wall-3-s:
+  feetPosition: {x: 58, y: -2, z: 0}
+  id: perimeter-wall-3-s
+  material: {kind: scripted, params: {scale: 0.5, tint: 4289831569}, script: scripts/concrete-material.js}
+  physics: static
+  primitive: {depth: 156.6, height: 7, kind: box, width: 0.6}
+  tags: [perimeter]
+storm-rain-s:
+  audio: {bus: Ambience, clip: cdn/sfx-heavy-rain-on-stone-and-leaves-steady-downpour-loop.mp3, gain: 0.2, loop: true, spatial: false}
+  feetPosition: {x: 0, z: 0}
+  fx: {script: "fx follow=camera\npop drops n=?ultra:20000|high:9000|medium:2500|low:500|3000 on=box(36,1,36).c(14) wrap=36;0;36 life=1.5..1.8 v=<0,-9.5,0>+wind()*.8+sdir()*.2 size=.012..0.02\n  col=oklch(.86 .02 250) a=0>.2:.5>.8:.5>0 sz=$size floor=die collide=die r=sprite(droplet,alpha,velocity,.03)\npop splash on=@drops?(?ultra:0.35|high:0.25|0) burst=1 life=.15..0.25 v=<0,1,0>*(.6..1.2)+sdir()*(.3..0.6) size=.01..0.02 acc=grav()*.6+drag(2)\n  col=oklch(.9 .02 250) a=.5>0 sz=$size*(1>1.8) r=sprite(soft-disc,alpha)\npop mist n=?ultra:60|high:30|0 on=box(50,3,50).c(1) wrap=50;3;50 life=6..10 v=wind()*.4 size=4..7 acc=curl(.2)*.3 col=oklch(.75 .015 240) a=0>.08:.3>.7:.15>0 sz=$size r=sprite(smoke-puff,alpha)"}
+  id: storm-rain-s
+  tags: [weather]
+valley-wind-s:
+  audio: {clip: cdn/moodboard-realistic-gritty/sfx-desert-wind-ambience-loop.mp3, gain: 0.15, loop: true, spatial: false}
+  feetPosition: {x: 0, y: 2, z: 0}
+  id: valley-wind-s

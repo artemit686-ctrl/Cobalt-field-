@@ -1,0 +1,92 @@
+# spawn-scene v2 yaml x0z-1
+perimeter-cap-0-s:
+  feetPosition: {x: 0, y: 5, z: -78}
+  id: perimeter-cap-0-s
+  material: {kind: scripted, params: {scale: 0.5, tint: 4287331697}, script: scripts/concrete-material.js}
+  primitive: {depth: 0.8999999999999999, height: 0.25, kind: box, width: 116.89999999999999}
+  tags: [perimeter]
+perimeter-post-0-s:
+  feetPosition: {x: -53, y: -2, z: -77.55}
+  id: perimeter-post-0-s
+  material: {kind: scripted, params: {scale: 0.5, tint: 4288647039}, script: scripts/concrete-material.js}
+  primitive: {depth: 0.4, height: 7.1, kind: box, width: 0.7}
+  tags: [perimeter]
+perimeter-post-10-s:
+  feetPosition: {x: -3, y: -2, z: -77.55}
+  id: perimeter-post-10-s
+  material: {kind: scripted, params: {scale: 0.5, tint: 4288647039}, script: scripts/concrete-material.js}
+  primitive: {depth: 0.4, height: 7.1, kind: box, width: 0.7}
+  tags: [perimeter]
+perimeter-post-12-s:
+  feetPosition: {x: 7, y: -2, z: -77.55}
+  id: perimeter-post-12-s
+  material: {kind: scripted, params: {scale: 0.5, tint: 4288647039}, script: scripts/concrete-material.js}
+  primitive: {depth: 0.4, height: 7.1, kind: box, width: 0.7}
+  tags: [perimeter]
+perimeter-post-14-s:
+  feetPosition: {x: 17, y: -2, z: -77.55}
+  id: perimeter-post-14-s
+  material: {kind: scripted, params: {scale: 0.5, tint: 4288647039}, script: scripts/concrete-material.js}
+  primitive: {depth: 0.4, height: 7.1, kind: box, width: 0.7}
+  tags: [perimeter]
+perimeter-post-16-s:
+  feetPosition: {x: 27, y: -2, z: -77.55}
+  id: perimeter-post-16-s
+  material: {kind: scripted, params: {scale: 0.5, tint: 4288647039}, script: scripts/concrete-material.js}
+  primitive: {depth: 0.4, height: 7.1, kind: box, width: 0.7}
+  tags: [perimeter]
+perimeter-post-18-s:
+  feetPosition: {x: 37, y: -2, z: -77.55}
+  id: perimeter-post-18-s
+  material: {kind: scripted, params: {scale: 0.5, tint: 4288647039}, script: scripts/concrete-material.js}
+  primitive: {depth: 0.4, height: 7.1, kind: box, width: 0.7}
+  tags: [perimeter]
+perimeter-post-2-s:
+  feetPosition: {x: -43, y: -2, z: -77.55}
+  id: perimeter-post-2-s
+  material: {kind: scripted, params: {scale: 0.5, tint: 4288647039}, script: scripts/concrete-material.js}
+  primitive: {depth: 0.4, height: 7.1, kind: box, width: 0.7}
+  tags: [perimeter]
+perimeter-post-20-s:
+  feetPosition: {x: 47, y: -2, z: -77.55}
+  id: perimeter-post-20-s
+  material: {kind: scripted, params: {scale: 0.5, tint: 4288647039}, script: scripts/concrete-material.js}
+  primitive: {depth: 0.4, height: 7.1, kind: box, width: 0.7}
+  tags: [perimeter]
+perimeter-post-22-s:
+  feetPosition: {x: -57.55, y: -2, z: -73}
+  id: perimeter-post-22-s
+  material: {kind: scripted, params: {scale: 0.5, tint: 4288647039}, script: scripts/concrete-material.js}
+  primitive: {depth: 0.7, height: 7.1, kind: box, width: 0.4}
+  tags: [perimeter]
+perimeter-post-23-s:
+  feetPosition: {x: 57.55, y: -2, z: -73}
+  id: perimeter-post-23-s
+  material: {kind: scripted, params: {scale: 0.5, tint: 4288647039}, script: scripts/concrete-material.js}
+  primitive: {depth: 0.7, height: 7.1, kind: box, width: 0.4}
+  tags: [perimeter]
+perimeter-post-4-s:
+  feetPosition: {x: -33, y: -2, z: -77.55}
+  id: perimeter-post-4-s
+  material: {kind: scripted, params: {scale: 0.5, tint: 4288647039}, script: scripts/concrete-material.js}
+  primitive: {depth: 0.4, height: 7.1, kind: box, width: 0.7}
+  tags: [perimeter]
+perimeter-post-6-s:
+  feetPosition: {x: -23, y: -2, z: -77.55}
+  id: perimeter-post-6-s
+  material: {kind: scripted, params: {scale: 0.5, tint: 4288647039}, script: scripts/concrete-material.js}
+  primitive: {depth: 0.4, height: 7.1, kind: box, width: 0.7}
+  tags: [perimeter]
+perimeter-post-8-s:
+  feetPosition: {x: -13, y: -2, z: -77.55}
+  id: perimeter-post-8-s
+  material: {kind: scripted, params: {scale: 0.5, tint: 4288647039}, script: scripts/concrete-material.js}
+  primitive: {depth: 0.4, height: 7.1, kind: box, width: 0.7}
+  tags: [perimeter]
+perimeter-wall-0-s:
+  feetPosition: {x: 0, y: -2, z: -78}
+  id: perimeter-wall-0-s
+  material: {kind: scripted, params: {scale: 0.5, tint: 4289831569}, script: scripts/concrete-material.js}
+  physics: static
+  primitive: {depth: 0.6, height: 7, kind: box, width: 116.6}
+  tags: [perimeter]
