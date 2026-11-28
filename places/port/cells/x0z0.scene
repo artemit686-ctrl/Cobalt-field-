@@ -1,0 +1,118 @@
+# spawn-scene v2 yaml x0z0
+port-crane:
+  feetPosition: {x: 28, y: 0, z: 16}
+  id: port-crane
+  physics: static
+  primitive: {kind: scripted, params: {gauge: 28, h: 20, hang: 9, kind: crane, span: 30, trolley: -3}, script: scripts/gen/port-kit.js}
+  tags: [building]
+port-hanglamp:
+  children: [{feetPosition: {x: 0, y: -0.4, z: 0}, id: glow, light: {color: "#ffd9a8", distance: 16, intensity: 30, kind: point, shadow: {enabled: false}}}]
+  feetPosition: {x: -24, y: 5.6, z: 12}
+  id: port-hanglamp
+  primitive: {kind: scripted, params: {kind: hanglamp}, script: scripts/gen/port-kit.js}
+port-harbour:
+  audio: {bus: Ambience, clip: cdn/moodboard-realistic-gritty/sfx-night-harbour-water-lapping-distant-ship-horn-loop.mp3, gain: 0.15, loop: true, spatial: false}
+  feetPosition: {x: 0, y: 2, z: 0}
+  id: port-harbour
+  tags: [ambience]
+port-lamp-0:
+  children: [{feetPosition: {x: 0, y: -0.35, z: 0}, id: beam, light: {aim: {x: 0, y: -1, z: 0}, angle: 62, color: "#ff9a3c", distance: 34, intensity: 160, kind: spot, penumbra: 0.7, shadow: {enabled: false}}}]
+  feetPosition: {x: -8, y: {terrain: 11}, z: -36}
+  id: port-lamp-0
+  physics: static
+  primitive: {kind: scripted, params: {h: 11, kind: lamp}, script: scripts/gen/port-kit.js}
+  rotation: 90
+  tags: [lamp]
+port-lamp-1:
+  children: [{feetPosition: {x: 0, y: -0.35, z: 0}, id: beam, light: {aim: {x: 0, y: -1, z: 0}, angle: 62, color: "#ff9a3c", distance: 34, intensity: 160, kind: spot, penumbra: 0.7, shadow: {enabled: false}}}]
+  feetPosition: {x: 8, y: {terrain: 11}, z: 40}
+  id: port-lamp-1
+  physics: static
+  primitive: {kind: scripted, params: {h: 11, kind: lamp}, script: scripts/gen/port-kit.js}
+  rotation: -90
+  tags: [lamp]
+port-lamp-2:
+  children: [{feetPosition: {x: 0, y: -0.35, z: 0}, id: beam, light: {aim: {x: 0, y: -1, z: 0}, angle: 62, color: "#ff9a3c", distance: 34, intensity: 160, kind: spot, penumbra: 0.7, shadow: {enabled: false}}}]
+  feetPosition: {x: -42, y: {terrain: 11}, z: -10}
+  id: port-lamp-2
+  physics: static
+  primitive: {kind: scripted, params: {h: 11, kind: lamp}, script: scripts/gen/port-kit.js}
+  rotation: -90
+  tags: [lamp]
+port-lamp-3:
+  children: [{feetPosition: {x: 0, y: -0.35, z: 0}, id: beam, light: {aim: {x: 0, y: -1, z: 0}, angle: 62, color: "#ff9a3c", distance: 34, intensity: 160, kind: spot, penumbra: 0.7, shadow: {enabled: false}}}]
+  feetPosition: {x: 42, y: {terrain: 11}, z: -6}
+  id: port-lamp-3
+  physics: static
+  primitive: {kind: scripted, params: {h: 11, kind: lamp}, script: scripts/gen/port-kit.js}
+  rotation: 90
+  tags: [lamp]
+port-markings:
+  feetPosition: {x: 0, y: 0, z: 0}
+  id: port-markings
+  primitive: {kind: scripted, params: {kind: markings}, script: scripts/gen/port-kit.js}
+  receiveShadow: true
+port-quay:
+  feetPosition: {x: -56, y: 0, z: 0}
+  id: port-quay
+  physics: static
+  primitive: {kind: scripted, params: {kind: quay, len: 156, spacing: 10}, script: scripts/gen/port-kit.js}
+  tags: [perimeter]
+port-quay-guard:
+  feetPosition: {x: -56.8, y: -1, z: 0}
+  id: port-quay-guard
+  physics: static
+  primitive: {depth: 156, height: 9, kind: box, width: 0.4}
+  tags: [perimeter]
+  visible: false
+port-rain:
+  feetPosition: {x: 0, z: 0}
+  fx: {script: "fx follow=camera\npop drops n=?ultra:6000|high:3000|medium:900|low:200|1200 on=box(36,1,36).c(14) wrap=36;0;36 life=1.5..1.8 v=<0,-9,0>+wind()*.6+sdir()*.15 size=.01..0.016\n  col=oklch(.82 .05 70) a=0>.15:.4>.8:.4>0 sz=$size floor=die collide=die r=sprite(droplet,alpha,velocity,.03)\npop mist n=?ultra:50|high:24|0 on=box(60,2,60).c(1) wrap=60;2;60 life=6..10 v=wind()*.3 size=5..8 acc=curl(.2)*.3 col=oklch(.5 .06 60) a=0>.07:.3>.7:.12>0 sz=$size r=sprite(smoke-puff,alpha)"}
+  id: port-rain
+  tags: [weather]
+port-site-a:
+  feetPosition: {x: -24, y: 0.07, z: 12}
+  id: port-site-a
+  rotation: {pitch: -90, roll: 0, yaw: 0}
+  tags: [site-letter]
+  vector: "<svg viewBox='0 0 100 100' width='3.2m'><text x='50' y='86' text-anchor='middle' font-family='display' font-size='100' font-weight='bold' fill='oklch(0.92 0.15 90)' opacity='0.82'>A</text><g fill='oklch(0.25 0.01 250)' opacity='0.7'><circle cx='38' cy='40' r='3'/><circle cx='62' cy='66' r='4'/><circle cx='47' cy='78' r='2.5'/><rect x='20' y='55' width='16' height='2' transform='rotate(-12 28 56)'/><circle cx='70' cy='30' r='2'/><rect x='55' y='20' width='9' height='1.6'/></g></svg>"
+port-site-b:
+  feetPosition: {x: 22, y: 0.04, z: 16}
+  id: port-site-b
+  rotation: {pitch: -90, roll: 0, yaw: 0}
+  tags: [site-letter]
+  vector: "<svg viewBox='0 0 100 100' width='3.2m'><text x='50' y='86' text-anchor='middle' font-family='display' font-size='100' font-weight='bold' fill='oklch(0.92 0.15 90)' opacity='0.82'>B</text><g fill='oklch(0.25 0.01 250)' opacity='0.7'><circle cx='38' cy='40' r='3'/><circle cx='62' cy='66' r='4'/><circle cx='47' cy='78' r='2.5'/><rect x='20' y='55' width='16' height='2' transform='rotate(-12 28 56)'/><circle cx='70' cy='30' r='2'/><rect x='55' y='20' width='9' height='1.6'/></g></svg>"
+port-wall-e0:
+  feetPosition: {x: 58, y: -0.5, z: -58.5}
+  id: port-wall-e0
+  material: {kind: scripted, params: {scale: 0.5, tint: 4288647039}, script: scripts/concrete-material.js}
+  physics: static
+  primitive: {depth: 39.2, height: 5, kind: box, width: 0.6}
+  tags: [perimeter]
+port-wall-e1:
+  feetPosition: {x: 58, y: -0.5, z: -19.5}
+  id: port-wall-e1
+  material: {kind: scripted, params: {scale: 0.5, tint: 4288647039}, script: scripts/concrete-material.js}
+  physics: static
+  primitive: {depth: 39.2, height: 5, kind: box, width: 0.6}
+  tags: [perimeter]
+port-wall-e2:
+  feetPosition: {x: 58, y: -0.5, z: 19.5}
+  id: port-wall-e2
+  material: {kind: scripted, params: {scale: 0.5, tint: 4288647039}, script: scripts/concrete-material.js}
+  physics: static
+  primitive: {depth: 39.2, height: 5, kind: box, width: 0.6}
+  tags: [perimeter]
+port-wall-e3:
+  feetPosition: {x: 58, y: -0.5, z: 58.5}
+  id: port-wall-e3
+  material: {kind: scripted, params: {scale: 0.5, tint: 4288647039}, script: scripts/concrete-material.js}
+  physics: static
+  primitive: {depth: 39.2, height: 5, kind: box, width: 0.6}
+  tags: [perimeter]
+port-warehouse:
+  feetPosition: {x: -24, y: 0, z: 12}
+  id: port-warehouse
+  physics: static
+  primitive: {kind: scripted, params: {cols: [[-6, -4.5], [6, -4.5], [-6, 4.5], [6, 4.5]], d: 16, doors: {e: [[0, 5, 4.4, 3]], n: [[-3, 6, 4.6, 3.2]], s: [[3, 6, 4.6, 3.4]], w: [[3, 4, 4.2, 2.9]]}, h: 7.5, kind: warehouse, pdoor: {w: -5}, w: 20}, script: scripts/gen/port-kit.js}
+  tags: [building]

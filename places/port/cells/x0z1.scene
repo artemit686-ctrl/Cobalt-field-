@@ -1,0 +1,29 @@
+# spawn-scene v2 yaml x0z1
+port-wall-s0:
+  feetPosition: {x: -43.5, y: -0.5, z: 78}
+  id: port-wall-s0
+  material: {kind: scripted, params: {scale: 0.5, tint: 4288647039}, script: scripts/concrete-material.js}
+  physics: static
+  primitive: {depth: 0.6, height: 5, kind: box, width: 29.2}
+  tags: [perimeter]
+port-wall-s1:
+  feetPosition: {x: -14.5, y: -0.5, z: 78}
+  id: port-wall-s1
+  material: {kind: scripted, params: {scale: 0.5, tint: 4288647039}, script: scripts/concrete-material.js}
+  physics: static
+  primitive: {depth: 0.6, height: 5, kind: box, width: 29.2}
+  tags: [perimeter]
+port-wall-s2:
+  feetPosition: {x: 14.5, y: -0.5, z: 78}
+  id: port-wall-s2
+  material: {kind: scripted, params: {scale: 0.5, tint: 4288647039}, script: scripts/concrete-material.js}
+  physics: static
+  primitive: {depth: 0.6, height: 5, kind: box, width: 29.2}
+  tags: [perimeter]
+port-wall-s3:
+  feetPosition: {x: 43.5, y: -0.5, z: 78}
+  id: port-wall-s3
+  material: {kind: scripted, params: {scale: 0.5, tint: 4288647039}, script: scripts/concrete-material.js}
+  physics: static
+  primitive: {depth: 0.6, height: 5, kind: box, width: 29.2}
+  tags: [perimeter]
