@@ -1,65 +1,79 @@
 {
   "schemaVersion": 1,
-  "basedOnSpecVersion": 3,
-  "updatedAt": "2026-11-28T17:18:44.766Z",
-  "summary": "Операция Тишина is a multiplayer 3D world whose default place is main, a heightmap valley with a first-person camera and humanoid player. World-level config wires arrival, lighting, HUD and nametag behavior; player movement and locomotion are split across two body behaviors.",
+  "basedOnSpecVersion": 18,
+  "updatedAt": "2026-11-28T17:28:13.002Z",
+  "summary": "Операция Тишина is a multiplayer first-person team shooter in a single 3D heightmap desert valley. World wiring selects the soldier and camera templates, terrain, lighting, HUD and arrival behavior; the place hosts procedural compound cover, player combat, a referee and a shared squad AI for both teams.",
   "scriptPaths": [],
   "places": [
-    "places/main/config.yaml (main; no title specified) - 3D heightmap place with realistic evening atmosphere, gravity and spawn; scripts/terrain.js supplies terrain height and grass/gravel/rock weights.",
-    "places/main/cells/x0z0.scene - contains three placed instances of object/x0823d71d419cbba8; the cell bytes do not expose their individual roles here."
+    "places/main/config.yaml (main; no title specified) - 3D dusty valley heightmap with evening atmosphere, gravity, team spawn terrain and grass/gravel/rock palette from scripts/terrain.js.",
+    "places/main/cells/x0z0.scene - compound battlefield: six scripted buildings, 22 tagged sandbag cover pieces, other placed scene objects and the squad-brain behavior; sandbag positions/axes are read as AI cover points."
   ],
   "roots": [
-    "world.config.yaml - world entry: names Операция Тишина, selects main, player/camera templates, engine arrival behavior, lighting, multiplayer, HUD and nametag.",
-    "places/main/config.yaml - main place entry: terrain generator, material palette, spawn, gravity and atmosphere.",
-    "templates/player.js#player - player-body definition; attaches humanoid-locomotion.js and player.js to a character body.",
-    "templates/camera.js#camera - custom look-oriented camera definition; attaches scripts/camera.js.",
-    "scripts/lighting.js - world-wide surface lighting function selected by world.config.yaml.",
-    "scripts/ui.js - world HUD render entry selected by world.config.yaml.",
+    "world.config.yaml - world entry for Операция Тишина; selects main, multiplayer, player/camera templates, arrival behavior, lighting, HUD and nametag.",
+    "templates/player.js#player - character soldier; runs humanoid locomotion, player movement/input and first-person combat behaviors.",
+    "templates/camera.js#camera - custom look-oriented first-person camera; runs scripts/camera.js and defines camera clip/FOV/look state.",
+    "places/main/config.yaml - place entry for terrain generator/materials, default spawn, gravity and atmosphere.",
+    "sim.js - match referee entry: assigns teams/seats and ticks round, ticket and kill-feed state.",
+    "scripts/ui.js - world HUD renderer and touch-button editor entry, selected by world.config.yaml.",
+    "scripts/lighting.js - world-wide lighting function selected by world.config.yaml.",
     "ui/nametag.js - per-tag HTML renderer selected by world.config.yaml."
   ],
   "shared": [
-    "scripts/lib/data/player.yml - shared player/locomotion tuning read by the body behaviors: movement speeds, turning and gait defaults.",
-    "scripts/lib/data/camera.yml - camera tuning data; currently defines eyeHeight: 1.6 for scripts/camera.js.",
-    "scripts/lib/data/world.yml - shared terrain default data, including baseHeight: 0."
+    "scripts/lib/data/combat.yml - shared combat, bot, team, round and spawn tuning read by fps.js, bots.js, player.js and sim.js.",
+    "scripts/lib/data/player.yml - movement/jump/acceleration tuning read by scripts/player.js and locomotion gait behavior.",
+    "scripts/lib/data/camera.yml - eye-height tuning read by scripts/camera.js.",
+    "scripts/lib/data/world.yml - shared terrain default data including baseHeight: 0.",
+    "scripts/lib/fx.js - shared muzzle/tracer/impact effect scripts and sound identifiers reused by player and bot combat.",
+    "scripts/gen/shapes.js - low-level procedural box/cylinder/blob emitters reused by the building, sandbag and rifle geometry generators."
   ],
   "notableExports": [
+    "scripts/fps.js - exports onSpawn, onInput, update.",
+    "scripts/bots.js - exports decided, update.",
+    "sim.js - exports cadence, tick.",
     "scripts/player.js - exports onInput, update.",
-    "scripts/humanoid-locomotion.js - exports sit, onInput, update.",
-    "scripts/camera.js - exports finiteNumber, update.",
-    "scripts/terrain.js - exports heightAt, materialAt.",
-    "scripts/arrival.js - exports onArrive, onLeave.",
-    "scripts/sim.js - exports cadence, tick.",
-    "scripts/lighting.js - exports lighting.",
-    "scripts/ui.js and ui/nametag.js - each exports default."
+    "scripts/camera.js - exports update.",
+    "scripts/gen/building.js, scripts/gen/sandbags.js, scripts/gen/rifle.js - each exports geometry; sandbags.js also exports collider.",
+    "scripts/gen/shapes.js - exports box, cylZ, cylY, blob; scripts/lib/fx.js exports MUZZLE, TRACER, DUST, STRIKE, SND.",
+    "scripts/ui.js exports padDown, padUp, padGrab, padMove, padDrop, padSet, default; ui/nametag.js exports default."
   ],
   "ownership": [
-    "scripts/player.js - owns the player's movement intent in ctx.self.session['player.js']; writes body velocity for movement and jumping.",
-    "scripts/humanoid-locomotion.js - owns gait/turn scratch in its session namespace and body yaw, animation channels, and gaitSeated/gaitSit state for the humanoid.",
-    "scripts/camera.js - owns the camera rig's eye placement and local hideLocalPlayer behavior; the camera template declares look orientation and initial pitch/yaw state.",
-    "scripts/terrain.js - owns generated height and terrain material weights for places/main's heightmap.",
-    "scripts/sim.js - owns derived shared ctx.world.state rows, according to its referee role; those rows survive a restart.",
-    "scripts/ui.js - renders the HUD from read-only world context and the viewing player's body; it currently renders nothing.",
-    "scripts/arrival.js - world doorway callbacks onArrive/onLeave; both are currently empty and do not save or restore player position."
+    "scripts/fps.js - owns player health/combat state (hp, ammo, reload, ads, crouch, hit/death/kill markers) and local weapon/recoil timing; writes hitscan damage to target soldier state and respawns the local player.",
+    "scripts/player.js - owns local movement intent in ctx.self.session['player.js']; writes movement/jump velocity and player touch-pad preferences in player state.",
+    "scripts/camera.js - owns first-person eye placement, eased eye height/FOV and camera rotation; hides the local body and consumes fps recoil climb from player session.",
+    "scripts/bots.js - owns AI soldier creation/seating, bot movement/combat/death/respawn and tactical plans; caches cover points in place state _covers, while per-bot decision/path scratch is module memory.",
+    "sim.js - owns place match state: phase, teams and bot seats, round/wins/tickets/winner/timing and kill feed, derived from player/bot state changes.",
+    "scripts/humanoid-locomotion.js - owns humanoid yaw, gait animation channels and gait/seat scratch for player and spawned bot bodies.",
+    "scripts/ui.js - renders HUD from player state and place match state; touch configuration events are handled by scripts/player.js.",
+    "scripts/terrain.js - owns generated height and material weights for places/main heightmap."
   ],
   "flows": [
-    "world.config.yaml engine.behaviors → scripts/arrival.js onArrive/onLeave when a player enters or leaves the world; same-world place crossings do not invoke these callbacks.",
-    "inputs.actions.jump and axes.moveX/moveZ → templates/player.js behaviors → scripts/player.js onInput stores local intent and handles grounded jump; update writes velocity using place gravity.",
-    "templates/player.js → scripts/humanoid-locomotion.js onInput/update → body yaw, gait animation channels and seat state; gait selection reads movement, body configuration and measured model gait paces.",
-    "templates/camera.js look orientation and mouse integration → scripts/camera.js reads ctx.self.view and positions the camera at the player's eye.",
-    "places/main/config.yaml terrain.generator → scripts/terrain.js heightAt/materialAt → heightmap height and weights mapped to grass, gravel and rock materials.",
-    "world.config.yaml lighting → scripts/lighting.js lighting → shading for lit world surfaces.",
-    "world.config.yaml ui.render → scripts/ui.js default(ctx, player) → HUD HTML for the viewer.",
-    "world.config.yaml nametag → ui/nametag.js default(ctx, tag) → HTML for tags whose facts or reads changed.",
-    "scripts/sim.js cadence/tick → reads changed behavior rows and writes derived ctx.world.state rows shared across places and retained across restart."
+    "world.config.yaml engine.behaviors → scripts/arrival.js onArrive/onLeave on world entry/exit; these callbacks are distinct from same-world place changes.",
+    "world.config.yaml player → templates/player.js → humanoid-locomotion.js, player.js and fps.js; input actions drive movement, jump, aim/fire/reload/crouch and the touch-pad editor.",
+    "scripts/player.js move axes + scripts/lib/data/player.yml and combat.yml → body velocity; movement intent stays in local session, while crouch/ADS speed modifiers read player state.",
+    "scripts/fps.js uses combat.yml and getInputRay/raycast → target player/bot state hp, hitAt, hitFrom, lastBy; fps.js update handles health regen, death, local gun and respawn.",
+    "scripts/fps.js and scripts/bots.js → scripts/lib/fx.js effects/sounds via ctx.emit; bot hits and player hits write soldier state consumed by death/referee logic.",
+    "sim.js cadence/tick → assigns missing player teams and writes place seats; scripts/bots.js reads seats/phase and creates/removes bot bodies to fill teams to configured size.",
+    "scripts/bots.js reads cover-tagged scene objects and caches _covers, raycasts enemies, navigates with findPath and requests jev:decide → exported decided(ctx,r,payload) updates that bot's tactical plan.",
+    "player/bot state deaths → sim.js changed-state feed/ticket processing → place state phase/wins/tickets/feed; sim emits round-end slow motion and radio sting.",
+    "places/main/config.yaml terrain.generator → scripts/terrain.js heightAt/materialAt → heightmap terrain and grass/gravel/rock material weights.",
+    "world.config.yaml camera → templates/camera.js look integration → scripts/camera.js follows player body and consumes recoil climb accumulated by fps.js.",
+    "world.config.yaml ui.render → scripts/ui.js reads player state and place match state for crosshair, health/ammo, touch controls, score, feed and phase banners; pad actions return to scripts/player.js.",
+    "world.config.yaml lighting and nametag → scripts/lighting.js lighting and ui/nametag.js default renderer, respectively."
   ],
-  "behaviorFamilies": [],
+  "behaviorFamilies": [
+    "scripts/gen/building.js - reused by 6 battlefield buildings, varied by width/depth/height, ruined and stairs parameters.",
+    "scripts/gen/sandbags.js - reused by 22 cover placements, varied by length/rows and scene rotation; tagged cover state supplies length/axis to bot cover sampling.",
+    "scripts/gen/rifle.js - reused for the local camera-attached viewmodel and bot hand attachments; hands parameter distinguishes the player's first-person version.",
+    "scripts/humanoid-locomotion.js - reused by the player template and spawned bot soldiers; each body's measured speed/configuration selects its gait."
+  ],
   "probableOrphans": [],
   "migrationNotes": [
-    "Movement values in scripts/lib/data/player.yml are metres per second; scripts/player.js applies gravity from ctx.place.gravity and the jump action writes vertical velocity only when grounded and not parented.",
-    "Player movement intent is machine-local session scratch, not a replicated state key; keep it out of ctx.self.state to avoid sending it every tick.",
-    "Humanoid gait uses the body's measured movement and model gait paces; seated/parented bodies switch to sit behavior and clear gait channels rather than walking in place.",
-    "The camera contract is orientation.source 'look'; the engine owns integrated look, while scripts/camera.js reads ctx.self.view. Eye-height tuning lives in scripts/lib/data/camera.yml.",
-    "scripts/sim.js distinguishes behavior-owned rows from derived shared ctx.world.state; shared rows persist across restart, while the player arrival hooks currently leave durable body position to the engine."
+    "scripts/lib/data/combat.yml is the tuning source for team spawn positions and combat/referee values; bots and the local soldier both write the same soldier hp/death fields consumed by sim.js.",
+    "Player movement intent and FPS recoil/timing are session-local scratch; durable combat and HUD facts live on player/bot state, while match-wide facts live on ctx.place.state.",
+    "The referee starts from ready timestamps written on fire press during waiting/over; it counts increases in deaths for tickets/feed, then runs ending for five seconds between rounds.",
+    "Bot cover selection depends on scene objects tagged cover and their state.len/state.axis, and _covers is cached in place state; preserve those tag/state conventions when editing sandbag placements.",
+    "Respawn and spawn positions derive Y from ctx.place.terrain.heightAt; keep the terrain query when changing team spawn coordinates.",
+    "The camera's viewmodel rifle is session-scoped/local and attached to camera; recoil climb is transferred once from player fps session into camera state/view rotation."
   ],
-  "basedOnManifest": "efcca46ae32435c96005021fbd2284d5b7d6872d0c05ac2630fce72a5fc25a75"
+  "basedOnManifest": "e8ce008b9c82f5675db150714a92f787a5de681fb46c1a87b2f06bda97caed64"
 }
