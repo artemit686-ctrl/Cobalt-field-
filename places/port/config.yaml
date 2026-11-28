@@ -6,13 +6,17 @@ atmosphere:
     kind: linear
     near: 25
     far: 160
-    color: oklch(0.3 0.05 62)
+    color: oklch(0.34 0.07 58)
+  ambient:
+    light: {color: oklch(0.6 0.06 255), intensity: 0.55}
+  hemisphere: {skyColor: oklch(0.45 0.07 255), groundColor: oklch(0.32 0.06 60), intensity: 0.7}
   look:
     script: scripts/look-default.js
     params:
       bloomStrength: 0 # no glow pass: the tablet's GPU keeps the time
   moon:
-    intensity: 3
+    intensity: 5
+    size: 1.4
   sky:
     kind: realistic
     model: hosek
