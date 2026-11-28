@@ -236,7 +236,9 @@ export function update(ctx, dt) {
     if (!m.menuMusic || !ctx.getObject(m.menuMusic)) m.menuMusic = ctx.spawn({ audience: "local", scope: "session", audio: { clip: MENU_MUSIC, loop: true, spatial: false, gain: 0.55, bus: "Music" } });
     const a = now / 1000 * (2 * Math.PI / 90); // one lap in 90 s, her pick
     ctx.view.camera = { eye: { x: Math.cos(a) * 42, y: 13, z: Math.sin(a) * 42 }, aim: { x: 0, y: 2, z: 0 }, fov: 55 };
-  } else if (m.menuMusic) { if (ctx.getObject(m.menuMusic)) ctx.destroy(m.menuMusic); m.menuMusic = null; ctx.view.camera = null; }
+    const vm = m.gunId && ctx.getObject(m.gunId); if (vm && vm.visible !== false) vm.visible = false; // the rifle in your eye waits off screen
+    return;
+  } else if (m.menuMusic) { if (ctx.getObject(m.menuMusic)) ctx.destroy(m.menuMusic); m.menuMusic = null; ctx.view.camera = null; const vm = m.gunId && ctx.getObject(m.gunId); if (vm) vm.visible = true; }
   // the rifle others see on my body follows the weapon in my hands
   if (m.tpWeapon !== s.weapon && ctx.getObject(ctx.self.id + "/gun")) { m.tpWeapon = s.weapon; showWeapon(ctx, ctx.self.id, s.weapon); }
   // the viewmodel, mine alone
