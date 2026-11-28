@@ -221,6 +221,11 @@ export function update(ctx, dt) {
     pitch: m.kick * (9 - m.ads * 6) + m.swayY * 140 * sw + R.pitch - S * 14 + m.land * 6 + air * 3 + breatheR * 0.4 * sw,
     roll: -m.swayX * 70 * sw + R.roll - m.kick * (m.kickSide ?? 0) * 5 - S * 18 + Math.cos(m.ph) * 4 * S };
   const hand = ctx.getObject(m.handId), mag = ctx.getObject(m.magId);
-  if (hand) hand.feetPosition = { x: L_ARM.at.x + R.hx, y: L_ARM.at.y + R.hy, z: L_ARM.at.z + R.hz };
+  if (hand) {
+    hand.feetPosition = { x: L_ARM.at.x + R.hx, y: L_ARM.at.y + R.hy, z: L_ARM.at.z + R.hz };
+    // while the hand works the magazine the forearm drops away under the gun, so the hand reads, not the sleeve
+    const away = Math.min(1, Math.hypot(R.hx, R.hy, R.hz) / 0.15);
+    hand.rotation = { yaw: L_ARM.rot.yaw + 20 * away, pitch: L_ARM.rot.pitch + 30 * away, roll: L_ARM.rot.roll };
+  }
   if (mag) { mag.feetPosition = { x: R.mx, y: R.my, z: R.mz }; mag.rotation = { yaw: 0, pitch: R.mp, roll: R.mr }; if (mag.visible !== R.mv) mag.visible = R.mv; }
 }
