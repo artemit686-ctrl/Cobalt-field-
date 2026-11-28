@@ -31,6 +31,11 @@ inputs:
       keys:
         - shift
     pad: {}
+    start:
+      keys:
+        - enter
+      touch:
+        button: false
   axes:
     moveX:
       keys: a/d

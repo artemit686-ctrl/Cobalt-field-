@@ -30,7 +30,7 @@ bot:
   mag: 30
   reloadMs: 2500
   respawnMs: 4000
-teamSize: 5
+teamSize: 3        # 3 на 3 (tenebris_1, 2026-11-28)
 tickets: 20
 roundsToWin: 3
 spawns:

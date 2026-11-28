@@ -71,8 +71,8 @@ export function onInput(ctx, input) {
   m.lastYaw = yaw; m.lastPitch = pitch;
   if (s.dead) return;
   const touch = a.touchActive === 1;
-  // the first press starts the fight; between matches too
-  if ((P.phase ?? "waiting") === "waiting" || P.phase === "over") { if (input.pressed.fire) s.ready = now; return; }
+  // the corner button (or Enter) starts the fight; between matches too
+  if ((P.phase ?? "waiting") === "waiting" || P.phase === "over") { if (input.pressed.start) s.ready = now; return; }
   if (touch) { if (input.pressed.aim) m.adsOn = !m.adsOn; } else m.adsOn = !!input.held.aim;
   if (s.reloading) m.adsOn = false;
   if (!!s.ads !== m.adsOn) s.ads = m.adsOn;
