@@ -582,11 +582,6 @@ perimeter-wall-3:
   physics: static
   primitive: {depth: 156.6, height: 7, kind: box, width: 0.6}
   tags: [perimeter]
-player_c_actor_pa_9de45b835f50d39793df38dc9b01b2e4-primitive-105802:
-  feetPosition: {x: -36.12766354258484, y: {terrain: -7.05882200008541e-24}, z: -7.81364067898606}
-  id: player_c_actor_pa_9de45b835f50d39793df38dc9b01b2e4-primitive-105802
-  physics: {body: static}
-  primitive: {kind: sphere, radius: 0.05}
 squad-brain:
   behavior: scripts/bots.js
   feetPosition: {x: 0, y: 0, z: 0}
