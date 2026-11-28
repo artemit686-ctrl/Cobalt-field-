@@ -61,6 +61,10 @@ for S in SIDES.values():
         for n in ch:
             ml = arm.data.bones[n].matrix_local.to_3x3().inverted()
             AX[n] = dict(curl=(ml @ Vector((0, 1, 0))).normalized(), spread=(ml @ Vector((1, 0, 0))).normalized(), tc=(ml @ Vector((0, 0, 1))).normalized())
+LOC0 = {}
+for k, S in SIDES.items():
+    ml = arm.data.bones[S["wr"]].matrix_local.to_3x3().inverted()
+    LOC0[k] = ((ml @ Vector((0, 0, -1))).normalized(), (ml @ Vector((1 if k == "L" else -1, 0, 0))).normalized())
 def finger_q(S, n, chain_i, j, ang, spread=0, thumb=False):
     if thumb: return Quaternion(AX[n]["tc"], math.radians(S["sign"] * ang)) @ Quaternion(AX[n]["curl"], math.radians(S["sign"] * spread))
     return Quaternion(AX[n]["curl"], math.radians(S["sign"] * ang)) @ Quaternion(AX[n]["spread"], math.radians(spread if j == 0 else 0))
@@ -141,10 +145,26 @@ pg = arm.pose.bones["gun"]; pm = arm.pose.bones.get("mag")
 def fr(t): return 1 + round(t * FPS)
 def key_obj(o, f):
     o.keyframe_insert("location", frame=f); o.keyframe_insert("rotation_quaternion", frame=f)
+# a contact pose: c = the palm's centre on the thing (engine axes, from the gun's feet), d = where the fingers point, n = the palm's face
+LOC = LOC0
+def frame3(x, y):
+    x = x.normalized(); y = (y - x * x.dot(y)).normalized(); return Matrix((x, y, x.cross(y))).transposed()
+def pose_mat(k, spec):
+    P = CFG["poses"][spec["p"]]; d = b(P["d"]).normalized(); n = b(P["n"]); n = (n - d * d.dot(n)).normalized()
+    c = BC + b(P["c"]) + b(spec.get("o", [0, 0, 0]))
+    wrist = c - d * 0.075 - n * 0.016
+    R = frame3(d, n) @ frame3(LOC[k][0], LOC[k][1]).inverted()
+    return Matrix.Translation(wrist) @ R.to_4x4()
+QPREV = {}
 def set_hand(k, v):
-    p = HAND[k].translation
-    M = Matrix.Translation(b(v[:3])) @ Matrix.Translation(p) @ Rb(*v[3:6]) @ Matrix.Translation(-p) @ HAND[k]
+    if isinstance(v, dict): M = pose_mat(k, v)
+    else:
+        p = HAND[k].translation
+        M = Matrix.Translation(b(v[:3])) @ Matrix.Translation(p) @ Rb(*v[3:6]) @ Matrix.Translation(-p) @ HAND[k]
     TGT[k].matrix_basis = P_REST.inverted() @ M
+    q = TGT[k].rotation_quaternion.copy()
+    if k in QPREV and q.dot(QPREV[k]) < 0: q.negate(); TGT[k].rotation_quaternion = q
+    QPREV[k] = q.copy()
 def set_shape(k, nm):
     S = SIDES[k]; s = SH[nm]
     for i, ch in enumerate(S["fingers"]):
@@ -164,7 +184,8 @@ for name, C in CFG["clips"].items():
     act = bpy.data.actions.new(name); act.use_fake_user = True; arm.animation_data.action = act
     for pb in arm.pose.bones: pb.location = (0, 0, 0); pb.rotation_quaternion = (1, 0, 0, 0)
     for t, v in C["gun"]:
-        G = Matrix.Translation(b(v[:3])) @ Rb(*v[3:6]); pg.location = G.translation; pg.rotation_quaternion = G.to_quaternion(); pg.keyframe_insert("location", frame=fr(t)); pg.keyframe_insert("rotation_quaternion", frame=fr(t))
+        G = Matrix.Translation(b(v[:3])) @ Rb(*v[3:6]); pg.location = G.translation; q = G.to_quaternion(); q = -q if q.w < 0 else q; pg.rotation_quaternion = q; pg.keyframe_insert("location", frame=fr(t)); pg.keyframe_insert("rotation_quaternion", frame=fr(t))
+    QPREV.clear()
     for k in ("L", "R"):
         for t, v in C.get(k, [(0, Z6), (C["sec"], Z6)]): set_hand(k, v); key_obj(TGT[k], fr(t))
         for t, nm in C.get(k + "f", [(0, CFG["rest"][k])]): set_shape(k, nm); key_shape(k, fr(t))
