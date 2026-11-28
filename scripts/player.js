@@ -1,6 +1,7 @@
 // The body's legs: stick or WASD relative to the look, jump, gravity, slowed by a crouch or the red dot.
 import PLAYER from './lib/data/player.yml'
 import C from './lib/data/combat.yml'
+const BREATH = { calm: 'cdn/moodboard-realistic-gritty/sfx-gas-mask-slow-calm-breathing-respirator-loop.mp3', heavy: 'cdn/moodboard-realistic-gritty/sfx-gas-mask-heavy-fast-breathing-after-running-loop.mp3' }
 function walkOf(ctx) { return (ctx.self.session['player.js'] ??= {}) }
 // the touch-button editor (scripts/ui.js) sends its edits here as the "pad" action
 const PAD_KEYS = ['fire', 'aim', 'reload', 'jump', 'crouch', 'sprint', 'swap', 'fly']
@@ -30,6 +31,10 @@ export function onInput(ctx, input) {
   const want = fwd && !s.ads && !s.dead && !input.held.fire && (input.held.sprint && !touch || w.sprintT || touch && mag > 0.96)
   if (want && s.crouch) s.crouch = false
   if (!!s.sprint !== want) s.sprint = want
+  // gas-mask breath on the body (others nearby hear it too): calm always, heavy while sprinting and 3 s after
+  if (want) w.puffUntil = ctx.now() + 3000
+  const br = s.dead ? null : (want || ctx.now() < (w.puffUntil ?? 0)) ? 'heavy' : 'calm'
+  if (w.breath !== br) { w.breath = br; ctx.self.audio = br ? { clip: BREATH[br], gain: br === 'heavy' ? 0.35 : 0.14, loop: true, spatial: true, maxDistance: 12, bus: 'sfx' } : null }
   const k = s.dead ? 0 : want ? PLAYER.runSpeed / PLAYER.walkSpeed : s.crouch ? C.crouchSpeed : s.ads ? C.adsSpeed : 1
   walkOf(ctx).moveIntent = { x: (facingCos * nx - facingSin * nz) * PLAYER.walkSpeed * k, z: -(facingSin * nx + facingCos * nz) * PLAYER.walkSpeed * k }
   // flight: stick flies where you look, ПРЫЖОК held climbs, ПРИСЕД held sinks (her pick: 9 m/s level, 6 m/s up/down)
