@@ -171,7 +171,7 @@ export function update(ctx, dt) {
     if (!m.goal || now > (m.goalUntil ?? 0)) { m.goal = P.mode === "bomb" ? bombGoal(ctx, b, m, P) ?? pickGoal(ctx, b, m, m.plan, target) : pickGoal(ctx, b, m, m.plan, target); m.goalUntil = now + 9000; m.route = null; }
     const me = b.feetPosition, gd = d2(me, m.goal);
     let vx = 0, vz = 0;
-    const holding = m.plan === "suppress" && target;
+    const holding = m.plan === "suppress" && target && P.mode !== "bomb";
     if (gd > 0.7 && !holding) {
       if ((!m.route || now - m.route.at > 2500 || m.route.partial) && mem._pathTick !== now) {
         mem._pathTick = now; // one route a tick across the squad: no burst of path searches in a single tick

@@ -66,6 +66,17 @@ inputs:
         - enter
       touch:
         button: false
+    pick:
+      touch:
+        button: false
+    go:
+      touch:
+        button: false
+    use:
+      keys:
+        - e
+      touch:
+        button: false
   axes:
     moveX:
       keys: a/d

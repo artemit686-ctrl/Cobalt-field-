@@ -3,6 +3,7 @@ import { holdBones, showWeapon, GUN_AT, M4_MODEL, M4_MAG } from "./lib/hold.js";
 // hitscan from the eye, health, regen, death and a respawn inside a second at your team's safe ground.
 import { getInputRay, raycast } from "builtin/physics";
 import C from "./lib/data/combat.yml";
+import { MAPS, MODES, mapOf, mapKey, modeOf, isSolo } from "./lib/match.js";
 import { MUZZLE, TRACER, DUST, STRIKE, SND } from "./lib/fx.js";
 const HIP = { x: 0.115, y: -0.225, depth: 0.47 }, HIP_ROT = { yaw: 0, pitch: 3, roll: 0 }, ADS = { x: 0.0039, y: -0.2282, depth: 0.25 }, ADS_ROT = { yaw: 0, pitch: 1.12 } // solved from the M4 mesh: rear ring (−0.0039, 0.2311, +0.1442) and front post tip (−0.0039, 0.2231, −0.2638) from the stand point; pitch 1.12° lays that line on the eye axis // the M4 stands on its grip bottom: rear aperture 0.22 up, 0.14 behind the origin;
 const g = (ctx) => (ctx.self.session.fps ??= { kick: 0, kickV: 0, swayX: 0, swayY: 0, pullX: 0, pullY: 0, ads: 0, adsOn: false, rel: 0 });
@@ -122,8 +123,22 @@ function swapWeapon(ctx) {
   ctx.emit("playSound", { clip: SND.swap, position: ctx.self.feetPosition, volume: 0.7 }, { audience: { player: ctx.self.id } });
 }
 
+// В БОЙ: the picked map and mode. Online is the map's shared place, offline its "-solo" copy (you and bots alone)
+function goFight(ctx) {
+  const s = ctx.self.state, m = g(ctx), sel = s.sel ?? {};
+  const map = MAPS[sel.map] ? sel.map : "main", mode = MODES[sel.mode] ? sel.mode : "tdm3", online = !!sel.online;
+  const target = online ? map : map + "-solo";
+  s.pick = { map, mode, online, at: ctx.now() };
+  s.sel = { ...sel, page: null };
+  s.menu = false; s.use = false;
+  const here = String(ctx.place.mintedFrom ?? ctx.place.id ?? "main");
+  if (here === target) return; // same place: the referee reads the pick and switches the mode
+  s.team = null; m.placedTeam = null; m.round = null;
+  const r = ctx.cross(ctx.self, "+" + target);
+  if (!r?.crossed) { s.menu = true; ctx.log("cross refused", target, r?.verdict); }
+}
 function spawnPoint(ctx, team) {
-  const b = C.spawns[team] ?? C.spawns.blue, x = b.x + (ctx.random() - 0.5) * 10, z = b.z + (ctx.random() - 0.5) * 4;
+  const sp = mapOf(ctx).spawns, b = sp[team] ?? sp.blue, x = b.x + (ctx.random() - 0.5) * 10, z = b.z + (ctx.random() - 0.5) * 4;
   return { x, y: (ctx.place.terrain.heightAt(x, z) ?? 0) + 0.3, z };
 }
 function respawn(ctx) {
@@ -235,20 +250,22 @@ export function onInput(ctx, input) {
   m.lastYaw = yaw; m.lastPitch = pitch;
   // the main menu: nothing but ИГРАТЬ (Enter) answers until it closes
   if (s.menu !== false) {
-    if (input.pressed.play) s.menu = false;
-    if (input.pressed.start && ((P.phase ?? "waiting") === "waiting" || P.phase === "over")) { s.ready = now; s.menu = false; } // НАЧАТЬ МАТЧ from the menu drops you straight in
-    if (input.pressed.stop && (P.phase === "live" || P.phase === "ending")) s.stopAt = now;
+    // the menu's pages: ИГРАТЬ → полигон или мультиплеер → режим → карта → В БОЙ (creator's ask)
+    if (input.pressed.pick) { const d = input.actionData?.pick ?? {}; s.sel = { ...(s.sel ?? {}), ...d }; }
+    if (input.pressed.play) { if (s.pick && s.team) s.menu = false; else s.sel = { ...(s.sel ?? {}), page: "type" }; } // Enter: back into a running fight, else the choice
+    if (input.pressed.go) goFight(ctx);
     return;
   }
   if (input.pressed.menu) { s.menu = true; return; }
-  // the corner button (or Backspace) stops a running match: the referee sends everyone back to waiting
-  if (input.pressed.stop && (P.phase === "live" || P.phase === "ending")) s.stopAt = now;
+  // USE (E / the on-screen button): held to plant or defuse the bomb
+  if (input.pressed.use && !s.use) s.use = true;
+  if (input.released.use && s.use) s.use = false;
   if (input.pressed.pet) petFox(ctx);
   if (s.dead) return;
   const touch = a.touchActive === 1;
   // the corner button (or Enter) starts the fight; between matches too
   if (input.pressed.swap) swapWeapon(ctx);
-  if ((P.phase ?? "waiting") === "waiting" || P.phase === "over") { if (input.pressed.start) s.ready = now; return; }
+  if ((P.phase ?? "waiting") === "waiting" || P.phase === "over") return;
   if (touch) { if (input.pressed.aim) m.adsOn = !m.adsOn; } else m.adsOn = !!input.held.aim;
   if (s.reloading || now < (m.cycleUntil ?? 0)) m.adsOn = s.weapon === "sniper" && !s.reloading ? m.adsOn : false;
   if (!!s.ads !== m.adsOn) s.ads = m.adsOn;
@@ -375,14 +392,14 @@ export function update(ctx, dt) {
   if (P.roundId != null && m.round !== P.roundId) { m.round = P.roundId; if (s.team) respawn(ctx); }
   // death and the quick way back
   if (!s.dead && (s.hp ?? C.hp) <= 0) {
-    s.dead = true; s.deaths = (s.deaths ?? 0) + 1; s.killedBy = s.lastBy ?? null; s.ads = false; s.reloading = false;
+    s.use = false; s.dead = true; s.deaths = (s.deaths ?? 0) + 1; s.killedBy = s.lastBy ?? null; s.ads = false; s.reloading = false;
     m.respawnAt = now + C.respawnMs; m.adsOn = false;
     ctx.emit("screenShake", { intensity: 0.4, duration: 0.25 }, { audience: { player: ctx.self.id } });
   }
   if (s.dead) {
     ctx.self.velocity = { x: 0, y: ctx.self.velocity.y + ctx.place.gravity.y * dt, z: 0 };
     ctx.self.vignette = 0.55;
-    if (now >= m.respawnAt) respawn(ctx);
+    if (now >= m.respawnAt && modeOf(ctx).respawn !== false) respawn(ctx); // bomb: one life a round, back at the next round
     return;
   }
   // reload, regen
