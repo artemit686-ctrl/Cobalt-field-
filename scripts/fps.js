@@ -212,7 +212,7 @@ const MAG_AT = { x: -0.003, y: -0.043, z: 0.009 };
 const AK = { body: { id: "/cdn/value.66822db1b70a220cee85546878e7bef6332e5bf026e39863edd9984b486d6846.glb", offset: [0.007, -0.118, -0.111] }, mag: { id: "/cdn/value.927f23483b35faee2ec08eabd265e13fef9650517bf21caf713aa8ac80577f4c.glb", offset: [0, -0.219, -0.146] } }; // art/weapons/ak74/build.py, origin at the grip top
 const RIFLES = {
   m4: { model: "/cdn/value.818edfb3581bf350108ed92c160e810affc930258d876d49f0a90eb923dce168.glb", mag: "/cdn/value.53a5d7faaf3bbee4c55f992700a7fa7634fb5257b250106cad9a32c5f47c47af.glb", muzzle: [0, 0.153, -0.43], HIP, ADS, ADS_ROT, R: R_ARM.at, L: L_ARM.at, MAG: MAG_AT },
-  ak74: { model: AK.body, mag: AK.mag, muzzle: [0, 0.03, -0.64], HIP: { x: 0.115, y: -0.086, depth: 0.25 }, ADS: { x: 0, y: -0.084, depth: 0.03 }, ADS_ROT: { yaw: 0, pitch: 0.1 },
+  ak74: { model: AK.body, mag: AK.mag, muzzle: [0, 0.03, -0.64], HIP: { x: 0.115, y: -0.086, depth: 0.25 }, ADS: { x: 0, y: -0.084, depth: 0.07 }, ADS_ROT: { yaw: 0, pitch: 0.1 },
     // the arms sit where they sit on the M4, measured from the grip top (the M4's origin is its grip bottom, 0.1 lower)
     R: { x: 0.036, y: -0.19, z: 0.2 }, L: { x: -0.035, y: -0.135, z: -0.24 }, MAG: { x: 0, y: 0, z: 0 } },
 };
@@ -226,6 +226,8 @@ const LONG = (body, mag, rear, muzzle) => ({ model: body, mag, muzzle, HIP: { x:
   R: { x: 0.036, y: -0.19, z: 0.2 }, L: { x: -0.035, y: -0.135, z: -0.24 }, MAG: { x: 0, y: 0, z: 0 } });
 RIFLES.mp5 = LONG({ id: "/cdn/value.153de41286b7baa2c9ff79273b25f3fc1967070a1de53debfe4e3125d9f72511.glb", offset: [-0.006, -0.109, -0.037] }, { id: "/cdn/value.590cb6c215bb0790ed503c5da1ab46216ca82f189c74bcd99ba93720e077ca4f.glb", offset: [0, -0.199, -0.142] }, [0, 0.082, 0.03], [0, 0.025, -0.4]);
 RIFLES.saiga = LONG({ id: "/cdn/value.5131c0305599c330889de47fd36d8618ed8373c9d639aefb0f2e78a87ebd2df1.glb", offset: [0.009, -0.112, -0.121] }, { id: "/cdn/value.626241088d8292aa2689f1a2828aef02d915f1fd1d4c0aa02c94915c874a8a45.glb", offset: [0, -0.148, -0.118] }, [0, 0.088, -0.175], [0, 0.032, -0.665]);
+const VM_KICK = { m4: { push: 1, flip: 1, snap: 1 }, ak74: { push: 1.2, flip: 1.15, snap: 0.9 }, mp5: { push: 0.65, flip: 0.7, snap: 1.35 },
+  saiga: { push: 1.9, flip: 1.6, snap: 0.75 }, pm: { push: 0.8, flip: 2.2, snap: 1.2 }, glock: { push: 0.75, flip: 2, snap: 1.25 }, sniper: { push: 1, flip: 1, snap: 0.8 } };
 const ORDER = ["m4", "ak74", "mp5", "saiga", "pm", "glock", "sniper"];
 const REST = { gx: 0, gy: 0, gz: 0, yaw: 0, pitch: 0, roll: 0, hx: 0, hy: 0, hz: 0, mx: 0, my: 0, mz: 0, mr: 0, mp: 0, mv: true };
 function reloadPose(u, on, m, ctx) {
@@ -346,7 +348,9 @@ export function onInput(ctx, input) {
   }
   m.nextShotAt = now + W.rateMs;
   s.mag -= 1;
-  m.kickV += (m.ads > 0.5 ? 4 : 7) * (sniper ? 2.6 : 1);
+  // each gun kicks in the hands its own way (her picks): push = shove back, flip = muzzle up, snap = how fast it settles
+  const KF = VM_KICK[s.weapon] ?? VM_KICK.m4;
+  m.kickV += (m.ads > 0.5 ? 4 : 7) * (sniper ? 2.6 : 1) * KF.push; m.flip = KF.flip; m.snap = KF.snap;
   if (sniper && s.mag > 0) { m.cycleAt = now + 180; m.cycleUntil = now + 180 + C.sniper.cycleMs; m.cycleSnd = false; }
   // recoil: a punch the eye recovers from (up and to a side), plus a small climb the look keeps.
   // the side drifts: it leans one way for a few shots, then the other, never a straight line up
@@ -482,7 +486,7 @@ export function update(ctx, dt) {
   // the gun's pose
   const gun = ctx.getObject(m.gunId); if (!gun) return;
   m.ads += ((m.adsOn ? 1 : 0) - m.ads) * Math.min(1, dt * 14);
-  m.kickV += (-200 * m.kick - 15 * m.kickV) * dt; m.kick += m.kickV * dt;
+  { const sn2 = m.snap ?? 1; m.kickV += (-200 * sn2 * sn2 * m.kick - 15 * sn2 * m.kickV) * dt; } m.kick += m.kickV * dt;
   m.pullX *= Math.max(0, 1 - dt * 6); m.pullY *= Math.max(0, 1 - dt * 6);
   m.swayX += (m.pullX - m.swayX) * Math.min(1, dt * 14); m.swayY += (m.pullY - m.swayY) * Math.min(1, dt * 14);
   m.rel += ((s.reloading ? 1 : 0) - m.rel) * Math.min(1, dt * 9);
@@ -505,17 +509,17 @@ export function update(ctx, dt) {
   const R = sn ? sniperPose(ctx, s, m, now) : reloadPose(s.reloading ? 1 - Math.max(0, (m.reloadUntil - now) / (m.reloadMs ?? C.reloadMs)) : 0, s.reloading, m, ctx);
   const S = m.spr, H = sn ? SN.HIP : RF.HIP, A = sn ? SN.ADS : RF.ADS;
   // a swap: the old rifle is gone, the new one rises into the hands
-  const up = Math.min(1, (now - (m.swapAt ?? -1e9)) / 420), drop = (1 - ss(up)) * 0.28;
+  const up = Math.min(1, (now - (m.swapAt ?? -1e9)) / 420), drop = (1 - ss(up)) * 0.28, swing = drop * 110; // rises rolled in from the right
   if (gun.visible !== !s.scoped) gun.visible = !s.scoped;
   gun.feetPosition = { attach: "camera",
     x: lerp(H.x, A.x, m.ads) + (m.swayX + bobX) * sw + S * 0.06 + R.gx,
     y: lerp(H.y, A.y, m.ads) + (m.swayY + bobY + breathe) * sw + m.kick * (0.03 - m.ads * 0.02) + R.gy - S * 0.07 + m.land * 0.05 - air * 0.02 - drop,
-    depth: lerp(H.depth, A.depth, m.ads) - m.kick * 0.2 + R.gz - S * 0.04,
+    depth: Math.max(0.065, lerp(H.depth, A.depth, m.ads) - m.kick * 0.2 + R.gz - S * 0.04), // never inside the camera's near plane (the АК at the sight sat at 0.03)
     fov: lerp(52, 40, m.ads) };
   gun.rotation = {
     yaw: HIP_ROT.yaw * (1 - m.ads) + RF.ADS_ROT.yaw * m.ads - m.swayX * 140 * sw + S * 38 + R.yaw + Math.sin(m.ph) * 3 * S - m.kick * (m.kickSide ?? 0) * 6 * (1 - m.ads * 0.7),
-    pitch: HIP_ROT.pitch * (1 - m.ads) + (sn ? 0 : RF.ADS_ROT.pitch) * m.ads - drop * 120 + m.kick * (9 - m.ads * 6) + m.swayY * 140 * sw + R.pitch - S * 14 + m.land * 6 + air * 3 + breatheR * 0.4 * sw,
-    roll: HIP_ROT.roll * (1 - m.ads) - m.swayX * 70 * sw + R.roll - m.kick * (m.kickSide ?? 0) * 5 - S * 18 + Math.cos(m.ph) * 4 * S };
+    pitch: HIP_ROT.pitch * (1 - m.ads) + (sn ? 0 : RF.ADS_ROT.pitch) * m.ads - drop * 120 + m.kick * (9 - m.ads * 6) * (m.flip ?? 1) + m.swayY * 140 * sw + R.pitch - S * 14 + m.land * 6 + air * 3 + breatheR * 0.4 * sw,
+    roll: HIP_ROT.roll * (1 - m.ads) - m.swayX * 70 * sw - swing + R.roll - m.kick * (m.kickSide ?? 0) * 5 - S * 18 + Math.cos(m.ph) * 4 * S };
   const hand = ctx.getObject(m.handId), mag = ctx.getObject(m.magId);
   if (sn) {
     const rArm = ctx.getObject(m.rArmId);
