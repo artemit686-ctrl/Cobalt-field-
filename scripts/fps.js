@@ -4,7 +4,7 @@ import { holdBones, showWeapon, GUN_AT, M4_MODEL, M4_MAG } from "./lib/hold.js";
 import { getInputRay, raycast } from "builtin/physics";
 import C from "./lib/data/combat.yml";
 import { MUZZLE, TRACER, DUST, STRIKE, SND } from "./lib/fx.js";
-const HIP = { x: 0.115, y: -0.225, depth: 0.55 }, HIP_ROT = { yaw: 0, pitch: 3, roll: 0 }, ADS = { x: 0.0039, y: -0.2282, depth: 0.25 }, ADS_ROT = { yaw: 0, pitch: 1.12 } // solved from the M4 mesh: rear ring (−0.0039, 0.2311, +0.1442) and front post tip (−0.0039, 0.2231, −0.2638) from the stand point; pitch 1.12° lays that line on the eye axis // the M4 stands on its grip bottom: rear aperture 0.22 up, 0.14 behind the origin;
+const HIP = { x: 0.115, y: -0.225, depth: 0.47 }, HIP_ROT = { yaw: 0, pitch: 3, roll: 0 }, ADS = { x: 0.0039, y: -0.2282, depth: 0.25 }, ADS_ROT = { yaw: 0, pitch: 1.12 } // solved from the M4 mesh: rear ring (−0.0039, 0.2311, +0.1442) and front post tip (−0.0039, 0.2231, −0.2638) from the stand point; pitch 1.12° lays that line on the eye axis // the M4 stands on its grip bottom: rear aperture 0.22 up, 0.14 behind the origin;
 const g = (ctx) => (ctx.self.session.fps ??= { kick: 0, kickV: 0, swayX: 0, swayY: 0, pullX: 0, pullY: 0, ads: 0, adsOn: false, rel: 0 });
 const lerp = (a, b, t) => a + (b - a) * t;
 const R_ARM = { model: "/cdn/value.089517bf1831c4c03f5605b5ad30f959ac1ff5b7ea6adf02ae7f8665a1105f60.glb", at: { x: 0.036, y: -0.09, z: 0.185 }, rot: { yaw: 15, pitch: 18, roll: 0 } };
@@ -12,7 +12,7 @@ const L_ARM = { model: "/cdn/value.7f077292db79768b9b8d20e98b5be2b27d0059e3f1714
 // the creator's sniper rifle (art/sniper/build.py), 1.2 m like a Mosin, the bolt its own piece. Frame: its feet = bottom centre;
 // wrist of the stock (0.004, 0.075, 0.25), scope line y 0.2167 x -0.0034, bolt seat (0.0092, 0.1138, 0.1206), muzzle (0, 0.168, -0.6)
 const SN = { model: "/cdn/value.961fc27b06058497d6a87382b3bafab21aba026561f2f7693403bf3ba6d29e7c.glb", bolt: "/cdn/value.40c7eaa1398069767c34d67145385718c94c2f434ab07e430f2c4bd257262a91.glb",
-  BOLT: { x: 0.0092, y: 0.1138, z: 0.1206 }, HIP: { x: 0.17, y: -0.285, depth: 0.6 }, ADS: { x: 0.0034, y: -0.2167, depth: 0.5 },
+  BOLT: { x: 0.0092, y: 0.1138, z: 0.1206 }, HIP: { x: 0.17, y: -0.285, depth: 0.52 }, ADS: { x: 0.0034, y: -0.2167, depth: 0.5 },
   R: { x: 0.043, y: -0.06, z: 0.37 }, L: { x: -0.028, y: 0.0, z: -0.1 }, HANDLE: { x: 0.03, y: 0.06, z: -0.13 } };
 const MENU_MUSIC = "cdn/moodboard-realistic-gritty/music-tense-dark-military-cinematic-slow-drums-strings-and-distant-radio-static-title-menu-60-seconds-loop.mp3";
 // the menu stage: a platform high over the compound, one soldier under a spotlight, a camera on him (creator's ask)
