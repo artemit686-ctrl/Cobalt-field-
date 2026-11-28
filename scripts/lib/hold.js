@@ -1,7 +1,7 @@
 // The rifle held at the shoulder, as everyone else sees a soldier: the carbine rides the body (child "gun"),
 // stock in the right shoulder, barrel straight ahead; the hands reach onto its pistol grip and foregrip.
 // Numbers are her pick: grip 1.32 m up, 0.16 m right, 0.32 m ahead of the body's centre.
-export const GUN_AT = { x: 0.16, y: 1.32, z: -0.32 };
+export const GUN_AT = { x: 0.16, y: 1.26, z: -0.3 }; // lowered for the spetsnaz body: stock in the shoulder, cheek on the sight
 export function holdBones(id, extra = {}) {
   const gun = id + "/gun";
   return {
