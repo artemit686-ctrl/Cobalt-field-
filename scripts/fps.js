@@ -3,7 +3,7 @@
 import { getInputRay, raycast } from "builtin/physics";
 import C from "./lib/data/combat.yml";
 import { MUZZLE, TRACER, DUST, STRIKE, SND } from "./lib/fx.js";
-const HIP = { x: 0.17, y: -0.155, depth: 0.4 }, ADS = { x: 0, y: -0.118, depth: 0.3 };
+const HIP = { x: 0.17, y: -0.155, depth: 0.4 }, ADS = { x: 0, y: -0.14, depth: 0.34 };
 const g = (ctx) => (ctx.self.session.fps ??= { kick: 0, kickV: 0, swayX: 0, swayY: 0, pullX: 0, pullY: 0, ads: 0, adsOn: false, rel: 0 });
 const lerp = (a, b, t) => a + (b - a) * t;
 const R_ARM = { model: "/cdn/value.089517bf1831c4c03f5605b5ad30f959ac1ff5b7ea6adf02ae7f8665a1105f60.glb", at: { x: 0.036, y: -0.09, z: 0.185 }, rot: { yaw: 15, pitch: 18, roll: 0 } };
@@ -52,7 +52,7 @@ function reloadPose(u, on, m, ctx) {
   const tilt = ss(Math.min(1, u / 0.1)) * ss(Math.min(1, (1 - u) / 0.12));
   const rack = u > 0.74 && u < 0.9 ? Math.sin(((u - 0.74) / 0.16) * Math.PI) : 0;
   const seat = u > 0.69 && u < 0.75 ? Math.sin(((u - 0.69) / 0.06) * Math.PI) : 0;
-  return { gx: -0.09 * tilt, gy: 0.16 * tilt + 0.01 * seat, gz: 0.05 * tilt, yaw: 6 * tilt - 6 * rack, pitch: 7 * tilt + 3 * seat, roll: 16 * tilt - 10 * rack,
+  return { gx: -0.07 * tilt, gy: 0.1 * tilt + 0.01 * seat, gz: 0.05 * tilt, yaw: 6 * tilt - 6 * rack, pitch: 7 * tilt + 3 * seat, roll: 16 * tilt - 10 * rack,
     hx: h[0], hy: h[1], hz: h[2], mx, my, mz, mr, mp, mv };
 }
 export function onSpawn(ctx) {
@@ -226,7 +226,7 @@ export function update(ctx, dt) {
     const away = Math.min(1, Math.hypot(R.hx, R.hy, R.hz) / 0.15);
     hand.feetPosition = { x: L_ARM.at.x + R.hx - 0.01 * away, y: L_ARM.at.y + R.hy - 0.04 * away, z: L_ARM.at.z + R.hz - 0.08 * away };
     // while the hand works the magazine the forearm drops away under the gun, so the hand reads, not the sleeve
-    hand.rotation = { yaw: L_ARM.rot.yaw + 20 * away, pitch: L_ARM.rot.pitch + 30 * away, roll: L_ARM.rot.roll };
+    hand.rotation = { yaw: L_ARM.rot.yaw + 20 * away, pitch: L_ARM.rot.pitch - 25 * away, roll: L_ARM.rot.roll };
   }
   if (mag) { mag.feetPosition = { x: R.mx, y: R.my, z: R.mz }; mag.rotation = { yaw: 0, pitch: R.mp, roll: R.mr }; if (mag.visible !== R.mv) mag.visible = R.mv; }
 }
