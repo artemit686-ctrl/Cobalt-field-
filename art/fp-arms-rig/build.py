@@ -241,7 +241,7 @@ def solve_hold(k, pname, others=()):
     for it in range(4):   # seat the palm: its closest point to the gun at `gap`
         HAND[k] = pose_mat(k, {"p": pname}); TGT[k].matrix_basis = P_REST.inverted() @ HAND[k]; set_shape(k, P.get("from", "open"))
         bpy.context.view_layer.update(); dg = bpy.context.evaluated_depsgraph_get()
-        pv = [p for p, bn, bs in arm_verts(dg) if bn in palmB or (P.get("whole") and bs & {c[0] for c in chains})]
+        pv = [p for p, bn, bs in arm_verts(dg) if bn in palmB or bn == chains[4][0] or (P.get("whole") and bs & {c[0] for c in chains})]   # the thumb web seats with the palm: it never sinks into a grip
         sd = min(sdist(Ts, p) for p in pv)
         if abs(sd - gap) < 0.001 or P.get("noseat"): break
         mv = (sd - gap) * nE
@@ -357,7 +357,7 @@ def resolve_clip(name, N):
             bpy.context.view_layer.update()
             for k, (d, nr) in frame_depth().items():
                 worst = max(worst, d)
-                if d > 0.003: add[k][f] = nr * (d + 0.004)
+                if d > 0.0: add[k][f] = nr * (d + 0.004)   # 0 mm: any vertex inside is pushed out
         print(f"RESOLVE {name} round {rnd} worst={worst*1000:.1f}mm frames={sum(len(v) for v in add.values())}")
         if not any(add.values()): break
         touched = True
