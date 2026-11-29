@@ -870,7 +870,7 @@ export function update(ctx, dt) {
   const S = m.spr, H = sn ? SN.HIP : RF.HIP, A = sn ? SN.ADS : RF.ADS;
   // a swap: the old rifle is gone, the new one rises into the hands
   const up = Math.min(1, (now - (m.swapAt ?? -1e9)) / 420), drop = (1 - ss(up)) * 0.28, swing = drop * 110; // rises rolled in from the right
-  if (gun.visible !== !s.scoped) gun.visible = !s.scoped;
+  const gv = !s.scoped && !s.dead; if (gun.visible !== gv) gun.visible = gv; // dead: the death cam shows the body, not the rifle in your eye
   gun.feetPosition = { attach: "camera",
     x: lerp(H.x, A.x, m.ads) + (m.swayX + bobX) * sw + S * 0.06 + R.gx,
     y: lerp(H.y, A.y, m.ads) + (m.swayY + bobY + breathe) * sw + m.kick * (0.03 - m.ads * 0.02) + R.gy - S * 0.07 + m.land * 0.05 - air * 0.02 - drop,
