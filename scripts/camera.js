@@ -106,7 +106,8 @@ function director(ctx, dt, c) {
   const behind = (P, Q, sx, sz) => { // over the shoulder of P, looking at Q, level; pulled in where a wall stands behind
     const head = { x: P.x, y: P.y + 1.8, z: P.z }
     const dir = { x: -sx * 3.4 + sz * 0.6, y: 0.5, z: -sz * 3.4 - sx * 0.6 }
-    const t = clear(head, dir, Math.hypot(dir.x, dir.y, dir.z)) / Math.hypot(dir.x, dir.y, dir.z)
+    const full = Math.hypot(dir.x, dir.y, dir.z); let t = clear(head, dir, full) / full
+    if (t * full < 2.4) { dir.x *= 1.6; dir.z *= 1.6; dir.y = 9; const f2 = Math.hypot(dir.x, dir.y, dir.z); t = clear(head, dir, f2) / f2 } // walled in: lift high over the shoulder instead of filming a wall
     return { eye: { x: head.x + dir.x * t, y: head.y + dir.y * t, z: head.z + dir.z * t }, aim: { x: Q.x, y: Q.y + 1.4, z: Q.z } }
   }
   if (n === 0 && F.length) ({ eye, aim } = behind(A, B, lx, lz))
