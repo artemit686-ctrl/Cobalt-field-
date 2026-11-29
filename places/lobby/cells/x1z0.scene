@@ -5,9 +5,63 @@ train:
   id: train
   physics: kinematic
   tags: [train]
+train/riders-9:
+  feetPosition: {x: -9, y: 3.25, z: -1.75}
+  id: train/riders-9
+  parent: train
+  rotation: 0
+  state: {col: "#e8eef8", sub: "", top: ""}
+  tags: [rider-sign]
+  vector: "<svg viewBox='0 0 300 70' width='1.8m'><rect x='2' y='2' width='296' height='66' rx='6' fill='#0d2a6b' stroke='#e8eef8' stroke-width='3'/><text x='150' y='30' font-family='sans-serif' font-size='22' font-weight='bold' fill='#e8eef8' text-anchor='middle'>{{ state.top }}</text><text x='150' y='56' font-family='sans-serif' font-size='18' fill='{{ state.col }}' text-anchor='middle'>{{ state.sub }}</text></svg>"
+  visible: false
+train/riders0:
+  feetPosition: {x: 0, y: 3.25, z: -1.75}
+  id: train/riders0
+  parent: train
+  rotation: 0
+  state: {col: "#e8eef8", sub: "", top: ""}
+  tags: [rider-sign]
+  vector: "<svg viewBox='0 0 300 70' width='1.8m'><rect x='2' y='2' width='296' height='66' rx='6' fill='#0d2a6b' stroke='#e8eef8' stroke-width='3'/><text x='150' y='30' font-family='sans-serif' font-size='22' font-weight='bold' fill='#e8eef8' text-anchor='middle'>{{ state.top }}</text><text x='150' y='56' font-family='sans-serif' font-size='18' fill='{{ state.col }}' text-anchor='middle'>{{ state.sub }}</text></svg>"
+  visible: false
+train/riders9:
+  feetPosition: {x: 9, y: 3.25, z: -1.75}
+  id: train/riders9
+  parent: train
+  rotation: 0
+  state: {col: "#e8eef8", sub: "", top: ""}
+  tags: [rider-sign]
+  vector: "<svg viewBox='0 0 300 70' width='1.8m'><rect x='2' y='2' width='296' height='66' rx='6' fill='#0d2a6b' stroke='#e8eef8' stroke-width='3'/><text x='150' y='30' font-family='sans-serif' font-size='22' font-weight='bold' fill='#e8eef8' text-anchor='middle'>{{ state.top }}</text><text x='150' y='56' font-family='sans-serif' font-size='18' fill='{{ state.col }}' text-anchor='middle'>{{ state.sub }}</text></svg>"
+  visible: false
 train2:
   children: [{castShadow: false, feetPosition: {x: -17.6, y: 0, z: 0}, id: car0, physics: kinematic, primitive: {kind: scripted, params: {cab: -1, kind: car}, script: scripts/gen/metro-kit.js}}, {castShadow: false, feetPosition: {x: 0, y: 0, z: 0}, id: car1, physics: kinematic, primitive: {kind: scripted, params: {cab: 0, kind: car}, script: scripts/gen/metro-kit.js}}, {castShadow: false, feetPosition: {x: 17.6, y: 0, z: 0}, id: car2, physics: kinematic, primitive: {kind: scripted, params: {cab: 1, kind: car}, script: scripts/gen/metro-kit.js}}, {feetPosition: {x: -27.1, y: 0.9, z: 0}, id: head-1, light: {aim: forward, angle: 35, color: "#fff0d0", distance: 18, intensity: 6, kind: spot, penumbra: 0.6}, rotation: {yaw: 90}}, {feetPosition: {x: 27.1, y: 0.9, z: 0}, id: head1, light: {aim: forward, angle: 35, color: "#fff0d0", distance: 18, intensity: 6, kind: spot, penumbra: 0.6}, rotation: {yaw: -90}}, {audio: {clip: cdn/moodboard-realistic-gritty/sfx-subway-train-electric-motor-hum-and-wheels-clatter-on-rails-loop.mp3, gain: 0.5, loop: true, maxDistance: 60, spatial: true}, feetPosition: {x: 0, y: 1, z: 0}, id: hum}]
   feetPosition: {x: 85, y: -0.85, z: -7.6}
   id: train2
   physics: kinematic
   tags: [train]
+train2/riders-9:
+  feetPosition: {x: -9, y: 3.25, z: 1.75}
+  id: train2/riders-9
+  parent: train2
+  rotation: 180
+  state: {col: "#e8eef8", sub: "", top: ""}
+  tags: [rider-sign]
+  vector: "<svg viewBox='0 0 300 70' width='1.8m'><rect x='2' y='2' width='296' height='66' rx='6' fill='#0d2a6b' stroke='#e8eef8' stroke-width='3'/><text x='150' y='30' font-family='sans-serif' font-size='22' font-weight='bold' fill='#e8eef8' text-anchor='middle'>{{ state.top }}</text><text x='150' y='56' font-family='sans-serif' font-size='18' fill='{{ state.col }}' text-anchor='middle'>{{ state.sub }}</text></svg>"
+  visible: false
+train2/riders0:
+  feetPosition: {x: 0, y: 3.25, z: 1.75}
+  id: train2/riders0
+  parent: train2
+  rotation: 180
+  state: {col: "#e8eef8", sub: "", top: ""}
+  tags: [rider-sign]
+  vector: "<svg viewBox='0 0 300 70' width='1.8m'><rect x='2' y='2' width='296' height='66' rx='6' fill='#0d2a6b' stroke='#e8eef8' stroke-width='3'/><text x='150' y='30' font-family='sans-serif' font-size='22' font-weight='bold' fill='#e8eef8' text-anchor='middle'>{{ state.top }}</text><text x='150' y='56' font-family='sans-serif' font-size='18' fill='{{ state.col }}' text-anchor='middle'>{{ state.sub }}</text></svg>"
+  visible: false
+train2/riders9:
+  feetPosition: {x: 9, y: 3.25, z: 1.75}
+  id: train2/riders9
+  parent: train2
+  rotation: 180
+  state: {col: "#e8eef8", sub: "", top: ""}
+  tags: [rider-sign]
+  vector: "<svg viewBox='0 0 300 70' width='1.8m'><rect x='2' y='2' width='296' height='66' rx='6' fill='#0d2a6b' stroke='#e8eef8' stroke-width='3'/><text x='150' y='30' font-family='sans-serif' font-size='22' font-weight='bold' fill='#e8eef8' text-anchor='middle'>{{ state.top }}</text><text x='150' y='56' font-family='sans-serif' font-size='18' fill='{{ state.col }}' text-anchor='middle'>{{ state.sub }}</text></svg>"
+  visible: false
