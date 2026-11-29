@@ -300,7 +300,7 @@ function renderHud(ctx, player) {
     if (s.nearBench && !s.nearFox) h += `<button onpointerdown="padDown(event,'bench')" onpointerup="padUp(event,'bench')" onpointercancel="padUp(event,'bench')" style="pointer-events:auto;touch-action:none;position:absolute;left:50%;top:66%;transform:translateX(-50%);background:oklch(0.35 0.06 60 / 0.88);border:2px solid oklch(0.75 0.1 70);border-radius:22px;color:#fff;font-size:15px;font-weight:800;letter-spacing:1px;padding:10px 22px;font-family:inherit">🪑 СЕСТЬ</button>`;
     if (s.nearFox) h += `<button onpointerdown="padDown(event,'pet')" onpointerup="padUp(event,'pet')" onpointercancel="padUp(event,'pet')" style="pointer-events:auto;touch-action:none;position:absolute;left:50%;top:66%;transform:translateX(-50%);background:oklch(0.62 0.16 350 / 0.85);border:2px solid #ffd6e6;border-radius:22px;color:#fff;font-size:15px;font-weight:800;padding:10px 22px;font-family:inherit">🦊 ПОГЛАДИТЬ ЛИСИЧКУ</button>`;
     h += npcPanel(s);
-    if (!s.hideFps) h += fpsPanel(ctx, "top:76px;right:10px");
+    if (!s.hideFps) h += fpsPanel(ctx, "top:76px;right:56px");
     return h + `</div>`;
   }
   const me = s.team ?? "blue", them = me === "blue" ? "red" : "blue";
