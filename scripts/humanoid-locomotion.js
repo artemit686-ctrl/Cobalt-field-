@@ -413,7 +413,7 @@ export function update(ctx, dt) {
       b.Hips = { ...(b.Hips || {}), y: bend ? -bend.drop : 0 } // the body sinks onto the bent legs
       // the left hand comes up short of the handguard on the crouched walk: in a crouch it grips nearer the magazine well (her pick: 8 cm ahead of the grip's line, not 20)
       if (bend && b.LeftHand?.reach && !gait.leftHold) gait.leftHold = b.LeftHand
-      if (bend && gait.leftHold) b.LeftHand = { reach: { to: { object: ctx.self.id + '/gun', offset: { x: 0.02, y: 0.09, z: -0.2 } }, pole: { object: ctx.self.id, offset: { x: -0.5, y: -0.2, z: -0.2 } }, weight: 1 } } // the elbow down and out, under the rifle
+      if (bend && gait.leftHold) b.LeftHand = { reach: { to: { object: ctx.self.id + '/gun', offset: { x: 0.05, y: 0.09, z: -0.2 } }, pole: { object: ctx.self.id, offset: { x: -0.5, y: -0.2, z: -0.2 } }, weight: 1 } } // the elbow down and out, under the rifle
       else if (!bend && gait.leftHold) { b.LeftHand = gait.leftHold; gait.leftHold = null }
       const gun = ctx.getObject(ctx.self.id + '/gun')
       if (gun && !gun.attachment) gun.feetPosition = bend ? { x: 0.12, y: 1.16 - bend.drop, z: -0.34 } : { x: 0.13, y: 1.16, z: -0.4 }
