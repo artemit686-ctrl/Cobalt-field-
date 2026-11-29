@@ -14,7 +14,7 @@ export function holdBones(id, extra = {}) {
   return {
     ...CURL, ...STANCE, ...extra,
     RightHand: { reach: { to: { object: gun, offset: { x: 0, y: 0.03, z: 0.18 } }, pole: { object: id, offset: { x: 0.7, y: 0.6, z: 0.3 } } } }, // on the pistol grip
-    LeftHand: { reach: { to: { object: gun, offset: { x: -0.01, y: 0, z: -0.2 } }, pole: { object: id, offset: { x: -0.6, y: 0.2, z: -0.1 } } } }, // palm up under the handguard
+    LeftHand: { reach: { to: { object: gun, offset: { x: -0.01, y: 0.04, z: -0.2 } }, pole: { object: id, offset: { x: -0.6, y: 0.2, z: -0.1 } } } }, // palm up under the handguard
   };
 }
 // the same rifles the first-person eye holds (creator's ask): the M4 (origin at the grip) and the sniper, its stock wrist moved onto the grip
