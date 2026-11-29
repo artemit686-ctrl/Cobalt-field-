@@ -49,3 +49,8 @@ for w in ("pm", "glock"):
     c["clips"]["inspect"]["L"] = [[0, Z], [0.3, [-0.004, -0.003, 0, 0, 0, 0]], [2.68, [-0.004, -0.003, 0, 0, 0, 0]], [2.8, Z]]
     json.dump(c, open(f"{w}.json", "w"), indent=1)
 print("ok5")
+for w in ("pm", "glock"):
+    c = json.load(open(f"{w}.json"))
+    c["clips"]["inspect"]["L"] = [[0, Z], [0.08, [-0.004, -0.003, 0, 0, 0, 0]], [2.68, [-0.004, -0.003, 0, 0, 0, 0]], [2.8, Z]]
+    json.dump(c, open(f"{w}.json", "w"), indent=1)
+print("ok6")
