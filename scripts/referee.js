@@ -27,6 +27,7 @@ function startRound(ctx, fresh) {
   s.freezeUntil = s.mode === "bomb" ? now + FREEZE_MS : null;
   s.buyUntil = s.mode === "bomb" ? s.freezeUntil + 10000 : null;
   s.phase = "live"; s.winner = null; s.why = null; s.startedAt = now;
+  if (s.mode !== "bomb") radio(ctx, "go"); else s.goCall = false; // a bomb round's «пошли» waits for the buy to end
   s.roundEndsAt = M.roundSec ? (s.freezeUntil ?? now) + M.roundSec * 1000 : null;
   if (s.mode === "bomb") s.bomb = { state: "carried", carrier: null, at: null, prog: 0, dprog: 0, target: ctx.random() < 0.5 ? "A" : "B" };
   else s.bomb = null;
@@ -34,11 +35,28 @@ function startRound(ctx, fresh) {
   mendCovers(ctx); // РАЗРУШАЕМЫЕ МЕШКИ: every wall whole again
   for (const d of ctx.query({ tags: ["drop"], center: { x: 0, y: 0, z: 0 }, radius: 600 })) ctx.destroy(d.id); // last round's guns off the ground
 }
+// РАЦИЯ (creator 2026-11-29: «рация: голос командира»): one voice per team on its own radio, a subtitle in s.radio
+const RADIO = {
+  go: { text: "Пошли, пошли, пошли!", clip: "/cdn/voice-gruff-russian-male-military-commander-on-a-crackling-radio-saying-%D0%9F%D0%BE%D1%88%D0%BB%D0%B8%2C%20%D0%BF%D0%BE%D1%88%D0%BB%D0%B8%2C%20%D0%BF%D0%BE%D1%88%D0%BB%D0%B8%21.mp3" },
+  planted: { text: "Бомба заложена!", clip: "/cdn/voice-gruff-russian-male-military-commander-on-a-crackling-radio-saying-%D0%91%D0%BE%D0%BC%D0%B1%D0%B0%20%D0%B7%D0%B0%D0%BB%D0%BE%D0%B6%D0%B5%D0%BD%D0%B0%21.mp3" },
+  defused: { text: "Бомба обезврежена!", clip: "/cdn/voice-gruff-russian-male-military-commander-on-a-crackling-radio-saying-%D0%91%D0%BE%D0%BC%D0%B1%D0%B0%20%D0%BE%D0%B1%D0%B5%D0%B7%D0%B2%D1%80%D0%B5%D0%B6%D0%B5%D0%BD%D0%B0%21.mp3" },
+  mylast: { text: "Ты последний. Соберись, боец.", clip: "/cdn/voice-gruff-russian-male-military-commander-on-a-crackling-radio-saying-%D0%A2%D1%8B%20%D0%BF%D0%BE%D1%81%D0%BB%D0%B5%D0%B4%D0%BD%D0%B8%D0%B9.%20%D0%A1%D0%BE%D0%B1%D0%B5%D1%80%D0%B8%D1%81%D1%8C%2C%20%D0%B1%D0%BE%D0%B5%D1%86..mp3" },
+  theirlast: { text: "Остался последний противник!", clip: "/cdn/voice-gruff-russian-male-military-commander-on-a-crackling-radio-saying-%D0%9E%D1%81%D1%82%D0%B0%D0%BB%D1%81%D1%8F%20%D0%BF%D0%BE%D1%81%D0%BB%D0%B5%D0%B4%D0%BD%D0%B8%D0%B9%20%D0%BF%D1%80%D0%BE%D1%82%D0%B8%D0%B2%D0%BD%D0%B8%D0%BA%21.mp3" },
+  win: { text: "Раунд наш. Отлично сработали.", clip: "/cdn/voice-gruff-russian-male-military-commander-on-a-crackling-radio-saying-%D0%A0%D0%B0%D1%83%D0%BD%D0%B4%20%D0%BD%D0%B0%D1%88.%20%D0%9E%D1%82%D0%BB%D0%B8%D1%87%D0%BD%D0%BE%20%D1%81%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D0%B0%D0%BB%D0%B8..mp3" },
+  lose: { text: "Раунд проигран. Перегруппируемся.", clip: "/cdn/voice-gruff-russian-male-military-commander-on-a-crackling-radio-saying-%D0%A0%D0%B0%D1%83%D0%BD%D0%B4%20%D0%BF%D1%80%D0%BE%D0%B8%D0%B3%D1%80%D0%B0%D0%BD.%20%D0%9F%D0%B5%D1%80%D0%B5%D0%B3%D1%80%D1%83%D0%BF%D0%BF%D0%B8%D1%80%D1%83%D0%B5%D0%BC%D1%81%D1%8F..mp3" },
+};
+function radio(ctx, key, team) {
+  const r = RADIO[key]; if (!r) return;
+  const to = ctx.place.players.filter((p) => !team || p.state.team === team);
+  for (const p of to) ctx.emit("playSound", { clip: r.clip, volume: 1 }, { audience: { player: p.id } });
+  const s = ctx.place.state; s.radio = { ...(s.radio ?? {}), [team ?? "all"]: { text: r.text, at: ctx.now() } };
+}
 function endRound(ctx, w, why) {
   const s = ctx.place.state;
   s.winner = w; s.why = why; s.wins = { ...s.wins, [w]: (s.wins?.[w] ?? 0) + 1 }; s.phase = "ending"; s.endAt = ctx.now() + 5000;
   ctx.emit("slowMo", { scale: 0.4, duration: 1.2 }, { audience: "all" });
   ctx.emit("playSound", { clip: "cdn/moodboard-realistic-gritty/sfx-round-end-radio-sting.mp3", volume: 0.8 }, { audience: "all" });
+  radio(ctx, "win", w); radio(ctx, "lose", other(w));
 }
 const d2 = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 // everyone fighting here: people and bots, with where they stand and whether they hold USE
@@ -51,6 +69,7 @@ function fighters(ctx) {
 }
 function bombTick(ctx, now) {
   if (now < (ctx.place.state.freezeUntil ?? 0)) return; // buying: nothing moves yet
+  if (!ctx.place.state.goCall) { ctx.place.state.goCall = true; radio(ctx, "go"); }
   const s = ctx.place.state, M = MODES.bomb, map = mapOf(ctx), dt = 0.2;
   const all = fighters(ctx), alive = { blue: all.filter((f) => f.team === "blue" && !f.dead), red: all.filter((f) => f.team === "red" && !f.dead) };
   const have = { blue: all.filter((f) => f.team === "blue").length, red: all.filter((f) => f.team === "red").length };
@@ -73,7 +92,7 @@ function bombTick(ctx, now) {
           ctx.spawn("bomb-c4", { feetPosition: b.at, primitive: { kind: "box", width: 0.32, height: 0.12, depth: 0.22 }, material: { color: "#3b3f2a", roughness: 0.7 }, tags: ["bomb"],
             children: [{ feetPosition: { x: 0.08, y: 0.12, z: 0 }, primitive: { kind: "sphere", radius: 0.025 }, material: { color: "#ff2a1a", emissive: "#ff2a1a", emissiveIntensity: 4 }, light: { kind: "point", color: "#ff3a2a", intensity: 1.5, distance: 4 } },
               { feetPosition: { x: -0.05, y: 0.12, z: 0 }, primitive: { kind: "box", width: 0.12, height: 0.01, depth: 0.08 }, material: { color: "#1a1f1a", emissive: "#4aff6a", emissiveIntensity: 0.8 } }] });
-          ctx.emit("playSound", { clip: PLANTED, volume: 0.9 }, { audience: "all" });
+          ctx.emit("playSound", { clip: PLANTED, volume: 0.9 }, { audience: "all" }); radio(ctx, "planted");
         }
       } else if (b.prog) set("prog", 0);
     }
@@ -81,7 +100,7 @@ function bombTick(ctx, now) {
     const def = alive.blue.find((f) => d2(f.pos, b.at) < 1.9 && f.use);
     if (def) {
       set("defuser", def.name); set("dprog", Math.round(Math.min(1, (b.dprog ?? 0) + dt / M.defuseSec) * 100) / 100);
-      if (b.dprog >= 1) { set("state", "defused"); ctx.emit("playSound", { clip: DEFUSED, volume: 0.9 }, { audience: "all" }); s.bomb = b; endRound(ctx, "blue", "бомба обезврежена"); return; }
+      if (b.dprog >= 1) { set("state", "defused"); ctx.emit("playSound", { clip: DEFUSED, volume: 0.9 }, { audience: "all" }); radio(ctx, "defused"); s.bomb = b; endRound(ctx, "blue", "бомба обезврежена"); return; }
     } else if (b.dprog) set("dprog", 0);
     // the beep quickens as the fuse runs out
     const left = (s.roundEndsAt - now) / 1000, gap = left > 20 ? 1 : left > 10 ? 0.6 : left > 5 ? 0.35 : 0.18;
@@ -101,6 +120,7 @@ function bombTick(ctx, now) {
   if (changed) s.bomb = b;
   // elimination and time, after both sides have stood up
   if (now - Math.max(s.startedAt, s.freezeUntil ?? 0) < 4000 || !have.blue || !have.red) return;
+  for (const t of ["blue", "red"]) if (alive[t].length === 1 && have[t] > 1 && s.lastCall?.[t] !== s.startedAt) { s.lastCall = { ...(s.lastCall ?? {}), [t]: s.startedAt }; radio(ctx, "mylast", t); radio(ctx, "theirlast", other(t)); } // ПОСЛЕДНИЙ: once a round per side
   if (!alive.blue.length) return endRound(ctx, "red", "все защитники убиты");
   if (b.state !== "planted" && !alive.red.length) return endRound(ctx, "blue", "все атакующие убиты");
   if (b.state !== "planted" && s.roundEndsAt && now >= s.roundEndsAt) return endRound(ctx, "blue", "время вышло");
