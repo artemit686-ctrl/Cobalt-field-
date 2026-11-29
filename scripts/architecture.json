@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "basedOnSpecVersion": 366,
-  "updatedAt": "2026-11-29T01:46:30.400Z",
+  "basedOnSpecVersion": 373,
+  "updatedAt": "2026-11-29T01:47:03.866Z",
   "summary": "Cobalt Field is a multiplayer first-person team shooter with five combat maps, ephemeral solo copies with bots, a shared firing range, and a shared weaponless metro lobby. world.config.yaml wires the player, camera, menu/HUD and controls; fps.js handles player combat and transitions, while referee.js and bots.js run combat match state and AI.",
   "scriptPaths": [],
   "places": [
@@ -11,7 +11,7 @@
     "places/village/ (ДЕРЕВНЯ) and places/village-solo/ - autumn village with dirt street, palisade, houses, barn and church; solo is an ephemeral per-player bot copy. Layout spans places/village/cells/* and places/village-solo/cells/*.",
     "places/mirage/ (МИРАЖ) and places/mirage-solo/ - dusty Middle Eastern town, bomb-mode-only; solo is ephemeral. Layout spans places/mirage/cells/* and places/mirage-solo/cells/*; both use scripts/terrain-mirage.js.",
     "places/range-solo/ (СТРЕЛЬБИЩЕ) - firing range with target lines, dynamic props and a place-local duel scoreboard; terrain uses scripts/terrain-range.js and there is no online twin.",
-    "places/lobby/ - shared, weaponless gathering place in a dark abandoned metro station; its single placed scene is places/lobby/cells/x0z0.scene, with off terrain and spawn at (0, 0.6, 0)."
+    "places/lobby/ - shared, weaponless gathering place in a dark abandoned metro station; its single placed scene places station geometry in places/lobby/cells/x0z0.scene, with off terrain and spawn at (0, 0.6, 0)."
   ],
   "roots": [
     "world.config.yaml - multiplayer world entry, default main place, player/camera templates, arrival behavior, HUD, touch controls and nametag; console is bound to backtick.",
@@ -68,7 +68,7 @@
     "places/<map>/sim.js or places/<map>-solo/sim.js → scripts/referee.js tick; referee reads player.state.pick and owns place match state, creating that combat place's bots brain; referee state feeds scripts/ui.js HUD and scripts/bots.js AI."
   ],
   "behaviorFamilies": [
-    "scripts/gen/depo-rails.js, depo-shed.js, depo-tower.js, depo-wagon.js and depo-yard.js - procedural railway/depot structures reused by places/depo/cells/* and places/depo-solo/cells/*; parameters vary track length, wagon kind and yard piece.",
+    "scripts/gen/depo-rails.js, depo-shed.js, depo-tower.js, depo-wagon.js and depo-yard.js - procedural railway/depot structures reused by places/depo/cells/* and places/depo-solo/cells/*; parameters vary track length, wagon kind and yard piec…",
     "scripts/gen/port-kit.js - parameterized port warehouse, crane, lights, vehicles, cargo, quay, open containers and markings; scene placements vary kind and dimensions in port and port-solo.",
     "scripts/gen/village-izba.js, village-barn.js and village-church.js - reusable village buildings varied by size, roof, damage and openings across village and village-solo.",
     "scripts/gen/village-props.js - parameterized village fences, hay cover, well, tractor, birches, plots and crates reused across village copies by kind and placement.",
@@ -84,12 +84,12 @@
     "world.assets/f0/~2fcdn~2fvalue.590e0131593676fd628682863e68c28a2c978e6c5ed8814e5063de735e3b0a9a.glb.yaml - former bot-body-lite model; current bots use the shared external spetsnaz model."
   ],
   "migrationNotes": [
-    "scripts/lib/data/maps.yml and modes.yml are runtime/selection sources; mirage is bombOnly, range is hidden from map selection and routes to places/range-solo with no online twin. Each combat map/solo pair shares scripts/look-ultra.js, which applies grading/vignette only on high/ultra; ultra alone adds grain.",
+    "scripts/lib/data/maps.yml and modes.yml are runtime/selection sources; mirage is bombOnly, range is hidden from map selection and routes to places/range-solo with no online twin. Each combat map/solo pair shares scripts/look-ultra.js, whic…",
     "Lobby is a shared +lobby destination, not a solo map: keep its no-terrain metro spawn aligned with the player transition; lobby input suppresses combat and its HUD branch replaces combat/range overlays.",
     "Bomb mode in modes.yml is first to 7 wins, at most 12 rounds; referee ends at either threshold, so 6:6 is over as a draw; ui.js displays the round cap and draw banner.",
     "Online combat has no bot seats: solo combat places create bots; referee also recognizes tagged team players in the room census when determining online blue/red presence and lonely state.",
     "Console input uses the configured backtick key (UI also offers a ~ button); fps.js owns command state and cheat effects. Health/ammo/god/give/money/aim cheats are restricted to solo or editor players.",
     "Bomb shop/economy is bomb-mode-only and sourced from shop.yml; referee owns round freeze/buyUntil while fps.js maintains each player's purse, kit and selected grenade; bots get their own round loadouts."
   ],
-  "basedOnManifest": "fdb800bfdafbe4ac091cece718fe0870663dba1e0cf5dc6e5429947cadf73e13"
+  "basedOnManifest": "9b9093c56468c4aec414a498dd1962fe361fbe8bb1ce207ce1afab845c8a813b"
 }
