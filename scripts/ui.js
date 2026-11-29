@@ -158,11 +158,11 @@ export default function render(ctx, player) {
   h += minimap(ctx, player, P, s, me);
   if ((ctx.place.mintedFrom ?? player.place ?? "").startsWith("range")) { // ДУЭЛЬ on the range: a button, and the clock + scores while it runs
     const d = P.duel, n = ctx.now();
-    if (!d || d.phase === "done") h += `<button onpointerdown="sendAction('duel')" style="pointer-events:auto;touch-action:none;position:absolute;top:10px;left:50%;transform:translateX(-50%);background:#5a3a12dd;border:2px solid #ffd27a;color:#ffd27a;font-size:14px;font-weight:900;letter-spacing:2px;padding:8px 18px;font-family:inherit">⏱ ДУЭЛЬ 40 с</button>`;
+    if (!d || d.phase === "done") h += `<button onpointerdown="sendAction('duel')" style="pointer-events:auto;touch-action:none;position:absolute;top:64px;left:50%;transform:translateX(-50%);background:#5a3a12dd;border:2px solid #ffd27a;color:#ffd27a;font-size:14px;font-weight:900;letter-spacing:2px;padding:8px 18px;font-family:inherit">⏱ ДУЭЛЬ 40 с</button>`;
     if (d) { const left = d.phase === "count" ? Math.ceil((d.at - n) / 1000) : d.phase === "live" ? Math.max(0, Math.ceil((d.until - n) / 1000)) : 0;
       const rows = Object.entries(d.score ?? {}).sort((x, y) => y[1] - x[1]).map(([id, v]) => `<span style="color:${id === player.id ? "#8fd0ff" : "#ffb08a"}">${d.names?.[id] ?? "Игрок"}: ${v}</span>`).join(" · ");
       const head = d.phase === "count" ? `<div style="font-size:48px;font-weight:900;color:#ffd27a">${left}</div>` : d.phase === "live" ? `<div style="font-size:26px;font-weight:900;${left <= 10 ? "color:#ff7a6a" : ""}">0:${String(left).padStart(2, "0")}</div>` : `<div style="font-size:20px;font-weight:900;color:#ffd27a">${d.winner ? "ПОБЕДА: " + d.winner : "НИЧЬЯ"}</div>`;
-      h += `<div style="position:absolute;top:${!d || d.phase === "done" ? 52 : 10}px;left:50%;transform:translateX(-50%);background:#14110ccc;border:1px solid #c8b08a88;padding:6px 16px;text-align:center;font-size:14px;font-weight:800">${head}<div>${rows}</div></div>`; }
+      h += `<div style="position:absolute;top:${!d || d.phase === "done" ? 106 : 64}px;left:50%;transform:translateX(-50%);background:#14110ccc;border:1px solid #c8b08a88;padding:6px 16px;text-align:center;font-size:14px;font-weight:800">${head}<div>${rows}</div></div>`; }
   }
   // top: rounds, and tickets (team fights) or the clock and the bomb (bomb rounds)
   const left = P.roundEndsAt ? Math.max(0, Math.ceil((P.roundEndsAt - now) / 1000)) : null, clock = left == null ? "" : `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`;
