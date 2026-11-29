@@ -834,7 +834,9 @@ export function onInput(ctx, input) {
   const touch = a.touchActive === 1;
   // the corner button (or Enter) starts the fight; between matches too
   if (input.pressed.swap) swapWeapon(ctx);
-  if ((P.phase ?? "waiting") === "waiting" || P.phase === "over") return;
+  // РАЗМИНКА (creator 2026-11-29): online, while the other side is still coming, the guns fire freely
+  const warm = (P.phase ?? "waiting") === "waiting" && !isSolo(ctx) && !inLobby(ctx);
+  if (((P.phase ?? "waiting") === "waiting" && !warm) || P.phase === "over") return;
   if (touch) { if (input.pressed.aim) m.adsOn = !m.adsOn; } else m.adsOn = !!input.held.aim;
   if (s.reloading || now < (m.cycleUntil ?? 0)) m.adsOn = SCOPED(s.weapon) && !s.reloading ? m.adsOn : false;
   if (!!s.ads !== m.adsOn) { s.ads = m.adsOn; if (m.adsOn) { const r = getInputRay(ctx, input), to = assistTarget(ctx, r, s, true, 200); if (to) pullLook(m, r.direction, to, s.aimAssist === "max" ? 1 : AA.snap); } }
@@ -843,7 +845,7 @@ export function onInput(ctx, input) {
   if (input.pressed.inspect && !s.reloading && !m.adsOn && !s.scoped) { m.inspectAt = now; m.inspectW = s.weapon; ctx.emit("playSound", { clip: SND.swap, position: ctx.self.feetPosition, volume: 0.35, pitch: 1.15 }, { audience: { player: ctx.self.id } }); }
   if (m.inspectAt && (input.pressed.fire || input.pressed.reload || input.held.aim || input.pressed.swap || input.held.nade || s.reloading || m.inspectW !== s.weapon)) m.inspectAt = null; // anything you do ends the look
   if (input.pressed.reload) startReload(ctx);
-  if (P.phase !== "live" || now < (P.freezeUntil ?? 0)) return; // the buy freeze: no shots yet
+  if (!warm && (P.phase !== "live" || now < (P.freezeUntil ?? 0))) return; // the buy freeze: no shots yet
   const W = stats(s), sniper = SCOPED(s.weapon), semi = sniper || s.weapon === "obrez";
   if (!(semi ? input.pressed.fire : input.held.fire) || s.reloading || now < (m.nextShotAt ?? 0) || now < (m.cycleUntil ?? 0)) return;
   if (s.mag <= 0) {
@@ -1053,7 +1055,7 @@ export function update(ctx, dt) {
     ctx.self.vignette = 0; // the red death screen is ui.js's, fading with s.deadAt
     { const gd = m.gunId && ctx.getObject(m.gunId); if (gd && gd.visible !== false) gd.visible = false; const ad = m.armT && ctx.getObject(m.armT); if (ad && ad.visible !== false) ad.visible = false; } // dead: no gun or hands in your eye (creator, 2026-11-29)
     if (m.killcam && now >= m.killcam.at) { const kc = m.killcam; m.killcam = null; if (ctx.getObject(kc.id)) ctx.emit("replay", { from: s.deadAt - 2600, to: s.deadAt + 400, scale: 0.85, camera: { parent: kc.id, eye: { x: 0.35, y: 1.8, z: 1.3 }, aim: ctx.self.id, fov: 55 } }, { audience: { player: ctx.self.id } }); }
-    if (now >= m.respawnAt && modeOf(ctx).respawn !== false) respawn(ctx); // bomb: one life a round, back at the next round
+    if (now >= m.respawnAt && (modeOf(ctx).respawn !== false || ((P?.phase ?? "waiting") === "waiting" && !isSolo(ctx)))) respawn(ctx); // warm-up deaths come back even in bomb mode // bomb: one life a round, back at the next round
     return;
   }
   // ДРОП: a gun on the ground within reach shows the ПОДОБРАТЬ button; looked for 5× a second, written on change
