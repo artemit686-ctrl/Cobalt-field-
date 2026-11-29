@@ -112,6 +112,9 @@ inputs:
     skin:
       touch:
         button: false
+    preload:
+      touch:
+        button: false
     inspect:
       keys:
         - f

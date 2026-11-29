@@ -170,7 +170,7 @@ const g = (ctx) => (ctx.self.session.fps ??= { kick: 0, kickV: 0, swayX: 0, sway
 const lerp = (a, b, t) => a + (b - a) * t;
 // the M4 in rigged arms (art/fp-arms-rig/build.py): one skinned file, clips idle / reload / inspect; offset puts its gun where the old M4 drew
 const FP = { // each weapon in the creator's camo arms (art/fp-arms-rig, one config per gun): clips idle / reload / inspect
-  m4: { id: "/cdn/value.a1ec6fdc519c1433d3ea020b4e677e21cfb2bdd3e92245c61e31915d1632443b.glb", offset: [0, -0.7508, 0] },
+  m4: { id: "/cdn/value.0ff413e6be8cbd538f813d8c5f9e2b1dea394c8f3b286470976a844f5ad82d4b.glb", offset: [0, -0.8058, 0] },
   ak74: { id: "/cdn/value.20418c9b37fe89f77fd873b7a8c7fae1bbb825bf53781bd71b92841192c63326.glb", offset: [0, -0.917, 0] },
   mp5: { id: "/cdn/value.2f5964fee716fd6c2b9428e59dc488a20abf6212160e9e2d4634776971fc6321.glb", offset: [0, -0.923, 0] },
   saiga: { id: "/cdn/value.2ed11e7532cc5baebe3239f1019cc246a0433c4c85858f3e1d3dfdb6dea48f29.glb", offset: [0, -0.917, 0] },
