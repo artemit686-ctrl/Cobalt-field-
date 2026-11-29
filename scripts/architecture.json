@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "basedOnSpecVersion": 585,
-  "updatedAt": "2026-11-29T13:14:55.699Z",
-  "summary": "Cobalt Field is a multiplayer first-person team shooter with a shared Cobalt metro lobby, shared combat maps, ephemeral solo bot arenas and a firing range. Players enter through the lobby; fps.js owns combat, progression and player-facing interactions, while referee.js/bots.js run matches and ui.js presents the HUD and menus. The lobby now also hosts Galina, a scripted station attendant whose dialogue is generated per player and whose responses trigger local actions.",
+  "basedOnSpecVersion": 593,
+  "updatedAt": "2026-11-29T13:25:45.273Z",
+  "summary": "Cobalt Field is a multiplayer first-person team shooter with a shared Cobalt metro lobby, shared combat maps, ephemeral solo bot arenas and a firing range. Players enter through the lobby; fps.js owns combat, progression and player interactions, referee.js/bots.js run matches, and ui.js presents HUD and menus. The lobby attendant is Arina (scene id duty-woman); train boarding routes players to battles, and she can converse, act, and follow/stay on request.",
   "scriptPaths": [],
   "places": [
     "places/main/ and places/main-solo/ (КОМПАУНД) - stormy walled compound; solo is ephemeral; layout and perimeter walls span places/main/cells/* and places/main-solo/cells/*.",
@@ -11,7 +11,7 @@
     "places/village/ and places/village-solo/ (ДЕРЕВНЯ) - autumn village with street, palisade, houses, barn and church; solo is ephemeral; layout spans both places' cells/*.",
     "places/mirage/ and places/mirage-solo/ (МИРАЖ) - dusty town, bomb-mode-only; solo is ephemeral; terrain uses scripts/terrain-mirage.js and layouts span both places' cells/*.",
     "places/range-solo/ (СТРЕЛЬБИЩЕ) - firing range with target lines, dynamic props and local duel scoreboard; terrain uses scripts/terrain-range.js; no online twin.",
-    "places/lobby/ - shared weaponless Cobalt metro; station, platforms, board, benches, trains and duty-woman/Galina span places/lobby/cells/*; sim.js handles trains and boarding; knife sparring is harmless."
+    "places/lobby/ - shared weaponless Cobalt metro; station, platforms, board, benches, trains and attendant Arina span places/lobby/cells/*; sim.js handles trains and boarding; knife sparring is harmless."
   ],
   "roots": [
     "world.config.yaml - multiplayer entry; defaultPlace lobby, player/camera templates, arrival behavior, HUD, touch controls and nametag; emote is bound to T and bench-sit to B.",
@@ -19,7 +19,7 @@
     "templates/camera.js#camera - first-person camera entry running scripts/camera.js; follows target and handles scoped/ADS FOV, recoil and third-person emote/death views.",
     "places/<map>/config.yaml and -solo counterparts - scene-cell and terrain/material/spawn/atmosphere configuration; combat maps and lobby use scripts/look-ultra.js.",
     "places/<map>/sim.js and -solo adapters - combat simulations delegate to scripts/referee.js; range-solo owns target/duel simulation and lobby owns train/boarding simulation; root sim.js is empty.",
-    "scripts/ui.js - HUD, metro board and map/mode selection, shop, skins, touch editor, minimaps, console, ranks/tasks, kill feed, death overlay, wallhack foe labels, emote picker, bench-sit and Galina conversation panel.",
+    "scripts/ui.js - HUD, metro board and map/mode selection, shop, skins, touch editor, minimaps, console, ranks/tasks, kill feed, death overlay, wallhack labels, emotes, bench-sit and Arina conversation panel.",
     "scripts/controls.js and ui/nametag.js - configured touch-control surface and nametag renderer."
   ],
   "shared": [
@@ -46,11 +46,11 @@
     "scripts/fps.js - owns player weapon/ammo inventory, recoil/reload/fire, bomb inventory/money/shop/armor/nade selection, hitscan, respawn/travel and console; weapons include pkm, obrez and ksvk.",
     "scripts/fps.js - owns player XP/xpPop/rankUp and daily-task progress/rewards, rank-gated skins, lobby combat suppression/knifeOff, harmless knife shove, emote/emoteMenu and character emote animation.",
     "scripts/fps.js - creates/collects player weapon drops, selects nearby pickup, schedules killer-perspective death replay; range deaths do not drop a weapon; owns console wh state and foe snapshots.",
-    "scripts/fps.js - tracks nearby lobby benches and Galina in player.state.nearBench/nearNpc; handles bench sitting and player.state.npcOpen/npcBusy/npcLog conversation state.",
+    "scripts/fps.js - tracks nearby lobby benches and Arina in player.state.nearBench/nearNpc; owns bench sit seat/model/return-position state and player.state.npcOpen/npcBusy/npcLog conversation state.",
     "scripts/camera.js - owns camera self.state eye/recoil/zoom and tp transition; tp eases to/from third-person during player emote, raycast-limits camera distance and controls hideLocalPlayer for that view.",
     "scripts/lib/extras.js - owns shared weapon-drop payload/reach and weapon stats/name lookup, daily-task helpers, sandbag row damage/repair and knife tuning/effects.",
     "scripts/lib/armor.js - owns shared damage calculation and victim hp/armor writes; fps.js/bots.js write hit feedback and lastBy attribution.",
-    "scripts/npc-duty.js - owns Galina's idle/gait/action animation, facing, home position, movement and temporary follow target; place scene seeds her identity, model and homeYaw."
+    "scripts/npc-duty.js - owns Arina's idle/gait/action animation, facing, home position, movement and temporary follow target; place scene seeds her identity, model and homeYaw."
   ],
   "flows": [
     "world.config.yaml defaultPlace lobby and templates/player.js → fps.js onSpawn/update: fresh visits start in the metro; fps.js routes players there when needed.",
@@ -61,8 +61,8 @@
     "places/lobby/sim.js samples riders as doors close and writes place.state.board {id,map,mode,at,riders,online}; fps.js consumes fresh events per rider and routes solo visitors to <map>-solo or groups to shared combat maps.",
     "lobby board face button regions → fps.js panelAim intersects player input ray; pressed use/fire dispatches skins, touch editing, key settings, range travel or knife toggle; ui.js reflects board/menu state.",
     "scripts/ui.js lobby emote button/grid → emote action; fps.js accepts it only inLobby, resolves scripts/lib/data/emotes.yml and sets player.state.emote plus character animation; camera.js reads that state for third-person emote view.",
-    "lobby bench proximity in fps.js → player.state.nearBench → scripts/ui.js contextual СЕСТЬ button or world.config.yaml B action → fps.js sitBench sets looping clip-sit-loop; camera.js reads player.state.emote for third-person framing.",
-    "scripts/ui.js Galina button/panel → fps.js onInput npc action; fps.js checks lobby proximity, updates player.state.npcLog and starts per-player llm:chat job, whose callback is fps.js npcReply.",
+    "lobby bench proximity in fps.js → player.state.nearBench → scripts/ui.js contextual СЕСТЬ button or world.config.yaml B action → fps.js reserves nearest free of three bench seats, adjusts player model/position and starts bench emote; moving restores saved model/stand position and frees seat.",
+    "scripts/ui.js Arina button/panel → fps.js onInput npc action; fps.js checks lobby proximity, updates player.state.npcLog and starts per-player llm:chat job, whose callback is fps.js npcReply.",
     "fps.js npcReply parses the leading act from llm:chat text and emits npc:act to lobby object duty-woman; scripts/npc-duty.js ears handles it and update faces nearby players, plays the act, follows for 20 s or returns home.",
     "scripts/ui.js board/menu actions write player.state.sel; go → scripts/fps.js goFight selects map/mode, routes range to range-solo, and opens selected solo/shared arena."
   ],
@@ -74,7 +74,7 @@
     "scripts/gen/props.js wall kind and perimeter-wall objects in main/main-solo - merged slab/cap/inside pilasters form perimeter runs; trim and wreck/barrel details vary by LOD.",
     "scripts/gen/mirage-kit.js - reusable dusty-town architecture and streetscape for mirage and mirage-solo, varied by structure/placement.",
     "scripts/gen/metro-kit.js - procedural station/train geometry and colliders reused by lobby placements; train animation and track placement vary.",
-    "art/fp-arms-rig/build.py, make_cfgs templates, cfg_<gun>.py (including cfg_pistols.py) and per-gun JSON - generate weapon-specific first-person rigs; PM/Glock share pistol pose/clip generation, while each gun config supplies its own poses and clips."
+    "art/fp-arms-rig/build.py, make_cfgs templates, cfg_<gun>.py and per-gun JSON - generate weapon-specific first-person rigs; per-gun poses/clips vary; PKM and KSVK forward hip/shoulder offsets are authored in cfg_pkm.py/cfg_ksvk.py and emitted to their JSON."
   ],
   "probableOrphans": [
     "scripts/gen/rifle.js - procedural third-person rifle geometry has no active caller; player/bot children use authored weapon models.",
@@ -86,9 +86,9 @@
     "scripts/lib/data/maps.yml and modes.yml are runtime/selection sources; mirage is bombOnly, range is hidden from random/map selection and routes to places/range-solo with no online twin.",
     "Lobby is shared, not solo; preserve alignment between board anchor, lobby spawn, tracks/door zones, sim boarding test and UI guidance. Knife hits shove but never deal damage; knifeOff suppresses view and swing.",
     "Lobby train state is place.state.trains; boarding events are place.state.board and fps.js consumes them by timestamp per player. Train IDs, rider-sign child IDs and scene track directions must stay aligned.",
-    "Lobby board ray geometry is coupled: places/lobby/cells/x0z0.scene face points +X and its face bounds must match fps.js PANEL hit regions. Keep bench IDs containing 'bench'; duty-woman's scene ID must match fps.js NPC_ID and scripts/npc-duty.js is attached to that object.",
-    "Damage feedback contract: fps.js, bots.js and grenade.js write victim.state.hitAt/hitDmg and where applicable hitFrom; hitDmg is actual HP lost. lastBy carries killer/weapon and badges into referee feed/UI.",
-    "Keep weapon IDs aligned across combat.yml, shop.yml, fps.js, extras.js, UI, hold.js and authored assets. First-person model IDs/offsets live in fps.js; rig configs under art/fp-arms-rig define poses/clips, with cfg_pistols.py generating the shared PM/Glock pose changes."
+    "Lobby board ray geometry is coupled: places/lobby/cells/x0z0.scene face points +X and its face bounds must match fps.js PANEL hit regions. Keep bench IDs containing 'bench'; attendant scene id duty-woman must match fps.js NPC_ID and scripts/npc-duty.js routing.",
+    "Bench seating is coordinated in scripts/fps.js: reserve state.benchSeat as <benchId>:<index> among three slots, temporarily apply SIT_OFFSET model offset and elevated capsule position, then restore benchModel and benchFrom when standing; preserve this state lifecycle.",
+    "Damage feedback contract: fps.js, bots.js and grenade.js write victim.state.hitAt/hitDmg and where applicable hitFrom; hitDmg is actual HP lost. Keep weapon IDs aligned across combat.yml, shop.yml, fps.js, extras.js, UI, hold.js and authored assets; first-person rig poses/offsets live in art/fp-arms-rig configs and generated per-gun JSON."
   ],
-  "basedOnManifest": "9eb3db6a22fce59ef06195ad82ba102650787482df3b6001ebac6c69fd05c001"
+  "basedOnManifest": "666629a740cd8c101f0b9d96de61d7d396d61da78e46403e1e4954e414c36f83"
 }
