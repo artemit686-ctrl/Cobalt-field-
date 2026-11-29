@@ -1,3 +1,5 @@
+import { XP, RANKS, rankOf, skinRank } from "./lib/ranks.js";
+import { SKIN_ORDER as RANK_SKINS } from "./lib/skins.js";
 import { knock, standUp, pushOf } from "./lib/ragdoll.js";
 import { holdBones, showWeapon, GUN_AT, M4_MODEL, M4_MAG } from "./lib/hold.js";
 // The soldier you are: the rifle on your eye (hip, red-dot ADS, recoil spring, sway, bob, reload dip),
@@ -240,6 +242,18 @@ const kit = (ctx) => ctx.place.state?.mode === "bomb" && Array.isArray(ctx.self.
 const BUY_SND = "cdn/moodboard-realistic-gritty/sfx-gun-shop-purchase-cash-click-and-gear-rattle.mp3";
 const NADES = ["he", "flash", "smoke", "molly"];
 function freshKit(s) { s.owned = [SHOP.pistol[s.team] ?? "pm"]; s.armor = 0; s.helmet = false; s.nades = {}; s.nadeSel = null; }
+function gainXp(ctx, n, why) { // ЗВАНИЯ: experience, and the rank-up moment when it crosses a line
+  const s = ctx.self.state, before = rankOf(s.xp ?? 0);
+  s.xp = (s.xp ?? 0) + n;
+  const after = rankOf(s.xp);
+  if (after > before) {
+    const sk = RANK_SKINS[after - 1];
+    s.rankUp = { at: ctx.now(), rank: after, skin: sk ?? null };
+    ctx.emit("playSound", { clip: "cdn/moodboard-realistic-gritty/sfx-military-rank-promotion-brass-fanfare-short.mp3", position: ctx.self.feetPosition, volume: 0.8 }, { audience: { player: ctx.self.id } });
+    ctx.emit("screenFlash", { color: "#ffd27a", duration: 0.35, intensity: 0.35 }, { audience: { player: ctx.self.id } });
+  }
+  s.xpPop = { n, why, at: ctx.now() };
+}
 function pay(s, n) { s.money = Math.max(0, Math.min(SHOP.maxMoney, (s.money ?? 0) + n)); }
 // once per round, before the respawn: a new match resets the purse; then the round's bonus; the dead lose their kit
 function econ(ctx) {
@@ -594,7 +608,7 @@ export function onInput(ctx, input) {
     if (input.pressed.pick) { const d = input.actionData?.pick ?? {}; if (d.aimAssist != null) { s.aimAssist = d.aimAssist === "max" ? "max" : !!d.aimAssist; return; } s.sel = { ...(s.sel ?? {}), ...d }; }
     if (input.pressed.play) { if (s.pick && s.team) s.menu = false; else s.sel = { ...(s.sel ?? {}), page: "type" }; } // Enter: back into a running fight, else the choice
     if (input.pressed.go) goFight(ctx);
-    if (input.pressed.skin) { const d = input.actionData?.skin ?? {}; if (d.w) s.skins = { ...(s.skins ?? {}), [d.w]: d.k ?? null }; }
+    if (input.pressed.skin) { const d = input.actionData?.skin ?? {}; if (d.w && rankOf(s.xp ?? 0) >= skinRank(RANK_SKINS, d.k)) s.skins = { ...(s.skins ?? {}), [d.w]: d.k ?? null }; }
     return;
   }
   if (input.pressed.menu) { s.menu = true; return; }
@@ -697,7 +711,7 @@ export function onInput(ctx, input) {
     t.state.hitAt = now;
     t.state.hitFrom = { x: ctx.self.feetPosition.x, z: ctx.self.feetPosition.z }; t.state.hitPow = pushOf(dmg);
     t.state.lastBy = { id: ctx.self.id, name: ctx.self.displayName ?? "Игрок", team: s.team, head };
-    s.hm = now; if (kill) { s.km = now; s.kills = (s.kills ?? 0) + 1; }
+    s.hm = now; if (kill) { s.km = now; s.kills = (s.kills ?? 0) + 1; gainXp(ctx, XP.kill + (head ? XP.head : 0), head ? "в голову" : "убийство"); }
     ctx.emit("fx", { position: hit.position, script: STRIKE, params: { normal: { x: -dir.x, y: -dir.y, z: -dir.z } } });
     ctx.emit("squash", { target: t.id, axis: "y", intensity: 0.06, duration: 0.12 });
     ctx.emit("playSound", { clip: SND.tick, position: ray.origin, volume: kill ? 0.9 : 0.55, pitch: head || kill ? 1.25 : 1 }, { audience: { player: ctx.self.id } });
@@ -729,6 +743,14 @@ export function update(ctx, dt) {
     for (const id of m.stage ?? []) if (ctx.getObject(id)) ctx.destroy(id); m.stage = null; m.menuSoldier = null;
     if (m.rainHidden) { m.rainHidden = false; ctx.self.hidden = (ctx.self.hidden ?? []).filter((h) => !MENU_HIDE.includes(h)); }
     ctx.view.camera = null; const vm = m.gunId && ctx.getObject(m.gunId); if (vm) vm.visible = true;
+  }
+  { // ЗВАНИЯ: a finished match pays experience once, to whoever fought in it
+    const P = ctx.place.state ?? {};
+    if (P.phase === "over" && s.team && P.startedAt != null && m.xpMatch !== P.startedAt) {
+      m.xpMatch = P.startedAt;
+      const w = P.wins ? (P.wins.blue > P.wins.red ? "blue" : P.wins.red > P.wins.blue ? "red" : null) : P.winner;
+      gainXp(ctx, w === s.team ? XP.win : XP.loss, w === s.team ? "победа" : "матч");
+    }
   }
   if (inLobby(ctx)) { // no rifle in the eye, none on the body, hands free
     for (const id of [m.gunId, m.handId, m.magId, m.rArmId]) if (id && ctx.getObject(id)) ctx.destroy(id); m.gunId = m.handId = m.magId = m.rArmId = null;
