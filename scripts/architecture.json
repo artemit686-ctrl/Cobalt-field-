@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "basedOnSpecVersion": 347,
-  "updatedAt": "2026-11-29T00:43:32.888Z",
-  "summary": "Cobalt Field is a multiplayer first-person team shooter with five combat maps, solo copies with bots, and a shared firing range. world.config.yaml wires the player, camera, menu/HUD, controls and arrival behavior; fps.js handles player combat and weapon views while referee.js and bots.js run match state and AI.",
+  "basedOnSpecVersion": 352,
+  "updatedAt": "2026-11-29T00:58:15.828Z",
+  "summary": "Cobalt Field is a multiplayer first-person team shooter with five combat maps, ephemeral solo copies with bots, and a shared firing range. world.config.yaml wires the player, camera, menu/HUD, controls and arrival behavior; fps.js handles player combat and weapon views while referee.js and bots.js run match state and AI.",
   "scriptPaths": [],
   "places": [
     "places/main/ (КОМПАУНД) and places/main-solo/ - stormy walled compound scenes; solo is an ephemeral per-player bot copy. Layout spans places/main/cells/* and places/main-solo/cells/*.",
@@ -13,13 +13,13 @@
     "places/range-solo/ (СТРЕЛЬБИЩЕ) - firing range with target lines, dynamic props and a place-local duel scoreboard; terrain uses scripts/terrain-range.js and there is no online twin."
   ],
   "roots": [
-    "world.config.yaml - multiplayer world entry, default main place, player/camera templates, arrival behavior, lighting, HUD, touch controls and nametag; inspect is bound to F and duel has a touch action.",
+    "world.config.yaml - multiplayer world entry, default main place, player/camera templates, arrival behavior, HUD, touch controls and nametag; console is bound to backtick; custom scripts/lighting.js is currently commented out.",
     "templates/player.js#player - shared spetsnaz soldier entry running humanoid-locomotion.js, player.js and fps.js, with third-person gun and magazine children.",
     "templates/camera.js#camera - custom look-oriented first-person camera running scripts/camera.js.",
     "places/<map>/config.yaml and -solo counterparts - combat terrain/material, spawn, atmosphere and scene-cell entries; range-solo config is its own terrain entry.",
     "places/<map>/sim.js and places/<map>-solo/sim.js - adapters to scripts/referee.js for combat places; places/range-solo/sim.js independently simulates targets, props and duels; root sim.js is empty.",
-    "scripts/ui.js - world menu/HUD, mode/map selection, bomb shop, skin picker, touch-button editor, combat/range minimaps, FPS counter and range duel overlay/button.",
-    "scripts/controls.js, scripts/lighting.js and ui/nametag.js - world-selected touch surface, lighting function and nametag renderer."
+    "scripts/ui.js - world menu/HUD, mode/map selection, bomb shop, skin picker, touch-button editor, combat/range minimaps, FPS counter, range duel overlay and command console.",
+    "scripts/controls.js and ui/nametag.js - world-selected touch surface and nametag renderer."
   ],
   "shared": [
     "scripts/lib/data/maps.yml and scripts/lib/data/modes.yml - combat map names/spawns/sites and mode/team/round rules; mirage is bomb-only; consumed through match.js by bots.js, referee.js, fps.js and ui.js.",
@@ -41,9 +41,9 @@
     "scripts/lib/fx.js - exports combat effect/sound assets and mappings; scripts/lib/hold.js exports body weapon rig/model helpers."
   ],
   "ownership": [
-    "scripts/fps.js - owns player weapon/ammo, recoil/reload/fire, bomb inventory/money/shop/armor/nade selection, hitscan, respawn and menu transitions; player.state.aimAssist stores the aim-assist mode.",
+    "scripts/fps.js - owns player weapon/ammo, recoil/reload/fire, bomb inventory/money/shop/armor/nade selection, hitscan, respawn, menu transitions and console state/commands; player.state.aimAssist stores aim-assist mode.",
     "scripts/fps.js - aim assist selects enemy player/bot/dummy targets, bends shot direction, reduces spread and pulls camera look; mode is false, ordinary on, or 'max'.",
-    "scripts/lib/armor.js - owns shared damage calculation: reduces raw hit damage against armor/helmet and writes victim hp and remaining armor; callers supply hit kind and pierce.",
+    "scripts/lib/armor.js - owns shared damage calculation: reduces raw hit damage against armor/helmet and writes victim hp and remaining armor; god state bypasses damage.",
     "scripts/grenade.js - owns spawned grenade lifecycle, collision/fuse detonation and per-type effects; writes blast-hit attribution and blindness/smoke/fire effects.",
     "scripts/lib/skins.js - owns skin definitions, weapon material slots and skinned-model transformation; selected skin keys live in player.state.skins, persisted by fps.js input handling.",
     "scripts/player.js - owns movement intent and breath/audio in player session; writes body velocity, jump, crouch/sprint and touch-pad preferences including inspect binding.",
@@ -57,11 +57,11 @@
     "scripts/ui.js pick actions update player.state.sel; go → scripts/fps.js goFight writes player.state.pick/menu and changes to selected map or <map>-solo; range routes to range-solo.",
     "Aim-assist menu button in scripts/ui.js sends pick.aimAssist → scripts/fps.js onInput stores player.state.aimAssist (off/on/'max'); fps.js aim targeting uses player, bot and dummy tags.",
     "world.config.yaml inspect (F/touch) → scripts/fps.js onInput starts inspect; fps.js update selects the rigged weapon's inspect clip or applies legacy inspect pose.",
+    "world.config.yaml console backtick and scripts/ui.js ~ button → fps.js onInput toggles player.state.con; cmd actions from console input/chips run fps.js commands and append player.state.conLog, which ui.js renders.",
+    "Console commands in fps.js mutate player weapon/ammo/health/armor/money/aim-assist/FPS state; cheats are limited to solo places or editors; armor and grenade damage paths honor god state.",
     "Range duel button sends action duel → scripts/fps.js onInput writes player.state.duelReq → places/range-solo/sim.js starts/counts/scores the duel and updates place.state.duel/record.",
     "places/<map>/sim.js or places/<map>-solo/sim.js → scripts/referee.js tick; referee reads player.state.pick and owns place match state, creating that combat place's bots brain.",
     "scripts/referee.js counts committed human seats and tagged team players; solo maps fill bot seats, while online phase uses blue/red human presence to decide lonely/waiting state.",
-    "places/range-solo/sim.js cadence/tick initializes range and spawns red dummy-tagged targets and props; fps.js hits targets as bots and range sim resets them after the range delay.",
-    "Range sim counts a dummy death's q.state.lastBy.id during a live duel, retains the best place.state.record and renders a physical board; scripts/ui.js reads duel/record for timer, scores, result and replay.",
     "scripts/referee.js writes place.state.phase/mode/seats/tickets/rounds/bomb/feed and lonely → scripts/ui.js HUD/wait banner; scripts/bots.js reads match state and map spawns/sites to fill solo seats and act."
   ],
   "behaviorFamilies": [
@@ -72,7 +72,7 @@
     "scripts/gen/building.js, sandbags.js and props.js - reusable compound buildings, tagged cover walls and battlefield props; parameters and placement rotation vary structures across main and main-solo.",
     "scripts/gen/mirage-kit.js - reusable dusty-town architectural/streetscape geometry for mirage and mirage-solo placements, varied by structure and placement parameters.",
     "scripts/lib/hold.js - shared two-hand third-person rig for player and bots, with weapon-specific authored models/offsets; bot crouch lowers body gun child.",
-    "art/fp-arms-rig/build.py and make_cfgs.py plus per-weapon JSON - builder/config family for seven skinned first-person arms-and-gun models (M4, AK-74, MP5, Saiga, PM, Glock, sniper), varied by gun parts, hand poses and animation keys; fps.js selects the viewmodel."
+    "art/fp-arms-rig/build.py and make_cfgs.py plus per-weapon JSON - builder/config family for seven skinned first-person arms-and-gun models (M4, AK-74, MP5, Saiga, PM, Glock, sniper), varied by gun parts, hand poses and animation keys; fps.js selects their weapon and action clips."
   ],
   "probableOrphans": [
     "scripts/gen/rifle.js - procedural third-person rifle geometry has no active caller; player/bot children use authored weapon models.",
@@ -82,12 +82,12 @@
     "world.assets/f0/~2fcdn~2fvalue.590e0131593676fd628682863e68c28a2c978e6c5ed8814e5063de735e3b0a9a.glb.yaml - former bot-body-lite model; current bots use the shared external spetsnaz model."
   ],
   "migrationNotes": [
-    "scripts/lib/data/maps.yml and modes.yml are runtime/selection sources; mirage is bombOnly, range is hidden from map selection and routes to places/range-solo with no online twin; bomb roundsToWin is 12.",
+    "scripts/lib/data/maps.yml and modes.yml are runtime/selection sources; mirage is bombOnly, range is hidden from map selection and routes to places/range-solo with no online twin.",
+    "Bomb mode in modes.yml is first to 7 wins, at most 12 rounds; referee ends at either threshold, so 6:6 is over as a draw; ui.js displays the round cap and draw banner.",
     "Online combat has no bot seats: solo combat places create bots; referee also recognizes tagged team players in the room census when determining online blue/red presence and lonely state.",
-    "Aim-assist mode is player state, not selection state: ui.js pick payload carries aimAssist and fps.js handles it before merging ordinary map/mode selection; modes cycle off → on → max → off.",
+    "Console input uses the configured backtick key (UI also offers a ~ button); fps.js owns command state and cheat effects. Health/ammo/god/give/money/aim cheats are restricted to solo or editor players.",
     "Bomb shop/economy is bomb-mode-only and sourced from shop.yml; referee owns round freeze/buyUntil while fps.js maintains each player's purse, kit and selected grenade; bots get their own round loadouts.",
-    "Armor mitigation is centralized in lib/armor.js: raw damage, head flag and sniper pierce are inputs; hp and armor are mutated there. Grenade blast damage also uses this shared path.",
     "Range duel state belongs to places/range-solo: duel requests start a countdown, live target deaths attributed by lastBy score the duel, and place-local record is read by UI and spawned board."
   ],
-  "basedOnManifest": "03c0964676d958d3669ad971a8cc3f843e25b0d56582600985b974535803146b"
+  "basedOnManifest": "0a35bf66de81c310a349443e401b8fa0c292d8a688b5aed9ec41d8d08c8222e0"
 }
