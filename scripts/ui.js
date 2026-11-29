@@ -103,6 +103,7 @@ function mainMenu(ctx, P, people, s) {
       <div class="mm-title" style="font-size:min(44px,8.5vw,7vh);font-weight:900;letter-spacing:4px;line-height:1.05;margin:4px 0">COBALT<br>FIELD</div>
       <div style="width:220px;height:2px;background:linear-gradient(90deg,oklch(0.72 0.17 30),transparent);margin:1vh 0 2.2vh"></div>
       <div class="mm-btns">${inFight ? btn("▶ ПРОДОЛЖИТЬ", `onpointerdown="padDown(event,'play')" onpointerup="padUp(event,'play')" onpointercancel="padUp(event,'play')"`, true) + btn("⚔ СМЕНИТЬ РЕЖИМ", pick({ page: "type" })) : btn("▶ ИГРАТЬ", pick({ page: "type" }), true)}
+      ${btn("🚇 ЛОББИ", `onclick="sendAction('pick', { map: 'lobby', page: null });sendAction('go')"`)}
       ${btn("🎨 СКИНЫ", pick({ page: "skins" }))}
       ${btn(`🎯 ПОМОЩЬ В ПРИЦЕЛЕ: ${s.aimAssist === false ? "ВЫКЛ" : s.aimAssist === "max" ? "999 🔥" : "ВКЛ"}`, pick({ aimAssist: s.aimAssist === false ? true : s.aimAssist === "max" ? false : "max" }))}
       ${btn("⚙ КНОПКИ", `onclick="padDown(event,'play');padUp(event,'play');padSet({ edit: true })"`)}
@@ -149,6 +150,15 @@ function minimap(ctx, player, P, s, me) {
 export default function render(ctx, player) {
   const P = ctx.place.state ?? {}, s = player.state ?? {}, now = ctx.now();
   if (s.menu !== false) return mainMenu(ctx, P, ctx.place.players?.length ?? 1, s);
+  if (String(ctx.place.mintedFrom ?? player.place ?? "") === "lobby") { // ЛОББИ: the metro, no fight HUD
+    const n = ctx.place.players?.length ?? 1;
+    let h = `<div style="position:fixed;inset:0;pointer-events:none;font-family:inherit;color:#f3ead8;text-shadow:0 1px 3px #000">`;
+    h += `<button onpointerdown="padDown(event,'menu')" onpointerup="padUp(event,'menu')" onpointercancel="padUp(event,'menu')" style="pointer-events:auto;touch-action:none;position:absolute;top:10px;left:14px;background:#1a160fcc;border:1px solid #c8b08a88;color:#f3ead8;font-size:12px;font-weight:800;letter-spacing:1px;padding:7px 12px;font-family:inherit">☰ МЕНЮ</button>`;
+    h += `<div style="position:absolute;top:10px;left:50%;transform:translateX(-50%);background:#0d2a6bdd;border:2px solid #e8eef8;border-radius:6px;padding:5px 18px;text-align:center"><div style="font-size:16px;font-weight:900;letter-spacing:3px">Ⓜ КОБАЛЬТОВАЯ</div><div style="font-size:11px;opacity:.85;letter-spacing:1px">лобби · без оружия · здесь: ${n}</div></div>`;
+    h += `<div class="tpad" style="display:none"></div><style>@media (pointer:coarse){#lb-jump{display:flex!important}}</style><button id="lb-jump" onpointerdown="padDown(event,'jump')" onpointerup="padUp(event,'jump')" onpointercancel="padUp(event,'jump')" style="display:none;pointer-events:auto;touch-action:none;position:absolute;right:max(70px,9vw);bottom:12vh;width:74px;height:74px;border-radius:50%;background:oklch(0.22 0.02 80 / 0.6);border:2px solid oklch(0.8 0.08 80 / 0.8);color:#f3ead8;font-weight:800;font-size:12px;align-items:center;justify-content:center;font-family:inherit">ПРЫЖОК</button>`;
+    if (s.nearFox) h += `<button onpointerdown="padDown(event,'pet')" onpointerup="padUp(event,'pet')" onpointercancel="padUp(event,'pet')" style="pointer-events:auto;touch-action:none;position:absolute;left:50%;top:66%;transform:translateX(-50%);background:oklch(0.62 0.16 350 / 0.85);border:2px solid #ffd6e6;border-radius:22px;color:#fff;font-size:15px;font-weight:800;padding:10px 22px;font-family:inherit">🦊 ПОГЛАДИТЬ ЛИСИЧКУ</button>`;
+    return h + `</div>`;
+  }
   const me = s.team ?? "blue", them = me === "blue" ? "red" : "blue";
   const M = MODES[P.mode] ?? MODES.tdm3, bombMode = P.mode === "bomb";
   const wins = P.wins ?? { blue: 0, red: 0 }, tk = P.tickets ?? { blue: 20, red: 20 }, max = M.tickets ?? 20;

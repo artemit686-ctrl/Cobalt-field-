@@ -362,8 +362,19 @@ function throwNade(ctx, ray) {
 }
 
 // В БОЙ: the picked map and mode. Online is the map's shared place, offline its "-solo" copy (you and bots alone)
+// ЛОББИ: the metro station everyone shares, no weapons (creator's ask, 2026-11-29)
+const inLobby = (ctx) => String(ctx.place.mintedFrom ?? ctx.place.id ?? "") === "lobby";
+function goLobby(ctx) {
+  const s = ctx.self.state, m = g(ctx);
+  s.sel = { ...(s.sel ?? {}), page: null }; s.menu = false; s.use = false; s.shop = false;
+  s.pick = null; s.team = null; m.placedTeam = null; m.round = null;
+  if (inLobby(ctx)) return;
+  const r = ctx.cross(ctx.self, "+lobby");
+  if (!r?.crossed) { s.menu = true; ctx.log("cross refused", "lobby", r?.verdict); }
+}
 function goFight(ctx) {
   const s = ctx.self.state, m = g(ctx), sel = s.sel ?? {};
+  if (sel.map === "lobby") return goLobby(ctx);
   const map = MAPS[sel.map]?.ready ? sel.map : "main", mode = MODES[sel.mode] ? sel.mode : "tdm3", online = !!sel.online;
   const target = map === "range" ? "range-solo" : online ? map : map + "-solo"; // the range has one shared place, never an online twin
   s.pick = { map, mode, online, at: ctx.now() };
@@ -588,6 +599,7 @@ export function onInput(ctx, input) {
     return;
   }
   if (input.pressed.menu) { s.menu = true; return; }
+  if (inLobby(ctx)) { if (input.pressed.pet) petFox(ctx); return; } // the lobby: hands empty, nothing fires
   // USE (E / the on-screen button): held to plant or defuse the bomb
   if (input.pressed.use && !s.use) s.use = true;
   if (input.released.use && s.use) s.use = false;
@@ -719,6 +731,13 @@ export function update(ctx, dt) {
     if (m.rainHidden) { m.rainHidden = false; ctx.self.hidden = (ctx.self.hidden ?? []).filter((h) => !MENU_HIDE.includes(h)); }
     ctx.view.camera = null; const vm = m.gunId && ctx.getObject(m.gunId); if (vm) vm.visible = true;
   }
+  if (inLobby(ctx)) { // no rifle in the eye, none on the body, hands free
+    for (const id of [m.gunId, m.handId, m.magId, m.rArmId]) if (id && ctx.getObject(id)) ctx.destroy(id); m.gunId = m.handId = m.magId = m.rArmId = null;
+    const tp = ctx.getObject(ctx.self.id + "/gun"); if (tp && tp.visible !== false) tp.visible = false;
+    if (!m.lobbyHands) { m.lobbyHands = true; ctx.self.bones = null; } m.tpWeapon = null;
+    if (s.dead) { s.dead = false; s.hp = C.hp; standUp(ctx.self); }
+    return;
+  } else if (m.lobbyHands) { m.lobbyHands = false; ctx.self.bones = holdBones(ctx.self.id, { Spine1: { visibleInFirstPerson: false }, "mixamorig:Spine1": { visibleInFirstPerson: false }, Spine01: { visibleInFirstPerson: false } }); const tp = ctx.getObject(ctx.self.id + "/gun"); if (tp) tp.visible = true; }
   // the rifle others see on my body follows the weapon in my hands
   const skin = s.skins?.[s.weapon] ?? null, tpKey = s.weapon + "|" + skin;
   if (m.tpWeapon !== tpKey && ctx.getObject(ctx.self.id + "/gun")) { m.tpWeapon = tpKey; showWeapon(ctx, ctx.self.id, s.weapon, skin); }
