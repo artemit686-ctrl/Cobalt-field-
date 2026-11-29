@@ -15,7 +15,7 @@ const METAL = /^(M4_D|steel|steel_worn|steel_blued|steel_tenifer|Barrely-Dark|Da
 const POLY = /^(polymer.*|plum_polymer|Wood|bakelite.*|paint_white|paint_red)$/;
 const SLOTS = {
   m4: ["M4_D"], ak74: ["steel", "steel_worn", "plum_polymer", "polymer_black"], mp5: ["steel", "steel_worn", "polymer_black"],
-  saiga: ["steel", "steel_worn", "polymer_black"], glock: ["steel_tenifer", "steel_worn", "polymer", "polymer_edge", "polymer_stippled"],
+  saiga: ["steel", "steel_worn", "polymer_black"], val: ["steel", "steel_worn", "polymer_black"], glock: ["steel_tenifer", "steel_worn", "polymer", "polymer_edge", "polymer_stippled"],
   pm: ["steel_blued", "steel_worn", "bakelite_checkered", "bakelite_worn", "bakelite_smooth"], sniper: ["DarkPlastic", "Barrely-Dark", "Wood", "DarkPlastic.002", "DarkerPlastic", "DarkPlastic.003"],
 };
 // a model (a /cdn/ path or { id, offset }) wearing the skin; no skin = the model untouched

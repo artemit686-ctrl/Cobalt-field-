@@ -37,6 +37,16 @@ ak74:              # АК-74М: a touch slower, a heavier hit (her picks, 2026-1
   spreadHip: 2.4
   spreadAds: 0.3
   reloadMs: 2100
+val:               # АС «ВАЛ»: 9x39, quiet, heavy close hits, 20 rounds (her picks, 2026-11-29)
+  mag: 20
+  reserve: 200
+  rateMs: 75
+  dmg: 38
+  headDmg: 120
+  range: 160
+  spreadHip: 2.2
+  spreadAds: 0.35
+  reloadMs: 2000
 pm:                # ПМ: 8 rounds, slow and soft (her picks)
   mag: 8
   reserve: 64
