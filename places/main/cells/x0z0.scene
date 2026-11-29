@@ -202,26 +202,32 @@ object/x5494ac34a82db643/26:
   rotation: 75
   tags: [cover-hard]
 object/x5494ac34a82db643/27:
+  castShadow: false
   feetPosition: {x: -12, y: 6.345065279757068e-20, z: 0}
   id: object/x5494ac34a82db643/27
   material: {roughness: 0.85}
   physics: static
   primitive: {kind: scripted, params: {kind: barrier, len: 3}, script: scripts/gen/props.js}
   rotation: 0
+  visibleRange: {max: 120}
 object/x5494ac34a82db643/28:
+  castShadow: false
   feetPosition: {x: 12, y: 0.000004788452503911699, z: -8}
   id: object/x5494ac34a82db643/28
   material: {roughness: 0.85}
   physics: static
   primitive: {kind: scripted, params: {kind: barrier, len: 3}, script: scripts/gen/props.js}
   rotation: 0
+  visibleRange: {max: 120}
 object/x5494ac34a82db643/29:
+  castShadow: false
   feetPosition: {x: -3, y: 9.792518312560276e-14, z: -18}
   id: object/x5494ac34a82db643/29
   material: {roughness: 0.85}
   physics: static
   primitive: {kind: scripted, params: {kind: barrier, len: 3}, script: scripts/gen/props.js}
   rotation: 90
+  visibleRange: {max: 120}
 object/x5494ac34a82db643/3:
   feetPosition: {x: 6, y: 9.695952490362558e-9, z: 25}
   id: object/x5494ac34a82db643/3
@@ -231,40 +237,50 @@ object/x5494ac34a82db643/3:
   state: {axis: x, len: 5}
   tags: [cover]
 object/x5494ac34a82db643/30:
+  castShadow: false
   feetPosition: {x: 4, y: 9.794871736926578e-10, z: 17}
   id: object/x5494ac34a82db643/30
   material: {roughness: 0.85}
   physics: static
   primitive: {kind: scripted, params: {kind: barrier, len: 3}, script: scripts/gen/props.js}
   rotation: 90
+  visibleRange: {max: 120}
 object/x5494ac34a82db643/31:
+  castShadow: false
   feetPosition: {x: -24, y: -0.00024309833153107524, z: 20}
   id: object/x5494ac34a82db643/31
   material: {roughness: 0.85}
   physics: static
   primitive: {kind: scripted, params: {kind: barrier, len: 3}, script: scripts/gen/props.js}
   rotation: 30
+  visibleRange: {max: 120}
 object/x5494ac34a82db643/32:
+  castShadow: false
   feetPosition: {x: 24, y: 0.0312321969254939, z: -14}
   id: object/x5494ac34a82db643/32
   material: {roughness: 0.85}
   physics: static
   primitive: {kind: scripted, params: {kind: barrier, len: 3}, script: scripts/gen/props.js}
   rotation: -30
+  visibleRange: {max: 120}
 object/x5494ac34a82db643/33:
+  castShadow: false
   feetPosition: {x: 14, y: 0.03444238906670732, z: 40}
   id: object/x5494ac34a82db643/33
   material: {roughness: 0.85}
   physics: static
   primitive: {kind: scripted, params: {kind: barrier, len: 3}, script: scripts/gen/props.js}
   rotation: 0
+  visibleRange: {max: 120}
 object/x5494ac34a82db643/34:
+  castShadow: false
   feetPosition: {x: -14, y: 0.16239898668641417, z: -44}
   id: object/x5494ac34a82db643/34
   material: {roughness: 0.85}
   physics: static
   primitive: {kind: scripted, params: {kind: barrier, len: 3}, script: scripts/gen/props.js}
   rotation: 0
+  visibleRange: {max: 120}
 object/x5494ac34a82db643/35:
   feetPosition: {x: -20, y: -2.3247455141459396e-19, z: -15}
   id: object/x5494ac34a82db643/35
@@ -334,32 +350,29 @@ object/x5494ac34a82db643/44:
   physics: static
   primitive: {kind: scripted, params: {h: 0.9, kind: barrel, r: 0.3}, script: scripts/gen/props.js}
 object/x5494ac34a82db643/45:
-  children: [{feetPosition: {x: 0, y: 0.9, z: 0.3}, material: {color: "#1d1a18", roughness: 1}, primitive: {depth: 2.1, height: 0.6, kind: box, width: 1.7}}]
-  children.child-0: null
   feetPosition: {x: -8, y: -0.0004950829096344485, z: -33}
   id: object/x5494ac34a82db643/45
   material: {roughness: 0.85}
   physics: static
   primitive: {kind: scripted, params: {kind: wreck}, script: scripts/gen/props.js}
   rotation: 20
+  visibleRange: {max: 160}
 object/x5494ac34a82db643/46:
-  children: [{feetPosition: {x: 0, y: 0.9, z: 0.3}, material: {color: "#1d1a18", roughness: 1}, primitive: {depth: 2.1, height: 0.6, kind: box, width: 1.7}}]
-  children.child-0: null
   feetPosition: {x: 10, y: 0.003669319195231049, z: 33}
   id: object/x5494ac34a82db643/46
   material: {roughness: 0.85}
   physics: static
   primitive: {kind: scripted, params: {kind: wreck}, script: scripts/gen/props.js}
   rotation: -15
+  visibleRange: {max: 160}
 object/x5494ac34a82db643/47:
-  children: [{feetPosition: {x: 0, y: 0.9, z: 0.3}, material: {color: "#1d1a18", roughness: 1}, primitive: {depth: 2.1, height: 0.6, kind: box, width: 1.7}}]
-  children.child-0: null
   feetPosition: {x: 25, y: 0.15148284190459185, z: -38}
   id: object/x5494ac34a82db643/47
   material: {roughness: 0.85}
   physics: static
   primitive: {kind: scripted, params: {kind: wreck}, script: scripts/gen/props.js}
   rotation: 70
+  visibleRange: {max: 160}
 object/x5494ac34a82db643/5:
   feetPosition: {x: -8, y: 5.08329353229291e-17, z: -12}
   id: object/x5494ac34a82db643/5
@@ -400,187 +413,19 @@ object/x5494ac34a82db643/9:
   rotation: 90
   state: {axis: z, len: 4}
   tags: [cover]
-perimeter-cap-2:
-  feetPosition: {x: -58, y: 5, z: 0}
-  id: perimeter-cap-2
-  material: {kind: scripted, params: {scale: 0.5, tint: 4287331697}, script: scripts/concrete-material.js}
-  primitive: {depth: 156.9, height: 0.25, kind: box, width: 0.8999999999999999}
-  tags: [perimeter]
-perimeter-cap-3:
-  feetPosition: {x: 58, y: 5, z: 0}
-  id: perimeter-cap-3
-  material: {kind: scripted, params: {scale: 0.5, tint: 4287331697}, script: scripts/concrete-material.js}
-  primitive: {depth: 156.9, height: 0.25, kind: box, width: 0.8999999999999999}
-  tags: [perimeter]
-perimeter-post-24:
-  feetPosition: {x: -57.55, y: -2, z: -63}
-  id: perimeter-post-24
-  material: {kind: scripted, params: {scale: 0.5, tint: 4288647039}, script: scripts/concrete-material.js}
-  primitive: {depth: 0.7, height: 7.1, kind: box, width: 0.4}
-  tags: [perimeter]
-perimeter-post-25:
-  feetPosition: {x: 57.55, y: -2, z: -63}
-  id: perimeter-post-25
-  material: {kind: scripted, params: {scale: 0.5, tint: 4288647039}, script: scripts/concrete-material.js}
-  primitive: {depth: 0.7, height: 7.1, kind: box, width: 0.4}
-  tags: [perimeter]
-perimeter-post-26:
-  feetPosition: {x: -57.55, y: -2, z: -53}
-  id: perimeter-post-26
-  material: {kind: scripted, params: {scale: 0.5, tint: 4288647039}, script: scripts/concrete-material.js}
-  primitive: {depth: 0.7, height: 7.1, kind: box, width: 0.4}
-  tags: [perimeter]
-perimeter-post-27:
-  feetPosition: {x: 57.55, y: -2, z: -53}
-  id: perimeter-post-27
-  material: {kind: scripted, params: {scale: 0.5, tint: 4288647039}, script: scripts/concrete-material.js}
-  primitive: {depth: 0.7, height: 7.1, kind: box, width: 0.4}
-  tags: [perimeter]
-perimeter-post-28:
-  feetPosition: {x: -57.55, y: -2, z: -43}
-  id: perimeter-post-28
-  material: {kind: scripted, params: {scale: 0.5, tint: 4288647039}, script: scripts/concrete-material.js}
-  primitive: {depth: 0.7, height: 7.1, kind: box, width: 0.4}
-  tags: [perimeter]
-perimeter-post-29:
-  feetPosition: {x: 57.55, y: -2, z: -43}
-  id: perimeter-post-29
-  material: {kind: scripted, params: {scale: 0.5, tint: 4288647039}, script: scripts/concrete-material.js}
-  primitive: {depth: 0.7, height: 7.1, kind: box, width: 0.4}
-  tags: [perimeter]
-perimeter-post-30:
-  feetPosition: {x: -57.55, y: -2, z: -33}
-  id: perimeter-post-30
-  material: {kind: scripted, params: {scale: 0.5, tint: 4288647039}, script: scripts/concrete-material.js}
-  primitive: {depth: 0.7, height: 7.1, kind: box, width: 0.4}
-  tags: [perimeter]
-perimeter-post-31:
-  feetPosition: {x: 57.55, y: -2, z: -33}
-  id: perimeter-post-31
-  material: {kind: scripted, params: {scale: 0.5, tint: 4288647039}, script: scripts/concrete-material.js}
-  primitive: {depth: 0.7, height: 7.1, kind: box, width: 0.4}
-  tags: [perimeter]
-perimeter-post-32:
-  feetPosition: {x: -57.55, y: -2, z: -23}
-  id: perimeter-post-32
-  material: {kind: scripted, params: {scale: 0.5, tint: 4288647039}, script: scripts/concrete-material.js}
-  primitive: {depth: 0.7, height: 7.1, kind: box, width: 0.4}
-  tags: [perimeter]
-perimeter-post-33:
-  feetPosition: {x: 57.55, y: -2, z: -23}
-  id: perimeter-post-33
-  material: {kind: scripted, params: {scale: 0.5, tint: 4288647039}, script: scripts/concrete-material.js}
-  primitive: {depth: 0.7, height: 7.1, kind: box, width: 0.4}
-  tags: [perimeter]
-perimeter-post-34:
-  feetPosition: {x: -57.55, y: -2, z: -13}
-  id: perimeter-post-34
-  material: {kind: scripted, params: {scale: 0.5, tint: 4288647039}, script: scripts/concrete-material.js}
-  primitive: {depth: 0.7, height: 7.1, kind: box, width: 0.4}
-  tags: [perimeter]
-perimeter-post-35:
-  feetPosition: {x: 57.55, y: -2, z: -13}
-  id: perimeter-post-35
-  material: {kind: scripted, params: {scale: 0.5, tint: 4288647039}, script: scripts/concrete-material.js}
-  primitive: {depth: 0.7, height: 7.1, kind: box, width: 0.4}
-  tags: [perimeter]
-perimeter-post-36:
-  feetPosition: {x: -57.55, y: -2, z: -3}
-  id: perimeter-post-36
-  material: {kind: scripted, params: {scale: 0.5, tint: 4288647039}, script: scripts/concrete-material.js}
-  primitive: {depth: 0.7, height: 7.1, kind: box, width: 0.4}
-  tags: [perimeter]
-perimeter-post-37:
-  feetPosition: {x: 57.55, y: -2, z: -3}
-  id: perimeter-post-37
-  material: {kind: scripted, params: {scale: 0.5, tint: 4288647039}, script: scripts/concrete-material.js}
-  primitive: {depth: 0.7, height: 7.1, kind: box, width: 0.4}
-  tags: [perimeter]
-perimeter-post-38:
-  feetPosition: {x: -57.55, y: -2, z: 7}
-  id: perimeter-post-38
-  material: {kind: scripted, params: {scale: 0.5, tint: 4288647039}, script: scripts/concrete-material.js}
-  primitive: {depth: 0.7, height: 7.1, kind: box, width: 0.4}
-  tags: [perimeter]
-perimeter-post-39:
-  feetPosition: {x: 57.55, y: -2, z: 7}
-  id: perimeter-post-39
-  material: {kind: scripted, params: {scale: 0.5, tint: 4288647039}, script: scripts/concrete-material.js}
-  primitive: {depth: 0.7, height: 7.1, kind: box, width: 0.4}
-  tags: [perimeter]
-perimeter-post-40:
-  feetPosition: {x: -57.55, y: -2, z: 17}
-  id: perimeter-post-40
-  material: {kind: scripted, params: {scale: 0.5, tint: 4288647039}, script: scripts/concrete-material.js}
-  primitive: {depth: 0.7, height: 7.1, kind: box, width: 0.4}
-  tags: [perimeter]
-perimeter-post-41:
-  feetPosition: {x: 57.55, y: -2, z: 17}
-  id: perimeter-post-41
-  material: {kind: scripted, params: {scale: 0.5, tint: 4288647039}, script: scripts/concrete-material.js}
-  primitive: {depth: 0.7, height: 7.1, kind: box, width: 0.4}
-  tags: [perimeter]
-perimeter-post-42:
-  feetPosition: {x: -57.55, y: -2, z: 27}
-  id: perimeter-post-42
-  material: {kind: scripted, params: {scale: 0.5, tint: 4288647039}, script: scripts/concrete-material.js}
-  primitive: {depth: 0.7, height: 7.1, kind: box, width: 0.4}
-  tags: [perimeter]
-perimeter-post-43:
-  feetPosition: {x: 57.55, y: -2, z: 27}
-  id: perimeter-post-43
-  material: {kind: scripted, params: {scale: 0.5, tint: 4288647039}, script: scripts/concrete-material.js}
-  primitive: {depth: 0.7, height: 7.1, kind: box, width: 0.4}
-  tags: [perimeter]
-perimeter-post-44:
-  feetPosition: {x: -57.55, y: -2, z: 37}
-  id: perimeter-post-44
-  material: {kind: scripted, params: {scale: 0.5, tint: 4288647039}, script: scripts/concrete-material.js}
-  primitive: {depth: 0.7, height: 7.1, kind: box, width: 0.4}
-  tags: [perimeter]
-perimeter-post-45:
-  feetPosition: {x: 57.55, y: -2, z: 37}
-  id: perimeter-post-45
-  material: {kind: scripted, params: {scale: 0.5, tint: 4288647039}, script: scripts/concrete-material.js}
-  primitive: {depth: 0.7, height: 7.1, kind: box, width: 0.4}
-  tags: [perimeter]
-perimeter-post-46:
-  feetPosition: {x: -57.55, y: -2, z: 47}
-  id: perimeter-post-46
-  material: {kind: scripted, params: {scale: 0.5, tint: 4288647039}, script: scripts/concrete-material.js}
-  primitive: {depth: 0.7, height: 7.1, kind: box, width: 0.4}
-  tags: [perimeter]
-perimeter-post-47:
-  feetPosition: {x: 57.55, y: -2, z: 47}
-  id: perimeter-post-47
-  material: {kind: scripted, params: {scale: 0.5, tint: 4288647039}, script: scripts/concrete-material.js}
-  primitive: {depth: 0.7, height: 7.1, kind: box, width: 0.4}
-  tags: [perimeter]
-perimeter-post-48:
-  feetPosition: {x: -57.55, y: -2, z: 57}
-  id: perimeter-post-48
-  material: {kind: scripted, params: {scale: 0.5, tint: 4288647039}, script: scripts/concrete-material.js}
-  primitive: {depth: 0.7, height: 7.1, kind: box, width: 0.4}
-  tags: [perimeter]
-perimeter-post-49:
-  feetPosition: {x: 57.55, y: -2, z: 57}
-  id: perimeter-post-49
-  material: {kind: scripted, params: {scale: 0.5, tint: 4288647039}, script: scripts/concrete-material.js}
-  primitive: {depth: 0.7, height: 7.1, kind: box, width: 0.4}
-  tags: [perimeter]
 perimeter-wall-2:
   feetPosition: {x: -58, y: -2, z: 0}
   id: perimeter-wall-2
   material: {kind: scripted, params: {scale: 0.5, tint: 4289831569}, script: scripts/concrete-material.js}
   physics: static
-  primitive: {depth: 156.6, height: 7, kind: box, width: 0.6}
+  primitive: {kind: scripted, params: {axis: z, cap: [156.9, 0.25, 0.9], h: 7, in: 1, kind: wall, len: 156.6, "off": 0.45, pd: 0.4, ph: 7.1, posts: [-73, -63, -53, -43, -33, -23, -13, -3, 7, 17, 27, 37, 47, 57, 67], pw: 0.7, t: 0.6}, script: scripts/gen/props.js}
   tags: [perimeter]
 perimeter-wall-3:
   feetPosition: {x: 58, y: -2, z: 0}
   id: perimeter-wall-3
   material: {kind: scripted, params: {scale: 0.5, tint: 4289831569}, script: scripts/concrete-material.js}
   physics: static
-  primitive: {depth: 156.6, height: 7, kind: box, width: 0.6}
+  primitive: {kind: scripted, params: {axis: z, cap: [156.9, 0.25, 0.9], h: 7, in: -1, kind: wall, len: 156.6, "off": 0.45, pd: 0.4, ph: 7.1, posts: [-73, -63, -53, -43, -33, -23, -13, -3, 7, 17, 27, 37, 47, 57, 67], pw: 0.7, t: 0.6}, script: scripts/gen/props.js}
   tags: [perimeter]
 squad-brain:
   behavior: scripts/bots.js
@@ -590,7 +435,7 @@ squad-brain:
 storm-rain:
   audio: {bus: Ambience, clip: cdn/sfx-heavy-rain-on-stone-and-leaves-steady-downpour-loop.mp3, gain: 0.2, loop: true, spatial: false}
   feetPosition: {x: 0, z: 0}
-  fx: {script: "fx follow=camera\npop drops n=?ultra:20000|high:9000|medium:1500|low:0|1500 on=box(36,1,36).c(14) wrap=36;0;36 life=1.5..1.8 v=<0,-9.5,0>+wind()*.8+sdir()*.2 size=.012..0.02\n  col=oklch(.86 .02 250) a=0>.2:.5>.8:.5>0 sz=$size floor=die collide=die r=sprite(droplet,alpha,velocity,.03)\npop splash on=@drops?(?ultra:0.35|high:0.25|0) burst=1 life=.15..0.25 v=<0,1,0>*(.6..1.2)+sdir()*(.3..0.6) size=.01..0.02 acc=grav()*.6+drag(2)\n  col=oklch(.9 .02 250) a=.5>0 sz=$size*(1>1.8) r=sprite(soft-disc,alpha)\npop mist n=?ultra:60|high:30|0 on=box(50,3,50).c(1) wrap=50;3;50 life=6..10 v=wind()*.4 size=4..7 acc=curl(.2)*.3 col=oklch(.75 .015 240) a=0>.08:.3>.7:.15>0 sz=$size r=sprite(smoke-puff,alpha)"}
+  fx: {script: "fx follow=camera\npop drops n=?low:0|ultra:20000|high:9000|mobile:700|medium:1500|1500 on=box(36,1,36).c(14) wrap=36;0;36 life=1.5..1.8 v=<0,-9.5,0>+wind()*.8+sdir()*.2 size=.012..0.02\n  col=oklch(.86 .02 250) a=0>.2:.5>.8:.5>0 sz=$size floor=die collide=die r=sprite(droplet,alpha,velocity,.03)\npop splash on=@drops?(?ultra:0.35|high:0.25|0) burst=1 life=.15..0.25 v=<0,1,0>*(.6..1.2)+sdir()*(.3..0.6) size=.01..0.02 acc=grav()*.6+drag(2)\n  col=oklch(.9 .02 250) a=.5>0 sz=$size*(1>1.8) r=sprite(soft-disc,alpha)\npop mist n=?ultra:60|high:30|0 on=box(50,3,50).c(1) wrap=50;3;50 life=6..10 v=wind()*.4 size=4..7 acc=curl(.2)*.3 col=oklch(.75 .015 240) a=0>.08:.3>.7:.15>0 sz=$size r=sprite(smoke-puff,alpha)"}
   id: storm-rain
   tags: [weather]
 valley-wind:
