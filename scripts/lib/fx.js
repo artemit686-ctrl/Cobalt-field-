@@ -28,9 +28,14 @@ export const GUN_SND_NEW = {
 };
 // until then: the two shots already made, each gun its own pitch (heavier = lower)
 const CRACK = G + "sfx-rifle-shot-sharp-crack.mp3", BOOM = G + "sfx-sniper-rifle-shot-heavy-boom.mp3";
+Object.assign(GUN_SND_NEW, { // the creator's new guns (2026-11-29)
+  pkm: "cdn/moodboard-realistic-gritty/sfx-pkm-machine-gun-single-shot-heavy-7-62.mp3",
+  obrez: "cdn/moodboard-realistic-gritty/sfx-sawn-off-shotgun-blast-loud-boom.mp3",
+  ksvk: "cdn/moodboard-realistic-gritty/sfx-anti-materiel-rifle-12-7mm-shot-huge-crack.mp3",
+});
 export const GUN_SND = GUN_SND_NEW; // all seven serve now (checked 2026-11-28 22:36); CRACK/BOOM stay as spares
-export const GUN_PITCH = { m4: 1, ak74: 1, mp5: 1, saiga: 1, pm: 1, glock: 1, sniper: 1 };
-export const GUN_VOL = { m4: 0.95, ak74: 1, mp5: 0.85, saiga: 1, pm: 0.8, glock: 0.82, sniper: 1 }; // her picks
+export const GUN_PITCH = { m4: 1, ak74: 1, mp5: 1, saiga: 1, pm: 1, glock: 1, sniper: 1, pkm: 1, obrez: 1, ksvk: 1 };
+export const GUN_VOL = { m4: 0.95, ak74: 1, mp5: 0.85, saiga: 1, pm: 0.8, glock: 0.82, sniper: 1, pkm: 1, obrez: 1, ksvk: 1 }; // her picks
 export const SND = {
   sniper: "cdn/moodboard-realistic-gritty/sfx-sniper-rifle-shot-heavy-boom.mp3",
   bolt: "cdn/moodboard-realistic-gritty/sfx-bolt-action-rifle-cycle-click-clack.mp3",
