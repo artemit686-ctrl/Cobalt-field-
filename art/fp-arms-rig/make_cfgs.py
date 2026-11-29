@@ -56,7 +56,10 @@ RIFLES = {
           "rackL": {"c": [0.01, 0.08, -0.07], "d": [1, -0.35, 0], "n": [0, -1, 0]}, "vestL": {"c": [-0.02, -0.36, 0.1], "d": [0.2, -1, 0], "n": [0.3, 0, 1]}}),
 }
 STANCE = {"ak74": {"R": [0.05, -0.18, 0.02]}, "saiga": {"R": [0.05, -0.18, 0.02]}, "mp5": {"R": [0.05, -0.08, 0.02]}}   # the rifles' shoulders: bladed, left elbow bent, the right hand close under the eye
-for w, a in RIFLES.items(): json.dump({**rifle(w, a["sec"], a, rack=a["rack"]), "shoulders": [0.06, 0.36, -0.30, -30], "shoulderOff": STANCE[w]}, open(f"{D}/{w}.json", "w"), indent=1)
+HAND_TUNED = {"ak74", "mp5", "saiga"}   # authored by hand in their .json from the eye proofs; regenerating would undo it
+for w, a in RIFLES.items():
+    if w in HAND_TUNED: continue
+    json.dump({**rifle(w, a["sec"], a, rack=a["rack"]), "shoulders": [0.06, 0.36, -0.30, -30], "shoulderOff": STANCE[w]}, open(f"{D}/{w}.json", "w"), indent=1)
 # the pistols: both hands on the grip, the left wrapping the right; reload drops the mag free
 def pistol(w, sec, a):
     k = sec / 1.7
