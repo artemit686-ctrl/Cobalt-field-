@@ -54,3 +54,6 @@ for w in ("pm", "glock"):
     c["clips"]["inspect"]["L"] = [[0, Z], [0.08, [-0.004, -0.003, 0, 0, 0, 0]], [2.68, [-0.004, -0.003, 0, 0, 0, 0]], [2.8, Z]]
     json.dump(c, open(f"{w}.json", "w"), indent=1)
 print("ok6")
+# pass 5 (glock): the thumb presses the release from beside the frame, not through it
+c = json.load(open("glock.json")); c["shapes"]["thumbp"]["t"] = [22, 18, 5]; json.dump(c, open("glock.json", "w"), indent=1)
+print("ok7")
