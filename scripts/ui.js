@@ -113,7 +113,7 @@ function lobbyBoard(ctx, player, s) {
   const f = player.feetPosition ?? player.position ?? { x: 0, z: 0 }, near = Math.hypot(f.x - BOARD.x, f.z - BOARD.z) < 9;
   let h = "";
   if (s.padEdit) return touchPad(s, false);
-  if ((s.sel ?? {}).page === "skins") {
+  if (["skins", "load"].includes((s.sel ?? {}).page)) {
     const pg = pages(ctx, s);
     return `<div data-modal style="pointer-events:auto;position:absolute;inset:0;background:#05060acc;display:flex;align-items:center;justify-content:center;overflow:auto;padding:16px calc(var(--spawn-chrome-reservation-right-inset,50px) + 24px) 16px 16px"><div style="background:#0d1a3aee;border:2px solid #e8eef8;padding:14px 18px;max-height:92vh;overflow:auto">${pg}</div></div>`;
   }
