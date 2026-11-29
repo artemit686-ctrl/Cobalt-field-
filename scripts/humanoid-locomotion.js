@@ -27,6 +27,8 @@
 // camera do.
 import PLAYER from './lib/data/player.yml'
 import { stepAngle } from 'builtin/math'
+// ПРИСЯД (creator 2026-11-29: «сделай нормальный присяд»): degrees each leg bone turns over the clip, the chest's forward lean, metres the body sinks; her picks
+const CROUCH_BEND = { thighL: -75, thighR: -45, knee: 100, lean: 8, drop: 0.42 }
 
 // The body's own word, else the world's default.
 function turnTo(ctx) {
@@ -391,27 +393,27 @@ export function update(ctx, dt) {
   // ПРИСЯД (creator 2026-11-29: «я в присяде, а со стороны стою»): fps.js sets state.crouch; the body crouches, idle or creeping
   const crouch = !!ctx.self.state?.crouch && !ctx.self.state?.dead && !air && !swim
   const crouchMoving = crouch && (rung !== 'idle' || creeping)
-  const g = air || swim || crouch ? 0.001 : 1 // the gait's share: whole on the ground, none in the air, the water or a crouch
+  const g = air || swim ? 0.001 : 1 // the gait's share: whole on the ground (a crouch too: the legs bend over it), none in the air or the water
   if (!theirPose) {
     ctx.self.anim.idle = { clip: (ctx.self.tags?.includes?.('helper') || String(ctx.place.mintedFrom ?? ctx.place.id ?? '') === 'lobby') ? 'cdn/clip-idle-loop.glb' : (clips.idle || 'Idle'), loop: 'loop', weight: Math.max(0.001, idleWeight * g), blendIn: 0.15 }
     ctx.self.anim.walk = { clip: walkClip, loop: 'loop', weight: Math.max(0.001, walkShare * g), speed: walkRate, blendIn: 0.15 }
     ctx.self.anim.run = { clip: runClip, loop: 'loop', weight: rung === 'run' ? g : 0.001, speed: runRate, blendIn: 0.15 }
     if (hasSprint) ctx.self.anim.sprint = { clip: sprintClip, loop: 'loop', weight: rung === 'sprint' ? g : 0.001, speed: sprintRate, blendIn: 0.15 }
     else if (ctx.self.anim.sprint) ctx.self.anim.sprint = null
-    if (crouch !== !!gait.crouchGun) { // the shouldered rifle sinks with the body (GUN_AT in scripts/lib/hold.js; her pick, measured: grip by the crouched right shoulder, the handguard within the left arm's reach)
-      gait.crouchGun = crouch
+    // the crouch is the shooter's own pose with bent knees: the rifle-aiming arms keep both hands on the gun (hold.js reach),
+    // the thighs swing up and the shins fold back, and the feet's ground hold sinks the body until the boots touch (her picks below)
+    const bend = crouch ? CROUCH_BEND : null
+    if (ctx.self.bones && (ctx.self.bones.LeftLeg?.pitch ?? 0) !== (bend ? bend.knee : 0)) {
+      const b = ctx.self.bones
+      for (const side of ['Left', 'Right']) {
+        b[side + 'UpLeg'] = { ...(b[side + 'UpLeg'] || {}), pitch: bend ? bend[side === 'Left' ? 'thighL' : 'thighR'] : 0 }
+        b[side + 'Leg'] = { ...(b[side + 'Leg'] || {}), pitch: bend ? bend.knee : 0 }
+      }
+      b.Spine2 = { ...(b.Spine2 || {}), pitch: bend ? bend.lean : 0 }
       const gun = ctx.getObject(ctx.self.id + '/gun')
-      if (gun) gun.feetPosition = crouch ? { x: 0.04, y: 0.72, z: -0.56 } : { x: 0.13, y: 1.16, z: -0.4 }
+      if (gun) gun.feetPosition = bend ? { x: 0.13, y: 1.16 - bend.drop, z: -0.4 } : { x: 0.13, y: 1.16, z: -0.4 }
     }
-    if (ctx.self.bones && (ctx.self.bones.Spine2?.pitch ?? 0) !== (crouch ? -50 : 0)) { // the crouch clip tips the hips far forward: the chest straightens back up over them (her pick: -50°, a positive pitch bows it further)
-      ctx.self.bones.Spine2 = { ...(ctx.self.bones.Spine2 || {}), pitch: crouch ? -50 : 0 }
-    }
-    if (crouch || ctx.self.anim.crouch) {
-      ctx.self.anim.crouch = { clip: 'cdn/clip-crouch-idle-loop.glb', loop: 'loop', weight: crouch && !crouchMoving ? 1 : 0.001, blendIn: 0.2 }
-      ctx.self.anim.crouchWalk = { clip: 'cdn/clip-crouch-walk-loop.glb', loop: 'loop', weight: crouchMoving ? 1 : 0.001, speed: Math.max(0.6, Math.min(1.4, clipSpeed / 1.4)), blendIn: 0.2 }
-      // the chest stays the shooter's: the rifle-aiming idle over the spine and arms, the crouch only under the hips
-      ctx.self.anim.crouchAim = { clip: clips.idle || 'cdn/clip-rifle-aiming-idle-loop.glb', loop: 'loop', weight: crouch ? 3 : 0.001, mask: { from: 'Spine' }, blend: 'override', blendIn: 0.2 }
-    }
+    for (const k of ['crouch', 'crouchWalk', 'crouchAim']) if (ctx.self.anim[k]) ctx.self.anim[k] = null
     if (air || ctx.self.anim.fall) ctx.self.anim.fall = { clip: clips.fall || 'cdn/clip-fall-loop.glb', loop: 'loop', weight: air ? 1 : 0.001, blendIn: 0.15 }
     if (swim || ctx.self.anim.stroke) {
       const stroke = swim && (rung !== 'idle' || creeping)
