@@ -412,7 +412,7 @@ export function update(ctx, dt) {
       b.Spine2 = { ...(b.Spine2 || {}), pitch: bend ? bend.lean : 0 }
       b.Hips = { ...(b.Hips || {}), y: bend ? -bend.drop : 0 } // the body sinks onto the bent legs
       const gun = ctx.getObject(ctx.self.id + '/gun')
-      if (gun) gun.feetPosition = bend ? { x: 0.13, y: 1.16 - bend.drop, z: -0.4 } : { x: 0.13, y: 1.16, z: -0.4 }
+      if (gun) gun.feetPosition = bend ? { x: 0.12, y: 1.16 - bend.drop, z: -0.34 } : { x: 0.13, y: 1.16, z: -0.4 }
     }
     for (const k of ['crouch', 'crouchWalk', 'crouchAim']) if (ctx.self.anim[k]) ctx.self.anim[k] = null
     if (air || ctx.self.anim.fall) ctx.self.anim.fall = { clip: clips.fall || 'cdn/clip-fall-loop.glb', loop: 'loop', weight: air ? 1 : 0.001, blendIn: 0.15 }
