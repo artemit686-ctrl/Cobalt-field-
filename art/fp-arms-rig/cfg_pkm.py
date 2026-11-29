@@ -2,8 +2,7 @@
 import json, os, re
 D = os.path.dirname(os.path.abspath(__file__))
 src = open(f"{D}/make_cfgs.py").read()
-src = "\n".join(l for l in src.split("\n") if not re.match(r"\s*(for w, a in|json\.dump\(|print\()", l))
-src = src.split("# the sniper")[0]
+src = src.split("RIFLES = {")[0]          # templates only: SHAPES, OLD, rifle(), IDLE, INSPECT, common(); no dumps
 G = {"__file__": f"{D}/make_cfgs.py"}; exec(src, G)
 PKM = dict(sec=4.5, rack="over", body="c1aa7ba3276db2d3f91a497e1fcd4a6aeda023a8c921fd18e338d30195cf7041", mag="309242ed664c9bd6ef2c858c9b21bd77657eea7a7529cdbaf091d520fd7cc146",
   hip=[0.19, -0.12, 0.60],
