@@ -631,7 +631,7 @@ function petFox(ctx) {
 // ---- КОНСОЛЬ (creator's ask): ~ opens it, a line runs here; cheats in solo copies, the range, or for builders ----
 const NAMES = { m4: "m4", ak: "ak74", ak74: "ak74", mp5: "mp5", saiga: "saiga", pm: "pm", glock: "glock", sniper: "sniper", awp: "sniper", mosin: "sniper", pkm: "pkm", pk: "pkm", obrez: "obrez", ksvk: "ksvk" };
 // КОМАНДЫ: no list in the game (creator's ask, 2026-11-29): whoever doesn't know them goes to the creator's Telegram channel
-const TG = ""; // the channel link: the creator sends it later
+const TG = "https://t.me/SPIRITofficialCHANNEL"; // the creator's channel (#2026-11-29)
 const TG_HINT = () => "команды знают в телеграм-канале автора" + (TG ? ": " + TG : " (ссылка скоро)");
 const HELP = ["help · clear · ammo · infammo · god · heal · hp N", "give m4|ak|mp5|saiga|pm|glock|sniper|pkm|obrez|ksvk", "aim on|off|999 · money N · kill · fps 0|1 · sens N"];
 function conSay(s, ...lines) { s.conLog = [...(s.conLog ?? []), ...lines].slice(-10); }
