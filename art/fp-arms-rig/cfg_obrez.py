@@ -27,9 +27,18 @@ L = [[0, Z], [0.3, Z], [0.44, {"p": "foreL", "o": [0, -0.05, 0.016]}], [0.56, {"
 Lf = [[0, "fore"], [0.56, "fore"], [0.64, "open"], [0.84, "reach"], [0.96, "magg"], [1.5, "magg"], [1.55, "open"], [1.62, "flat"], [1.7, "flat"], [1.86, "fore"], [2.4, "fore"]]
 cfg["extra"] = {"barrels": {"file": F + A["barrels"] + ".glb", "pivot": [0, 0.112, 0.004]}}
 cfg["clips"]["reload"] = {"sec": SEC, "gun": gun, "barrels": brl, "L": L, "Lf": Lf,
-    "Rf": [[0, "grip"], [0.18, "grip"], [0.24, "thumbp"], [0.38, "thumbp"], [0.44, "grip"], [SEC, "grip"]],
+    "Rf": [[0, "grip"], [SEC, "grip"]],
     "poleL": [[0, [0, 0, 0]], [0.4, [0, -0.08, 0.04]], [0.9, [0.05, -0.2, 0]], [1.45, [0, -0.1, 0.05]], [SEC, [0, 0, 0]]],
     "mag": [["drop", 0.5, 0.8], ["hide", 0.81, 0.94], ["hand", 0.96, 1.5, "seat", [0, 0, 0]]]}
+
+# inspect: a tamer turn that keeps both hands inside arm's reach (the template's 58° roll pulled the arms through the gun)
+_Z = [0, 0, 0, 0, 0, 0]
+cfg["clips"]["inspect"]["gun"] = [[0, _Z], [0.12, [0.004, -0.005, 0.004, -2, -2, 3]], [0.45, [-0.04, 0.03, 0.02, 30, 6, 22]], [1.1, [-0.045, 0.035, 0.02, 34, 5, 25]],
+    [1.25, [-0.04, 0.035, 0.02, 28, 8, 12]], [1.55, [-0.025, 0.04, 0.015, -14, 12, -40]], [2.0, [-0.026, 0.042, 0.015, -16, 11, -44]], [2.5, [-0.025, 0.04, 0.015, -15, 11, -42]],
+    [2.85, [0.004, -0.006, 0.004, 2, -2, -3]], [3.2, _Z]]
+
+cfg["clips"]["inspect"]["L"] = [[0, _Z], [3.2, _Z]]; cfg["clips"]["inspect"]["Lf"] = [[0, "fore"], [3.2, "fore"]]   # no magazine to check on a double barrel
+cfg["clips"]["inspect"].pop("mag", None)
 cfg["shoulders"] = [0.06, 0.02, -0.3, -25]
 json.dump(cfg, open(f"{D}/obrez.json", "w"), indent=1)
 print("ok", list(cfg["clips"]))

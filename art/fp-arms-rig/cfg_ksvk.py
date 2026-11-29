@@ -9,11 +9,24 @@ A = dict(sec=3.8, rack="over",
          body="909c85dadbfcb63e2e2b23cdf7aa73ef82b15ad9c0e314d177165e2f4a3632ec", mag="1a9723b73daa2b1e2859c3f2bb0ce72e754f928201045b04004f597327e6fc67",
          hip=[0.14, -0.19, 0.6],
          poses={"gripR": {"c": [0.02, -0.095, 0.025], "d": [0, -0.34, -0.94], "n": [-1, 0, 0]},
-                "foreL": {"c": [0.0, -0.035, -0.25], "d": [0.5, 0.0, -0.86], "n": [0, 1, 0]},   # flat palm under the fore-end, fingers forward-right up its side, wrist straight
+                "foreL": {"c": [0.0, -0.051, -0.24], "d": [0.5, 0.0, -0.86], "n": [0, 1, 0]},   # flat palm under the fore-end, fingers forward-right up its side, wrist straight
                 "magL": g["common"]([0.0, -0.13, 0.165]),
                 "slapL": {"c": [0.0, -0.19, 0.165], "d": [0.3, 0, -1], "n": [0, 1, 0]},
-                "rackL": {"c": [0.06, 0.07, 0.30], "d": [1, -0.6, 0], "n": [0, -1, 0]},
+                "rackL": {"c": [0.088, 0.028, 0.30], "d": [0, 0.25, -0.97], "n": [-1, 0, 0]},
                 "vestL": {"c": [-0.12, -0.2, 0.25], "d": [0.2, -1, 0], "n": [0.3, 0, 1]}})
 cfg = g["rifle"]("ksvk", A["sec"], A, rack=A["rack"])
+
+# inspect: a tamer turn that keeps both hands inside arm's reach (the template's 58° roll pulled the arms through the gun)
+_Z = [0, 0, 0, 0, 0, 0]
+cfg["clips"]["inspect"]["gun"] = [[0, _Z], [0.12, [0.004, -0.005, 0.004, -2, -2, 3]], [0.45, [-0.04, 0.03, 0.02, 30, 6, 22]], [1.1, [-0.045, 0.035, 0.02, 34, 5, 25]],
+    [1.25, [-0.04, 0.035, 0.02, 28, 8, 12]], [1.55, [-0.025, 0.04, 0.015, -14, 12, -40]], [2.0, [-0.026, 0.042, 0.015, -16, 11, -44]], [2.5, [-0.025, 0.04, 0.015, -15, 11, -42]],
+    [2.85, [0.004, -0.006, 0.004, 2, -2, -3]], [3.2, _Z]]
+
+R = cfg["clips"]["reload"]; R["Rf"] = [[0, "grip"], [R["sec"], "grip"]]     # the left hand works the bullpup's release; the right keeps its grip
+_L = [k for k in R["L"] if k[0] < 0.2] + [[0.24, {"p": "magL", "o": [-0.08, -0.12, -0.2]}]] + [k for k in R["L"] if 0.3 < k[0] <= 2.56]
+_L += [[2.64, {"p": "rackL", "o": [0.05, -0.15, 0.0]}], [2.7291, {"p": "rackL", "o": [0.03, 0.0, -0.01]}], [2.8673, {"p": "rackL"}], [3.0055, {"p": "rackL", "o": [0, 0, 0.07]}],
+       [3.1091, {"p": "rackL", "o": [0.04, 0.0, 0.06]}], [3.25, {"p": "rackL", "o": [0.06, -0.16, -0.1]}], [3.36, {"p": "foreL", "o": [0.08, -0.08, 0.12]}],
+       [3.4545, [0, -0.008, 0.01, 0, -4, 3]], [3.6618, _Z], [3.8, _Z]]
+R["L"] = _L
 cfg["shoulders"] = [0.08, 0.36, -0.42, -30]
 json.dump(cfg, open(f"{D}/ksvk.json", "w"), indent=1); print("ksvk ok")
