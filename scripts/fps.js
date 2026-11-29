@@ -178,7 +178,7 @@ const FP = { // each weapon in the creator's camo arms (art/fp-arms-rig, one con
   glock: { id: "/cdn/value.0b9e49be83c99ef22569a06368ae5b13c58368908c038d028a9f900594ff7c0a.glb", offset: [0, -0.9358, 0] },
   pkm: { id: "/cdn/value.6bf64a8cc66b77dd681fba70f206385b85db4e759420a37672cf123498b99f7f.glb", offset: [0, -0.818, 0] }, // ПКМ (art/fp-arms-rig/cfg_pkm.py): left hand works the box, racks the handle, 4.5 s
   obrez: { id: "/cdn/value.c6cccdd323db7208449d9d3e512f227bce6a46690ea7e306a2084aee20223bc8.glb", offset: [0, -0.911, 0] }, // ОБРЕЗ (art/fp-arms-rig/cfg_obrez.py): break-open reload, 2.4 s
-  ksvk: { id: "/cdn/value.aa226dcbfac527c8ea16dd166e29fb97317dceb3ff868c78f6ce6dfef2c59b12.glb", offset: [0, -0.813, 0] }, // КСВК 12.7 (art/fp-arms-rig/cfg_ksvk.py): bullpup, box behind the grip, 3.8 s
+  ksvk: { id: "/cdn/value.c5d5ec85c86191e7e39280d134fa0873f9f58146daa3bc2ab575d7f1f71119ed.glb", offset: [0, -0.8308, 0] }, // КСВК 12.7 (art/fp-arms-rig/cfg_ksvk.py): bullpup, box behind the grip, 3.8 s
   sniper: { id: "/cdn/value.15a4b8636d45ed83db20100dbb57a20bdc5fd8424400ddc4d87cac8073050337.glb", offset: [0.004, -0.718, 0.0806] }, // its bolt is a bone: the "bolt" clip runs it after each shot
 };
 const INSPECT_MS = { pm: 2800, glock: 2800 };
