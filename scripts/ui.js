@@ -1,6 +1,7 @@
 import { MAPS, MODES } from "./lib/match.js";
 import SHOP from "./lib/data/shop.yml";
 import { SKINS, SKIN_ORDER } from "./lib/skins.js";
+import { RANKS, rankOf, skinRank } from "./lib/ranks.js";
 // The HUD: score and tickets on top, crosshair and hitmarker, hurt arrow, health bottom-left,
 // magazine bottom-left above it (the right side is your thumbs'), the feed, banners for each phase.
 
@@ -71,10 +72,12 @@ function pages(ctx, s) {
   const wrap = (x) => `<div style="display:flex;flex-wrap:wrap;gap:min(10px,1.5vh);max-width:min(640px,88vw)">${x}</div>`;
   if (sel.page === "skins") {
     const GUNS = [["m4", "M4"], ["ak74", "АК-74М"], ["mp5", "MP5"], ["saiga", "САЙГА-12"], ["pm", "ПМ"], ["glock", "GLOCK 17"], ["sniper", "СНАЙПЕРКА"]], mine = s.skins ?? {};
-    const sw = (w, k) => { const on = (mine[w] ?? null) === k, sk = k && SKINS[k];
+    const myRank = rankOf(s.xp ?? 0);
+    const sw = (w, k) => { const on = (mine[w] ?? null) === k, sk = k && SKINS[k], need = skinRank(SKIN_ORDER, k);
+      if (need > myRank) return `<div title="${sk.name}: ${RANKS[need].name}" style="width:min(46px,8vh);height:min(46px,8vh);border-radius:8px;background:${sk.swatch};filter:grayscale(1) brightness(.4);border:1px solid #c8b08a33;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:9px;color:#fff;font-weight:800;line-height:1.1;text-align:center">🔒<span style="font-size:7px">${RANKS[need].name}</span></div>`;
       return `<button onclick="sendAction('skin', { w: '${w}', k: ${k ? `'${k}'` : "null"} })" title="${sk ? sk.name : "СТАНДАРТ"}" style="pointer-events:auto;touch-action:manipulation;width:min(46px,8vh);height:min(46px,8vh);border-radius:8px;cursor:pointer;background:${sk ? sk.swatch : "linear-gradient(135deg,#2a2a2a,#555)"};border:${on ? "3px solid #ffd9a0" : "1px solid #c8b08a55"};box-shadow:${on ? "0 0 10px #ffd9a0" : "none"};font-size:10px;color:#fff;font-weight:800;text-shadow:0 1px 2px #000">${on ? "✓" : ""}</button>`; };
     return back(null) + head("ОРУЖИЕ", "СКИНЫ") + `<div style="display:flex;flex-direction:column;gap:min(8px,1.2vh)">${GUNS.map(([w, n]) => `<div style="display:flex;align-items:center;gap:min(8px,1.2vh)"><div style="width:min(110px,18vw);font-size:min(13px,2.4vh);font-weight:800;letter-spacing:1px">${n}<div style="font-size:10px;font-weight:400;opacity:.7">${mine[w] ? SKINS[mine[w]]?.name ?? "" : "стандарт"}</div></div>${sw(w, null)}${SKIN_ORDER.map((k) => sw(w, k)).join("")}</div>`).join("")}</div>
-      <div style="font-size:11px;opacity:.65;margin-top:1.2vh">${SKIN_ORDER.map((k) => SKINS[k].name).join(" · ")} · другие игроки видят твой скин</div>`;
+      <div style="font-size:11px;opacity:.65;margin-top:1.2vh">твоё звание: ${RANKS[myRank].mark} ${RANKS[myRank].name} · новые скины открываются со званием · другие игроки видят твой скин</div>`;
   }
   if (sel.page === "type") return back(null) + head("ШАГ 1 ИЗ 3", "КАК ИГРАЕМ") + wrap(
     card(pick({ page: "mode", online: false }), "🎯 ПОЛИГОН С БОТАМИ", "только ты и боты, своя копия карты", "#3a4a2a") +
@@ -147,6 +150,19 @@ function minimap(ctx, player, P, s, me) {
   g += `<g transform="${a}"><path d="M0,-6 L4,4 L0,2 L-4,4 Z" fill="#fff" stroke="#000" stroke-width="1"/></g>`;
   return `<div style="position:absolute;left:8px;top:50px;width:${S}px;height:${S}px;background:#0d0b08b8;border:1px solid #c8b08a66;border-radius:6px;overflow:hidden;pointer-events:none"><svg width="${S}" height="${S}" viewBox="0 0 ${S} ${S}"><line x1="0" y1="${S / 2}" x2="${S}" y2="${S / 2}" stroke="#ffffff14"/><line x1="${S / 2}" y1="0" x2="${S / 2}" y2="${S}" stroke="#ffffff14"/>${g}</svg></div>`;
 }
+
+// ЗВАНИЯ: the badge (rank, bar to the next), a "+N" when experience lands, the promotion banner
+function rankBadge(s, pos) {
+  const xp = s.xp ?? 0, i = rankOf(xp), R = RANKS[i], N = RANKS[i + 1], pct = N ? ((xp - R.xp) / (N.xp - R.xp)) * 100 : 100;
+  return `<div style="position:absolute;${pos};pointer-events:none;background:#1a160fcc;border:1px solid #c8b08a88;padding:4px 10px;min-width:118px;font-family:inherit;color:#f3ead8;text-shadow:0 1px 2px #000"><div style="font-size:11px;font-weight:900;letter-spacing:1px"><span style="color:#ffd27a">${R.mark}</span> ${R.name}</div><div style="height:4px;background:#0008;margin-top:3px"><div style="height:100%;width:${pct.toFixed(0)}%;background:#ffd27a"></div></div><div style="font-size:9px;opacity:.75;margin-top:2px">${N ? `${xp} / ${N.xp} опыта` : `${xp} опыта · высшее звание`}</div></div>`;
+}
+function rankMoments(s, now) {
+  let h = "";
+  if (s.xpPop && now - s.xpPop.at < 1600) h += `<div style="position:absolute;top:38%;left:50%;transform:translate(-50%,${-((now - s.xpPop.at) / 1600) * 20}px);opacity:${1 - (now - s.xpPop.at) / 1600};pointer-events:none;font-size:15px;font-weight:900;color:#ffd27a;text-shadow:0 1px 3px #000;white-space:nowrap">+${s.xpPop.n} ОПЫТА · ${s.xpPop.why}</div>`;
+  const u = s.rankUp;
+  if (u && now - u.at < 4500) { const R = RANKS[u.rank]; h += `<div style="position:absolute;top:22%;left:50%;transform:translateX(-50%);pointer-events:none;background:linear-gradient(#3a2a0ce8,#1a1206e8);border:2px solid #ffd27a;padding:12px 28px;text-align:center;color:#f3ead8;text-shadow:0 1px 3px #000;box-shadow:0 0 24px #ffd27a66"><div style="font-size:11px;letter-spacing:4px;color:#ffd27a">НОВОЕ ЗВАНИЕ</div><div style="font-size:26px;font-weight:900;letter-spacing:3px">${R.mark} ${R.name}</div>${u.skin && SKINS[u.skin] ? `<div style="font-size:12px;margin-top:4px">открыт скин: <b style="color:#ffd27a">${SKINS[u.skin].name}</b></div>` : ""}</div>`; }
+  return h;
+}
 export default function render(ctx, player) {
   const P = ctx.place.state ?? {}, s = player.state ?? {}, now = ctx.now();
   if (s.menu !== false) return mainMenu(ctx, P, ctx.place.players?.length ?? 1, s);
@@ -165,6 +181,7 @@ export default function render(ctx, player) {
         if (t.phase === "stand" && left > 0 && (at || f.z * sz > 0)) h += `<div style="position:absolute;top:70px;left:50%;transform:translateX(-50%);background:${at ? "#1f5a2acc" : "#0d2a6bcc"};border:2px solid ${at ? "#7ee08a" : "#e8eef8"};padding:8px 18px;text-align:center;white-space:nowrap"><div style="font-size:15px;font-weight:900;letter-spacing:2px">🚇 → ${map} · 3 НА 3</div><div style="font-size:12px;margin-top:2px">${at ? `ты у дверей · отправление через ${left} с` : `встань у дверей поезда · ${left} с`}</div></div>`;
       }
     }
+    h += rankBadge(s, "top:10px;right:max(60px,6vw)") + rankMoments(s, now);
     if (s.nearFox) h += `<button onpointerdown="padDown(event,'pet')" onpointerup="padUp(event,'pet')" onpointercancel="padUp(event,'pet')" style="pointer-events:auto;touch-action:none;position:absolute;left:50%;top:66%;transform:translateX(-50%);background:oklch(0.62 0.16 350 / 0.85);border:2px solid #ffd6e6;border-radius:22px;color:#fff;font-size:15px;font-weight:800;padding:10px 22px;font-family:inherit">🦊 ПОГЛАДИТЬ ЛИСИЧКУ</button>`;
     return h + `</div>`;
   }
@@ -176,6 +193,7 @@ export default function render(ctx, player) {
   const bar = (n, c, flip) => `<div style="width:120px;height:6px;background:#0007;border:1px solid #fff3;${flip ? "transform:scaleX(-1)" : ""}"><div style="height:100%;width:${(n / max) * 100}%;background:${c}"></div></div>`;
   let h = `<style>.tpad{display:none}@media (pointer:coarse){.tpad{display:block}}</style><div style="position:fixed;inset:0;pointer-events:none;font-family:inherit;color:#f3ead8;text-shadow:0 1px 2px #000a">`;
   h += minimap(ctx, player, P, s, me);
+  h += rankMoments(s, now);
   if ((ctx.place.mintedFrom ?? player.place ?? "").startsWith("range")) { // ДУЭЛЬ on the range: a button, and the clock + scores while it runs
     const d = P.duel, n = ctx.now();
     if (!d || d.phase === "done") h += `<button onpointerdown="sendAction('duel')" style="pointer-events:auto;touch-action:none;position:absolute;top:64px;left:50%;transform:translateX(-50%);background:#5a3a12dd;border:2px solid #ffd27a;color:#ffd27a;font-size:14px;font-weight:900;letter-spacing:2px;padding:8px 18px;font-family:inherit">⏱ ДУЭЛЬ 40 с${P.record ? `<div style="font-size:10px;letter-spacing:1px;margin-top:2px">🏆 рекорд: ${P.record.name} — ${P.record.score}</div>` : ""}</button>`;
