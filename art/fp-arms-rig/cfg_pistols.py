@@ -67,3 +67,15 @@ for w in ("pm", "glock"):
             k[1]["o"] = [0.03, 0.09 if k[0] < 0.45 else 0.07, 0.02]
     json.dump(c, open(f"{w}.json", "w"), indent=1)
 print("ok8")
+# pass 7: hands sit lower on the grip so the slide top reads over the knuckles; the vest dip stays inside the frame's bottom-left
+for w in ("pm", "glock"):
+    c = json.load(open(f"{w}.json"))
+    c["hip"] = [0.035, -0.07, 0.47]
+    r = c["clips"]["reload"]
+    for k in r["L"]:
+        if isinstance(k[1], dict) and k[1].get("p") == "vestL":
+            k[1]["o"] = [0.07, 0.15 if k[0] < 0.45 else 0.13, 0.08]
+        if isinstance(k[1], dict) and k[1].get("p") == "magL" and k[0] == 0.75:
+            k[1]["o"] = [-0.01, -0.07, 0.01]
+    json.dump(c, open(f"{w}.json", "w"), indent=1)
+print("ok9")

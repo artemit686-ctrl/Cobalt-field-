@@ -45,7 +45,7 @@ bpy.context.view_layer.objects.active = arm
 bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
 # ---------- arms material lift: black camo/glove must read from the eye (albedo ~0.08-0.12 linear, roughness 0.7, faint sheen)
 import numpy as _np
-_LIFT = {"sleeve": 0.10, "glove": 0.085}
+_LIFT = {"sleeve": 0.06, "glove": 0.05}   # linear means: x3.8 read near-white in the eye proof; ~x2 keeps it black-camo yet readable
 for _m in {s.material for o in amesh for s in o.material_slots if s.material}:
     _k = next((k for k in _LIFT if k in _m.name.lower()), None)
     if not _k or not _m.use_nodes: continue
