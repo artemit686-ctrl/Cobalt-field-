@@ -14,7 +14,10 @@ items:
   saiga:  { name: САЙГА-12,    kind: weapon, price: 1800, icon: "🔫" }
   ak74:   { name: АК-74М,      kind: weapon, price: 2700, icon: "🔫" }
   m4:     { name: M4,          kind: weapon, price: 3100, icon: "🔫" }
+  obrez:  { name: ОБРЕЗ,       kind: weapon, price: 1200, icon: "🔫" }   # her pick, 2026-11-29
   sniper: { name: СНАЙПЕРКА,   kind: weapon, price: 4750, icon: "🔫" }
+  pkm:    { name: ПКМ,         kind: weapon, price: 5200, icon: "🔫" }   # her pick
+  ksvk:   { name: КСВК 12.7,   kind: weapon, price: 6000, icon: "🔫" }   # her pick
   # armor: soaks half of a body hit; the helmet halves a head hit
   vest:   { name: БРОНЯ,           kind: armor, price: 650,  icon: "🦺" }
   helmet: { name: БРОНЯ + ШЛЕМ,    kind: armor, price: 1000, icon: "⛑" }

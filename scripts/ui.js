@@ -202,6 +202,7 @@ const KF = {
   glock: "/cdn/value.e0b9acdb5ae2377ef1161cdb7e6dcce830066ee0611468f27579b67541f6dd29.png", sniper: "/cdn/value.a5834e283afb24b504f898cee8530bb5133625c0a5cef50516b5bec250fa2339.png",
   he: "/cdn/value.1ea872d6bcb719e88ca6b6ace85d78021710e713dd25c5d8256dbeacdfcf2130.png", bomb: "/cdn/value.04d94e4f9eb830f600f89aaae8b88b51d8e71f890decf431cb20484f6e760e1d.png",
   head: "/cdn/value.487e8b4f6558b2afd97e55b97c4a0ac0975db6ccd706ed4fe1af2fe50d810825.png", noscope: "/cdn/value.eeb10b22e703fe99c24c59067cefacfc1452c620e960b0404531d992ec9f2e58.png",
+  pkm: "/cdn/value.ca455268618cf73c0663b2e69836149957aad932b1e577685b6b95978777c349.png", obrez: "/cdn/value.71d0c3616b4a8d85692d27ef437e8e47d9feb7764eb24ab6c2eb7d8b6db1385b.png", ksvk: "/cdn/value.f5fb5ab91a8ff21b361c03f54c15841e759c57914ffeaa0398a4eeaef98e726a.png",
 };
 // drawn by hand: the M4 and the molotov
 const KF_SVG = {
@@ -309,7 +310,7 @@ export default function render(ctx, player) {
     h += `<div style="position:absolute;left:50%;top:50%;width:0;height:0;transform:rotate(${rel}deg)"><div style="position:absolute;left:-26px;top:-120px;width:52px;height:14px;border-radius:50% 50% 0 0;border-top:4px solid rgba(255,60,40,${op})"></div></div>`;
   }
   // health along the bottom edge, ammo beside it (creator's ask): under the stick on a tablet, ammo bottom-right on a computer
-  const hp = Math.max(0, Math.round(s.hp ?? 100)), ar = Math.max(0, Math.round(s.armor ?? 0)), mag = s.mag ?? 30, res = s.reserve ?? 360, sn = s.weapon === "sniper", cap = sn ? 5 : ({ pm: 8, glock: 17, saiga: 8 }[s.weapon] ?? 30), WN = { m4: "M4", ak74: "АК-74М", mp5: "MP5", saiga: "САЙГА-12", pm: "ПМ", glock: "GLOCK 17", sniper: "СНАЙПЕРКА" };
+  const hp = Math.max(0, Math.round(s.hp ?? 100)), ar = Math.max(0, Math.round(s.armor ?? 0)), mag = s.mag ?? 30, res = s.reserve ?? 360, sn = s.weapon === "sniper" || s.weapon === "ksvk", cap = sn ? 5 : ({ pm: 8, glock: 17, saiga: 8, pkm: 100, obrez: 2 }[s.weapon] ?? 30), WN = { m4: "M4", ak74: "АК-74М", mp5: "MP5", saiga: "САЙГА-12", pm: "ПМ", glock: "GLOCK 17", sniper: "СНАЙПЕРКА", pkm: "ПКМ", obrez: "ОБРЕЗ", ksvk: "КСВК" };
   const low = hp < 35, hc = low ? "#ff5a44" : "#f3ead8", mc = mag === 0 ? "#ff5a44" : mag <= (sn ? 1 : Math.ceil(cap * 0.2)) ? "#ffb04a" : "#f3ead8";
   const plate = "background:linear-gradient(0deg,#120f0aee,#1a160fcc);border:1px solid #c8b08a55;border-bottom:none;box-shadow:0 -2px 10px #0006";
   // ВЗДРОГ: a hit shakes the health plate and drops a red "-N" over it for 0.8 s; the lost chunk glows white then fades (her ask-approved idea, 2026-11-29)
@@ -345,7 +346,7 @@ export default function render(ctx, player) {
   if (s.dead) h += `<div style="position:absolute;left:0;right:0;top:58%;text-align:center;font-size:18px;color:#ff8a6a">УБИТ${s.killedBy ? ` · ${s.killedBy.name}` : ""}${M.respawn === false && phase === "live" ? `<div style="font-size:13px;opacity:.8;margin-top:4px">вернёшься в следующем раунде</div>` : ""}</div>`;
   if (bombMode) h += econHud(ctx, P, s, now);
   // ДРОП: a gun at your feet
-  if (s.nearDrop && !s.dead) { const WN2 = { m4: "M4", ak74: "АК-74М", mp5: "MP5", saiga: "САЙГА-12", pm: "ПМ", glock: "GLOCK 17", sniper: "СНАЙПЕРКА" };
+  if (s.nearDrop && !s.dead) { const WN2 = { m4: "M4", ak74: "АК-74М", mp5: "MP5", saiga: "САЙГА-12", pm: "ПМ", glock: "GLOCK 17", sniper: "СНАЙПЕРКА", pkm: "ПКМ", obrez: "ОБРЕЗ", ksvk: "КСВК" };
     h += `<button onpointerdown="padDown(event,'use')" onpointerup="padUp(event,'use')" onpointercancel="padUp(event,'use')" style="pointer-events:auto;touch-action:none;position:absolute;left:50%;top:72%;transform:translateX(-50%);background:oklch(0.4 0.08 80 / 0.88);border:2px solid #ffd27a;border-radius:12px;color:#fff;font-family:inherit;font-weight:900;letter-spacing:1px;font-size:15px;padding:12px 22px;user-select:none;-webkit-user-select:none">⤓ ПОДОБРАТЬ ${WN2[s.nearDrop.w] ?? ""} <span class="mm-key" style="opacity:.6;font-size:11px">(E)</span></button>`; }
   if (!(s.shop && bombMode && (P.buyUntil ?? 0) > now)) h += touchPad(s, bombMode); // the shop has the screen while it is open
   // the fox is near: one pink button to pat her (F on a keyboard)
@@ -369,7 +370,7 @@ export default function render(ctx, player) {
   return h + waitBanner + `</div>`;
 }
 // ---- ЗАКЛАДКА: money, armor, grenades and the shop (shop.yml) ----
-const CAT = [["ПИСТОЛЕТЫ", ["pm", "glock"]], ["ОРУЖИЕ", ["mp5", "saiga", "ak74", "m4", "sniper"]], ["БРОНЯ", ["vest", "helmet"]], ["ГРАНАТЫ", ["flash", "smoke", "he", "molly"]]];
+const CAT = [["ПИСТОЛЕТЫ", ["pm", "glock"]], ["ОРУЖИЕ", ["obrez", "mp5", "saiga", "ak74", "m4", "pkm", "sniper", "ksvk"]], ["БРОНЯ", ["vest", "helmet"]], ["ГРАНАТЫ", ["flash", "smoke", "he", "molly"]]];
 const NADE_ICON = { he: "💣", flash: "💥", smoke: "💨", molly: "🔥" };
 function econHud(ctx, P, s, now) {
   const buyLeft = P.phase === "live" && P.buyUntil ? Math.max(0, Math.ceil((P.buyUntil - now) / 1000)) : 0, money = s.money ?? 0;
