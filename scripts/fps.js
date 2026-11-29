@@ -677,12 +677,13 @@ function runCmd(ctx, raw) {
     case "help": return conSay(s, TG_HINT());
     case "clear": s.conLog = []; return;
     case "reset": { // СБРОС: everything a command switched on goes back to normal (creator's ask, 2026-11-29); weapons and money stay
-      s.infAmmo = false; s.god = false; s.aimAssist = true; s.hideFps = false;
+      s.infAmmo = false; s.god = false; s.wh = false; s.aimAssist = true; s.hideFps = false;
       if ((s.hp ?? 0) > C.hp) s.hp = C.hp;
       return conSay(s, "все команды сброшены: бессмертие, патроны, прицел, здоровье, фпс");
     }
     case "ammo": fullAmmo(s); return conSay(s, "патроны полные");
     case "infammo": case "sv_infinite_ammo": s.infAmmo = flag(s.infAmmo); return conSay(s, "бесконечные патроны " + (s.infAmmo ? "ВКЛ" : "ВЫКЛ"));
+    case "wh": case "wallhack": s.wh = flag(s.wh); return conSay(s, "вх (враги сквозь стены) " + (s.wh ? "ВКЛ" : "ВЫКЛ"));
     case "god": s.god = flag(s.god); return conSay(s, "бессмертие " + (s.god ? "ВКЛ" : "ВЫКЛ"));
     case "heal": s.hp = C.hp; return conSay(s, "здоровье " + C.hp);
     case "hp": if (!(n > 0)) return conSay(s, "hp 1..999"); s.hp = Math.min(999, Math.round(n)); return conSay(s, "здоровье " + s.hp);
@@ -953,6 +954,13 @@ export function update(ctx, dt) {
   if (s.team && m.placedTeam !== s.team) { m.placedTeam = s.team; m.round = P.roundId; econ(ctx); respawn(ctx); }
   if (P.roundId != null && m.round !== P.roundId) { m.round = P.roundId; if (s.team) { econ(ctx); respawn(ctx); } }
   if (s.shop && !canBuy(ctx)) s.shop = false; // the shop shuts when buy time ends
+  // console: wh — every enemy outlined red through walls, on this player's screen alone, refreshed each second
+  if (s.wh && s.team && ctx.now() >= (m.whAt ?? 0)) {
+    m.whAt = ctx.now() + 900;
+    const foes = [...ctx.place.players.filter((p) => p.id !== ctx.self.id && p.state?.team && p.state.team !== s.team && !p.state.dead).map((p) => p.id),
+      ...ctx.query({ tags: ["bot"], excludeTags: [s.team], center: { x: 0, y: 0, z: 0 }, radius: 600 }).filter((b) => !b.state?.dead).map((b) => b.id)];
+    for (const id of foes) ctx.emit("highlightSet", { target: id, color: "#ff3030", style: "xray", duration: 1.1, width: 2, fill: 0.25 }, { audience: { player: ctx.self.id } });
+  }
   if (s.infAmmo && !s.dead && s.mag < stats(s).mag) { s.mag = stats(s).mag; s.reloading = false; } // console: infammo
   // death and the quick way back
   if (!s.dead && (s.hp ?? C.hp) <= 0) {
