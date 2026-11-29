@@ -248,6 +248,12 @@ def solve_hold(k, pname, others=()):
     for i, ch in enumerate(chains):
         for j in range(3):
             lim = FMAX[i][j] * (caps[i] if i < len(caps) else 1)
+            while res[i][j] > -30:   # starts inside the gun: open it out first
+                SH["_t"] = {"f": res[:4], "t": res[4], "s": start.get("s", [0, 0, 0, 0]), "ts": start.get("ts", 0)}; set_shape(k, "_t")
+                bpy.context.view_layer.update(); dg = bpy.context.evaluated_depsgraph_get()
+                fv = [p for p, bn, bs in arm_verts(dg) if bs & set(ch[j:])]
+                if not fv or min(sdist(Ts, p, 0.03) for p in fv) > 0.0005: break
+                res[i][j] -= 5
             while res[i][j] + 5 <= lim:
                 res[i][j] += 5
                 SH["_t"] = {"f": res[:4], "t": res[4], "s": start.get("s", [0, 0, 0, 0]), "ts": start.get("ts", 0)}; set_shape(k, "_t")
@@ -370,11 +376,12 @@ if pm:
             if 'pose.bones["mag"]' in fcv.data_path:
                 for kp in fcv.keyframe_points: kp.interpolation = "LINEAR"
 # ---------- pass-through: arm vertices inside the gun body deeper than 8 mm, every frame of every clip
+WHO = {}
 def pen_check():
     lo, hi = bounds(PARTS); lo -= Vector((0.01,) * 3); hi += Vector((0.01,) * 3)
-    gl = pg.bone.matrix_local.inverted(); res = {}
+    gl = pg.bone.matrix_local.inverted(); res = {}; WHO.clear()
     for name, (a, N, C) in ACT.items():
-        arm.animation_data.action = a; worst = (0, 1, 0); bad = 0
+        arm.animation_data.action = a; worst = (0, 1, 0); bad = 0; WHO[name] = {}
         for f in range(1, N + 2):
             sc.frame_set(f); bpy.context.view_layer.update(); dg = bpy.context.evaluated_depsgraph_get()
             Gi = (pg.matrix @ gl).inverted(); dmax = 0; cnt = 0
@@ -382,12 +389,12 @@ def pen_check():
                 q = Gi @ p
                 if not all(lo[i] <= q[i] <= hi[i] for i in range(3)): continue
                 d = -sdist(GUNBVH, q, 0.05)
-                if d > 0.008: cnt += 1
+                if d > 0.008: cnt += 1; WHO[name][bn] = max(WHO[name].get(bn, 0), round(d * 1000))
                 dmax = max(dmax, d)
             if cnt: bad += 1
             if dmax > worst[0]: worst = (dmax, f, cnt)
         res[name] = worst
-        print(f"PEN {name} worst={worst[0]*1000:.1f}mm at t={(worst[1]-1)/FPS:.2f}s verts>8mm={worst[2]} frames>8mm={bad}/{N+1}")
+        print(f"PEN {name} worst={worst[0]*1000:.1f}mm at t={(worst[1]-1)/FPS:.2f}s verts>8mm={worst[2]} frames>8mm={bad}/{N+1} bones={WHO[name]}")
     return res
 if os.environ.get("EXPORT") or os.environ.get("CHECK"): PEN = pen_check()
 # ---------- proofs from the game's eye
