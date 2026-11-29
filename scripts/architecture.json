@@ -1,30 +1,31 @@
 {
   "schemaVersion": 1,
-  "basedOnSpecVersion": 393,
-  "updatedAt": "2026-11-29T02:20:16.931Z",
-  "summary": "Cobalt Field is a multiplayer first-person team shooter with five combat maps, ephemeral solo copies with bots, a shared firing range, and a shared weaponless metro lobby. world.config.yaml wires the player, camera, menu/HUD and controls; fps.js handles player combat, progression and transitions, while referee.js and bots.js run match state and combat AI.",
+  "basedOnSpecVersion": 403,
+  "updatedAt": "2026-11-29T02:36:22.796Z",
+  "summary": "Cobalt Field is a multiplayer first-person team shooter with combat maps, ephemeral solo copies with bots, a shared firing range, and a weaponless metro lobby. world.config.yaml now starts players in the lobby; scripts/fps.js owns combat, progression and travel, scripts/ui.js renders local controls/HUD, and referee.js with bots.js runs combat matches.",
   "scriptPaths": [],
   "places": [
     "places/main/ and places/main-solo/ (КОМПАУНД) - stormy walled compound; solo is an ephemeral per-player bot copy. Layout spans places/main/cells/* and places/main-solo/cells/*.",
-    "places/depo/ (ДЕПО) and places/depo-solo/ - snowy abandoned rail depot with tracks, shed, wagons, tower and yard; solo is an ephemeral per-player bot copy. Layout spans places/depo/cells/* and places/depo-solo/cells/*.",
-    "places/port/ (ПОРТ) and places/port-solo/ - night container port; solo is an ephemeral per-player bot copy. Layout spans places/port/cells/* and places/port-solo/cells/*.",
-    "places/village/ (ДЕРЕВНЯ) and places/village-solo/ - autumn village with street, palisade, houses, barn and church; solo is an ephemeral per-player bot copy. Layout spans places/village/cells/* and places/village-solo/cells/*.",
+    "places/depo/ (ДЕПО) and places/depo-solo/ - snowy abandoned rail depot with tracks, shed, wagons, tower and yard; solo is ephemeral. Layout spans places/depo/cells/* and places/depo-solo/cells/*.",
+    "places/port/ (ПОРТ) and places/port-solo/ - night container port; solo is ephemeral. Layout spans places/port/cells/* and places/port-solo/cells/*.",
+    "places/village/ (ДЕРЕВНЯ) and places/village-solo/ - autumn village with street, palisade, houses, barn and church; solo is ephemeral. Layout spans places/village/cells/* and places/village-solo/cells/*.",
     "places/mirage/ (МИРАЖ) and places/mirage-solo/ - dusty Middle Eastern town, bomb-mode-only; solo is ephemeral. Layout spans places/mirage/cells/* and places/mirage-solo/cells/*; both use scripts/terrain-mirage.js.",
     "places/range-solo/ (СТРЕЛЬБИЩЕ) - firing range with target lines, dynamic props and a place-local duel scoreboard; terrain uses scripts/terrain-range.js and there is no online twin.",
-    "places/lobby/ - shared weaponless gathering place in the dark Кобальтовая metro station; station, two platforms/tracks and train cars span places/lobby/cells/*; off terrain, spawn (0, 0.6, 0), and places/lobby/sim.js cycles trains south to main and north to depo."
+    "places/lobby/ - shared weaponless Cobalt metro; station, two platforms/tracks, trains and a physical squad-control board span places/lobby/cells/*. sim.js animates both trains and records boarding; scripts/ui.js anchors each player's own control UI at the board.",
+    "All combat and range places are 3D; paired -solo places are ephemeral per-player instances, while places/lobby/ is the shared default destination."
   ],
   "roots": [
-    "world.config.yaml - multiplayer world entry, default main place, player/camera templates, arrival behavior, HUD, touch controls and nametag; console is bound to backtick.",
+    "world.config.yaml - multiplayer world entry, defaultPlace lobby, player/camera templates, arrival behavior, HUD, touch controls and nametag; no startScreen menu.",
     "templates/player.js#player - shared spetsnaz soldier entry running humanoid-locomotion.js, player.js and fps.js, with third-person gun and magazine children.",
     "templates/camera.js#camera - custom look-oriented first-person camera running scripts/camera.js.",
     "places/<map>/config.yaml and -solo counterparts - combat terrain/material, spawn, atmosphere and scene-cell entries; range-solo has its own terrain; combat places and lobby use scripts/look-ultra.js.",
-    "places/<map>/sim.js and places/<map>-solo/sim.js - combat adapters to scripts/referee.js; places/range-solo/sim.js owns range targets/duels; places/lobby/sim.js ticks train arrivals and boarding; root sim.js is empty.",
-    "scripts/ui.js - world menu/HUD, mode/map selection, bomb shop, skin picker, touch editor, minimaps, console, rank progress and lobby train guidance.",
+    "places/<map>/sim.js and places/<map>-solo/sim.js - combat adapters to scripts/referee.js; range-solo sim owns range targets/duels; lobby sim ticks train arrivals and boarding; root sim.js is empty.",
+    "scripts/ui.js - world menu/HUD, local metro squad-control board, mode/map selection, bomb shop, skin picker, touch editor, minimaps, console and rank progress.",
     "scripts/controls.js and ui/nametag.js - world-selected touch surface and nametag renderer.",
     "scripts/gen/metro-kit.js - procedural metro station/train geometry and collider constructors used by lobby scene placements."
   ],
   "shared": [
-    "scripts/lib/data/maps.yml and modes.yml - combat map names/spawns/sites and mode/team/round rules; consumed through match.js by bots.js, referee.js, fps.js and ui.js.",
+    "scripts/lib/data/maps.yml and modes.yml - combat map names/spawns/sites and mode/team/round rules; consumed through match.js and directly by lobby sim for train destinations.",
     "scripts/lib/data/shop.yml and combat.yml - bomb shop/economy and shared weapon/bot/health/armor/movement tuning read by combat systems and UI.",
     "scripts/lib/match.js - map/mode lookup, online-versus-solo normalization and team spawn-seat layout for fps.js, bots.js and referee.js.",
     "scripts/lib/hold.js, ragdoll.js and armor.js - common third-person weapon rig, death impulse/reset and damage reduction for player, bots, grenades and range simulation.",
@@ -44,28 +45,28 @@
     "scripts/terrain.js, terrain-depo.js, terrain-port.js, terrain-village.js, terrain-mirage.js and terrain-range.js - export heightAt, materialAt; scripts/ground-material.js exports material."
   ],
   "ownership": [
-    "scripts/fps.js - owns player weapon/ammo, recoil/reload/fire, bomb inventory/money/shop/armor/nade selection, hitscan, respawn, menu transitions and console state/commands; player.state.aimAssist stores aim-assist mode.",
+    "scripts/fps.js - owns player weapon/ammo, recoil/reload/fire, bomb inventory/money/shop/armor/nade selection, hitscan, respawn, transitions and console state/commands; player.state.aimAssist stores aim-assist mode.",
     "scripts/fps.js - writes player.state.xp, xpPop and rankUp: awards kill/headshot XP and one match-result award per startedAt; gates chosen skins by rank.",
-    "scripts/fps.js - owns lobby combat suppression and train boarding response: clears combat selection on lobby entry, removes weapon rigs/hides body gun, and routes eligible riders using board map/online.",
+    "scripts/fps.js - owns lobby combat suppression, local board action handling, and train boarding response; clears combat selection on lobby entry, removes weapon rigs/hides body gun, consumes eligible rider board events and routes them.",
     "scripts/lib/armor.js - owns shared damage calculation, writing victim hp and remaining armor; god state bypasses damage.",
     "scripts/grenade.js - owns spawned grenade lifecycle, collision/fuse detonation and per-type effects; writes blast-hit attribution and blindness/smoke/fire effects.",
     "scripts/lib/skins.js - owns skin definitions, weapon material slots and skinned-model transformation; selected skin keys live in player.state.skins.",
-    "scripts/player.js - owns movement intent and touch-pad preferences; scripts/camera.js owns eye-height/FOV/recoil spring; humanoid-locomotion.js chooses movement clips and uses the relaxed idle clip in lobby/helper cases.",
-    "scripts/bots.js owns AI, bot seats/death/respawn and cached covers; scripts/referee.js owns combat-place match state; range sim owns duel/targets/record; lobby sim owns train phases and boarding event state."
+    "scripts/player.js - owns movement intent and touch-pad preferences; scripts/camera.js owns eye-height/FOV/recoil spring; humanoid-locomotion.js chooses movement clips and uses relaxed idle in lobby/helper cases.",
+    "scripts/bots.js owns AI, bot seats/death/respawn and cached covers; scripts/referee.js owns combat-place match state; range sim owns duel/targets/record; lobby sim owns train phases and boarding events."
   ],
   "flows": [
+    "world.config.yaml defaultPlace lobby and templates/player.js → fps.js onSpawn/update: fresh visits start in the metro, not a main-menu start screen; fps.js sends players to lobby when needed.",
     "world.config.yaml engine.behaviors → scripts/arrival.js onArrive/onLeave on world entry/exit; same-world map changes are handled by fps.js.",
-    "world.config.yaml player → templates/player.js → humanoid-locomotion.js, player.js and fps.js; configured actions/axes drive movement, combat, menu, shop/grenades, map/mode selection and bomb use.",
+    "world.config.yaml player → templates/player.js → humanoid-locomotion.js, player.js and fps.js; configured actions/axes drive movement, combat, console, touch and menu transitions.",
     "world.config.yaml controls.active → scripts/controls.js → menu or gameplay touch surface; ui.js pad edits arrive as pad actions and player.js persists player.state.pad.",
-    "scripts/ui.js lobby/train UI guides players to doors → places/lobby/sim.js samples players during train stand, writes place.state.board (train, map, rider IDs, online); boarding requires presence in the door zone.",
-    "places/lobby/sim.js cycles south train to main and north train to depo; scripts/fps.js update consumes a fresh board entry for a listed rider, sets selection to tdm3/map/online and calls goFight.",
-    "Train boarding selects online when multiple riders board together; a single rider uses the selected map's solo route with bots. Lobby input returns before combat actions and its UI branch replaces combat HUD.",
-    "scripts/ui.js pick actions update player.state.sel; go → scripts/fps.js goFight writes player.state.pick/menu and changes to selected map or <map>-solo; range routes to range-solo.",
-    "Aim-assist menu action → scripts/fps.js onInput stores player.state.aimAssist (off/on/'max'); targeting uses player, bot and dummy tags.",
-    "world.config.yaml inspect and console bindings, plus UI touch buttons → scripts/fps.js onInput/update for inspect pose and console commands; console state/log is rendered by ui.js.",
-    "fps.js kill/headshot and match-over paths → scripts/lib/ranks.js XP/rank helpers → player.state.xp/rankUp/xpPop; scripts/ui.js shows badge, progress, XP popup and promotion.",
-    "scripts/ui.js skin selection → fps.js checks rankOf against skinRank(RANK_SKINS); scripts/ui.js renders locked skins and required rank from ranks.js plus skins.js order.",
-    "places/<map>/sim.js or places/<map>-solo/sim.js → scripts/referee.js tick; referee owns match state and bot brain; state feeds scripts/ui.js HUD and scripts/bots.js AI. Range duel requests go from fps.js to places/range-solo/sim.js."
+    "places/lobby/sim.js reads maps.yml/modes.yml and rolls each train arrival to a ready, non-hidden map (not range) and allowed mode; mirage is restricted to bomb; train route state is place.state.trains.",
+    "scripts/ui.js reads place.state.trains and displays each arriving/standing train's map, mode and boarding countdown; boarding prompt aligns with sim door-zone test.",
+    "places/lobby/sim.js samples riders when train doors close and writes place.state.board {id,map,mode,at,riders,online}; scripts/fps.js consumes a fresh event once per player, sets selection and calls goFight.",
+    "A train boarding with multiple riders selects online combat; one rider goes to the selected map's solo copy with bots. Lobby combat input is suppressed and its HUD branch supplies the board interface.",
+    "At the physical lobby board, scripts/ui.js draws local controls from each player's state; pick/skin actions → scripts/fps.js update player selection, aimAssist and eligible skins; go from the board opens range-solo.",
+    "During combat, scripts/ui.js pick actions update player.state.sel; go → scripts/fps.js goFight changes to selected map or <map>-solo; range routes to range-solo.",
+    "Console UI in scripts/ui.js submits typed command lines via cmd → scripts/fps.js runCmd; help and unknown-command responses point to a Telegram channel whose TG URL is currently empty.",
+    "places/<map>/sim.js or places/<map>-solo/sim.js → scripts/referee.js tick; referee match state feeds scripts/ui.js HUD and scripts/bots.js AI. Range duel requests go from fps.js to places/range-solo/sim.js."
   ],
   "behaviorFamilies": [
     "scripts/gen/depo-rails.js, depo-shed.js, depo-tower.js, depo-wagon.js and depo-yard.js - procedural railway/depot structures reused by places/depo/cells/* and places/depo-solo/cells/*; parameters vary lengths, wagon kinds and yard layout.",
@@ -73,7 +74,7 @@
     "scripts/gen/village-izba.js, village-barn.js, village-church.js and village-props.js - reusable village buildings and props varied by dimensions, damage, openings, kind and placement.",
     "scripts/gen/building.js, sandbags.js and props.js - reusable compound buildings, tagged cover walls and battlefield props; placement varies rotation and parameters across main and main-solo.",
     "scripts/gen/mirage-kit.js - reusable dusty-town architectural/streetscape geometry for mirage and mirage-solo, varied by structure and placement parameters.",
-    "scripts/gen/metro-kit.js - reusable Soviet-style metro train, track bed, columns, benches, lights, kiosk and urn geometry/colliders; scene instances and train animation vary by track and placement.",
+    "scripts/gen/metro-kit.js - reusable Soviet-style metro train, track bed, columns, benches, lights, kiosk and urn geometry/colliders; lobby scene instances and train animation vary by track/placement.",
     "scripts/lib/hold.js - shared two-hand third-person rig for player and bots, with weapon-specific authored models/offsets; bot crouch lowers body gun child.",
     "art/fp-arms-rig/build.py, make_cfgs.py and weapon JSON - builder/config family for seven first-person arms-and-gun models, varied by weapon parts, hand poses and animation keys."
   ],
@@ -84,12 +85,12 @@
     "world.assets/f0/~2fcdn~2fvalue.590e0131593676fd628682863e68c28a2c978e6c5ed8814e5063de735e3b0a9a.glb.yaml - former bot-body-lite model; current bots use the shared external spetsnaz model."
   ],
   "migrationNotes": [
-    "scripts/lib/data/maps.yml and modes.yml are runtime/selection sources; mirage is bombOnly, range is hidden from map selection and routes to places/range-solo with no online twin.",
-    "Lobby is a shared +lobby destination, not a solo map; preserve alignment between lobby spawn, tracks/door zones (x within 27, z magnitude 3.6–6.2), sim boarding test and UI boarding guidance.",
-    "Lobby train state lives at place.state.trains, while a recent boarding event is place.state.board; fps.js consumes board once per player via its timestamp. Keep north/south train IDs and map routes aligned with scene IDs; hidden trains set visible=false and must be made visible on arrival.",
+    "scripts/lib/data/maps.yml and modes.yml are runtime/selection sources; mirage is bombOnly, range is hidden from random/map selection and routes to places/range-solo with no online twin.",
+    "Lobby is a shared +lobby destination, not a solo map; preserve alignment between the board anchor (-4.5, 0), lobby spawn, tracks/door zones (x within 27, z magnitude 3.6–6.2), sim boarding test and UI boarding guidance.",
+    "Lobby train state lives at place.state.trains; a boarding event is place.state.board and fps.js consumes it once per player using its timestamp. Train IDs train/train2, scene tracks and their randomized map/mode destinations must stay aligned.",
+    "Squad-board controls are local UI anchored to lobby-board; player selection and settings are per-player state, not shared board state. Console has no command chips; TG is deliberately an empty URL placeholder.",
     "XP and chosen skins are player state; rank thresholds/unlocks depend on scripts/lib/ranks.js and scripts/lib/skins.js SKIN_ORDER, so keep their ordering in sync. Match XP is de-duplicated by referee startedAt.",
-    "Bomb mode in modes.yml is first to 7 wins, at most 12 rounds; referee ends at either threshold; bomb shop/economy is bomb-mode-only and sourced from shop.yml.",
-    "Online combat has no bot seats: solo combat places create bots; referee also recognizes tagged team players in room census when determining online team presence. fps.js emits the distant muzzle flash only when place.players has more than one player."
+    "Bomb mode in modes.yml is first to 7 wins, at most 12 rounds; referee ends at either threshold; bomb shop/economy is bomb-mode-only and sourced from shop.yml. Online combat has no bot seats; solo combat places create bots."
   ],
-  "basedOnManifest": "eac0d13392fb973447d6d4be4cb9e58527118a787b29d9a7b4b26f3a4b17303d"
+  "basedOnManifest": "52eb7877c5107045a48d52ee9e567c5910567e013a6394d712441b93a6dae97b"
 }
