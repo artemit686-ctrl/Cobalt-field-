@@ -23,9 +23,9 @@ cfg["clips"]["inspect"]["gun"] = [[0, _Z], [0.12, [0.004, -0.005, 0.004, -2, -2,
 
 # reload tail: seat the box, drop under it, rise up the LEFT side to slap the feed cover shut from above, back down, rack the handle from BELOW on the right, return under the handguard
 _L = [k for k in cfg["clips"]["reload"]["L"] if k[0] <= 2.79]
-_L += [[2.86, {"p": "magL", "o": [0.02, -0.1, 0.0]}], [2.95, {"p": "slapL", "o": [-0.14, -0.02, 0.0]}], [3.02, {"p": "slapL", "o": [-0.03, 0.07, 0.0]}], [3.08, {"p": "slapL"}],
+_L += [[2.86, {"p": "magL", "o": [0.02, -0.1, 0.0]}], [2.95, {"p": "slapL", "o": [-0.14, -0.02, 0.0]}], [3.02, {"p": "slapL", "o": [-0.03, 0.07, 0.0]}], [3.08, {"p": "slapL", "o": [0.0, 0.03, 0.0]}],
        [3.14, {"p": "slapL", "o": [-0.1, 0.06, 0.0]}], [3.24, {"p": "foreL", "o": [0.0, -0.13, 0.12]}], [3.34, {"p": "rackL", "o": [0.05, -0.1, 0.0]}], [3.42, {"p": "rackL"}],
-       [3.56, {"p": "rackL", "o": [0, 0, 0.07]}], [3.66, {"p": "rackL"}], [3.76, {"p": "rackL", "o": [0.04, -0.12, 0.0]}], [3.92, {"p": "foreL", "o": [0.0, -0.1, 0.06]}],
+       [3.56, {"p": "rackL", "o": [0.012, 0, 0.07]}], [3.66, {"p": "rackL"}], [3.76, {"p": "rackL", "o": [0.04, -0.12, 0.0]}], [3.92, {"p": "foreL", "o": [0.0, -0.1, 0.06]}],
        [4.09, [0, -0.008, 0.01, 0, -4, 3]], [4.3364, _Z], [4.5, _Z]]
 R = cfg["clips"]["reload"]; R["L"] = _L
 R["Lf"] = [k for k in R["Lf"] if k[0] <= 2.79] + [[2.82, "magg"], [2.9, "open"], [3.02, "flat"], [3.12, "flat"], [3.2, "open"], [3.38, "hook"], [3.66, "hook"], [3.74, "open"], [4.0, "open"], [4.3, "fore"], [4.5, "fore"]]
