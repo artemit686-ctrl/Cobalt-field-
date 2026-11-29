@@ -3,9 +3,9 @@
  "body": "/workspace/fprig/3c9853cc2d36b5a8f60426614bb92357a56f422864ddd1975c3b35c0847159bd.glb",
  "mag": "/workspace/fprig/cd085321fbc86e1220fb6d4f995516711534fbb5ed5f4fcde3328814aef15ec6.glb",
  "hip": [
-  0.12,
-  -0.12,
-  0.3
+  0.1,
+  -0.02,
+  0.43
  ],
  "old": {
   "L": [
