@@ -29,6 +29,33 @@ function daily(ctx, k, n = 1) {
   const s = ctx.self.state;
   for (const name of bumpDaily(s, k, n)) { gainXp(ctx, DAILY_XP, "задание: " + name); s.dailyDone = { name, at: ctx.now() }; ctx.emit("playSound", { clip: "cdn/moodboard-realistic-gritty/sfx-mission-complete-short-military-chime.mp3", position: ctx.self.feetPosition, volume: 0.7 }, { audience: { player: ctx.self.id } }); }
 }
+// ПУЛЬТ ОТРЯДА (creator's ask, 2026-11-29): the buttons live ON the board; the centre dot aims, ОГОНЬ / НАЖАТЬ / E presses.
+// The face (places/lobby/cells/x0z0.scene, lobby-board/face) looks down +X: its left edge at z +0.83, top at y 2.3, 1 px = 1 mm
+const PANEL = { x: -4.435, left: 0.83, top: 2.3, reach: 5 };
+const PANEL_BTNS = [{ k: "skins", x: 70, y: 330 }, { k: "aim", x: 850, y: 330 }, { k: "pads", x: 70, y: 660 }, { k: "keys", x: 850, y: 660 }, { k: "range", x: 70, y: 990 }, { k: "knife", x: 850, y: 990 }];
+function panelAim(ctx, input) {
+  const r = getInputRay(ctx, input); if (!r || r.direction.x > -0.05) return null;
+  const t = (PANEL.x - r.origin.x) / r.direction.x; if (t < 0 || t > PANEL.reach) return null;
+  const u = (PANEL.left - (r.origin.z + r.direction.z * t)) * 1000, v = (PANEL.top - (r.origin.y + r.direction.y * t)) * 1000;
+  return PANEL_BTNS.find((b) => u >= b.x && u <= b.x + 740 && v >= b.y && v <= b.y + 290) ?? null;
+}
+function panelMark(ctx, m, b) { // the hovered button lights up on this player's screen alone
+  if (!m.panelMark || !ctx.getObject(m.panelMark)) m.panelMark = ctx.spawn({ audience: "local", scope: "session", interpolation: null, castShadow: false, rotation: { yaw: 90 }, visible: false,
+    primitive: { kind: "box", width: 0.76, height: 0.31, depth: 0.004 }, material: { color: "#ffd27a", emissive: "#ffb84a", emissiveIntensity: 1.4, opacity: 0.35, transparent: true } });
+  const o = ctx.getObject(m.panelMark); if (!o) return;
+  if (!b) { if (o.visible !== false) o.visible = false; return; }
+  o.feetPosition = { x: PANEL.x + 0.012, y: PANEL.top - (b.y + 300) / 1000, z: PANEL.left - (b.x + 370) / 1000 }; if (o.visible === false) o.visible = true;
+}
+function panelPress(ctx, k) {
+  const s = ctx.self.state;
+  if (k === "skins") s.sel = { ...(s.sel ?? {}), page: "skins" };
+  else if (k === "aim") s.aimAssist = s.aimAssist === false ? true : s.aimAssist === "max" ? false : "max";
+  else if (k === "pads") s.padEdit = true;
+  else if (k === "keys") ctx.emit("openSettings", { page: "keys" });
+  else if (k === "range") { s.sel = { ...(s.sel ?? {}), map: "range", mode: "tdm1", online: false, page: null }; goFight(ctx); }
+  else if (k === "knife") s.knifeOff = !s.knifeOff;
+  ctx.emit("playSound", { clip: "cdn/moodboard-realistic-gritty/sfx-metal-panel-button-press-click.mp3", position: ctx.self.feetPosition, volume: 0.6 }, { audience: { player: ctx.self.id } });
+}
 // НОЖ: a swing in the metro; whoever it meets in front of you gets shoved, nobody gets hurt
 function knifeSwing(ctx, input) {
   const s = ctx.self.state, m = g(ctx), now = ctx.now();
@@ -694,6 +721,9 @@ export function onInput(ctx, input) {
   }
   if (input.pressed.menu) { goLobby(ctx); return; } // ☰ in a fight: back to the metro
   if (inLobby(ctx)) { // ПУЛЬТ ОТРЯДА: the lobby board's buttons, each player's own
+    const hb = panelAim(ctx, input), hk = hb?.k ?? null;
+    if ((s.boardHover ?? null) !== hk) { s.boardHover = hk; panelMark(ctx, m, hb); }
+    if (hk && (input.pressed.use || input.pressed.fire)) { panelPress(ctx, hk); return; }
     if (input.pressed.pet) petFox(ctx);
     if (input.pressed.pick) { const d = input.actionData?.pick ?? {}; if (d.aimAssist != null) s.aimAssist = d.aimAssist === "max" ? "max" : !!d.aimAssist; else s.sel = { ...(s.sel ?? {}), ...d }; }
     if (input.pressed.skin) { const d = input.actionData?.skin ?? {}; if (d.w && rankOf(s.xp ?? 0) >= skinRank(RANK_SKINS, d.k)) s.skins = { ...(s.skins ?? {}), [d.w]: d.k ?? null }; }
