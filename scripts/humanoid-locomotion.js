@@ -28,6 +28,7 @@
 import PLAYER from './lib/data/player.yml'
 import { stepAngle } from 'builtin/math'
 // ПРИСЯД (creator 2026-11-29: «сделай нормальный присяд»): degrees each leg bone turns over the clip, the chest's forward lean, metres the body sinks; her picks
+const CROUCH_LH = { x: 0.08, y: 0.09, z: -0.25 } // the crouched left hand on the handguard, in the gun's frame (creator-tuned 2026-11-29: up, right, forward)
 const CROUCH_BEND = { thighL: -75, thighR: -45, knee: 100, lean: 8, drop: 0.45 } // drop: measured, the bent boots stood 0.45 m off the floor
 
 // The body's own word, else the world's default.
@@ -403,7 +404,8 @@ export function update(ctx, dt) {
     // the crouch is the shooter's own pose with bent knees: the rifle-aiming arms keep both hands on the gun (hold.js reach),
     // the thighs swing up and the shins fold back, and the feet's ground hold sinks the body until the boots touch (her picks below)
     const bend = crouch ? CROUCH_BEND : null
-    if (ctx.self.bones && (ctx.self.bones.LeftLeg?.pitch ?? 0) !== (bend ? bend.knee : 0)) {
+    const lhOff = ctx.self.bones?.LeftHand?.reach?.to?.offset
+    if (ctx.self.bones && ((ctx.self.bones.LeftLeg?.pitch ?? 0) !== (bend ? bend.knee : 0) || (bend && lhOff && (lhOff.x !== CROUCH_LH.x || lhOff.y !== CROUCH_LH.y || lhOff.z !== CROUCH_LH.z)))) { // a tuned crouch grip lands on a body already crouched too
       const b = ctx.self.bones
       for (const side of ['Left', 'Right']) {
         b[side + 'UpLeg'] = { ...(b[side + 'UpLeg'] || {}), pitch: bend ? bend[side === 'Left' ? 'thighL' : 'thighR'] : 0 }
@@ -413,7 +415,7 @@ export function update(ctx, dt) {
       b.Hips = { ...(b.Hips || {}), y: bend ? -bend.drop : 0 } // the body sinks onto the bent legs
       // the left hand comes up short of the handguard on the crouched walk: in a crouch it grips nearer the magazine well (her pick: 8 cm ahead of the grip's line, not 20)
       if (bend && b.LeftHand?.reach && !gait.leftHold) gait.leftHold = b.LeftHand
-      if (bend && gait.leftHold) b.LeftHand = { reach: { to: { object: ctx.self.id + '/gun', offset: { x: 0.08, y: 0.09, z: -0.25 } }, pole: { object: ctx.self.id, offset: { x: -0.5, y: -0.2, z: -0.2 } }, weight: 1 } } // the elbow down and out, under the rifle
+      if (bend && gait.leftHold) b.LeftHand = { reach: { to: { object: ctx.self.id + '/gun', offset: CROUCH_LH }, pole: { object: ctx.self.id, offset: { x: -0.5, y: -0.2, z: -0.2 } }, weight: 1 } } // the elbow down and out, under the rifle
       else if (!bend && gait.leftHold) { b.LeftHand = gait.leftHold; gait.leftHold = null }
       const gun = ctx.getObject(ctx.self.id + '/gun')
       if (gun && !gun.attachment) gun.feetPosition = bend ? { x: 0.12, y: 1.16 - bend.drop, z: -0.34 } : { x: 0.13, y: 1.16, z: -0.4 }
