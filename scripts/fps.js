@@ -5,6 +5,7 @@ import { holdBones, showWeapon, GUN_AT, M4_MODEL, M4_MAG } from "./lib/hold.js";
 // The soldier you are: the rifle on your eye (hip, red-dot ADS, recoil spring, sway, bob, reload dip),
 // hitscan from the eye, health, regen, death and a respawn inside a second at your team's safe ground.
 import { getInputRay, raycast } from "builtin/physics";
+import EMOTES from "./lib/data/emotes.yml";
 import C from "./lib/data/combat.yml";
 import SHOP from "./lib/data/shop.yml";
 import { hurt } from "./lib/armor.js";
@@ -721,6 +722,14 @@ export function onInput(ctx, input) {
   }
   if (input.pressed.menu) { goLobby(ctx); return; } // ☰ in a fight: back to the metro
   if (inLobby(ctx)) { // ПУЛЬТ ОТРЯДА: the lobby board's buttons, each player's own
+    { // ЭМОЦИИ: the wheel opens from the corner button; a pick plays on your body for everyone; moving ends it
+      const e = s.emote, moving = Math.hypot(input.axes.moveX ?? 0, input.axes.moveZ ?? 0) > 0.2 || input.pressed.jump;
+      if (input.pressed.emote) {
+        const d = input.actionData?.emote ?? {}, E = d.k && EMOTES.find((x) => x.k === d.k);
+        if (E) { s.emote = { k: E.k, until: E.loop ? 0 : now + E.sec * 1000 }; s.emoteMenu = false; ctx.self.anim.emote = { clip: E.clip, loop: E.loop ? "loop" : false, weight: 6, blendIn: 0.2 }; }
+        else s.emoteMenu = d.menu != null ? !!d.menu : !s.emoteMenu;
+      } else if (e && (moving || (e.until && now > e.until))) { s.emote = null; ctx.self.anim.emote = null; }
+    }
     const hb = panelAim(ctx, input), hk = hb?.k ?? null;
     if ((s.boardHover ?? null) !== hk) { s.boardHover = hk; panelMark(ctx, m, hb); }
     if (hk && (input.pressed.use || input.pressed.fire)) { panelPress(ctx, hk); return; }

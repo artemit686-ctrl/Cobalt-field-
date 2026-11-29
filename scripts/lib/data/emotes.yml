@@ -1,0 +1,17 @@
+# ЭМОЦИИ в метро (creator's ask, 2026-11-29): only in the lobby; loop ones play until you move, once ones for their length
+- { k: dance,  name: "ТАНЕЦ",       icon: "💃", clip: cdn/clip-dance-loop.glb, loop: true }
+- { k: hiphop, name: "ХИП-ХОП",     icon: "🕺", clip: cdn/clip-step-hip-hop-dance-loop.glb, loop: true }
+- { k: slide,  name: "СЛАЙД",       icon: "🌀", clip: cdn/clip-slide-hip-hop-dance-loop.glb, loop: true }
+- { k: lock,   name: "ЛОКИНГ",      icon: "🔒", clip: cdn/clip-locking-hip-hop-dance-loop.glb, loop: true }
+- { k: chick,  name: "ЦЫПЛЁНОК",    icon: "🐔", clip: cdn/clip-chicken-dance-loop.glb, loop: true }
+- { k: yes,    name: "ДА",          icon: "👍", clip: cdn/clip-nod-yes.glb, sec: 2 }
+- { k: no,     name: "НЕТ",         icon: "🙅", clip: cdn/clip-shake-no.glb, sec: 2 }
+- { k: wave,   name: "ПРИВЕТ",      icon: "👋", clip: cdn/clip-waving-single-hand-loop.glb, loop: true }
+- { k: salute, name: "ЧЕСТЬ",       icon: "🫡", clip: cdn/clip-salute.glb, sec: 2.5 }
+- { k: thumb,  name: "КЛАСС",       icon: "👌", clip: cdn/clip-thumbs-up.glb, sec: 2 }
+- { k: clap,   name: "АПЛОДИСМЕНТЫ",icon: "👏", clip: cdn/clip-clap-loop.glb, loop: true }
+- { k: laugh,  name: "СМЕХ",        icon: "😂", clip: cdn/clip-laugh-loop.glb, loop: true }
+- { k: shrug,  name: "ХЗ",          icon: "🤷", clip: cdn/clip-shrug.glb, sec: 2 }
+- { k: angry,  name: "ЗЛОСТЬ",      icon: "😠", clip: cdn/clip-angry.glb, sec: 2.5 }
+- { k: flip,   name: "САЛЬТО",      icon: "🤸", clip: cdn/clip-backflip.glb, sec: 1.8 }
+- { k: sit,    name: "СЕСТЬ",       icon: "🧘", clip: cdn/clip-sit-floor-loop.glb, loop: true }

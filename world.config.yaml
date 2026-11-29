@@ -109,6 +109,11 @@ inputs:
         - f
       touch:
         button: false
+    emote:
+      keys:
+        - t
+      touch:
+        button: false
     nadesel:
       keys:
         - "4"
