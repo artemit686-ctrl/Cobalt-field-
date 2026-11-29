@@ -23,6 +23,7 @@ def imp(path):
         if o.type != "MESH": bpy.data.objects.remove(o, do_unlink=True)
     return [o for o in new if o.name in bpy.data.objects]
 body = imp(CFG["body"]); mag = imp(CFG["mag"]) if CFG.get("mag") else []
+EXTRA = {nm: imp(e["file"]) for nm, e in CFG.get("extra", {}).items()}
 def bounds(objs):
     P = [o.matrix_world @ v.co for o in objs for v in o.data.vertices]
     return Vector([min(p[i] for p in P) for i in range(3)]), Vector([max(p[i] for p in P) for i in range(3)])
@@ -117,7 +118,13 @@ if mag: mg = eb.new("mag"); mg.head = MAGC; mg.tail = MAGC + Vector((0, 0.06, 0)
 for nm, part in CFG.get("parts", {}).items():   # moving gun parts (bolt, slide): a bone each
     pc = sum(bounds([o for o in body if o.name.startswith(part)]), Vector()) / 2
     pbn = eb.new(nm); pbn.head = pc; pbn.tail = pc + Vector((0, 0.04, 0)); pbn.roll = 0; pbn.parent = g
+for nm, e in CFG.get("extra", {}).items():
+    xb = eb.new(nm); pv = Vector(e["pivot"]); xb.head = pv; xb.tail = pv + Vector((0, 0.04, 0)); xb.roll = 0; xb.parent = g
 bpy.ops.object.mode_set(mode="OBJECT")
+for nm, objs in EXTRA.items():
+    for o in objs:
+        vg = o.vertex_groups.new(name=nm); vg.add(list(range(len(o.data.vertices))), 1.0, "REPLACE")
+        o.parent = arm; o.matrix_parent_inverse = arm.matrix_world.inverted(); o.modifiers.new("skin", "ARMATURE").object = arm
 for o in body + mag:
     grp = "mag" if o in mag else next((nm for nm, part in CFG.get("parts", {}).items() if o.name.startswith(part)), "gun")
     vg = o.vertex_groups.new(name=grp); vg.add(list(range(len(o.data.vertices))), 1.0, "REPLACE")
@@ -192,9 +199,11 @@ for name, C in CFG["clips"].items():
         for t, v in C.get(k, [(0, Z6), (C["sec"], Z6)]): set_hand(k, v); key_obj(TGT[k], fr(t))
         for t, nm in C.get(k + "f", [(0, CFG["rest"][k])]): set_shape(k, nm); key_shape(k, fr(t))
         for t, v in C.get("pole" + k, [(0, [0, 0, 0])]): POLE[k].location = SIDES[k]["pole0"] + b(v); POLE[k].keyframe_insert("location", frame=fr(t))
-    for nm in CFG.get("parts", {}):
+    for nm in list(CFG.get("parts", {})) + list(CFG.get("extra", {})):
         pp = arm.pose.bones[nm]
-        for t, v in C.get(nm, [(0, [0, 0, 0])]): pp.location = b(v); pp.keyframe_insert("location", frame=fr(t))
+        for t, v in C.get(nm, [(0, [0, 0, 0])]):
+            pp.location = b(v[:3]); pp.keyframe_insert("location", frame=fr(t))
+            q = Rb(*(list(v[3:6]) + [0, 0, 0])[:3]).to_quaternion(); pp.rotation_quaternion = q; pp.keyframe_insert("rotation_quaternion", frame=fr(t))
     sc.frame_start, sc.frame_end = 1, N + 1
     bpy.ops.object.select_all(action="DESELECT"); arm.select_set(True); bpy.context.view_layer.objects.active = arm
     bpy.ops.object.mode_set(mode="POSE"); bpy.ops.pose.select_all(action="SELECT")
@@ -284,16 +293,16 @@ if PROOF:
 # ---------- export
 if os.environ.get("EXPORT"):
     bpy.ops.object.select_all(action="DESELECT")
-    for o in [arm] + amesh + body + mag: o.select_set(True)
+    for o in [arm] + amesh + body + mag + [o for v in EXTRA.values() for o in v]: o.select_set(True)
     arm.animation_data.action = ACT["idle"][0]; sc.frame_set(1)
     bpy.ops.export_scene.gltf(filepath=f"{OUT}/fp_{W}.glb", use_selection=True, export_animation_mode="ACTIONS", export_force_sampling=True, export_apply=False)
     for pb in arm.pose.bones: pb.matrix_basis = Matrix.Identity(4)
     arm.animation_data.action = None; bpy.context.view_layer.update(); dg = bpy.context.evaluated_depsgraph_get()
     P = []
-    for o in amesh + body + mag:
+    for o in amesh + body + mag + [o for v in EXTRA.values() for o in v]:
         ev = o.evaluated_get(dg); me = ev.to_mesh(); P += [o.matrix_world @ v.co for v in me.vertices]; ev.to_mesh_clear()
     lo = Vector([min(p[i] for p in P) for i in range(3)]); hi = Vector([max(p[i] for p in P) for i in range(3)])
     bcN = Vector(((lo.x + hi.x) / 2, (lo.y + hi.y) / 2, lo.z))
-    off = [0, round(lo.z - BC.z, 4), 0]   # the engine stands a model on its lowest point: this puts the gun back where it stood
+    off = [round(-BC.x, 4), round(lo.z - BC.z, 4), round(BC.y, 4)]   # the engine stands a model on its lowest point: this puts the gun back where it stood
     json.dump({"BC": list(BC), "BC_REST": list(bcN), "offset": off, "clips": {k: c["sec"] for k, c in CFG["clips"].items()}}, open(f"{OUT}/fp_{W}.json", "w"))
     print("OFFSET", off)
