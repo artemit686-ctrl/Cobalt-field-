@@ -182,8 +182,14 @@ function rankBadge(s, pos) {
   const xp = s.xp ?? 0, i = rankOf(xp), R = RANKS[i], N = RANKS[i + 1], pct = N ? ((xp - R.xp) / (N.xp - R.xp)) * 100 : 100;
   return `<div style="position:absolute;${pos};pointer-events:none;background:#1a160fcc;border:1px solid #c8b08a88;padding:4px 10px;min-width:118px;font-family:inherit;color:#f3ead8;text-shadow:0 1px 2px #000"><div style="font-size:11px;font-weight:900;letter-spacing:1px"><span style="color:#ffd27a">${R.mark}</span> ${R.name}</div><div style="height:4px;background:#0008;margin-top:3px"><div style="height:100%;width:${pct.toFixed(0)}%;background:#ffd27a"></div></div><div style="font-size:9px;opacity:.75;margin-top:2px">${N ? `${xp} / ${N.xp} опыта` : `${xp} опыта · высшее звание`}</div></div>`;
 }
+// ЕЖЕДНЕВНЫЕ ЗАДАНИЯ: the day's three, each with its progress (fps.js keeps s.daily)
+function dailyPanel(s, pos) {
+  const t = s.daily?.t; if (!t) return "";
+  return `<div style="position:absolute;${pos};pointer-events:none;background:#1a160fcc;border:1px solid #c8b08a88;padding:5px 10px;min-width:170px;font-size:11px;color:#f3ead8;text-shadow:0 1px 2px #000"><div style="font-weight:900;letter-spacing:2px;color:#ffd27a;margin-bottom:3px">ЗАДАНИЯ ДНЯ · +50 опыта</div>${t.map((x) => `<div style="display:flex;justify-content:space-between;gap:10px;opacity:${x.done ? 0.55 : 1}"><span>${x.done ? "✔ " : ""}${x.name}</span><span style="font-variant-numeric:tabular-nums;color:${x.done ? "#7ee08a" : "#f3ead8"}">${x.n}/${x.goal}</span></div>`).join("")}</div>`;
+}
 function rankMoments(s, now) {
   let h = "";
+  if (s.dailyDone && now - s.dailyDone.at < 3500) h += `<div style="position:absolute;top:30%;left:50%;transform:translateX(-50%);pointer-events:none;background:#1f3a1acc;border:2px solid #7ee08a;padding:8px 20px;text-align:center;color:#f3ead8;text-shadow:0 1px 3px #000"><div style="font-size:11px;letter-spacing:3px;color:#7ee08a">ЗАДАНИЕ ВЫПОЛНЕНО</div><div style="font-size:17px;font-weight:900">${s.dailyDone.name}</div></div>`;
   if (s.xpPop && now - s.xpPop.at < 1600) h += `<div style="position:absolute;top:38%;left:50%;transform:translate(-50%,${-((now - s.xpPop.at) / 1600) * 20}px);opacity:${1 - (now - s.xpPop.at) / 1600};pointer-events:none;font-size:15px;font-weight:900;color:#ffd27a;text-shadow:0 1px 3px #000;white-space:nowrap">+${s.xpPop.n} ОПЫТА · ${s.xpPop.why}</div>`;
   const u = s.rankUp;
   if (u && now - u.at < 4500) { const R = RANKS[u.rank]; h += `<div style="position:absolute;top:22%;left:50%;transform:translateX(-50%);pointer-events:none;background:linear-gradient(#3a2a0ce8,#1a1206e8);border:2px solid #ffd27a;padding:12px 28px;text-align:center;color:#f3ead8;text-shadow:0 1px 3px #000;box-shadow:0 0 24px #ffd27a66"><div style="font-size:11px;letter-spacing:4px;color:#ffd27a">НОВОЕ ЗВАНИЕ</div><div style="font-size:26px;font-weight:900;letter-spacing:3px">${R.mark} ${R.name}</div>${u.skin && SKINS[u.skin] ? `<div style="font-size:12px;margin-top:4px">открыт скин: <b style="color:#ffd27a">${SKINS[u.skin].name}</b></div>` : ""}</div>`; }
@@ -222,7 +228,10 @@ export default function render(ctx, player) {
         if (t.phase === "stand" && left > 0 && (at || f.z * sz > 0)) h += `<div style="position:absolute;top:70px;left:50%;transform:translateX(-50%);background:${at ? "#1f5a2acc" : "#0d2a6bcc"};border:2px solid ${at ? "#7ee08a" : "#e8eef8"};padding:8px 18px;text-align:center;white-space:nowrap"><div style="font-size:15px;font-weight:900;letter-spacing:2px">🚇 → ${map} · ${modeName}</div><div style="font-size:12px;margin-top:2px">${at ? `ты у дверей · отправление через ${left} с` : `встань у дверей поезда · ${left} с`}</div>${(t.count ?? 0) > 0 ? `<div style="font-size:12px;margin-top:2px;color:${t.count > 1 ? "#7ee08a" : "#ffd27a"}">у дверей: ${t.count} · ${t.count > 1 ? "онлайн, без ботов" : "один, с ботами"}</div>` : ""}</div>`;
       }
     }
-    h += rankBadge(s, "top:52px;left:14px") + rankMoments(s, now);
+    h += rankBadge(s, "top:52px;left:14px") + dailyPanel(s, "top:106px;left:14px") + rankMoments(s, now);
+    // НОЖ: the right thumb's big button in the metro (left click on a computer); hits given and taken
+    h += `<style>@media (pointer:coarse){#lb-knife{display:flex!important}}</style><button id="lb-knife" onpointerdown="padDown(event,'fire')" onpointerup="padUp(event,'fire')" onpointercancel="padUp(event,'fire')" style="display:none;pointer-events:auto;touch-action:none;position:absolute;right:max(160px,20vw);bottom:18vh;width:84px;height:84px;border-radius:50%;background:oklch(0.42 0.12 30 / 0.7);border:2px solid oklch(0.85 0.1 40);color:#f3ead8;font-weight:900;font-size:13px;align-items:center;justify-content:center;flex-direction:column;font-family:inherit"><span style="font-size:26px;line-height:1">🔪</span>НОЖ</button>`;
+    if (s.stabs || s.stabbed) h += `<div style="position:absolute;right:14px;top:60px;background:#1a160fcc;border:1px solid #c8b08a88;padding:4px 10px;font-size:12px;font-weight:800">🔪 ударил: ${s.stabs ?? 0} · получил: ${s.stabbed ?? 0}</div>`;
     if (s.nearFox) h += `<button onpointerdown="padDown(event,'pet')" onpointerup="padUp(event,'pet')" onpointercancel="padUp(event,'pet')" style="pointer-events:auto;touch-action:none;position:absolute;left:50%;top:66%;transform:translateX(-50%);background:oklch(0.62 0.16 350 / 0.85);border:2px solid #ffd6e6;border-radius:22px;color:#fff;font-size:15px;font-weight:800;padding:10px 22px;font-family:inherit">🦊 ПОГЛАДИТЬ ЛИСИЧКУ</button>`;
     return h + `</div>`;
   }
@@ -333,6 +342,9 @@ export default function render(ctx, player) {
   }
   if (s.dead) h += `<div style="position:absolute;left:0;right:0;top:58%;text-align:center;font-size:18px;color:#ff8a6a">УБИТ${s.killedBy ? ` · ${s.killedBy.name}` : ""}${M.respawn === false && phase === "live" ? `<div style="font-size:13px;opacity:.8;margin-top:4px">вернёшься в следующем раунде</div>` : ""}</div>`;
   if (bombMode) h += econHud(ctx, P, s, now);
+  // ДРОП: a gun at your feet
+  if (s.nearDrop && !s.dead) { const WN2 = { m4: "M4", ak74: "АК-74М", mp5: "MP5", saiga: "САЙГА-12", pm: "ПМ", glock: "GLOCK 17", sniper: "СНАЙПЕРКА" };
+    h += `<button onpointerdown="padDown(event,'use')" onpointerup="padUp(event,'use')" onpointercancel="padUp(event,'use')" style="pointer-events:auto;touch-action:none;position:absolute;left:50%;top:72%;transform:translateX(-50%);background:oklch(0.4 0.08 80 / 0.88);border:2px solid #ffd27a;border-radius:12px;color:#fff;font-family:inherit;font-weight:900;letter-spacing:1px;font-size:15px;padding:12px 22px;user-select:none;-webkit-user-select:none">⤓ ПОДОБРАТЬ ${WN2[s.nearDrop.w] ?? ""} <span class="mm-key" style="opacity:.6;font-size:11px">(E)</span></button>`; }
   if (!(s.shop && bombMode && (P.buyUntil ?? 0) > now)) h += touchPad(s, bombMode); // the shop has the screen while it is open
   // the fox is near: one pink button to pat her (F on a keyboard)
   if (s.nearFox) h += `<button onpointerdown="padDown(event,'pet')" onpointerup="padUp(event,'pet')" onpointercancel="padUp(event,'pet')" style="pointer-events:auto;touch-action:none;position:absolute;left:50%;top:66%;transform:translateX(-50%);background:oklch(0.62 0.16 350 / 0.85);border:2px solid #ffd6e6;border-radius:22px;color:#fff;font-size:15px;font-weight:800;letter-spacing:1px;padding:10px 18px;font-family:inherit">🦊 ПОГЛАДИТЬ ЛИСИЧКУ</button>`;
