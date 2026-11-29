@@ -36,7 +36,7 @@ ak74:              # АК-74М: a touch slower, a heavier hit (her picks, 2026-1
   range: 250
   spreadHip: 2.4
   spreadAds: 0.3
-  reloadMs: 2500
+  reloadMs: 2100
 pm:                # ПМ: 8 rounds, slow and soft (her picks)
   mag: 8
   reserve: 64
@@ -111,18 +111,20 @@ ksvk:              # КСВК 12.7: 5 rounds, one body hit kills, slow (her pick
 bot:
   hp: 100
   dmg: 13
-  acc: 0.42        # hit chance at point blank, falls with distance
-  range: 85
-  burstMin: 3
-  burstMax: 5
-  burstGapMs: 115
-  pauseMinMs: 650
-  pauseMaxMs: 1300
-  reactionMs: 450
+  acc: 0.78        # hit chance at point blank, falls with distance (creator 2026-11-29: «сильно попадать», was 0.42)
+  range: 140
+  burstMin: 4
+  burstMax: 7
+  burstGapMs: 95
+  pauseMinMs: 300
+  pauseMaxMs: 650
+  reactionMs: 210
   speed: 4.3
   mag: 30
-  reloadMs: 2500
+  reloadMs: 2100
   respawnMs: 4000
+  headChance: 0.3  # her pick: share of hits that land on the head
+  strafe: 3.2      # sidestep speed between bursts, m/s
 teamSize: 3        # 3 на 3 (tenebris_1, 2026-11-28)
 tickets: 20
 roundsToWin: 3

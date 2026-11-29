@@ -179,7 +179,9 @@ export function update(ctx, dt) {
       for (const e of enemiesOf(ctx, b.state.team)) { const s = sees(ctx, b, e); if (s) { vis++; if (s.d < bd) { bd = s.d; best = e; } } }
       if (best && m.targetId !== best.id) m.spotAt = now;
       m.targetId = best?.id ?? null; m.vis = vis; m.dist = best ? bd : null;
-      if (best) m.lastSeen = { x: best.feetPosition.x, z: best.feetPosition.z };
+      if (best) { m.lastSeen = { x: best.feetPosition.x, z: best.feetPosition.z }; m.lastSeenAt = now; }
+      else if (m.hadTarget && m.lastSeen && P.mode !== "bomb") { m.goal = { ...m.lastSeen }; m.goalUntil = now + 6000; m.route = null; } // lost him: hunt the corner he vanished behind, like a player would
+      m.hadTarget = !!best;
       if (live && M.teamSize <= 5 && P.mode !== "bomb" && now >= (m.askAt ?? now + 1000 * (b.state.slot + 1))) {
         const foes = enemiesOf(ctx, b.state.team).length, allies = all.filter((o) => o.state.team === b.state.team && !o.state.dead).length;
         ask(ctx, b, m, vis, bd === Infinity ? null : bd, allies, foes);
@@ -194,7 +196,7 @@ export function update(ctx, dt) {
     if (!m.goal || now > (m.goalUntil ?? 0)) { m.goal = P.mode === "bomb" ? bombGoal(ctx, b, m, P) ?? pickGoal(ctx, b, m, m.plan, target) : pickGoal(ctx, b, m, m.plan, target); m.goalUntil = now + 9000; m.route = null; }
     const me = b.feetPosition, gd = d2(me, m.goal);
     let vx = 0, vz = 0;
-    const holding = m.plan === "suppress" && target && P.mode !== "bomb";
+    const holding = !!target; // in a firefight a player stops to shoot and strafes between bursts, never walks while spraying
     if (gd > 0.7 && !holding) {
       if ((!m.route || now - m.route.at > 2500 || m.route.partial) && mem._pathTick !== now) {
         mem._pathTick = now; // one route a tick across the squad: no burst of path searches in a single tick
@@ -208,12 +210,17 @@ export function update(ctx, dt) {
       vx = (dx / l) * sp; vz = (dz / l) * sp;
     }
     m.inCover = gd <= 1.2;
+    if (target && !m.inCover) { // strafe: sidestep across his aim between bursts, dead still on the trigger (counter-strafe)
+      if (now >= (m.strafeFlip ?? 0)) { m.strafeDir = ctx.random() < 0.5 ? -1 : 1; m.strafeFlip = now + 450 + ctx.random() * 700; }
+      const shooting = m.burst > 0 && now >= (m.burstPause ?? 0);
+      if (!shooting) { const tx = target.feetPosition.x - me.x, tz = target.feetPosition.z - me.z, l = Math.hypot(tx, tz) || 1; vx = (-tz / l) * B.strafe * m.strafeDir; vz = (tx / l) * B.strafe * m.strafeDir; } else { vx = 0; vz = 0; }
+    }
     move(ctx, b, m, Math.round(vx * 20) / 20, Math.round(vz * 20) / 20, dt);
     // face the fight, else the walk
     const fx = target ? target.feetPosition.x - me.x : vx, fz = target ? target.feetPosition.z - me.z : vz;
     if (Math.hypot(fx, fz) > 0.01) face(b, m, (Math.atan2(-fx, -fz) * 180) / Math.PI);
     // crouch behind cover while not shooting or reloading
-    const wantCrouch = m.inCover && (!target || now < (m.burstPause ?? 0) || m.reloadUntil > now);
+    const wantCrouch = m.inCover && (!target || m.reloadUntil > now); // behind cover he crouches to reload, peeks up to fight
     if (wantCrouch !== !!b.state.crouch) { b.state.crouch = wantCrouch; b.anim.crouch = wantCrouch ? { clip: "cdn/clip-crouch-idle-loop.glb", weight: 3 } : null; const g = ctx.getObject(b.id + "/gun"); if (g && !g.attachment) g.feetPosition = wantCrouch ? { x: GUN_AT.x, y: GUN_AT.y - 0.44, z: GUN_AT.z - 0.08 } : GUN_AT; } // the rifle sinks to chest height with the crouch
     // the trigger
     if (m.reloadUntil && now >= m.reloadUntil) { m.reloadUntil = 0; m.mag = B.mag; }
@@ -233,17 +240,18 @@ function fire(ctx, b, m, t) {
   const aim = { x: t.feetPosition.x, y: t.feetPosition.y + (t.state.crouch ? 0.85 : 1.3), z: t.feetPosition.z };
   const d = Math.hypot(aim.x - muzzle.x, aim.y - muzzle.y, aim.z - muzzle.z);
   const moving = Math.hypot(b.velocity.x, b.velocity.z) > 1, tMoving = Math.hypot(t.velocity?.x ?? 0, t.velocity?.z ?? 0) > 2;
-  let chance = B.acc * Math.max(0.15, 1 - d / 90) * (moving ? 0.55 : 1) * (tMoving ? 0.7 : 1) * (t.state.crouch ? 0.6 : 1) * (m.plan === "suppress" ? 0.7 : 1);
+  const settle = Math.min(1, 0.55 + (now - (m.spotAt ?? now)) / 1500); // the first shots after spotting are looser, then he locks on
+  let chance = B.acc * settle * Math.max(0.3, 1 - d / 180) * (moving ? 0.7 : 1) * (tMoving ? 0.85 : 1) * (t.state.crouch ? 0.85 : 1);
   const hitIt = ctx.random() < chance;
   let end = aim;
-  if (!hitIt) { const s = 0.6 + ctx.random() * 1.6; end = { x: aim.x + (ctx.random() - 0.5) * s, y: aim.y + (ctx.random() - 0.3) * s, z: aim.z + (ctx.random() - 0.5) * s }; }
+  if (!hitIt) { const s = 0.3 + ctx.random() * 0.8; end = { x: aim.x + (ctx.random() - 0.5) * s, y: aim.y + (ctx.random() - 0.3) * s, z: aim.z + (ctx.random() - 0.5) * s }; }
   const dx = end.x - muzzle.x, dy = end.y - muzzle.y, dz = end.z - muzzle.z, l = Math.hypot(dx, dy, dz), dir = { x: dx / l, y: dy / l, z: dz / l };
   ctx.emit("fx", { position: muzzle, script: MUZZLE, params: { dir } }, { audience: { nearby: muzzle, radius: 70 } });
   m.shots = (m.shots ?? 0) + 1;
   if (m.shots % 2) ctx.emit("fx", { position: muzzle, script: TRACER, params: { dir, life: Math.max(0.02, l / 420) } }, { audience: { nearby: muzzle, radius: 90 } });
   ctx.emit("playSound", { clip: GUN_SND[b.state.weapon] ?? GUN_SND.m4, position: muzzle, volume: 1, pitch: 0.96 + ctx.random() * 0.08, refDistance: 8, maxDistance: 350 });
   if (hitIt) {
-    const dmg = Math.round(B.dmg * (BOT_DMG[b.state.weapon] ?? 1)); t.state.hitDmg = Math.max(0, Math.round(hurt(t, dmg, false))); t.state.hitAt = now; t.state.hitFrom = { x: me.x, z: me.z }; t.state.hitPow = pushOf(B.dmg);
+    const head = ctx.random() < B.headChance, dmg = Math.round(B.dmg * (BOT_DMG[b.state.weapon] ?? 1) * (head ? 2.5 : 1)); t.state.hitDmg = Math.max(0, Math.round(hurt(t, dmg, head))); t.state.hitHead = head; t.state.hitAt = now; t.state.hitFrom = { x: me.x, z: me.z }; t.state.hitPow = pushOf(B.dmg);
     t.state.lastBy = { id: b.id, name: b.state.name, team: b.state.team, w: b.state.weapon ?? "m4" };
     ctx.emit("fx", { position: aim, script: STRIKE, params: { normal: { x: -dir.x, y: 0, z: -dir.z } } });
     ctx.emit("playSound", { clip: SND.flesh, position: aim, volume: 0.5 });
