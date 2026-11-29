@@ -55,7 +55,23 @@ function run(ctx, T, now) {
     tr.visible = false; // a train in the tunnel draws nothing and lights nothing (her cut for the tablet's frame)
   }
 }
+// ТАБЛО НАД ДВЕРЯМИ: who stands at this train's doors right now: one = solo with bots, two+ = online (creator's ok, 2026-11-29)
+const SIGNS = ["riders-9", "riders0", "riders9"];
+function signs(ctx, T) {
+  const t = ctx.place.state.trains?.[T.id], sz = Math.sign(T.z);
+  const open = t?.phase === "stand" || t?.phase === "in";
+  const n = open ? (ctx.place.players ?? []).filter((p) => { const f = p.feetPosition; return f && Math.abs(f.x) < 27 && f.z * sz > 3.6 && f.z * sz < 6.2; }).length : 0;
+  const key = open ? n : -1;
+  if (t && t.count !== key) t.count = key; // written on change only
+  for (const k of SIGNS) {
+    const o = ctx.place.objects[T.id + "/" + k]; if (!o) continue;
+    if (o.visible !== open) o.visible = open;
+    if (!open || o.state.n === n) continue;
+    o.state = { n, top: n === 0 ? "ВСТАНЬ У ДВЕРЕЙ" : n === 1 ? "1 БОЕЦ" : n + (n < 5 ? " БОЙЦА" : " БОЙЦОВ"),
+      sub: n === 0 ? "1 = с ботами · 2+ = онлайн" : n === 1 ? "поедешь с ботами" : "ОНЛАЙН · без ботов", col: n > 1 ? "#7ee08a" : "#ffd27a" };
+  }
+}
 export function tick(ctx) {
   const now = ctx.now();
-  for (const T of TRAINS) run(ctx, T, now);
+  for (const T of TRAINS) { run(ctx, T, now); signs(ctx, T); }
 }
