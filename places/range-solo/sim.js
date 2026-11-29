@@ -27,10 +27,13 @@ function board(ctx, d, now) {
   for (const k in st) if (o.state[k] !== st[k]) o.state[k] = st[k];
 }
 function duel(ctx, s, now) {
-  if (!ctx.place.objects["duel-board"]) {
-    ctx.spawn("duel-board", { feetPosition: { x: -7, z: -1, y: { terrain: 2.6 } }, rotation: 160, primitive: { kind: "box", width: 2.5, height: 1.5, depth: 0.08 }, material: { color: "#2a241a", roughness: 0.8 }, ui: BOARD_UI, state: {} });
-    ctx.spawn("duel-post-l", { feetPosition: { x: -8.15, z: -0.6, y: { terrain: 0 } }, primitive: { kind: "box", width: 0.12, height: 2.7, depth: 0.12 }, material: { color: "#3b3022", roughness: 0.9 }, physics: "static" });
-    ctx.spawn("duel-post-r", { feetPosition: { x: -5.8, z: -1.4, y: { terrain: 0 } }, primitive: { kind: "box", width: 0.12, height: 2.7, depth: 0.12 }, material: { color: "#3b3022", roughness: 0.9 }, physics: "static" });
+  if (!ctx.place.objects["duel-board"]) { // the board faces the firing line square on, two posts under its edges, a frame behind
+    ctx.spawn("duel-board", { feetPosition: { x: -7, z: -1, y: { terrain: 1.6 } }, rotation: 180, primitive: { kind: "box", width: 2.5, height: 1.5, depth: 0.08 }, material: { color: "#2a241a", roughness: 0.8 }, ui: BOARD_UI, state: {},
+      children: [
+        { id: "post-l", feetPosition: { x: -1.33, y: -1.6, z: 0.02 }, primitive: { kind: "box", width: 0.14, height: 3.25, depth: 0.14 }, material: { color: "#3b3022", roughness: 0.9 }, physics: "static" },
+        { id: "post-r", feetPosition: { x: 1.33, y: -1.6, z: 0.02 }, primitive: { kind: "box", width: 0.14, height: 3.25, depth: 0.14 }, material: { color: "#3b3022", roughness: 0.9 }, physics: "static" },
+        { id: "frame", feetPosition: { x: 0, y: -0.06, z: 0.06 }, primitive: { kind: "box", width: 2.64, height: 1.62, depth: 0.04 }, material: { color: "#5a4630", roughness: 0.85 } },
+      ] });
   }
   for (const c of ctx.changed("place.players.*.state.duelReq")) {
     if (c.value == null) continue;
