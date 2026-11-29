@@ -119,13 +119,19 @@ const AL = "oklch(0.8 0.12 230)", EN = "oklch(0.72 0.17 30)";
 // the minimap (creator's ask): north up, your arrow turns with your look; allies always, enemies only while close and in front of you
 function minimap(ctx, player, P, s, me) {
   const mk = (ctx.place.mintedFrom ?? player.place ?? "main").replace(/-solo.*$/, ""), MP = MAPS[mk];
-  if (!MP || mk === "range") return "";
-  const pos = player.position ?? { x: 0, z: 0 }, R = Math.max(Math.abs(MP.spawns?.red?.z ?? 60), Math.abs(MP.spawns?.blue?.z ?? 60)) + 10, S = 104;
-  const px = (x) => ((x + R) / (2 * R)) * S, pz = (z) => ((z + R) / (2 * R)) * S;
+  const range = mk === "range"; // the range: firing line at z 0, targets out to 100 m north
+  if (!MP && !range) return "";
+  const pos = player.position ?? { x: 0, z: 0 }, C = range ? { x: 0, z: -48 } : { x: 0, z: 0 }, R = range ? 60 : Math.max(Math.abs(MP.spawns?.red?.z ?? 60), Math.abs(MP.spawns?.blue?.z ?? 60)) + 10, S = 104;
+  const px = (x) => ((x - C.x + R) / (2 * R)) * S, pz = (z) => ((z - C.z + R) / (2 * R)) * S;
   const yaw = player.camera?.rotation?.yaw ?? 0, f = { x: -Math.sin(yaw * Math.PI / 180), z: -Math.cos(yaw * Math.PI / 180) };
   let g = "";
-  for (const [k, st] of Object.entries(MP.sites ?? {})) g += `<circle cx="${px(st.x)}" cy="${pz(st.z)}" r="${(st.r / (2 * R)) * S + 2}" fill="#ffd27a22" stroke="#ffd27a99"/><text x="${px(st.x)}" y="${pz(st.z) + 3.5}" font-size="10" font-weight="800" fill="#ffd27a" text-anchor="middle">${k}</text>`;
-  for (const t of ["blue", "red"]) { const sp = MP.spawns?.[t]; if (sp) g += `<rect x="${px(sp.x) - 7}" y="${pz(sp.z) - 3}" width="14" height="6" fill="${t === me ? "#5ab0ff33" : "#ff5a3a33"}"/>`; }
+  if (range) {
+    g += `<line x1="${px(-15)}" y1="${pz(0)}" x2="${px(15)}" y2="${pz(0)}" stroke="#e8d9b0" stroke-width="1.5"/>`;
+    for (const d of [10, 25, 50, 100]) g += `<line x1="${px(-14)}" y1="${pz(-d)}" x2="${px(14)}" y2="${pz(-d)}" stroke="#ffffff22" stroke-dasharray="2 2"/><text x="${px(-17)}" y="${pz(-d) + 3}" font-size="7" fill="#ffd27a" text-anchor="end">${d}</text>`;
+    for (const o of ctx.query({ tags: ["dummy"], center: { x: 0, y: 0, z: -50 }, radius: 120 })) if (o.feetPosition) g += `<circle cx="${px(o.feetPosition.x).toFixed(1)}" cy="${pz(o.feetPosition.z).toFixed(1)}" r="2.2" fill="${o.state?.dead ? "#ff5a3a44" : "#ff5a3a"}" stroke="#000a" stroke-width="1"/>`;
+  }
+  for (const [k, st] of Object.entries(MP?.sites ?? {})) g += `<circle cx="${px(st.x)}" cy="${pz(st.z)}" r="${(st.r / (2 * R)) * S + 2}" fill="#ffd27a22" stroke="#ffd27a99"/><text x="${px(st.x)}" y="${pz(st.z) + 3.5}" font-size="10" font-weight="800" fill="#ffd27a" text-anchor="middle">${k}</text>`;
+  for (const t of ["blue", "red"]) { const sp = MP?.spawns?.[t]; if (sp) g += `<rect x="${px(sp.x) - 7}" y="${pz(sp.z) - 3}" width="14" height="6" fill="${t === me ? "#5ab0ff33" : "#ff5a3a33"}"/>`; }
   const dot = (p, c, r) => `<circle cx="${px(p.x).toFixed(1)}" cy="${pz(p.z).toFixed(1)}" r="${r}" fill="${c}" stroke="#000a" stroke-width="1"/>`;
   for (const o of ctx.query({ tags: ["soldier"], center: { x: pos.x, y: 0, z: pos.z }, radius: 2 * R })) {
     if (o.id === player.id || o.state?.dead) continue;
@@ -228,7 +234,7 @@ export default function render(ctx, player) {
   if (s.nearFox) h += `<button onpointerdown="padDown(event,'pet')" onpointerup="padUp(event,'pet')" onpointercancel="padUp(event,'pet')" style="pointer-events:auto;touch-action:none;position:absolute;left:50%;top:66%;transform:translateX(-50%);background:oklch(0.62 0.16 350 / 0.85);border:2px solid #ffd6e6;border-radius:22px;color:#fff;font-size:15px;font-weight:800;letter-spacing:1px;padding:10px 18px;font-family:inherit">🦊 ПОГЛАДИТЬ ЛИСИЧКУ</button>`;
   // one corner button opens the main menu: the match, the buttons and the screen live there
   { const f = Math.round(ctx.view?.fps ?? 0), col = f >= 50 ? "#7ee08a" : f >= 30 ? "#f0d36a" : "#ff7a6a"; // the creator's FPS counter: this screen's frames a second
-    h += `<div style="position:absolute;top:44px;left:14px;background:#1a160fcc;border:1px solid #c8b08a55;color:${col};font-size:11px;font-weight:800;letter-spacing:1px;padding:3px 8px;font-variant-numeric:tabular-nums;pointer-events:none">${f || "--"} FPS</div>`; }
+    h += `<div style="position:absolute;top:158px;left:8px;background:#1a160fcc;border:1px solid #c8b08a55;color:${col};font-size:11px;font-weight:800;letter-spacing:1px;padding:3px 8px;font-variant-numeric:tabular-nums;pointer-events:none">${f || "--"} FPS</div>`; }
   h += `<button onpointerdown="padDown(event,'menu')" onpointerup="padUp(event,'menu')" onpointercancel="padUp(event,'menu')" style="pointer-events:auto;touch-action:none;position:absolute;top:10px;left:14px;background:#1a160fcc;border:1px solid #c8b08a88;color:#f3ead8;font-size:12px;font-weight:800;letter-spacing:1px;padding:7px 12px;font-family:inherit">☰ МЕНЮ</button>`;
   if ((s.blindUntil ?? 0) > now) { const f = Math.min(1, ((s.blindUntil - now) / 1000) / Math.max(0.4, (s.blindSec ?? 2) * 0.6)); h += `<div style="position:absolute;inset:0;background:#fff;opacity:${f.toFixed(2)}"></div>`; }
   return h + waitBanner + `</div>`;
