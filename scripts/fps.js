@@ -89,7 +89,7 @@ export function npcReply(ctx, r) {
 }
 // СКАМЕЙКИ (creator's ask, 2026-11-29): sit on a metro bench, the eye goes third-person like an emote; moving stands you up
 const BENCH_REACH = 1.6; // her pick: a step from the seat
-const SIT_OFFSET = [0, -0.14, 0.1]; // her pick, tuned by eye: hips onto the seat, back toward the backrest
+const SIT_OFFSET = [0, -0.36, 0.18]; // her pick, tuned by eye: hips onto the seat, back toward the backrest
 function sitBench(ctx, id, now) {
   const s = ctx.self.state, b = ctx.getObject(id); if (!b) return;
   const bp = b.worldFeetPosition ?? b.feetPosition, me = ctx.self.feetPosition;
