@@ -398,6 +398,11 @@ export function update(ctx, dt) {
     ctx.self.anim.run = { clip: runClip, loop: 'loop', weight: rung === 'run' ? g : 0.001, speed: runRate, blendIn: 0.15 }
     if (hasSprint) ctx.self.anim.sprint = { clip: sprintClip, loop: 'loop', weight: rung === 'sprint' ? g : 0.001, speed: sprintRate, blendIn: 0.15 }
     else if (ctx.self.anim.sprint) ctx.self.anim.sprint = null
+    if (crouch !== !!gait.crouchGun) { // the shouldered rifle sinks with the body (GUN_AT in scripts/lib/hold.js; her pick: 0.5 m lower, 0.05 m nearer)
+      gait.crouchGun = crouch
+      const gun = ctx.getObject(ctx.self.id + '/gun')
+      if (gun) gun.feetPosition = crouch ? { x: 0.13, y: 0.66, z: -0.35 } : { x: 0.13, y: 1.16, z: -0.4 }
+    }
     if (crouch || ctx.self.anim.crouch) {
       ctx.self.anim.crouch = { clip: 'cdn/clip-crouch-idle-loop.glb', loop: 'loop', weight: crouch && !crouchMoving ? 1 : 0.001, blendIn: 0.2 }
       ctx.self.anim.crouchWalk = { clip: 'cdn/clip-crouch-walk-loop.glb', loop: 'loop', weight: crouchMoving ? 1 : 0.001, speed: Math.max(0.6, Math.min(1.4, clipSpeed / 1.4)), blendIn: 0.2 }
