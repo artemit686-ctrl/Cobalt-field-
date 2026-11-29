@@ -357,6 +357,19 @@ export default function render(ctx, player) {
   if (!(s.shop && bombMode && (P.buyUntil ?? 0) > now)) h += touchPad(s, bombMode); // the shop has the screen while it is open
   // the fox is near: one pink button to pat her (F on a keyboard)
   if (s.nearFox) h += `<button onpointerdown="padDown(event,'pet')" onpointerup="padUp(event,'pet')" onpointercancel="padUp(event,'pet')" style="pointer-events:auto;touch-action:none;position:absolute;left:50%;top:66%;transform:translateX(-50%);background:oklch(0.62 0.16 350 / 0.85);border:2px solid #ffd6e6;border-radius:22px;color:#fff;font-size:15px;font-weight:800;letter-spacing:1px;padding:10px 18px;font-family:inherit">🦊 ПОГЛАДИТЬ ЛИСИЧКУ</button>`;
+  // ВХ (console wh): over each foe, seen through walls, his health bar and the gun in his hands
+  if (s.wh && s.whFoes?.length && !s.dead && ctx.worldToScreen) {
+    const WN3 = { m4: "M4", ak74: "АК-74М", mp5: "MP5", saiga: "САЙГА-12", pm: "ПМ", glock: "GLOCK 17", sniper: "СНАЙПЕРКА", pkm: "ПКМ", obrez: "ОБРЕЗ", ksvk: "КСВК" };
+    for (const f of s.whFoes) {
+      const o = ctx.getObject?.(f.id); if (!o?.feetPosition) continue;
+      const q = ctx.worldToScreen({ x: o.feetPosition.x, y: o.feetPosition.y + 2.15, z: o.feetPosition.z }); if (!q?.onScreen) continue;
+      const pct = Math.max(0, Math.min(100, f.hp)), col = pct > 60 ? "#5fe07a" : pct > 30 ? "#f0c84a" : "#ff4a3a";
+      h += `<div style="position:absolute;left:${q.x}px;top:${q.y}px;transform:translate(-50%,-100%);pointer-events:none;text-align:center;font-weight:900;text-shadow:0 1px 2px #000">
+        <div style="font-size:10px;letter-spacing:1px;color:#ffd0c8">🔫 ${WN3[f.w] ?? (f.w || "").toUpperCase()}</div>
+        <div style="width:56px;height:6px;margin:2px auto 0;background:#000a;border:1px solid #ff6a5a"><div style="width:${pct}%;height:100%;background:${col}"></div></div>
+        <div style="font-size:10px;color:${col}">${f.hp} HP</div></div>`;
+    }
+  }
   // one corner button opens the main menu: the match, the buttons and the screen live there
   { const f = Math.round(ctx.view?.fps ?? 0), col = f >= 50 ? "#7ee08a" : f >= 30 ? "#f0d36a" : "#ff7a6a"; // the creator's FPS counter: this screen's frames a second
     if (!s.hideFps) h += `<div style="position:absolute;top:158px;left:8px;background:#1a160fcc;border:1px solid #c8b08a55;color:${col};font-size:11px;font-weight:800;letter-spacing:1px;padding:3px 8px;font-variant-numeric:tabular-nums;pointer-events:none">${f || "--"} FPS</div>`; }

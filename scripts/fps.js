@@ -960,9 +960,11 @@ export function update(ctx, dt) {
     const lit = m.whLit ?? (m.whLit = {}), now = {};
     if (s.wh && s.team) {
       for (const p of ctx.place.players) if (p.id !== ctx.self.id && p.state?.team && p.state.team !== s.team && !p.state.dead) now[p.id] = 1;
-      for (const b of ctx.query({ tags: ["bot"], excludeTags: [s.team], center: { x: 0, y: 0, z: 0 }, radius: 600 })) if (!b.state?.dead) now[b.id] = 1;
+      for (const b of ctx.query({ tags: ["bot"], excludeTags: [s.team], center: { x: 0, y: 0, z: 0 }, radius: 600 })) if (!b.state?.dead) now[b.id] = { hp: Math.max(0, Math.round(b.state.hp ?? C.hp)), w: b.state.weapon ?? "m4" };
     }
     const me = { audience: { player: ctx.self.id } };
+    const list = Object.entries(now).map(([id, v]) => ({ id, hp: v.hp, w: v.w })), key = JSON.stringify(list);
+    if (key !== m.whKey) { m.whKey = key; s.whFoes = list.length ? list : null; } // hp and gun of each foe, written only when one changes
     for (const id in now) if (!lit[id]) { ctx.emit("highlightSet", { target: id, color: "#ff2a2a", style: "xray", width: 3, intensity: 2, fill: "#ff2a2a" }, me); lit[id] = 1; }
     for (const id in lit) if (!now[id]) { ctx.emit("highlightClear", { target: id }, me); delete lit[id]; }
   }
