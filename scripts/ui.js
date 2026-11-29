@@ -112,16 +112,16 @@ function lobbyBoard(ctx, player, s) {
   }
   if (!near) return `<div data-world-anchor="${BOARD.id}" data-anchor-offset="0 2.75 0" style="background:#0d2a6bcc;border:1px solid #e8eef8;padding:3px 10px;font-size:11px;font-weight:800;letter-spacing:2px;white-space:nowrap">⚙ ПУЛЬТ ОТРЯДА</div>`;
   const aa = s.aimAssist === false ? "ВЫКЛ" : s.aimAssist === "max" ? "999 🔥" : "ВКЛ";
-  const b = (label, on, hot) => `<button ${on} style="pointer-events:auto;touch-action:manipulation;display:block;width:100%;margin:0 0 5px;padding:7px 10px;text-align:left;background:${hot ? "oklch(0.45 0.16 30 / 0.95)" : "#0a1430ee"};border:1px solid #9fb4e0aa;color:#f3ead8;font-family:inherit;font-size:12px;font-weight:800;letter-spacing:1px">${label}</button>`;
-  h += `<div data-world-anchor="${BOARD.id}" data-anchor-offset="0 1.55 0" style="pointer-events:auto;width:190px;background:#0d2a6bee;border:2px solid #e8eef8;border-radius:4px;padding:8px 9px 4px;font-family:inherit">
+  const b = (label, on, hot) => `<button ${on} style="pointer-events:auto;touch-action:manipulation;display:block;width:100%;margin:0;padding:6px 8px;text-align:left;background:${hot ? "oklch(0.45 0.16 30 / 0.95)" : "#0a1430ee"};border:1px solid #9fb4e0aa;color:#f3ead8;font-family:inherit;font-size:12px;font-weight:800;letter-spacing:1px">${label}</button>`;
+  h += `<div data-world-anchor="${BOARD.id}" data-anchor-offset="0 1.6 0" style="pointer-events:auto;width:300px;background:#0d2a6bee;border:2px solid #e8eef8;border-radius:4px;padding:8px 9px 4px;font-family:inherit">
     <div style="font-size:13px;font-weight:900;letter-spacing:2px;text-align:center;margin-bottom:6px">⚙ ПУЛЬТ ОТРЯДА</div>
-    ${b("🎨 СКИНЫ", `onclick="sendAction('pick', { page: 'skins' })"`)}
-    ${b(`🎯 ПОМОЩЬ В ПРИЦЕЛЕ: ${aa}`, `onclick="sendAction('pick', ${JSON.stringify({ aimAssist: s.aimAssist === false ? true : s.aimAssist === "max" ? false : "max" }).replace(/"/g, "&quot;")})"`)}
-    ${b("⚙ КНОПКИ НА ЭКРАНЕ", `onclick="padSet({ edit: true })"`)}
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px">${b("🎨 СКИНЫ", `onclick="sendAction('pick', { page: 'skins' })"`)}
+    ${b(`🎯 ПРИЦЕЛ: ${aa}`, `onclick="sendAction('pick', ${JSON.stringify({ aimAssist: s.aimAssist === false ? true : s.aimAssist === "max" ? false : "max" }).replace(/"/g, "&quot;")})"`)}
+    ${b("⚙ КНОПКИ", `onclick="padSet({ edit: true })"`)}
     ${b("⌨ КЛАВИШИ", `onclick="padSet({ keys: true })"`)}
-    ${b("⛶ ВО ВЕСЬ ЭКРАН", FS)}
-    ${b("🔫 СТРЕЛЬБИЩЕ", `onclick="sendAction('pick', { map: 'range', mode: 'tdm1', online: false, page: null });sendAction('go')"`, true)}
-    <div style="font-size:10px;opacity:.75;margin:2px 0 4px;text-align:center">в бой: встань у дверей поезда</div></div>`;
+    ${b("⛶ ЭКРАН", FS)}
+    ${b("🔫 СТРЕЛЬБИЩЕ", `onclick="sendAction('pick', { map: 'range', mode: 'tdm1', online: false, page: null });sendAction('go')"`, true)}</div>
+    <div style="font-size:10px;opacity:.75;margin:5px 0 3px;text-align:center">в бой: встань у дверей поезда</div></div>`;
   return h;
 }
 function mainMenu(ctx, P, people, s) {
