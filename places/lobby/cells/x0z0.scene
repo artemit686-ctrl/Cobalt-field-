@@ -6,7 +6,7 @@ duty-woman:
   model: cdn/model-humanoid-gorgeous-voluptuous-hourglass-woman-cute-sweet-face-soft-features-big-bright-eyes-warm-smile-large-bust-wide-hips-full-rounded-buttocks-metro-station-attendant-tailored-navy-blue-uniform-jacket-pencil-skirt-red-cap-long-wavy-chestnut-hair-thirties.glb
   physics: character
   rotation: {w: 0.312336802482605, x: 0, y: -0.9499714374542236, z: 0}
-  scale: {x: 0.9654621, y: 0.9234829, z: 0.9654621}
+  scale: {x: 0.9654621, y: 0.9901419, z: 0.9654621}
   state: {homeYaw: -90, name: "Арина"}
   tags: [npc, duty]
 lobby-0:
