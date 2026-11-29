@@ -3,7 +3,7 @@ duty-woman:
   behavior: scripts/npc-duty.js
   feetPosition: {x: -3.2, y: 0.02, z: 1.8}
   id: duty-woman
-  model: cdn/model-humanoid-gorgeous-voluptuous-hourglass-woman-large-bust-wide-hips-full-rounded-buttocks-metro-station-attendant-tailored-navy-blue-uniform-jacket-pencil-skirt-red-cap-long-wavy-chestnut-hair-thirties.glb
+  model: cdn/model-humanoid-gorgeous-voluptuous-hourglass-woman-cute-sweet-face-soft-features-big-bright-eyes-warm-smile-large-bust-wide-hips-full-rounded-buttocks-metro-station-attendant-tailored-navy-blue-uniform-jacket-pencil-skirt-red-cap-long-wavy-chestnut-hair-thirties.glb
   physics: character
   rotation: {yaw: -90}
   state: {homeYaw: -90, name: "Арина"}
