@@ -26,7 +26,7 @@ _L += [[2.86, {"p": "magL", "o": [0.02, -0.1, 0.0]}], [3.1, {"p": "magL", "o": [
        [3.6, {"p": "foreL", "o": [-0.03, -0.12, 0.0]}], [3.75, {"p": "foreL", "o": [-0.02, -0.075, 0.0]}], [3.9, {"p": "foreL", "o": [-0.005, -0.03, 0.0]}],
        [4.12, [0, -0.012, 0.0, 0, -4, 3]], [4.3364, _Z], [4.5, _Z]]
 R = cfg["clips"]["reload"]; R["L"] = _L
-R["Lf"] = [k for k in R["Lf"] if k[0] <= 2.79] + [[2.82, "magg"], [2.9, "open"], [3.1, "flat"], [3.3, "flat"], [3.45, "open"], [3.8, "open"], [4.0, "fore"], [4.5, "fore"]]
+R["Lf"] = [k for k in R["Lf"] if k[0] <= 2.79] + [[2.82, "magg"], [2.9, "open"], [3.1, "flat"], [3.3, "flat"], [3.45, "open"], [3.98, "open"], [4.2, "fore"], [4.5, "fore"]]
 R["poleL"] = [k for k in R["poleL"] if k[0] < 2.7] + [[2.86, [0.1, -0.7, 0.0]], [3.3, [0.1, -0.7, 0.0]], [3.8, [0, -0.2, 0.0]], [4.1, [0, 0, 0]], [4.5, [0, 0, 0]]]
 cfg["shoulders"] = [0.06, 0.36, -0.30, -30]   # bladed stance: left elbow bent ~135°, right ~88°
 cfg["hip"] = [0.22, 0.0, 0.40]; cfg["shoulderOff"] = {"R": [0.05, -0.18, 0.02], "L": [0.0, -0.04, -0.09]}   # M4 stance: the right hand low-right in frame on the grip, the eye close behind it
