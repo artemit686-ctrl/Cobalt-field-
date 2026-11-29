@@ -9,7 +9,7 @@ export function update(ctx, dt) {
   if (!target) return
   const st = ctx.player?.state ?? {}, c = ctx.self.state
   // ТРЕЙЛЕР: a film shot Savi sets on her own body's session (never a player's): orbit or dolly around a point
-  const film = target.session?.film ?? ctx.player?.session?.film
+  const film = target.session?.film ?? ctx.player?.session?.film ?? ctx.player?.state?.film
   if (film) {
     c.ft = film.id === c.fid ? (c.ft ?? 0) + dt : 0; c.fid = film.id
     const k = c.ft, f = film
