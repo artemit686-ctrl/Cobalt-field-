@@ -3,6 +3,7 @@ import json, os, re
 D = os.path.dirname(os.path.abspath(__file__))
 src = open(f"{D}/make_cfgs.py").read()
 src = "\n".join(l for l in src.splitlines() if not l.startswith("for w, a in"))
+src = "\n".join(l for l in src.split("# the sniper")[0].splitlines() if not l.lstrip().startswith(("json.dump(", "print(")))   # templates only: never rewrite another gun's json
 G = {"__file__": f"{D}/make_cfgs.py"}; exec(src, G)
 Z, F, rifle, scale, common = G["Z"], G["F"], G["rifle"], G["scale"], G["common"]
 SEC = 2.4
