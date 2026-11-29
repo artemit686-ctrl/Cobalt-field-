@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "basedOnSpecVersion": 518,
-  "updatedAt": "2026-11-29T11:09:16.212Z",
+  "basedOnSpecVersion": 527,
+  "updatedAt": "2026-11-29T11:49:50.414Z",
   "summary": "Cobalt Field is a multiplayer first-person team shooter with a shared metro lobby, shared combat maps, ephemeral solo bot arenas and a firing range. world.config.yaml enters players through the lobby; fps.js owns player combat and progression, referee.js/bots.js run matches, and ui.js presents the HUD, shop, menus and touch controls. Weapon presentation combines fps.js first-person rigs with shared third-person helpers and authored weapon assets.",
   "scriptPaths": [],
   "places": [
@@ -60,7 +60,7 @@
     "places/lobby/sim.js samples riders as doors close and writes place.state.board {id,map,mode,at,riders,online}; fps.js consumes fresh events per rider and routes solo visitors to <map>-solo or groups to shared combat maps.",
     "scripts/ui.js board/menu actions write player.state.sel; go → scripts/fps.js goFight selects map/mode, routes range to range-solo, and opens selected solo/shared arena.",
     "scripts/lib/data/combat.yml and shop.yml → fps.js weapon stats/handling and ui.js buy categories; pkm, obrez and ksvk are included in inventory, shops and HUD/drop labels.",
-    "fps.js per-weapon RIFLES viewmodel definitions → first-person gun/mag models and reload animation; authored assets/configs live under art/weapons and art/fp-arms-rig; M4, AK-74, MP5, Saiga, PM, Glock and sniper now use refreshed v2 rigs.",
+    "fps.js per-weapon RIFLES viewmodel definitions → first-person gun/mag models and reload animation; authored assets/configs live under art/weapons and art/fp-arms-rig; all ten weapon rigs are represented.",
     "scripts/lib/hold.js LONG_TP and showWeapon → player/bot third-person gun child; pkm, obrez and ksvk share this mapping with scripts/lib/extras.js drop presentation and skins.",
     "fps.js hitscan → extras.hitCover for tagged cover from scripts/gen/sandbags.js, which lowers rows after damage; referee round setup → extras.mendCovers restores rows.",
     "fps.js console help emits the creator's Telegram URL; scripts/ui.js escapes console lines then renders https://t.me links as clickable external anchors."
@@ -73,7 +73,7 @@
     "scripts/gen/props.js wall kind and perimeter-wall objects in main/main-solo - merged slab/cap/inside pilasters form perimeter runs; trim and wreck/barrel details vary by LOD.",
     "scripts/gen/mirage-kit.js - reusable dusty-town architecture and streetscape for mirage and mirage-solo, varied by structure/placement.",
     "scripts/gen/metro-kit.js - procedural station/train geometry and colliders reused by lobby placements; train animation and track placement vary.",
-    "art/fp-arms-rig/build.py, make_cfgs.py, cfg_*.py and per-gun JSON - generate weapon-specific first-person arms/animations; refreshed M4, AK-74, MP5, Saiga, PM, Glock and sniper rigs tune hand paths and reload poses, including sniper support-hand/bolt poses; build.py can render eye previews at 960×540 when EYE169 is set."
+    "art/fp-arms-rig/build.py, make_cfgs.py, cfg_*.py and per-gun JSON - generate weapon-specific first-person arms/weapon rigs; hand poses and idle/reload/inspect clips vary by gun, with timing and gun-specific actions (PKM box reload, KSVK bullpup rack, sniper bolt)."
   ],
   "probableOrphans": [
     "scripts/gen/rifle.js - procedural third-person rifle geometry has no active caller; player/bot children use authored weapon models.",
@@ -87,7 +87,7 @@
     "Lobby train state is place.state.trains; boarding events are place.state.board and fps.js consumes them by timestamp per player. Train IDs, rider-sign child IDs and scene track directions must stay aligned.",
     "Damage feedback contract: fps.js, bots.js and grenade.js write victim.state.hitAt/hitDmg and where applicable hitFrom; hitDmg is actual HP lost. lastBy carries killer/weapon and badges into referee feed/UI.",
     "Keep weapon IDs aligned across combat.yml, shop.yml, fps.js, extras.js, UI, hold.js and authored assets; sniper and ksvk are scoped, obrez is semi-auto multi-pellet, and only sniper has a bolt-cycle timer.",
-    "fps.js FP model IDs and offsets are coupled to uploaded weapon assets; the refreshed M4/AK-74/MP5/Saiga/PM/Glock/sniper assets use updated model IDs, while the sniper bolt clip remains the per-shot bolt-cycle source. art/fp-arms-rig/build.py eye-preview resolution is 640×294 unless EYE169 is set, then 960×540."
+    "First-person rig outputs are coupled: art/fp-arms-rig make_cfgs.py/cfg_*.py and per-gun JSON define hand poses, shoulder/hip offsets and animation clips; fps.js RIFLES IDs and offsets select/place the generated uploads. The latest regenerated ten-weapon set uses returned hand poses, so keep IDs/config outputs and runtime offsets in sync; sniper's bolt clip remains its per-shot bolt-cycle source."
   ],
-  "basedOnManifest": "a3fdbd9a0ca1bc6fdb2bfbd12324a7787fd7d663b281042cf275c70283e1e071"
+  "basedOnManifest": "0d769f5a2411cf77f2273c053070bbd878e2049e95e7eb66ab56da9feec7e4ac"
 }
