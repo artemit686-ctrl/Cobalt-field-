@@ -24,7 +24,7 @@ atmosphere:
     direction: 250
     speed: 4
   rain: 0
-  wet: 0.15
+  wet: 0 # off for the tablet: wet ground cost ~12 ms of GPU a frame on its Mali (2026-11-29)
 defaultSpawnPoint:
   x: 0
   y:
