@@ -1424,3 +1424,7 @@ lobby-lamp-28:
   feetPosition: {x: 28, y: 4.6, z: 0}
   id: lobby-lamp-28
   light: {color: "#ffe2b8", distance: 20, intensity: 7, kind: point}
+player_c_actor_pa_9de45b835f50d39793df38dc9b01b2e4-draw-29472:
+  feetPosition: {x: 21.795754281106095, y: 3, z: 1.6414383902816574}
+  id: player_c_actor_pa_9de45b835f50d39793df38dc9b01b2e4-draw-29472
+  spline: {kind: aqueduct, points: [[0, 0, 0], [0.15047885250098147, 0, 0.15599819951838878]]}
