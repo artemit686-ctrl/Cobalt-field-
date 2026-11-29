@@ -350,6 +350,9 @@ export function update(ctx, dt) {
       mode === 'movement' || mode === 'walk' || !steered
         ? stepAngle(from, target, dt, { smoothing: PLAYER.turnSmoothing, maxDegPerSec: PLAYER.turnSpeed })
         : target
+    // legs first (creator's ask, 2026-11-29): on a camera-steered body the hips and feet take the turn at once, the torso
+    // holds its old heading by a spine twist that eases out after them. Her picks: 40° most, 0.14 s to catch up.
+    if (mode === 'camera' && steered) gait.twist = Math.max(-40, Math.min(40, (gait.twist || 0) - wrapDeg(gait.bodyYaw - from)))
     gait.wroteYaw = gait.bodyYaw + (PLAYER.modelYaw || 0) // modelYaw: degrees a model's forward is off its rig's
     ctx.self.yaw = gait.wroteYaw
     // A turn in place ends when the body has come round to the look: it holds again until the next threshold.
@@ -359,6 +362,11 @@ export function update(ctx, dt) {
     }
   }
   const targetYaw = gait.targetYaw
+  if (gait.twist || gait.twistShown) {
+    gait.twist = Math.abs(gait.twist || 0) < 0.5 ? 0 : gait.twist * Math.exp(-dt / 0.14)
+    const shown = Math.round(gait.twist)
+    if (shown !== gait.twistShown && ctx.self.bones) { ctx.self.bones.Spine = shown ? { yaw: shown * 0.5 } : null; ctx.self.bones.Spine1 = shown ? { ...(ctx.self.bones.Spine1 || {}), yaw: shown * 0.5 } : { ...(ctx.self.bones.Spine1 || {}), yaw: 0 }; gait.twistShown = shown }
+  }
   // Anim channels are addresses: assign a channel object and the mixer follows (an equal write is a compare, never a row).
   // Each rung's clip plays at the rate paceRate reads off the body's speed and that clip's own pace. `clips: { run: Sprint }` in player.yml puts
   // another clip under the key; a sprint channel stands only on a body whose file carries a Sprint the measure has paced.
@@ -392,5 +400,5 @@ export function update(ctx, dt) {
   }
   // Standing on the ground, facing where it was told to: the clips hold their weights until the body moves or onInput
   // writes a new heading, either wakes this update.
-  if (speed === 0 && !air && (typeof targetYaw !== 'number' || gait.bodyYaw === targetYaw)) ctx.sleep()
+  if (speed === 0 && !air && !gait.twist && (typeof targetYaw !== 'number' || gait.bodyYaw === targetYaw)) ctx.sleep()
 }
