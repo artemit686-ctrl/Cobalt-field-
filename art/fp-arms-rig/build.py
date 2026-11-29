@@ -293,7 +293,7 @@ if os.environ.get("NOSOLVE") is None:
         bpy.context.view_layer.update()
     for pname in CFG.get("seat", [n for n in CFG["poses"] if n.startswith(("bolt", "rack"))]):
         P = CFG["poses"][pname]; k = pname[-1]; nE = b(P["n"]).normalized(); sh0 = P.get("shape", "flat" if pname.startswith("slap") else "open")
-        for it in range(5):
+        for it in range(14):
             HAND[k] = pose_mat(k, {"p": pname}); TGT[k].matrix_basis = P_REST.inverted() @ HAND[k]; set_shape(k, sh0)
             bpy.context.view_layer.update(); dg = bpy.context.evaluated_depsgraph_get()
             sd = min([sdist(GUNBVH, p) for p, bn, bs in arm_verts(dg) if bn in side_bones(k)[1] or bs & {c[0] for c in side_bones(k)[2]}] or [0.1])
@@ -302,8 +302,8 @@ if os.environ.get("NOSOLVE") is None:
                 for p, bn, bs in arm_verts(dg):
                     if bn in side_bones(k)[1] or bs & {c[0] for c in side_bones(k)[2]}: byb[bn] = round(min(byb.get(bn, 1), sdist(GUNBVH, p)) * 1000)
                 print("SEAT2-0", pname, byb)
-            if abs(sd - 0.003) < 0.0015: break
-            mv = (sd - 0.003) * nE; P["c"] = [P["c"][0] + mv.x, P["c"][1] + mv.z, P["c"][2] - mv.y]
+            if 0.002 <= sd <= 0.008: break
+            mv = (-0.003 if sd < 0.002 else 0.003) * nE; P["c"] = [P["c"][0] + mv.x, P["c"][1] + mv.z, P["c"][2] - mv.y]
         print(f"SEAT2 {pname} sd={sd*1000:.1f}mm c={[round(x, 4) for x in P['c']]}")
         rp = CFG.get("restPose", {}).get(k); HAND[k] = pose_mat(k, rp); TGT[k].matrix_basis = P_REST.inverted() @ HAND[k]
     if "fore2" in SH and CFG["rest"]["L"] == "fore":
