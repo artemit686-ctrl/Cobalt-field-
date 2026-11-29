@@ -11,6 +11,67 @@ import { hurt } from "./lib/armor.js";
 import { skinned } from "./lib/skins.js";
 import { MAPS, MODES, mapOf, mapKey, modeOf, isSolo } from "./lib/match.js";
 import { MUZZLE, TRACER, DUST, STRIKE, SND, GUN_SND, GUN_VOL, GUN_PITCH } from "./lib/fx.js";
+import { dropWeapon, DROP_REACH, dailyFor, bumpDaily, DAILY_XP, hitCover, KNIFE, KNIFE_SND, KNIFE_HIT } from "./lib/extras.js";
+// ДРОП: take the gun at your feet: its ammo, into your hands (bomb mode: it takes that slot, yours drops in its place)
+function pickDrop(ctx) {
+  const s = ctx.self.state, m = g(ctx), d = s.nearDrop && ctx.getObject(s.nearDrop.id);
+  if (!d || !d.state?.w) { s.nearDrop = null; return; }
+  const w = d.state.w, pistol = (k) => k === "pm" || k === "glock";
+  if (!s.ammo) fullAmmo(s); stashAmmo(s);
+  if (kit(ctx)) { const old = s.owned.find((k) => pistol(k) === pistol(w)); if (old && old !== w) { const a = s.ammo[old]; dropWeapon(ctx, ctx.self.feetPosition, old, a?.mag, a?.reserve); } s.owned = [...s.owned.filter((k) => pistol(k) !== pistol(w)), w]; }
+  s.ammo = { ...s.ammo, [w]: { mag: d.state.mag, reserve: d.state.reserve } };
+  s.weapon = w; s.mag = d.state.mag; s.reserve = d.state.reserve; s.reloading = false; m.swapAt = ctx.now(); m.nextShotAt = ctx.now() + 450; m.adsOn = false; s.ads = false;
+  ctx.destroy(d.id); s.nearDrop = null;
+  ctx.emit("playSound", { clip: SND.swap, position: ctx.self.feetPosition, volume: 0.8 }, { audience: { player: ctx.self.id } });
+}
+// ЕЖЕДНЕВНЫЕ: a bump that finishes a task pays it and says so
+function daily(ctx, k, n = 1) {
+  const s = ctx.self.state;
+  for (const name of bumpDaily(s, k, n)) { gainXp(ctx, DAILY_XP, "задание: " + name); s.dailyDone = { name, at: ctx.now() }; ctx.emit("playSound", { clip: "cdn/moodboard-realistic-gritty/sfx-mission-complete-short-military-chime.mp3", position: ctx.self.feetPosition, volume: 0.7 }, { audience: { player: ctx.self.id } }); }
+}
+// НОЖ: a swing in the metro; whoever it meets in front of you gets shoved, nobody gets hurt
+function knifeSwing(ctx, input) {
+  const s = ctx.self.state, m = g(ctx), now = ctx.now();
+  if (now < (m.knifeAt ?? 0)) return;
+  m.knifeAt = now + KNIFE.cooldownMs; m.knifeSwing = now; m.knifeSide = !m.knifeSide;
+  ctx.self.anim.knife = { clip: "cdn/clip-attack.glb", weight: 3, mask: { from: "Spine" }, loop: false };
+  const ray = getInputRay(ctx, input), me = ctx.self.feetPosition;
+  const fw = ray ? { x: ray.direction.x, z: ray.direction.z } : { x: 0, z: -1 }, fl = Math.hypot(fw.x, fw.z) || 1;
+  let best = null, bd = Infinity;
+  for (const r of ctx.query({ tags: ["player"], center: me, radius: KNIFE.reach })) {
+    if (r.id === ctx.self.id || !r.feetPosition) continue;
+    const dx = r.feetPosition.x - me.x, dz = r.feetPosition.z - me.z, d = Math.hypot(dx, dz) || 0.01;
+    if ((dx * fw.x + dz * fw.z) / (d * fl) < KNIFE.cone) continue;
+    if (d < bd) { bd = d; best = r; }
+  }
+  if (!best) { ctx.emit("playSound", { clip: KNIFE_SND.swing, position: me, volume: 0.6, pitch: 0.95 + ctx.random() * 0.1 }); return; }
+  const t = ctx.getObject(best.id); if (!t) return;
+  t.state.stab = { at: now, from: { x: me.x, z: me.z }, by: ctx.self.displayName ?? "Игрок" };
+  s.stabs = (s.stabs ?? 0) + 1; s.hm = now;
+  const at = { x: t.feetPosition.x, y: t.feetPosition.y + 1.2, z: t.feetPosition.z };
+  ctx.emit("fx", { position: at, script: KNIFE_HIT });
+  ctx.emit("playSound", { clip: KNIFE_SND.hit, position: at, volume: 0.8 });
+  ctx.emit("playSound", { clip: KNIFE_SND.swing, position: me, volume: 0.5 });
+  ctx.emit("squash", { target: t.id, axis: "y", intensity: 0.08, duration: 0.15 });
+  ctx.emit("hitstop", { duration: 0.03 }, { audience: { player: ctx.self.id } });
+  daily(ctx, "knife");
+}
+// the knife in your eye, the metro alone: blade, guard, grip; it slashes across on each swing
+function knifeView(ctx, m, now) {
+  if (!m.knifeId || !ctx.getObject(m.knifeId)) {
+    const L = { audience: "local", scope: "session", interpolation: null, castShadow: false };
+    m.knifeId = ctx.spawn({ ...L, feetPosition: { attach: "camera", x: 0.2, y: -0.22, depth: 0.42, fov: 52 } });
+    ctx.spawn({ ...L, parent: m.knifeId, feetPosition: { x: 0, y: -0.06, z: 0 }, primitive: { kind: "cylinder", radiusTop: 0.016, radiusBottom: 0.019, height: 0.11, radialSegments: 10 }, material: { color: "#1c1d1a", roughness: 0.85 } });
+    ctx.spawn({ ...L, parent: m.knifeId, feetPosition: { x: 0, y: 0.05, z: 0 }, primitive: { kind: "box", width: 0.06, height: 0.012, depth: 0.03 }, material: { color: "#3a3b38", metalness: 0.8, roughness: 0.4 } });
+    ctx.spawn({ ...L, parent: m.knifeId, feetPosition: { x: 0, y: 0.062, z: 0 }, primitive: { kind: "cone", radius: 0.014, height: 0.17, radialSegments: 4 }, scale: { x: 1, y: 1, z: 0.25 }, material: { color: "#b8bcc0", metalness: 0.95, roughness: 0.22 } });
+    ctx.spawn({ ...L, parent: m.knifeId, feetPosition: { x: 0.05, y: -0.1, z: 0.12 }, rotation: R_ARM.rot, model: R_ARM.model });
+  }
+  const k = ctx.getObject(m.knifeId); if (!k) return;
+  const u = m.knifeSwing ? (now - m.knifeSwing) / 300 : 9, side = m.knifeSide ? 1 : -1;
+  const sw = u < 1 ? Math.sin(u * Math.PI) : 0, br = Math.sin(now / 700) * 0.004;
+  k.feetPosition = { attach: "camera", x: 0.2 - 0.22 * sw * side, y: -0.22 + 0.06 * sw + br, depth: 0.42 - 0.08 * sw, fov: 52 };
+  k.rotation = { yaw: 15 + 60 * sw * side, pitch: 35 - 50 * sw, roll: -20 - 40 * sw * side };
+}
 const HIP = { x: 0.115, y: -0.225, depth: 0.47 }, HIP_ROT = { yaw: 0, pitch: 3, roll: 0 }, ADS = { x: 0.0039, y: -0.2282, depth: 0.25 }, ADS_ROT = { yaw: 0, pitch: 1.12 } // solved from the M4 mesh: rear ring (−0.0039, 0.2311, +0.1442) and front post tip (−0.0039, 0.2231, −0.2638) from the stand point; pitch 1.12° lays that line on the eye axis // the M4 stands on its grip bottom: rear aperture 0.22 up, 0.14 behind the origin;
 const g = (ctx) => (ctx.self.session.fps ??= { kick: 0, kickV: 0, swayX: 0, swayY: 0, pullX: 0, pullY: 0, ads: 0, adsOn: false, rel: 0 });
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -625,9 +686,11 @@ export function onInput(ctx, input) {
     if (input.pressed.pick) { const d = input.actionData?.pick ?? {}; if (d.aimAssist != null) s.aimAssist = d.aimAssist === "max" ? "max" : !!d.aimAssist; else s.sel = { ...(s.sel ?? {}), ...d }; }
     if (input.pressed.skin) { const d = input.actionData?.skin ?? {}; if (d.w && rankOf(s.xp ?? 0) >= skinRank(RANK_SKINS, d.k)) s.skins = { ...(s.skins ?? {}), [d.w]: d.k ?? null }; }
     if (input.pressed.go && s.sel?.map === "range") goFight(ctx);
+    if (input.pressed.fire) knifeSwing(ctx, input);
     return;
   } // the lobby: hands empty, nothing fires
   // USE (E / the on-screen button): held to plant or defuse the bomb
+  if (input.pressed.use && s.nearDrop && !s.dead) pickDrop(ctx);
   if (input.pressed.use && !s.use) s.use = true;
   if (input.released.use && s.use) s.use = false;
   if (input.pressed.pet) petFox(ctx);
@@ -725,7 +788,7 @@ export function onInput(ctx, input) {
     t.state.hitAt = now; t.state.hitDmg = Math.max(0, Math.round(was - Math.max(0, t.state.hp))); // the bar flinches by this much on their screen
     t.state.hitFrom = { x: ctx.self.feetPosition.x, z: ctx.self.feetPosition.z }; t.state.hitPow = pushOf(dmg);
     t.state.lastBy = { id: ctx.self.id, name: ctx.self.displayName ?? "Игрок", team: s.team, head, w: s.weapon ?? "m4", ns: sniper && !s.scoped, air: !ctx.self.grounded }; // air: the shooter was mid-jump (wings in the feed) // килфид: what killed and how (noscope = the sniper fired without the scope)
-    s.hm = now; if (kill) { s.km = now; s.kills = (s.kills ?? 0) + 1; gainXp(ctx, XP.kill + (head ? XP.head : 0), head ? "в голову" : "убийство"); }
+    s.hm = now; if (kill) { s.km = now; s.kills = (s.kills ?? 0) + 1; gainXp(ctx, XP.kill + (head ? XP.head : 0), head ? "в голову" : "убийство"); daily(ctx, "kill"); if (head) daily(ctx, "head"); if (!ctx.self.grounded) daily(ctx, "air"); if (s.weapon === "pm" || s.weapon === "glock") daily(ctx, "pistol"); if (sniper) daily(ctx, "sniper"); }
     ctx.emit("fx", { position: hit.position, script: STRIKE, params: { normal: { x: -dir.x, y: -dir.y, z: -dir.z } } });
     ctx.emit("squash", { target: t.id, axis: "y", intensity: 0.06, duration: 0.12 });
     ctx.emit("playSound", { clip: SND.tick, position: ray.origin, volume: kill ? 0.9 : 0.55, pitch: head || kill ? 1.25 : 1 }, { audience: { player: ctx.self.id } });
@@ -733,6 +796,7 @@ export function onInput(ctx, input) {
     ctx.emit("hitstop", { duration: kill ? 0.05 : 0.02 }, { audience: { player: ctx.self.id } });
   } else {
     const n = hit.normal ?? { x: 0, y: 1, z: 0 };
+    if (t && t.tags?.includes("cover") && hitCover(ctx, t, W.dmg, hit.position, n)) { ctx.emit("playSound", { clip: SND.impact, position: hit.position, volume: 0.4, pitch: 0.7 }); return; } // РАЗРУШАЕМЫЕ МЕШКИ
     if (t && t.physics?.body === "dynamic") { const k = pushOf(W.dmg) * 0.25; ctx.emit("impulse", { target: t.id, impulse: { x: dir.x * k, y: dir.y * k + k * 0.15, z: dir.z * k }, position: hit.position }); } // her pick: a quarter of a body's push
     ctx.emit("decal", { position: hit.position, normal: n, texture: "cdn/decal-bullet-hole-concrete.png", size: 0.11, lifetime: 6 });
     ctx.emit("fx", { position: hit.position, script: DUST, params: { normal: n } });
@@ -742,6 +806,7 @@ export function onInput(ctx, input) {
 export function update(ctx, dt) {
   const s = ctx.self.state, m = g(ctx), now = ctx.now(), P = ctx.place.state;
   if (!ctx.self.isLocal) return;
+  { const day = ctx.world.date; if (day && s.daily?.date !== day) s.daily = dailyFor(day); } // ЕЖЕДНЕВНЫЕ: a fresh three each UTC day
   // the fox (Savi's body) near you: the ПОГЛАДИТЬ button shows; checked twice a second, written on change
   if (now >= (m.foxAt ?? 0)) { m.foxAt = now + 500; const near = ctx.query({ tags: ["helper"], radius: FOX_REACH }).length > 0; if (!!s.nearFox !== near) s.nearFox = near; }
   // the main menu: opens on every fresh visit, the camera circling the compound, its music on this screen alone
@@ -766,6 +831,7 @@ export function update(ctx, dt) {
       m.xpMatch = P.startedAt;
       const w = P.wins ? (P.wins.blue > P.wins.red ? "blue" : P.wins.red > P.wins.blue ? "red" : null) : P.winner;
       gainXp(ctx, w === s.team ? XP.win : XP.loss, w === s.team ? "победа" : "матч");
+      if (w === s.team) daily(ctx, "win");
     }
   }
   if (inLobby(ctx)) { // no rifle in the eye, none on the body, hands free
@@ -773,6 +839,14 @@ export function update(ctx, dt) {
     const tp = ctx.getObject(ctx.self.id + "/gun"); if (tp && tp.visible !== false) tp.visible = false;
     if (!m.lobbyHands) { m.lobbyHands = true; ctx.self.bones = null; } m.tpWeapon = null;
     if (s.dead) { s.dead = false; s.hp = C.hp; standUp(ctx.self); }
+    knifeView(ctx, m, now);
+    // НОЖ: someone's swing found me: shoved back and up, a little shake, no harm
+    if (s.stab && s.stab.at !== m.stabSeen && now - s.stab.at < 1500) {
+      m.stabSeen = s.stab.at; const f = ctx.self.feetPosition, dx = f.x - s.stab.from.x, dz = f.z - s.stab.from.z, l = Math.hypot(dx, dz) || 1;
+      ctx.self.velocity = { x: (dx / l) * KNIFE.shove, y: KNIFE.lift, z: (dz / l) * KNIFE.shove };
+      s.stabbed = (s.stabbed ?? 0) + 1;
+      ctx.emit("screenShake", { intensity: 0.25, duration: 0.2 }, { audience: { player: ctx.self.id } });
+    }
     // ПОСАДКА: the doors closed with me at them: the train takes me into the fight (its map, 3 на 3; together online, alone vs bots)
     const B = ctx.place.state?.board;
     if (B && B.at !== m.boarded && ctx.now() - B.at < 4000 && B.riders?.includes(ctx.self.id)) {
@@ -782,7 +856,7 @@ export function update(ctx, dt) {
       goFight(ctx);
     }
     return;
-  } else if (m.lobbyHands) { m.lobbyHands = false; ctx.self.bones = holdBones(ctx.self.id, { Spine1: { visibleInFirstPerson: false }, "mixamorig:Spine1": { visibleInFirstPerson: false }, Spine01: { visibleInFirstPerson: false } }); const tp = ctx.getObject(ctx.self.id + "/gun"); if (tp) tp.visible = true; }
+  } else if (m.lobbyHands) { if (m.knifeId && ctx.getObject(m.knifeId)) ctx.destroy(m.knifeId); m.knifeId = null; m.lobbyHands = false; ctx.self.bones = holdBones(ctx.self.id, { Spine1: { visibleInFirstPerson: false }, "mixamorig:Spine1": { visibleInFirstPerson: false }, Spine01: { visibleInFirstPerson: false } }); const tp = ctx.getObject(ctx.self.id + "/gun"); if (tp) tp.visible = true; }
   // the rifle others see on my body follows the weapon in my hands
   const skin = s.skins?.[s.weapon] ?? null, tpKey = s.weapon + "|" + skin;
   if (m.tpWeapon !== tpKey && ctx.getObject(ctx.self.id + "/gun")) { m.tpWeapon = tpKey; showWeapon(ctx, ctx.self.id, s.weapon, skin); }
@@ -822,7 +896,11 @@ export function update(ctx, dt) {
   // death and the quick way back
   if (!s.dead && (s.hp ?? C.hp) <= 0) {
     s.use = false; s.dead = true; s.deaths = (s.deaths ?? 0) + 1; s.killedBy = s.lastBy ?? null; s.deadAt = now; s.ads = false; s.reloading = false;
-    m.respawnAt = now + C.respawnMs; m.adsOn = false;
+    m.adsOn = false;
+    if (!String(ctx.place.mintedFrom ?? ctx.place.id ?? "").startsWith("range")) dropWeapon(ctx, ctx.self.feetPosition, s.weapon, s.mag, s.reserve); // ДРОП: the gun falls where you fall
+    // ПОВТОР УБИЙСТВА: after the fall, the last seconds again over the killer's shoulder, looking at you
+    const kid = s.killedBy?.id; m.killcam = kid && kid !== ctx.self.id && ctx.getObject(kid) ? { id: kid, at: now + 1200 } : null;
+    m.respawnAt = now + C.respawnMs + (m.killcam ? C.killcamMs : 0);
     ctx.emit("screenShake", { intensity: 0.4, duration: 0.25 }, { audience: { player: ctx.self.id } });
     knock(ctx.self); // others see you thrown along the shot
   }
@@ -830,9 +908,12 @@ export function update(ctx, dt) {
     ctx.self.velocity = { x: 0, y: ctx.self.velocity.y + ctx.place.gravity.y * dt, z: 0 };
     ctx.self.vignette = 0; // the red death screen is ui.js's, fading with s.deadAt
     { const gd = m.gunId && ctx.getObject(m.gunId); if (gd && gd.visible !== false) gd.visible = false; const ad = m.armT && ctx.getObject(m.armT); if (ad && ad.visible !== false) ad.visible = false; } // dead: no gun or hands in your eye (creator, 2026-11-29)
+    if (m.killcam && now >= m.killcam.at) { const kc = m.killcam; m.killcam = null; if (ctx.getObject(kc.id)) ctx.emit("replay", { from: s.deadAt - 2600, to: s.deadAt + 400, scale: 0.85, camera: { parent: kc.id, eye: { x: 0.35, y: 1.8, z: 1.3 }, aim: ctx.self.id, fov: 55 } }, { audience: { player: ctx.self.id } }); }
     if (now >= m.respawnAt && modeOf(ctx).respawn !== false) respawn(ctx); // bomb: one life a round, back at the next round
     return;
   }
+  // ДРОП: a gun on the ground within reach shows the ПОДОБРАТЬ button; looked for 5× a second, written on change
+  if (now >= (m.dropAt ?? 0)) { m.dropAt = now + 200; const d = ctx.query({ tags: ["drop"], radius: DROP_REACH })[0]; const nd = d && d.state?.w ? { id: d.id, w: d.state.w } : null; if ((s.nearDrop?.id ?? null) !== (nd?.id ?? null)) s.nearDrop = nd; }
   // reload, regen
   if (s.reloading && now >= m.reloadUntil) { const need = stats(s).mag - s.mag, take = Math.min(need, s.reserve); s.mag += take; s.reserve -= take; s.reloading = false; }
   if (m.cycleAt && now >= m.cycleAt && !m.cycleSnd) { m.cycleSnd = true; ctx.emit("playSound", { clip: SND.bolt, position: ctx.self.feetPosition, volume: 0.75 }); }
