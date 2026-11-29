@@ -57,3 +57,13 @@ print("ok6")
 # pass 5 (glock): the thumb presses the release from beside the frame, not through it
 c = json.load(open("glock.json")); c["shapes"]["thumbp"]["t"] = [22, 18, 5]; json.dump(c, open("glock.json", "w"), indent=1)
 print("ok7")
+# pass 6 (steer): gun lower and a touch out so the slide top reads above the balled hands; the left hand fetches the mag low but stays in frame
+for w in ("pm", "glock"):
+    c = json.load(open(f"{w}.json"))
+    c["hip"] = [0.04, -0.085, 0.44]
+    r = c["clips"]["reload"]
+    for k in r["L"]:
+        if isinstance(k[1], dict) and k[1].get("p") == "vestL":
+            k[1]["o"] = [0.03, 0.09 if k[0] < 0.45 else 0.07, 0.02]
+    json.dump(c, open(f"{w}.json", "w"), indent=1)
+print("ok8")
