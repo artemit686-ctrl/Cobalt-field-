@@ -64,6 +64,14 @@ inputs:
     pick:
       touch:
         button: false
+    console:
+      keys:
+        - "`"
+      touch:
+        button: false
+    cmd:
+      touch:
+        button: false
     duel:
       touch:
         button: false

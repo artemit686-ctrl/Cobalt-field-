@@ -529,11 +529,53 @@ function petFox(ctx) {
   const words = ["♥", "мур~", "хи-хи", "♥ ♥", "ну хватит, в бой!"];
   ctx.emit("damageNumber", { position: head, text: m.pets % 5 === 0 ? words[4] : words[Math.floor(ctx.random() * 4)], color: "#ff9ec4", size: 1.2 });
 }
+// ---- КОНСОЛЬ (creator's ask): ~ opens it, a line runs here; cheats in solo copies, the range, or for builders ----
+const NAMES = { m4: "m4", ak: "ak74", ak74: "ak74", mp5: "mp5", saiga: "saiga", pm: "pm", glock: "glock", sniper: "sniper", awp: "sniper", mosin: "sniper" };
+const HELP = ["help · clear · ammo · infammo · god · heal · hp N", "give m4|ak|mp5|saiga|pm|glock|sniper", "aim on|off|999 · money N · kill · fps 0|1 · sens N"];
+function conSay(s, ...lines) { s.conLog = [...(s.conLog ?? []), ...lines].slice(-10); }
+function runCmd(ctx, raw) {
+  const s = ctx.self.state, line = String(raw ?? "").trim().toLowerCase().slice(0, 60);
+  if (!line) return;
+  const [cmd, arg] = line.split(/\s+/), n = Number(arg);
+  const me = ctx.place.players.find((p) => p.id === ctx.self.id);
+  const cheatsOk = isSolo(ctx) || me?.isEditor;
+  const CHEAT = ["ammo", "infammo", "sv_infinite_ammo", "god", "heal", "hp", "give", "money", "aim"];
+  conSay(s, "] " + line);
+  if (CHEAT.includes(cmd) && !cheatsOk) return conSay(s, "читы только в одиночной игре (sv_cheats 0)");
+  const flag = (cur) => (arg == null ? !cur : arg === "1" || arg === "on");
+  switch (cmd) {
+    case "help": return conSay(s, ...HELP);
+    case "clear": s.conLog = []; return;
+    case "ammo": fullAmmo(s); return conSay(s, "патроны полные");
+    case "infammo": case "sv_infinite_ammo": s.infAmmo = flag(s.infAmmo); return conSay(s, "бесконечные патроны " + (s.infAmmo ? "ВКЛ" : "ВЫКЛ"));
+    case "god": s.god = flag(s.god); return conSay(s, "бессмертие " + (s.god ? "ВКЛ" : "ВЫКЛ"));
+    case "heal": s.hp = C.hp; return conSay(s, "здоровье " + C.hp);
+    case "hp": if (!(n > 0)) return conSay(s, "hp 1..999"); s.hp = Math.min(999, Math.round(n)); return conSay(s, "здоровье " + s.hp);
+    case "give": {
+      const k = NAMES[arg]; if (!k) return conSay(s, "нет такого ствола. " + HELP[1]);
+      if (!s.ammo) fullAmmo(s); stashAmmo(s);
+      if (Array.isArray(s.owned) && !s.owned.includes(k)) s.owned = [...s.owned, k];
+      const W = k === "sniper" ? C.sniper : C[k] && k !== "m4" ? { ...C, ...C[k] } : C;
+      s.ammo = { ...s.ammo, [k]: { mag: W.mag, reserve: W.reserve } };
+      s.weapon = k; s.mag = W.mag; s.reserve = W.reserve; s.reloading = false; g(ctx).swapAt = ctx.now(); g(ctx).nextShotAt = ctx.now() + 450;
+      ctx.emit("playSound", { clip: SND.swap, position: ctx.self.feetPosition, volume: 0.7 }, { audience: { player: ctx.self.id } });
+      return conSay(s, "в руках " + k);
+    }
+    case "aim": s.aimAssist = arg === "off" || arg === "0" ? false : arg === "999" || arg === "max" ? "max" : true; return conSay(s, "помощь в прицеле " + (s.aimAssist === false ? "ВЫКЛ" : s.aimAssist === "max" ? "999" : "ВКЛ"));
+    case "money": if (!(n >= 0)) return conSay(s, "money N"); s.money = Math.min(SHOP.maxMoney, Math.round(n)); return conSay(s, "$" + s.money);
+    case "kill": if (!s.dead) { s.lastBy = null; s.hp = 0; } return conSay(s, "самоустранение");
+    case "fps": case "cl_showfps": s.hideFps = arg === "0"; return conSay(s, "счётчик фпс " + (s.hideFps ? "ВЫКЛ" : "ВКЛ"));
+    case "sens": case "sensitivity": return conSay(s, "чувствительность: настройки Spawn → ЭКРАН");
+    default: return conSay(s, "неизвестная команда: " + cmd + ". напиши help");
+  }
+}
 export function onInput(ctx, input) {
   const s = ctx.self.state, m = g(ctx), a = input.axes, now = ctx.now(), P = ctx.place.state;
   const yaw = Math.atan2(a.aimYawSin ?? 0, a.aimYawCos ?? 1), pitch = (a.aimPitchN ?? 0) * 1.2;
   if (m.lastYaw != null) { const dy = Math.atan2(Math.sin(yaw - m.lastYaw), Math.cos(yaw - m.lastYaw)); m.pullX = Math.max(-0.05, Math.min(0.05, m.pullX + dy * 0.9)); m.pullY = Math.max(-0.04, Math.min(0.04, m.pullY - (pitch - m.lastPitch) * 0.7)); }
   m.lastYaw = yaw; m.lastPitch = pitch;
+  if (input.pressed.console) { s.con = !s.con; if (s.con && !s.conLog?.length) conSay(s, "консоль. напиши help"); }
+  if (input.pressed.cmd) { const d = input.actionData?.cmd ?? {}; if (d.close) s.con = false; else runCmd(ctx, d.line); }
   // the main menu: nothing but ИГРАТЬ (Enter) answers until it closes
   if (s.menu !== false) {
     // the menu's pages: ИГРАТЬ → полигон или мультиплеер → режим → карта → В БОЙ (creator's ask)
@@ -710,6 +752,7 @@ export function update(ctx, dt) {
   if (s.team && m.placedTeam !== s.team) { m.placedTeam = s.team; m.round = P.roundId; econ(ctx); respawn(ctx); }
   if (P.roundId != null && m.round !== P.roundId) { m.round = P.roundId; if (s.team) { econ(ctx); respawn(ctx); } }
   if (s.shop && !canBuy(ctx)) s.shop = false; // the shop shuts when buy time ends
+  if (s.infAmmo && !s.dead && s.mag < stats(s).mag) { s.mag = stats(s).mag; s.reloading = false; } // console: infammo
   // death and the quick way back
   if (!s.dead && (s.hp ?? C.hp) <= 0) {
     s.use = false; s.dead = true; s.deaths = (s.deaths ?? 0) + 1; s.killedBy = s.lastBy ?? null; s.ads = false; s.reloading = false;

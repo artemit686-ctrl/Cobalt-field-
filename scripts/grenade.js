@@ -59,7 +59,7 @@ export function update(ctx, dt) {
     const at = ctx.self.feetPosition;
     for (const t of soldiers(ctx, at, N.molly.radius)) {
       const p = t.feetPosition; if (Math.hypot(p.x - at.x, p.z - at.z) > N.molly.radius || Math.abs(p.y - at.y) > 1.6) continue;
-      const before = t.state.hp ?? 100; t.state.hp -= N.molly.dps * 0.5; credit(ctx, t, before);
+      const before = t.state.hp ?? 100; if (!t.state.god) t.state.hp -= N.molly.dps * 0.5; credit(ctx, t, before);
     }
     return;
   }
