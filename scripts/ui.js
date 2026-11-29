@@ -1,4 +1,5 @@
 import { MAPS, MODES } from "./lib/match.js";
+import { WNAME } from "./lib/extras.js";
 import EMOTES from "./lib/data/emotes.yml";
 import SHOP from "./lib/data/shop.yml";
 import { SKINS, SKIN_ORDER } from "./lib/skins.js";

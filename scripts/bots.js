@@ -138,7 +138,7 @@ function respawnBot(ctx, b) {
   b.state.hp = B.hp; b.state.dead = false; b.state.crouch = false; b.state.lastBy = null; b.state.blindUntil = 0;
   // ЗАКЛАДКА: everyone starts on a pistol; from round 2 the bots have bought a rifle and armor (her picks)
   const P = ctx.place.state, team = b.state.team;
-  const L = P.mode === "gungame" ? modeOf(ctx).ladder : null; if (L && ctx.self.state.round !== P.roundId) b.state.gg = 0;
+  const L = P.mode === "gungame" ? modeOf(ctx).ladder : null;
   const w = L ? L[Math.min(b.state.gg ?? 0, L.length - 1)] : P.mode === "bomb" ? ((P.round ?? 1) <= 1 ? SHOP.pistol[team] : team === "red" ? "ak74" : "m4") : b.state.baseWeapon ?? b.state.weapon;
   if (P.mode === "bomb") { b.state.baseWeapon ??= b.state.weapon; b.state.armor = (P.round ?? 1) <= 1 ? 0 : 100; b.state.helmet = (P.round ?? 1) > 1; } else { b.state.armor = 0; b.state.helmet = false; }
   if (w && w !== b.state.weapon) { b.state.weapon = w; if (ctx.getObject(b.id + "/gun")) showWeapon(ctx, b.id, w); }
@@ -163,7 +163,7 @@ export function update(ctx, dt) {
   if (roundChanged) ctx.self.state.round = P.roundId;
   for (const b of all) {
     const m = (mem[b.id] ??= { mag: B.mag, plan: "advance" });
-    if (roundChanged && P.roundId != null) { respawnBot(ctx, b); continue; }
+    if (roundChanged && P.roundId != null) { b.state.gg = 0; b.state.ggWin = null; respawnBot(ctx, b); continue; }
     const v = b.velocity;
     if (b.state.dead) { if (live && respawns && now >= (m.respawnAt ?? 0)) respawnBot(ctx, b); else move(ctx, b, m, 0, 0, dt); continue; }
     if (b.state.hp <= 0) {
