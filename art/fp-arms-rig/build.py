@@ -215,13 +215,13 @@ def sdist(Ts, p, lim=0.12):
 DOM = {}
 for m in amesh:
     names = {g.index: g.name.rsplit("_", 1)[0] for g in m.vertex_groups}
-    DOM[m.name] = [names[max(v.groups, key=lambda g: g.weight).group] if v.groups else "" for v in m.data.vertices]
+    DOM[m.name] = [(names[max(v.groups, key=lambda g: g.weight).group] if v.groups else "", frozenset(names[g.group] for g in v.groups if g.weight > 0.2)) for v in m.data.vertices]
 def bone_short(n): return n.rsplit("_", 1)[0]
 def arm_verts(dg):   # world positions with their dominant bone (short name)
     out = []
     for m in amesh:
         ev = m.evaluated_get(dg); me = ev.to_mesh(); dm = DOM[m.name]
-        out += [(m.matrix_world @ v.co, dm[i]) for i, v in enumerate(me.vertices)]; ev.to_mesh_clear()
+        out += [(m.matrix_world @ v.co, dm[i][0], dm[i][1]) for i, v in enumerate(me.vertices)]; ev.to_mesh_clear()
     return out
 def side_bones(k):
     S = SIDES[k]; return S, {bone_short(S["hd"]), bone_short(S["wr"])}, [[bone_short(n) for n in ch] for ch in S["fingers"]] + [[bone_short(n) for n in S["thumb"]]]
@@ -235,7 +235,7 @@ def solve_hold(k, pname, others=()):
     for it in range(4):   # seat the palm: its closest point to the gun at `gap`
         HAND[k] = pose_mat(k, {"p": pname}); TGT[k].matrix_basis = P_REST.inverted() @ HAND[k]; set_shape(k, P.get("from", "open"))
         bpy.context.view_layer.update(); dg = bpy.context.evaluated_depsgraph_get()
-        pv = [p for p, bn in arm_verts(dg) if bn in palmB]
+        pv = [p for p, bn, bs in arm_verts(dg) if bn in palmB]
         sd = min(sdist(Ts, p) for p in pv)
         if abs(sd - gap) < 0.001 or P.get("noseat"): break
         mv = (sd - gap) * nE
@@ -252,13 +252,14 @@ def solve_hold(k, pname, others=()):
                 res[i][j] += 5
                 SH["_t"] = {"f": res[:4], "t": res[4], "s": start.get("s", [0, 0, 0, 0]), "ts": start.get("ts", 0)}; set_shape(k, "_t")
                 bpy.context.view_layer.update(); dg = bpy.context.evaluated_depsgraph_get()
-                seg = set(ch[j:]); fv = [p for p, bn in arm_verts(dg) if bn in seg]
+                seg = set(ch[j:]); fv = [p for p, bn, bs in arm_verts(dg) if bs & seg]
+                if not fv: res[i][j] -= 5; break
                 if min(sdist(Ts, p, 0.03) for p in fv) < 0.0015: res[i][j] -= 5; break
     SH["_t"] = {"f": res[:4], "t": res[4], "s": start.get("s", [0, 0, 0, 0]), "ts": start.get("ts", 0)}; set_shape(k, "_t")
     bpy.context.view_layer.update(); dg = bpy.context.evaluated_depsgraph_get(); V = arm_verts(dg)
     rep = []
     for i, ch in enumerate(chains):
-        seg = set(ch); rep.append(round(min(sdist(Ts, p, 0.05) for p, bn in V if bn in seg) * 1000, 1))
+        seg = set(ch); rep.append(round(min([sdist(Ts, p, 0.05) for p, bn, bs in V if bs & seg] or [0.05]) * 1000, 1))
     print(f"FINGERS {k} {pname} curls={res} gaps_mm={rep}")
     SOLVED[pname] = dict(SH["_t"]); return SOLVED[pname]
 def hand_mesh_bvh(k):
@@ -377,7 +378,7 @@ def pen_check():
         for f in range(1, N + 2):
             sc.frame_set(f); bpy.context.view_layer.update(); dg = bpy.context.evaluated_depsgraph_get()
             Gi = (pg.matrix @ gl).inverted(); dmax = 0; cnt = 0
-            for p, bn in arm_verts(dg):
+            for p, bn, bs in arm_verts(dg):
                 q = Gi @ p
                 if not all(lo[i] <= q[i] <= hi[i] for i in range(3)): continue
                 d = -sdist(GUNBVH, q, 0.05)
