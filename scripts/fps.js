@@ -959,7 +959,7 @@ export function update(ctx, dt) {
     m.whAt = ctx.now() + 500;
     const lit = m.whLit ?? (m.whLit = {}), now = {};
     if (s.wh && s.team) {
-      for (const p of ctx.place.players) if (p.id !== ctx.self.id && p.state?.team && p.state.team !== s.team && !p.state.dead) now[p.id] = 1;
+      for (const p of ctx.place.players) if (p.id !== ctx.self.id && p.state?.team && p.state.team !== s.team && !p.state.dead) now[p.id] = { hp: Math.max(0, Math.round(p.state.hp ?? C.hp)), w: p.state.weapon ?? "" };
       for (const b of ctx.query({ tags: ["bot"], excludeTags: [s.team], center: { x: 0, y: 0, z: 0 }, radius: 600 })) if (!b.state?.dead) now[b.id] = { hp: Math.max(0, Math.round(b.state.hp ?? C.hp)), w: b.state.weapon ?? "m4" };
     }
     const me = { audience: { player: ctx.self.id } };
