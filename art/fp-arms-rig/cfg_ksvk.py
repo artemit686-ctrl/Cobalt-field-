@@ -7,7 +7,7 @@ src = src.split("RIFLES = {")[0]          # templates only: SHAPES, OLD, rifle()
 g = {"__file__": f"{D}/make_cfgs.py"}; exec(src, g)
 A = dict(sec=3.8, rack="over",
          body="909c85dadbfcb63e2e2b23cdf7aa73ef82b15ad9c0e314d177165e2f4a3632ec", mag="1a9723b73daa2b1e2859c3f2bb0ce72e754f928201045b04004f597327e6fc67",
-         hip=[0.14, -0.19, 0.6],
+         hip=[0.24, -0.08, 0.78],
          poses={"gripR": {"c": [0.02, -0.095, 0.025], "d": [0, -0.34, -0.94], "n": [-1, 0, 0]},
                 "foreL": {"c": [0.0, -0.059, -0.24], "d": [0.5, 0.0, -0.86], "n": [0, 1, 0]},   # flat palm under the fore-end, fingers forward-right up its side, wrist straight
                 "magL": g["common"]([0.0, -0.13, 0.165]),
@@ -35,5 +35,5 @@ I = cfg["clips"]["inspect"]
 I["gun"] = [[t, [v[0], v[1], v[2], v[3], v[4], v[5] * 0.7]] for t, v in I["gun"]]
 I["L"] = [[0, [0, 0, 0, 0, 0, 0]], [1.3, [0, -0.005, 0, 0, 0, 0]], [1.9, [0, 0, 0, 0, 0, 0]], [1.98, [0, -0.07, 0.03, 0, 0, 0]], [2.06, {"p": "magL", "o": [-0.02, -0.12, -0.05]}]] + [k for k in I["L"] if k[0] >= 2.15 and k[0] <= 2.54] + \
     [[2.64, {"p": "magL", "o": [-0.02, -0.12, -0.05]}], [2.76, [0, -0.07, 0.03, 0, 0, 0]], [2.95, [0, 0, 0, 0, 0, 0]], [3.2, [0, 0, 0, 0, 0, 0]]]
-cfg["shoulders"] = [0.08, 0.36, -0.42, -30]
+cfg["shoulders"] = [0.18, 0.42, -0.40, -30]
 json.dump(cfg, open(f"{D}/ksvk.json", "w"), indent=1); print("ksvk ok")

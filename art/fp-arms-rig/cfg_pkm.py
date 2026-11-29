@@ -6,7 +6,7 @@ src = "\n".join(l for l in src.split("\n") if not re.match(r"\s*(for w, a in|jso
 src = src.split("# the sniper")[0]
 G = {"__file__": f"{D}/make_cfgs.py"}; exec(src, G)
 PKM = dict(sec=4.5, rack="over", body="c1aa7ba3276db2d3f91a497e1fcd4a6aeda023a8c921fd18e338d30195cf7041", mag="309242ed664c9bd6ef2c858c9b21bd77657eea7a7529cdbaf091d520fd7cc146",
-  hip=[0.165, -0.185, 0.38],
+  hip=[0.19, -0.12, 0.60],
   poses={"gripR": {"c": [0.02, -0.06, 0.022], "d": [0, -0.34, -0.94], "n": [-1, 0, 0]},
          "foreL": {"c": [-0.005, -0.02, -0.29], "d": [0.5, 0.05, -0.86], "n": [0.15, 1, 0]},          # under the wooden handguard
          "magL": {"c": [0.04, -0.15, -0.13], "d": [0.85, 0.3, 0], "n": [0, 0, 1]},          # the green box on the right feed
@@ -30,6 +30,6 @@ _L += [[2.86, {"p": "magL", "o": [0.02, -0.1, 0.0]}], [2.95, {"p": "slapL", "o":
 R = cfg["clips"]["reload"]; R["L"] = _L
 R["Lf"] = [k for k in R["Lf"] if k[0] <= 2.79] + [[2.82, "magg"], [2.9, "open"], [3.02, "flat"], [3.12, "flat"], [3.2, "open"], [3.38, "hook"], [3.66, "hook"], [3.74, "open"], [4.0, "open"], [4.3, "fore"], [4.5, "fore"]]
 R["poleL"] = [k for k in R["poleL"] if k[0] < 2.7] + [[2.86, [0, -0.1, 0.05]], [3.0, [-0.1, 0.2, 0.0]], [3.16, [-0.1, 0.2, 0.0]], [3.3, [0, -0.25, 0.05]], [3.8, [0, -0.25, 0.05]], [4.1, [0, 0, 0]], [4.5, [0, 0, 0]]]
-cfg["shoulders"] = [0.08, 0.2, -0.42, -35]   # bladed stance: left elbow bent ~135°, right ~88°
+cfg["shoulders"] = [0.08, 0.30, -0.42, -35]   # bladed stance: left elbow bent ~135°, right ~88°
 json.dump(cfg, open(f"{D}/pkm.json", "w"), indent=1)
 print("pkm ok")
