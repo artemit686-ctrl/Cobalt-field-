@@ -6,8 +6,51 @@ const MODEL = "cdn/model-humanoid-spetsnaz-soldier-gas-mask-helmet-tactical-vest
 const LINES = [10, 25, 50, 100], PER = 5, BACK_MS = 3000; // her picks
 const IDLE = { clip: "cdn/clip-rifle-aiming-idle-loop.glb", weight: 1, loop: true };
 const SIGN = (d) => `<svg viewBox='0 0 120 60' width='1.4m' billboard='none'><rect x='2' y='2' width='116' height='56' rx='4' fill='#1d1a14' stroke='#e8d9b0' stroke-width='3'/><text x='60' y='44' font-family='display' font-size='36' text-anchor='middle' fill='#f3ead8'>${d} м</text></svg>`;
+// ДУЭЛЬ (creator's ask): whoever downs the most targets in 40 s wins; a 3 s countdown first, the result stands 10 s
+const DUEL_S = 40, COUNT_S = 3, SHOW_S = 10;
+const BOARD_UI = `<div face="front" emissive style="width:2400px;height:1400px;background:#14110ccc;border:14px solid #c8b08a;color:#f3ead8;font-family:sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:30px;text-align:center">
+<div style="font-size:120px;font-weight:900;letter-spacing:14px;color:#ffd27a">ДУЭЛЬ</div>
+<div style="font-size:260px;font-weight:900;line-height:1">{{ state.clock }}</div>
+<div style="font-size:110px;font-weight:800;color:#8fd0ff">{{ state.a }}</div>
+<div style="font-size:110px;font-weight:800;color:#ffb08a">{{ state.b }}</div>
+<div style="font-size:80px;opacity:.85">{{ state.msg }}</div></div>`;
+function board(ctx, d, now) {
+  const o = ctx.place.objects["duel-board"]; if (!o) return;
+  const rows = Object.entries(d?.score ?? {}).sort((x, y) => y[1] - x[1]);
+  const line = (r) => r ? `${d.names?.[r[0]] ?? "Игрок"} — ${r[1]}` : "";
+  const left = d ? (d.phase === "count" ? Math.ceil((d.at - now) / 1000) : d.phase === "live" ? Math.max(0, Math.ceil((d.until - now) / 1000)) : 0) : DUEL_S;
+  const st = { clock: d?.phase === "count" ? `${left}…` : `0:${String(left).padStart(2, "0")}`, a: line(rows[0]), b: line(rows[1]),
+    msg: !d || d.phase === "done" ? (d?.winner ? `ПОБЕДА: ${d.winner}` : "жми ДУЭЛЬ, чтобы начать") : d.phase === "count" ? "приготовься" : "стреляй!" };
+  if (d?.phase === "done" && !d.winner) st.msg = "ничья · жми ДУЭЛЬ ещё раз";
+  for (const k in st) if (o.state[k] !== st[k]) o.state[k] = st[k];
+}
+function duel(ctx, s, now) {
+  if (!ctx.place.objects["duel-board"]) {
+    ctx.spawn("duel-board", { feetPosition: { x: -7, z: -1, y: { terrain: 2.6 } }, rotation: 160, primitive: { kind: "box", width: 2.5, height: 1.5, depth: 0.08 }, material: { color: "#2a241a", roughness: 0.8 }, ui: BOARD_UI, state: {} });
+    ctx.spawn("duel-post-l", { feetPosition: { x: -8.15, z: -0.6, y: { terrain: 0 } }, primitive: { kind: "box", width: 0.12, height: 2.7, depth: 0.12 }, material: { color: "#3b3022", roughness: 0.9 }, physics: "static" });
+    ctx.spawn("duel-post-r", { feetPosition: { x: -5.8, z: -1.4, y: { terrain: 0 } }, primitive: { kind: "box", width: 0.12, height: 2.7, depth: 0.12 }, material: { color: "#3b3022", roughness: 0.9 }, physics: "static" });
+  }
+  for (const c of ctx.changed("place.players.*.state.duelReq")) {
+    if (c.value == null) continue;
+    if (s.duel && s.duel.phase !== "done") continue; // one duel at a time
+    const score = {}, names = {}; for (const p of ctx.place.players) if (p.state.menu === false) { score[p.id] = 0; names[p.id] = p.displayName ?? "Игрок"; }
+    s.duel = { phase: "count", at: now + COUNT_S * 1000, until: now + (COUNT_S + DUEL_S) * 1000, score, names };
+    for (const q of ctx.query({ tags: ["dummy"], center: { x: 0, y: 0, z: 0 }, radius: 400 })) { const b = ctx.place.objects[q.id]; if (b && q.state.dead) b.state.downAt = 0; } // all stand up for the start
+    ctx.emit("playSound", { clip: "cdn/moodboard-realistic-gritty/sfx-whistle-start.mp3", volume: 0.8 }, { audience: { place: ctx.place.id } });
+  }
+  const d = s.duel; if (!d) return board(ctx, null, now);
+  if (d.phase === "count" && now >= d.at) { s.duel = { ...d, phase: "live" }; ctx.emit("playSound", { clip: "cdn/moodboard-realistic-gritty/sfx-buzzer-go.mp3", volume: 0.9 }, { audience: { place: ctx.place.id } }); }
+  else if (d.phase === "live" && now >= d.until) {
+    const rows = Object.entries(d.score ?? {}).sort((x, y) => y[1] - x[1]);
+    const tie = rows.length > 1 && rows[0][1] === rows[1][1];
+    s.duel = { ...d, phase: "done", end: now, winner: !rows.length || tie ? null : `${d.names?.[rows[0][0]] ?? "Игрок"} (${rows[0][1]})` };
+    ctx.emit("playSound", { clip: "cdn/moodboard-realistic-gritty/sfx-buzzer-end.mp3", volume: 0.9 }, { audience: { place: ctx.place.id } });
+  } else if (d.phase === "done" && now - d.end > SHOW_S * 1000 * 6) s.duel = null;
+  board(ctx, s.duel, now);
+}
 export function tick(ctx) {
   const s = ctx.place.state, now = ctx.now();
+  duel(ctx, s, now);
   // fps.js fires only in phase "live" and only for a player with a side: the range is always live, you are blue, the targets red
   if (s.phase !== "live") s.phase = "live";
   for (const p of ctx.place.players) if (p.state.team !== "blue" && p.state.menu === false) p.state.team = "blue";
@@ -42,6 +85,8 @@ export function tick(ctx) {
     if (!b.anim.idle) b.anim.idle = IDLE;
     if (!q.state.dead && (q.state.hp ?? 100) <= 0) {
       b.state.dead = true; b.state.downAt = now; b.state.deaths = (q.state.deaths ?? 0) + 1;
+      const d = s.duel, by = q.state.lastBy?.id;
+      if (d?.phase === "live" && by) { d.score = { ...d.score, [by]: (d.score?.[by] ?? 0) + 1 }; d.names = { ...d.names, [by]: q.state.lastBy.name }; s.duel = { ...d }; board(ctx, s.duel, now); }
       knock(b);
     } else if (q.state.dead && now - (q.state.downAt ?? 0) > BACK_MS) {
       b.state.dead = false; b.state.hp = 100; b.anim.die = null; standUp(b); b.feetPosition = { x: q.state.home.x, y: ctx.place.terrain.heightAt(q.state.home.x, q.state.home.z) ?? 0, z: q.state.home.z }; b.rotation = 0;

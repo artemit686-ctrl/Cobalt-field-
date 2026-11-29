@@ -525,6 +525,7 @@ export function onInput(ctx, input) {
   if (input.pressed.use && !s.use) s.use = true;
   if (input.released.use && s.use) s.use = false;
   if (input.pressed.pet) petFox(ctx);
+  if (input.pressed.duel) s.duelReq = ctx.now(); // the range sim reads it and starts a 40 s duel
   if (s.dead) { hideArc(ctx, m); return; }
   if (input.pressed.shop) s.shop = !s.shop && canBuy(ctx);
   if (input.pressed.buy && input.actionData?.buy?.item) buy(ctx, input.actionData.buy.item);
