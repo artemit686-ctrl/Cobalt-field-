@@ -1,7 +1,7 @@
 // The rifle held at the shoulder, as everyone else sees a soldier: the carbine rides the body (child "gun"),
 // stock in the right shoulder, barrel straight ahead; the hands reach onto its pistol grip and foregrip.
 // Numbers are her pick: grip 1.0 m up, 0.15 m right, 0.32 m ahead of the body centre (spetsnaz body, shoulder at 1.26).
-export const GUN_AT = { x: 0.15, y: 1.0, z: -0.32 }; // at the chest, in the hands, the sight below the mask (creator: "не в моей голове")
+export const GUN_AT = { x: 0.15, y: 1.27, z: -0.3 }; // shouldered (creator 2026-11-29: «не держал ствол от бедра»): stock in the shoulder at 1.26, cheek over the sight; was y 1.0 // at the chest, in the hands, the sight below the mask (creator: "не в моей голове")
 // the fingers close round the grip and the handguard (the spetsnaz rig: <Side>Hand<Finger>1..3, curled by pitch: the bone runs along +Y)
 const CURL = {};
 for (const side of ["Left", "Right"]) for (const f of ["Index", "Middle", "Ring", "Pinky"]) for (const j of [1, 2, 3]) CURL[side + "Hand" + f + j] = { pitch: 70 };
