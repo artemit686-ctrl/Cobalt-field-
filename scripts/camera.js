@@ -93,18 +93,35 @@ function director(ctx, dt, c) {
   const cut = n !== c.dn; c.dn = n
   const A = F[0]?.feetPosition ?? { x: 0, y: 0, z: 0 }, B = F[1]?.feetPosition ?? F[0]?.feetPosition ?? { x: 0, y: 0, z: 8 }
   const mid = { x: (A.x + B.x) / 2, y: (A.y + B.y) / 2, z: (A.z + B.z) / 2 }
-  const dx = B.x - A.x, dz = B.z - A.z, len = Math.max(0.5, Math.hypot(dx, dz)), ux = dx / len, uz = dz / len
-  let eye, aim, fov = 58
-  const behind = (P, Q, sx, sz) => { // over the shoulder of P, looking at Q; pulled in where a wall stands behind
-    const head = { x: P.x, y: P.y + 1.7, z: P.z }; let back = 3.4
-    try { const hit = raycast(ctx, head, { x: -sx, y: 0.35, z: -sz }, { distance: back + 0.4, physicsOnly: true, ignoreEntities: F.map((f) => f.id) }); if (hit) back = Math.max(0.8, hit.distance - 0.4) } catch (e) {}
-    return { eye: { x: P.x - sx * back + sz * 0.7, y: P.y + 2.3, z: P.z - sz * back - sx * 0.7 }, aim: { x: Q.x, y: Q.y + 1.1, z: Q.z } }
+  const dx = B.x - A.x, dz = B.z - A.z, len = Math.max(0.5, Math.hypot(dx, dz))
+  if (cut || !c.ax) { const l = Math.hypot(dx, dz) > 0.5 ? len : 1; c.ax = Math.hypot(dx, dz) > 0.5 ? { x: dx / l, z: dz / l } : { x: 0, z: 1 } } // a shot's axis is frozen at its cut: no swinging, no tilt
+  const lx = dx / len, lz = dz / len, ux = c.ax.x, uz = c.ax.z
+  const ign = F.map((f) => f.id)
+  const clear = (from, dir, want) => { // how far the camera may stand from `from` along dir before a wall
+    const l = Math.hypot(dir.x, dir.y, dir.z) || 1, d = { x: dir.x / l, y: dir.y / l, z: dir.z / l }
+    try { const hit = raycast(ctx, from, d, { distance: want + 0.5, physicsOnly: true, ignoreEntities: ign }); if (hit) return Math.max(0.6, hit.distance - 0.5) } catch (e) {}
+    return want
   }
-  if (n === 0 && F.length) ({ eye, aim } = behind(A, B, ux, uz))
-  else if (n === 1 && F.length > 1) ({ eye, aim } = behind(B, A, -ux, -uz))
-  else if (n === 2 || !F.length) { const h = Math.max(26, len * 1.1); eye = { x: mid.x + uz * 6, y: mid.y + h, z: mid.z - ux * 6 }; aim = { x: mid.x, y: mid.y, z: mid.z }; fov = 55 }
-  else { const d = Math.max(12, len * 0.85); eye = { x: mid.x - uz * d, y: mid.y + 4.5, z: mid.z + ux * d }; aim = { x: mid.x, y: mid.y + 1.2, z: mid.z }; fov = 52 }
-  const k = cut || !c.de ? 1 : Math.min(1, dt * 3.5)
+  let eye, aim, fov = 58
+  const behind = (P, Q, sx, sz) => { // over the shoulder of P, looking at Q, level; pulled in where a wall stands behind
+    const head = { x: P.x, y: P.y + 1.8, z: P.z }
+    const dir = { x: -sx * 3.4 + sz * 0.6, y: 0.5, z: -sz * 3.4 - sx * 0.6 }
+    const t = clear(head, dir, Math.hypot(dir.x, dir.y, dir.z)) / Math.hypot(dir.x, dir.y, dir.z)
+    return { eye: { x: head.x + dir.x * t, y: head.y + dir.y * t, z: head.z + dir.z * t }, aim: { x: Q.x, y: Q.y + 1.4, z: Q.z } }
+  }
+  if (n === 0 && F.length) ({ eye, aim } = behind(A, B, lx, lz))
+  else if (n === 1 && F.length > 1) ({ eye, aim } = behind(B, A, -lx, -lz))
+  else if (n === 2 || !F.length) { const h = Math.max(30, len * 1.2); eye = { x: mid.x, y: mid.y + h, z: mid.z + h * 0.45 }; aim = { x: mid.x, y: mid.y, z: mid.z }; fov = 55 } // overhead: fixed map north, never rolls with the fighters
+  else {
+    const want = Math.max(12, len * 0.85), from = { x: mid.x, y: mid.y + 2, z: mid.z }
+    const dir = { x: -uz * want, y: 3, z: ux * want }
+    let d = clear(from, dir, Math.hypot(dir.x, dir.y, dir.z))
+    if (d < 8) { const dir2 = { x: uz * want, y: 3, z: -ux * want }, d2 = clear(from, dir2, Math.hypot(dir2.x, dir2.y, dir2.z)); if (d2 > d) { dir.x = dir2.x; dir.z = dir2.z; d = d2 } }
+    if (d < 8) { dir.y = want * 0.9; d = clear(from, dir, Math.hypot(dir.x, dir.y, dir.z)) } // both sides walled: rise over the roofs
+    const t = d / Math.hypot(dir.x, dir.y, dir.z)
+    eye = { x: from.x + dir.x * t, y: from.y + dir.y * t, z: from.z + dir.z * t }; aim = { x: mid.x, y: mid.y + 1.2, z: mid.z }; fov = 52
+  }
+  const k = cut || !c.de ? 1 : Math.min(1, dt * 2.5)
   c.de = c.de ? { x: c.de.x + (eye.x - c.de.x) * k, y: c.de.y + (eye.y - c.de.y) * k, z: c.de.z + (eye.z - c.de.z) * k } : eye
   c.da = c.da ? { x: c.da.x + (aim.x - c.da.x) * k, y: c.da.y + (aim.y - c.da.y) * k, z: c.da.z + (aim.z - c.da.z) * k } : aim
   const ax = c.da.x - c.de.x, ay = c.da.y - c.de.y, az = c.da.z - c.de.z
