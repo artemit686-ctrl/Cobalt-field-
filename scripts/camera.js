@@ -1,9 +1,10 @@
 // First-person eye: at your eyes (lower in a crouch, on the floor when down), the red dot narrows the view,
 // each shot climbs the muzzle a little and the look keeps it.
 import CAMERA from './lib/data/camera.yml'
+import { raycast } from 'builtin/physics'
 const RAD = 180 / Math.PI
 export function update(ctx, dt) {
-  ctx.self.hideLocalPlayer = !ctx.player?.state?.dead // dead: the death cam watches your own thrown body; your own soldier body never draws from your eye (creator, 2026-11-28: "убери ноги от первого лица"); others still see it
+  ctx.self.hideLocalPlayer = !ctx.player?.state?.dead && !(ctx.self.state.tp > 0.05) // dead: the death cam watches your own thrown body; your own soldier body never draws from your eye (creator, 2026-11-28: "убери ноги от первого лица"); others still see it
   const target = ctx.self.target
   if (!target) return
   const st = ctx.player?.state ?? {}, c = ctx.self.state
@@ -27,6 +28,21 @@ export function update(ctx, dt) {
   }
   if (c.dc) { c.dc = null; c.eye = goal }
   const pos = target.feetPosition
+  // ЭМОЦИИ (creator's ask, 2026-11-29): an emote pulls the eye back behind your soldier, looking at him; it ends and the eye glides home
+  c.tp = Math.max(0, Math.min(1, (c.tp ?? 0) + (st.emote ? dt / 0.45 : -dt / 0.3)))
+  if (c.tp > 0) {
+    const v = ctx.self.view, yaw = v?.yaw ?? 0, pitch = Math.max(-0.9, Math.min(0.5, v?.pitch ?? 0)), e = c.tp * c.tp * (3 - 2 * c.tp)
+    const head = { x: pos.x, y: pos.y + 1.45, z: pos.z }
+    const dir = { x: Math.sin(yaw) * Math.cos(pitch), y: -Math.sin(pitch), z: Math.cos(yaw) * Math.cos(pitch) } // straight back from the look
+    let far = 3.0
+    try { const hit = raycast(ctx, head, dir, { distance: far + 0.3, ignoreEntities: [target.id], physicsOnly: true }); if (hit) far = Math.max(0.6, hit.distance - 0.3) } catch (err) {}
+    const d = far * e, side = 0.35 * e
+    const eye = { x: pos.x + (head.x - pos.x), y: pos.y + c.eye + (head.y + dir.y * d - pos.y - c.eye) * e, z: pos.z }
+    ctx.self.feetPosition = { x: eye.x + dir.x * d + Math.cos(yaw) * side, y: eye.y + 0.25 * e, z: eye.z + dir.z * d - Math.sin(yaw) * side }
+    ctx.self.fov = c.fov = 70
+    if (v) ctx.self.rotation = { yaw: yaw * RAD, pitch: (v.pitch - 0.12 * e) * RAD }
+    return
+  }
   ctx.self.feetPosition = { x: pos.x, y: pos.y + c.eye, z: pos.z }
   const fovGoal = st.scoped ? 14 : st.ads ? 50 : 70
   c.fov = st.scoped && c.fov > 30 ? fovGoal : (c.fov ?? 70) + (fovGoal - (c.fov ?? 70)) * Math.min(1, dt * 12)
