@@ -611,8 +611,14 @@ export function onInput(ctx, input) {
     if (input.pressed.skin) { const d = input.actionData?.skin ?? {}; if (d.w && rankOf(s.xp ?? 0) >= skinRank(RANK_SKINS, d.k)) s.skins = { ...(s.skins ?? {}), [d.w]: d.k ?? null }; }
     return;
   }
-  if (input.pressed.menu) { s.menu = true; return; }
-  if (inLobby(ctx)) { if (input.pressed.pet) petFox(ctx); return; } // the lobby: hands empty, nothing fires
+  if (input.pressed.menu) { goLobby(ctx); return; } // ☰ in a fight: back to the metro
+  if (inLobby(ctx)) { // ПУЛЬТ ОТРЯДА: the lobby board's buttons, each player's own
+    if (input.pressed.pet) petFox(ctx);
+    if (input.pressed.pick) { const d = input.actionData?.pick ?? {}; if (d.aimAssist != null) s.aimAssist = d.aimAssist === "max" ? "max" : !!d.aimAssist; else s.sel = { ...(s.sel ?? {}), ...d }; }
+    if (input.pressed.skin) { const d = input.actionData?.skin ?? {}; if (d.w && rankOf(s.xp ?? 0) >= skinRank(RANK_SKINS, d.k)) s.skins = { ...(s.skins ?? {}), [d.w]: d.k ?? null }; }
+    if (input.pressed.go && s.sel?.map === "range") goFight(ctx);
+    return;
+  } // the lobby: hands empty, nothing fires
   // USE (E / the on-screen button): held to plant or defuse the bomb
   if (input.pressed.use && !s.use) s.use = true;
   if (input.released.use && s.use) s.use = false;
@@ -731,7 +737,9 @@ export function update(ctx, dt) {
   // the fox (Savi's body) near you: the ПОГЛАДИТЬ button shows; checked twice a second, written on change
   if (now >= (m.foxAt ?? 0)) { m.foxAt = now + 500; const near = ctx.query({ tags: ["helper"], radius: FOX_REACH }).length > 0; if (!!s.nearFox !== near) s.nearFox = near; }
   // the main menu: opens on every fresh visit, the camera circling the compound, its music on this screen alone
-  if (!ctx.session.menuSeen) { ctx.session.menuSeen = true; s.menu = true; }
+  // НЕТ ГЛАВНОГО МЕНЮ (creator's ask, 2026-11-29): every fresh visit starts in the metro; the board there holds the settings
+  if (s.menu !== false) s.menu = false;
+  if (!ctx.session.menuSeen) { ctx.session.menuSeen = true; if (!inLobby(ctx)) goLobby(ctx); }
   if (s.menu !== false) {
     if (!m.menuMusic || !ctx.getObject(m.menuMusic)) m.menuMusic = ctx.spawn({ audience: "local", scope: "session", audio: { clip: MENU_MUSIC, loop: true, spatial: false, gain: 0.55, bus: "Music" } });
     menuStage(ctx, m, now);

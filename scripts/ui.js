@@ -98,6 +98,32 @@ function pages(ctx, s) {
   }
   return null;
 }
+
+// ПУЛЬТ ОТРЯДА (creator's ask, 2026-11-29): the main menu's settings live on a board in the metro. The plate rides the board
+// (data-world-anchor), drawn by each player's own HUD from their own state: everyone sees their own picks.
+const BOARD = { id: "lobby-board", x: -4.5, z: 0 };
+function lobbyBoard(ctx, player, s) {
+  const f = player.feetPosition ?? player.position ?? { x: 0, z: 0 }, near = Math.hypot(f.x - BOARD.x, f.z - BOARD.z) < 9;
+  let h = "";
+  if (s.padEdit) return touchPad(s, false);
+  if ((s.sel ?? {}).page === "skins") {
+    const pg = pages(ctx, s);
+    return `<div data-modal style="pointer-events:auto;position:absolute;inset:0;background:#05060acc;display:flex;align-items:center;justify-content:center;overflow:auto;padding:16px calc(var(--spawn-chrome-reservation-right-inset,50px) + 24px) 16px 16px"><div style="background:#0d1a3aee;border:2px solid #e8eef8;padding:14px 18px;max-height:92vh;overflow:auto">${pg}</div></div>`;
+  }
+  if (!near) return `<div data-world-anchor="${BOARD.id}" data-anchor-offset="0 2.75 0" style="background:#0d2a6bcc;border:1px solid #e8eef8;padding:3px 10px;font-size:11px;font-weight:800;letter-spacing:2px;white-space:nowrap">⚙ ПУЛЬТ ОТРЯДА</div>`;
+  const aa = s.aimAssist === false ? "ВЫКЛ" : s.aimAssist === "max" ? "999 🔥" : "ВКЛ";
+  const b = (label, on, hot) => `<button ${on} style="pointer-events:auto;touch-action:manipulation;display:block;width:100%;margin:0 0 5px;padding:7px 10px;text-align:left;background:${hot ? "oklch(0.45 0.16 30 / 0.95)" : "#0a1430ee"};border:1px solid #9fb4e0aa;color:#f3ead8;font-family:inherit;font-size:12px;font-weight:800;letter-spacing:1px">${label}</button>`;
+  h += `<div data-world-anchor="${BOARD.id}" data-anchor-offset="0 1.55 0" style="pointer-events:auto;width:190px;background:#0d2a6bee;border:2px solid #e8eef8;border-radius:4px;padding:8px 9px 4px;font-family:inherit">
+    <div style="font-size:13px;font-weight:900;letter-spacing:2px;text-align:center;margin-bottom:6px">⚙ ПУЛЬТ ОТРЯДА</div>
+    ${b("🎨 СКИНЫ", `onclick="sendAction('pick', { page: 'skins' })"`)}
+    ${b(`🎯 ПОМОЩЬ В ПРИЦЕЛЕ: ${aa}`, `onclick="sendAction('pick', ${JSON.stringify({ aimAssist: s.aimAssist === false ? true : s.aimAssist === "max" ? false : "max" }).replace(/"/g, "&quot;")})"`)}
+    ${b("⚙ КНОПКИ НА ЭКРАНЕ", `onclick="padSet({ edit: true })"`)}
+    ${b("⌨ КЛАВИШИ", `onclick="padSet({ keys: true })"`)}
+    ${b("⛶ ВО ВЕСЬ ЭКРАН", FS)}
+    ${b("🔫 СТРЕЛЬБИЩЕ", `onclick="sendAction('pick', { map: 'range', mode: 'tdm1', online: false, page: null });sendAction('go')"`, true)}
+    <div style="font-size:10px;opacity:.75;margin:2px 0 4px;text-align:center">в бой: встань у дверей поезда</div></div>`;
+  return h;
+}
 function mainMenu(ctx, P, people, s) {
   const page = pages(ctx, s), inFight = !!(s.pick && s.team), M = MODES[P.mode] ?? MODES.tdm3, mp = MAPS[String(ctx.place?.mintedFrom ?? ctx.place?.id ?? "main").replace(/-solo$/, "")] ?? MAPS.main;
   const btn = (label, on, main) => `<button ${on} style="pointer-events:auto;touch-action:none;display:block;width:${main ? "min(260px,62vw)" : "min(200px,50vw)"};margin:${main ? "0 0 1.4vh" : "0 0 1vh"};padding:${main ? "min(14px,2vh)" : "min(9px,1.3vh)"} 0;background:${main ? "oklch(0.45 0.16 30 / 0.92)" : "#1a160fcc"};border:${main ? 2 : 1}px solid ${main ? "#f3ead8" : "#c8b08a88"};color:#f3ead8;font-family:inherit;font-size:${main ? "min(22px,3.4vh)" : "min(14px,2.4vh)"};font-weight:800;letter-spacing:${main ? 4 : 2}px;text-align:left;padding-left:18px">${label}</button>`;
@@ -169,7 +195,7 @@ export default function render(ctx, player) {
   if (String(ctx.place.mintedFrom ?? player.place ?? "") === "lobby") { // ЛОББИ: the metro, no fight HUD
     const n = ctx.place.players?.length ?? 1;
     let h = `<div style="position:fixed;inset:0;pointer-events:none;font-family:inherit;color:#f3ead8;text-shadow:0 1px 3px #000">`;
-    h += `<button onpointerdown="padDown(event,'menu')" onpointerup="padUp(event,'menu')" onpointercancel="padUp(event,'menu')" style="pointer-events:auto;touch-action:none;position:absolute;top:10px;left:14px;background:#1a160fcc;border:1px solid #c8b08a88;color:#f3ead8;font-size:12px;font-weight:800;letter-spacing:1px;padding:7px 12px;font-family:inherit">☰ МЕНЮ</button>`;
+    h += lobbyBoard(ctx, player, s);
     h += `<style>@media (max-width:560px){#lb-sign{left:auto!important;right:10px;transform:none!important}}</style><div id="lb-sign" style="position:absolute;top:10px;left:50%;transform:translateX(-50%);background:#0d2a6bdd;border:2px solid #e8eef8;border-radius:6px;padding:5px 18px;text-align:center"><div style="font-size:16px;font-weight:900;letter-spacing:3px">Ⓜ КОБАЛЬТОВАЯ</div><div style="font-size:11px;opacity:.85;letter-spacing:1px">лобби · без оружия · здесь: ${n}</div></div>`;
     h += `<div class="tpad" style="display:none"></div><style>@media (pointer:coarse){#lb-jump{display:flex!important}}</style><button id="lb-jump" onpointerdown="padDown(event,'jump')" onpointerup="padUp(event,'jump')" onpointercancel="padUp(event,'jump')" style="display:none;pointer-events:auto;touch-action:none;position:absolute;right:max(70px,9vw);bottom:12vh;width:74px;height:74px;border-radius:50%;background:oklch(0.22 0.02 80 / 0.6);border:2px solid oklch(0.8 0.08 80 / 0.8);color:#f3ead8;font-weight:800;font-size:12px;align-items:center;justify-content:center;font-family:inherit">ПРЫЖОК</button>`;
     { // ПОСАДКА: a standing train shows where it goes and how long its doors stay open
@@ -299,7 +325,7 @@ export default function render(ctx, player) {
       <button onclick="const i=document.getElementById('con-in');sendAction('cmd',{line:i.value});i.value=''" style="background:#3a2f22;border:1px solid #c8b08a88;color:#f3ead8;font-family:inherit;font-weight:800;padding:6px 12px">ВВОД</button></div>
       <div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:6px">${chips.map((c) => `<button onclick="sendAction('cmd',{line:'${c}'})" style="background:#241e14;border:1px solid #c8b08a44;color:#cfe3b8;font-family:monospace;font-size:12px;padding:5px 8px;touch-action:manipulation">${c}</button>`).join("")}</div></div>`;
   }
-  h += `<button onpointerdown="padDown(event,'menu')" onpointerup="padUp(event,'menu')" onpointercancel="padUp(event,'menu')" style="pointer-events:auto;touch-action:none;position:absolute;top:10px;left:14px;background:#1a160fcc;border:1px solid #c8b08a88;color:#f3ead8;font-size:12px;font-weight:800;letter-spacing:1px;padding:7px 12px;font-family:inherit">☰ МЕНЮ</button>`;
+  h += `<button onpointerdown="padDown(event,'menu')" onpointerup="padUp(event,'menu')" onpointercancel="padUp(event,'menu')" style="pointer-events:auto;touch-action:none;position:absolute;top:10px;left:14px;background:#1a160fcc;border:1px solid #c8b08a88;color:#f3ead8;font-size:12px;font-weight:800;letter-spacing:1px;padding:7px 12px;font-family:inherit">🚇 МЕТРО</button>`;
   if ((s.blindUntil ?? 0) > now) { const f = Math.min(1, ((s.blindUntil - now) / 1000) / Math.max(0.4, (s.blindSec ?? 2) * 0.6)); h += `<div style="position:absolute;inset:0;background:#fff;opacity:${f.toFixed(2)}"></div>`; }
   return h + waitBanner + `</div>`;
 }

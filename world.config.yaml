@@ -3,7 +3,7 @@ name: "Cobalt Field"
 description: ""
 camera: templates/camera.js#camera
 # lighting: scripts/lighting.js
-defaultPlace: main
+defaultPlace: lobby
 engine:
   behaviors:
     - scripts/arrival.js
@@ -137,7 +137,6 @@ inputs:
 player: templates/player.js#player
 ui:
   render: scripts/ui.js
-  startScreen: true  # the main menu draws from the first frame (creator's ask)
 # nametag: the tag over other players' heads: this file, yours to edit: export default function (ctx, tag) { return html }, the shape ui.js has.
 nametag: ui/nametag.js
 authoring:
