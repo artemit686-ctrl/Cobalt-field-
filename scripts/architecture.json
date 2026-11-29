@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "basedOnSpecVersion": 787,
-  "updatedAt": "2026-11-29T19:31:51.195Z",
-  "summary": "Cobalt Field is a multiplayer first-person team shooter with a shared metro lobby, shared combat maps, ephemeral solo bot arenas and a firing range. Combat is centered in scripts/fps.js, match and bot flow in scripts/referee.js and scripts/bots.js, and a creator-side tournament filming mode uses the combat state for a broadcast HUD and cycling camera.",
+  "basedOnSpecVersion": 790,
+  "updatedAt": "2026-11-29T19:47:13.154Z",
+  "summary": "Cobalt Field is a multiplayer first-person team shooter with a shared metro lobby, shared combat maps, ephemeral solo bot arenas and a firing range. Combat is centered in scripts/fps.js, match and bot flow in scripts/referee.js and scripts/bots.js, and creator filming mode uses combat state for a broadcast HUD and cycling camera.",
   "scriptPaths": [],
   "places": [
     "places/main/ and places/main-solo/ (КОМПАУНД) - stormy walled compound; solo is ephemeral; layout, perimeter walls and crate cover span places/main/cells/* and places/main-solo/cells/*.",
@@ -16,10 +16,10 @@
   ],
   "roots": [
     "world.config.yaml - multiplayer entry; defaultPlace lobby, player/camera templates, arrival behavior, HUD, touch controls and nametag.",
-    "templates/player.js#player - shared soldier entry running humanoid-locomotion.js, player.js and fps.js; third-person gun attaches to Spine2, with magazine child.",
+    "templates/player.js#player - shared soldier entry running humanoid-locomotion.js, player.js and fps.js; third-person gun attaches to Spine2 with magazine child.",
     "templates/camera.js#camera - first-person camera entry running scripts/camera.js; follows target and handles ADS FOV, recoil, emote/death views, scripted film shots and director cuts.",
     "places/<map>/config.yaml and -solo counterparts - scene-cell and terrain/material/spawn/atmosphere configuration.",
-    "places/<map>/sim.js and -solo adapters - combat simulations delegate to scripts/referee.js; range-solo owns target/duel simulation and lobby owns train/boarding simulation; root sim.js is empty.",
+    "places/<map>/sim.js adapters - combat simulations delegate to scripts/referee.js; range-solo owns target/duel simulation and lobby owns train/boarding simulation; root sim.js is empty.",
     "scripts/ui.js - HUD, metro board and map/mode selection, shop, skins, touch editor, minimaps, ranks/tasks, kill feed, death overlay, labels, emotes, bench-sit, Arina and preloading; director state selects broadcast HUD.",
     "scripts/controls.js and ui/nametag.js - configured touch-control surface and nametag renderer.",
     "art/fp-arms-rig/ and scripts/fps.js FP table - authored per-weapon first-person arms/gun rigs and runtime selection/offsets."
@@ -45,28 +45,28 @@
     "scripts/lib/hold.js - exports GUN_AT, GUN_BONE, HANDS, handsFor, handReach, holdBones, M4_MODEL, M4_MAG, SNIPER_TP, AK_TP, PISTOL_TP, LONG_TP; scripts/player.js exports onInput, update; scripts/humanoid-locomotion.js exports sit, onInput."
   ],
   "ownership": [
-    "scripts/fps.js - owns player weapon/ammo inventory, recoil/reload/fire, bomb inventory/money/shop/armor/nade selection, hitscan, respawn/travel, console, XP/ranks/daily tasks, lobby emotes/knife suppression, kill streak/droneUntil, and player-side filming gun visibility.",
-    "scripts/referee.js - owns match/round phase, teams, bot seats, bomb and kill-feed/match flow; detects gungame ladder completion, emits radio announcements and starts new rounds that restore destructible cover.",
+    "scripts/fps.js - owns player weapon/ammo inventory, recoil/reload/fire, bomb inventory/money/shop/armor/nade selection, hitscan, respawn/travel, console, XP/ranks/daily tasks, lobby emotes/knife suppression and kill streak/droneUntil.",
+    "scripts/referee.js - owns match/round phase, teams, bot seats, bomb and kill-feed/match flow; detects gungame ladder completion, emits radio announcements and starts rounds that restore destructible cover.",
     "scripts/bots.js - owns bot tactical memory and decisions: target/last-seen hunt, routes, cover/crouch, strafing, bursts, aim and hit attribution; combat.yml supplies tuning and bot gungame rung/weapon progression.",
     "scripts/console-bot.js - owns spawned target pose, crouch/pose animation, gun visibility/hand bones, dummy hp/dead/upAt and 3-second stand-up reset; bots are stationary and do not shoot.",
-    "scripts/camera.js - owns camera self.state eye/recoil/zoom and tp transition; film mode reads film shot configuration, while director mode owns cycling shot time/targets and camera position/FOV/rotation and hides the local player.",
+    "scripts/camera.js - owns camera self.state eye/recoil/zoom and tp transition; film mode reads film shot configuration, while director mode owns cycling shot time/targets and camera position/FOV/rotation, frozen shot axis and wall-avoiding camera placement; hides the local player.",
     "scripts/ui.js - owns HUD rendering; directorHud reads place wins, tickets, phase, winner and feed plus fighter names for its broadcast overlay.",
-    "scripts/npc-duty.js - owns Arina's idle/gait/action animation, facing, home position, movement/follow and temporary return route; its state.seat, benchSeat, sat, route, model0 and sit animation track bench seating.",
+    "scripts/npc-duty.js - owns Arina's idle/gait/action animation, facing, home position, movement/follow and temporary return route; state.seat, benchSeat, sat, route, model0 and sit animation track bench seating.",
     "scripts/humanoid-locomotion.js and scripts/lib/hold.js - own shared humanoid animation/crouch pose and weapon-specific hand reach offsets; hold.js updates reaches when held weapon/model changes; armor.js/extras.js own damage and cover bookkeeping."
   ],
   "flows": [
-    "world.config.yaml defaultPlace lobby and templates/player.js → fps.js onSpawn/update: fresh visits start in the metro; fps.js routes players there when needed; engine.behaviors → arrival.js onArrive/onLeave.",
+    "world.config.yaml defaultPlace lobby and templates/player.js → fps.js onSpawn/update: fresh visits start in the metro; fps.js routes players there when needed; engine behaviors call arrival.js onArrive/onLeave.",
     "world.config.yaml player → templates/player.js → humanoid-locomotion.js, player.js and fps.js; configured actions/axes drive movement, combat, console, touch, menu and bench interactions; player.js writes player.state.crouch and pad input state.",
-    "places/lobby/sim.js reads maps.yml/modes.yml and selects an allowed ready map/mode for each train arrival; place.state.trains stores train phase/route and shared turn, then writes place.state.board for riders; fps.js and ui.js read board data.",
-    "scripts/ui.js board/menu actions write player.state.sel; go → scripts/fps.js goFight selects map/mode, routes range to range-solo, and opens selected solo/shared arena; lobby face buttons dispatch skins, touch editing, key settings and range actions.",
+    "places/lobby/sim.js reads maps.yml/modes.yml and selects an allowed ready map/mode for each train arrival; place.state.trains stores train phase/route and shared turn, then sim writes place.state.board for riders; fps.js and ui.js read board data.",
+    "scripts/ui.js board/menu actions write player.state.sel; go → scripts/fps.js goFight selects map/mode, routes range to range-solo, and opens selected solo/shared arena; lobby face buttons dispatch skins, touch editing, key settings and random selection.",
     "lobby bench proximity in fps.js → player.state.nearBench → scripts/ui.js contextual СЕСТЬ button or B action → fps.js reserves a free bench seat, adjusts player model/position and starts bench emote; leave/death releases reservation.",
     "scripts/ui.js Arina button/panel → fps.js onInput npc action; fps.js checks lobby proximity, updates player.state.npcLog and starts per-player llm:chat job, whose callback is fps.js npcReply; npcReply emits npc:act for scripts/npc-duty.js.",
     "scripts/ui.js lobby emote button/grid → emote action; fps.js accepts it only inLobby, resolves scripts/lib/data/emotes.yml and sets player.state.emote plus character animation; camera.js reads that state for third-person emote view.",
-    "combat sim adapters → scripts/referee.js and scripts/bots.js; bots.js update uses combat.yml AI values, finds/hunts opponents and emits shots/hit state through shared armor/fx paths; referee online census also counts nearby tagged helper/player fighters with teams.",
-    "scripts/fps.js kills → player.state.streak; every fifth consecutive kill launches the timed drone and writes player.state.droneUntil; scripts/ui.js reads that value to reveal/ping enemies on the minimap and show its countdown; death resets streak.",
-    "fps.js hitscan → scripts/lib/armor.js for fighters and scripts/lib/extras.js hitCover for sandbags or IDs matching crate/pallet/barrel/drum/door/pane; extras records broken IDs in place.state.brokenProps and referee round setup calls mendCovers.",
-    "scripts/lib/data/modes.yml gungame ladder → fps.js and bots.js assign a weapon and advance rung per kill; player/bot ggWin → scripts/referee.js detects a completed ladder and ends the round for that team; ui.js reads gg and ggPop for the HUD.",
-    "Creator filming-page player.state.director → camera.js director shot cuts and hides local player, fps.js hides first-person gun/arms, and ui.js directorHud reads place wins/tickets/phase/feed for broadcast score and kill feed; referee includes nearby tagged helper fighters in online census."
+    "combat sim adapters → scripts/referee.js and scripts/bots.js; bots.js update uses combat.yml AI values, finds/hunts opponents and emits shots/hit state through shared armor/fx paths; referee online census counts nearby tagged helper/player fighters.",
+    "scripts/fps.js kills → player.state.streak; every fifth consecutive kill launches the timed drone and writes player.state.droneUntil; scripts/ui.js reads it to reveal/ping enemies on minimap and show countdown; death resets streak.",
+    "fps.js hitscan → scripts/lib/armor.js for fighters and scripts/lib/extras.js hitCover for sandbags or IDs matching crate/pallet/barrel/drum/door/pane; extras records broken IDs in place.state.brokenProps and referee round setup restores covers.",
+    "scripts/lib/data/modes.yml gungame ladder → fps.js and bots.js assign a weapon and advance rung per kill; player/bot ggWin → scripts/referee.js detects completed ladder and ends the round; ui.js reads gg and ggPop for HUD.",
+    "Creator filming-page player.state.director → camera.js cycles director shots; it freezes each shot's fighter axis, raycasts to pull cameras clear of walls or lift above close walls, and uses fixed map-north overhead framing; fps.js hides first-person gun/arms and ui.js directorHud reads match state for broadcast."
   ],
   "behaviorFamilies": [
     "scripts/gen/depo-rails.js, depo-shed.js, depo-tower.js, depo-wagon.js and depo-yard.js - procedural rail/depot structures reused by depo and depo-solo cells; lengths, wagon kinds and yard layout vary.",
@@ -83,16 +83,16 @@
     "world.assets/1a/~2fcdn~2fvalue.e479adcb9865259209476cb3c7c312b434ab4dd1df9e57ddb5e522f4ec9c1cac.glb.yaml - uploaded savi-fox-body model; no active template, script or placement reference.",
     "world.assets/d7/~2fcdn~2fvalue.a76957ab393c906d326da7e68a7d8a36c7f04712603d40e97fe063299a9f06d8.glb.yaml - uploaded savi-fox-body-light model; no active template, script or placement reference.",
     "world.assets/f0/~2fcdn~2fvalue.590e0131593676fd628682863e68c28a2c978e6c5ed8814e5063de735e3b0a9a.glb.yaml - former bot-body-lite model; current bots use the shared external spetsnaz model.",
-    "world.assets/55/~2fcdn~2fvalue.e7f39424663dc2eb18fa3e0b08bc1262699c18b83d4f614f5d302434e19382.mp4.yaml, world.assets/d1/~2fcdn~2fvalue.2568970fbb5069bbb2975d2d03862c2dc281c86516bb3acc7d6a25cc94896896.mp4.yaml, world.assets/08/~2fcdn~2fvalue.97dc5a57f3b72cdc5b2aa2c42006d8f19dbca893b5ffda4b00e59aa9122a6664.mp4.yaml and world.assets/91/~2fcdn~2fvalue.61926288b7c10992f947cdfd685bd96a31ac3694d2fc3c31a1b06add047975b0.mp4.yaml - uploaded trailer variants with no active in-game reference.",
+    "world.assets/55/~2fcdn~2fvalue.e7f39424663dc2eb18fa3e0b08bc1262699c18b83d4f614f5d302434e19382.mp4.yaml and world.assets/d1/~2fcdn~2fvalue.2568970fbb5069bbb2975d2d03862c2dc281c86516bb3acc7d6a25cc94896896.mp4.yaml - uploaded video metadata with no active in-game reference.",
     "world.assets/07/~2fcdn~2fvalue.6eea7e9d1fef3aae4800b0665574756d23a4a65924ebadd94816f9e6939b8492.mp4.yaml - cobalt-duel-tournament video metadata; no active in-game reference."
   ],
   "migrationNotes": [
-    "scripts/lib/data/maps.yml and modes.yml are runtime/selection sources; mirage is bombOnly, range is hidden from random/map selection and routes to places/range-solo with no online twin; the range minimap queries dummy targets defensively.",
+    "scripts/lib/data/maps.yml and modes.yml are runtime/selection sources; mirage is bombOnly, range is hidden from random/map selection and routes to places/range-solo with no online twin; range minimap queries dummy targets defensively.",
     "Lobby is shared, not solo; preserve alignment between board anchor, lobby spawn, tracks/door zones, sim boarding test and UI guidance. Knife hits shove but never deal damage; knifeOff suppresses view and swing.",
-    "Lobby train IDs, rider-sign child IDs, scene track directions and board face ray/button bounds must align with fps.js and sim.js; place.state.trains sequences turns and place.state.board is per-rider/board data. Bench reservations are shared across player emotes and attendant state.benchSeat at three offsets; release them on transfers/departures.",
+    "Lobby train IDs, rider-sign child IDs, scene track directions and board face ray/button bounds must align with fps.js and sim.js; place.state.trains sequences turns and place.state.board is per-rider/board data. Bench reservations are shared place state.",
     "Third-person gun children attach to Spine2 using GUN_BONE; hold.js hand offsets are gun-local (-z toward muzzle), and crouch locomotion adds its M4-tuned nudge relative to each weapon's left-hand reach. FP view_model offsets are per weapon.",
     "Gungame weapon order/count must agree across modes.yml and fps/bot progression; village-break scene props use IDs containing door/pane for extras.js matching, and broken IDs in place.state.brokenProps are restored at round setup.",
-    "Director filming relies on player.state.director being set on the creator filming page; camera.js finds team fighters via place.players plus nearby player/helper query, excluding observers/directors. The HUD consumes place.state wins, tickets, phase, winner and feed; keep those shared round fields intact."
+    "Director camera uses raycasts ignoring the filmed fighters; keep its frozen horizontal axis per cut, fixed north-facing overhead shot and wall-clearance fallback in step with director shot selection. Director HUD reads place match state; the creator filming page sets player.state.director."
   ],
-  "basedOnManifest": "24788cb01515449960439b094158310b5ba2510af4695b3b6ae654c842d4a071"
+  "basedOnManifest": "267bc2fbb73eb08c5bcefccf2d449f31195b7b9fb3cf742980235015ae85c559"
 }
