@@ -1,4 +1,13 @@
 # spawn-scene v2 yaml x0z0
+duty-woman:
+  behavior: scripts/npc-duty.js
+  feetPosition: {x: -3.2, y: 0.02, z: 1.8}
+  id: duty-woman
+  model: cdn/model-humanoid-woman-metro-station-attendant-navy-blue-uniform-red-cap-forties.glb
+  physics: character
+  rotation: {yaw: -90}
+  state: {homeYaw: -90, name: "Галина"}
+  tags: [npc, duty]
 lobby-0:
   feetPosition: {x: 0, y: -1.2, z: 0}
   id: lobby-0
