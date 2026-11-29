@@ -313,11 +313,10 @@ export default function render(ctx, player) {
   // one corner button opens the main menu: the match, the buttons and the screen live there
   { const f = Math.round(ctx.view?.fps ?? 0), col = f >= 50 ? "#7ee08a" : f >= 30 ? "#f0d36a" : "#ff7a6a"; // the creator's FPS counter: this screen's frames a second
     if (!s.hideFps) h += `<div style="position:absolute;top:158px;left:8px;background:#1a160fcc;border:1px solid #c8b08a55;color:${col};font-size:11px;font-weight:800;letter-spacing:1px;padding:3px 8px;font-variant-numeric:tabular-nums;pointer-events:none">${f || "--"} FPS</div>`; }
-  // КОНСОЛЬ: the ~ chip by МЕНЮ opens it; a line runs on Enter or ВВОД; the chips under it are the common lines for a thumb
+  // КОНСОЛЬ: the ~ chip by МЕНЮ opens it; a line runs on Enter or ВВОД; no ready-made lines: the player types it (creator's ask)
   h += `<button onclick="sendAction('console')" style="pointer-events:auto;touch-action:manipulation;position:absolute;top:10px;left:104px;background:#1a160fcc;border:1px solid #c8b08a88;color:${s.con ? "#ffd27a" : "#f3ead8"};font-size:12px;font-weight:800;padding:7px 11px;font-family:inherit">~</button>`;
   if (s.con) {
     const esc = (x) => String(x).replace(/&/g, "&amp;").replace(/</g, "&lt;");
-    const chips = ["help", "ammo", "infammo", "god", "heal", "aim 999", "aim on", "give sniper", "give ak", "clear"];
     h += `<div data-interactive style="pointer-events:auto;position:absolute;top:46px;left:50%;transform:translateX(-50%);width:min(620px,70vw);background:#0b0a08ee;border:1px solid #c8b08a88;font-family:monospace;color:#d9e7c8;padding:8px;box-shadow:0 6px 24px #000c">
       <div style="display:flex;justify-content:space-between;font-size:11px;letter-spacing:2px;color:#c8b08a;margin-bottom:4px"><span>КОНСОЛЬ</span><button onclick="sendAction('cmd',{close:true})" style="background:none;border:none;color:#c8b08a;font-family:inherit;font-weight:800">✕</button></div>
       <div style="font-size:12px;line-height:1.35;min-height:60px;max-height:28vh;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end">${(s.conLog ?? []).map((l) => `<div style="color:${l.startsWith("]") ? "#ffd27a" : "#cfe3b8"}">${esc(l)}</div>`).join("")}</div>
