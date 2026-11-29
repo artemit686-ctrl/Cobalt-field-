@@ -150,7 +150,7 @@ function minimap(ctx, player, P, s, me) {
   if (range) {
     g += `<line x1="${px(-15)}" y1="${pz(0)}" x2="${px(15)}" y2="${pz(0)}" stroke="#e8d9b0" stroke-width="1.5"/>`;
     for (const d of [10, 25, 50, 100]) g += `<line x1="${px(-14)}" y1="${pz(-d)}" x2="${px(14)}" y2="${pz(-d)}" stroke="#ffffff22" stroke-dasharray="2 2"/><text x="${px(-17)}" y="${pz(-d) + 3}" font-size="7" fill="#ffd27a" text-anchor="end">${d}</text>`;
-    for (const o of ctx.query({ tags: ["dummy"], center: { x: 0, y: 0, z: -50 }, radius: 120 })) if (o.feetPosition) g += `<circle cx="${px(o.feetPosition.x).toFixed(1)}" cy="${pz(o.feetPosition.z).toFixed(1)}" r="2.2" fill="${o.state?.dead ? "#ff5a3a44" : "#ff5a3a"}" stroke="#000a" stroke-width="1"/>`;
+    for (const o of ctx.query({ tags: ["dummy"], center: { x: 0, y: 0, z: -50 }, radius: 120 })) if (o?.feetPosition) g += `<circle cx="${px(o.feetPosition.x).toFixed(1)}" cy="${pz(o.feetPosition.z).toFixed(1)}" r="2.2" fill="${o.state?.dead ? "#ff5a3a44" : "#ff5a3a"}" stroke="#000a" stroke-width="1"/>`;
   }
   for (const [k, st] of Object.entries(MP?.sites ?? {})) g += `<circle cx="${px(st.x)}" cy="${pz(st.z)}" r="${(st.r / (2 * R)) * S + 2}" fill="#ffd27a22" stroke="#ffd27a99"/><text x="${px(st.x)}" y="${pz(st.z) + 3.5}" font-size="10" font-weight="800" fill="#ffd27a" text-anchor="middle">${k}</text>`;
   for (const t of ["blue", "red"]) { const sp = MP?.spawns?.[t]; if (sp) g += `<rect x="${px(sp.x) - 7}" y="${pz(sp.z) - 3}" width="14" height="6" fill="${t === me ? "#5ab0ff33" : "#ff5a3a33"}"/>`; }
