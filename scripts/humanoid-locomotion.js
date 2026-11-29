@@ -28,7 +28,7 @@
 import PLAYER from './lib/data/player.yml'
 import { stepAngle } from 'builtin/math'
 // ПРИСЯД (creator 2026-11-29: «сделай нормальный присяд»): degrees each leg bone turns over the clip, the chest's forward lean, metres the body sinks; her picks
-const CROUCH_BEND = { thighL: -75, thighR: -45, knee: 100, lean: 8, drop: 0.42 }
+const CROUCH_BEND = { thighL: -75, thighR: -45, knee: 100, lean: 8, drop: 0.45 } // drop: measured, the bent boots stood 0.45 m off the floor
 
 // The body's own word, else the world's default.
 function turnTo(ctx) {
@@ -410,6 +410,7 @@ export function update(ctx, dt) {
         b[side + 'Leg'] = { ...(b[side + 'Leg'] || {}), pitch: bend ? bend.knee : 0 }
       }
       b.Spine2 = { ...(b.Spine2 || {}), pitch: bend ? bend.lean : 0 }
+      b.Hips = { ...(b.Hips || {}), y: bend ? -bend.drop : 0 } // the body sinks onto the bent legs
       const gun = ctx.getObject(ctx.self.id + '/gun')
       if (gun) gun.feetPosition = bend ? { x: 0.13, y: 1.16 - bend.drop, z: -0.4 } : { x: 0.13, y: 1.16, z: -0.4 }
     }
