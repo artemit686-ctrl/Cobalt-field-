@@ -724,7 +724,7 @@ export function onInput(ctx, input) {
     if (kill && kit(ctx)) pay(s, SHOP.killReward);
     t.state.hitAt = now; t.state.hitDmg = Math.max(0, Math.round(was - Math.max(0, t.state.hp))); // the bar flinches by this much on their screen
     t.state.hitFrom = { x: ctx.self.feetPosition.x, z: ctx.self.feetPosition.z }; t.state.hitPow = pushOf(dmg);
-    t.state.lastBy = { id: ctx.self.id, name: ctx.self.displayName ?? "Игрок", team: s.team, head, w: s.weapon ?? "m4", ns: sniper && !s.scoped }; // килфид: what killed and how (noscope = the sniper fired without the scope)
+    t.state.lastBy = { id: ctx.self.id, name: ctx.self.displayName ?? "Игрок", team: s.team, head, w: s.weapon ?? "m4", ns: sniper && !s.scoped, air: !ctx.self.grounded }; // air: the shooter was mid-jump (wings in the feed) // килфид: what killed and how (noscope = the sniper fired without the scope)
     s.hm = now; if (kill) { s.km = now; s.kills = (s.kills ?? 0) + 1; gainXp(ctx, XP.kill + (head ? XP.head : 0), head ? "в голову" : "убийство"); }
     ctx.emit("fx", { position: hit.position, script: STRIKE, params: { normal: { x: -dir.x, y: -dir.y, z: -dir.z } } });
     ctx.emit("squash", { target: t.id, axis: "y", intensity: 0.06, duration: 0.12 });
@@ -829,6 +829,7 @@ export function update(ctx, dt) {
   if (s.dead) {
     ctx.self.velocity = { x: 0, y: ctx.self.velocity.y + ctx.place.gravity.y * dt, z: 0 };
     ctx.self.vignette = 0; // the red death screen is ui.js's, fading with s.deadAt
+    { const gd = m.gunId && ctx.getObject(m.gunId); if (gd && gd.visible !== false) gd.visible = false; const ad = m.armT && ctx.getObject(m.armT); if (ad && ad.visible !== false) ad.visible = false; } // dead: no gun or hands in your eye (creator, 2026-11-29)
     if (now >= m.respawnAt && modeOf(ctx).respawn !== false) respawn(ctx); // bomb: one life a round, back at the next round
     return;
   }

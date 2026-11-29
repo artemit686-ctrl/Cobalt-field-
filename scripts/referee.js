@@ -145,7 +145,7 @@ export function tick(ctx) {
     if (!v) continue;
     const vt = v.state.team, k = v.state.killedBy ?? v.state.lastBy;
     if (s.phase === "live" && vt && M.respawn !== false) s.tickets = { ...s.tickets, [vt]: Math.max(0, s.tickets[vt] - 1) };
-    s.feed = [...s.feed.slice(-4), { at: now, k: k?.name ?? "—", kt: k?.team ?? other(vt), v: v.displayName ?? v.state.name ?? "?", vt, head: !!k?.head, w: k?.w ?? null, ns: !!k?.ns }];
+    s.feed = [...s.feed.slice(-4), { at: now, k: k?.name ?? "—", kt: k?.team ?? other(vt), v: v.displayName ?? v.state.name ?? "?", vt, head: !!k?.head, w: k?.w ?? null, ns: !!k?.ns, air: !!k?.air }];
   }
   if (s.phase === "live") {
     if (s.mode === "bomb") bombTick(ctx, now);
