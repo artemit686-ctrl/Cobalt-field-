@@ -157,8 +157,8 @@ export function update(ctx, dt) {
     for (let i = 0; have.length < want && i < 20; i++) if (!used.has(i)) { body(ctx, team, i); used.add(i); have.push({}); }
     if (have.length > want) for (const b of have.slice(want)) if (b.id) ctx.destroy(b.id);
   } }
-  const live = P.phase === "live", M = modeOf(ctx), respawns = M.respawn !== false, crowd = all0(ctx);
   const all = ctx.query({ tags: ["bot"], center: { x: 0, y: 0, z: 0 }, radius: 500 });
+  const live = P.phase === "live", M = modeOf(ctx), respawns = M.respawn !== false, crowd = all.length; // one census a tick, not two
   const roundChanged = ctx.self.state.round !== P.roundId;
   if (roundChanged) ctx.self.state.round = P.roundId;
   for (const b of all) {
