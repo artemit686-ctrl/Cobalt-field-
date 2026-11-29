@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "basedOnSpecVersion": 462,
-  "updatedAt": "2026-11-29T09:48:17.246Z",
-  "summary": "Cobalt Field is a multiplayer first-person team shooter with shared combat maps, ephemeral solo bot arenas, a firing range, and a shared metro lobby. world.config.yaml starts soldiers in the lobby; fps.js owns player combat and progression, referee.js and bots.js run matches, and ui.js presents the HUD, shop, menus and controls. Weapon presentation pairs fps.js first-person rigs with shared third-person rig helpers; PKM is now wired into both.",
+  "basedOnSpecVersion": 465,
+  "updatedAt": "2026-11-29T09:52:58.193Z",
+  "summary": "Cobalt Field is a multiplayer first-person team shooter with shared combat maps, ephemeral solo bot arenas, a firing range, and a shared metro lobby. world.config.yaml starts soldiers in the lobby; fps.js owns player combat and progression, referee.js and bots.js run matches, and ui.js presents the HUD, shop, menus and controls. Weapon presentation pairs fps.js first-person rigs with shared third-person rig helpers, now including PKM, Obrez and KSVK.",
   "scriptPaths": [],
   "places": [
     "places/main/ and places/main-solo/ (КОМПАУНД) - stormy walled compound; solo is ephemeral; layout and perimeter walls span places/main/cells/* and places/main-solo/cells/*.",
@@ -63,8 +63,8 @@
     "places/lobby/sim.js samples riders as doors close and writes place.state.board {id,map,mode,at,riders,online}; fps.js consumes fresh events per rider and routes solo visitors to <map>-solo or groups to shared combat maps.",
     "scripts/ui.js board/menu actions write player.state.sel; go → scripts/fps.js goFight selects map/mode, routes range to range-solo, and opens selected solo/shared arena.",
     "scripts/lib/data/combat.yml and shop.yml → fps.js weapon stats/handling and ui.js buy categories; pkm, obrez and ksvk are included in inventory, shops and HUD/drop labels.",
-    "fps.js per-weapon RIFLES viewmodel definitions → first-person gun/mag models and reload animation; pkm uses its body/box assets and 4.5 s reload rig from art/fp-arms-rig/cfg_pkm.py and pkm.json.",
-    "scripts/lib/hold.js LONG_TP and showWeapon → player/bot third-person gun child; pkm shares that mapping with scripts/lib/extras.js drop presentation and skins.",
+    "fps.js per-weapon RIFLES viewmodel definitions → first-person gun/mag models and reload animation; PKM, Obrez and KSVK have individual LONG rigs and offsets, with corresponding assets/configs under art/weapons and art/fp-arms-rig.",
+    "scripts/lib/hold.js LONG_TP and showWeapon → player/bot third-person gun child; pkm, obrez and ksvk share this mapping with scripts/lib/extras.js drop presentation and skins.",
     "fps.js hitscan → extras.hitCover for tagged cover from scripts/gen/sandbags.js, which lowers rows after damage; referee round setup → extras.mendCovers restores rows.",
     "fps.js and bots.js create tagged weapon drops on combat deaths; fps.js finds nearby drops into player.state.nearDrop, UI offers pickup, use/E swaps gun and ammo; referee clears drops between rounds."
   ],
@@ -76,7 +76,7 @@
     "scripts/gen/props.js wall kind and perimeter-wall objects in main/main-solo - merged slab/cap/inside pilasters form perimeter runs; trim and wreck/barrel details vary by LOD.",
     "scripts/gen/mirage-kit.js - reusable dusty-town architecture and streetscape for mirage and mirage-solo, varied by structure/placement.",
     "scripts/gen/metro-kit.js - procedural metro station/train geometry and colliders reused by lobby placements; train animation and track placement vary.",
-    "scripts/lib/hold.js and art/fp-arms-rig/{make_cfgs.py,cfg_*.py,*json} - shared weapon rig helpers/config generation with per-gun assets, offsets, poses and clips; PKM's generated rig reloads at 4.5 s, KSVK uses rifle(), and Obrez animates separate barrels."
+    "scripts/lib/hold.js and art/fp-arms-rig/{make_cfgs.py,cfg_*.py,*json} - shared weapon rig helpers/config generation with per-gun assets, offsets, poses and clips; PKM reloads at 4.5 s, Obrez break-open reload at 2.4 s and KSVK reload at 3.8 s."
   ],
   "probableOrphans": [
     "scripts/gen/rifle.js - procedural third-person rifle geometry has no active caller; player/bot children use authored weapon models.",
@@ -89,8 +89,8 @@
     "Lobby is shared, not a solo map; preserve alignment between board anchor, lobby spawn, tracks/door zones, sim boarding test and UI boarding guidance; knife hits there shove but never deal damage, and knifeOff suppresses the view and swing.",
     "Lobby train state is place.state.trains; boarding events are place.state.board and fps.js consumes them by timestamp per player. Train IDs, rider-sign child IDs and scene track directions must stay aligned.",
     "Damage feedback contract: fps.js, bots.js and grenade.js write victim.state.hitAt/hitDmg and where applicable hitFrom; hitDmg is actual HP lost. lastBy carries killer/weapon and badges into referee feed/UI.",
-    "Weapon stats live in combat.yml; sniper and ksvk are scoped, obrez is semi-auto with multiple pellet hits, and only sniper has the bolt-cycle timer. Keep weapon IDs aligned across combat.yml, shop.yml, fps.js, extras.js, UI, hold.js and weapon-rig configs/models.",
-    "Drops store weapon plus magazine/reserve; player and bot deaths drop guns except in range, drops expire after 20 s and referee clears them between rounds. PKM viewmodel assets/offsets are shared by fps.js and hold.js; its rig config sets a 4.5 s reload. Cover rows accumulate state damage and reset to rows0 at round setup; daily task state is persisted on the player."
+    "Weapon stats live in combat.yml; sniper and ksvk are scoped, obrez is semi-auto with multiple pellet hits, and only sniper has the bolt-cycle timer. Keep weapon IDs aligned across combat.yml, shop.yml, fps.js, extras.js, UI and hold.js.",
+    "Drops store weapon plus magazine/reserve; player and bot deaths drop guns except in range, drops expire after 20 s and referee clears them between rounds. First-person RIFLES and hold.js LONG_TP use authored gun assets with independently tuned offsets; preserve matching weapon IDs and model references (including Obrez/KSVK)."
   ],
-  "basedOnManifest": "007ae021ea1b50d019a32476823559a60d478a12f1b94f825211d52da214e65b"
+  "basedOnManifest": "feeb074bb1174caeeae88c2470553c2f1297234046a6bba160de229b24a2adfa"
 }
