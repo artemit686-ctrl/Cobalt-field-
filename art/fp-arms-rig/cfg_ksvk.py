@@ -8,7 +8,7 @@ g = {"__file__": f"{D}/make_cfgs.py"}; exec(src, g)
 A = dict(sec=3.8, rack="over",
          body="909c85dadbfcb63e2e2b23cdf7aa73ef82b15ad9c0e314d177165e2f4a3632ec", mag="1a9723b73daa2b1e2859c3f2bb0ce72e754f928201045b04004f597327e6fc67",
          hip=[0.24, -0.08, 0.78],
-         poses={"gripR": {"c": [0.02, -0.095, 0.025], "d": [0, -0.34, -0.94], "n": [-1, 0, 0]},
+         poses={"gripR": {"c": [0.02, -0.09, -0.015], "d": [0, -0.34, -0.94], "n": [-1, 0, 0]},
                 "foreL": {"c": [0.0, -0.059, -0.24], "d": [0.5, 0.0, -0.86], "n": [0, 1, 0]},   # flat palm under the fore-end, fingers forward-right up its side, wrist straight
                 "magL": g["common"]([0.0, -0.13, 0.165]),
                 "slapL": {"c": [0.0, -0.19, 0.165], "d": [0.3, 0, -1], "n": [0, 1, 0]},
