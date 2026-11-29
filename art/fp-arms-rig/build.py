@@ -235,7 +235,7 @@ def solve_hold(k, pname, others=()):
     for it in range(4):   # seat the palm: its closest point to the gun at `gap`
         HAND[k] = pose_mat(k, {"p": pname}); TGT[k].matrix_basis = P_REST.inverted() @ HAND[k]; set_shape(k, P.get("from", "open"))
         bpy.context.view_layer.update(); dg = bpy.context.evaluated_depsgraph_get()
-        pv = [p for p, bn, bs in arm_verts(dg) if bn in palmB]
+        pv = [p for p, bn, bs in arm_verts(dg) if bn in palmB or (P.get("whole") and bs & {c[0] for c in chains})]
         sd = min(sdist(Ts, p) for p in pv)
         if abs(sd - gap) < 0.001 or P.get("noseat"): break
         mv = (sd - gap) * nE
@@ -245,6 +245,13 @@ def solve_hold(k, pname, others=()):
     ang = math.degrees((sh - sp).angle(wr - sp))
     print(f"SEAT {k} {pname} palm_sd={sd*1000:.1f}mm wrist_err={err*1000:.1f}mm elbow={ang:.0f}deg c={[round(x, 4) for x in P['c']]}")
     res = [list(r) for r in start["f"]] + [list(start["t"])]
+    ts0 = start.get("ts", 0); best = (-1, ts0)
+    for ts in range(-40, 45, 10):
+        SH["_t"] = {"f": res[:4], "t": res[4], "s": start.get("s", [0, 0, 0, 0]), "ts": ts}; set_shape(k, "_t")
+        bpy.context.view_layer.update(); dg = bpy.context.evaluated_depsgraph_get()
+        cl = min([sdist(Ts, p, 0.03) for p, bn, bs in arm_verts(dg) if bs & set(chains[4])] or [0.03])
+        if cl > best[0] + 0.001: best = (cl, ts)
+    start = {**start, "ts": best[1]}
     for i, ch in enumerate(chains):
         for j in range(3):
             lim = FMAX[i][j] * (caps[i] if i < len(caps) else 1)
@@ -284,6 +291,16 @@ if os.environ.get("NOSOLVE") is None:
         SH[CFG["rest"][k]] = solve_hold(k, rp["p"], oth); HAND[k] = pose_mat(k, rp)
         TGT[k].matrix_basis = P_REST.inverted() @ HAND[k]
         bpy.context.view_layer.update()
+    for pname in CFG.get("seat", [n for n in CFG["poses"] if n.startswith(("bolt", "slap", "rack"))]):
+        P = CFG["poses"][pname]; k = pname[-1]; nE = b(P["n"]).normalized(); sh0 = P.get("shape", "flat" if pname.startswith("slap") else "open")
+        for it in range(5):
+            HAND[k] = pose_mat(k, {"p": pname}); TGT[k].matrix_basis = P_REST.inverted() @ HAND[k]; set_shape(k, sh0)
+            bpy.context.view_layer.update(); dg = bpy.context.evaluated_depsgraph_get()
+            sd = min([sdist(GUNBVH, p) for p, bn, bs in arm_verts(dg) if bn in side_bones(k)[1] or bs & {c[0] for c in side_bones(k)[2]}] or [0.1])
+            if abs(sd - 0.003) < 0.0015: break
+            mv = (sd - 0.003) * nE; P["c"] = [P["c"][0] + mv.x, P["c"][1] + mv.z, P["c"][2] - mv.y]
+        print(f"SEAT2 {pname} sd={sd*1000:.1f}mm c={[round(x, 4) for x in P['c']]}")
+        rp = CFG.get("restPose", {}).get(k); HAND[k] = pose_mat(k, rp); TGT[k].matrix_basis = P_REST.inverted() @ HAND[k]
     if "fore2" in SH and CFG["rest"]["L"] == "fore":
         s0 = SH["fore"]; SH["fore2"] = {**s0, "f": [[max(0, a - 6) for a in r] if i in (1, 2) else r for i, r in enumerate(s0["f"])]}
 arm.animation_data_create()
