@@ -557,7 +557,10 @@ function petFox(ctx) {
 }
 // ---- КОНСОЛЬ (creator's ask): ~ opens it, a line runs here; cheats in solo copies, the range, or for builders ----
 const NAMES = { m4: "m4", ak: "ak74", ak74: "ak74", mp5: "mp5", saiga: "saiga", pm: "pm", glock: "glock", sniper: "sniper", awp: "sniper", mosin: "sniper" };
-const HELP = ["help · clear · ammo · infammo · god · heal · hp N", "give m4|ak|mp5|saiga|pm|glock|sniper", "aim on|off|999 · money N · kill · fps 0|1 · sens N"];
+// КОМАНДЫ: no list in the game (creator's ask, 2026-11-29): whoever doesn't know them goes to the creator's Telegram channel
+const TG = ""; // the channel link: the creator sends it later
+const TG_HINT = () => "команды знают в телеграм-канале автора" + (TG ? ": " + TG : " (ссылка скоро)");
+const HELP_OLD = ["help · clear · ammo · infammo · god · heal · hp N", "give m4|ak|mp5|saiga|pm|glock|sniper", "aim on|off|999 · money N · kill · fps 0|1 · sens N"];
 function conSay(s, ...lines) { s.conLog = [...(s.conLog ?? []), ...lines].slice(-10); }
 function runCmd(ctx, raw) {
   const s = ctx.self.state, line = String(raw ?? "").trim().toLowerCase().slice(0, 60);
@@ -570,7 +573,7 @@ function runCmd(ctx, raw) {
   if (CHEAT.includes(cmd) && !cheatsOk) return conSay(s, "читы только в одиночной игре (sv_cheats 0)");
   const flag = (cur) => (arg == null ? !cur : arg === "1" || arg === "on");
   switch (cmd) {
-    case "help": return conSay(s, ...HELP);
+    case "help": return conSay(s, TG_HINT());
     case "clear": s.conLog = []; return;
     case "ammo": fullAmmo(s); return conSay(s, "патроны полные");
     case "infammo": case "sv_infinite_ammo": s.infAmmo = flag(s.infAmmo); return conSay(s, "бесконечные патроны " + (s.infAmmo ? "ВКЛ" : "ВЫКЛ"));
@@ -592,7 +595,7 @@ function runCmd(ctx, raw) {
     case "kill": if (!s.dead) { s.lastBy = null; s.hp = 0; } return conSay(s, "самоустранение");
     case "fps": case "cl_showfps": s.hideFps = arg === "0"; return conSay(s, "счётчик фпс " + (s.hideFps ? "ВЫКЛ" : "ВКЛ"));
     case "sens": case "sensitivity": return conSay(s, "чувствительность: настройки Spawn → ЭКРАН");
-    default: return conSay(s, "неизвестная команда: " + cmd + ". напиши help");
+    default: return conSay(s, "неизвестная команда: " + cmd, TG_HINT());
   }
 }
 export function onInput(ctx, input) {
@@ -600,7 +603,7 @@ export function onInput(ctx, input) {
   const yaw = Math.atan2(a.aimYawSin ?? 0, a.aimYawCos ?? 1), pitch = (a.aimPitchN ?? 0) * 1.2;
   if (m.lastYaw != null) { const dy = Math.atan2(Math.sin(yaw - m.lastYaw), Math.cos(yaw - m.lastYaw)); m.pullX = Math.max(-0.05, Math.min(0.05, m.pullX + dy * 0.9)); m.pullY = Math.max(-0.04, Math.min(0.04, m.pullY - (pitch - m.lastPitch) * 0.7)); }
   m.lastYaw = yaw; m.lastPitch = pitch;
-  if (input.pressed.console) { s.con = !s.con; if (s.con && !s.conLog?.length) conSay(s, "консоль. напиши help"); }
+  if (input.pressed.console) { s.con = !s.con; if (s.con && !s.conLog?.length) conSay(s, "консоль. введи команду"); }
   if (input.pressed.cmd) { const d = input.actionData?.cmd ?? {}; if (d.close) s.con = false; else runCmd(ctx, d.line); }
   // the main menu: nothing but ИГРАТЬ (Enter) answers until it closes
   if (s.menu !== false) {
