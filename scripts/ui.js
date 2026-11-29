@@ -428,11 +428,11 @@ function econHud(ctx, P, s, now) {
   return h + `<div style="font-size:11px;opacity:.6;margin-top:8px">деньги: +$${SHOP.killReward} за убийство, +$${SHOP.winBonus} за победу в раунде, +$${SHOP.lossBonus} за поражение. умер — снаряжение пропадает</div></div>`;
 }
 
-// ДЕЖУРНАЯ ГАЛИНА (creator's ask, 2026-11-29): near her a ГОВОРИТЬ button; the panel holds her last words, a field and quick asks
+// ДЕЖУРНАЯ АРИНА (creator's ask, 2026-11-29): near her a ГОВОРИТЬ button; the panel holds her last words, a field and quick asks
 function npcPanel(s) {
   const e = (x) => String(x).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
   if (!s.nearNpc) return "";
-  if (!s.npcOpen) return `<button onclick="sendAction('npc',{open:true})" style="pointer-events:auto;touch-action:manipulation;position:absolute;left:50%;top:44%;transform:translateX(-50%);background:oklch(0.32 0.09 255 / 0.9);border:2px solid oklch(0.78 0.1 80);border-radius:22px;color:#fff;font-size:15px;font-weight:800;letter-spacing:1px;padding:10px 22px;font-family:inherit">💬 ГОВОРИТЬ С ГАЛИНОЙ</button>`;
+  if (!s.npcOpen) return `<button onclick="sendAction('npc',{open:true})" style="pointer-events:auto;touch-action:manipulation;position:absolute;left:50%;top:44%;transform:translateX(-50%);background:oklch(0.32 0.09 255 / 0.9);border:2px solid oklch(0.78 0.1 80);border-radius:22px;color:#fff;font-size:15px;font-weight:800;letter-spacing:1px;padding:10px 22px;font-family:inherit">💬 ГОВОРИТЬ С АРИНОЙ</button>`;
   const log = (s.npcLog ?? []).slice(-5).map((l) => l.w === "me"
     ? `<div style="align-self:flex-end;max-width:85%;background:#2b3a55;border-radius:10px 10px 2px 10px;padding:5px 9px;margin:2px 0">${e(l.t)}</div>`
     : `<div style="align-self:flex-start;max-width:85%;background:#3a2f22;border-radius:10px 10px 10px 2px;padding:5px 9px;margin:2px 0"><b style="color:#ffd27a">Арина:</b> ${e(l.t)}</div>`).join("");
