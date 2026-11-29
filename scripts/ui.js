@@ -227,6 +227,8 @@ export default function render(ctx, player) {
   // the fox is near: one pink button to pat her (F on a keyboard)
   if (s.nearFox) h += `<button onpointerdown="padDown(event,'pet')" onpointerup="padUp(event,'pet')" onpointercancel="padUp(event,'pet')" style="pointer-events:auto;touch-action:none;position:absolute;left:50%;top:66%;transform:translateX(-50%);background:oklch(0.62 0.16 350 / 0.85);border:2px solid #ffd6e6;border-radius:22px;color:#fff;font-size:15px;font-weight:800;letter-spacing:1px;padding:10px 18px;font-family:inherit">🦊 ПОГЛАДИТЬ ЛИСИЧКУ</button>`;
   // one corner button opens the main menu: the match, the buttons and the screen live there
+  { const f = Math.round(ctx.view?.fps ?? 0), col = f >= 50 ? "#7ee08a" : f >= 30 ? "#f0d36a" : "#ff7a6a"; // the creator's FPS counter: this screen's frames a second
+    h += `<div style="position:absolute;top:44px;left:14px;background:#1a160fcc;border:1px solid #c8b08a55;color:${col};font-size:11px;font-weight:800;letter-spacing:1px;padding:3px 8px;font-variant-numeric:tabular-nums;pointer-events:none">${f || "--"} FPS</div>`; }
   h += `<button onpointerdown="padDown(event,'menu')" onpointerup="padUp(event,'menu')" onpointercancel="padUp(event,'menu')" style="pointer-events:auto;touch-action:none;position:absolute;top:10px;left:14px;background:#1a160fcc;border:1px solid #c8b08a88;color:#f3ead8;font-size:12px;font-weight:800;letter-spacing:1px;padding:7px 12px;font-family:inherit">☰ МЕНЮ</button>`;
   if ((s.blindUntil ?? 0) > now) { const f = Math.min(1, ((s.blindUntil - now) / 1000) / Math.max(0.4, (s.blindSec ?? 2) * 0.6)); h += `<div style="position:absolute;inset:0;background:#fff;opacity:${f.toFixed(2)}"></div>`; }
   return h + waitBanner + `</div>`;
