@@ -1001,7 +1001,7 @@ function strike(ctx, s, m, W, ray, dir, ign, sniper, now, first) {
     const n = hit.normal ?? { x: 0, y: 1, z: 0 };
     if (t && hitCover(ctx, t, W.dmg, hit.position, n)) { ctx.emit("playSound", { clip: SND.impact, position: hit.position, volume: 0.4, pitch: 0.7 }); return; } // РАЗРУШАЕМЫЕ МЕШКИ
     if (t && t.physics?.body === "dynamic") { const k = pushOf(W.dmg) * 0.25; ctx.emit("impulse", { target: t.id, impulse: { x: dir.x * k, y: dir.y * k + k * 0.15, z: dir.z * k }, position: hit.position }); } // her pick: a quarter of a body's push
-    ctx.emit("decal", { position: hit.position, normal: n, texture: "cdn/decal-bullet-hole-concrete.png", size: 0.11, lifetime: 6 });
+    m.holes = (m.holes ?? 0) + 1; if (m.holes % 2) ctx.emit("decal", { position: hit.position, normal: n, texture: "cdn/decal-bullet-hole-concrete.png", size: 0.11, lifetime: 4 }); // every other hole, 4 s: fewer live decals on a tablet in a long burst
     ctx.emit("fx", { position: hit.position, script: DUST, params: { normal: n } });
     ctx.emit("playSound", { clip: SND.impact, position: hit.position, volume: 0.45, pitch: 0.9 + ctx.random() * 0.2 });
   }
