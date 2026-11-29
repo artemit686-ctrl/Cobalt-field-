@@ -185,6 +185,100 @@ def key_shape(k, f):
     for n in [n for ch in S["fingers"] for n in ch] + S["thumb"]: arm.pose.bones[n].keyframe_insert("rotation_quaternion", frame=f)
 Z6 = [0, 0, 0, 0, 0, 0]
 for k, spec in CFG.get("restPose", {}).items(): HAND[k] = pose_mat(k, spec)   # the hold measured on the gun, not the old static arms
+
+# ---------- contact: the gun's surface as a signed distance (rest frame), the palm seated on it, each finger curled joint by joint until it touches
+from mathutils.bvhtree import BVHTree
+def bvh_of(objs):
+    out = []
+    for o in objs:
+        V = [o.matrix_world @ v.co for v in o.data.vertices]; Pl = [tuple(p.vertices) for p in o.data.polygons]
+        if Pl: out.append(BVHTree.FromPolygons(V, Pl))
+    return out
+PARTS = [o for o in body if not any(o.name.startswith(p) for p in CFG.get("parts", {}).values())]
+GUNBVH = bvh_of(PARTS)
+DIRS = (Vector((0.577, 0.577, 0.577)), Vector((-0.6, 0.48, -0.64)))
+def parity(T, p, d):
+    n, o = 0, p.copy()
+    for _ in range(40):
+        h = T.ray_cast(o, d, 1.0)
+        if h[0] is None: break
+        n += 1; o = h[0] + d * 1e-5
+    return n % 2 == 1
+def sdist(Ts, p, lim=0.12):
+    best = lim
+    for T in Ts:
+        loc, nrm, idx, dist = T.find_nearest(p, lim)
+        if loc is None: continue
+        if (p - loc).dot(nrm) < 0 and (dist < 0.003 or any(parity(T, p, d) for d in DIRS)): dist = -dist
+        if dist < best: best = dist
+    return best
+DOM = {}
+for m in amesh:
+    names = {g.index: g.name.rsplit("_", 1)[0] for g in m.vertex_groups}
+    DOM[m.name] = [names[max(v.groups, key=lambda g: g.weight).group] if v.groups else "" for v in m.data.vertices]
+def bone_short(n): return n.rsplit("_", 1)[0]
+def arm_verts(dg):   # world positions with their dominant bone (short name)
+    out = []
+    for m in amesh:
+        ev = m.evaluated_get(dg); me = ev.to_mesh(); dm = DOM[m.name]
+        out += [(m.matrix_world @ v.co, dm[i]) for i, v in enumerate(me.vertices)]; ev.to_mesh_clear()
+    return out
+def side_bones(k):
+    S = SIDES[k]; return S, {bone_short(S["hd"]), bone_short(S["wr"])}, [[bone_short(n) for n in ch] for ch in S["fingers"]] + [[bone_short(n) for n in S["thumb"]]]
+FMAX = [[85, 100, 75]] * 4 + [[50, 45, 40]]
+SOLVED = {}
+def solve_hold(k, pname, others=()):
+    S, palmB, chains = side_bones(k)
+    P = CFG["poses"][pname]; nE = b(P["n"]).normalized(); Ts = GUNBVH + list(others)
+    caps = P.get("caps", [1, 1, 1, 1, 1]); gap = P.get("gap", 0.002)
+    start = SH[P.get("from", "open")]
+    for it in range(4):   # seat the palm: its closest point to the gun at `gap`
+        HAND[k] = pose_mat(k, {"p": pname}); TGT[k].matrix_basis = P_REST.inverted() @ HAND[k]; set_shape(k, P.get("from", "open"))
+        bpy.context.view_layer.update(); dg = bpy.context.evaluated_depsgraph_get()
+        pv = [p for p, bn in arm_verts(dg) if bn in palmB]
+        sd = min(sdist(Ts, p) for p in pv)
+        if abs(sd - gap) < 0.001 or P.get("noseat"): break
+        mv = (sd - gap) * nE
+        P["c"] = [P["c"][0] + mv.x, P["c"][1] + mv.z, P["c"][2] - mv.y]
+    wr = arm.pose.bones[S["wr"]].head; err = (wr - HAND[k].translation).length
+    sp = arm.pose.bones[S["el"]].head; sh = arm.pose.bones[S["shoulder"]].head
+    ang = math.degrees((sh - sp).angle(wr - sp))
+    print(f"SEAT {k} {pname} palm_sd={sd*1000:.1f}mm wrist_err={err*1000:.1f}mm elbow={ang:.0f}deg c={[round(x, 4) for x in P['c']]}")
+    res = [list(r) for r in start["f"]] + [list(start["t"])]
+    for i, ch in enumerate(chains):
+        for j in range(3):
+            lim = FMAX[i][j] * (caps[i] if i < len(caps) else 1)
+            while res[i][j] + 5 <= lim:
+                res[i][j] += 5
+                SH["_t"] = {"f": res[:4], "t": res[4], "s": start.get("s", [0, 0, 0, 0]), "ts": start.get("ts", 0)}; set_shape(k, "_t")
+                bpy.context.view_layer.update(); dg = bpy.context.evaluated_depsgraph_get()
+                seg = set(ch[j:]); fv = [p for p, bn in arm_verts(dg) if bn in seg]
+                if min(sdist(Ts, p, 0.03) for p in fv) < 0.0015: res[i][j] -= 5; break
+    SH["_t"] = {"f": res[:4], "t": res[4], "s": start.get("s", [0, 0, 0, 0]), "ts": start.get("ts", 0)}; set_shape(k, "_t")
+    bpy.context.view_layer.update(); dg = bpy.context.evaluated_depsgraph_get(); V = arm_verts(dg)
+    rep = []
+    for i, ch in enumerate(chains):
+        seg = set(ch); rep.append(round(min(sdist(Ts, p, 0.05) for p, bn in V if bn in seg) * 1000, 1))
+    print(f"FINGERS {k} {pname} curls={res} gaps_mm={rep}")
+    SOLVED[pname] = dict(SH["_t"]); return SOLVED[pname]
+def hand_mesh_bvh(k):
+    bpy.context.view_layer.update(); dg = bpy.context.evaluated_depsgraph_get(); out = []
+    for m in amesh:
+        ev = m.evaluated_get(dg); me = ev.to_mesh(); V = [m.matrix_world @ v.co for v in me.vertices]
+        ks = {i for i, p in enumerate(V) if (p.x < CAM.x) == (k == "L")}
+        Pl = [tuple(p.vertices) for p in me.polygons if all(i in ks for i in p.vertices)]; ev.to_mesh_clear()
+        if Pl: out.append(BVHTree.FromPolygons(V, Pl))
+    return out
+if os.environ.get("NOSOLVE") is None:
+    for k in ("R", "L"):
+        rp = CFG.get("restPose", {}).get(k)
+        if not rp: continue
+        oth = hand_mesh_bvh("R") if k == "L" and CFG.get("solveOnHand") else ()
+        SH[CFG["rest"][k]] = solve_hold(k, rp["p"], oth); HAND[k] = pose_mat(k, rp)
+        TGT[k].matrix_basis = P_REST.inverted() @ HAND[k]
+        bpy.context.view_layer.update()
+    if "fore2" in SH and CFG["rest"]["L"] == "fore":
+        s0 = SH["fore"]; SH["fore2"] = {**s0, "f": [[max(0, a - 6) for a in r] if i in (1, 2) else r for i, r in enumerate(s0["f"])]}
 arm.animation_data_create()
 ACT = {}
 for name, C in CFG["clips"].items():
@@ -210,6 +304,13 @@ for name, C in CFG["clips"].items():
     bpy.ops.nla.bake(frame_start=1, frame_end=N + 1, only_selected=True, visual_keying=True, clear_constraints=False, use_current_action=True, bake_types={"POSE"})
     bpy.ops.object.mode_set(mode="OBJECT")
     a = arm.animation_data.action; a.name = name; ACT[name] = (a, N, C)
+    errs = {"L": (0, 0), "R": (0, 0)}
+    for f in range(1, N + 2, 2):
+        sc.frame_set(f); bpy.context.view_layer.update()
+        for k in ("L", "R"):
+            e = (arm.pose.bones[SIDES[k]["wr"]].head - (TGT[k].matrix_world.translation)).length
+            if e > errs[k][0]: errs[k] = (e, f)
+    print(f"REACH {name} " + " ".join(f"{k}:{e*1000:.0f}mm@{(f-1)/FPS:.2f}s" for k, (e, f) in errs.items()))
 if os.environ.get("DEBUG"):
     for name, (a, N, C) in ACT.items():
         arm.animation_data.action = a
@@ -267,6 +368,27 @@ if pm:
         for fcv in fcurves(a):
             if 'pose.bones["mag"]' in fcv.data_path:
                 for kp in fcv.keyframe_points: kp.interpolation = "LINEAR"
+# ---------- pass-through: arm vertices inside the gun body deeper than 8 mm, every frame of every clip
+def pen_check():
+    lo, hi = bounds(PARTS); lo -= Vector((0.01,) * 3); hi += Vector((0.01,) * 3)
+    gl = pg.bone.matrix_local.inverted(); res = {}
+    for name, (a, N, C) in ACT.items():
+        arm.animation_data.action = a; worst = (0, 1, 0); bad = 0
+        for f in range(1, N + 2):
+            sc.frame_set(f); bpy.context.view_layer.update(); dg = bpy.context.evaluated_depsgraph_get()
+            Gi = (pg.matrix @ gl).inverted(); dmax = 0; cnt = 0
+            for p, bn in arm_verts(dg):
+                q = Gi @ p
+                if not all(lo[i] <= q[i] <= hi[i] for i in range(3)): continue
+                d = -sdist(GUNBVH, q, 0.05)
+                if d > 0.008: cnt += 1
+                dmax = max(dmax, d)
+            if cnt: bad += 1
+            if dmax > worst[0]: worst = (dmax, f, cnt)
+        res[name] = worst
+        print(f"PEN {name} worst={worst[0]*1000:.1f}mm at t={(worst[1]-1)/FPS:.2f}s verts>8mm={worst[2]} frames>8mm={bad}/{N+1}")
+    return res
+if os.environ.get("EXPORT") or os.environ.get("CHECK"): PEN = pen_check()
 # ---------- proofs from the game's eye
 cam = bpy.data.objects.new("cam", bpy.data.cameras.new("cam")); sc.collection.objects.link(cam); sc.camera = cam
 cam.data.sensor_fit = "VERTICAL"; cam.data.angle = math.radians(52); cam.data.clip_start = 0.02
@@ -274,7 +396,7 @@ sun = bpy.data.objects.new("sun", bpy.data.lights.new("sun", "SUN")); sun.data.e
 fill = bpy.data.objects.new("fill", bpy.data.lights.new("fill", "SUN")); fill.data.energy = 1.2; fill.rotation_euler = (-1.2, 0, 2.5); sc.collection.objects.link(fill)
 wd = bpy.data.worlds.new("w"); sc.world = wd; wd.use_nodes = True; wd.node_tree.nodes["Background"].inputs[0].default_value = (0.55, 0.52, 0.46, 1); wd.node_tree.nodes["Background"].inputs[1].default_value = 0.7
 sc.render.engine = "BLENDER_EEVEE_NEXT" if "BLENDER_EEVEE_NEXT" in [e.identifier for e in bpy.types.RenderSettings.bl_rna.properties["engine"].enum_items] else "BLENDER_EEVEE"
-os.makedirs("/tmp/fprig", exist_ok=True)
+PD = os.environ.get("PROOFDIR", "/workspace/fprig/proof"); os.makedirs(PD, exist_ok=True)
 def shoot(path, clip, t, view):
     a, N, C = ACT[clip]; arm.animation_data.action = a; sc.frame_set(fr(t)); bpy.context.view_layer.update()
     if view == "eye":
@@ -289,7 +411,7 @@ if PROOF:
     for i, s in enumerate(PROOF.split(",")):
         clip, t, *v = s.split(":")
         view = "eye" if not v or v[0] == "eye" else {"left": (-0.45, -0.2, 0.05), "right": (0.45, -0.25, 0.05), "under": (-0.2, -0.1, -0.45), "front": (0.1, 0.55, 0.05), "fl": (-0.3, 0.35, -0.1)}[v[0]]
-        shoot(f"/tmp/fprig/{W}_{i:02d}_{clip}_{t}.png", clip, float(t), view)
+        shoot(f"{PD}/{W}_{i:02d}_{clip}_{t}.png", clip, float(t), view)
 # ---------- export
 if os.environ.get("EXPORT"):
     bpy.ops.object.select_all(action="DESELECT")
