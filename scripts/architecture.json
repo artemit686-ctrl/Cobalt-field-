@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "basedOnSpecVersion": 553,
-  "updatedAt": "2026-11-29T12:30:32.502Z",
-  "summary": "Cobalt Field is a multiplayer first-person team shooter with a shared metro lobby, shared combat maps, ephemeral solo bot arenas and a firing range. world.config.yaml enters players through the lobby; fps.js owns player combat, progression and the per-player wallhack overlay data, referee.js/bots.js run matches, and ui.js presents the HUD, shop, menus, touch controls and lobby emotes. Weapon presentation combines fps.js first-person rigs with shared third-person helpers and authored assets; camera.js temporarily moves to collision-limited third-person view during emotes.",
+  "basedOnSpecVersion": 558,
+  "updatedAt": "2026-11-29T12:35:13.271Z",
+  "summary": "Cobalt Field is a multiplayer first-person team shooter with a shared metro lobby, shared combat maps, ephemeral solo bot arenas and a firing range. world.config.yaml enters players through the lobby; fps.js owns player combat and progression while referee.js/bots.js run matches and ui.js presents the HUD, shop, menus, touch controls and lobby emotes. Weapon presentation combines fps.js first-person rigs with shared third-person helpers and authored assets; the M4 now uses a refreshed camo-arms rig with a revised left-hand reload animation.",
   "scriptPaths": [],
   "places": [
     "places/main/ and places/main-solo/ (КОМПАУНД) - stormy walled compound; solo is ephemeral; layout and perimeter walls span places/main/cells/* and places/main-solo/cells/*.",
@@ -44,8 +44,8 @@
   ],
   "ownership": [
     "scripts/fps.js - owns player weapon/ammo inventory, recoil/reload/fire, bomb inventory/money/shop/armor/nade selection, hitscan, respawn/travel and console; weapon set includes pkm, obrez and ksvk.",
-    "scripts/fps.js - owns player XP/xpPop/rankUp and daily-task progress/rewards, rank-gated skins, lobby combat suppression/knifeOff, harmless knife shove, emote/emoteMenu and character emote animation; sets turnTo=none during emote and restores it afterward.",
-    "scripts/fps.js - creates/collects player weapon drops, selects nearby pickup, schedules killer-perspective death replay; range deaths do not drop a weapon; hides/removes lobby knife for emotes; owns console wh state, foe snapshots and per-player xray highlight bookkeeping.",
+    "scripts/fps.js - owns player XP/xpPop/rankUp and daily-task progress/rewards, rank-gated skins, lobby combat suppression/knifeOff, harmless knife shove, emote/emoteMenu and character emote animation.",
+    "scripts/fps.js - creates/collects player weapon drops, selects nearby pickup, schedules killer-perspective death replay; range deaths do not drop a weapon; hides/removes lobby knife for emotes; owns console wh state and foe snapshots.",
     "scripts/camera.js - owns camera self.state eye/recoil/zoom and tp transition; tp eases to/from third-person during player emote, raycast-limits camera distance and controls hideLocalPlayer for that view.",
     "scripts/lib/extras.js - owns shared weapon-drop payload/reach and weapon stats/name lookup, daily-task helpers, sandbag row damage/repair and knife tuning/effects.",
     "scripts/lib/armor.js - owns shared damage calculation and victim hp/armor writes; fps.js/bots.js write hit feedback and lastBy attribution.",
@@ -60,11 +60,11 @@
     "places/lobby/sim.js reads maps.yml/modes.yml and selects an allowed ready map/mode for each train arrival; place.state.trains stores route/phase and door-zone riders inform signs/UI.",
     "places/lobby/sim.js samples riders as doors close and writes place.state.board {id,map,mode,at,riders,online}; fps.js consumes fresh events per rider and routes solo visitors to <map>-solo or groups to shared combat maps.",
     "lobby board face button regions → fps.js panelAim intersects player input ray; pressed use/fire dispatches settings, skins, aim assist, touch editing, range travel or knife toggle; ui.js reflects board/menu state.",
-    "scripts/ui.js lobby emote button/grid → emote action; fps.js accepts it only inLobby, resolves scripts/lib/data/emotes.yml and sets player.state.emote plus character animation; camera.js reads that state for third-person emote view, while fps.js suppresses turnTo and held knife until the emote ends.",
+    "scripts/ui.js lobby emote button/grid → emote action; fps.js accepts it only inLobby, resolves scripts/lib/data/emotes.yml and sets player.state.emote plus character animation; camera.js reads that state for third-person emote view.",
     "scripts/ui.js board/menu actions write player.state.sel; go → scripts/fps.js goFight selects map/mode, routes range to range-solo, and opens selected solo/shared arena.",
     "scripts/lib/data/combat.yml and shop.yml → fps.js weapon stats/handling and ui.js buy categories; pkm, obrez and ksvk are included in inventory, shops and HUD/drop labels.",
-    "fps.js per-weapon RIFLES viewmodel definitions → first-person gun/mag models and reload animation; authored assets/configs live under art/weapons and art/fp-arms-rig; scripts/lib/hold.js LONG_TP/showWeapon supplies third-person weapon children.",
-    "console wh/wallhack toggles fps.js player state; fps.js periodically gathers enemy player/bot hp and weapon snapshots, emits audience-scoped highlightSet/highlightClear xray outlines, and writes s.whFoes; ui.js projects those foes with worldToScreen and draws their gun label and health bar."
+    "fps.js FP viewmodel registry selects first-person gun rigs; M4 now uses uploaded fp-m4-black GLB (/cdn/value.20543ea07cae54ccd411205a2f5103314325fba11ce7712ced86f76539ff38ea.glb), while art/fp-arms-rig/m4.json authors its rig/reload; RIFLES still supplies gun/mag data and scripts/lib/hold.js supplies third-person weapon children.",
+    "console wh/wallhack toggles fps.js player state; fps.js periodically gathers enemy player/bot hp and weapon snapshots, emits audience-scoped highlightSet/highlightClear xray outlines, and writes s.whFoes; ui.js projects those foes with world positions."
   ],
   "behaviorFamilies": [
     "scripts/gen/depo-rails.js, depo-shed.js, depo-tower.js, depo-wagon.js and depo-yard.js - procedural rail/depot structures reused by depo and depo-solo cells; lengths, wagon kinds and yard layout vary.",
@@ -74,7 +74,7 @@
     "scripts/gen/props.js wall kind and perimeter-wall objects in main/main-solo - merged slab/cap/inside pilasters form perimeter runs; trim and wreck/barrel details vary by LOD.",
     "scripts/gen/mirage-kit.js - reusable dusty-town architecture and streetscape for mirage and mirage-solo, varied by structure/placement.",
     "scripts/gen/metro-kit.js - procedural station/train geometry and colliders reused by lobby placements; train animation and track placement vary.",
-    "art/fp-arms-black/build.py and art/fp-arms-rig/build.py plus make_cfgs.py/cfg_*.py/per-gun JSON - generate black arms and weapon-specific first-person rigs; black mesh retains source armature/bone names used by the rig builder."
+    "art/fp-arms-black/build.py and art/fp-arms-rig/build.py plus make_cfgs.py/cfg_*.py/per-gun JSON - generate black arms and weapon-specific first-person rigs; m4.json is the M4 rig source and make_cfgs.py uses its shapes/clips to build generated per-gun rigs."
   ],
   "probableOrphans": [
     "scripts/gen/rifle.js - procedural third-person rifle geometry has no active caller; player/bot children use authored weapon models.",
@@ -88,7 +88,7 @@
     "Lobby train state is place.state.trains; boarding events are place.state.board and fps.js consumes them by timestamp per player. Train IDs, rider-sign child IDs and scene track directions must stay aligned.",
     "Lobby board ray geometry is coupled: places/lobby/cells/x0z0.scene face points +X and its face bounds must match fps.js PANEL hit regions; update both together when moving/resizing the face.",
     "Damage feedback contract: fps.js, bots.js and grenade.js write victim.state.hitAt/hitDmg and where applicable hitFrom; hitDmg is actual HP lost. lastBy carries killer/weapon and badges into referee feed/UI.",
-    "Keep weapon IDs aligned across combat.yml, shop.yml, fps.js, extras.js, UI, hold.js and authored assets. fp-arms-rig/build.py seats the thumb web with the palm and pushes out any vertices inside the gun; per-gun pose, grip and animation data (including m4.json) depend on the black-armature bone names."
+    "Keep weapon IDs aligned across combat.yml, shop.yml, fps.js, extras.js, UI, hold.js and authored assets. M4 first-person asset/offset is scripts/fps.js FP.m4; its rig pose and reload hand/bone clip data live in art/fp-arms-rig/m4.json, distinct from RIFLES third-person gun/mag meshes."
   ],
-  "basedOnManifest": "cc8d338eb9a2f679e8960d3df0ee432e7ae96dddcff921e9e04747bc629bf22e"
+  "basedOnManifest": "80b32839de0583495242ac956889d2cebdc0b06ec5774d315743f6934caeab58"
 }
