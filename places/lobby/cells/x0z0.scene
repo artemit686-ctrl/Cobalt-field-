@@ -1,7 +1,7 @@
 # spawn-scene v2 yaml x0z0
 duty-woman:
   behavior: scripts/npc-duty.js
-  feetPosition: {x: -3.5255356541402016, y: {terrain: -0.3503617448416534}, z: 1.7340500242180277}
+  feetPosition: {x: -3.5255356541402016, y: {terrain: 0.8727552865891848}, z: 1.7340500242180277}
   id: duty-woman
   model: cdn/model-humanoid-gorgeous-voluptuous-hourglass-woman-cute-sweet-face-soft-features-big-bright-eyes-warm-smile-large-bust-wide-hips-full-rounded-buttocks-metro-station-attendant-tailored-navy-blue-uniform-jacket-pencil-skirt-red-cap-long-wavy-chestnut-hair-thirties.glb
   physics: character
