@@ -71,6 +71,7 @@ export function hitProp(ctx, t, dmg, pos, n) {
   }
   const c = t.bounds?.center ?? { x: t.feetPosition.x, y: t.feetPosition.y + 0.5, z: t.feetPosition.z };
   t.state.broken = true; t.state.phys0 = t.physics?.body ?? "static"; t.visible = false; t.physics = "none";
+  const P = ctx.place.state; P.brokenProps = [...(P.brokenProps ?? []).filter((x) => x !== t.id), t.id]; // the round mends exactly these
   ctx.emit("fx", { position: c, script: metal ? DENT : BURST });
   ctx.emit("playSound", { clip: metal ? "cdn/moodboard-realistic-gritty/sfx-metal-barrel-burst-clang-tumble.mp3" : "cdn/moodboard-realistic-gritty/sfx-wooden-crate-smash-break-planks-scatter.mp3", position: c, volume: 0.9, maxDistance: 70 });
   ctx.emit("shake", { target: t.id, intensity: 0.2, duration: 0.1 });
@@ -98,12 +99,12 @@ export function hitCover(ctx, t, dmg, pos, n) {
   return true;
 }
 export function mendCovers(ctx) {
-  for (const c of ctx.query({ anyTags: ["cover", "cover-hard", "crate", "prop"], center: { x: 0, y: 0, z: 0 }, radius: 600 })) { // the broken props stand whole again
-    if (!c.state?.broken && !c.state?.pdmg) continue;
-    const o = ctx.getObject(c.id); if (!o) continue;
+  for (const id of ctx.place.state.brokenProps ?? []) { // the broken props stand whole again
+    const o = ctx.getObject(id); if (!o) continue;
     if (o.state.broken) { o.visible = true; o.physics = o.state.phys0 ?? "static"; }
     o.state.broken = false; o.state.pdmg = 0;
   }
+  ctx.place.state.brokenProps = [];
   for (const c of ctx.query({ tags: ["cover"], center: { x: 0, y: 0, z: 0 }, radius: 600 })) {
     if (c.state?.rows0 == null) continue;
     const o = ctx.getObject(c.id); if (!o?.primitive) continue;
