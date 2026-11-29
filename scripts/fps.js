@@ -575,6 +575,11 @@ function runCmd(ctx, raw) {
   switch (cmd) {
     case "help": return conSay(s, TG_HINT());
     case "clear": s.conLog = []; return;
+    case "reset": { // СБРОС: everything a command switched on goes back to normal (creator's ask, 2026-11-29); weapons and money stay
+      s.infAmmo = false; s.god = false; s.aimAssist = true; s.hideFps = false;
+      if ((s.hp ?? 0) > C.hp) s.hp = C.hp;
+      return conSay(s, "все команды сброшены: бессмертие, патроны, прицел, здоровье, фпс");
+    }
     case "ammo": fullAmmo(s); return conSay(s, "патроны полные");
     case "infammo": case "sv_infinite_ammo": s.infAmmo = flag(s.infAmmo); return conSay(s, "бесконечные патроны " + (s.infAmmo ? "ВКЛ" : "ВЫКЛ"));
     case "god": s.god = flag(s.god); return conSay(s, "бессмертие " + (s.god ? "ВКЛ" : "ВЫКЛ"));
