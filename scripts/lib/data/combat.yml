@@ -77,6 +77,37 @@ saiga:             # Сайга-12: 8 slugs, a hard hit up close (her picks)
   spreadHip: 3.5
   spreadAds: 1.6
   reloadMs: 2600
+pkm:               # ПКМ: 100-round box, heavy hit, a wide cone from the hip (her picks, 2026-11-29)
+  mag: 100
+  reserve: 200
+  rateMs: 92
+  dmg: 36
+  headDmg: 100
+  range: 280
+  spreadHip: 3.6
+  spreadAds: 0.7
+  reloadMs: 4500
+obrez:             # ОБРЕЗ: two barrels, nine pellets each, brutal inside 10 m (her picks)
+  mag: 2
+  reserve: 30
+  rateMs: 220
+  pellets: 9
+  dmg: 16          # a pellet; all nine at point blank = 144
+  headDmg: 30
+  range: 22
+  spreadHip: 5.5
+  spreadAds: 4.0
+  reloadMs: 2400
+ksvk:              # КСВК 12.7: 5 rounds, one body hit kills, slow (her picks)
+  mag: 5
+  reserve: 25
+  rateMs: 1400
+  dmg: 120
+  headDmg: 250
+  range: 500
+  spreadHip: 7.0
+  spreadAds: 0.0
+  reloadMs: 3800
 bot:
   hp: 100
   dmg: 13
