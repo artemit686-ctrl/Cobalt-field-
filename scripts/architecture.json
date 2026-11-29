@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "basedOnSpecVersion": 343,
-  "updatedAt": "2026-11-29T00:28:46.209Z",
-  "summary": "Cobalt Field is a multiplayer first-person team shooter with five combat maps, solo copies with bots, and a shared firing range. world.config.yaml wires the player, first-person camera, menu/HUD, controls and arrival behavior; shared referee/bot systems run combat, while fps.js and rigged first-person weapon assets handle combat and viewmodels.",
+  "basedOnSpecVersion": 347,
+  "updatedAt": "2026-11-29T00:43:32.888Z",
+  "summary": "Cobalt Field is a multiplayer first-person team shooter with five combat maps, solo copies with bots, and a shared firing range. world.config.yaml wires the player, camera, menu/HUD, controls and arrival behavior; fps.js handles player combat and weapon views while referee.js and bots.js run match state and AI.",
   "scriptPaths": [],
   "places": [
     "places/main/ (КОМПАУНД) and places/main-solo/ - stormy walled compound scenes; solo is an ephemeral per-player bot copy. Layout spans places/main/cells/* and places/main-solo/cells/*.",
@@ -13,17 +13,17 @@
     "places/range-solo/ (СТРЕЛЬБИЩЕ) - firing range with target lines, dynamic props and a place-local duel scoreboard; terrain uses scripts/terrain-range.js and there is no online twin."
   ],
   "roots": [
-    "world.config.yaml - multiplayer world entry, default main place, player/camera templates, arrival behavior, lighting, HUD, touch controls and nametag; inspect is bound to F and duel has a configured touch action.",
+    "world.config.yaml - multiplayer world entry, default main place, player/camera templates, arrival behavior, lighting, HUD, touch controls and nametag; inspect is bound to F and duel has a touch action.",
     "templates/player.js#player - shared spetsnaz soldier entry running humanoid-locomotion.js, player.js and fps.js, with third-person gun and magazine children.",
     "templates/camera.js#camera - custom look-oriented first-person camera running scripts/camera.js.",
     "places/<map>/config.yaml and -solo counterparts - combat terrain/material, spawn, atmosphere and scene-cell entries; range-solo config is its own terrain entry.",
-    "places/<map>/sim.js and places/<map>-solo/sim.js - adapters to scripts/referee.js for combat places; places/range-solo/sim.js independently simulates targets, props and range duels; root sim.js is empty.",
+    "places/<map>/sim.js and places/<map>-solo/sim.js - adapters to scripts/referee.js for combat places; places/range-solo/sim.js independently simulates targets, props and duels; root sim.js is empty.",
     "scripts/ui.js - world menu/HUD, mode/map selection, bomb shop, skin picker, touch-button editor, combat/range minimaps, FPS counter and range duel overlay/button.",
     "scripts/controls.js, scripts/lighting.js and ui/nametag.js - world-selected touch surface, lighting function and nametag renderer."
   ],
   "shared": [
     "scripts/lib/data/maps.yml and scripts/lib/data/modes.yml - combat map names/spawns/sites and mode/team/round rules; mirage is bomb-only; consumed through match.js by bots.js, referee.js, fps.js and ui.js.",
-    "scripts/lib/data/shop.yml and scripts/lib/data/combat.yml - bomb shop/economy tuning and shared weapon/bot/health/movement tuning read by fps.js, bots.js, grenade.js, player.js, referee.js and ui.js as applicable.",
+    "scripts/lib/data/shop.yml and scripts/lib/data/combat.yml - bomb shop/economy and shared weapon/bot/health/movement tuning read by fps.js, bots.js, grenade.js, player.js, referee.js and ui.js as applicable.",
     "scripts/lib/match.js - map/mode lookup, online-versus-<map>-solo normalization and team spawn-seat layout for fps.js, bots.js and referee.js.",
     "scripts/lib/hold.js - common two-hand reach, body gun-child placement and third-person weapon model switch; used by player/FPS and bot body setups.",
     "scripts/lib/ragdoll.js and scripts/lib/armor.js - shared death impulse/reset and damage reduction; used by fps.js, bots.js, grenade.js and range simulation.",
@@ -41,28 +41,28 @@
     "scripts/lib/fx.js - exports combat effect/sound assets and mappings; scripts/lib/hold.js exports body weapon rig/model helpers."
   ],
   "ownership": [
-    "scripts/fps.js - owns player weapon/ammo, recoil/reload/fire, bomb inventory/money/shop/armor/nade selection, hitscan, respawn and menu transitions; writes player.state.duelReq when duel input is pressed.",
+    "scripts/fps.js - owns player weapon/ammo, recoil/reload/fire, bomb inventory/money/shop/armor/nade selection, hitscan, respawn and menu transitions; player.state.aimAssist stores the aim-assist mode.",
+    "scripts/fps.js - aim assist selects enemy player/bot/dummy targets, bends shot direction, reduces spread and pulls camera look; mode is false, ordinary on, or 'max'.",
     "scripts/lib/armor.js - owns shared damage calculation: reduces raw hit damage against armor/helmet and writes victim hp and remaining armor; callers supply hit kind and pierce.",
     "scripts/grenade.js - owns spawned grenade lifecycle, collision/fuse detonation and per-type effects; writes blast-hit attribution and blindness/smoke/fire effects.",
-    "scripts/lib/skins.js - owns skin definitions, weapon material slots and skinned-model transformation; player-selected skin keys live in player.state.skins, persisted by fps.js input handling.",
+    "scripts/lib/skins.js - owns skin definitions, weapon material slots and skinned-model transformation; selected skin keys live in player.state.skins, persisted by fps.js input handling.",
     "scripts/player.js - owns movement intent and breath/audio in player session; writes body velocity, jump, crouch/sprint and touch-pad preferences including inspect binding.",
     "scripts/camera.js - owns camera eye-height/FOV/recoil spring state and camera placement; sets hideLocalPlayer for first-person view.",
-    "scripts/bots.js and scripts/referee.js - bots owns AI, bot seats/death/respawn and cached covers; referee owns each combat place's phase, mode, seats, rounds, bomb, tickets, feed and timing.",
-    "places/range-solo/sim.js and terrain scripts - range sim owns target layout/reset, duel phase/scores/record and spawned scoreboard/props; terrain scripts own generated height and surface-material weights for configured places."
+    "scripts/bots.js owns AI, bot seats/death/respawn and cached covers; scripts/referee.js owns per-combat-place phase, mode, seats, rounds, bomb, tickets, feed and timing; range sim owns duel/targets/record."
   ],
   "flows": [
     "world.config.yaml engine.behaviors → scripts/arrival.js onArrive/onLeave on world entry/exit; same-world map changes are handled by fps.js.",
     "world.config.yaml player → templates/player.js → humanoid-locomotion.js, player.js and fps.js; configured actions/axes drive movement, combat, menu, shop/grenades, map/mode selection and bomb use.",
     "world.config.yaml controls.active → scripts/controls.js → menu or gameplay touch surface; ui.js pad edits arrive as pad actions and player.js persists player.state.pad, whose allowed keys include inspect.",
     "scripts/ui.js pick actions update player.state.sel; go → scripts/fps.js goFight writes player.state.pick/menu and changes to selected map or <map>-solo; range routes to range-solo.",
-    "world.config.yaml inspect (F/touch) → scripts/fps.js onInput starts inspect; fps.js update selects the rigged weapon's inspect clip (with weapon-specific duration) or applies legacy inspect pose.",
-    "Range duel button sends action duel (world.config.yaml touch action also supports it) → scripts/fps.js onInput writes player.state.duelReq → places/range-solo/sim.js starts/counts/scores the duel and updates place.state.duel/record.",
+    "Aim-assist menu button in scripts/ui.js sends pick.aimAssist → scripts/fps.js onInput stores player.state.aimAssist (off/on/'max'); fps.js aim targeting uses player, bot and dummy tags.",
+    "world.config.yaml inspect (F/touch) → scripts/fps.js onInput starts inspect; fps.js update selects the rigged weapon's inspect clip or applies legacy inspect pose.",
+    "Range duel button sends action duel → scripts/fps.js onInput writes player.state.duelReq → places/range-solo/sim.js starts/counts/scores the duel and updates place.state.duel/record.",
     "places/<map>/sim.js or places/<map>-solo/sim.js → scripts/referee.js tick; referee reads player.state.pick and owns place match state, creating that combat place's bots brain.",
-    "scripts/referee.js uses isSolo to create bot seats only in solo combat copies; online seats stay empty and phase waits until both teams have a human player.",
-    "places/range-solo/sim.js cadence/tick initializes range, spawns red dummy-tagged targets and dynamic props; fps.js hits targets as bots and range sim resets them after the range delay.",
-    "Range sim counts a dummy death's q.state.lastBy.id during a live duel, retains the best place.state.record and renders a physical board; scripts/ui.js reads place duel/record state for range timer, scores, result and replay button.",
-    "scripts/referee.js writes place.state.phase/mode/seats/tickets/rounds/bomb/feed and lonely → scripts/ui.js HUD/wait banner; scripts/bots.js reads match state and map spawns/sites to fill solo seats and act.",
-    "scripts/bots.js asks jev:decide → exported decided callback updates bot tactical plan; update reads cover tags and bomb/site state, writes bot movement/combat/death state and shared body animations."
+    "scripts/referee.js counts committed human seats and tagged team players; solo maps fill bot seats, while online phase uses blue/red human presence to decide lonely/waiting state.",
+    "places/range-solo/sim.js cadence/tick initializes range and spawns red dummy-tagged targets and props; fps.js hits targets as bots and range sim resets them after the range delay.",
+    "Range sim counts a dummy death's q.state.lastBy.id during a live duel, retains the best place.state.record and renders a physical board; scripts/ui.js reads duel/record for timer, scores, result and replay.",
+    "scripts/referee.js writes place.state.phase/mode/seats/tickets/rounds/bomb/feed and lonely → scripts/ui.js HUD/wait banner; scripts/bots.js reads match state and map spawns/sites to fill solo seats and act."
   ],
   "behaviorFamilies": [
     "scripts/gen/depo-rails.js, depo-shed.js, depo-tower.js, depo-wagon.js and depo-yard.js - procedural railway/depot structures reused by places/depo/cells/* and places/depo-solo/cells/*; variants use track length, wagon kind and yard piece parameters.",
@@ -72,7 +72,7 @@
     "scripts/gen/building.js, sandbags.js and props.js - reusable compound buildings, tagged cover walls and battlefield props; parameters and placement rotation vary structures across main and main-solo.",
     "scripts/gen/mirage-kit.js - reusable dusty-town architectural/streetscape geometry for mirage and mirage-solo placements, varied by structure and placement parameters.",
     "scripts/lib/hold.js - shared two-hand third-person rig for player and bots, with weapon-specific authored models/offsets; bot crouch lowers body gun child.",
-    "art/fp-arms-rig/build.py and make_cfgs.py plus per-weapon JSON - builder/config family for seven skinned first-person arms-and-gun models (M4, AK-74, MP5, Saiga, PM, Glock, sniper), varied by gun parts, hand poses and animation keys; fps.js selects the corresponding authored clips."
+    "art/fp-arms-rig/build.py and make_cfgs.py plus per-weapon JSON - builder/config family for seven skinned first-person arms-and-gun models (M4, AK-74, MP5, Saiga, PM, Glock, sniper), varied by gun parts, hand poses and animation keys; fps.js selects the viewmodel."
   ],
   "probableOrphans": [
     "scripts/gen/rifle.js - procedural third-person rifle geometry has no active caller; player/bot children use authored weapon models.",
@@ -83,11 +83,11 @@
   ],
   "migrationNotes": [
     "scripts/lib/data/maps.yml and modes.yml are runtime/selection sources; mirage is bombOnly, range is hidden from map selection and routes to places/range-solo with no online twin; bomb roundsToWin is 12.",
-    "Online combat has no bots: referee gives bot seats only to solo combat places and waits for a human on each team before live play; match/phase state is per combat place.",
+    "Online combat has no bot seats: solo combat places create bots; referee also recognizes tagged team players in the room census when determining online blue/red presence and lonely state.",
+    "Aim-assist mode is player state, not selection state: ui.js pick payload carries aimAssist and fps.js handles it before merging ordinary map/mode selection; modes cycle off → on → max → off.",
     "Bomb shop/economy is bomb-mode-only and sourced from shop.yml; referee owns round freeze/buyUntil while fps.js maintains each player's purse, kit and selected grenade; bots get their own round loadouts.",
     "Armor mitigation is centralized in lib/armor.js: raw damage, head flag and sniper pierce are inputs; hp and armor are mutated there. Grenade blast damage also uses this shared path.",
-    "Range duel state belongs to places/range-solo: a duel request counts down 3 s, scores target deaths attributed by lastBy during 40 s, then stores a place-local best record; the UI and spawned board read this state.",
-    "scripts/ui.js range minimap derives distance ticks and dummy markers from the range layout; its FPS counter reads ctx.view.fps and is display-only."
+    "Range duel state belongs to places/range-solo: duel requests start a countdown, live target deaths attributed by lastBy score the duel, and place-local record is read by UI and spawned board."
   ],
-  "basedOnManifest": "887e30626063697daccb40dc09f106946fd319556a09e2aeead4dd1c434ba2cd"
+  "basedOnManifest": "03c0964676d958d3669ad971a8cc3f843e25b0d56582600985b974535803146b"
 }
