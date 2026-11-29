@@ -93,12 +93,22 @@ function sitBench(ctx, id, now) {
   const s = ctx.self.state, b = ctx.getObject(id); if (!b) return;
   const bp = b.worldFeetPosition ?? b.feetPosition, me = ctx.self.feetPosition;
   const x = bp.x + Math.max(-0.7, Math.min(0.7, me.x - bp.x)); // where along the bench you stood
-  ctx.self.feetPosition = { x, y: bp.y + 0.02, z: bp.z - 0.06 }; // on the seat itself: the sit clip puts the hips over the feet
+  // the sit clip puts the hips over the feet: feet on the floor under the seat, the body's capsule off while seated so
+  // the seat never shoves it up on top (creator: «сижу в воздухе»); standing gives the capsule back in front of the bench
+  ctx.self.physics = { body: "kinematic", collider: "capsule" };
+  ctx.self.feetPosition = { x, y: bp.y, z: bp.z - 0.02 };
+  s.benchFrom = { x, y: bp.y + 0.02, z: bp.z - 0.62 };
   ctx.self.velocity = { x: 0, y: 0, z: 0 };
   ctx.self.yaw = 0; // the sitter faces -z, away from the bench's back
   s.emote = { k: "bench", until: 0 }; s.emoteMenu = false; s.turnTo = "none";
   ctx.self.anim.emote = { clip: "cdn/clip-sit-loop.glb", loop: "loop", weight: 6, blendIn: 0.35 };
   ctx.emit("playSound", { clip: "cdn/moodboard-realistic-gritty/sfx-wooden-bench-creak-sit-down.mp3", position: bp, volume: 0.6 });
+}
+function standBench(ctx) {
+  const s = ctx.self.state;
+  ctx.self.physics = { body: "character" };
+  if (s.benchFrom) ctx.self.feetPosition = s.benchFrom;
+  delete s.benchFrom;
 }
 // НОЖ: a swing in the metro; whoever it meets in front of you gets shoved, nobody gets hurt
 function knifeSwing(ctx, input) {
@@ -772,7 +782,7 @@ export function onInput(ctx, input) {
         const d = input.actionData?.emote ?? {}, E = d.k && EMOTES.find((x) => x.k === d.k);
         if (E) { s.emote = { k: E.k, until: E.loop ? 0 : now + E.sec * 1000 }; s.emoteMenu = false; s.turnTo = "none"; ctx.self.anim.emote = { clip: E.clip, loop: E.loop ? "loop" : false, weight: 6, blendIn: 0.2 }; }
         else s.emoteMenu = d.menu != null ? !!d.menu : !s.emoteMenu;
-      } else if (e && (moving || (e.until && now > e.until))) { s.emote = null; ctx.self.anim.emote = null; delete s.turnTo; }
+      } else if (e && (moving || (e.until && now > e.until))) { if (e.k === "bench") standBench(ctx); s.emote = null; ctx.self.anim.emote = null; delete s.turnTo; }
     }
     const hb = panelAim(ctx, input), hk = hb?.k ?? null;
     if ((s.boardHover ?? null) !== hk) { s.boardHover = hk; panelMark(ctx, m, hb); }
