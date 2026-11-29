@@ -102,7 +102,7 @@ for pb in arm.pose.bones: pb.rotation_quaternion = (1, 0, 0, 0)
 CAM = BC + b((-CFG["hip"][0], -CFG["hip"][1], CFG["hip"][2]))
 shL = arm.data.bones[SIDES["L"]["shoulder"]].head_local.copy(); shR = arm.data.bones[SIDES["R"]["shoulder"]].head_local.copy()
 mid = (shL + shR) / 2
-sp = CFG.get("shoulders", [0.025, 0.23, -0.355, -22])   # from the eye: a little right, ahead and well below
+sp = json.loads(os.environ["SHOULDERS"]) if os.environ.get("SHOULDERS") else CFG.get("shoulders", [0.025, 0.23, -0.355, -22])   # from the eye: a little right, ahead and well below
 place = Matrix.Translation(CAM + Vector(sp[:3])) @ Matrix.Rotation(math.radians(sp[3]), 4, "Z") @ Matrix.Translation(-mid)
 arm.data.transform(place)
 for o in amesh: o.data.transform(place)
