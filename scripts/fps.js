@@ -11,7 +11,7 @@ import SHOP from "./lib/data/shop.yml";
 import { hurt } from "./lib/armor.js";
 import { skinned } from "./lib/skins.js";
 import { MAPS, MODES, mapOf, mapKey, modeOf, isSolo } from "./lib/match.js";
-import { MUZZLE, TRACER, DUST, STRIKE, SND, GUN_SND, GUN_VOL, GUN_PITCH } from "./lib/fx.js";
+import { MUZZLE, TRACER, DUST, STRIKE, SND, GUN_SND, GUN_VOL, GUN_PITCH, GUN_TAIL } from "./lib/fx.js";
 import { dropWeapon, DROP_REACH, dailyFor, bumpDaily, DAILY_XP, hitCover, KNIFE, KNIFE_SND, KNIFE_HIT } from "./lib/extras.js";
 // ДРОП: take the gun at your feet: its ammo, into your hands (bomb mode: it takes that slot, yours drops in its place)
 function pickDrop(ctx) {
@@ -898,7 +898,8 @@ function strike(ctx, s, m, W, ray, dir, ign, sniper, now, first) {
   const dist = Math.hypot(end.x - from.x, end.y - from.y, end.z - from.z);
   ctx.emit("fx", { position: from, script: TRACER, params: { dir, life: Math.max(0.02, dist / 420) } });
   if (first) ctx.emit("cameraPunch", { direction: { x: 0, y: 0.3, z: -1 }, intensity: (m.ads > 0.5 ? 0.12 : 0.22) * (sniper ? 2.2 : 1) }, { audience: { player: ctx.self.id } });
-  if (first) ctx.emit("playSound", { clip: GUN_SND[s.weapon] ?? SND.shot, position: ray.origin, volume: GUN_VOL[s.weapon] ?? 0.9, pitch: (GUN_PITCH[s.weapon] ?? 1) * (0.96 + ctx.random() * 0.08), maxDistance: sniper ? 450 : 300 });
+  if (first) { ctx.emit("playSound", { clip: GUN_SND[s.weapon] ?? SND.shot, position: ray.origin, volume: GUN_VOL[s.weapon] ?? 1, pitch: (GUN_PITCH[s.weapon] ?? 1) * (0.97 + ctx.random() * 0.06), refDistance: 8, maxDistance: sniper ? 500 : 350 });
+    if (now >= (m.tailAt ?? 0)) { m.tailAt = now + 350; ctx.emit("playSound", { clip: SND.far, position: ray.origin, volume: GUN_TAIL[s.weapon] ?? 0.5, pitch: 0.9 + ctx.random() * 0.1, refDistance: 20, maxDistance: 600 }); } } // the echo rolls off the walls, once per burst beat
   if (first) if (s.mag === 0) startReload(ctx);
   if (!hit) return;
   const t = hit.id ? ctx.getObject(hit.id) : null;

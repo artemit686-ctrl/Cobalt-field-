@@ -17,25 +17,22 @@ pop puff burst=3..4 life=.25..0.45 v=<%normal|0,1,0>*(1..2.5)+sdir()*.8 size=.08
 pop thread burst=3 life=.2..0.35 v=sdir()*(1.5..3) size=.012 acc=grav() col=<.3,.28,.2> a=1>0 r=sprite(stalk,alpha,velocity,.015)`;
 // one shot per gun (creator's ask, 2026-11-28): loud, close, each with its own body
 const G = "cdn/moodboard-realistic-gritty/";
-export const GUN_SND_NEW = {
-  m4: G + "sfx-m4-carbine-5-56-gunshot-sharp-powerful-crack-close.mp3",
-  ak74: G + "sfx-ak-74-assault-rifle-gunshot-deep-heavy-bark-close.mp3",
-  mp5: G + "sfx-mp5-submachine-gun-9mm-gunshot-snappy-punchy-close.mp3",
-  saiga: G + "sfx-saiga-12-shotgun-blast-massive-booming-close.mp3",
-  pm: G + "sfx-makarov-pm-pistol-gunshot-dry-sharp-pop-close.mp3",
-  glock: G + "sfx-glock-17-pistol-gunshot-crisp-loud-crack-close.mp3",
-  sniper: G + "sfx-bolt-action-sniper-rifle-gunshot-thunderous-boom-echo.mp3",
+export const GUN_SND_NEW = { // v2 (creator 2026-11-29: «погромче и приблизь к оригиналу»): real-recording takes, one per gun
+  m4: G + "sfx-m4a1-carbine-real-gunshot-recording-loud-sharp-supersonic-crack-v2.mp3",
+  ak74: G + "sfx-ak74-real-gunshot-recording-loud-heavy-5-45-bark-v2.mp3",
+  mp5: G + "sfx-mp5-real-gunshot-recording-loud-9mm-snappy-v2.mp3",
+  saiga: G + "sfx-saiga-12-real-shotgun-recording-loud-deep-boom-v2.mp3",
+  pm: G + "sfx-makarov-pm-real-pistol-recording-loud-sharp-crack-v2.mp3",
+  glock: G + "sfx-glock-17-real-pistol-recording-loud-hard-crack-v2.mp3",
+  sniper: G + "sfx-sniper-rifle-real-recording-loud-thunder-crack-echo-v2.mp3",
+  pkm: G + "sfx-pkm-machine-gun-real-recording-loud-heavy-7-62-v2.mp3",
+  obrez: G + "sfx-sawn-off-double-barrel-real-recording-loud-boom-v2.mp3",
+  ksvk: G + "sfx-ksvk-12-7mm-anti-materiel-real-recording-huge-blast-v2.mp3",
 };
-// until then: the two shots already made, each gun its own pitch (heavier = lower)
-const CRACK = G + "sfx-rifle-shot-sharp-crack.mp3", BOOM = G + "sfx-sniper-rifle-shot-heavy-boom.mp3";
-Object.assign(GUN_SND_NEW, { // the creator's new guns (2026-11-29)
-  pkm: "cdn/moodboard-realistic-gritty/sfx-pkm-machine-gun-single-shot-heavy-7-62.mp3",
-  obrez: "cdn/moodboard-realistic-gritty/sfx-sawn-off-shotgun-blast-loud-boom.mp3",
-  ksvk: "cdn/moodboard-realistic-gritty/sfx-anti-materiel-rifle-12-7mm-shot-huge-crack.mp3",
-});
 export const GUN_SND = GUN_SND_NEW; // all seven serve now (checked 2026-11-28 22:36); CRACK/BOOM stay as spares
 export const GUN_PITCH = { m4: 1, ak74: 1, mp5: 1, saiga: 1, pm: 1, glock: 1, sniper: 1, pkm: 1, obrez: 1, ksvk: 1 };
-export const GUN_VOL = { m4: 0.95, ak74: 1, mp5: 0.85, saiga: 1, pm: 0.8, glock: 0.82, sniper: 1, pkm: 1, obrez: 1, ksvk: 1 }; // her picks
+export const GUN_VOL = { m4: 1, ak74: 1, mp5: 1, saiga: 1, pm: 1, glock: 1, sniper: 1, pkm: 1, obrez: 1, ksvk: 1 }; // all at full (creator: louder)
+export const GUN_TAIL = { sniper: 1, ksvk: 1, saiga: 0.8, obrez: 0.8, pkm: 0.7, ak74: 0.6, m4: 0.6, mp5: 0.45, pm: 0.45, glock: 0.45 }; // the echo off the walls under each shot
 export const SND = {
   sniper: "cdn/moodboard-realistic-gritty/sfx-sniper-rifle-shot-heavy-boom.mp3",
   bolt: "cdn/moodboard-realistic-gritty/sfx-bolt-action-rifle-cycle-click-clack.mp3",
