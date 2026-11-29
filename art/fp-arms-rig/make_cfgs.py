@@ -75,14 +75,15 @@ def pistol(w, sec, a):
             "Lf": [[0, "support"], [0.2, "open"], [2.3, "open"], [2.55, "support"], [2.8, "support"]], "Rf": [[0, "grip"], [2.8, "grip"]],
             "poleR": [[0, [0, 0, 0]], [0.5, [0.05, -0.05, 0.1]], [1.6, [0, -0.1, 0]], [2.8, [0, 0, 0]]]}
     idle = dict(IDLE); idle = {**IDLE, "Lf": [[0, "support"], [2.2, "support"], [2.4, "support"], [4, "support"]]}
-    return {"frame": "raw", "body": F + a["body"] + ".glb", "mag": F + a["mag"] + ".glb", "hip": [0.12, -0.12, 0.3], "old": OLD, "rest": {"L": "support", "R": "grip"},
+    return {"frame": "raw", "body": F + a["body"] + ".glb", "mag": F + a["mag"] + ".glb", "hip": [0.12, -0.12, 0.3], "shoulderOff": {"L": [-0.1, 0.05, 0.1]}, "old": OLD,   # the left shoulder out and up: the support forearm comes in from lower-left, the hand high on the grip cups the right
+            "rest": {"L": "support", "R": "grip"},
             "restPose": {"L": {"p": "supportL"}, "R": {"p": "gripR"}}, "poses": a["poses"], "shapes": SHAPES, "clips": {"idle": idle, "reload": reload, "inspect": insp}}
 PIST = {
  "pm": dict(sec=1.7, body="657873db334549fd8d544ab487aab7f854e82147fa8c4d4d3f8fe47724f38593", mag="47479aaba04de4f5967e2509afc6af884463e8ad8991c2bb3c8735b041f6f2a6",
-   poses={"gripR": {"c": [0.018, -0.042, 0.01], "d": [0, -0.23, -0.97], "n": [-1, 0, 0]}, "supportL": {"c": [-0.03, -0.05, -0.002], "d": [0.35, -0.45, -0.8], "n": [1, 0.25, 0]},
+   poses={"gripR": {"c": [0.018, -0.042, 0.01], "d": [0, -0.23, -0.97], "n": [-1, 0, 0]}, "supportL": {"c": [-0.034, -0.025, -0.01], "d": [0.3, -0.1, -0.95], "n": [1, 0.3, 0]},
           "magL": {"c": [0, -0.103, 0.012], "d": [0.3, 0, -1], "n": [0, 1, 0]}, "vestL": {"c": [-0.02, -0.32, 0.18], "d": [0.2, -1, 0], "n": [0.3, 0, 1]}}),
  "glock": dict(sec=1.6, body="3c9853cc2d36b5a8f60426614bb92357a56f422864ddd1975c3b35c0847159bd", mag="cd085321fbc86e1220fb6d4f995516711534fbb5ed5f4fcde3328814aef15ec6",
-   poses={"gripR": {"c": [0.018, -0.04, 0.015], "d": [0, -0.18, -0.983], "n": [-1, 0, 0]}, "supportL": {"c": [-0.03, -0.05, 0.002], "d": [0.35, -0.45, -0.8], "n": [1, 0.25, 0]},
+   poses={"gripR": {"c": [0.018, -0.04, 0.015], "d": [0, -0.18, -0.983], "n": [-1, 0, 0]}, "supportL": {"c": [-0.034, -0.025, -0.006], "d": [0.3, -0.1, -0.95], "n": [1, 0.3, 0]},
           "magL": {"c": [0, -0.112, 0.017], "d": [0.3, 0, -1], "n": [0, 1, 0]}, "vestL": {"c": [-0.02, -0.32, 0.18], "d": [0.2, -1, 0], "n": [0.3, 0, 1]}}),
 }
 for w, a in PIST.items(): json.dump(pistol(w, a["sec"], a), open(f"{D}/{w}.json", "w"), indent=1)
