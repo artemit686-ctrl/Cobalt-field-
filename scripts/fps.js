@@ -84,6 +84,7 @@ const FP = { // each weapon in the creator's camo arms (art/fp-arms-rig, one con
   saiga: { id: "/cdn/value.2ed11e7532cc5baebe3239f1019cc246a0433c4c85858f3e1d3dfdb6dea48f29.glb", offset: [0, -0.917, 0] },
   pm: { id: "/cdn/value.f9f98c0119536c6ec5b5f3b5cb9e5b0062e65081c2d262ca138f585052b94037.glb", offset: [0, -0.883, 0] },
   glock: { id: "/cdn/value.955d06e2420379f0752557e17a82c42bd050f15c6a92727d28765fc7e8282aca.glb", offset: [0, -0.883, 0] },
+  pkm: { id: "/cdn/value.6bf64a8cc66b77dd681fba70f206385b85db4e759420a37672cf123498b99f7f.glb", offset: [0, -0.818, 0] }, // ПКМ (art/fp-arms-rig/cfg_pkm.py): left hand works the box, racks the handle, 4.5 s
   sniper: { id: "/cdn/value.15a4b8636d45ed83db20100dbb57a20bdc5fd8424400ddc4d87cac8073050337.glb", offset: [0.004, -0.718, 0.0806] }, // its bolt is a bone: the "bolt" clip runs it after each shot
 };
 const INSPECT_MS = { pm: 2800, glock: 2800 };
@@ -509,6 +510,7 @@ const LONG = (body, mag, rear, muzzle) => ({ model: body, mag, muzzle, HIP: { x:
 RIFLES.mp5 = LONG({ id: "/cdn/value.153de41286b7baa2c9ff79273b25f3fc1967070a1de53debfe4e3125d9f72511.glb", offset: [-0.006, -0.109, -0.037] }, { id: "/cdn/value.590cb6c215bb0790ed503c5da1ab46216ca82f189c74bcd99ba93720e077ca4f.glb", offset: [0, -0.199, -0.142] }, [0, 0.082, 0.03], [0, 0.025, -0.4]);
 RIFLES.mp5.R = { x: 0.03, y: -0.215, z: 0.155 }; // the right fist closed on the MP5 grip, not under it (creator, 2026-11-28)
 RIFLES.saiga = LONG({ id: "/cdn/value.5131c0305599c330889de47fd36d8618ed8373c9d639aefb0f2e78a87ebd2df1.glb", offset: [0.009, -0.112, -0.121] }, { id: "/cdn/value.626241088d8292aa2689f1a2828aef02d915f1fd1d4c0aa02c94915c874a8a45.glb", offset: [0, -0.148, -0.118] }, [0, 0.088, -0.175], [0, 0.032, -0.665]);
+RIFLES.pkm = LONG({ id: "/cdn/value.c1aa7ba3276db2d3f91a497e1fcd4a6aeda023a8c921fd18e338d30195cf7041.glb", offset: [-0.011, -0.137, -0.171] }, { id: "/cdn/value.309242ed664c9bd6ef2c858c9b21bd77657eea7a7529cdbaf091d520fd7cc146.glb", offset: [0.052, -0.16, -0.127] }, [0, 0.1, -0.174], [0, 0.042, -0.783]); // ПКМ (art/weapons/pkm)
 const VM_KICK = { m4: { push: 1, flip: 1, snap: 1 }, ak74: { push: 1.2, flip: 1.15, snap: 0.9 }, mp5: { push: 0.65, flip: 0.7, snap: 1.35 },
   saiga: { push: 1.9, flip: 1.6, snap: 0.75 }, pm: { push: 0.8, flip: 2.2, snap: 1.2 }, glock: { push: 0.75, flip: 2, snap: 1.25 }, sniper: { push: 1, flip: 1, snap: 0.8 },
   pkm: { push: 1.3, flip: 0.9, snap: 0.85 }, obrez: { push: 2.4, flip: 2.2, snap: 0.6 }, ksvk: { push: 1.6, flip: 1.4, snap: 0.6 } };
