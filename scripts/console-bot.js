@@ -18,7 +18,7 @@ function pose(ctx) {
   b.state.crouch = !!P.crouch;
   b.anim.pose = P.clip ? { clip: P.clip, loop: "loop", weight: 2, blendIn: 0.2 } : null; // weight over 1: the gait yields to it
   const gun = ctx.getObject(b.id + "/gun"); if (gun) gun.visible = !!P.gun;
-  b.bones = P.gun ? holdBones(b.id) : {};
+  b.bones = P.gun ? holdBones(b.id, {}, b.state.weapon) : {};
 }
 export function onSpawn(ctx) { pose(ctx); }
 export function update(ctx) {

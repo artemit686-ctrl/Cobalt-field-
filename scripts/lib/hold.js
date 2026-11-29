@@ -12,13 +12,27 @@ for (const side of ["Left", "Right"]) for (const f of ["Index", "Middle", "Ring"
 // the chest turned back so the shoulders face ahead (Spine2: Spine/Spine1 belong to the torso-first turn in humanoid-locomotion.js)
 const STANCE = {};
 for (const pre of ["", "mixamorig:"]) { STANCE[pre + "LeftUpLeg"] = { roll: -3 }; STANCE[pre + "RightUpLeg"] = { roll: 3 }; STANCE[pre + "Hips"] = { yaw: -15 }; STANCE[pre + "Spine2"] = { yaw: 15 }; } // боевая стойка (creator: «стойку ног пошире»): feet a touch wider than the clip; -8 was «слишком широко»
-export function holdBones(id, extra = {}) {
-  const gun = id + "/gun";
-  return {
-    ...CURL, ...STANCE, ...extra,
-    RightHand: { reach: { to: { object: gun, offset: { x: 0, y: 0.03, z: 0.18 } }, pole: { object: id, offset: { x: 0.7, y: 0.6, z: 0.3 } } } }, // on the pistol grip
-    LeftHand: { reach: { to: { object: gun, offset: { x: -0.01, y: 0.04, z: -0.2 } }, pole: { object: id, offset: { x: -0.6, y: 0.2, z: -0.1 } } } }, // palm up under the handguard
-  };
+// ХВАТ ПОД КАЖДЫЙ СТВОЛ (creator 2026-11-29: «руки ... всегда подстраивались под каждое оружие»): offsets in the gun's frame,
+// -z toward the muzzle; the left hand sits ~45% out along each gun's own handguard, measured from its model (her picks)
+export const HANDS = {
+  m4:     { R: { x: 0, y: 0.03, z: 0.18 }, L: { x: -0.01, y: 0.04, z: -0.2 } },
+  ak74:   { R: { x: 0, y: 0.03, z: 0.18 }, L: { x: -0.01, y: 0.05, z: -0.28 } },
+  mp5:    { R: { x: 0, y: 0.03, z: 0.16 }, L: { x: -0.01, y: 0.05, z: -0.14 } },
+  saiga:  { R: { x: 0, y: 0.03, z: 0.18 }, L: { x: -0.01, y: 0.05, z: -0.3 } },
+  pkm:    { R: { x: 0, y: 0.03, z: 0.2 },  L: { x: -0.02, y: 0.04, z: -0.34 } },
+  obrez:  { R: { x: 0, y: 0.03, z: 0.08 }, L: { x: -0.01, y: 0.04, z: -0.14 } },
+  sniper: { R: { x: 0, y: 0.0, z: 0.16 },  L: { x: -0.01, y: 0.0, z: -0.36 } },
+  ksvk:   { R: { x: 0, y: 0.0, z: 0.2 },   L: { x: -0.01, y: 0.0, z: -0.42 } },
+  pm:     { R: { x: 0, y: 0.03, z: -0.07 }, L: { x: -0.035, y: 0.02, z: -0.08 } }, // two hands on the grip, the left cupping the right
+  glock:  { R: { x: 0, y: 0.03, z: -0.07 }, L: { x: -0.035, y: 0.02, z: -0.08 } },
+};
+export const handsFor = (weapon) => HANDS[weapon] ?? HANDS.m4;
+export const handReach = (id, side, off) => side === "R"
+  ? { reach: { to: { object: id + "/gun", offset: off }, pole: { object: id, offset: { x: 0.7, y: 0.6, z: 0.3 } } } } // on the pistol grip
+  : { reach: { to: { object: id + "/gun", offset: off }, pole: { object: id, offset: { x: -0.6, y: 0.2, z: -0.1 } } } }; // palm up under the handguard
+export function holdBones(id, extra = {}, weapon) {
+  const h = handsFor(weapon);
+  return { ...CURL, ...STANCE, ...extra, RightHand: handReach(id, "R", h.R), LeftHand: handReach(id, "L", h.L) };
 }
 // the same rifles the first-person eye holds (creator's ask): the M4 (origin at the grip) and the sniper, its stock wrist moved onto the grip
 export const M4_MODEL = "/cdn/value.818edfb3581bf350108ed92c160e810affc930258d876d49f0a90eb923dce168.glb";
@@ -35,4 +49,6 @@ export function showWeapon(ctx, bodyId, weapon, skin) {
   if (!g) return;
   g.primitive = null; g.model = skinned(weapon === "sniper" ? SNIPER_TP : weapon === "ak74" ? AK_TP : PISTOL_TP[weapon] ?? LONG_TP[weapon] ?? M4_MODEL, weapon, skin);
   if (mag) mag.visible = weapon === "m4";
+  const body = ctx.getObject(bodyId), h = handsFor(weapon);
+  if (body?.bones?.RightHand?.reach) { const b = body.bones; b.RightHand = handReach(bodyId, "R", h.R); if (!body.state?.crouch) b.LeftHand = handReach(bodyId, "L", h.L); } // the hands follow the gun they now hold
 }

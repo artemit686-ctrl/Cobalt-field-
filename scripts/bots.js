@@ -38,7 +38,7 @@ function body(ctx, team, i) {
       gunChild(),
     ],
   });
-  const o = ctx.getObject(id); if (o) o.bones = holdBones(id);
+  const o = ctx.getObject(id); if (o) o.bones = holdBones(id, {}, o.state?.weapon);
   return id;
 }
 function coverPoints(ctx) {
