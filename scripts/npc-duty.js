@@ -38,6 +38,9 @@ function freeSeat(ctx, near) {
 function standUp(ctx) {
   const s = ctx.self.state; if (!s.seat) return;
   if (s.sat) { ctx.self.model = s.model0 ?? ctx.self.model?.id ?? ctx.self.model; ctx.self.feetPosition = { x: s.seat.x, y: s.seat.y + 0.02, z: s.seat.z - 0.62 }; ctx.self.anim.sit = null; }
+  // the way home rounds the bench's nearer end, never through its back (she stuck on it, creator 2026-11-29)
+  const h = s.home, side = (h && h.x < s.seat.bx) ? -1.7 : 1.7, out = s.seat.z - 1.1;
+  s.back = h ? [{ x: s.seat.bx + side, z: out }, { x: s.seat.bx + side, z: h.z }, { x: h.x, z: h.z }] : null;
   s.seat = null; s.sat = false; s.benchSeat = null; s.route = null;
 }
 const FOLLOW_MS = 20000, WALK = 1.6, RUN = 3.2; // her picks
@@ -96,6 +99,8 @@ export function update(ctx, dt) {
   let goal = null, look = null;
   if (s.follow && now < s.follow.until) { const p = players.find((q) => q.id === s.follow.id); if (p) { goal = p.feetPosition; look = p.feetPosition; } }
   else if (s.follow) s.follow = null;
+  if (!goal && s.back?.length && !s.actUntil) { const wp = s.back[0]; if (Math.hypot(wp.x - me.x, wp.z - me.z) < 0.35) s.back = s.back.length > 1 ? s.back.slice(1) : null; else goal = wp; }
+  if (goal && s.follow) s.back = null;
   if (!goal) {
     if (Math.hypot(home.x - me.x, home.z - me.z) > 0.4) goal = home;
     let best = 5; for (const p of players) { const d = Math.hypot(p.feetPosition.x - me.x, p.feetPosition.z - me.z); if (d < best) { best = d; look = p.feetPosition; } }
@@ -104,6 +109,11 @@ export function update(ctx, dt) {
   if (goal) { const dx = goal.x - me.x, dz = goal.z - me.z, d = Math.hypot(dx, dz), stop = s.follow ? 1.6 : 0.3; if (d > stop) { const sp = d > 4 ? RUN : WALK; vx = (dx / d) * sp; vz = (dz / d) * sp; look = goal; } }
   ctx.self.velocity = { x: vx, y: (ctx.self.velocity?.y ?? 0) + ctx.place.gravity.y * dt, z: vz };
   const sp = Math.hypot(vx, vz), moving = sp > 0.1;
+  const mem = ctx.self.session; // stuck guard: wants to walk, hasn't moved 0.3 m in 2.5 s
+  if (moving && !s.follow) {
+    if (!mem.at || Math.hypot(me.x - mem.x, me.z - mem.z) > 0.3) { mem.at = now; mem.x = me.x; mem.z = me.z; }
+    else if (now - mem.at > 2500) { mem.at = 0; if (s.back?.length) s.back = s.back.slice(1).length ? s.back.slice(1) : null; else { ctx.self.feetPosition = { x: home.x, y: home.y, z: home.z }; } }
+  } else mem.at = 0;
   if (moving && s.actUntil) { s.actUntil = 0; ctx.self.anim.act = null; }
   const w = moving ? (sp > 2.5 ? "run" : "walk") : "idle";
   if (s.gait !== w) { s.gait = w; ctx.self.anim.idle = { ...ctx.self.anim.idle, weight: w === "idle" ? 1 : 0.001, blendIn: 0.2 }; ctx.self.anim.walk = { ...ctx.self.anim.walk, weight: w === "walk" ? 1 : 0.001, blendIn: 0.2 }; ctx.self.anim.run = { ...ctx.self.anim.run, weight: w === "run" ? 1 : 0.001, blendIn: 0.2 }; }
