@@ -111,17 +111,8 @@ function lobbyBoard(ctx, player, s) {
     return `<div data-modal style="pointer-events:auto;position:absolute;inset:0;background:#05060acc;display:flex;align-items:center;justify-content:center;overflow:auto;padding:16px calc(var(--spawn-chrome-reservation-right-inset,50px) + 24px) 16px 16px"><div style="background:#0d1a3aee;border:2px solid #e8eef8;padding:14px 18px;max-height:92vh;overflow:auto">${pg}</div></div>`;
   }
   if (!near) return `<div data-world-anchor="${BOARD.id}" data-anchor-offset="0 2.75 0" style="background:#0d2a6bcc;border:1px solid #e8eef8;padding:3px 10px;font-size:11px;font-weight:800;letter-spacing:2px;white-space:nowrap">⚙ ПУЛЬТ ОТРЯДА</div>`;
-  const aa = s.aimAssist === false ? "ВЫКЛ" : s.aimAssist === "max" ? "999 🔥" : "ВКЛ";
-  const b = (label, on, hot) => `<button ${on} style="pointer-events:auto;touch-action:manipulation;display:block;width:100%;margin:0;padding:6px 8px;text-align:left;background:${hot ? "oklch(0.45 0.16 30 / 0.95)" : "#0a1430ee"};border:1px solid #9fb4e0aa;color:#f3ead8;font-family:inherit;font-size:12px;font-weight:800;letter-spacing:1px">${label}</button>`;
-  h += `<div data-world-anchor="${BOARD.id}" data-anchor-offset="0 1.6 0" style="pointer-events:auto;width:300px;background:#0d2a6bee;border:2px solid #e8eef8;border-radius:4px;padding:8px 9px 4px;font-family:inherit">
-    <div style="font-size:13px;font-weight:900;letter-spacing:2px;text-align:center;margin-bottom:6px">⚙ ПУЛЬТ ОТРЯДА</div>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px">${b("🎨 СКИНЫ", `onclick="sendAction('pick', { page: 'skins' })"`)}
-    ${b(`🎯 ПРИЦЕЛ: ${aa}`, `onclick="sendAction('pick', ${JSON.stringify({ aimAssist: s.aimAssist === false ? true : s.aimAssist === "max" ? false : "max" }).replace(/"/g, "&quot;")})"`)}
-    ${b("⚙ КНОПКИ", `onclick="padSet({ edit: true })"`)}
-    ${b("⌨ КЛАВИШИ", `onclick="padSet({ keys: true })"`)}
-    ${b("⛶ ЭКРАН", FS)}
-    ${b("🔫 СТРЕЛЬБИЩЕ", `onclick="sendAction('pick', { map: 'range', mode: 'tdm1', online: false, page: null });sendAction('go')"`, true)}</div>
-    <div style="font-size:10px;opacity:.75;margin:5px 0 3px;text-align:center">в бой: встань у дверей поезда</div></div>`;
+  // the buttons themselves are on the board now (creator's ask): only the full-screen switch stays a screen button, a browser rule wants a real tap for it
+  h += `<button ${FS} style="pointer-events:auto;touch-action:manipulation;position:absolute;left:14px;bottom:14px;background:#0a1430ee;border:1px solid #9fb4e0aa;color:#f3ead8;font-family:inherit;font-size:12px;font-weight:800;letter-spacing:1px;padding:6px 10px">⛶ ЭКРАН</button>`;
   return h;
 }
 function mainMenu(ctx, P, people, s) {
@@ -217,6 +208,15 @@ export default function render(ctx, player) {
     const n = ctx.place.players?.length ?? 1;
     let h = `<div style="position:fixed;inset:0;pointer-events:none;font-family:inherit;color:#f3ead8;text-shadow:0 1px 3px #000">`;
     h += lobbyBoard(ctx, player, s);
+    { // ТОЧКА (creator's ask): the centre dot aims at the board's buttons; over one it turns gold and says what it does
+      const hk = s.boardHover, aa = s.aimAssist === false ? "ВЫКЛ" : s.aimAssist === "max" ? "999 🔥" : "ВКЛ";
+      const NAME = { skins: "🎨 СКИНЫ", aim: `🎯 ПОМОЩЬ В ПРИЦЕЛЕ: ${aa}`, pads: "⚙ НАСТРОИТЬ КНОПКИ", keys: "⌨ КЛАВИШИ", range: "🔫 НА СТРЕЛЬБИЩЕ", knife: s.knifeOff ? "🔪 ДОСТАТЬ НОЖ" : "🔪 УБРАТЬ НОЖ" };
+      h += `<div style="position:absolute;left:50%;top:50%;width:${hk ? 12 : 6}px;height:${hk ? 12 : 6}px;transform:translate(-50%,-50%);border-radius:50%;background:${hk ? "#ffd27a" : "#f3ead8"};box-shadow:0 0 0 2px #000a${hk ? ",0 0 10px #ffb84a" : ""}"></div>`;
+      if (hk) {
+        h += `<div style="position:absolute;left:50%;top:calc(50% + 16px);transform:translateX(-50%);background:#0d2a6bdd;border:1px solid #e8eef8;padding:3px 10px;font-size:12px;font-weight:800;letter-spacing:1px;white-space:nowrap">${NAME[hk] ?? ""}<span class="lb-k" style="opacity:.7"> · ЛКМ / E</span></div><style>@media (pointer:coarse){.lb-k{display:none}#lb-press{display:flex!important}#lb-knife{display:none!important}}</style>`;
+        h += `<button id="lb-press" onpointerdown="padDown(event,'use')" onpointerup="padUp(event,'use')" onpointercancel="padUp(event,'use')" style="display:none;pointer-events:auto;touch-action:none;position:absolute;right:max(66px,9vw);bottom:calc(12vh + 86px);width:80px;height:80px;border-radius:50%;background:oklch(0.62 0.12 75 / 0.85);border:2px solid #ffd27a;color:#1a1206;font-weight:900;font-size:12px;align-items:center;justify-content:center;flex-direction:column;font-family:inherit"><span style="font-size:24px;line-height:1">👆</span>НАЖАТЬ</button>`;
+      }
+    }
     h += `<style>@media (max-width:560px){#lb-sign{left:auto!important;right:10px;transform:none!important}}</style><div id="lb-sign" style="position:absolute;top:10px;left:50%;transform:translateX(-50%);background:#0d2a6bdd;border:2px solid #e8eef8;border-radius:6px;padding:5px 18px;text-align:center"><div style="font-size:16px;font-weight:900;letter-spacing:3px">Ⓜ КОБАЛЬТОВАЯ</div><div style="font-size:11px;opacity:.85;letter-spacing:1px">лобби · ножи без урона · здесь: ${n}</div></div>`;
     h += `<div class="tpad" style="display:none"></div><style>@media (pointer:coarse){#lb-jump{display:flex!important}}</style><button id="lb-jump" onpointerdown="padDown(event,'jump')" onpointerup="padUp(event,'jump')" onpointercancel="padUp(event,'jump')" style="display:none;pointer-events:auto;touch-action:none;position:absolute;right:max(70px,9vw);bottom:12vh;width:74px;height:74px;border-radius:50%;background:oklch(0.22 0.02 80 / 0.6);border:2px solid oklch(0.8 0.08 80 / 0.8);color:#f3ead8;font-weight:800;font-size:12px;align-items:center;justify-content:center;font-family:inherit">ПРЫЖОК</button>`;
     { // ПОСАДКА: a standing train shows where it goes and how long its doors stay open
