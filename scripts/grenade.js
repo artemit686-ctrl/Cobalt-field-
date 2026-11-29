@@ -35,7 +35,7 @@ function soldiers(ctx, at, r) {
 const clear = (ctx, a, b) => { const dx = b.x - a.x, dy = b.y - a.y, dz = b.z - a.z, l = Math.hypot(dx, dy, dz) || 1; const h = raycast(ctx, a, { x: dx / l, y: dy / l, z: dz / l }, { distance: l, ignoreEntities: [ctx.self.id], bodies: "static" }); return !h || h.distance > l - 0.4; };
 function credit(ctx, t, before) {
   const st = ctx.self.state;
-  t.state.lastBy = { id: st.owner, name: st.ownerName, team: st.team }; t.state.hitAt = ctx.now(); t.state.hitFrom = { x: ctx.self.feetPosition.x, z: ctx.self.feetPosition.z }; t.state.hitPow = 420;
+  t.state.lastBy = { id: st.owner, name: st.ownerName, team: st.team }; t.state.hitDmg = Math.max(0, Math.round((before ?? 0) - Math.max(0, t.state.hp ?? 0))); t.state.hitAt = ctx.now(); t.state.hitFrom = { x: ctx.self.feetPosition.x, z: ctx.self.feetPosition.z }; t.state.hitPow = 420;
   if (before > 0 && t.state.hp <= 0 && t.state.team !== st.team) { const o = ctx.getObject(st.owner); if (o && Array.isArray(o.state.owned)) { o.state.money = Math.min(SHOP.maxMoney, (o.state.money ?? 0) + SHOP.killReward); o.state.km = ctx.now(); } }
 }
 export function onSpawn(ctx) {
