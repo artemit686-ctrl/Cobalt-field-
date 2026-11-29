@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "basedOnSpecVersion": 795,
-  "updatedAt": "2026-11-29T20:07:58.288Z",
-  "summary": "Cobalt Field is a multiplayer first-person team shooter with a shared metro lobby, shared combat maps, ephemeral solo bot arenas and a firing range. scripts/fps.js owns player combat and travel, while scripts/referee.js and scripts/bots.js coordinate matches and bot behavior; scripts/ui.js and scripts/camera.js also support creator filming/director mode.",
+  "basedOnSpecVersion": 802,
+  "updatedAt": "2026-11-29T20:22:30.007Z",
+  "summary": "Cobalt Field is a multiplayer first-person team shooter with a shared metro lobby, shared combat maps, ephemeral solo bot arenas and a firing range. scripts/fps.js owns player combat and travel, with scripts/referee.js and scripts/bots.js coordinating matches and bots; scripts/ui.js and scripts/camera.js also support creator filming/director mode.",
   "scriptPaths": [],
   "places": [
     "places/main/ and places/main-solo/ (КОМПАУНД) - stormy walled compound; solo is ephemeral; layout, perimeter walls and cover span both places' cells/*.",
@@ -26,7 +26,7 @@
   ],
   "shared": [
     "scripts/lib/data/maps.yml, modes.yml, shop.yml and combat.yml - map/mode rules, inventory/economy and weapon/bot tuning used by lobby, match, fps.js, bots.js and UI; gungame ladder is in modes.yml.",
-    "scripts/lib/data/emotes.yml and preload.yml - lobby emote definitions and asset references consumed by fps.js/UI; lobby load menu warms preload assets.",
+    "scripts/lib/data/emotes.yml and preload.yml - lobby emote definitions and asset references consumed by fps.js/UI; lobby load menu warms preload assets, including the KSVK FP model.",
     "scripts/lib/match.js - map/mode lookup, online-versus-solo normalization and team spawn-seat layout shared by fps.js, bots.js and referee.js.",
     "scripts/lib/extras.js - weapon names/stats/drop helpers, daily tasks, destructible-cover and prop rules, and lobby-knife tuning used across combat and UI.",
     "scripts/lib/hold.js, ragdoll.js and armor.js - weapon hand/gun alignment, death impulse/reset, and damage calculation shared by player, bots, console bots, grenades and range simulation.",
@@ -66,7 +66,7 @@
     "Player deaths changed on place.players and place.objects → referee.js merges both streams and de-duplicates by body id and death counter → one ticket decrement/feed line; writes place.state.feed for UI.",
     "scripts/fps.js kills → player.state.streak; every fifth consecutive kill launches timed drone and writes player.state.droneUntil; UI reveals/pings enemies and countdown; death resets streak.",
     "fps.js hitscan → scripts/lib/armor.js for fighters and scripts/lib/extras.js hitCover for tagged cover/door/pane props; extras records place.state.brokenProps and referee restores cover at round setup.",
-    "modes.yml gungame ladder → fps.js/bots.js weapon rung progression; player/bot ggWin → referee.js ends round; UI reads gg/ggPop. Creator director state → camera.js cycles/ray-clears shots and UI.js renders match-state broadcast HUD."
+    "modes.yml gungame ladder → fps.js/bots.js weapon rung progression; player/bot ggWin → referee.js ends round; UI reads gg/ggPop. scripts/lib/fx.js supplies quality-scaled muzzle and impact effects to fps.js combat; creator director state → camera.js and UI.js broadcast HUD."
   ],
   "behaviorFamilies": [
     "scripts/gen/depo-rails.js, depo-shed.js, depo-tower.js, depo-wagon.js and depo-yard.js - procedural rail/depot structures reused in depo and depo-solo; lengths, wagon kinds and yard layout vary.",
@@ -75,7 +75,7 @@
     "scripts/gen/building.js, sandbags.js and props.js - compound buildings, tagged cover walls, battlefield props and perimeter walls reused across main/main-solo; placement, rotation and LOD vary.",
     "scripts/gen/mirage-kit.js - reusable dusty-town architecture and streetscape for mirage and mirage-solo, varied by structure/placement.",
     "scripts/gen/metro-kit.js - procedural station/train geometry and colliders reused by lobby placements; train animation and track placement vary.",
-    "art/fp-arms-rig/build.py, make_cfgs.py, cfg_<gun>.py and per-gun JSON - generate weapon-specific first-person rigs varied by offsets, poses and reload/inspect tracks.",
+    "art/fp-arms-rig/build.py, make_cfgs.py, cfg_<gun>.py and per-gun JSON - generate weapon-specific first-person rigs varied by offsets, poses and reload/inspect tracks; cfg_ksvk.py sets a 9,000-triangle gun housing budget.",
     "scripts/lib/hold.js HANDS and LONG_TP/PISTOL_TP - per-weapon third-person hand reaches and model transforms reused by player, combat bots and console targets; grip positions vary by weapon."
   ],
   "probableOrphans": [
@@ -83,16 +83,15 @@
     "world.assets/1a/~2fcdn~2fvalue.e479adcb9865259209476cb3c7c312b434ab4dd1df9e57ddb5e522f4ec9c1cac.glb.yaml - uploaded savi-fox-body model; no active template, script or placement reference.",
     "world.assets/d7/~2fcdn~2fvalue.a76957ab393c906d326da7e68a7d8a36c7f04712603d40e97fe063299a9f06d8.glb.yaml - uploaded savi-fox-body-light model; no active template, script or placement reference.",
     "world.assets/f0/~2fcdn~2fvalue.590e0131593676fd628682863e68c28a2c978e6c5ed8814e5063de735e3b0a9a.glb.yaml - former bot-body-lite model; current bots use the shared external spetsnaz model.",
-    "world.assets/55/~2fcdn~2fvalue.e7f39424663dc2eb18fa3e0b08bc1262699c18b83d4f614f5d302434e19382.mp4.yaml and world.assets/d1/~2fcdn~2fvalue.2568970fbb5069bbb2975d2d03862c2dc281c86516bb3acc7d6a25cc94896896.mp4.yaml - uploaded video metadata without active in-game reference.",
-    "world.assets/07/~2fcdn~2fvalue.6eea7e9d1fef3aae4800b0665574756d23a4a65924ebadd94816f9e6939b8492.mp4.yaml and world.assets/f1/~2fcdn~2fvalue.a8ab06ea93d1fad7fe3352513008f22e300dec13a2fb937db22fcaf3092c343f.mp4.yaml - tournament/rematch video metadata without active in-game reference."
+    "world.assets/74/~2fcdn~2fvalue.73e2eaa4b36bc0dd85e5416156c336d8ae01967aee8b8375a0e8ee9149785191.mp4.yaml and world.assets/de/~2fcdn~2fvalue.39eb080eb4a743abf7471232739b700d533082d0895f9d305a0a5948f3a2ab28.mp4.yaml - uploaded duel-savi-vs-tenebris-sound videos; no active code reference found."
   ],
   "migrationNotes": [
     "scripts/lib/data/maps.yml and modes.yml are runtime/selection sources; mirage is bombOnly, range is hidden from random/map selection and routes to range-solo with no online twin; range minimap queries dummy targets defensively.",
     "Lobby is shared, not solo; preserve alignment between board anchor, lobby spawn, tracks/door zones, sim boarding test and UI guidance. Knife hits shove but never deal damage; knifeOff suppresses view and swing.",
     "Lobby train IDs, rider-sign child IDs, track directions and board face bounds align with fps.js/sim.js; place.state.trains sequences turns and place.state.board is per-rider/board data. Bench reservations are shared occupancy.",
     "Third-person gun children attach to Spine2 using GUN_BONE; hold.js hand offsets are gun-local (-z toward muzzle), crouch locomotion adds an M4-tuned nudge relative to each weapon's left-hand reach, and FP offsets are per weapon.",
-    "Gungame weapon order/count must agree across modes.yml and fps/bot progression; village-break IDs contain door/pane for extras.js matching, and broken IDs in place.state.brokenProps are restored at round setup.",
-    "Referee death inputs arrive from both place.players and place.objects because a soldier body can appear in both; retain per-tick body dedupe plus s.lastDeath[id] death-counter guard so each death yields one feed entry/ticket change. Bomb freeze is 15 s with a further 10 s buy window; director camera shot framing and HUD consume referee match state."
+    "KSVK FP viewmodel in fps.js and preload.yml uses lightweight fp-ksvk-lite (9k-triangle housing); RIFLES.ksvk and scripts/lib/hold.js still use the full third-person model. Keep the arms asset hash, preload entry, FP offset/socket and generated rig config in sync.",
+    "Combat effects in scripts/lib/fx.js are quality-scaled: low/medium suppress muzzle flash count/light and smoke plus impact dust; fps.js emits a bullet-hole decal only on alternating impacts and expires it after 4 s."
   ],
-  "basedOnManifest": "8cad090805abedda38df7264200f2f479d7875006ca5a6f49c323b80b42b306b"
+  "basedOnManifest": "7dd506d26c205a1ccb474e7d2e0e018df7e6dbd465d9253211bafe609454b63a"
 }
