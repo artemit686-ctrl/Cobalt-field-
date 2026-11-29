@@ -21,6 +21,7 @@ def rifle(w, sec, a, slap=True, rack="over"):
     Lf = [[0, "fore"], [0.08, "open"], [0.2, "reach"], [0.27, "magg"], [0.52, "magg"], [0.56, "open"], [0.74, "reach"], [0.84, "magg"], [1.38, "magg"], [1.42, "flat"]]
     if rack == "over":   # АК / Сайга: the left hand reaches over the top and rips the handle back
         L += [[1.58, {"p": "rackL", "o": [-0.02, 0.04, -0.01]}], [1.66, {"p": "rackL"}], [1.74, {"p": "rackL", "o": [0, 0, 0.07]}], [1.8, {"p": "rackL", "o": [-0.01, 0.03, 0.06]}]]
+        L += [[1.87, {"p": "foreL", "o": [-0.1, 0.07, 0.02]}], [1.95, {"p": "foreL", "o": [-0.08, -0.04, 0.01]}]]   # back round the left side, never through the receiver
         Lf += [[1.56, "open"], [1.66, "hook"], [1.75, "hook"], [1.8, "open"]]
         shL = [[0, [0, 0, 0]], [1.42, [0, 0, 0]], [1.6, [0.0, 0.03, 0.11]], [1.84, [0.0, 0.03, 0.11]], [2.1, [0, 0, 0]], [2.2, [0, 0, 0]]]
     elif rack == "slap":  # MP5: the HK slap, the palm drives the handle down
