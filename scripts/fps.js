@@ -61,10 +61,11 @@ function knifeView(ctx, m, now) {
   if (!m.knifeId || !ctx.getObject(m.knifeId)) {
     const L = { audience: "local", scope: "session", interpolation: null, castShadow: false };
     m.knifeId = ctx.spawn({ ...L, feetPosition: { attach: "camera", x: 0.2, y: -0.22, depth: 0.42, fov: 52 } });
-    ctx.spawn({ ...L, parent: m.knifeId, feetPosition: { x: 0, y: -0.06, z: 0 }, primitive: { kind: "cylinder", radiusTop: 0.016, radiusBottom: 0.019, height: 0.11, radialSegments: 10 }, material: { color: "#1c1d1a", roughness: 0.85 } });
-    ctx.spawn({ ...L, parent: m.knifeId, feetPosition: { x: 0, y: 0.05, z: 0 }, primitive: { kind: "box", width: 0.06, height: 0.012, depth: 0.03 }, material: { color: "#3a3b38", metalness: 0.8, roughness: 0.4 } });
-    ctx.spawn({ ...L, parent: m.knifeId, feetPosition: { x: 0, y: 0.062, z: 0 }, primitive: { kind: "cone", radius: 0.014, height: 0.17, radialSegments: 4 }, scale: { x: 1, y: 1, z: 0.25 }, material: { color: "#b8bcc0", metalness: 0.95, roughness: 0.22 } });
-    ctx.spawn({ ...L, parent: m.knifeId, feetPosition: { x: 0.05, y: -0.1, z: 0.12 }, rotation: R_ARM.rot, model: R_ARM.model });
+    ctx.spawn({ ...L, parent: m.knifeId, feetPosition: { x: 0, y: -0.06, z: 0 }, primitive: { kind: "cylinder", radiusTop: 0.015, radiusBottom: 0.018, height: 0.11, radialSegments: 10 }, material: { color: "#1c1d1a", roughness: 0.85 } });
+    ctx.spawn({ ...L, parent: m.knifeId, feetPosition: { x: 0, y: 0.05, z: 0 }, primitive: { kind: "box", width: 0.055, height: 0.01, depth: 0.026 }, material: { color: "#3a3b38", metalness: 0.8, roughness: 0.4 } });
+    ctx.spawn({ ...L, parent: m.knifeId, feetPosition: { x: 0, y: 0.06, z: 0 }, primitive: { kind: "box", width: 0.03, height: 0.13, depth: 0.005 }, material: { color: "#b8bcc0", metalness: 0.95, roughness: 0.25 } });
+    ctx.spawn({ ...L, parent: m.knifeId, feetPosition: { x: 0, y: 0.19, z: 0 }, rotation: { yaw: 45 }, primitive: { kind: "cone", radius: 0.021, height: 0.05, radialSegments: 4 }, scale: { x: 1, y: 1, z: 0.17 }, material: { color: "#b8bcc0", metalness: 0.95, roughness: 0.25 } });
+    ctx.spawn({ ...L, parent: m.knifeId, feetPosition: { x: 0.03, y: -0.04, z: 0.12 }, rotation: R_ARM.rot, model: R_ARM.model });
   }
   const k = ctx.getObject(m.knifeId); if (!k) return;
   const u = m.knifeSwing ? (now - m.knifeSwing) / 300 : 9, side = m.knifeSide ? 1 : -1;
