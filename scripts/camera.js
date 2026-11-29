@@ -9,6 +9,23 @@ export function update(ctx, dt) {
   const st = ctx.player?.state ?? {}, c = ctx.self.state
   const goal = st.dead ? 0.45 : st.crouch ? 1.05 : CAMERA.eyeHeight ?? 1.6
   c.eye = (c.eye ?? goal) + (goal - (c.eye ?? goal)) * Math.min(1, dt * 10)
+  // КАМЕРА СМЕРТИ (creator's ask, 2026-11-29): the look freezes where you last looked; the eye drifts back and up
+  // behind the thrown body (its hips bone, wherever the ragdoll carries it), still facing that frozen way
+  if (st.dead) {
+    const view0 = ctx.self.view
+    if (!c.dc) c.dc = { yaw: view0?.yaw ?? 0, pitch: Math.min(view0?.pitch ?? 0, 0.1), t: 0, at: null }
+    const d = c.dc; d.t = Math.min(1, d.t + dt / 0.8)
+    const hip = target.skeleton?.[0]?.currentWorldPosition, f = target.feetPosition
+    const body = hip && Number.isFinite(hip.x) ? hip : { x: f.x, y: f.y + 0.6, z: f.z }
+    d.at = d.at ? { x: d.at.x + (body.x - d.at.x) * Math.min(1, dt * 8), y: d.at.y + (body.y - d.at.y) * Math.min(1, dt * 8), z: d.at.z + (body.z - d.at.z) * Math.min(1, dt * 8) } : { ...body }
+    const e = d.t * d.t * (3 - 2 * d.t), back = 0.2 + 2.6 * e, up = 1.0 + 0.9 * e, pitch = d.pitch - 0.45 * e
+    const fx = -Math.sin(d.yaw), fz = -Math.cos(d.yaw)
+    ctx.self.feetPosition = { x: d.at.x - fx * back, y: d.at.y + up, z: d.at.z - fz * back }
+    ctx.self.fov = c.fov = 70
+    ctx.self.rotation = { yaw: d.yaw * RAD, pitch: pitch * RAD }
+    return
+  }
+  if (c.dc) { c.dc = null; c.eye = goal }
   const pos = target.feetPosition
   ctx.self.feetPosition = { x: pos.x, y: pos.y + c.eye, z: pos.z }
   const fovGoal = st.scoped ? 14 : st.ads ? 50 : 70
