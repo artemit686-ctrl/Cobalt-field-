@@ -479,6 +479,51 @@ izba-e1-s:
   primitive: {kind: scripted, params: {d: 5.4, hue: 120, roof: tin, state: whole, w: 6}, script: scripts/gen/village-izba.js}
   rotation: -90
   tags: [building]
+izba-e1-s-door:
+  castShadow: true
+  feetPosition: {x: 11.68, y: 1.0571728037078911, z: -46}
+  id: izba-e1-s-door
+  material: {color: oklch(0.42 0.06 60), roughness: 0.9, texture: cdn/texture-weathered-grey-wooden-planks.png}
+  physics: static
+  primitive: {depth: 0.06, height: 2.2, kind: box, width: 1.16}
+  rotation: -90
+  tags: [prop, village-break]
+izba-e1-s-door2:
+  castShadow: true
+  feetPosition: {x: 6.319999999999999, y: 1.0571728037078911, z: -44.45}
+  id: izba-e1-s-door2
+  material: {color: oklch(0.42 0.06 60), roughness: 0.9, texture: cdn/texture-weathered-grey-wooden-planks.png}
+  physics: static
+  primitive: {depth: 0.06, height: 2.15, kind: box, width: 1.06}
+  rotation: -90
+  tags: [prop, village-break]
+izba-e1-s-pane-fa:
+  castShadow: true
+  feetPosition: {x: 11.670000000000002, y: 2.107172803707891, z: -47.85}
+  id: izba-e1-s-pane-fa
+  material: {color: oklch(0.82 0.03 220 / 0.35), metalness: 0.1, opacity: 0.35, roughness: 0.05, transparent: true}
+  physics: static
+  primitive: {depth: 0.02, height: 0.76, kind: box, width: 0.8}
+  rotation: -90
+  tags: [prop, village-break]
+izba-e1-s-pane-fb:
+  castShadow: true
+  feetPosition: {x: 11.670000000000002, y: 2.107172803707891, z: -44.15}
+  id: izba-e1-s-pane-fb
+  material: {color: oklch(0.82 0.03 220 / 0.35), metalness: 0.1, opacity: 0.35, roughness: 0.05, transparent: true}
+  physics: static
+  primitive: {depth: 0.02, height: 0.76, kind: box, width: 0.8}
+  rotation: -90
+  tags: [prop, village-break]
+izba-e1-s-pane-r:
+  castShadow: true
+  feetPosition: {x: 6.329999999999999, y: 2.107172803707891, z: -47.6}
+  id: izba-e1-s-pane-r
+  material: {color: oklch(0.82 0.03 220 / 0.35), metalness: 0.1, opacity: 0.35, roughness: 0.05, transparent: true}
+  physics: static
+  primitive: {depth: 0.02, height: 0.76, kind: box, width: 0.8}
+  rotation: -90
+  tags: [prop, village-break]
 izba-e2-s:
   feetPosition: {x: 9, y: {terrain: 0}, z: -28}
   id: izba-e2-s
@@ -493,6 +538,51 @@ izba-e3-s:
   primitive: {kind: scripted, params: {d: 5.6, hue: 260, roof: tin, state: whole, w: 6}, script: scripts/gen/village-izba.js}
   rotation: -90
   tags: [building]
+izba-e3-s-door:
+  castShadow: true
+  feetPosition: {x: 11.780000000000001, y: 0.08306245485514832, z: 32}
+  id: izba-e3-s-door
+  material: {color: oklch(0.42 0.06 60), roughness: 0.9, texture: cdn/texture-weathered-grey-wooden-planks.png}
+  physics: static
+  primitive: {depth: 0.06, height: 2.2, kind: box, width: 1.16}
+  rotation: -90
+  tags: [prop, village-break]
+izba-e3-s-door2:
+  castShadow: true
+  feetPosition: {x: 6.22, y: 0.08306245485514832, z: 33.55}
+  id: izba-e3-s-door2
+  material: {color: oklch(0.42 0.06 60), roughness: 0.9, texture: cdn/texture-weathered-grey-wooden-planks.png}
+  physics: static
+  primitive: {depth: 0.06, height: 2.15, kind: box, width: 1.06}
+  rotation: -90
+  tags: [prop, village-break]
+izba-e3-s-pane-fa:
+  castShadow: true
+  feetPosition: {x: 11.77, y: 1.1330624548551482, z: 30.15}
+  id: izba-e3-s-pane-fa
+  material: {color: oklch(0.82 0.03 220 / 0.35), metalness: 0.1, opacity: 0.35, roughness: 0.05, transparent: true}
+  physics: static
+  primitive: {depth: 0.02, height: 0.76, kind: box, width: 0.8}
+  rotation: -90
+  tags: [prop, village-break]
+izba-e3-s-pane-fb:
+  castShadow: true
+  feetPosition: {x: 11.77, y: 1.1330624548551482, z: 33.85}
+  id: izba-e3-s-pane-fb
+  material: {color: oklch(0.82 0.03 220 / 0.35), metalness: 0.1, opacity: 0.35, roughness: 0.05, transparent: true}
+  physics: static
+  primitive: {depth: 0.02, height: 0.76, kind: box, width: 0.8}
+  rotation: -90
+  tags: [prop, village-break]
+izba-e3-s-pane-r:
+  castShadow: true
+  feetPosition: {x: 6.2299999999999995, y: 1.1330624548551482, z: 30.4}
+  id: izba-e3-s-pane-r
+  material: {color: oklch(0.82 0.03 220 / 0.35), metalness: 0.1, opacity: 0.35, roughness: 0.05, transparent: true}
+  physics: static
+  primitive: {depth: 0.02, height: 0.76, kind: box, width: 0.8}
+  rotation: -90
+  tags: [prop, village-break]
 izba-e4-s:
   feetPosition: {x: 9, y: {terrain: 0}, z: 46}
   id: izba-e4-s
@@ -500,6 +590,51 @@ izba-e4-s:
   primitive: {kind: scripted, params: {d: 5.4, hue: 30, roof: plank, state: burnt, w: 6.4}, script: scripts/gen/village-izba.js}
   rotation: -90
   tags: [building]
+izba-e4-s-door:
+  castShadow: true
+  feetPosition: {x: 11.68, y: 0.2723309239815896, z: 46}
+  id: izba-e4-s-door
+  material: {color: oklch(0.42 0.06 60), roughness: 0.9, texture: cdn/texture-weathered-grey-wooden-planks.png}
+  physics: static
+  primitive: {depth: 0.06, height: 2.2, kind: box, width: 1.16}
+  rotation: -90
+  tags: [prop, village-break]
+izba-e4-s-door2:
+  castShadow: true
+  feetPosition: {x: 6.32, y: 0.2723309239815896, z: 47.75}
+  id: izba-e4-s-door2
+  material: {color: oklch(0.42 0.06 60), roughness: 0.9, texture: cdn/texture-weathered-grey-wooden-planks.png}
+  physics: static
+  primitive: {depth: 0.06, height: 2.15, kind: box, width: 1.06}
+  rotation: -90
+  tags: [prop, village-break]
+izba-e4-s-pane-fa:
+  castShadow: true
+  feetPosition: {x: 11.670000000000002, y: 1.3223309239815895, z: 43.95}
+  id: izba-e4-s-pane-fa
+  material: {color: oklch(0.82 0.03 220 / 0.35), metalness: 0.1, opacity: 0.35, roughness: 0.05, transparent: true}
+  physics: static
+  primitive: {depth: 0.02, height: 0.76, kind: box, width: 0.8}
+  rotation: -90
+  tags: [prop, village-break]
+izba-e4-s-pane-fb:
+  castShadow: true
+  feetPosition: {x: 11.670000000000002, y: 1.3223309239815895, z: 48.05}
+  id: izba-e4-s-pane-fb
+  material: {color: oklch(0.82 0.03 220 / 0.35), metalness: 0.1, opacity: 0.35, roughness: 0.05, transparent: true}
+  physics: static
+  primitive: {depth: 0.02, height: 0.76, kind: box, width: 0.8}
+  rotation: -90
+  tags: [prop, village-break]
+izba-e4-s-pane-r:
+  castShadow: true
+  feetPosition: {x: 6.33, y: 1.3223309239815895, z: 44.2}
+  id: izba-e4-s-pane-r
+  material: {color: oklch(0.82 0.03 220 / 0.35), metalness: 0.1, opacity: 0.35, roughness: 0.05, transparent: true}
+  physics: static
+  primitive: {depth: 0.02, height: 0.76, kind: box, width: 0.8}
+  rotation: -90
+  tags: [prop, village-break]
 izba-m1-s:
   feetPosition: {x: -13, y: {terrain: 0}, z: -1}
   id: izba-m1-s
@@ -507,6 +642,51 @@ izba-m1-s:
   primitive: {kind: scripted, params: {d: 5.4, hue: 210, roof: plank, state: whole, w: 6}, script: scripts/gen/village-izba.js}
   rotation: 0
   tags: [building]
+izba-m1-s-door:
+  castShadow: true
+  feetPosition: {x: -13, y: -0.6351630778037537, z: -3.68}
+  id: izba-m1-s-door
+  material: {color: oklch(0.42 0.06 60), roughness: 0.9, texture: cdn/texture-weathered-grey-wooden-planks.png}
+  physics: static
+  primitive: {depth: 0.06, height: 2.2, kind: box, width: 1.16}
+  rotation: 0
+  tags: [prop, village-break]
+izba-m1-s-door2:
+  castShadow: true
+  feetPosition: {x: -11.45, y: -0.6351630778037537, z: 1.6800000000000002}
+  id: izba-m1-s-door2
+  material: {color: oklch(0.42 0.06 60), roughness: 0.9, texture: cdn/texture-weathered-grey-wooden-planks.png}
+  physics: static
+  primitive: {depth: 0.06, height: 2.15, kind: box, width: 1.06}
+  rotation: 0
+  tags: [prop, village-break]
+izba-m1-s-pane-fa:
+  castShadow: true
+  feetPosition: {x: -14.85, y: 0.41483692219624624, z: -3.6700000000000004}
+  id: izba-m1-s-pane-fa
+  material: {color: oklch(0.82 0.03 220 / 0.35), metalness: 0.1, opacity: 0.35, roughness: 0.05, transparent: true}
+  physics: static
+  primitive: {depth: 0.02, height: 0.76, kind: box, width: 0.8}
+  rotation: 0
+  tags: [prop, village-break]
+izba-m1-s-pane-fb:
+  castShadow: true
+  feetPosition: {x: -11.15, y: 0.41483692219624624, z: -3.6700000000000004}
+  id: izba-m1-s-pane-fb
+  material: {color: oklch(0.82 0.03 220 / 0.35), metalness: 0.1, opacity: 0.35, roughness: 0.05, transparent: true}
+  physics: static
+  primitive: {depth: 0.02, height: 0.76, kind: box, width: 0.8}
+  rotation: 0
+  tags: [prop, village-break]
+izba-m1-s-pane-r:
+  castShadow: true
+  feetPosition: {x: -14.6, y: 0.41483692219624624, z: 1.6700000000000004}
+  id: izba-m1-s-pane-r
+  material: {color: oklch(0.82 0.03 220 / 0.35), metalness: 0.1, opacity: 0.35, roughness: 0.05, transparent: true}
+  physics: static
+  primitive: {depth: 0.02, height: 0.76, kind: box, width: 0.8}
+  rotation: 0
+  tags: [prop, village-break]
 izba-m2-s:
   feetPosition: {x: 13, y: {terrain: 0}, z: -1}
   id: izba-m2-s
@@ -514,6 +694,51 @@ izba-m2-s:
   primitive: {kind: scripted, params: {d: 5.4, hue: 140, roof: tin, state: whole, w: 6}, script: scripts/gen/village-izba.js}
   rotation: 0
   tags: [building]
+izba-m2-s-door:
+  castShadow: true
+  feetPosition: {x: 13, y: 0.31963211272799325, z: -3.68}
+  id: izba-m2-s-door
+  material: {color: oklch(0.42 0.06 60), roughness: 0.9, texture: cdn/texture-weathered-grey-wooden-planks.png}
+  physics: static
+  primitive: {depth: 0.06, height: 2.2, kind: box, width: 1.16}
+  rotation: 0
+  tags: [prop, village-break]
+izba-m2-s-door2:
+  castShadow: true
+  feetPosition: {x: 14.55, y: 0.31963211272799325, z: 1.6800000000000002}
+  id: izba-m2-s-door2
+  material: {color: oklch(0.42 0.06 60), roughness: 0.9, texture: cdn/texture-weathered-grey-wooden-planks.png}
+  physics: static
+  primitive: {depth: 0.06, height: 2.15, kind: box, width: 1.06}
+  rotation: 0
+  tags: [prop, village-break]
+izba-m2-s-pane-fa:
+  castShadow: true
+  feetPosition: {x: 11.15, y: 1.3696321127279931, z: -3.6700000000000004}
+  id: izba-m2-s-pane-fa
+  material: {color: oklch(0.82 0.03 220 / 0.35), metalness: 0.1, opacity: 0.35, roughness: 0.05, transparent: true}
+  physics: static
+  primitive: {depth: 0.02, height: 0.76, kind: box, width: 0.8}
+  rotation: 0
+  tags: [prop, village-break]
+izba-m2-s-pane-fb:
+  castShadow: true
+  feetPosition: {x: 14.85, y: 1.3696321127279931, z: -3.6700000000000004}
+  id: izba-m2-s-pane-fb
+  material: {color: oklch(0.82 0.03 220 / 0.35), metalness: 0.1, opacity: 0.35, roughness: 0.05, transparent: true}
+  physics: static
+  primitive: {depth: 0.02, height: 0.76, kind: box, width: 0.8}
+  rotation: 0
+  tags: [prop, village-break]
+izba-m2-s-pane-r:
+  castShadow: true
+  feetPosition: {x: 11.4, y: 1.3696321127279931, z: 1.6700000000000004}
+  id: izba-m2-s-pane-r
+  material: {color: oklch(0.82 0.03 220 / 0.35), metalness: 0.1, opacity: 0.35, roughness: 0.05, transparent: true}
+  physics: static
+  primitive: {depth: 0.02, height: 0.76, kind: box, width: 0.8}
+  rotation: 0
+  tags: [prop, village-break]
 izba-w1-s:
   feetPosition: {x: -9, y: {terrain: 0}, z: -40}
   id: izba-w1-s
@@ -521,6 +746,51 @@ izba-w1-s:
   primitive: {kind: scripted, params: {d: 5.4, hue: 230, roof: plank, state: whole, w: 6}, script: scripts/gen/village-izba.js}
   rotation: 90
   tags: [building]
+izba-w1-s-door:
+  castShadow: true
+  feetPosition: {x: -11.68, y: 0.7853904652149309, z: -40}
+  id: izba-w1-s-door
+  material: {color: oklch(0.42 0.06 60), roughness: 0.9, texture: cdn/texture-weathered-grey-wooden-planks.png}
+  physics: static
+  primitive: {depth: 0.06, height: 2.2, kind: box, width: 1.16}
+  rotation: 90
+  tags: [prop, village-break]
+izba-w1-s-door2:
+  castShadow: true
+  feetPosition: {x: -6.319999999999999, y: 0.7853904652149309, z: -41.55}
+  id: izba-w1-s-door2
+  material: {color: oklch(0.42 0.06 60), roughness: 0.9, texture: cdn/texture-weathered-grey-wooden-planks.png}
+  physics: static
+  primitive: {depth: 0.06, height: 2.15, kind: box, width: 1.06}
+  rotation: 90
+  tags: [prop, village-break]
+izba-w1-s-pane-fa:
+  castShadow: true
+  feetPosition: {x: -11.670000000000002, y: 1.8353904652149309, z: -38.15}
+  id: izba-w1-s-pane-fa
+  material: {color: oklch(0.82 0.03 220 / 0.35), metalness: 0.1, opacity: 0.35, roughness: 0.05, transparent: true}
+  physics: static
+  primitive: {depth: 0.02, height: 0.76, kind: box, width: 0.8}
+  rotation: 90
+  tags: [prop, village-break]
+izba-w1-s-pane-fb:
+  castShadow: true
+  feetPosition: {x: -11.670000000000002, y: 1.8353904652149309, z: -41.85}
+  id: izba-w1-s-pane-fb
+  material: {color: oklch(0.82 0.03 220 / 0.35), metalness: 0.1, opacity: 0.35, roughness: 0.05, transparent: true}
+  physics: static
+  primitive: {depth: 0.02, height: 0.76, kind: box, width: 0.8}
+  rotation: 90
+  tags: [prop, village-break]
+izba-w1-s-pane-r:
+  castShadow: true
+  feetPosition: {x: -6.329999999999999, y: 1.8353904652149309, z: -38.4}
+  id: izba-w1-s-pane-r
+  material: {color: oklch(0.82 0.03 220 / 0.35), metalness: 0.1, opacity: 0.35, roughness: 0.05, transparent: true}
+  physics: static
+  primitive: {depth: 0.02, height: 0.76, kind: box, width: 0.8}
+  rotation: 90
+  tags: [prop, village-break]
 izba-w2-s:
   feetPosition: {x: -9, y: {terrain: 0}, z: -22}
   id: izba-w2-s
@@ -528,6 +798,51 @@ izba-w2-s:
   primitive: {kind: scripted, params: {d: 5.6, hue: 150, roof: tin, state: burnt, w: 6.4}, script: scripts/gen/village-izba.js}
   rotation: 90
   tags: [building]
+izba-w2-s-door:
+  castShadow: true
+  feetPosition: {x: -11.780000000000001, y: -0.2318453852080613, z: -22}
+  id: izba-w2-s-door
+  material: {color: oklch(0.42 0.06 60), roughness: 0.9, texture: cdn/texture-weathered-grey-wooden-planks.png}
+  physics: static
+  primitive: {depth: 0.06, height: 2.2, kind: box, width: 1.16}
+  rotation: 90
+  tags: [prop, village-break]
+izba-w2-s-door2:
+  castShadow: true
+  feetPosition: {x: -6.22, y: -0.2318453852080613, z: -23.75}
+  id: izba-w2-s-door2
+  material: {color: oklch(0.42 0.06 60), roughness: 0.9, texture: cdn/texture-weathered-grey-wooden-planks.png}
+  physics: static
+  primitive: {depth: 0.06, height: 2.15, kind: box, width: 1.06}
+  rotation: 90
+  tags: [prop, village-break]
+izba-w2-s-pane-fa:
+  castShadow: true
+  feetPosition: {x: -11.77, y: 0.8181546147919386, z: -19.95}
+  id: izba-w2-s-pane-fa
+  material: {color: oklch(0.82 0.03 220 / 0.35), metalness: 0.1, opacity: 0.35, roughness: 0.05, transparent: true}
+  physics: static
+  primitive: {depth: 0.02, height: 0.76, kind: box, width: 0.8}
+  rotation: 90
+  tags: [prop, village-break]
+izba-w2-s-pane-fb:
+  castShadow: true
+  feetPosition: {x: -11.77, y: 0.8181546147919386, z: -24.05}
+  id: izba-w2-s-pane-fb
+  material: {color: oklch(0.82 0.03 220 / 0.35), metalness: 0.1, opacity: 0.35, roughness: 0.05, transparent: true}
+  physics: static
+  primitive: {depth: 0.02, height: 0.76, kind: box, width: 0.8}
+  rotation: 90
+  tags: [prop, village-break]
+izba-w2-s-pane-r:
+  castShadow: true
+  feetPosition: {x: -6.2299999999999995, y: 0.8181546147919386, z: -20.2}
+  id: izba-w2-s-pane-r
+  material: {color: oklch(0.82 0.03 220 / 0.35), metalness: 0.1, opacity: 0.35, roughness: 0.05, transparent: true}
+  physics: static
+  primitive: {depth: 0.02, height: 0.76, kind: box, width: 0.8}
+  rotation: 90
+  tags: [prop, village-break]
 izba-w3-s:
   feetPosition: {x: -9, y: {terrain: 0}, z: 30}
   id: izba-w3-s
@@ -535,6 +850,51 @@ izba-w3-s:
   primitive: {kind: scripted, params: {d: 5.4, hue: 200, roof: plank, state: whole, w: 6}, script: scripts/gen/village-izba.js}
   rotation: 90
   tags: [building]
+izba-w3-s-door:
+  castShadow: true
+  feetPosition: {x: -11.68, y: -0.09167730210958967, z: 30}
+  id: izba-w3-s-door
+  material: {color: oklch(0.42 0.06 60), roughness: 0.9, texture: cdn/texture-weathered-grey-wooden-planks.png}
+  physics: static
+  primitive: {depth: 0.06, height: 2.2, kind: box, width: 1.16}
+  rotation: 90
+  tags: [prop, village-break]
+izba-w3-s-door2:
+  castShadow: true
+  feetPosition: {x: -6.319999999999999, y: -0.09167730210958967, z: 28.45}
+  id: izba-w3-s-door2
+  material: {color: oklch(0.42 0.06 60), roughness: 0.9, texture: cdn/texture-weathered-grey-wooden-planks.png}
+  physics: static
+  primitive: {depth: 0.06, height: 2.15, kind: box, width: 1.06}
+  rotation: 90
+  tags: [prop, village-break]
+izba-w3-s-pane-fa:
+  castShadow: true
+  feetPosition: {x: -11.670000000000002, y: 0.9583226978904102, z: 31.85}
+  id: izba-w3-s-pane-fa
+  material: {color: oklch(0.82 0.03 220 / 0.35), metalness: 0.1, opacity: 0.35, roughness: 0.05, transparent: true}
+  physics: static
+  primitive: {depth: 0.02, height: 0.76, kind: box, width: 0.8}
+  rotation: 90
+  tags: [prop, village-break]
+izba-w3-s-pane-fb:
+  castShadow: true
+  feetPosition: {x: -11.670000000000002, y: 0.9583226978904102, z: 28.15}
+  id: izba-w3-s-pane-fb
+  material: {color: oklch(0.82 0.03 220 / 0.35), metalness: 0.1, opacity: 0.35, roughness: 0.05, transparent: true}
+  physics: static
+  primitive: {depth: 0.02, height: 0.76, kind: box, width: 0.8}
+  rotation: 90
+  tags: [prop, village-break]
+izba-w3-s-pane-r:
+  castShadow: true
+  feetPosition: {x: -6.329999999999999, y: 0.9583226978904102, z: 31.6}
+  id: izba-w3-s-pane-r
+  material: {color: oklch(0.82 0.03 220 / 0.35), metalness: 0.1, opacity: 0.35, roughness: 0.05, transparent: true}
+  physics: static
+  primitive: {depth: 0.02, height: 0.76, kind: box, width: 0.8}
+  rotation: 90
+  tags: [prop, village-break]
 izba-w4-s:
   feetPosition: {x: -9, y: {terrain: 0}, z: 44}
   id: izba-w4-s
