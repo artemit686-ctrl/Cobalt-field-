@@ -45,7 +45,7 @@ bpy.context.view_layer.objects.active = arm
 bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
 # ---------- arms material lift: black camo/glove must read from the eye (albedo ~0.08-0.12 linear, roughness 0.7, faint sheen)
 import numpy as _np
-_LIFT = {"sleeve": 0.06, "glove": 0.05}   # linear means: x3.8 read near-white in the eye proof; ~x2 keeps it black-camo yet readable
+_LIFT = {"sleeve": 0.045, "glove": 0.04}   # linear means: x3.8 read near-white in the eye proof; ~x2 keeps it black-camo yet readable
 for _m in {s.material for o in amesh for s in o.material_slots if s.material}:
     _k = next((k for k in _LIFT if k in _m.name.lower()), None)
     if not _k or not _m.use_nodes: continue
@@ -65,7 +65,7 @@ for _m in {s.material for o in amesh for s in o.material_slots if s.material}:
     for _ln in list(_rl):
         if _ln.from_node.type == "SEPARATE_COLOR" or _ln.from_node.type == "SEPRGB": _m.node_tree.links.remove(_ln)
     for _nm in ("Sheen Weight", "Sheen"):
-        if _nm in _bs.inputs: _bs.inputs[_nm].default_value = 0.2; break
+        if _nm in _bs.inputs: _bs.inputs[_nm].default_value = 0.06; break
     if "Sheen Roughness" in _bs.inputs: _bs.inputs["Sheen Roughness"].default_value = 0.6
 for o in amesh:
     o.parent = arm; o.matrix_parent_inverse = Matrix.Identity(4)

@@ -79,3 +79,11 @@ for w in ("pm", "glock"):
             k[1]["o"] = [-0.01, -0.07, 0.01]
     json.dump(c, open(f"{w}.json", "w"), indent=1)
 print("ok9")
+# pass 8 (steer): the fresh mag is fetched just under the grip, so the left hand never leaves the frame
+for w in ("pm", "glock"):
+    c = json.load(open(f"{w}.json")); r = c["clips"]["reload"]
+    for k in r["L"]:
+        if isinstance(k[1], dict) and k[1].get("p") == "vestL":
+            k[1] = {"p": "magL", "o": [-0.07, -0.19, 0.04] if k[0] < 0.45 else [-0.065, -0.17, 0.035]}
+    json.dump(c, open(f"{w}.json", "w"), indent=1)
+print("ok10")
