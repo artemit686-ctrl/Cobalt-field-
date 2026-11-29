@@ -59,8 +59,8 @@ export const ears = {
     if (p.act === "follow") { s.follow = { id: p.by, until: now + FOLLOW_MS }; return; }
     if (p.act === "stay" || p.act === "stand") { s.follow = null; return; }
     const A = ACTS[p.act]; if (!A) return;
-    if (s.sat) { const c = SEATED[p.act]; if (!c) return; ctx.self.anim.act = { clip: c, loop: "loop", weight: 7, blendIn: 0.25 }; s.actUntil = now + A.sec * 1000; return; }
-    if (s.seat) standUp(ctx); // asked to dance on the way: she forgets the bench
+    if (s.sat && SEATED[p.act]) { const c = SEATED[p.act]; ctx.self.anim.act = { clip: c, loop: "loop", weight: 7, blendIn: 0.25 }; s.actUntil = now + A.sec * 1000; return; }
+    if (s.seat) standUp(ctx); // a dance, a bow, a flip: she gets up off the bench (or forgets it on the way) and plays it
     ctx.self.anim.act = { clip: A.clip, loop: "loop", weight: 6, blendIn: 0.25 };
     s.actUntil = now + A.sec * 1000;
   },
