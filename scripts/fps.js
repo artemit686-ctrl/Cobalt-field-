@@ -735,6 +735,14 @@ export function update(ctx, dt) {
     const tp = ctx.getObject(ctx.self.id + "/gun"); if (tp && tp.visible !== false) tp.visible = false;
     if (!m.lobbyHands) { m.lobbyHands = true; ctx.self.bones = null; } m.tpWeapon = null;
     if (s.dead) { s.dead = false; s.hp = C.hp; standUp(ctx.self); }
+    // ПОСАДКА: the doors closed with me at them: the train takes me into the fight (its map, 3 на 3; together online, alone vs bots)
+    const B = ctx.place.state?.board;
+    if (B && B.at !== m.boarded && ctx.now() - B.at < 4000 && B.riders?.includes(ctx.self.id)) {
+      m.boarded = B.at;
+      ctx.emit("screenFlash", { color: "#000000", duration: 0.9, intensity: 1 }, { audience: { player: ctx.self.id } });
+      s.sel = { ...(s.sel ?? {}), map: B.map, mode: "tdm3", online: !!B.online, page: null };
+      goFight(ctx);
+    }
     return;
   } else if (m.lobbyHands) { m.lobbyHands = false; ctx.self.bones = holdBones(ctx.self.id, { Spine1: { visibleInFirstPerson: false }, "mixamorig:Spine1": { visibleInFirstPerson: false }, Spine01: { visibleInFirstPerson: false } }); const tp = ctx.getObject(ctx.self.id + "/gun"); if (tp) tp.visible = true; }
   // the rifle others see on my body follows the weapon in my hands
