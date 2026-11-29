@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "basedOnSpecVersion": 640,
-  "updatedAt": "2026-11-29T14:16:24.815Z",
+  "basedOnSpecVersion": 642,
+  "updatedAt": "2026-11-29T14:22:27.618Z",
   "summary": "Cobalt Field is a multiplayer first-person team shooter with a shared Cobalt metro lobby, shared combat maps, ephemeral solo bot arenas and a firing range. Players enter through the lobby; fps.js owns player combat and interactions, referee.js/bots.js run matches, and ui.js presents HUD and menus. A shared soldier template and libraries serve first-person weapon handling and third-person combat presentation, including a crouch pose layered over movement clips.",
   "scriptPaths": [],
   "places": [
@@ -44,7 +44,7 @@
   ],
   "ownership": [
     "scripts/fps.js - owns player weapon/ammo inventory, recoil/reload/fire, bomb inventory/money/shop/armor/nade selection, hitscan, respawn/travel and console; emits player gunshot and periodic wall-echo sounds using lib/fx.js data.",
-    "scripts/fps.js - owns XP/ranks/daily tasks and lobby emotes/knife suppression; creates/collects weapon drops, selects nearby pickups, schedules killer-perspective replay (range deaths do not drop weapons), and owns console wh state and foe snapshots.",
+    "scripts/fps.js - owns XP/ranks/daily tasks and lobby emotes/knife suppression; creates/collects weapon drops, selects nearby pickups, schedules killer-perspective replay (range deaths do not drop weapons), and owns console wh state and foe…",
     "scripts/fps.js - tracks nearby lobby benches and Arina in player.state.nearBench/nearNpc; owns player bench reservation/model/return-position and npcOpen/npcBusy/npcLog conversation state.",
     "scripts/camera.js - owns camera self.state eye/recoil/zoom and tp transition; tp eases to/from third-person during player emote, raycast-limits camera distance and controls hideLocalPlayer for that view.",
     "scripts/lib/extras.js - owns shared weapon-drop payload/reach and weapon stats/name lookup, daily-task helpers, sandbag row damage/repair and knife tuning/effects.",
@@ -54,7 +54,7 @@
   ],
   "flows": [
     "world.config.yaml defaultPlace lobby and templates/player.js → fps.js onSpawn/update: fresh visits start in the metro; fps.js routes players there when needed; engine.behaviors → arrival.js onArrive/onLeave.",
-    "world.config.yaml player → templates/player.js → humanoid-locomotion.js, player.js and fps.js; configured actions/axes drive movement, combat, console, touch, menu and bench interactions. player.js writes player.state.crouch from input; humanoid-locomotion.js applies the crouched body pose, camera.js lowers the eye, and bots.js/fps.js use crouch in combat.",
+    "world.config.yaml player → templates/player.js → humanoid-locomotion.js, player.js and fps.js; configured actions/axes drive movement, combat, console, touch, menu and bench interactions. player.js writes player.state.crouch from input; humanoid-locomotion.js reads it to pose the body and held gun.",
     "world.config.yaml controls.active → scripts/controls.js → menu/gameplay touch surface; ui.js pad edits arrive as pad actions and player.js persists player.state.pad.",
     "places/lobby/sim.js reads maps.yml/modes.yml and selects an allowed ready map/mode for each train arrival; place.state.trains stores route/phase and door-zone riders inform signs/UI.",
     "places/lobby/sim.js samples riders as doors close and writes place.state.board {id,map,mode,at,riders,online}; fps.js consumes fresh events per rider and routes solo visitors to <map>-solo or groups to shared combat maps.",
@@ -74,7 +74,7 @@
     "scripts/gen/props.js wall kind and perimeter-wall objects in main/main-solo - merged slab/cap/inside pilasters form perimeter runs; trim and wreck/barrel details vary by LOD.",
     "scripts/gen/mirage-kit.js - reusable dusty-town architecture and streetscape for mirage and mirage-solo, varied by structure/placement.",
     "scripts/gen/metro-kit.js - procedural station/train geometry and colliders reused by lobby placements; train animation and track placement vary.",
-    "art/fp-arms-rig/build.py, make_cfgs.py, cfg_<gun>.py and per-gun JSON - generate weapon-specific first-person rigs varied by hip/shoulder offsets, poses and reload/inspect tracks; scripts/lib/hold.js maps the corresponding third-person weapons. humanoid-locomotion.js layers the shared bent-leg crouch pose and aiming arms over gait clips."
+    "art/fp-arms-rig/build.py, make_cfgs.py, cfg_<gun>.py and per-gun JSON - generate weapon-specific first-person rigs varied by hip/shoulder offsets, poses and reload/inspect tracks; sniper.json now places the left support hand on the forend and right hand on the bolt knob, with a left shoulder offset. scripts/lib/hold.js maps the corresponding third-person weapons."
   ],
   "probableOrphans": [
     "scripts/gen/rifle.js - procedural third-person rifle geometry has no active caller; player/bot children use authored weapon models.",
@@ -88,7 +88,7 @@
     "Lobby train state is place.state.trains and boarding events are place.state.board per rider/timestamp; train IDs, rider-sign child IDs, scene track directions and the board face ray/button bounds must remain aligned with fps.js and lobby sim.",
     "Player and attendant bench seating share <benchId>:<0|1|2> among three offsets [-0.72,0,0.72]; player emote and attendant state.benchSeat both count as occupied; transfers/departures must release reservations.",
     "Crouch pose is applied by humanoid-locomotion.js to state.crouch: bent legs, Hips sink of 0.45 m, aiming upper-body clip, left-hand reach and gun feetPosition change together; restore the saved left-hand reach and standing gun pose when crouch ends.",
-    "Damage feedback contract: fps.js, bots.js and grenade.js write victim.state.hitAt/hitDmg and where applicable hitFrom; hitDmg is actual HP lost. Keep weapon IDs aligned across combat.yml, shop.yml, fps.js, extras.js, UI, hold.js and authored weapon rigs."
+    "Damage feedback contract: fps.js, bots.js and grenade.js write victim.state.hitAt/hitDmg and where applicable hitFrom; hitDmg is actual HP lost. Keep weapon IDs aligned across combat.yml, shop.yml, fps.js, extras.js, UI, hold.js and authored rigs."
   ],
-  "basedOnManifest": "b881edce6dc58da23d3265ea368a34d65d622c7876723eec2c44127bd71625ba"
+  "basedOnManifest": "4a1a8e71eb4f79a5d9fdacc75d95adcde647f4104e171358b3aebdcf17398066"
 }
