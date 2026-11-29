@@ -16,7 +16,7 @@ atmosphere:
     near: 35
     color: oklch(0.62 0.02 240)
   look:
-    script: scripts/look-default.js
+    script: scripts/look-ultra.js
     params:
       bloomStrength: 0 # no glow pass: the phone's GPU keeps the time
   moon:

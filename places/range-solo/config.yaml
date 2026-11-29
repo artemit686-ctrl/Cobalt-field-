@@ -8,7 +8,7 @@ atmosphere:
     far: 260
     color: oklch(0.74 0.03 230)
   look:
-    script: scripts/look-default.js
+    script: scripts/look-ultra.js
     params:
       bloomStrength: 0
   sky:

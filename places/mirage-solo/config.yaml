@@ -10,7 +10,7 @@ atmosphere:
     far: 220
     color: oklch(0.85 0.04 80)
   look:
-    script: scripts/look-default.js
+    script: scripts/look-ultra.js
     params:
       bloomStrength: 0 # no glow pass: the tablet's GPU keeps the time
   sky:
