@@ -7,7 +7,7 @@ G = {"__file__": f"{D}/make_cfgs.py"}; exec(src, G)
 Z, F, rifle, scale, common = G["Z"], G["F"], G["rifle"], G["scale"], G["common"]
 SEC = 2.4
 A = dict(body="3540849234264bf3e438eef3aa01495c7b4d7cad7b1842c95fa83dcf4e97bd74", mag="5c23455365778861a09f3bc474bac62e902bde94e1ef49ec4715557de5f27d9e",
-         barrels="6ec6036ec1e59556b577137a2bc7cadfb1365ea415e3e2be5e7c39d2e5bd3d4c", hip=[0.1, -0.072, 0.2],
+         barrels="6ec6036ec1e59556b577137a2bc7cadfb1365ea415e3e2be5e7c39d2e5bd3d4c", hip=[0.12, -0.092, 0.3],
          poses={"gripR": {"c": [0.02, -0.055, 0.058], "d": [0, -0.34, -0.94], "n": [-1, 0, 0]},
                 "foreL": {"c": [0.0, -0.01, -0.2], "d": [0.9, 0, -0.4], "n": [0, 1, 0]},
                 "magL": common([-0.012, 0.05, -0.08]),
