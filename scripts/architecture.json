@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "basedOnSpecVersion": 494,
-  "updatedAt": "2026-11-29T10:24:21.282Z",
+  "basedOnSpecVersion": 500,
+  "updatedAt": "2026-11-29T10:38:54.002Z",
   "summary": "Cobalt Field is a multiplayer first-person team shooter with a shared metro lobby, shared combat maps, ephemeral solo bot arenas and a firing range. world.config.yaml enters players through the lobby; fps.js owns player combat and progression, referee.js/bots.js run matches, and ui.js presents the HUD, shop, menus and touch controls. Weapon presentation combines fps.js first-person rigs with shared third-person helpers and authored weapon assets.",
   "scriptPaths": [],
   "places": [
@@ -73,7 +73,7 @@
     "scripts/gen/props.js wall kind and perimeter-wall objects in main/main-solo - merged slab/cap/inside pilasters form perimeter runs; trim and wreck/barrel details vary by LOD.",
     "scripts/gen/mirage-kit.js - reusable dusty-town architecture and streetscape for mirage and mirage-solo, varied by structure/placement.",
     "scripts/gen/metro-kit.js - procedural station/train geometry and colliders reused by lobby placements; train animation and track placement vary.",
-    "art/fp-arms-rig/build.py plus make_cfgs.py, cfg_*.py and per-gun JSON - builds weapon-specific first-person arm/gun rigs; configs tune grip/shoulders and reload/inspect poses, and build.py now nudges shoulders and iteratively pushes hands out of gun surfaces across clip frames."
+    "art/fp-arms-rig/build.py and make_cfgs.py with cfg_*.py/per-gun JSON - generate weapon-specific first-person arms and animations; AK74/MP5/Saiga gain close-reach shoulder pose/offsets, while PKM/KSVK configs tune reload and inspect hand poses."
   ],
   "probableOrphans": [
     "scripts/gen/rifle.js - procedural third-person rifle geometry has no active caller; player/bot children use authored weapon models.",
@@ -87,7 +87,7 @@
     "Lobby train state is place.state.trains; boarding events are place.state.board and fps.js consumes them by timestamp per player. Train IDs, rider-sign child IDs and scene track directions must stay aligned.",
     "Damage feedback contract: fps.js, bots.js and grenade.js write victim.state.hitAt/hitDmg and where applicable hitFrom; hitDmg is actual HP lost. lastBy carries killer/weapon and badges into referee feed/UI.",
     "Keep weapon IDs aligned across combat.yml, shop.yml, fps.js, extras.js, UI, hold.js and authored assets; sniper and ksvk are scoped, obrez is semi-auto multi-pellet, and only sniper has a bolt-cycle timer.",
-    "art/fp-arms-rig/build.py fits per-gun JSON poses using shoulder/SHOFF offsets and resolves arm penetration against the gun over clip frames (smoothed pushes); NORESOLVE bypasses that pass, while CHECK/EXPORT and check.py's ray-parity checks remain part of the rig workflow."
+    "art/fp-arms-rig/build.py applies clip shL offsets on top of SHOFF, then iteratively resolves arm/gun penetration for up to six rounds with a 4 mm clearance threshold; cfg_pkm.py and cfg_ksvk.py also customize reload/inspect poses."
   ],
-  "basedOnManifest": "632bfabe637b77fe75a7e7fce0e879b3621d4aa72b7b8e11bd41ee3134da5820"
+  "basedOnManifest": "9f20ccba1a27ce0e2233dbe1cdb71ecc0c433f04762937223c3e741e11df55ec"
 }
