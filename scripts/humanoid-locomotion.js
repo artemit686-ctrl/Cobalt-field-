@@ -378,7 +378,7 @@ export function update(ctx, dt) {
   const swim = ctx.self.liquid?.swimming === true
   const g = air || swim ? 0.001 : 1 // the gait's share: whole on the ground, none in the air or the water
   if (!theirPose) {
-    ctx.self.anim.idle = { clip: clips.idle || 'Idle', loop: 'loop', weight: Math.max(0.001, idleWeight * g), blendIn: 0.15 }
+    ctx.self.anim.idle = { clip: (ctx.self.tags?.includes?.('helper') || String(ctx.place.mintedFrom ?? ctx.place.id ?? '') === 'lobby') ? 'cdn/clip-idle-loop.glb' : (clips.idle || 'Idle'), loop: 'loop', weight: Math.max(0.001, idleWeight * g), blendIn: 0.15 }
     ctx.self.anim.walk = { clip: walkClip, loop: 'loop', weight: Math.max(0.001, walkShare * g), speed: walkRate, blendIn: 0.15 }
     ctx.self.anim.run = { clip: runClip, loop: 'loop', weight: rung === 'run' ? g : 0.001, speed: runRate, blendIn: 0.15 }
     if (hasSprint) ctx.self.anim.sprint = { clip: sprintClip, loop: 'loop', weight: rung === 'sprint' ? g : 0.001, speed: sprintRate, blendIn: 0.15 }
