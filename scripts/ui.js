@@ -104,7 +104,7 @@ function mainMenu(ctx, P, people, s) {
       <div style="width:220px;height:2px;background:linear-gradient(90deg,oklch(0.72 0.17 30),transparent);margin:1vh 0 2.2vh"></div>
       <div class="mm-btns">${inFight ? btn("▶ ПРОДОЛЖИТЬ", `onpointerdown="padDown(event,'play')" onpointerup="padUp(event,'play')" onpointercancel="padUp(event,'play')"`, true) + btn("⚔ СМЕНИТЬ РЕЖИМ", pick({ page: "type" })) : btn("▶ ИГРАТЬ", pick({ page: "type" }), true)}
       ${btn("🎨 СКИНЫ", pick({ page: "skins" }))}
-      ${btn(`🎯 ПОМОЩЬ В ПРИЦЕЛЕ: ${s.aimAssist === false ? "ВЫКЛ" : "ВКЛ"}`, pick({ aimAssist: s.aimAssist === false }))}
+      ${btn(`🎯 ПОМОЩЬ В ПРИЦЕЛЕ: ${s.aimAssist === false ? "ВЫКЛ" : s.aimAssist === "max" ? "999 🔥" : "ВКЛ"}`, pick({ aimAssist: s.aimAssist === false ? true : s.aimAssist === "max" ? false : "max" }))}
       ${btn("⚙ КНОПКИ", `onclick="padDown(event,'play');padUp(event,'play');padSet({ edit: true })"`)}
       ${btn("⌨ КЛАВИШИ", `onclick="padSet({ keys: true })"`)}
       ${btn("⛶ ЭКРАН", FS)}</div>

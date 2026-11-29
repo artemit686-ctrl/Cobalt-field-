@@ -476,16 +476,17 @@ function sniperPose(ctx, s, m, now) {
 // ПОМОЩЬ В ПРИЦЕЛЕ (creator's ask, 2026-11-29): a toggle in the menu, on by default. Her picks: a target inside 3° (5° in the sight,
 // or 0.7 m off the line up close) bends the shot to its chest; the red dot pulls 60% onto it; each shot pulls the look 25% toward it.
 const AA = { cone: 3, coneAds: 5, reach: 0.7, snap: 0.6, track: 0.25, spread: 0.35 };
+const AA999 = { cone: 70, coneAds: 70, reach: 50, snap: 1, track: 1, spread: 0 }; // "999 мощности, по приколу" (creator, 2026-11-29): the head, from anywhere in front
 function assistTarget(ctx, ray, s, ads, range) {
   if (s.aimAssist === false || !ray) return null;
-  const o = ray.origin, d = ray.direction; let best = null, bestA = Infinity;
+  const max = s.aimAssist === "max", A = max ? AA999 : AA, o = ray.origin, d = ray.direction; let best = null, bestA = Infinity;
   for (const r of ctx.query({ anyTags: ["bot", "player", "dummy"], center: o, radius: range })) {
     if (r.id === ctx.self.id || r.state?.dead || (s.team && r.state?.team === s.team)) continue;
     const f = r.feetPosition; if (!f) continue;
-    const c = { x: f.x - o.x, y: f.y + (r.state?.crouch ? 0.9 : 1.25) - o.y, z: f.z - o.z }, l = Math.hypot(c.x, c.y, c.z);
+    const c = { x: f.x - o.x, y: f.y + (max ? (r.state?.crouch ? 1.12 : 1.62) : r.state?.crouch ? 0.9 : 1.25) - o.y, z: f.z - o.z }, l = Math.hypot(c.x, c.y, c.z);
     if (l < 0.5) continue;
     const a = Math.acos(Math.max(-1, Math.min(1, (c.x * d.x + c.y * d.y + c.z * d.z) / l))) * 180 / Math.PI;
-    const lim = Math.min(9, Math.max(ads ? AA.coneAds : AA.cone, Math.atan(AA.reach / l) * 180 / Math.PI));
+    const lim = Math.min(max ? 70 : 9, Math.max(ads ? A.coneAds : A.cone, Math.atan(A.reach / l) * 180 / Math.PI));
     if (a < lim && a < bestA) { bestA = a; best = { x: c.x / l, y: c.y / l, z: c.z / l }; }
   }
   return best;
@@ -536,7 +537,7 @@ export function onInput(ctx, input) {
   // the main menu: nothing but ИГРАТЬ (Enter) answers until it closes
   if (s.menu !== false) {
     // the menu's pages: ИГРАТЬ → полигон или мультиплеер → режим → карта → В БОЙ (creator's ask)
-    if (input.pressed.pick) { const d = input.actionData?.pick ?? {}; if (d.aimAssist != null) { s.aimAssist = !!d.aimAssist; return; } s.sel = { ...(s.sel ?? {}), ...d }; }
+    if (input.pressed.pick) { const d = input.actionData?.pick ?? {}; if (d.aimAssist != null) { s.aimAssist = d.aimAssist === "max" ? "max" : !!d.aimAssist; return; } s.sel = { ...(s.sel ?? {}), ...d }; }
     if (input.pressed.play) { if (s.pick && s.team) s.menu = false; else s.sel = { ...(s.sel ?? {}), page: "type" }; } // Enter: back into a running fight, else the choice
     if (input.pressed.go) goFight(ctx);
     if (input.pressed.skin) { const d = input.actionData?.skin ?? {}; if (d.w) s.skins = { ...(s.skins ?? {}), [d.w]: d.k ?? null }; }
@@ -574,7 +575,7 @@ export function onInput(ctx, input) {
   if ((P.phase ?? "waiting") === "waiting" || P.phase === "over") return;
   if (touch) { if (input.pressed.aim) m.adsOn = !m.adsOn; } else m.adsOn = !!input.held.aim;
   if (s.reloading || now < (m.cycleUntil ?? 0)) m.adsOn = s.weapon === "sniper" && !s.reloading ? m.adsOn : false;
-  if (!!s.ads !== m.adsOn) { s.ads = m.adsOn; if (m.adsOn) { const r = getInputRay(ctx, input), to = assistTarget(ctx, r, s, true, 200); if (to) pullLook(m, r.direction, to, AA.snap); } }
+  if (!!s.ads !== m.adsOn) { s.ads = m.adsOn; if (m.adsOn) { const r = getInputRay(ctx, input), to = assistTarget(ctx, r, s, true, 200); if (to) pullLook(m, r.direction, to, s.aimAssist === "max" ? 1 : AA.snap); } }
   if (input.pressed.crouch && !s.flying) s.crouch = !s.crouch;
   if (input.pressed.jump && s.crouch) s.crouch = false;
   if (input.pressed.inspect && !s.reloading && !m.adsOn && !s.scoped) { m.inspectAt = now; m.inspectW = s.weapon; ctx.emit("playSound", { clip: SND.swap, position: ctx.self.feetPosition, volume: 0.35, pitch: 1.15 }, { audience: { player: ctx.self.id } }); }
@@ -604,8 +605,9 @@ export function onInput(ctx, input) {
   if (!ray) return;
   const v = ctx.self.velocity, moving = Math.hypot(v.x, v.z) > 1;
   const aim = assistTarget(ctx, ray, s, m.ads > 0.5, W.range);
-  if (aim) { pullLook(m, ray.direction, aim, AA.track); ray.direction = aim; }
-  const spreadDeg = (m.ads > 0.5 ? W.spreadAds : W.spreadHip + (moving ? C.spreadMove : 0)) * (aim ? AA.spread : 1);
+  const AK = s.aimAssist === "max" ? AA999 : AA;
+  if (aim) { pullLook(m, ray.direction, aim, AK.track); ray.direction = aim; }
+  const spreadDeg = (m.ads > 0.5 ? W.spreadAds : W.spreadHip + (moving ? C.spreadMove : 0)) * (aim ? AK.spread : 1);
   const sp = (spreadDeg * Math.PI) / 180, r1 = (ctx.random() - 0.5) * 2 * sp, r2 = (ctx.random() - 0.5) * 2 * sp;
   const d0 = ray.direction, up = Math.abs(d0.y) < 0.95 ? { x: 0, y: 1, z: 0 } : { x: 1, y: 0, z: 0 };
   const rx = { x: d0.y * up.z - d0.z * up.y, y: d0.z * up.x - d0.x * up.z, z: d0.x * up.y - d0.y * up.x };
