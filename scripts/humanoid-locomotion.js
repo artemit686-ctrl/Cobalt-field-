@@ -419,6 +419,8 @@ export function update(ctx, dt) {
       if (gun) gun.feetPosition = bend ? { x: 0.12, y: 1.16 - bend.drop, z: -0.34 } : { x: 0.13, y: 1.16, z: -0.4 }
     }
     for (const k of ['crouch', 'crouchWalk', 'crouchAim']) if (ctx.self.anim[k]) ctx.self.anim[k] = null
+    // the walk swings the arms off the rifle: in a crouch the chest and arms keep the aiming pose while the legs step under it
+    if (crouch || ctx.self.anim.crouchArms) ctx.self.anim.crouchArms = { clip: clips.idle || 'cdn/clip-rifle-aiming-idle-loop.glb', loop: 'loop', weight: crouch ? 3 : 0.001, mask: { from: 'Spine' }, blend: 'override', blendIn: 0.15 }
     if (air || ctx.self.anim.fall) ctx.self.anim.fall = { clip: clips.fall || 'cdn/clip-fall-loop.glb', loop: 'loop', weight: air ? 1 : 0.001, blendIn: 0.15 }
     if (swim || ctx.self.anim.stroke) {
       const stroke = swim && (rung !== 'idle' || creeping)
