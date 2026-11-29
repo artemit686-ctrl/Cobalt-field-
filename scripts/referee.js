@@ -154,7 +154,7 @@ export function tick(ctx) {
   if (!s.seats || s.seats.blue !== seats.blue || s.seats.red !== seats.red) s.seats = seats;
   // online: no fight until both sides have a person in it
   // a body the room's census leaves out (Savi playing beside the creator) still fights: count tagged soldiers with a side too
-  if (!solo && (!humans.blue || !humans.red)) for (const o of ctx.query({ tags: ["player"], center: { x: 0, y: 0, z: 0 }, radius: 600 })) if (o.state?.team && o.state.menu === false && !players.some((p) => p.id === o.id)) humans[o.state.team]++;
+  if (!solo && (!humans.blue || !humans.red)) for (const o of ctx.query({ anyTags: ["player", "helper"], center: { x: 0, y: 0, z: 0 }, radius: 600 })) if (o.state?.team && o.state.menu === false && !players.some((p) => p.id === o.id)) humans[o.state.team]++;
   const lonely = !solo && (!humans.blue || !humans.red);
   if (s.lonely !== lonely) s.lonely = lonely;
   if (lonely) { if (s.phase !== "waiting") s.phase = "waiting"; return; }

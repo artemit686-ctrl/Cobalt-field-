@@ -86,7 +86,7 @@ function director(ctx, dt, c) {
   ctx.self.hideLocalPlayer = true
   const seen = new Map()
   for (const p of ctx.place?.players ?? []) if (p.state?.team && !p.state?.observer && !p.state?.director) seen.set(p.id, p)
-  try { for (const o of ctx.query({ tags: ['player'], center: { x: 0, y: 0, z: 0 }, radius: 600 }) ?? []) if (o.state?.team && !o.state?.observer && !o.state?.director && !seen.has(o.id)) seen.set(o.id, o) } catch (e) {}
+  try { for (const o of ctx.query({ anyTags: ['player', 'helper'], center: { x: 0, y: 0, z: 0 }, radius: 600 }) ?? []) if (o.state?.team && !o.state?.observer && !o.state?.director && !seen.has(o.id)) seen.set(o.id, o) } catch (e) {}
   const F = [...seen.values()].sort((a, b) => (a.state.team < b.state.team ? -1 : 1))
   c.dt = (c.dt ?? 0) + dt
   const SHOT = 6, n = Math.floor(c.dt / SHOT) % 4
