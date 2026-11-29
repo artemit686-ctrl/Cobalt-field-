@@ -86,7 +86,10 @@ PIST = {
    poses={"gripR": {"c": [0.018, -0.04, 0.015], "d": [0, -0.18, -0.983], "n": [-1, 0, 0]}, "supportL": {"c": [-0.034, -0.025, -0.006], "d": [0.3, -0.1, -0.95], "n": [1, 0.3, 0]},
           "magL": {"c": [0, -0.112, 0.017], "d": [0.3, 0, -1], "n": [0, 1, 0]}, "vestL": {"c": [-0.02, -0.32, 0.18], "d": [0.2, -1, 0], "n": [0.3, 0, 1]}}),
 }
-for w, a in PIST.items(): json.dump(pistol(w, a["sec"], a), open(f"{D}/{w}.json", "w"), indent=1)
+for w, a in PIST.items():
+    c = pistol(w, a["sec"], a)
+    if w == "glock": c["clips"]["reload"]["L"][1][1] = [-0.035, -0.045, 0.03, 0, -10, 10]   # the support hand peels off left-down first: the fat Glock frame caught its fingers
+    json.dump(c, open(f"{D}/{w}.json", "w"), indent=1)
 print("ok")
 # the sniper (the creator's rifle, a Mosin's bolt): no pistol grip, the right hand on the stock's wrist; after each shot the
 # bolt clip (1.0 s: up, back, home, down), the reload opens the bolt and the left thumb presses five rounds in
