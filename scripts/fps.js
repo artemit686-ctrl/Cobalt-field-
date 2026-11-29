@@ -1,3 +1,4 @@
+import PRELOAD from "./lib/data/preload.yml"; // ЗАГРУЗКА: what the lobby load menu warms
 import { XP, RANKS, rankOf, skinRank } from "./lib/ranks.js";
 import { SKIN_ORDER as RANK_SKINS } from "./lib/skins.js";
 import { knock, standUp, pushOf } from "./lib/ragdoll.js";
@@ -34,7 +35,7 @@ function daily(ctx, k, n = 1) {
 // ПУЛЬТ ОТРЯДА (creator's ask, 2026-11-29): the buttons live ON the board; the centre dot aims, ОГОНЬ / НАЖАТЬ / E presses.
 // The face (places/lobby/cells/x0z0.scene, lobby-board/face) looks down +X: its left edge at z +0.83, top at y 2.3, 1 px = 1 mm
 const PANEL = { x: -4.435, left: 0.83, top: 2.3, reach: 5 };
-const PANEL_BTNS = [{ k: "skins", x: 70, y: 330 }, { k: "pads", x: 70, y: 660 }, { k: "keys", x: 850, y: 660 }, { k: "range", x: 70, y: 990 }, { k: "knife", x: 850, y: 990 }];
+const PANEL_BTNS = [{ k: "skins", x: 70, y: 330 }, { k: "pads", x: 70, y: 660 }, { k: "keys", x: 850, y: 660 }, { k: "range", x: 70, y: 990 }, { k: "knife", x: 850, y: 990 }, { k: "load", x: 850, y: 330 }];
 function panelAim(ctx, input) {
   const r = getInputRay(ctx, input); if (!r || r.direction.x > -0.05) return null;
   const t = (PANEL.x - r.origin.x) / r.direction.x; if (t < 0 || t > PANEL.reach) return null;
@@ -55,6 +56,7 @@ function panelPress(ctx, k) {
   else if (k === "keys") ctx.emit("openSettings", { page: "keys" });
   else if (k === "range") { s.sel = { ...(s.sel ?? {}), map: "range", mode: "tdm1", online: false, page: null }; goFight(ctx); }
   else if (k === "knife") s.knifeOff = !s.knifeOff;
+  else if (k === "load") s.sel = { ...(s.sel ?? {}), page: "load" };
   ctx.emit("playSound", { clip: "cdn/moodboard-realistic-gritty/sfx-metal-panel-button-press-click.mp3", position: ctx.self.feetPosition, volume: 0.6 }, { audience: { player: ctx.self.id } });
 }
 // ДЕЖУРНАЯ (creator's ask, 2026-11-29): talk freely with the woman on duty; her words come from llm:chat with this player's
@@ -820,6 +822,7 @@ export function onInput(ctx, input) {
     if (input.pressed.pick) { const d = input.actionData?.pick ?? {}; if (d.aimAssist != null) { s.aimAssist = d.aimAssist === "max" ? "max" : !!d.aimAssist; return; } s.sel = { ...(s.sel ?? {}), ...d }; }
     if (input.pressed.play) { if (s.pick && s.team) s.menu = false; else s.sel = { ...(s.sel ?? {}), page: "type" }; } // Enter: back into a running fight, else the choice
     if (input.pressed.go) goFight(ctx);
+    if (input.pressed.preload) { const k = input.actionData?.preload?.k; const refs = k === "all" ? [...new Set(Object.values(PRELOAD).flat())] : PRELOAD[k]; if (refs?.length) { ctx.emit("preload", { refs }); s.loaded = { ...(s.loaded ?? {}), ...(k === "all" ? Object.fromEntries(Object.keys(PRELOAD).map((x) => [x, 1])) : { [k]: 1 }) }; ctx.emit("playSound", { clip: "cdn/moodboard-realistic-gritty/sfx-metal-panel-button-press-click.mp3", position: ctx.self.feetPosition, volume: 0.6 }, { audience: { player: ctx.self.id } }); } }
     if (input.pressed.skin) { const d = input.actionData?.skin ?? {}; if (d.w && rankOf(s.xp ?? 0) >= skinRank(RANK_SKINS, d.k)) s.skins = { ...(s.skins ?? {}), [d.w]: d.k ?? null }; }
     return;
   }
@@ -840,6 +843,7 @@ export function onInput(ctx, input) {
     if (input.pressed.bench && s.nearBench) sitBench(ctx, s.nearBench, now);
     if (input.pressed.npc) npcInput(ctx, input.actionData?.npc ?? {});
     if (input.pressed.pick) { const d = input.actionData?.pick ?? {}; if (d.aimAssist != null) s.aimAssist = d.aimAssist === "max" ? "max" : !!d.aimAssist; else s.sel = { ...(s.sel ?? {}), ...d }; }
+    if (input.pressed.preload) { const k = input.actionData?.preload?.k; const refs = k === "all" ? [...new Set(Object.values(PRELOAD).flat())] : PRELOAD[k]; if (refs?.length) { ctx.emit("preload", { refs }); s.loaded = { ...(s.loaded ?? {}), ...(k === "all" ? Object.fromEntries(Object.keys(PRELOAD).map((x) => [x, 1])) : { [k]: 1 }) }; ctx.emit("playSound", { clip: "cdn/moodboard-realistic-gritty/sfx-metal-panel-button-press-click.mp3", position: ctx.self.feetPosition, volume: 0.6 }, { audience: { player: ctx.self.id } }); } }
     if (input.pressed.skin) { const d = input.actionData?.skin ?? {}; if (d.w && rankOf(s.xp ?? 0) >= skinRank(RANK_SKINS, d.k)) s.skins = { ...(s.skins ?? {}), [d.w]: d.k ?? null }; }
     if (input.pressed.go && s.sel?.map === "range") goFight(ctx);
     if (input.pressed.holster) { s.knifeOff = !s.knifeOff; ctx.emit("playSound", { clip: KNIFE_SND.swing, position: ctx.self.feetPosition, volume: 0.35, pitch: s.knifeOff ? 0.7 : 1.3 }, { audience: { player: ctx.self.id } }); } // УБРАТЬ / ДОСТАТЬ НОЖ (creator's ask)

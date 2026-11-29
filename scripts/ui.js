@@ -80,6 +80,12 @@ function pages(ctx, s) {
     return back(null) + head("ОРУЖИЕ", "СКИНЫ") + `<div style="display:flex;flex-direction:column;gap:min(8px,1.2vh)">${GUNS.map(([w, n]) => `<div style="display:flex;align-items:center;gap:min(8px,1.2vh)"><div style="width:min(110px,18vw);font-size:min(13px,2.4vh);font-weight:800;letter-spacing:1px">${n}<div style="font-size:10px;font-weight:400;opacity:.7">${mine[w] ? SKINS[mine[w]]?.name ?? "" : "стандарт"}</div></div>${sw(w, null)}${SKIN_ORDER.map((k) => sw(w, k)).join("")}</div>`).join("")}</div>
       <div style="font-size:11px;opacity:.65;margin-top:1.2vh">твоё звание: ${RANKS[myRank].mark} ${RANKS[myRank].name} · новые скины открываются со званием · другие игроки видят твой скин</div>`;
   }
+  if (sel.page === "load") { // ЗАГРУЗКА (creator's ask): warm guns or a map ahead on this device, so they arrive sharp
+    const L = s.loaded ?? {}, it = (k, t, sub, bg) => card(`onclick="sendAction('preload', { k: '${k}' })"`, (L[k] ? "✅ " : "⬇ ") + t, L[k] ? "загружено на это устройство" : sub, bg, !!L[k]);
+    return back(null) + head("ЛОББИ", "ЗАГРУЗКА") + wrap(it("all", "ВСЁ СРАЗУ", "все стволы и все карты", "#1c3a2a") + it("guns", "ОРУЖИЕ", "руки, стволы и скины", "#3a3326") +
+      [["main", "КОМПАУНД"], ["depo", "ДЕПО"], ["port", "ПОРТ"], ["village", "ДЕРЕВНЯ"], ["mirage", "МИРАЖ"], ["range-solo", "СТРЕЛЬБИЩЕ"]].map(([k, n]) => it(k, n, "текстуры и модели карты", "#2a3a5a")).join("")) +
+      `<div style="font-size:11px;opacity:.65;margin-top:1.2vh">грузится в фоне, можно сразу идти дальше</div>`;
+  }
   if (sel.page === "type") return back(null) + head("ШАГ 1 ИЗ 3", "КАК ИГРАЕМ") + wrap(
     card(pick({ page: "mode", online: false }), "🎯 ПОЛИГОН С БОТАМИ", "только ты и боты, своя копия карты", "#3a4a2a") +
     card(pick({ page: "mode", online: true }), "🌐 МУЛЬТИПЛЕЕР", "живые игроки, боты занимают пустые места", "#2a3a5a") +
@@ -217,7 +223,7 @@ export default function render(ctx, player) {
     }
     { // ТОЧКА (creator's ask): the centre dot aims at the board's buttons; over one it turns gold and says what it does
       const hk = s.boardHover, aa = s.aimAssist === false ? "ВЫКЛ" : s.aimAssist === "max" ? "999 🔥" : "ВКЛ";
-      const NAME = { skins: "🎨 СКИНЫ", aim: `🎯 ПОМОЩЬ В ПРИЦЕЛЕ: ${aa}`, pads: "⚙ НАСТРОИТЬ КНОПКИ", keys: "⌨ КЛАВИШИ", range: "🔫 НА СТРЕЛЬБИЩЕ", knife: s.knifeOff ? "🔪 ДОСТАТЬ НОЖ" : "🔪 УБРАТЬ НОЖ" };
+      const NAME = { skins: "🎨 СКИНЫ", aim: `🎯 ПОМОЩЬ В ПРИЦЕЛЕ: ${aa}`, pads: "⚙ НАСТРОИТЬ КНОПКИ", keys: "⌨ КЛАВИШИ", range: "🔫 НА СТРЕЛЬБИЩЕ", load: "⬇ ЗАГРУЗКА", knife: s.knifeOff ? "🔪 ДОСТАТЬ НОЖ" : "🔪 УБРАТЬ НОЖ" };
       h += `<div style="position:absolute;left:50%;top:50%;width:${hk ? 12 : 6}px;height:${hk ? 12 : 6}px;transform:translate(-50%,-50%);border-radius:50%;background:${hk ? "#ffd27a" : "#f3ead8"};box-shadow:0 0 0 2px #000a${hk ? ",0 0 10px #ffb84a" : ""}"></div>`;
       if (hk) {
         h += `<div style="position:absolute;left:50%;top:calc(50% + 16px);transform:translateX(-50%);background:#0d2a6bdd;border:1px solid #e8eef8;padding:3px 10px;font-size:12px;font-weight:800;letter-spacing:1px;white-space:nowrap">${NAME[hk] ?? ""}<span class="lb-k" style="opacity:.7"> · ЛКМ / E</span></div><style>@media (pointer:coarse){.lb-k{display:none}#lb-press{display:flex!important}#lb-knife{display:none!important}}</style>`;
