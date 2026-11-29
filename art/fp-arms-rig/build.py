@@ -43,6 +43,30 @@ bpy.ops.object.select_all(action="DESELECT")
 for o in [arm] + amesh: o.select_set(True)
 bpy.context.view_layer.objects.active = arm
 bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+# ---------- arms material lift: black camo/glove must read from the eye (albedo ~0.08-0.12 linear, roughness 0.7, faint sheen)
+import numpy as _np
+_LIFT = {"sleeve": 0.10, "glove": 0.085}
+for _m in {s.material for o in amesh for s in o.material_slots if s.material}:
+    _k = next((k for k in _LIFT if k in _m.name.lower()), None)
+    if not _k or not _m.use_nodes: continue
+    _bs = next((n for n in _m.node_tree.nodes if n.type == "BSDF_PRINCIPLED"), None)
+    if not _bs: continue
+    _l = _bs.inputs["Base Color"].links
+    _img = _l[0].from_node.image if _l and getattr(_l[0].from_node, "image", None) else None
+    if _img and not _img.get("lifted"):
+        _px = _np.empty(len(_img.pixels), dtype=_np.float32); _img.pixels.foreach_get(_px); _px = _px.reshape(-1, 4)
+        _s = _px[:, :3]; _lin = _np.where(_s <= 0.04045, _s / 12.92, ((_s + 0.055) / 1.055) ** 2.4)
+        _mean = float(_lin.mean()); _gain = max(1.0, _LIFT[_k] / max(_mean, 1e-4))
+        _lin = _np.clip(_lin * _gain, 0, 1); _s = _np.where(_lin <= 0.0031308, _lin * 12.92, 1.055 * _lin ** (1 / 2.4) - 0.055)
+        _px[:, :3] = _s; _img.pixels.foreach_set(_px.ravel()); _img.update(); _img.pack(); _img["lifted"] = 1
+        print("LIFT", _m.name, "mean %.4f -> x%.2f" % (_mean, _gain))
+    _bs.inputs["Roughness"].default_value = 0.7
+    _rl = _bs.inputs["Roughness"].links
+    for _ln in list(_rl):
+        if _ln.from_node.type == "SEPARATE_COLOR" or _ln.from_node.type == "SEPRGB": _m.node_tree.links.remove(_ln)
+    for _nm in ("Sheen Weight", "Sheen"):
+        if _nm in _bs.inputs: _bs.inputs[_nm].default_value = 0.2; break
+    if "Sheen Roughness" in _bs.inputs: _bs.inputs["Sheen Roughness"].default_value = 0.6
 for o in amesh:
     o.parent = arm; o.matrix_parent_inverse = Matrix.Identity(4)
     if not any(m.type == "ARMATURE" for m in o.modifiers): o.modifiers.new("skin", "ARMATURE").object = arm
