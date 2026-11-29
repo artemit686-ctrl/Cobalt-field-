@@ -431,8 +431,12 @@ function renderHud(ctx, player) {
     }
   }
   // one corner button opens the main menu: the match, the buttons and the screen live there
-  { const f = Math.round(ctx.view?.fps ?? 0), col = f >= 50 ? "#7ee08a" : f >= 30 ? "#f0d36a" : "#ff7a6a"; // the creator's FPS counter: this screen's frames a second
-    if (!s.hideFps) h += `<div style="position:absolute;top:158px;left:8px;background:#1a160fcc;border:1px solid #c8b08a55;color:${col};font-size:11px;font-weight:800;letter-spacing:1px;padding:3px 8px;font-variant-numeric:tabular-nums;pointer-events:none">${f || "--"} FPS</div>`; }
+  { const V = ctx.view ?? {}, f = Math.round(V.fps ?? 0), col = f >= 50 ? "#7ee08a" : f >= 30 ? "#f0d36a" : "#ff7a6a"; // the creator's diagnostic panel (2026-11-29): this screen's own numbers, read once a second by the engine
+    const n = (v, d = 1) => (v == null || !isFinite(v) ? "--" : Number(v).toFixed(d)), k = (v) => (v == null ? "--" : v >= 1e6 ? (v / 1e6).toFixed(2) + "M" : v >= 1e3 ? (v / 1e3).toFixed(1) + "k" : String(v));
+    let objs = 0; try { objs = Object.keys(ctx.place?.objects ?? {}).length; } catch { objs = null; }
+    const row = (a, b, c = "#e8dcc4") => `<div style="display:flex;justify-content:space-between;gap:10px"><span style="color:#b9a988">${a}</span><span style="color:${c}">${b}</span></div>`;
+    if (!s.hideFps) h += `<div style="position:absolute;top:158px;left:8px;min-width:118px;background:#1a160fcc;border:1px solid #c8b08a55;font-size:10px;font-weight:800;letter-spacing:.5px;line-height:1.35;padding:3px 7px;font-variant-numeric:tabular-nums;font-family:monospace;pointer-events:none">
+      ${row("FPS", f || "--", col)}${row("КАДР", f ? n(1000 / f) + " мс" : "--")}${row("CPU / GPU", n(V.cpuMs) + " / " + n(V.gpuMs))}${row("DRAW", k(V.drawCalls))}${row("ТРЕУГ.", k(V.triangles))}${row("ОБЪЕКТЫ", objs ?? "--")}${row("JS", n(V.scriptMs, 2) + " мс")}</div>`; }
   // КОНСОЛЬ: the ~ chip by МЕНЮ opens it; a line runs on Enter or ВВОД; no ready-made lines: the player types it (creator's ask)
   h += `<button onclick="sendAction('console')" style="pointer-events:auto;touch-action:manipulation;position:absolute;top:10px;left:104px;background:#1a160fcc;border:1px solid #c8b08a88;color:${s.con ? "#ffd27a" : "#f3ead8"};font-size:12px;font-weight:800;padding:7px 11px;font-family:inherit">~</button>`;
   if (s.con) {
