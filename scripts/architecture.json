@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "basedOnSpecVersion": 746,
-  "updatedAt": "2026-11-29T17:26:36.564Z",
+  "basedOnSpecVersion": 748,
+  "updatedAt": "2026-11-29T17:46:41.022Z",
   "summary": "Cobalt Field is a multiplayer first-person team shooter with a shared metro lobby, shared combat maps, ephemeral solo bot arenas and a firing range. Players enter through the lobby; fps.js owns combat and player interactions, while referee.js and bots.js run matches through shared soldier, weapon-handling and combat helpers. The camera also supports a creator-only scripted film shot for trailer capture, hiding the local player and first-person weapon view.",
   "scriptPaths": [],
   "places": [
@@ -44,7 +44,7 @@
     "scripts/lib/hold.js - exports GUN_AT, GUN_BONE, HANDS, handsFor, handReach, holdBones, M4_MODEL, M4_MAG, SNIPER_TP, AK_TP, PISTOL_TP, LONG_TP; scripts/player.js exports onInput, update; scripts/humanoid-locomotion.js exports sit, onInput."
   ],
   "ownership": [
-    "scripts/fps.js - owns player weapon/ammo inventory, recoil/reload/fire, bomb inventory/money/shop/armor/nade selection, hitscan, respawn/travel, console, XP/ranks/daily tasks, lobby emotes/knife suppression, kill streak/droneUntil, and local FP weapon visibility during film capture.",
+    "scripts/fps.js - owns player weapon/ammo inventory, recoil/reload/fire, bomb inventory/money/shop/armor/nade selection, hitscan, respawn/travel, console, XP/ranks/daily tasks, lobby emotes/knife suppression, kill streak/droneUntil, and local interactions.",
     "scripts/referee.js - owns match/round phase, teams, bot seats, bomb and kill-feed/match flow; emits radio announcements and starts new rounds that restore destructible cover.",
     "scripts/bots.js - owns bot tactical memory and decisions: target/last-seen hunt, routes, cover/crouch, strafing, bursts, aim and hit attribution; scripts/lib/data/combat.yml owns the tuning values it reads.",
     "scripts/console-bot.js - owns spawned target pose, crouch/pose animation, gun visibility/hand bones, dummy hp/dead/upAt and 3-second stand-up reset; bots are stationary and do not shoot.",
@@ -57,7 +57,7 @@
     "world.config.yaml defaultPlace lobby and templates/player.js → fps.js onSpawn/update: fresh visits start in the metro; fps.js routes players there when needed; engine.behaviors → arrival.js onArrive/onLeave.",
     "world.config.yaml player → templates/player.js → humanoid-locomotion.js, player.js and fps.js; configured actions/axes drive movement, combat, console, touch, menu and bench interactions; player.js writes player.state.crouch and pad input state.",
     "places/lobby/sim.js reads maps.yml/modes.yml and selects an allowed ready map/mode for each train arrival; place.state.trains stores train phase/route and shared turn, then writes place.state.board for riders; fps.js and ui.js read board data.",
-    "scripts/ui.js board/menu actions write player.state.sel; go → scripts/fps.js goFight selects map/mode, routes range to range-solo, and opens selected solo/shared arena; lobby face buttons dispatch skins, touch editing, key settings and range actions.",
+    "scripts/ui.js board/menu actions write player.state.sel; go → scripts/fps.js goFight selects map/mode, routes range to range-solo, and opens selected solo/shared arena; lobby face buttons dispatch skins, touch editing, key settings and random map selection.",
     "lobby bench proximity in fps.js → player.state.nearBench → scripts/ui.js contextual СЕСТЬ button or B action → fps.js reserves a free bench seat, adjusts player model/position and starts bench emote; leave/death releases reservation.",
     "scripts/ui.js Arina button/panel → fps.js onInput npc action; fps.js checks lobby proximity, updates player.state.npcLog and starts per-player llm:chat job, whose callback is fps.js npcReply; npcReply emits npc:act for scripts/npc-duty.js.",
     "scripts/ui.js lobby emote button/grid → emote action; fps.js accepts it only inLobby, resolves scripts/lib/data/emotes.yml and sets player.state.emote plus character animation; camera.js reads that state for third-person emote view.",
@@ -82,15 +82,16 @@
     "world.assets/1a/~2fcdn~2fvalue.e479adcb9865259209476cb3c7c312b434ab4dd1df9e57ddb5e522f4ec9c1cac.glb.yaml - uploaded savi-fox-body model; no active template, script or placement reference.",
     "world.assets/d7/~2fcdn~2fvalue.a76957ab393c906d326da7e68a7d8a36c7f04712603d40e97fe063299a9f06d8.glb.yaml - uploaded savi-fox-body-light model; no active template, script or placement reference.",
     "world.assets/f0/~2fcdn~2fvalue.590e0131593676fd628682863e68c28a2c978e6c5ed8814e5063de735e3b0a9a.glb.yaml - former bot-body-lite model; current bots use the shared external spetsnaz model.",
-    "world.assets/55/~2fcdn~2fvalue.e7f39424663dc2eb18fa3e0b08bc1262699c18b83d4f614f5d30243434e19382.mp4.yaml - uploaded cobalt-field-treyler video metadata; no active in-game reference."
+    "world.assets/55/~2fcdn~2fvalue.e7f39424663dc2eb18fa3e0b08bc1262699c18b83d4f614f5d30243434e19382.mp4.yaml - uploaded cobalt-field-treyler video metadata; no active in-game reference.",
+    "world.assets/d1/~2fcdn~2fvalue.2568970fbb5069bbb2975d2d03862c2dc281c86516bb3acc7d6a25cc94896896.mp4.yaml - uploaded cobalt-field-trailer-tesla video metadata; no active in-game reference."
   ],
   "migrationNotes": [
     "scripts/lib/data/maps.yml and modes.yml are runtime/selection sources; mirage is bombOnly, range is hidden from random/map selection and routes to places/range-solo with no online twin; the range minimap queries dummy targets defensively.",
     "Lobby is shared, not solo; preserve alignment between board anchor, lobby spawn, tracks/door zones, sim boarding test and UI guidance. Knife hits shove but never deal damage; knifeOff suppresses view and swing.",
-    "Lobby train IDs, rider-sign child IDs, scene track directions and board face ray/button bounds must align with fps.js and sim.js; place.state.trains sequences turns and place.state.board is per-rider/board data. The duty-woman scene placement connects to npc-duty.js.",
+    "Lobby train IDs, rider-sign child IDs, scene track directions and board face ray/button bounds must align with fps.js and sim.js; place.state.trains sequences turns and place.state.board is per-rider/board data. The duty-woman scene placement and sim's boarding anchors are coupled.",
     "Player and attendant bench seating share <benchId>:<0|1|2> among three offsets [-0.72,0,0.72]; player emote and attendant state.benchSeat both count as occupied; transfers/departures must release reservations.",
     "Third-person gun children attach to Spine2 using GUN_BONE; hold.js hand offsets are gun-local (-z toward muzzle), and crouch locomotion adds its M4-tuned nudge relative to each weapon's left-hand reach. FP view_model offsets are per weapon.",
     "Film camera is creator/tester-facing: camera.js reads film config from target/player session or player.state.film; fps.js hides local gun/arms/knife while active. Keep film shot fields (orbit c/r/h or dolly a/b/aim) and visibility restoration coupled."
   ],
-  "basedOnManifest": "ea598a62d505b3339a927d9ef9957d987625c2b488cfb6944fdbf78ddefcfe5d"
+  "basedOnManifest": "c574b31d4e9c4e566c090a40d1d7ec90fbfb9b0d45e1b07c558666de69cf2375"
 }
