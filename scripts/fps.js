@@ -726,9 +726,9 @@ export function onInput(ctx, input) {
       const e = s.emote, moving = Math.hypot(input.axes.moveX ?? 0, input.axes.moveZ ?? 0) > 0.2 || input.pressed.jump;
       if (input.pressed.emote) {
         const d = input.actionData?.emote ?? {}, E = d.k && EMOTES.find((x) => x.k === d.k);
-        if (E) { s.emote = { k: E.k, until: E.loop ? 0 : now + E.sec * 1000 }; s.emoteMenu = false; ctx.self.anim.emote = { clip: E.clip, loop: E.loop ? "loop" : false, weight: 6, blendIn: 0.2 }; }
+        if (E) { s.emote = { k: E.k, until: E.loop ? 0 : now + E.sec * 1000 }; s.emoteMenu = false; s.turnTo = "none"; ctx.self.anim.emote = { clip: E.clip, loop: E.loop ? "loop" : false, weight: 6, blendIn: 0.2 }; }
         else s.emoteMenu = d.menu != null ? !!d.menu : !s.emoteMenu;
-      } else if (e && (moving || (e.until && now > e.until))) { s.emote = null; ctx.self.anim.emote = null; }
+      } else if (e && (moving || (e.until && now > e.until))) { s.emote = null; ctx.self.anim.emote = null; delete s.turnTo; }
     }
     const hb = panelAim(ctx, input), hk = hb?.k ?? null;
     if ((s.boardHover ?? null) !== hk) { s.boardHover = hk; panelMark(ctx, m, hb); }
