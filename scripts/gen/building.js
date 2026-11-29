@@ -53,8 +53,8 @@ export function geometry(ctx) {
     box(ctx, -hw - 0.15, py, -hd + 0.1, -hw + 0.1, py + ph, hd - 0.1);
     box(ctx, hw - 0.1, py, stairs ? -hd + 1.6 : -hd + 0.1, hw + 0.15, py + ph, hd - 0.1);
   }
-  // lintels and sills: darker cast bands
-  if (fine) {
+  // lintels and sills: darker cast bands, up close only (lod 1)
+  if (ctx.lod <= 1) {
     ctx.color("oklch(0.7 0.02 60)");
     box(ctx, -hw - 0.02, h - 0.25, -hd - 0.02, hw + 0.02, h, -hd + 0.02 - T / 2 + T / 2);
     box(ctx, -hw - 0.02, 0.12, -hd - 0.04, hw + 0.02, 0.4, -hd + 0.0);
@@ -70,18 +70,18 @@ export function geometry(ctx) {
     }
     box(ctx, hw + 0.15, 0, -hd - 0.15, hw + 1.45, h + 0.25, -hd + 1.6 + 0.01); // landing
     ctx.color("oklch(0.55 0.02 60)"); ctx.metalness(0.6); ctx.albedo(null);
-    for (let i = 0; i <= n; i += 3) { const z = hd - i * run; box(ctx, hw + 1.4, rise * i, z - 0.03, hw + 1.46, rise * i + 1.0, z + 0.03); }
+    if (fine) for (let i = 0; i <= n; i += 3) { const z = hd - i * run; box(ctx, hw + 1.4, rise * i, z - 0.03, hw + 1.46, rise * i + 1.0, z + 0.03); }
     ctx.metalness(0);
   }
   // rubble heaps at a ruin's broken corner
   if (ruined) {
     ctx.albedo(null);
-    for (let i = 0; i < (fine ? 12 : 5); i++) {
+    for (let i = 0; i < (ctx.lod <= 1 ? 12 : 5); i++) {
       const x = hw - 3 + ctx.random() * 4.5, z = -hd - 1.4 + ctx.random() * 3.2, s = 0.2 + ctx.random() * 0.45;
       ctx.color(`oklch(${0.7 + ctx.random() * 0.2} 0.02 70)`);
       box(ctx, x - s, 0, z - s * 0.8, x + s, s * (0.6 + ctx.random()), z + s * 0.8);
     }
     ctx.color("#4a3a2c"); ctx.metalness(0.7); ctx.albedo(null);
-    if (fine) for (let i = 0; i < 6; i++) { const x = hw - 2.5 + i * 0.4; box(ctx, x, h - 1.2 + i * 0.1, -hd - 0.03, x + 0.03, h + 0.4, -hd + 0.03); } // rebar
+    if (ctx.lod <= 1) for (let i = 0; i < 6; i++) { const x = hw - 2.5 + i * 0.4; box(ctx, x, h - 1.2 + i * 0.1, -hd - 0.03, x + 0.03, h + 0.4, -hd + 0.03); } // rebar
   }
 }

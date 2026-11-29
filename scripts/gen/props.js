@@ -56,7 +56,7 @@ function barrel(ctx, p) {
   ctx.color(p.tint ?? "oklch(0.92 0.06 150)");
   if (fine) ctx.smooth();
   cylY(ctx, 0, 0, r, 0.02, h - 0.02, seg);
-  if (!fine) return;
+  if (ctx.lod > 1) return; // hoops and bungs: up close only
   ctx.color("oklch(0.8 0.03 60)");
   // rolling hoops and chimes
   for (const y of [h * 0.33, h * 0.66]) cylY(ctx, 0, 0, r + 0.012, y - 0.02, y + 0.02, seg);
@@ -100,6 +100,10 @@ function wreck(ctx, p) {
   // sagging body on its rims: sills, the tub, a bonnet that slopes down, a boot
   box(ctx, -0.95, 0.28, -2.15, 0.95, 0.85, 2.15);
   if (!fine) { box(ctx, -0.82, 0.85, -0.7, 0.82, 1.42, 1.0); return; }
+  // the charred cabin interior (was its own child box: one draw fewer per wreck)
+  ctx.albedo(null); ctx.metalness(0); ctx.color("#1d1a18");
+  box(ctx, -0.85, 0.9, -0.75, 0.85, 1.5, 1.35);
+  ctx.albedo(ctx.quality !== "low" && ctx.device?.quality !== "low" ? BURNT : null); ctx.metalness(0.55); ctx.color("oklch(0.9 0.02 50)");
   ctx.quad(-0.93, 0.85, -2.1, 0.93, 0.85, -2.1, 0.93, 0.98, -0.8, -0.93, 0.98, -0.8); // bonnet top
   box(ctx, -0.93, 0.85, -0.8, 0.93, 0.98, -0.7);
   box(ctx, -0.93, 0.85, 1.0, 0.93, 0.95, 2.1); // boot lid
@@ -109,6 +113,11 @@ function wreck(ctx, p) {
   for (const sx of [-0.8, 0.8]) { pil(sx, -0.72, -0.62, 1.4); pil(sx, 0.12, 0.2, 1.42); pil(sx, 0.9, 1.0, 1.4); }
   box(ctx, -0.82, 1.38, -0.7, 0.82, 1.44, 1.0);
   ctx.quad(-0.6, 1.36, -0.3, 0.6, 1.36, -0.3, 0.6, 1.32, 0.6, -0.6, 1.32, 0.6); // the dent
+  if (ctx.lod > 1) { // past close range: wheels as plain dark drums, no seats, rims or bumpers
+    ctx.albedo(null); ctx.color("oklch(0.12 0.005 60)");
+    for (const sx of [-1, 1]) for (const z of [-1.35, 1.35]) cylX(ctx, 0.32, z, 0.32, sx > 0 ? 0.78 : -0.98, sx > 0 ? 0.98 : -0.78, 8);
+    return;
+  }
   // inside: seats burnt to frames
   ctx.albedo(null); ctx.color("oklch(0.16 0.01 50)");
   for (const sx of [-0.4, 0.4]) { box(ctx, sx - 0.25, 0.6, -0.1, sx + 0.25, 0.7, 0.4); box(ctx, sx - 0.25, 0.7, 0.35, sx + 0.25, 1.2, 0.42); }
@@ -127,14 +136,27 @@ function cylZ(ctx, cx, cy, r, z0, z1) {
   for (let i = 0; i < 6; i++) { const a = (i / 6) * Math.PI * 2, b = ((i + 1) / 6) * Math.PI * 2; ctx.quad(cx + Math.cos(a) * r, cy + Math.sin(a) * r, z0, cx + Math.cos(b) * r, cy + Math.sin(b) * r, z0, cx + Math.cos(b) * r, cy + Math.sin(b) * r, z1, cx + Math.cos(a) * r, cy + Math.sin(a) * r, z1); }
 }
 
+// The compound's perimeter run: the slab, its cap and the pilasters on the inside face, one mesh, one draw.
+// params: axis "x"|"z" (the run's direction), len, h, t, cap: [len, h, t], posts: [along…], in: ±1 (inside side), pw, pd, ph
+function wall(ctx, p) {
+  const ax = p.axis ?? "x", L = p.len ?? 100, H = p.h ?? 7, T = p.t ?? 0.6, [cl, ch, ct] = p.cap ?? [L, 0.25, 0.9];
+  const pw = p.pw ?? 0.7, pd = p.pd ?? 0.4, ph = p.ph ?? H + 0.1, po = (p.in ?? 1) * (p.off ?? 0.45);
+  const B = (a0, y0, c0, a1, y1, c1) => (ax === "x" ? box(ctx, a0, y0, c0, a1, y1, c1) : box(ctx, c0, y0, a0, c1, y1, a1));
+  B(-L / 2, 0, -T / 2, L / 2, H, T / 2);
+  B(-cl / 2, H, -ct / 2, cl / 2, H + ch, ct / 2);
+  if (ctx.lod > 3) return;
+  for (const a of p.posts ?? []) B(a - pw / 2, 0, po - pd / 2, a + pw / 2, ph, po + pd / 2);
+}
+
 export function geometry(ctx) {
   const p = ctx.params ?? {};
-  ({ container, barrel, barrier, wreck })[p.kind ?? "container"](ctx, p);
+  ({ container, barrel, barrier, wreck, wall })[p.kind ?? "container"](ctx, p);
 }
 export function collider(ctx) {
   const p = ctx.params ?? {};
   if (p.kind === "barrel") return { kind: "cylinder", radiusTop: p.r ?? 0.3, radiusBottom: p.r ?? 0.3, height: p.h ?? 0.9, center: [0, (p.h ?? 0.9) / 2, 0] };
   if (p.kind === "barrier") return { kind: "box", width: p.len ?? 3, height: 0.85, depth: 0.6, center: [0, 0.425, 0] };
+  if (p.kind === "wall") { const L = p.len ?? 100, H = p.h ?? 7, T = p.t ?? 0.6; return p.axis === "z" ? { kind: "box", width: T, height: H, depth: L, center: [0, H / 2, 0] } : { kind: "box", width: L, height: H, depth: T, center: [0, H / 2, 0] }; }
   if (p.kind === "wreck") return { kind: "box", width: 1.9, height: 1.45, depth: 4.3, center: [0, 0.72, 0] };
   return { kind: "box", width: p.w ?? 6, height: p.h ?? 2.6, depth: p.d ?? 2.4, center: [0, (p.h ?? 2.6) / 2, 0] };
 }
