@@ -23,8 +23,8 @@ cfg["clips"]["inspect"]["gun"] = [[0, _Z], [0.12, [0.004, -0.005, 0.004, -2, -2,
 # reload tail: seat the box, drop under it, rise up the LEFT side to slap the feed cover shut from above, back down, rack the handle from BELOW on the right, return under the handguard
 _L = [k for k in cfg["clips"]["reload"]["L"] if k[0] <= 2.79]
 _L += [[2.86, {"p": "magL", "o": [0.02, -0.1, 0.0]}], [3.1, {"p": "magL", "o": [0.0, -0.03, 0.0]}], [3.25, {"p": "magL", "o": [0.0, -0.045, 0.0]}],
-       [3.6, {"p": "foreL", "o": [-0.03, -0.12, 0.0]}], [3.85, {"p": "foreL", "o": [-0.01, -0.035, 0.0]}],
-       [4.09, [0, -0.008, 0.01, 0, -4, 3]], [4.3364, _Z], [4.5, _Z]]
+       [3.6, {"p": "foreL", "o": [-0.03, -0.12, 0.0]}], [3.75, {"p": "foreL", "o": [-0.02, -0.075, 0.0]}], [3.9, {"p": "foreL", "o": [-0.005, -0.03, 0.0]}],
+       [4.12, [0, -0.012, 0.0, 0, -4, 3]], [4.3364, _Z], [4.5, _Z]]
 R = cfg["clips"]["reload"]; R["L"] = _L
 R["Lf"] = [k for k in R["Lf"] if k[0] <= 2.79] + [[2.82, "magg"], [2.9, "open"], [3.1, "flat"], [3.3, "flat"], [3.45, "open"], [3.8, "open"], [4.0, "fore"], [4.5, "fore"]]
 R["poleL"] = [k for k in R["poleL"] if k[0] < 2.7] + [[2.86, [0.1, -0.7, 0.0]], [3.3, [0.1, -0.7, 0.0]], [3.8, [0, -0.2, 0.0]], [4.1, [0, 0, 0]], [4.5, [0, 0, 0]]]
