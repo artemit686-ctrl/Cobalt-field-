@@ -5,11 +5,15 @@ export const GUN_AT = { x: 0.13, y: 1.16, z: -0.4 }; // shouldered (creator 2026
 // the fingers close round the grip and the handguard (the spetsnaz rig: <Side>Hand<Finger>1..3, curled by pitch: the bone runs along +Y)
 const CURL = {};
 for (const side of ["Left", "Right"]) for (const f of ["Index", "Middle", "Ring", "Pinky"]) for (const j of [1, 2, 3]) CURL[side + "Hand" + f + j] = { pitch: 70 };
+// СТОЙКА (creator 2026-11-29: «чтобы он не стоял криво»): the aiming clip stands wide and bladed; legs drawn in, hips squared,
+// the chest turned back so the shoulders face ahead (Spine2: Spine/Spine1 belong to the torso-first turn in humanoid-locomotion.js)
+const STANCE = {};
+for (const pre of ["", "mixamorig:"]) { STANCE[pre + "LeftUpLeg"] = { roll: 7 }; STANCE[pre + "RightUpLeg"] = { roll: -7 }; STANCE[pre + "Hips"] = { yaw: -15 }; STANCE[pre + "Spine2"] = { yaw: 15 }; }
 export function holdBones(id, extra = {}) {
   const gun = id + "/gun";
   return {
-    ...CURL, ...extra,
-    RightHand: { reach: { to: { object: gun, offset: { x: 0, y: 0.04, z: 0.06 } }, pole: { object: id, offset: { x: 0.7, y: 0.6, z: 0.3 } } } }, // on the pistol grip
+    ...CURL, ...STANCE, ...extra,
+    RightHand: { reach: { to: { object: gun, offset: { x: 0, y: 0.03, z: 0.12 } }, pole: { object: id, offset: { x: 0.7, y: 0.6, z: 0.3 } } } }, // on the pistol grip
     LeftHand: { reach: { to: { object: gun, offset: { x: -0.01, y: 0, z: -0.2 } }, pole: { object: id, offset: { x: -0.6, y: 0.2, z: -0.1 } } } }, // palm up under the handguard
   };
 }
