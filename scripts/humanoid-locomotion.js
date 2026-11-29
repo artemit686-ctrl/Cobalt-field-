@@ -401,11 +401,13 @@ export function update(ctx, dt) {
     if (crouch !== !!gait.crouchGun) { // the shouldered rifle sinks with the body (GUN_AT in scripts/lib/hold.js; her pick: 0.58 m lower, 0.32 m further ahead, where the crouch's hands meet it)
       gait.crouchGun = crouch
       const gun = ctx.getObject(ctx.self.id + '/gun')
-      if (gun) gun.feetPosition = crouch ? { x: 0.14, y: 0.58, z: -0.72 } : { x: 0.13, y: 1.16, z: -0.4 }
+      if (gun) gun.feetPosition = crouch ? { x: 0.13, y: 0.74, z: -0.42 } : { x: 0.13, y: 1.16, z: -0.4 }
     }
     if (crouch || ctx.self.anim.crouch) {
       ctx.self.anim.crouch = { clip: 'cdn/clip-crouch-idle-loop.glb', loop: 'loop', weight: crouch && !crouchMoving ? 1 : 0.001, blendIn: 0.2 }
       ctx.self.anim.crouchWalk = { clip: 'cdn/clip-crouch-walk-loop.glb', loop: 'loop', weight: crouchMoving ? 1 : 0.001, speed: Math.max(0.6, Math.min(1.4, clipSpeed / 1.4)), blendIn: 0.2 }
+      // the chest stays the shooter's: the rifle-aiming idle over the spine and arms, the crouch only under the hips
+      ctx.self.anim.crouchAim = { clip: clips.idle || 'cdn/clip-rifle-aiming-idle-loop.glb', loop: 'loop', weight: crouch ? 3 : 0.001, mask: { from: 'Spine' }, blend: 'override', blendIn: 0.2 }
     }
     if (air || ctx.self.anim.fall) ctx.self.anim.fall = { clip: clips.fall || 'cdn/clip-fall-loop.glb', loop: 'loop', weight: air ? 1 : 0.001, blendIn: 0.15 }
     if (swim || ctx.self.anim.stroke) {
