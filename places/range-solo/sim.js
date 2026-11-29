@@ -13,7 +13,8 @@ const BOARD_UI = `<div face="front" emissive style="width:2400px;height:1400px;b
 <div style="font-size:260px;font-weight:900;line-height:1">{{ state.clock }}</div>
 <div style="font-size:110px;font-weight:800;color:#8fd0ff">{{ state.a }}</div>
 <div style="font-size:110px;font-weight:800;color:#ffb08a">{{ state.b }}</div>
-<div style="font-size:80px;opacity:.85">{{ state.msg }}</div></div>`;
+<div style="font-size:80px;opacity:.85">{{ state.msg }}</div>
+<div style="font-size:70px;font-weight:800;color:#ffd27a;border-top:6px solid #c8b08a66;padding-top:20px">🏆 {{ state.rec }}</div></div>`;
 function board(ctx, d, now) {
   const o = ctx.place.objects["duel-board"]; if (!o) return;
   const rows = Object.entries(d?.score ?? {}).sort((x, y) => y[1] - x[1]);
@@ -21,6 +22,7 @@ function board(ctx, d, now) {
   const left = d ? (d.phase === "count" ? Math.ceil((d.at - now) / 1000) : d.phase === "live" ? Math.max(0, Math.ceil((d.until - now) / 1000)) : 0) : DUEL_S;
   const st = { clock: d?.phase === "count" ? `${left}…` : `0:${String(left).padStart(2, "0")}`, a: line(rows[0]), b: line(rows[1]),
     msg: !d || d.phase === "done" ? (d?.winner ? `ПОБЕДА: ${d.winner}` : "жми ДУЭЛЬ, чтобы начать") : d.phase === "count" ? "приготовься" : "стреляй!" };
+  const R = ctx.place.state.record; st.rec = R ? `РЕКОРД: ${R.name} — ${R.score}` : "РЕКОРД: пока нет";
   if (d?.phase === "done" && !d.winner) st.msg = "ничья · жми ДУЭЛЬ ещё раз";
   for (const k in st) if (o.state[k] !== st[k]) o.state[k] = st[k];
 }
@@ -43,6 +45,7 @@ function duel(ctx, s, now) {
   else if (d.phase === "live" && now >= d.until) {
     const rows = Object.entries(d.score ?? {}).sort((x, y) => y[1] - x[1]);
     const tie = rows.length > 1 && rows[0][1] === rows[1][1];
+    if (rows.length && rows[0][1] > (s.record?.score ?? 0)) { s.record = { score: rows[0][1], name: d.names?.[rows[0][0]] ?? "Игрок" }; d.newRecord = true; }
     s.duel = { ...d, phase: "done", end: now, winner: !rows.length || tie ? null : `${d.names?.[rows[0][0]] ?? "Игрок"} (${rows[0][1]})` };
     ctx.emit("playSound", { clip: "cdn/moodboard-realistic-gritty/sfx-buzzer-end.mp3", volume: 0.9 }, { audience: { place: ctx.place.id } });
   } else if (d.phase === "done" && now - d.end > SHOW_S * 1000 * 6) s.duel = null;
