@@ -28,7 +28,7 @@
 import PLAYER from './lib/data/player.yml'
 import { stepAngle } from 'builtin/math'
 // ПРИСЯД (creator 2026-11-29: «сделай нормальный присяд»): degrees each leg bone turns over the clip, the chest's forward lean, metres the body sinks; her picks
-const CROUCH_LH = { x: 0.12, y: 0.09, z: -0.32 } // the crouched left hand on the handguard, in the gun's frame (creator-tuned 2026-11-29: up, right, forward)
+const CROUCH_LH = { x: 0.12, y: 0.09, z: -0.06 } // the crouched left hand on the handguard, in the gun's frame (creator-tuned 2026-11-29: up, right, forward)
 const CROUCH_BEND = { thighL: -75, thighR: -45, knee: 100, lean: 8, drop: 0.45 } // drop: measured, the bent boots stood 0.45 m off the floor
 
 // The body's own word, else the world's default.
