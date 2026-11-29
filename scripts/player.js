@@ -33,7 +33,7 @@ export function onInput(ctx, input) {
   if (!!s.sprint !== want) s.sprint = want
   // gas-mask breath on the body (others nearby hear it too): calm, the same while running
   if (want) w.puffUntil = ctx.now() + 3000
-  const br = s.dead ? null : 'calm' // the running pant was cut at the creator's word
+  const br = null // breathing cut at the creator's word (2026-11-29: «Убери дыхание персонажа»)
   if (w.breath !== br) { w.breath = br; ctx.self.audio = br ? { clip: BREATH[br], gain: br === 'heavy' ? 0.35 : 0.14, loop: true, spatial: true, maxDistance: 12, bus: 'sfx' } : null }
   const k = s.dead ? 0 : want ? PLAYER.runSpeed / PLAYER.walkSpeed : s.crouch ? C.crouchSpeed : s.ads ? C.adsSpeed : 1
   walkOf(ctx).moveIntent = { x: (facingCos * nx - facingSin * nz) * PLAYER.walkSpeed * k, z: -(facingSin * nx + facingCos * nz) * PLAYER.walkSpeed * k }
