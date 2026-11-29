@@ -306,6 +306,9 @@ if os.environ.get("NOSOLVE") is None:
             mv = (-0.003 if sd < 0.002 else 0.003) * nE; P["c"] = [P["c"][0] + mv.x, P["c"][1] + mv.z, P["c"][2] - mv.y]
         print(f"SEAT2 {pname} sd={sd*1000:.1f}mm c={[round(x, 4) for x in P['c']]}")
         rp = CFG.get("restPose", {}).get(k); HAND[k] = pose_mat(k, rp); TGT[k].matrix_basis = P_REST.inverted() @ HAND[k]
+    gR = SH.get(CFG["rest"]["R"])
+    for nm in ("press", "trig"):   # one-finger variants of the solved grip: only the index changes
+        if nm in SH and gR and nm != CFG["rest"]["R"]: SH[nm] = {**gR, "f": [list(SH[nm]["f"][0])] + [list(r) for r in gR["f"][1:]]}
     if "fore2" in SH and CFG["rest"]["L"] == "fore":
         s0 = SH["fore"]; SH["fore2"] = {**s0, "f": [[max(0, a - 6) for a in r] if i in (1, 2) else r for i, r in enumerate(s0["f"])]}
 arm.animation_data_create()
