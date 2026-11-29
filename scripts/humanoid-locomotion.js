@@ -416,7 +416,7 @@ export function update(ctx, dt) {
       if (bend && gait.leftHold) b.LeftHand = { reach: { to: { object: ctx.self.id + '/gun', offset: { x: -0.01, y: 0.09, z: -0.2 } }, pole: { object: ctx.self.id, offset: { x: -0.5, y: -0.2, z: -0.2 } }, weight: 1 } } // the elbow down and out, under the rifle
       else if (!bend && gait.leftHold) { b.LeftHand = gait.leftHold; gait.leftHold = null }
       const gun = ctx.getObject(ctx.self.id + '/gun')
-      if (gun) gun.feetPosition = bend ? { x: 0.12, y: 1.16 - bend.drop, z: -0.34 } : { x: 0.13, y: 1.16, z: -0.4 }
+      if (gun && !gun.attachment) gun.feetPosition = bend ? { x: 0.12, y: 1.16 - bend.drop, z: -0.34 } : { x: 0.13, y: 1.16, z: -0.4 }
     }
     for (const k of ['crouch', 'crouchWalk', 'crouchAim']) if (ctx.self.anim[k]) ctx.self.anim[k] = null
     // the walk swings the arms off the rifle: in a crouch the chest and arms keep the aiming pose while the legs step under it

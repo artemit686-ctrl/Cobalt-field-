@@ -2,6 +2,9 @@
 // stock in the right shoulder, barrel straight ahead; the hands reach onto its pistol grip and foregrip.
 // Numbers are her pick: grip 1.0 m up, 0.15 m right, 0.32 m ahead of the body centre (spetsnaz body, shoulder at 1.26).
 export const GUN_AT = { x: 0.13, y: 1.16, z: -0.4 }; // shouldered (creator 2026-11-29: «не держал ствол от бедра»): stock in the shoulder at 1.26, cheek over the sight; was y 1.0 // at the chest, in the hands, the sight below the mask (creator: "не в моей голове")
+// the rifle rides the chest bone (creator 2026-11-29: «оружие в руках у модели тоже шевелилось»): it breathes, steps and turns with the torso.
+// measured on the spetsnaz rig: this offset in Spine2's frame puts the grip at GUN_AT, level, barrel ahead
+export const GUN_BONE = { attachment: { bone: "Spine2" }, feetPosition: { x: -0.07, y: 0, z: 0.49 }, rotation: { yaw: 188.6, pitch: 7.4, roll: 0 } };
 // the fingers close round the grip and the handguard (the spetsnaz rig: <Side>Hand<Finger>1..3, curled by pitch: the bone runs along +Y)
 const CURL = {};
 for (const side of ["Left", "Right"]) for (const f of ["Index", "Middle", "Ring", "Pinky"]) for (const j of [1, 2, 3]) CURL[side + "Hand" + f + j] = { pitch: 70 };
@@ -24,7 +27,7 @@ export const SNIPER_TP = { id: "/cdn/value.961fc27b06058497d6a87382b3bafab21aba0
 export const AK_TP = { id: "/cdn/value.66822db1b70a220cee85546878e7bef6332e5bf026e39863edd9984b486d6846.glb", offset: [0.007, -0.118 + 0.11, -0.111 + 0.05] }; // the АК-74М on the body, grip where the M4's sits
 export const PISTOL_TP = { pm: { id: "/cdn/value.657873db334549fd8d544ab487aab7f854e82147fa8c4d4d3f8fe47724f38593.glb", offset: [0, -0.086 + 0.1, -0.048 - 0.1] }, glock: { id: "/cdn/value.3c9853cc2d36b5a8f60426614bb92357a56f422864ddd1975c3b35c0847159bd.glb", offset: [0, -0.09 + 0.1, -0.062 - 0.1] } };
 export const LONG_TP = { mp5: { id: "/cdn/value.153de41286b7baa2c9ff79273b25f3fc1967070a1de53debfe4e3125d9f72511.glb", offset: [-0.006, -0.109 + 0.11, -0.037 + 0.05] }, saiga: { id: "/cdn/value.5131c0305599c330889de47fd36d8618ed8373c9d639aefb0f2e78a87ebd2df1.glb", offset: [0.009, -0.112 + 0.11, -0.121 + 0.05] }, pkm: { id: "/cdn/value.c1aa7ba3276db2d3f91a497e1fcd4a6aeda023a8c921fd18e338d30195cf7041.glb", offset: [-0.011, -0.137 + 0.11, -0.171 + 0.05] }, obrez: { id: "/cdn/value.2bd99819ad94208402bd9eb2cf65a1c1ba0b783e8faf33970d930cbf063f1b6c.glb", offset: [0, -0.107 + 0.11, -0.133 + 0.05] }, ksvk: { id: "/cdn/value.909c85dadbfcb63e2e2b23cdf7aa73ef82b15ad9c0e314d177165e2f4a3632ec.glb", offset: [0.017, -0.164 + 0.11, -0.333 + 0.05] } };
-export const gunChild = (extra = {}) => ({ id: "gun", model: M4_MODEL, feetPosition: GUN_AT, castShadow: true, visibleRange: { max: 40 }, children: [{ id: "mag", model: M4_MAG, castShadow: false, visibleRange: { max: 25 } }], ...extra });
+export const gunChild = (extra = {}) => ({ id: "gun", model: M4_MODEL, ...GUN_BONE, castShadow: true, visibleRange: { max: 40 }, children: [{ id: "mag", model: M4_MAG, castShadow: false, visibleRange: { max: 25 } }], ...extra });
 // a body's third-person rifle follows its weapon: "m4" or "sniper"
 import { skinned } from "./skins.js";
 export function showWeapon(ctx, bodyId, weapon, skin) {
