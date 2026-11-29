@@ -383,6 +383,7 @@ function fullAmmo(s) { s.ammo = {}; for (const w of ORDER) { const W = w === "m4
 function swapWeapon(ctx) {
   const s = ctx.self.state, m = g(ctx), now = ctx.now();
   if (now < (m.swapAt ?? 0) + 450) return;
+  if (ladder(ctx)) return; // ГОНКА: one gun at a time, the ladder picks it
   if (!s.ammo) fullAmmo(s);
   stashAmmo(s);
   const list = kit(ctx) ? ORDER.filter((w) => s.owned.includes(w)) : ORDER; // ЗАКЛАДКА: only what you carry
@@ -581,6 +582,18 @@ function spawnPoint(ctx, team) {
   const sp = mapOf(ctx).spawns, b = sp[team] ?? sp.blue, x = b.x + (ctx.random() - 0.5) * 10, z = b.z + (ctx.random() - 0.5) * 4;
   return { x, y: (ctx.place.terrain.heightAt(x, z) ?? 0) + 0.3, z };
 }
+// ГОНКА ВООРУЖЕНИЙ: the gun this player is on, and the step up a kill earns
+const ladder = (ctx) => (ctx.place.state?.mode === "gungame" ? modeOf(ctx).ladder ?? null : null);
+function ggArm(ctx) { const L = ladder(ctx), s = ctx.self.state; if (!L) return; s.gg = Math.min(s.gg ?? 0, L.length - 1); s.weapon = L[s.gg]; fullAmmo(s); }
+function ggUp(ctx) {
+  const L = ladder(ctx), s = ctx.self.state, now = ctx.now(); if (!L) return;
+  s.gg = (s.gg ?? 0) + 1;
+  if (s.gg >= L.length) { s.gg = L.length - 1; s.ggWin = now; return; } // the referee reads it and ends the round for the team
+  s.weapon = L[s.gg]; fullAmmo(s); s.reloading = false; g(ctx).reloadUntil = 0; g(ctx).swapAt = now; g(ctx).nextShotAt = now + 350;
+  s.ggPop = { at: now, w: s.weapon, n: s.gg + 1, of: L.length };
+  ctx.emit("playSound", { clip: SND.swap, position: ctx.self.feetPosition, volume: 0.9, pitch: 1.1 }, { audience: { player: ctx.self.id } });
+  ctx.emit("screenFlash", { color: "#ffd27a", duration: 0.2, intensity: 0.2 }, { audience: { player: ctx.self.id } });
+}
 function respawn(ctx) {
   const s = ctx.self.state, m = g(ctx);
   ctx.self.feetPosition = spawnPoint(ctx, s.team);
@@ -589,6 +602,7 @@ function respawn(ctx) {
   s.hp = C.hp; s.dead = false; fullAmmo(s); s.reloading = false; s.crouch = false;
   if (kit(ctx) && !s.owned.includes(s.weapon)) s.weapon = ORDER.find((w) => s.owned.includes(w));
   if (kit(ctx)) { const a = s.ammo[s.weapon]; if (a) { s.mag = a.mag; s.reserve = a.reserve; } }
+  ggArm(ctx);
   m.reloadUntil = 0; m.respawnAt = 0; m.cycleUntil = 0;
   ctx.self.vignette = 0;
 }
@@ -969,7 +983,7 @@ function strike(ctx, s, m, W, ray, dir, ign, sniper, now, first) {
     t.state.hitAt = now; t.state.hitDmg = Math.max(0, Math.round(was - Math.max(0, t.state.hp))); // the bar flinches by this much on their screen
     t.state.hitFrom = { x: ctx.self.feetPosition.x, z: ctx.self.feetPosition.z }; t.state.hitPow = pushOf(dmg);
     t.state.lastBy = { id: ctx.self.id, name: ctx.self.displayName ?? "Игрок", team: s.team, head, w: s.weapon ?? "m4", ns: sniper && !s.scoped, air: !ctx.self.grounded }; // air: the shooter was mid-jump (wings in the feed) // килфид: what killed and how (noscope = the sniper fired without the scope)
-    s.hm = now; if (kill) { s.km = now; s.kills = (s.kills ?? 0) + 1; s.streak = (s.streak ?? 0) + 1; if (s.streak % DRONE.streak === 0) launchDrone(ctx, now); gainXp(ctx, XP.kill + (head ? XP.head : 0), head ? "в голову" : "убийство"); daily(ctx, "kill"); if (head) daily(ctx, "head"); if (!ctx.self.grounded) daily(ctx, "air"); if (s.weapon === "pm" || s.weapon === "glock") daily(ctx, "pistol"); if (sniper) daily(ctx, "sniper"); }
+    s.hm = now; if (kill) { s.km = now; s.kills = (s.kills ?? 0) + 1; s.streak = (s.streak ?? 0) + 1; if (s.streak % DRONE.streak === 0) launchDrone(ctx, now); ggUp(ctx); gainXp(ctx, XP.kill + (head ? XP.head : 0), head ? "в голову" : "убийство"); daily(ctx, "kill"); if (head) daily(ctx, "head"); if (!ctx.self.grounded) daily(ctx, "air"); if (s.weapon === "pm" || s.weapon === "glock") daily(ctx, "pistol"); if (sniper) daily(ctx, "sniper"); }
     ctx.emit("fx", { position: hit.position, script: STRIKE, params: { normal: { x: -dir.x, y: -dir.y, z: -dir.z } } });
     ctx.emit("squash", { target: t.id, axis: "y", intensity: 0.06, duration: 0.12 });
     ctx.emit("playSound", { clip: SND.tick, position: ray.origin, volume: kill ? 0.9 : 0.55, pitch: head || kill ? 1.25 : 1 }, { audience: { player: ctx.self.id } });
@@ -1083,7 +1097,7 @@ export function update(ctx, dt) {
   }
   // team placement and round resets
   if (s.team && m.placedTeam !== s.team) { m.placedTeam = s.team; m.round = P.roundId; econ(ctx); respawn(ctx); }
-  if (P.roundId != null && m.round !== P.roundId) { m.round = P.roundId; if (s.team) { econ(ctx); respawn(ctx); } }
+  if (P.roundId != null && m.round !== P.roundId) { m.round = P.roundId; s.gg = 0; s.ggWin = null; if (s.team) { econ(ctx); respawn(ctx); } }
   if (s.shop && !canBuy(ctx)) s.shop = false; // the shop shuts when buy time ends
   // console: wh — every enemy outlined red through walls, on this player's screen alone; set once per foe, cleared when off or the foe falls
   if (ctx.now() >= (m.whAt ?? 0)) {
@@ -1104,7 +1118,7 @@ export function update(ctx, dt) {
   if (!s.dead && (s.hp ?? C.hp) <= 0) {
     s.streak = 0; s.use = false; s.dead = true; s.deaths = (s.deaths ?? 0) + 1; s.killedBy = s.lastBy ?? null; s.deadAt = now; s.ads = false; s.reloading = false;
     m.adsOn = false;
-    if (!String(ctx.place.mintedFrom ?? ctx.place.id ?? "").startsWith("range")) dropWeapon(ctx, ctx.self.feetPosition, s.weapon, s.mag, s.reserve); // ДРОП: the gun falls where you fall
+    if (!ladder(ctx) && !String(ctx.place.mintedFrom ?? ctx.place.id ?? "").startsWith("range")) dropWeapon(ctx, ctx.self.feetPosition, s.weapon, s.mag, s.reserve); // ДРОП: the gun falls where you fall
     // ПОВТОР УБИЙСТВА: after the fall, the last seconds again over the killer's shoulder, looking at you
     const kid = s.killedBy?.id; m.killcam = kid && kid !== ctx.self.id && ctx.getObject(kid) ? { id: kid, at: now + 1200 } : null;
     m.respawnAt = now + C.respawnMs + (m.killcam ? C.killcamMs : 0);
@@ -1120,7 +1134,7 @@ export function update(ctx, dt) {
     return;
   }
   // ДРОП: a gun on the ground within reach shows the ПОДОБРАТЬ button; looked for 5× a second, written on change
-  if (now >= (m.dropAt ?? 0)) { m.dropAt = now + 200; const d = ctx.query({ tags: ["drop"], radius: DROP_REACH })[0]; const nd = d && d.state?.w ? { id: d.id, w: d.state.w } : null; if ((s.nearDrop?.id ?? null) !== (nd?.id ?? null)) s.nearDrop = nd; }
+  if (now >= (m.dropAt ?? 0)) { m.dropAt = now + 200; const d = ladder(ctx) ? null : ctx.query({ tags: ["drop"], radius: DROP_REACH })[0]; const nd = d && d.state?.w ? { id: d.id, w: d.state.w } : null; if ((s.nearDrop?.id ?? null) !== (nd?.id ?? null)) s.nearDrop = nd; }
   // reload, regen
   if (s.reloading && now >= m.reloadUntil) { const need = stats(s).mag - s.mag, take = Math.min(need, s.reserve); s.mag += take; s.reserve -= take; s.reloading = false; }
   if (m.cycleAt && now >= m.cycleAt && !m.cycleSnd) { m.cycleSnd = true; ctx.emit("playSound", { clip: SND.bolt, position: ctx.self.feetPosition, volume: 0.75 }); }

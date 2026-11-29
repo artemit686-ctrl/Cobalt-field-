@@ -1,8 +1,10 @@
 # The modes (creator's list, 2026-11-28; numbers her picks). teamSize: seats a side, bots fill what people leave.
 # respawn false: one life a round (bomb). tickets: lives a side has in a round of team deathmatch.
-order: [bomb, tdm5, tdm3, tdm1, tdm20]
+order: [bomb, tdm5, tdm3, tdm1, tdm20, gungame]
 bomb:  { name: ЗАКЛАДКА БОМБЫ, short: БОМБА, teamSize: 5, respawn: false, roundsToWin: 7, maxRounds: 12, roundSec: 120, plantSec: 3, defuseSec: 5, fuseSec: 40 }
 tdm5:  { name: 5 НА 5, short: 5×5, teamSize: 5, respawn: true, tickets: 30, roundsToWin: 3 }
 tdm3:  { name: 3 НА 3, short: 3×3, teamSize: 3, respawn: true, tickets: 20, roundsToWin: 3 }
 tdm1:  { name: 1 НА 1, short: 1×1, teamSize: 1, respawn: true, tickets: 10, roundsToWin: 3 }
 tdm20: { name: 20 НА 20, short: 20×20, teamSize: 20, respawn: true, tickets: 80, roundsToWin: 2 }
+# ГОНКА ВООРУЖЕНИЙ (creator 2026-11-29): each kill hands you the next gun on the ladder; the first to score a kill with the last one wins it for the team (her picks: order pistols → heavy)
+gungame: { name: ГОНКА ВООРУЖЕНИЙ, short: ГОНКА, teamSize: 5, respawn: true, tickets: 9999, roundsToWin: 1, ladder: [pm, glock, obrez, mp5, saiga, ak74, m4, pkm, sniper, ksvk] }

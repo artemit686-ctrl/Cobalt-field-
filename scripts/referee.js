@@ -172,6 +172,12 @@ export function tick(ctx) {
   }
   if (s.phase === "live") {
     if (s.mode === "bomb") bombTick(ctx, now);
+    else if (s.mode === "gungame") { // ГОНКА: the first soldier through the whole ladder wins it for the side
+      const L = M.ladder ?? [];
+      const champ = [...ctx.place.players.filter((p) => (p.state.ggWin ?? 0) >= s.startedAt).map((p) => ({ team: p.state.team, name: p.displayName })),
+        ...ctx.query({ tags: ["bot"], center: { x: 0, y: 0, z: 0 }, radius: 600 }).filter((b) => (b.state.ggWin ?? 0) >= s.startedAt).map((b) => ({ team: b.state.team, name: b.state.name }))][0];
+      if (champ?.team) endRound(ctx, champ.team, `${champ.name} прошёл все ${L.length} стволов`);
+    }
     else { const loser = s.tickets.blue <= 0 ? "blue" : s.tickets.red <= 0 ? "red" : null; if (loser) endRound(ctx, other(loser), "у противника кончились жизни"); }
   } else if (s.phase === "ending" && now >= s.endAt) {
     if (s.wins[s.winner] >= M.roundsToWin || (M.maxRounds && s.wins.blue + s.wins.red >= M.maxRounds)) { s.phase = "over"; s.waitSince = now; } // creator: bomb mode is 12 rounds at most; 7 wins it, 6:6 is a draw

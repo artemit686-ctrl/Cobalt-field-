@@ -138,7 +138,8 @@ function respawnBot(ctx, b) {
   b.state.hp = B.hp; b.state.dead = false; b.state.crouch = false; b.state.lastBy = null; b.state.blindUntil = 0;
   // ЗАКЛАДКА: everyone starts on a pistol; from round 2 the bots have bought a rifle and armor (her picks)
   const P = ctx.place.state, team = b.state.team;
-  const w = P.mode === "bomb" ? ((P.round ?? 1) <= 1 ? SHOP.pistol[team] : team === "red" ? "ak74" : "m4") : b.state.baseWeapon ?? b.state.weapon;
+  const L = P.mode === "gungame" ? modeOf(ctx).ladder : null; if (L && ctx.self.state.round !== P.roundId) b.state.gg = 0;
+  const w = L ? L[Math.min(b.state.gg ?? 0, L.length - 1)] : P.mode === "bomb" ? ((P.round ?? 1) <= 1 ? SHOP.pistol[team] : team === "red" ? "ak74" : "m4") : b.state.baseWeapon ?? b.state.weapon;
   if (P.mode === "bomb") { b.state.baseWeapon ??= b.state.weapon; b.state.armor = (P.round ?? 1) <= 1 ? 0 : 100; b.state.helmet = (P.round ?? 1) > 1; } else { b.state.armor = 0; b.state.helmet = false; }
   if (w && w !== b.state.weapon) { b.state.weapon = w; if (ctx.getObject(b.id + "/gun")) showWeapon(ctx, b.id, w); }
   b.anim.die = null; b.anim.crouch = null; standUp(b);
@@ -168,7 +169,7 @@ export function update(ctx, dt) {
     if (b.state.hp <= 0) {
       b.state.dead = true; b.state.deaths = (b.state.deaths ?? 0) + 1; b.state.killedBy = b.state.lastBy ?? null;
       knock(b); // limp, thrown along the killing shot
-      dropWeapon(ctx, b.feetPosition, b.state.weapon ?? "m4"); // ДРОП: his gun stays where he fell
+      if (P.mode !== "gungame") dropWeapon(ctx, b.feetPosition, b.state.weapon ?? "m4"); // ДРОП: his gun stays where he fell
       m.respawnAt = now + B.respawnMs; b.velocity = { x: 0, y: 0, z: 0 }; m.vSet = false; continue;
     }
     if (b.state.hitAt && b.state.hitAt !== m.seenHit) { m.seenHit = b.state.hitAt; m.hurtAt = now; if (b.state.hp < 45 && m.plan !== "cover") { m.plan = "cover"; m.goal = null; } }
@@ -253,6 +254,7 @@ function fire(ctx, b, m, t) {
   if (hitIt) {
     const head = ctx.random() < B.headChance, dmg = Math.round(B.dmg * (BOT_DMG[b.state.weapon] ?? 1) * (head ? 2.5 : 1)); t.state.hitDmg = Math.max(0, Math.round(hurt(t, dmg, head))); t.state.hitHead = head; t.state.hitAt = now; t.state.hitFrom = { x: me.x, z: me.z }; t.state.hitPow = pushOf(B.dmg);
     t.state.lastBy = { id: b.id, name: b.state.name, team: b.state.team, w: b.state.weapon ?? "m4" };
+    if ((t.state.hp ?? 1) <= 0 && ctx.place.state.mode === "gungame") { const L = modeOf(ctx).ladder; b.state.gg = (b.state.gg ?? 0) + 1; if (b.state.gg >= L.length) { b.state.gg = L.length - 1; b.state.ggWin = now; } else { b.state.weapon = L[b.state.gg]; if (ctx.getObject(b.id + "/gun")) showWeapon(ctx, b.id, b.state.weapon); } } // ГОНКА
     ctx.emit("fx", { position: aim, script: STRIKE, params: { normal: { x: -dir.x, y: 0, z: -dir.z } } });
     ctx.emit("playSound", { clip: SND.flesh, position: aim, volume: 0.5 });
   } else {

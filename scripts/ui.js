@@ -62,7 +62,7 @@ const FS = `onclick="(function(b){var d=document,e=d.documentElement;if(d.fullsc
 const EMBLEM = "/cdn/value.ef071f652a481f08cdedd06d777cce597d677750724ad0f05450ffa0e9f72ff5.png";
 // the menu's pages (creator's ask): ИГРАТЬ → ПОЛИГОН С БОТАМИ | МУЛЬТИПЛЕЕР → режим → карта → В БОЙ
 const MAP_TINT = { main: "#6b4a2a", depo: "#4a5a6a", village: "#7a5420", port: "#2a3550", mirage: "#8a6a3a" };
-const MODE_ICON = { bomb: "💣", tdm5: "⚔", tdm3: "⚔", tdm1: "🎯", tdm20: "☠" };
+const MODE_ICON = { bomb: "💣", tdm5: "⚔", tdm3: "⚔", tdm1: "🎯", tdm20: "☠", gungame: "▲" };
 const pick = (o) => `onclick="sendAction('pick', ${JSON.stringify(o).replace(/"/g, "&quot;")})"`;
 function card(on, title, sub, tint, sel) {
   return `<button ${on} style="pointer-events:auto;touch-action:manipulation;text-align:left;cursor:pointer;background:linear-gradient(135deg,${tint}ee,#120f0aee 75%);border:${sel ? "2px solid #ffd9a0" : "1px solid #c8b08a66"};color:#f3ead8;font-family:inherit;padding:min(12px,1.8vh) 14px;min-width:min(190px,40vw);flex:1 1 min(190px,40vw);max-width:300px"><div style="font-size:min(17px,3vh);font-weight:900;letter-spacing:2px">${title}</div><div style="font-size:min(11px,1.9vh);opacity:.8;margin-top:4px;letter-spacing:.5px">${sub}</div></button>`;
@@ -342,6 +342,14 @@ function renderHud(ctx, player) {
     const yaw = player.camera?.rotation?.yaw ?? 0, dx = s.hitFrom.x - player.position.x, dz = s.hitFrom.z - player.position.z;
     const world = Math.atan2(-dx, -dz) * 180 / Math.PI, rel = yaw - world, op = 1 - (now - s.hitAt) / 1200;
     h += `<div style="position:absolute;left:50%;top:50%;width:0;height:0;transform:rotate(${rel}deg)"><div style="position:absolute;left:-26px;top:-120px;width:52px;height:14px;border-radius:50% 50% 0 0;border-top:4px solid rgba(255,60,40,${op})"></div></div>`;
+  }
+  // ГОНКА ВООРУЖЕНИЙ: which rung you are on and what the next kill hands you
+  if (P?.mode === "gungame" && !s.dead) {
+    const L = MODES.gungame.ladder, i = Math.min(s.gg ?? 0, L.length - 1), nx = L[i + 1], pop = s.ggPop && now - s.ggPop.at < 1600;
+    h += `<div style="position:absolute;top:58px;left:50%;transform:translateX(-50%);pointer-events:none;background:#15120ce8;border:1px solid #c8b08a88;padding:5px 14px;text-align:center;font-size:12px;letter-spacing:1px${pop ? ";outline:2px solid #ffd27a" : ""}">
+      <div style="font-family:Russo,sans-serif;font-size:15px;color:#ffd27a">СТВОЛ ${i + 1} / ${L.length} · ${WNAME[L[i]] ?? L[i]}</div>
+      <div style="display:flex;gap:3px;justify-content:center;margin:4px 0 2px">${L.map((_, j) => `<div style="width:14px;height:5px;background:${j < i ? "#9fd36a" : j === i ? "#ffd27a" : "#ffffff26"}"></div>`).join("")}</div>
+      <div style="opacity:.8">${nx ? "следующий: " + (WNAME[nx] ?? nx) : "ПОСЛЕДНИЙ: одно убийство до победы"}</div></div>`;
   }
   // health along the bottom edge, ammo beside it (creator's ask): under the stick on a tablet, ammo bottom-right on a computer
   const hp = Math.max(0, Math.round(s.hp ?? 100)), ar = Math.max(0, Math.round(s.armor ?? 0)), mag = s.mag ?? 30, res = s.reserve ?? 360, sn = s.weapon === "sniper" || s.weapon === "ksvk", cap = sn ? 5 : ({ pm: 8, glock: 17, saiga: 8, pkm: 100, obrez: 2 }[s.weapon] ?? 30), WN = { m4: "M4", ak74: "АК-74М", mp5: "MP5", saiga: "САЙГА-12", pm: "ПМ", glock: "GLOCK 17", sniper: "СНАЙПЕРКА", pkm: "ПКМ", obrez: "ОБРЕЗ", ksvk: "КСВК" };
