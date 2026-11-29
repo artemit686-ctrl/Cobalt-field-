@@ -346,13 +346,16 @@ export function update(ctx, dt) {
     const from = bodyYawOf(ctx, gait) ?? gait.targetYaw
     const target = gait.targetYaw
     // 'camera' snaps a body the keys steer to the view. Every other turn is the eased step.
+    // torso first (creator's ask, 2026-11-29, reversed from legs-first): on a camera-steered body the spine twists to the
+    // look at once, the hips follow at FEET_TURN °/s and the feet step while they catch up. Her picks: 220°/s, 70° most.
+    const camSteer = mode === 'camera' && steered
     gait.bodyYaw =
       mode === 'movement' || mode === 'walk' || !steered
         ? stepAngle(from, target, dt, { smoothing: PLAYER.turnSmoothing, maxDegPerSec: PLAYER.turnSpeed })
-        : target
-    // legs first (creator's ask, 2026-11-29): on a camera-steered body the hips and feet take the turn at once, the torso
-    // holds its old heading by a spine twist that eases out after them. Her picks: 75° most, 0.4 s to catch up (creator: more visible).
-    if (mode === 'camera' && steered) gait.twist = Math.max(-75, Math.min(75, (gait.twist || 0) - wrapDeg(gait.bodyYaw - from)))
+        : camSteer
+          ? (() => { let y = stepAngle(from, target, dt, { maxDegPerSec: movedSpeed > 0.3 ? 600 : 220 }); const off = wrapDeg(target - y); if (Math.abs(off) > 70) y = target - Math.sign(off) * 70; return y })()
+          : target
+    if (camSteer) gait.twist = wrapDeg(target - gait.bodyYaw)
     gait.wroteYaw = gait.bodyYaw + (PLAYER.modelYaw || 0) // modelYaw: degrees a model's forward is off its rig's
     ctx.self.yaw = gait.wroteYaw
     // A turn in place ends when the body has come round to the look: it holds again until the next threshold.
@@ -363,7 +366,7 @@ export function update(ctx, dt) {
   }
   const targetYaw = gait.targetYaw
   if (gait.twist || gait.twistShown) {
-    gait.twist = Math.abs(gait.twist || 0) < 0.5 ? 0 : gait.twist * Math.exp(-dt / 0.4)
+    if (Math.abs(gait.twist || 0) < 0.5) gait.twist = 0
     const shown = Math.round(gait.twist)
     if (shown !== gait.twistShown && ctx.self.bones) { ctx.self.bones.Spine = shown ? { yaw: shown * 0.55 } : null; ctx.self.bones.Spine1 = shown ? { ...(ctx.self.bones.Spine1 || {}), yaw: shown * 0.55 } : { ...(ctx.self.bones.Spine1 || {}), yaw: 0 }; gait.twistShown = shown }
   }
@@ -374,9 +377,10 @@ export function update(ctx, dt) {
   // then cover the body's speed: share × pace/PACE_BAND), the Idle taking the rest. On the idle rung a body that still
   // moves (creeping, under the Walk's switch) wears the same share, so its feet step what it moves. A body with no
   // measured paces walks whole.
-  const walkShare = creeping ? clipSpeed / walkFloor : rung !== 'walk' ? 0.001 : walkFloor > 0 && clipSpeed < walkFloor ? Math.max(0.001, clipSpeed / walkFloor) : 1
-  const idleWeight = rung === 'walk' || creeping ? Math.max(0.001, 1 - walkShare) : rung === 'idle' ? 1 : 0.001
-  const walkRate = Math.max(1 / PACE_BAND, paceRate(clipSpeed, walkPace))
+  const stepping = rung === 'idle' && !creeping && Math.abs(gait.twist || 0) > 4
+  const walkShare = stepping ? 0.75 : creeping ? clipSpeed / walkFloor : rung !== 'walk' ? 0.001 : walkFloor > 0 && clipSpeed < walkFloor ? Math.max(0.001, clipSpeed / walkFloor) : 1
+  const idleWeight = rung === 'walk' || creeping || stepping ? Math.max(0.001, 1 - walkShare) : rung === 'idle' ? 1 : 0.001
+  const walkRate = stepping ? 0.9 : Math.max(1 / PACE_BAND, paceRate(clipSpeed, walkPace))
   const sprintRate = paceRate(clipSpeed, sprintPace, true)
   // In the air (a character not grounded and moving up or down: a jump, a fall, a glide; never in the water, where a swimmer
   // bobs off its float line) the body wears the fall cycle. Swimming (liquid.swimming: the water floats it; false wading on
