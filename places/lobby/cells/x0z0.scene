@@ -3,10 +3,10 @@ duty-woman:
   behavior: scripts/npc-duty.js
   feetPosition: {x: -3.2, y: 0.02, z: 1.8}
   id: duty-woman
-  model: cdn/model-humanoid-woman-metro-station-attendant-navy-blue-uniform-red-cap-forties.glb
+  model: cdn/model-humanoid-beautiful-curvy-full-figured-woman-metro-station-attendant-fitted-navy-blue-uniform-pencil-skirt-red-cap-long-wavy-chestnut-hair-thirties.glb
   physics: character
   rotation: {yaw: -90}
-  state: {homeYaw: -90, name: "Галина"}
+  state: {homeYaw: -90, name: "Арина"}
   tags: [npc, duty]
 lobby-0:
   feetPosition: {x: 0, y: -1.2, z: 0}
