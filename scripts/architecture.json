@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "basedOnSpecVersion": 416,
-  "updatedAt": "2026-11-29T03:19:45.955Z",
-  "summary": "Cobalt Field is a multiplayer first-person team shooter with shared combat maps, ephemeral solo copies with bots, a firing range, and a weaponless metro lobby. world.config.yaml starts players in the lobby; scripts/fps.js owns player combat and travel, scripts/ui.js renders the HUD and controls, and referee.js with bots.js runs combat matches. Death presentation couples player death state, a body-following camera, and UI overlays; match kill feed carries weapon and shot badges.",
+  "basedOnSpecVersion": 418,
+  "updatedAt": "2026-11-29T03:39:27.357Z",
+  "summary": "Cobalt Field is a multiplayer first-person team shooter with shared combat maps, ephemeral solo copies with bots, a firing range, and a weaponless metro lobby. world.config.yaml starts players in the lobby; scripts/fps.js owns player combat and travel, scripts/ui.js renders the HUD and controls, and referee.js with bots.js runs combat matches. Death presentation couples player death state, a body-following camera, and UI overlays; the kill feed carries weapon, shot, and airborne-kill badges.",
   "scriptPaths": [],
   "places": [
     "places/main/ and places/main-solo/ (КОМПАУНД) - stormy walled compound; solo is an ephemeral per-player bot copy; layout spans places/main/cells/* and places/main-solo/cells/*.",
@@ -48,11 +48,11 @@
     "scripts/fps.js - owns player weapon/ammo, recoil/reload/fire, bomb inventory/money/shop/armor/nade selection, hitscan, respawn, transitions and console state/commands; player.state.aimAssist stores aim-assist mode.",
     "scripts/fps.js - writes player.state.xp, xpPop and rankUp; awards kill/headshot and one match-result XP award per startedAt, and gates chosen skins by rank.",
     "scripts/fps.js - owns lobby combat suppression, local board actions, and train boarding response; clears combat selection on lobby entry and consumes each fresh eligible board event once per player.",
+    "scripts/fps.js - records lastBy.air when a shooter is not grounded; while dead it hides the first-person gun and arm child through their object IDs.",
     "scripts/lib/armor.js - owns shared damage calculation, writing victim hp and remaining armor; god state bypasses damage.",
     "scripts/grenade.js - owns spawned grenade lifecycle, collision/fuse detonation and per-type effects; writes blast attribution and blindness/smoke/fire effects.",
     "scripts/lib/skins.js - owns skin definitions, weapon material slots and skinned-model transformation; selected skin keys live in player.state.skins.",
-    "scripts/player.js - owns movement intent and touch-pad preferences; scripts/camera.js owns eye-height/FOV/recoil spring and dead-camera pose; scripts/ui.js owns red death-screen fade and kill-feed display.",
-    "scripts/bots.js owns AI, bot seats/death/respawn and cached covers; scripts/referee.js owns combat match state and kill-feed records; range sim owns duel/targets/record; lobby sim owns train phases, rider signs and boarding events."
+    "scripts/player.js owns movement intent and touch-pad preferences; scripts/camera.js owns eye-height/FOV/recoil spring and dead-camera pose; scripts/ui.js owns death fade and feed display; bots.js owns AI/seats/death/respawn/covers, referee.js owns match/feed, range sim owns duels/targets/record, and lobby sim owns trains/rider signs/boarding events."
   ],
   "flows": [
     "world.config.yaml defaultPlace lobby and templates/player.js → fps.js onSpawn/update: fresh visits start in the metro; fps.js sends players there when needed.",
@@ -65,8 +65,8 @@
     "One rider boards into the selected map's solo copy with bots; multiple riders go to shared online combat. Lobby combat input is suppressed and HUD branch supplies the board interface.",
     "At the physical lobby board, scripts/ui.js draws local controls from each player's state; pick/skin actions → scripts/fps.js update selection, aimAssist and eligible skins; go opens range-solo.",
     "During combat, scripts/ui.js pick actions update player.state.sel; go → scripts/fps.js goFight changes to selected map or <map>-solo; range routes to range-solo.",
-    "scripts/fps.js, scripts/bots.js and scripts/grenade.js write victim hitDmg/hitAt/hitFrom and lastBy attribution (including weapon; player sniper also records head/ns) → scripts/referee.js stores feed entries with w/ns/head → scripts/ui.js shows weapon icons and badges; UI also reads hit fields for damage feedback.",
-    "Combat death sets player.state.dead/deadAt and killedBy, with respawnMs from combat.yml; scripts/camera.js freezes last view and follows the ragdoll body while dead, and scripts/ui.js fades the red death overlay; fps.js hides the first-person gun and camera.js reveals the local body until respawn."
+    "scripts/fps.js, scripts/bots.js and scripts/grenade.js write victim hitDmg/hitAt/hitFrom and lastBy attribution; player shots set lastBy.air when not grounded → scripts/referee.js copies it into feed.air and scripts/ui.js draws the wings badge (alongside weapon, headshot and noscope markers).",
+    "Combat death sets player.state.dead/deadAt and killedBy; fps.js hides first-person gun and arms, scripts/camera.js freezes last view and follows the ragdoll body while dead, and scripts/ui.js fades the red death overlay and displays killer/feed details."
   ],
   "behaviorFamilies": [
     "scripts/gen/depo-rails.js, depo-shed.js, depo-tower.js, depo-wagon.js and depo-yard.js - procedural railway/depot structures reused by places/depo/cells/* and places/depo-solo/cells/*; parameters vary lengths, wagon kinds and yard layout.",
@@ -88,9 +88,9 @@
     "scripts/lib/data/maps.yml and modes.yml are runtime/selection sources; mirage is bombOnly, range is hidden from random/map selection and routes to places/range-solo with no online twin.",
     "Lobby is shared, not a solo map; preserve alignment between the board anchor (-4.5, 0), lobby spawn, tracks/door zones (|x| < 27, z magnitude 3.6–6.2), sim boarding test and UI boarding guidance.",
     "Lobby train state lives at place.state.trains; boarding events are place.state.board and fps.js consumes by timestamp per player. Train IDs train/train2, rider-sign child IDs and scene track directions must stay aligned.",
-    "Damage feedback contract: fps.js, bots.js and grenade.js write victim.state.hitAt, hitDmg and where applicable hitFrom; hitDmg is actual HP lost. lastBy.w carries weapon/kind into referee feed; player sniper kills also carry head and ns flags.",
-    "Death-camera coupling: fps.js sets deadAt/killedBy and hides the first-person weapon; camera.js uses dead player state plus local skeleton hip position, unhides the local ragdoll, follows its body with frozen view, and the UI fades the red overlay. Respawn is combat.yml respawnMs=3000.",
-    "Console reset turns off infAmmo and god, restores aimAssist and hideFps defaults, and clamps excess HP; weapons and money persist. Console cheats are restricted to solo places or editors. XP/skins live in player state and rank thresholds are in ranks.js; bomb economy is shop.yml; only solo combat places create bots."
+    "Damage feedback contract: fps.js, bots.js and grenade.js write victim.state.hitAt, hitDmg and where applicable hitFrom; hitDmg is actual HP lost. lastBy.w carries weapon/kind into referee feed; player sniper kills also carry head and ns; player-shot air is !grounded and passes through referee feed.air to the UI wings icon.",
+    "Death-camera coupling: fps.js sets deadAt/killedBy, hides the first-person weapon and arm children, and camera.js uses dead player state plus local skeleton hip position to unhide/follow the ragdoll body with frozen view; UI fades the red death overlay.",
+    "Console reset turns off infAmmo and god, restores aimAssist and hideFps defaults, and clamps excess HP; weapons and money persist. Console cheats are restricted to solo places or editors. XP/skins live in player state and rank thresholds are shared through ranks.js."
   ],
-  "basedOnManifest": "71d539af5ddaba9d0e3b04a06f53dbce252fdd78c8729591b3c319b35af5aa5a"
+  "basedOnManifest": "a633b0a23ca58db59ca33c1f9c3bf284738882f9a3586311e17343366a305077"
 }
