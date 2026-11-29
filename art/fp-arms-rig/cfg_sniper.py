@@ -3,7 +3,7 @@ import json
 c = json.load(open("sniper.json")); P = c["poses"]
 c["hip"] = [0.13, -0.22, 0.56]                       # gun raised toward the eye line so stock wrist and forend both read
 c["shoulderOff"] = {"L": [0.03, 0.06, 0.05]}           # the support shoulder reaches forward so the left hand lands on the forend
-P["foreL"] = {"c": [-0.004, 0.104, -0.115], "d": [0.9, 0, -0.4], "n": [0, 1, 0]}
+P["foreL"] = {"c": [-0.004, 0.100, -0.115], "d": [0.9, 0, -0.4], "n": [0, 1, 0]}   # palm a hair under the forend: fingertips rest on it, never in it
 K = [0.031, 0.123, 0.177]                            # the bolt knob: pinched from its right side, palm facing left, back of the hand off the scope
 P["boltR"] = {"c": [K[0] + 0.03, K[1] - 0.04, K[2] + 0.03], "d": [-0.85, 0.3, -0.4], "n": [-0.1, 0.9, 0.35]}   # palm under and behind the knob, fingers curled up round it, clear of the scope
 C = c["clips"]
