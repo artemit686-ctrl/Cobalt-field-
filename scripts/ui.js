@@ -209,7 +209,22 @@ const KF_SVG = {
   wings: `<svg viewBox="0 0 44 32" width="22" height="16" style="vertical-align:middle"><path fill="#f4f4f4" d="M21 18c-4-1-8-3-11-7-2-2-4-5-6-9 0 5 1 9 3 12-1 0-3 0-4-1 1 3 3 5 6 6-1 0-2 1-3 1 2 2 5 2 8 2 3 0 5-1 7-4z"/><path fill="#f4f4f4" d="M23 18c4-1 8-3 11-7 2-2 4-5 6-9 0 5-1 9-3 12 1 0 3 0 4-1-1 3-3 5-6 6 1 0 2 1 3 1-2 2-5 2-8 2-3 0-5-1-7-4z"/></svg>`,
   molly: `<svg viewBox="0 0 40 32" width="20" height="16" style="vertical-align:middle"><path fill="#f4f4f4" d="M17 9h6v5l3 4v12h-12V18l3-4z"/><path fill="#ff9a3a" d="M20 1c3 3 4 5 1 8-1-2-3-2-3-4 0-1 1-2 2-4z"/></svg>`,
 };
-export default function render(ctx, player) {
+// the controls' skin: worn gunmetal plates, chamfered corners, stencil-ish lettering (creator: "more human, not AI-looking")
+const STEEL = "/cdn/value.f0579741e9b74a4a9424ee369d8cf43af748b78c843c5d427beaafeaeb3dcfcf.png";
+const SKIN = `<style>
+@font-face{font-family:"Russo";src:url(/cdn/value.ae0eadf1b084ac50848e104486c8e929b4b702d8103a1ee064aa3d223dca7ed5.woff2) format("woff2");unicode-range:U+0400-045F,U+0490-0491,U+2116}
+@font-face{font-family:"Russo";src:url(/cdn/value.8a6b754cd3bc5ad2bf0d0308bbd9c1b7f6b4ecdd915982ffedf50ed18fed4a46.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F,U+2191,U+2193}
+button{font-family:"Russo",sans-serif!important;font-weight:400!important;letter-spacing:.06em!important;text-transform:uppercase;
+ background-image:linear-gradient(180deg,#ffffff14,#0000 40%,#00000059),url(${STEEL})!important;background-size:100% 100%,180px 180px!important;background-blend-mode:normal,overlay!important;
+ border-radius:0!important;clip-path:polygon(7px 0,calc(100% - 7px) 0,100% 7px,100% calc(100% - 7px),calc(100% - 7px) 100%,7px 100%,0 calc(100% - 7px),0 7px);
+ box-shadow:inset 0 1px 0 #ffffff26,inset 0 -2px 0 #0000008c,inset 0 0 0 1px #0000004d!important;text-shadow:0 1px 0 #000,0 -1px 0 #ffffff1a!important;transition:transform .06s,filter .06s}
+button:active{transform:translateY(1px);filter:brightness(1.25)}
+button[id^="pad-"]{clip-path:polygon(30% 0,70% 0,100% 30%,100% 70%,70% 100%,30% 100%,0 70%,0 30%)}
+button[id^="pad-"]:active{transform:translate(-50%,-50%) scale(.95)!important}
+button[id^="pad-"] img{filter:drop-shadow(0 1px 0 #000) sepia(.25)}
+</style>`;
+export default function render(ctx, player) { return SKIN + renderHud(ctx, player); }
+function renderHud(ctx, player) {
   const P = ctx.place.state ?? {}, s = player.state ?? {}, now = ctx.now();
   if (s.menu !== false) return mainMenu(ctx, P, ctx.place.players?.length ?? 1, s) + `<div style="position:fixed;inset:0;pointer-events:none;z-index:5">${rankBadge(s, "bottom:12px;left:14px")}</div>`;
   if (String(ctx.place.mintedFrom ?? player.place ?? "") === "lobby") { // ЛОББИ: the metro, no fight HUD
