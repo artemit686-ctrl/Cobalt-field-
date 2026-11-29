@@ -29,3 +29,15 @@ for w in ("pm", "glock"):
     c["poses"]["supportL"] = _pose(40, -0.3, [-0.018, -0.048, 0.014], -1)
     json.dump(c, open(f"{w}.json", "w"), indent=1)
 print("ok3")
+# pass 3: softer inspect turn (the left flank no longer swings the support hand into the eye); gloves kept 3 mm off the frame
+for w in ("pm", "glock"):
+    c = json.load(open(f"{w}.json")); cl = c["clips"]
+    off = [-0.003, -0.002, 0, 0, 0, 0]
+    cl["inspect"]["gun"] = [[0, Z], [0.15, [0, -0.004, 0, -2, 0, -3]], [0.6, [0, 0.01, 0, 14, 6, 30]], [1.15, [0, 0.012, 0, 16, 7, 32]],
+        [1.4, [0, 0.008, 0, 10, 2, 14]], [1.85, [0, 0.008, 0, 6, -8, -18]], [2.25, [0, 0.009, 0, 7, -9, -20]], [2.6, [0, -0.003, 0, -1, 0, 2]], [2.8, Z]]
+    cl["inspect"]["L"] = [[0, Z], [0.3, off], [2.5, off], [2.8, Z]]
+    r = cl["reload"]
+    for k in r["L"]:
+        if isinstance(k[1], dict) and k[1].get("p") == "magL" and "o" not in k[1]: k[1]["o"] = [0, -0.004, 0]
+    json.dump(c, open(f"{w}.json", "w"), indent=1)
+print("ok4")
