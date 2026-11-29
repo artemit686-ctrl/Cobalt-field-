@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "basedOnSpecVersion": 730,
-  "updatedAt": "2026-11-29T16:05:33.992Z",
-  "summary": "Cobalt Field is a multiplayer first-person team shooter with a shared metro lobby, shared combat maps, ephemeral solo bot arenas and a firing range. Players enter through the lobby; fps.js owns player combat and interactions, while referee.js and bots.js run matches, with shared soldier, weapon-handling and combat helpers. Recent additions extend matches with destructible props, scout-drone streaks and commander radio calls.",
+  "basedOnSpecVersion": 741,
+  "updatedAt": "2026-11-29T16:58:15.459Z",
+  "summary": "Cobalt Field is a multiplayer first-person team shooter with a shared metro lobby, shared combat maps, ephemeral solo bot arenas and a firing range. Players enter through the lobby; fps.js owns player combat and interactions, while referee.js and bots.js run matches using shared soldier, weapon-handling and combat helpers. The lobby also offers asset preloading, and the console can tune each weapon's first-person view position.",
   "scriptPaths": [],
   "places": [
     "places/main/ and places/main-solo/ (КОМПАУНД) - stormy walled compound; solo is ephemeral; layout, perimeter walls and crate cover span places/main/cells/* and places/main-solo/cells/*.",
@@ -16,23 +16,23 @@
   ],
   "roots": [
     "world.config.yaml - multiplayer entry; defaultPlace lobby, player/camera templates, arrival behavior, HUD, touch controls and nametag.",
-    "templates/player.js#player - shared soldier entry running humanoid-locomotion.js, player.js and fps.js; third-person gun is attached to Spine2, with magazine child.",
+    "templates/player.js#player - shared soldier entry running humanoid-locomotion.js, player.js and fps.js; third-person gun attaches to Spine2, with magazine child.",
     "templates/camera.js#camera - first-person camera entry running scripts/camera.js; follows target and handles scoped/ADS FOV, recoil and third-person emote/death views.",
     "places/<map>/config.yaml and -solo counterparts - scene-cell and terrain/material/spawn/atmosphere configuration.",
     "places/<map>/sim.js and -solo adapters - combat simulations delegate to scripts/referee.js; range-solo owns target/duel simulation and lobby owns train/boarding simulation; root sim.js is empty.",
-    "scripts/ui.js - HUD, metro board and map/mode selection, shop, skins, touch editor, minimaps, console, ranks/tasks, kill feed, death overlay, labels, emotes, bench-sit and Arina conversation panel.",
+    "scripts/ui.js - HUD, metro board and map/mode selection, shop, skins, touch editor, minimaps, console, ranks/tasks, kill feed, death overlay, labels, emotes, bench-sit, Arina and preload menu.",
     "scripts/controls.js and ui/nametag.js - configured touch-control surface and nametag renderer.",
     "art/fp-arms-rig/ and scripts/fps.js FP table - authored per-weapon first-person arms/gun rigs and their runtime selection/offsets."
   ],
   "shared": [
     "scripts/lib/data/maps.yml, modes.yml, shop.yml and combat.yml - map/mode rules, inventory/economy and weapon plus bot combat tuning consumed by lobby, match, fps.js, bots.js and UI.",
     "scripts/lib/data/emotes.yml - lobby emote definitions consumed by fps.js and ui.js, with active player emote driving camera.js.",
+    "scripts/lib/data/preload.yml - per-pick asset references warmed by fps.js from the lobby load menu; map lists are regenerated from cells when a map changes.",
     "scripts/lib/match.js - map/mode lookup, online-versus-solo normalization and team spawn-seat layout shared by fps.js, bots.js and referee.js.",
     "scripts/lib/extras.js - weapon names/stats/drop helpers, daily tasks, destructible-cover and prop rules, and lobby-knife tuning used across combat and UI.",
     "scripts/lib/hold.js, ragdoll.js and armor.js - per-weapon third-person gun/hand alignment, death impulse/reset, and damage calculation shared by player, bots, console bots, grenades and range simulation.",
     "scripts/lib/fx.js, skins.js and ranks.js - weapon-specific gunshot/echo sounds and combat effects, weapon skin transforms and XP/rank helpers shared by fps.js and UI.",
-    "scripts/look-ultra.js - quality-gated grading/vignette postprocessing shared by combat arenas, range-solo and lobby.",
-    "scripts/gen/shapes.js, depo-lib.js, village-kit.js and map-specific gen helpers - procedural geometry and shared map construction pieces used by scene placements/generators."
+    "scripts/look-ultra.js and scripts/gen/* helpers - quality-gated grading/vignette shared across places; procedural geometry helpers reused by scene placements/generators."
   ],
   "notableExports": [
     "scripts/fps.js - exports npcReply, onSpawn, onInput, update; scripts/bots.js - exports decided, update; scripts/referee.js - exports cadence, tick and combat sim adapters re-export it.",
@@ -45,7 +45,7 @@
     "scripts/lib/hold.js - exports GUN_AT, GUN_BONE, HANDS, handsFor, handReach, holdBones, M4_MODEL, M4_MAG, SNIPER_TP, AK_TP, PISTOL_TP, LONG_TP; scripts/player.js exports onInput, update; scripts/humanoid-locomotion.js exports sit, onInput."
   ],
   "ownership": [
-    "scripts/fps.js - owns player weapon/ammo inventory, recoil/reload/fire, bomb inventory/money/shop/armor/nade selection, hitscan, respawn/travel, console, XP/ranks/daily tasks, lobby emotes/knife suppression, kill streak and droneUntil; creates/collects weapon drops.",
+    "scripts/fps.js - owns player weapon/ammo inventory, recoil/reload/fire, bomb inventory/money/shop/armor/nade selection, hitscan, respawn/travel, console, XP/ranks/daily tasks, lobby emotes/knife suppression, kill streak/droneUntil, loaded preload flags and per-weapon vmOff offsets.",
     "scripts/referee.js - owns match/round phase, teams, bot seats, bomb and kill-feed/match flow; emits radio announcements and starts new rounds that restore destructible cover.",
     "scripts/bots.js - owns bot tactical memory and decisions: target/last-seen hunt, routes, cover/crouch, strafing, bursts, aim and hit attribution; scripts/lib/data/combat.yml owns the tuning values it reads.",
     "scripts/console-bot.js - owns spawned target pose, crouch/pose animation, gun visibility/hand bones, dummy hp/dead/upAt and 3-second stand-up reset; bots are stationary and do not shoot.",
@@ -57,16 +57,16 @@
   "flows": [
     "world.config.yaml defaultPlace lobby and templates/player.js → fps.js onSpawn/update: fresh visits start in the metro; fps.js routes players there when needed; engine.behaviors → arrival.js onArrive/onLeave.",
     "world.config.yaml player → templates/player.js → humanoid-locomotion.js, player.js and fps.js; configured actions/axes drive movement, combat, console, touch, menu and bench interactions; player.js writes player.state.crouch and pad input for UI.",
-    "places/lobby/sim.js reads maps.yml/modes.yml and selects an allowed ready map/mode for each train arrival; place.state.trains stores train phase/route and shared turn, then writes place.state.board for riders; fps.js and ui.js read the board.",
-    "scripts/ui.js board/menu actions write player.state.sel; go → scripts/fps.js goFight selects map/mode, routes range to range-solo, and opens selected solo/shared arena; lobby face buttons dispatch skins, touch editing, key settings, range travel or knife toggle.",
+    "places/lobby/sim.js reads maps.yml/modes.yml and selects an allowed ready map/mode for each train arrival; place.state.trains stores train phase/route and shared turn, then writes place.state.board for riders; fps.js and ui.js read board data.",
+    "scripts/ui.js board/menu actions write player.state.sel; go → scripts/fps.js goFight selects map/mode, routes range to range-solo, and opens selected solo/shared arena; lobby face buttons dispatch skins, touch editing, key settings, range and load actions.",
     "lobby bench proximity in fps.js → player.state.nearBench → scripts/ui.js contextual СЕСТЬ button or B action → fps.js reserves a free bench seat, adjusts player model/position and starts bench emote; leave/death releases reservation.",
-    "scripts/ui.js Arina button/panel → fps.js onInput npc action; fps.js checks lobby proximity, updates player.state.npcLog and starts per-player llm:chat job, whose callback is fps.js npcReply; npcReply emits npc:act for scripts/npc-duty.js ears.",
+    "scripts/ui.js Arina button/panel → fps.js onInput npc action; fps.js checks lobby proximity, updates player.state.npcLog and starts per-player llm:chat job, whose callback is fps.js npcReply; npcReply emits npc:act for scripts/npc-duty.js.",
     "scripts/ui.js lobby emote button/grid → emote action; fps.js accepts it only inLobby, resolves scripts/lib/data/emotes.yml and sets player.state.emote plus character animation; camera.js reads that state for third-person emote view.",
     "combat sim adapters → scripts/referee.js and scripts/bots.js; bots.js update uses combat.yml AI values, finds/hunts opponents and emits shots/hit state through shared armor/fx paths.",
     "fps.js kills → player.state.streak; every fifth consecutive kill launches the timed drone and writes player.state.droneUntil; scripts/ui.js reads that value to reveal/ping enemies on the minimap and show its countdown; death resets the streak.",
     "fps.js hitscan → scripts/lib/armor.js for fighters and scripts/lib/extras.js hitCover for sandbags or IDs matching crate/pallet/barrel/drum; extras records broken IDs in place.state.brokenProps and referee round setup calls mendCovers to restore them.",
     "scripts/referee.js round/bomb/last-survivor outcomes → team/all radio audio and place.state.radio subtitles; scripts/ui.js reads the most recent team/all subtitle and renders it during combat.",
-    "fps.js weapon state and applyWeapon → scripts/lib/hold.js HANDS/holdBones keep first- and third-person hand reaches matched to each gun; bots.js and console-bot.js pass weapon state too, while humanoid-locomotion.js derives weapon-specific crouch reach."
+    "Lobby board load button → scripts/ui.js load page → preload action → scripts/fps.js reads scripts/lib/data/preload.yml, emits preload refs and writes player.state.loaded flags; view_model console command writes player.state.vmOff per weapon, applied to the camera-attached gun with adjustment eased out while aiming."
   ],
   "behaviorFamilies": [
     "scripts/gen/depo-rails.js, depo-shed.js, depo-tower.js, depo-wagon.js and depo-yard.js - procedural rail/depot structures reused by depo and depo-solo cells; lengths, wagon kinds and yard layout vary.",
@@ -87,10 +87,10 @@
   "migrationNotes": [
     "scripts/lib/data/maps.yml and modes.yml are runtime/selection sources; mirage is bombOnly, range is hidden from random/map selection and routes to places/range-solo with no online twin; the range minimap queries dummy targets defensively.",
     "Lobby is shared, not solo; preserve alignment between board anchor, lobby spawn, tracks/door zones, sim boarding test and UI guidance. Knife hits shove but never deal damage; knifeOff suppresses view and swing.",
-    "Lobby train IDs, rider-sign child IDs, scene track directions and board face ray/button bounds must align with fps.js and sim.js; place.state.trains sequences turns and place.state.board is per-rider/board data. The duty-woman scene placement couples to scripts/npc-duty.js.",
+    "Lobby train IDs, rider-sign child IDs, scene track directions and board face ray/button bounds must align with fps.js and sim.js; place.state.trains sequences turns and place.state.board is per-rider/board data. The duty-woman scene placement and attendant state also couple to seating logic.",
     "Player and attendant bench seating share <benchId>:<0|1|2> among three offsets [-0.72,0,0.72]; player emote and attendant state.benchSeat both count as occupied; transfers/departures must release reservations.",
-    "Third-person gun children attach to Spine2 using GUN_BONE; hold.js hand offsets are in gun-local coordinates (-z toward muzzle), and crouch locomotion adds its M4-tuned nudge relative to each weapon's own left-hand reach. First-person FP table IDs and offsets must match the authored rig assets/clips.",
-    "Console targets use tags cbot/dummy/soldier and team dummy; fps.js allows bot commands only in solo or world.mode dev, caps them at 10, and recognizes cbot in hit targeting. Cover restoration depends on persistent place.state.brokenProps IDs and each prop's saved physics body; round-start mendCovers clears both."
+    "Third-person gun children attach to Spine2 using GUN_BONE; hold.js hand offsets are gun-local (-z toward muzzle), and crouch locomotion adds its M4-tuned nudge relative to each weapon's left-hand reach. First-person view_model offsets are per-weapon centimeters, clamped to ±15, and fade to zero at ADS.",
+    "preload.yml references are per-pick and intended to be regenerated from map cells when assets change; fps.js emits those refs and marks player.state.loaded. Console targets use cbot/dummy/soldier tags, bot commands are limited to solo or dev and capped at 10; cover repair depends on place.state.brokenProps IDs."
   ],
-  "basedOnManifest": "3a919732ae0bf9380b535a7a2c0605cbc011b93e9098c990cc75dc45920fcd2e"
+  "basedOnManifest": "50ab62f9af444d807f3eb04198ee0185e077c5eb1a95537ac0283ccec91d7974"
 }
