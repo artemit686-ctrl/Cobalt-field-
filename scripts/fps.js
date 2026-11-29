@@ -84,9 +84,9 @@ const FP = { // each weapon in the creator's camo arms (art/fp-arms-rig, one con
   saiga: { id: "/cdn/value.2ed11e7532cc5baebe3239f1019cc246a0433c4c85858f3e1d3dfdb6dea48f29.glb", offset: [0, -0.917, 0] },
   pm: { id: "/cdn/value.f9f98c0119536c6ec5b5f3b5cb9e5b0062e65081c2d262ca138f585052b94037.glb", offset: [0, -0.883, 0] },
   glock: { id: "/cdn/value.955d06e2420379f0752557e17a82c42bd050f15c6a92727d28765fc7e8282aca.glb", offset: [0, -0.883, 0] },
-  pkm: { id: "/cdn/value.6bf64a8cc66b77dd681fba70f206385b85db4e759420a37672cf123498b99f7f.glb", offset: [0, -0.818, 0] }, // ПКМ (art/fp-arms-rig/cfg_pkm.py): left hand works the box, racks the handle, 4.5 s
-  obrez: { id: "/cdn/value.c6cccdd323db7208449d9d3e512f227bce6a46690ea7e306a2084aee20223bc8.glb", offset: [0, -0.911, 0] }, // ОБРЕЗ (art/fp-arms-rig/cfg_obrez.py): break-open reload, 2.4 s
-  ksvk: { id: "/cdn/value.aa226dcbfac527c8ea16dd166e29fb97317dceb3ff868c78f6ce6dfef2c59b12.glb", offset: [0, -0.813, 0] }, // КСВК 12.7 (art/fp-arms-rig/cfg_ksvk.py): bullpup, box behind the grip, 3.8 s
+  pkm: { id: "/cdn/value.f309492e3e87a53de6b3c8a928445baaedc536e59c0eb68fb95fafa3f00b8eca.glb", offset: [0, -0.883, 0] }, // ПКМ (art/fp-arms-rig/cfg_pkm.py): left hand works the box, racks the handle, 4.5 s
+  obrez: { id: "/cdn/value.75d4fa02a34e749760c3ecbde2f05f0444e5d8630615facba87387db293fe9c0.glb", offset: [0, -0.856, 0] }, // ОБРЕЗ (art/fp-arms-rig/cfg_obrez.py): break-open reload, 2.4 s
+  ksvk: { id: "/cdn/value.88e14791c565bd902eb95091d9d22c9537a43e612d0b8db5e452041c4a4ba66c.glb", offset: [0, -0.878, 0] }, // КСВК 12.7 (art/fp-arms-rig/cfg_ksvk.py): bullpup, box behind the grip, 3.8 s
   sniper: { id: "/cdn/value.15a4b8636d45ed83db20100dbb57a20bdc5fd8424400ddc4d87cac8073050337.glb", offset: [0.004, -0.718, 0.0806] }, // its bolt is a bone: the "bolt" clip runs it after each shot
 };
 const INSPECT_MS = { pm: 2800, glock: 2800 };
