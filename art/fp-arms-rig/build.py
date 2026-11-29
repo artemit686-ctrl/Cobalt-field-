@@ -196,7 +196,7 @@ def bvh_of(objs):
     return out
 PARTS = [o for o in body if not any(o.name.startswith(p) for p in CFG.get("parts", {}).values())]
 GUNBVH = bvh_of(PARTS)
-DIRS = (Vector((0.577, 0.577, 0.577)), Vector((-0.6, 0.48, -0.64)))
+DIRS = (Vector((0.577, 0.577, 0.577)), Vector((-0.6, 0.48, -0.64)), Vector((0.31, -0.81, 0.5)).normalized())
 def parity(T, p, d):
     n, o = 0, p.copy()
     for _ in range(40):
@@ -209,7 +209,7 @@ def sdist(Ts, p, lim=0.12):
     for T in Ts:
         loc, nrm, idx, dist = T.find_nearest(p, lim)
         if loc is None: continue
-        if (p - loc).dot(nrm) < 0 and (dist < 0.003 or any(parity(T, p, d) for d in DIRS)): dist = -dist
+        if (p - loc).dot(nrm) < 0 and sum(parity(T, p, d) for d in DIRS) >= 2: dist = -dist
         if dist < best: best = dist
     return best
 DOM = {}
