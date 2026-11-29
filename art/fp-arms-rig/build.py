@@ -323,6 +323,9 @@ for name, C in CFG["clips"].items():
     for o in list(TGT.values()) + list(POLE.values()): o.animation_data_clear()
     act = bpy.data.actions.new(name); act.use_fake_user = True; arm.animation_data.action = act
     for pb in arm.pose.bones: pb.location = (0, 0, 0); pb.rotation_quaternion = (1, 0, 0, 0)
+    for k, v in SHOFF.items():
+        bn = arm.data.bones[SIDES[k]["shoulder"]]; pb = arm.pose.bones[bn.name]; pb.location = bn.matrix_local.to_3x3().inverted() @ Vector(v)
+        pb.keyframe_insert("location", frame=1); pb.keyframe_insert("location", frame=N + 1)
     for t, v in C["gun"]:
         G = Matrix.Translation(b(v[:3])) @ Rb(*v[3:6]); pg.location = G.translation; q = G.to_quaternion(); q = -q if q.w < 0 else q; pg.rotation_quaternion = q; pg.keyframe_insert("location", frame=fr(t)); pg.keyframe_insert("rotation_quaternion", frame=fr(t))
     QPREV.clear()
