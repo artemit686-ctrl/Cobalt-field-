@@ -1,7 +1,8 @@
 import { XP, RANKS, rankOf, skinRank } from "./lib/ranks.js";
 import { SKIN_ORDER as RANK_SKINS } from "./lib/skins.js";
 import { knock, standUp, pushOf } from "./lib/ragdoll.js";
-import { holdBones, showWeapon, GUN_AT, M4_MODEL, M4_MAG } from "./lib/hold.js";
+import { holdBones, showWeapon, GUN_AT, M4_MODEL, M4_MAG, gunChild } from "./lib/hold.js";
+import { POSES, POSE_WORDS } from "./console-bot.js";
 // The soldier you are: the rifle on your eye (hip, red-dot ADS, recoil spring, sway, bob, reload dip),
 // hitscan from the eye, health, regen, death and a respawn inside a second at your team's safe ground.
 import { getInputRay, raycast } from "builtin/physics";
@@ -722,7 +723,7 @@ const NAMES = { m4: "m4", ak: "ak74", ak74: "ak74", mp5: "mp5", saiga: "saiga", 
 // КОМАНДЫ: no list in the game (creator's ask, 2026-11-29): whoever doesn't know them goes to the creator's Telegram channel
 const TG = "https://t.me/SPIRITofficialCHANNEL"; // the creator's channel (#2026-11-29)
 const TG_HINT = () => "команды знают в телеграм-канале автора" + (TG ? ": " + TG : " (ссылка скоро)");
-const HELP = ["help · clear · ammo · infammo · god · heal · hp N", "give m4|ak|mp5|saiga|pm|glock|sniper|pkm|obrez|ksvk", "aim on|off|999 · money N · kill · fps 0|1 · wh · reset"];
+const HELP = ["help · clear · ammo · infammo · god · heal · hp N", "give m4|ak|mp5|saiga|pm|glock|sniper|pkm|obrez|ksvk", "aim on|off|999 · money N · kill · fps 0|1 · wh · reset", "bot стоя|присед|сидя|лёжа|танец|привет|руки · bot_kick [all]"];
 function conSay(s, ...lines) { s.conLog = [...(s.conLog ?? []), ...lines].slice(-10); }
 function runCmd(ctx, raw) {
   const s = ctx.self.state, line = String(raw ?? "").trim().toLowerCase().slice(0, 60);
@@ -730,7 +731,7 @@ function runCmd(ctx, raw) {
   const [cmd, arg] = line.split(/\s+/), n = Number(arg);
   const me = ctx.place.players.find((p) => p.id === ctx.self.id);
   const cheatsOk = isSolo(ctx) || me?.isEditor;
-  const CHEAT = ["ammo", "infammo", "sv_infinite_ammo", "god", "heal", "hp", "give", "money", "aim"];
+  const CHEAT = ["ammo", "infammo", "sv_infinite_ammo", "god", "heal", "hp", "give", "money", "aim", "bot", "bot_add", "bot_kick", "kickbot"];
   conSay(s, "] " + line);
   if (CHEAT.includes(cmd) && !cheatsOk) return conSay(s, "читы только в одиночной игре (sv_cheats 0)");
   const flag = (cur) => (arg == null ? !cur : arg === "1" || arg === "on");
@@ -762,6 +763,25 @@ function runCmd(ctx, raw) {
     case "money": if (!(n >= 0)) return conSay(s, "money N"); s.money = Math.min(SHOP.maxMoney, Math.round(n)); return conSay(s, "$" + s.money);
     case "kill": if (!s.dead) { s.lastBy = null; s.hp = 0; } return conSay(s, "самоустранение");
     case "fps": case "cl_showfps": s.hideFps = arg === "0"; return conSay(s, "счётчик фпс " + (s.hideFps ? "ВЫКЛ" : "ВКЛ"));
+    case "bot": case "bot_add": { // a target soldier 4 m ahead, facing you, in the pose named (стоя присед сидя лёжа танец привет руки)
+      const k = POSE_WORDS[arg ?? "stand"]; if (!k) return conSay(s, "позы: " + Object.values(POSES).map((p) => p.name).join(" · "));
+      const mine = ctx.query({ tags: ["cbot"], center: { x: 0, y: 0, z: 0 }, radius: 2000 });
+      if (mine.length >= 10) return conSay(s, "ботов уже 10, убери кого-нибудь: bot_kick");
+      const yaw = me?.camera?.rotation?.yaw ?? 0, r = yaw * Math.PI / 180, f = ctx.self.feetPosition;
+      const x = f.x - Math.sin(r) * 4, z = f.z - Math.cos(r) * 4;
+      ctx.spawn({ model: "cdn/model-humanoid-spetsnaz-soldier-gas-mask-helmet-tactical-vest.glb", physics: "character",
+        behavior: ["scripts/humanoid-locomotion.js", "scripts/console-bot.js"], tags: ["dummy", "cbot", "soldier"], rotation: { yaw: yaw + 180 },
+        feetPosition: { x, y: (ctx.place.terrain.heightAt(x, z) ?? f.y) + 0.2, z },
+        state: { pose: k, hp: 100, team: "dummy", name: "Бот " + (mine.length + 1), turnTo: "none" }, children: [gunChild()] });
+      return conSay(s, "бот появился: " + POSES[k].name);
+    }
+    case "bot_kick": case "kickbot": { // the nearest console bot, or "all"
+      const mine = ctx.query({ tags: ["cbot"], center: ctx.self.feetPosition, radius: 2000 });
+      if (!mine.length) return conSay(s, "ботов нет");
+      const gone = arg === "all" || arg === "все" ? mine : mine.slice(0, 1);
+      for (const b of gone) ctx.destroy(b.id);
+      return conSay(s, gone.length > 1 ? "убрано ботов: " + gone.length : "бот убран");
+    }
     case "sens": case "sensitivity": return conSay(s, "чувствительность: настройки Spawn → ЭКРАН");
     default: return conSay(s, "неизвестная команда: " + cmd, TG_HINT());
   }
@@ -903,7 +923,7 @@ function strike(ctx, s, m, W, ray, dir, ign, sniper, now, first) {
   if (first) if (s.mag === 0) startReload(ctx);
   if (!hit) return;
   const t = hit.id ? ctx.getObject(hit.id) : null;
-  const soldier = t && (t.tags?.includes("bot") || t.tags?.includes("player")) && !t.state.dead;
+  const soldier = t && (t.tags?.includes("bot") || t.tags?.includes("player") || t.tags?.includes("cbot")) && !t.state.dead;
   if (soldier) {
     if ((t.state.hp ?? 100) <= 0) return; // a pellet after the kill
     const rel = hit.position.y - t.feetPosition.y;
