@@ -201,8 +201,8 @@ def shell(surf, u0, u1, v0, v1, nu, nv, height, wfun, mat, thick=0.0035):
         for j in range(nv + 1):
             u = u0 + (u1 - u0) * i / nu; v = v0 + (v1 - v0) * j / nv
             p, n = surf(u, v); eu = min(i, nu - i) / nu; ev = min(j, nv - j) / nv
-            edge = min(1.0, min(eu, ev) * 7)          # bevelled rim
-            h = (thick * (0.35 + 0.65 * edge) + height(u, v) * edge)
+            edge = min(1.0, min(eu, ev) * 4); edge = edge * edge * (3 - 2 * edge)   # rolled rim, flush at its edge
+            h = 0.0004 + (thick + height(u, v)) * edge
             rt.append(addv(p + n * h, wfun(p))); rb.append(addv(p - n * 0.0012, wfun(p)))
         top.append(rt); bot.append(rb)
     sc_ = DENS * 0.02
@@ -287,7 +287,7 @@ def build_watch():
     rbox(c, 0.0175, 0.0175, 0.0, 0.0105, 0.004, GLOVE)                  # case
     rings = []                                                          # knurled bezel
     for hh, rr in ((0.0098, 0.0172), (0.0128, 0.0168), (0.0128, 0.0128), (0.0112, 0.0122)):
-        rings.append((c + n * hh, n, up, (lambda rr, hh: lambda th: (rr * (1 + 0.025 * (math.cos(th * 30) > 0) * (hh > 0.012)),) * 2)(rr, hh), w))
+        rings.append((c + n * hh, n, up, (lambda rr, hh: lambda th: (rr * (1 + 0.03 * (math.cos(th * 30) > 0) * (0.0125 < hh < 0.0129 and rr > 0.015)),) * 2)(rr, hh), w))
     loft(rings, GLOVE, 60, cap0=False, cap1=True, uspan=0.3)
     for sgn in (-1, 1):   # buttons
         bc = c + side * sgn * 0.0182 + n * 0.006 + up * 0.004
@@ -345,9 +345,9 @@ print("WROTE", OUT, os.path.getsize(OUT))
 # ---------------------------------------------------------------- proof: open and fist, palm and back, lit from the camera
 if PROOF:
     sc = bpy.context.scene; sc.render.engine = "CYCLES"; sc.cycles.samples = 24; sc.render.resolution_x = 656; sc.render.resolution_y = 656
-    wd = bpy.data.worlds.new("w"); sc.world = wd; wd.use_nodes = True; wd.node_tree.nodes["Background"].inputs[0].default_value = (0.5, 0.48, 0.44, 1)
+    wd = bpy.data.worlds.new("w"); sc.world = wd; wd.use_nodes = True; wd.node_tree.nodes["Background"].inputs[0].default_value = (0.22, 0.21, 0.2, 1)
     cam = bpy.data.objects.new("cam", bpy.data.cameras.new("cam")); sc.collection.objects.link(cam); sc.camera = cam; cam.data.lens = 50; cam.data.clip_start = 0.01
-    lt = bpy.data.objects.new("key", bpy.data.lights.new("key", "AREA")); lt.data.energy = 40; lt.data.size = 0.5; sc.collection.objects.link(lt)
+    lt = bpy.data.objects.new("key", bpy.data.lights.new("key", "AREA")); lt.data.energy = 7; lt.data.size = 0.5; sc.collection.objects.link(lt)
     for pb in arm.pose.bones: pb.rotation_mode = "QUATERNION"
     LF = [["joint5","joint18","joint19"],["joint6","joint7","joint8"],["joint10","joint11","joint12"],["joint14","joint15","joint16"]]
     def pose(curl, tc):
