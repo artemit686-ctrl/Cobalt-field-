@@ -3,9 +3,9 @@
  "body": "/workspace/fprig/909c85dadbfcb63e2e2b23cdf7aa73ef82b15ad9c0e314d177165e2f4a3632ec.glb",
  "mag": "/workspace/fprig/1a9723b73daa2b1e2859c3f2bb0ce72e754f928201045b04004f597327e6fc67.glb",
  "hip": [
-  0.14,
-  -0.15,
-  0.66
+  0.12,
+  -0.16,
+  0.36
  ],
  "old": {
   "L": [
@@ -1655,8 +1655,8 @@
  },
  "shoulders": [
   0.06,
-  0.52,
-  -0.32,
+  0.36,
+  -0.3,
   -30
  ],
  "shoulderOff": {
