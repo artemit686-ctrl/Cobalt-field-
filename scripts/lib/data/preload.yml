@@ -1,0 +1,70 @@
+# ЗАГРУЗКА (creator's ask, 2026-11-29): what the lobby's load menu warms ahead, per pick; regenerate from the cells when a map changes
+depo:
+- cdn/moodboard-realistic-gritty/sfx-winter-wind-distant-metal-creak-loop.mp3
+- cdn/texture-terrain-frozen-mud-realistic-albedo.png
+- cdn/texture-terrain-rail-ballast-gravel-realistic-albedo.png
+- cdn/texture-terrain-snow-patched-gravel-realistic-albedo.png
+guns:
+- /cdn/value.089517bf1831c4c03f5605b5ad30f959ac1ff5b7ea6adf02ae7f8665a1105f60.glb
+- /cdn/value.0b9e49be83c99ef22569a06368ae5b13c58368908c038d028a9f900594ff7c0a.glb
+- /cdn/value.153de41286b7baa2c9ff79273b25f3fc1967070a1de53debfe4e3125d9f72511.glb
+- /cdn/value.15a4b8636d45ed83db20100dbb57a20bdc5fd8424400ddc4d87cac8073050337.glb
+- /cdn/value.1a9723b73daa2b1e2859c3f2bb0ce72e754f928201045b04004f597327e6fc67.glb
+- /cdn/value.20418c9b37fe89f77fd873b7a8c7fae1bbb825bf53781bd71b92841192c63326.glb
+- /cdn/value.2bd99819ad94208402bd9eb2cf65a1c1ba0b783e8faf33970d930cbf063f1b6c.glb
+- /cdn/value.2ed11e7532cc5baebe3239f1019cc246a0433c4c85858f3e1d3dfdb6dea48f29.glb
+- /cdn/value.2f5964fee716fd6c2b9428e59dc488a20abf6212160e9e2d4634776971fc6321.glb
+- /cdn/value.309242ed664c9bd6ef2c858c9b21bd77657eea7a7529cdbaf091d520fd7cc146.glb
+- /cdn/value.3c9853cc2d36b5a8f60426614bb92357a56f422864ddd1975c3b35c0847159bd.glb
+- /cdn/value.40c7eaa1398069767c34d67145385718c94c2f434ab07e430f2c4bd257262a91.glb
+- /cdn/value.47479aaba04de4f5967e2509afc6af884463e8ad8991c2bb3c8735b041f6f2a6.glb
+- /cdn/value.5131c0305599c330889de47fd36d8618ed8373c9d639aefb0f2e78a87ebd2df1.glb
+- /cdn/value.53a5d7faaf3bbee4c55f992700a7fa7634fb5257b250106cad9a32c5f47c47af.glb
+- /cdn/value.590cb6c215bb0790ed503c5da1ab46216ca82f189c74bcd99ba93720e077ca4f.glb
+- /cdn/value.5c23455365778861a09f3bc474bac62e902bde94e1ef49ec4715557de5f27d9e.glb
+- /cdn/value.626241088d8292aa2689f1a2828aef02d915f1fd1d4c0aa02c94915c874a8a45.glb
+- /cdn/value.657873db334549fd8d544ab487aab7f854e82147fa8c4d4d3f8fe47724f38593.glb
+- /cdn/value.66822db1b70a220cee85546878e7bef6332e5bf026e39863edd9984b486d6846.glb
+- /cdn/value.6bf64a8cc66b77dd681fba70f206385b85db4e759420a37672cf123498b99f7f.glb
+- /cdn/value.7f077292db79768b9b8d20e98b5be2b27d0059e3f1714b625643f2421e369f17.glb
+- /cdn/value.818edfb3581bf350108ed92c160e810affc930258d876d49f0a90eb923dce168.glb
+- /cdn/value.909c85dadbfcb63e2e2b23cdf7aa73ef82b15ad9c0e314d177165e2f4a3632ec.glb
+- /cdn/value.927f23483b35faee2ec08eabd265e13fef9650517bf21caf713aa8ac80577f4c.glb
+- /cdn/value.961fc27b06058497d6a87382b3bafab21aba026561f2f7693403bf3ba6d29e7c.glb
+- /cdn/value.a1ec6fdc519c1433d3ea020b4e677e21cfb2bdd3e92245c61e31915d1632443b.glb
+- /cdn/value.aa226dcbfac527c8ea16dd166e29fb97317dceb3ff868c78f6ce6dfef2c59b12.glb
+- /cdn/value.c1aa7ba3276db2d3f91a497e1fcd4a6aeda023a8c921fd18e338d30195cf7041.glb
+- /cdn/value.c6cccdd323db7208449d9d3e512f227bce6a46690ea7e306a2084aee20223bc8.glb
+- /cdn/value.cd085321fbc86e1220fb6d4f995516711534fbb5ed5f4fcde3328814aef15ec6.glb
+- /cdn/value.d62d72a81a081a3143db717ebdaef7410ef93ecc9ba36f5f90c7a46043db61e4.glb
+- cdn/texture-jade-green-dragon-scales-polished.png
+- cdn/texture-japanese-great-wave-ocean-pattern-blue-white.png
+- cdn/texture-neon-cyan-magenta-geometric-camo-glowing-lines.png
+- cdn/texture-orange-red-flames-on-black-hot-rod-paint.png
+- cdn/texture-ornate-engraved-gold-scrollwork-metal.png
+- cdn/texture-pink-purple-candy-marble-swirl-glossy.png
+main:
+- cdn/moodboard-realistic-gritty/sfx-desert-wind-ambience-loop.mp3
+- cdn/sfx-heavy-rain-on-stone-and-leaves-steady-downpour-loop.mp3
+- cdn/texture-terrain-desert-sand-realistic-albedo.png
+- cdn/texture-terrain-gravel-realistic-albedo.png
+- cdn/texture-terrain-rock-cliff-realistic-albedo.png
+mirage:
+- cdn/texture-terrain-cracked-dry-earth-realistic-albedo.png
+- cdn/texture-terrain-desert-sand-dust-realistic-albedo.png
+- cdn/texture-terrain-dusty-sandstone-paving-realistic-albedo.png
+port:
+- cdn/moodboard-realistic-gritty/sfx-night-harbour-water-lapping-distant-ship-horn-loop.mp3
+- cdn/texture-terrain-concrete-quay-slabs-realistic-albedo.png
+- cdn/texture-terrain-cracked-patched-asphalt-realistic-albedo.png
+- cdn/texture-terrain-gravel-realistic-albedo.png
+- cdn/texture-terrain-wet-dark-asphalt-realistic-albedo.png
+range-solo:
+- cdn/texture-terrain-desert-sand-realistic-albedo.png
+- cdn/texture-terrain-gravel-realistic-albedo.png
+- cdn/texture-terrain-rock-cliff-realistic-albedo.png
+village:
+- cdn/moodboard-realistic-gritty/sfx-wind-in-dry-grass-distant-crows-loop.mp3
+- cdn/texture-terrain-autumn-meadow-grass-realistic-albedo.png
+- cdn/texture-terrain-dirt-road-realistic-albedo.png
+- cdn/texture-terrain-wet-mud-realistic-albedo.png
