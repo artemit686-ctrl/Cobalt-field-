@@ -954,12 +954,17 @@ export function update(ctx, dt) {
   if (s.team && m.placedTeam !== s.team) { m.placedTeam = s.team; m.round = P.roundId; econ(ctx); respawn(ctx); }
   if (P.roundId != null && m.round !== P.roundId) { m.round = P.roundId; if (s.team) { econ(ctx); respawn(ctx); } }
   if (s.shop && !canBuy(ctx)) s.shop = false; // the shop shuts when buy time ends
-  // console: wh — every enemy outlined red through walls, on this player's screen alone, refreshed each second
-  if (s.wh && s.team && ctx.now() >= (m.whAt ?? 0)) {
-    m.whAt = ctx.now() + 900;
-    const foes = [...ctx.place.players.filter((p) => p.id !== ctx.self.id && p.state?.team && p.state.team !== s.team && !p.state.dead).map((p) => p.id),
-      ...ctx.query({ tags: ["bot"], excludeTags: [s.team], center: { x: 0, y: 0, z: 0 }, radius: 600 }).filter((b) => !b.state?.dead).map((b) => b.id)];
-    for (const id of foes) ctx.emit("highlightSet", { target: id, color: "#ff3030", style: "xray", duration: 1.1, width: 2, fill: 0.25 }, { audience: { player: ctx.self.id } });
+  // console: wh — every enemy outlined red through walls, on this player's screen alone; set once per foe, cleared when off or the foe falls
+  if (ctx.now() >= (m.whAt ?? 0)) {
+    m.whAt = ctx.now() + 500;
+    const lit = m.whLit ?? (m.whLit = {}), now = {};
+    if (s.wh && s.team) {
+      for (const p of ctx.place.players) if (p.id !== ctx.self.id && p.state?.team && p.state.team !== s.team && !p.state.dead) now[p.id] = 1;
+      for (const b of ctx.query({ tags: ["bot"], excludeTags: [s.team], center: { x: 0, y: 0, z: 0 }, radius: 600 })) if (!b.state?.dead) now[b.id] = 1;
+    }
+    const me = { audience: { player: ctx.self.id } };
+    for (const id in now) if (!lit[id]) { ctx.emit("highlightSet", { target: id, color: "#ff2a2a", style: "xray", width: 3, intensity: 2, fill: "#ff2a2a" }, me); lit[id] = 1; }
+    for (const id in lit) if (!now[id]) { ctx.emit("highlightClear", { target: id }, me); delete lit[id]; }
   }
   if (s.infAmmo && !s.dead && s.mag < stats(s).mag) { s.mag = stats(s).mag; s.reloading = false; } // console: infammo
   // death and the quick way back
