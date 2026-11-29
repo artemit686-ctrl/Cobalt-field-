@@ -165,7 +165,7 @@ function rankMoments(s, now) {
 }
 export default function render(ctx, player) {
   const P = ctx.place.state ?? {}, s = player.state ?? {}, now = ctx.now();
-  if (s.menu !== false) return mainMenu(ctx, P, ctx.place.players?.length ?? 1, s);
+  if (s.menu !== false) return mainMenu(ctx, P, ctx.place.players?.length ?? 1, s) + `<div style="position:fixed;inset:0;pointer-events:none;z-index:5">${rankBadge(s, "bottom:12px;left:14px")}</div>`;
   if (String(ctx.place.mintedFrom ?? player.place ?? "") === "lobby") { // ЛОББИ: the metro, no fight HUD
     const n = ctx.place.players?.length ?? 1;
     let h = `<div style="position:fixed;inset:0;pointer-events:none;font-family:inherit;color:#f3ead8;text-shadow:0 1px 3px #000">`;
@@ -181,7 +181,7 @@ export default function render(ctx, player) {
         if (t.phase === "stand" && left > 0 && (at || f.z * sz > 0)) h += `<div style="position:absolute;top:70px;left:50%;transform:translateX(-50%);background:${at ? "#1f5a2acc" : "#0d2a6bcc"};border:2px solid ${at ? "#7ee08a" : "#e8eef8"};padding:8px 18px;text-align:center;white-space:nowrap"><div style="font-size:15px;font-weight:900;letter-spacing:2px">🚇 → ${map} · 3 НА 3</div><div style="font-size:12px;margin-top:2px">${at ? `ты у дверей · отправление через ${left} с` : `встань у дверей поезда · ${left} с`}</div></div>`;
       }
     }
-    h += rankBadge(s, "top:10px;right:max(60px,6vw)") + rankMoments(s, now);
+    h += rankBadge(s, "top:52px;left:14px") + rankMoments(s, now);
     if (s.nearFox) h += `<button onpointerdown="padDown(event,'pet')" onpointerup="padUp(event,'pet')" onpointercancel="padUp(event,'pet')" style="pointer-events:auto;touch-action:none;position:absolute;left:50%;top:66%;transform:translateX(-50%);background:oklch(0.62 0.16 350 / 0.85);border:2px solid #ffd6e6;border-radius:22px;color:#fff;font-size:15px;font-weight:800;padding:10px 22px;font-family:inherit">🦊 ПОГЛАДИТЬ ЛИСИЧКУ</button>`;
     return h + `</div>`;
   }
