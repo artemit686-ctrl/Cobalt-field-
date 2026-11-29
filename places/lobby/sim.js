@@ -2,7 +2,7 @@
 // stands at the platform, leaves into the other, then comes back the other way.
 // Each arrival rolls a random map and mode (shown on the board in ui.js). Stand at its doors when they close and it takes you there:
 // two or more riders go online together, one rider goes to the map's solo copy with bots.
-// Her numbers: hidden 25 s, in 7 s, standing 12 s, out 7 s; the north train runs ~25 s behind the south.
+// Her numbers: in 7 s, standing 12 s, out 7 s; the trains take turns: one leaves, the other rolls in at once (creator's ask).
 import { animate } from "builtin/tween";
 import MAPS from "../../scripts/lib/data/maps.yml";
 import MODES from "../../scripts/lib/data/modes.yml";
@@ -29,8 +29,12 @@ function run(ctx, T, now) {
   if (!tr) return;
   const st = (ctx.place.state.trains ??= {});
   if (T.id === "train" && ctx.place.state.train && !st.train) { st.train = ctx.place.state.train; delete ctx.place.state.train; }
-  if (!st[T.id]) st[T.id] = { phase: "hidden", dir: T.dir, until: now + T.firstIn * 1000 };
+  if (st.v !== 2) { // ПО ОЧЕРЕДИ (creator's ask, 2026-11-29): one train on the line at a time; old schedules start over
+    for (const k of TRAINS) { st[k.id] = { phase: "hidden", dir: k.dir, until: now + 2000 }; const o = ctx.place.objects[k.id]; if (o) o.visible = false; }
+    st.turn = TRAINS[0].id; st.v = 2;
+  }
   const t = st[T.id];
+  if (t.phase === "hidden" && st.turn !== T.id) return; // waits in the tunnel till the other has left
   if (now < t.until) return;
   const from = -FAR * t.dir, to = FAR * t.dir, at = { x: 0, y: 1, z: T.z };
   if (t.phase === "hidden") {
@@ -51,7 +55,9 @@ function run(ctx, T, now) {
     animate(ctx, tr, { "feetPosition.x": to }, { duration: OUT, easing: "easeInCubic" });
     st[T.id] = { ...t, phase: "out", until: now + OUT * 1000 };
   } else {
-    st[T.id] = { phase: "hidden", dir: -t.dir, until: now + HIDE * 1000 }; // next time from the other tunnel
+    st[T.id] = { phase: "hidden", dir: -t.dir, until: now }; // next time from the other tunnel
+    const next = TRAINS[(TRAINS.findIndex((k) => k.id === T.id) + 1) % TRAINS.length].id;
+    st.turn = next; if (st[next]) st[next] = { ...st[next], until: now }; // the other rolls in the moment this one is gone
     tr.visible = false; // a train in the tunnel draws nothing and lights nothing (her cut for the tablet's frame)
   }
 }
