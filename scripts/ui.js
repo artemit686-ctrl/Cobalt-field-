@@ -189,6 +189,19 @@ function rankMoments(s, now) {
   if (u && now - u.at < 4500) { const R = RANKS[u.rank]; h += `<div style="position:absolute;top:22%;left:50%;transform:translateX(-50%);pointer-events:none;background:linear-gradient(#3a2a0ce8,#1a1206e8);border:2px solid #ffd27a;padding:12px 28px;text-align:center;color:#f3ead8;text-shadow:0 1px 3px #000;box-shadow:0 0 24px #ffd27a66"><div style="font-size:11px;letter-spacing:4px;color:#ffd27a">НОВОЕ ЗВАНИЕ</div><div style="font-size:26px;font-weight:900;letter-spacing:3px">${R.mark} ${R.name}</div>${u.skin && SKINS[u.skin] ? `<div style="font-size:12px;margin-top:4px">открыт скин: <b style="color:#ffd27a">${SKINS[u.skin].name}</b></div>` : ""}</div>`; }
   return h;
 }
+// КИЛФИД pictures (her paintings, 2026-11-29): white silhouettes, one per weapon, plus the headshot and noscope badges
+const KF = {
+  ak74: "/cdn/value.ad141b99080a7601f94a4d98d6699c9a672c0c2118ce8045a54b6e0eae4dc421.png", mp5: "/cdn/value.e6f4ba7b1af92217ad3b287743795c9b78229ea94fea7640fa1632c98d5bdb8f.png",
+  saiga: "/cdn/value.ede8acd59094c473cd93ec438c7335173a1192405d12055e0b63a274fdd5f4c7.png", pm: "/cdn/value.39560a2c4952ee2b8a4d175526a5aa7d0ad34df176eb640d7aef072d6ebddfeb.png",
+  glock: "/cdn/value.e0b9acdb5ae2377ef1161cdb7e6dcce830066ee0611468f27579b67541f6dd29.png", sniper: "/cdn/value.a5834e283afb24b504f898cee8530bb5133625c0a5cef50516b5bec250fa2339.png",
+  he: "/cdn/value.1ea872d6bcb719e88ca6b6ace85d78021710e713dd25c5d8256dbeacdfcf2130.png", bomb: "/cdn/value.04d94e4f9eb830f600f89aaae8b88b51d8e71f890decf431cb20484f6e760e1d.png",
+  head: "/cdn/value.487e8b4f6558b2afd97e55b97c4a0ac0975db6ccd706ed4fe1af2fe50d810825.png", noscope: "/cdn/value.eeb10b22e703fe99c24c59067cefacfc1452c620e960b0404531d992ec9f2e58.png",
+};
+// drawn by hand: the M4 and the molotov
+const KF_SVG = {
+  m4: `<svg viewBox="0 0 80 32" width="40" height="16" style="vertical-align:middle"><path fill="#f4f4f4" d="M2 11h14l3 2h22l2-4h8v-2h4v2h3v4h18v3h-4v2h-20l-2 3h-6l3 11h-6l-4-10h-6l-3 7h-5l2-7h-8l-10 5h-6l1-6 6-2h-6z"/></svg>`,
+  molly: `<svg viewBox="0 0 40 32" width="20" height="16" style="vertical-align:middle"><path fill="#f4f4f4" d="M17 9h6v5l3 4v12h-12V18l3-4z"/><path fill="#ff9a3a" d="M20 1c3 3 4 5 1 8-1-2-3-2-3-4 0-1 1-2 2-4z"/></svg>`,
+};
 export default function render(ctx, player) {
   const P = ctx.place.state ?? {}, s = player.state ?? {}, now = ctx.now();
   if (s.menu !== false) return mainMenu(ctx, P, ctx.place.players?.length ?? 1, s) + `<div style="position:fixed;inset:0;pointer-events:none;z-index:5">${rankBadge(s, "bottom:12px;left:14px")}</div>`;
@@ -303,13 +316,20 @@ export default function render(ctx, player) {
     ${s.reloading ? `<div style="position:absolute;left:0;right:0;top:-20px;text-align:center;font-size:12px;font-weight:800;color:#ffd27a">ПЕРЕЗАРЯДКА…</div>` : mag === 0 ? `<div style="position:absolute;left:0;right:0;top:-20px;text-align:center;font-size:12px;font-weight:800;color:#ff6a4a">ПУСТО · ПЕРЕЗАРЯДИ</div>` : ""}
     <div style="display:flex;align-items:baseline;justify-content:space-between;gap:10px"><span style="font-size:10px;letter-spacing:2px;opacity:.75">${WN[s.weapon] ?? WN.m4}${s.crouch ? " · ПРИСЕД" : ""}</span><span style="white-space:nowrap"><span style="font-size:30px;font-weight:900;line-height:1;color:${mc};font-variant-numeric:tabular-nums">${s.infAmmo ? "∞" : mag}</span><span style="font-size:15px;opacity:.7;font-variant-numeric:tabular-nums"> / ${s.infAmmo ? "∞" : res}</span></span></div>
     <div style="display:flex;gap:2px;margin-top:3px;justify-content:flex-end">${Array.from({ length: cap }, (_, i) => `<div style="width:${sn ? 9 : cap > 20 ? 3 : 5}px;height:10px;border-radius:1px 1px 0 0;background:${i < mag ? "#d8b46a" : "#ffffff22"}"></div>`).join("")}</div></div>`;
-  // kill feed, top-left
+  // kill feed, top-left: killer, the weapon's picture, a noscope and headshot badge, victim (creator's ask, 2026-11-29)
   const feed = (P.feed ?? []).filter((f) => now - f.at < 7000);
-  h += `<div style="position:absolute;left:14px;top:${62}px;font-size:12px;display:flex;flex-direction:column;gap:3px">${feed.map((f) => `<div style="background:#000a;padding:2px 7px"><span style="color:${f.kt === me ? AL : EN}">${f.k}</span> ${f.head ? "⌖" : "▸"} <span style="color:${f.vt === me ? AL : EN}">${f.v}</span></div>`).join("")}</div>`;
+  const kfIcon = (w) => KF[w] ? `<img src="${KF[w]}" style="height:16px;width:40px;object-fit:contain;vertical-align:middle">` : KF_SVG[w] ?? `<span style="opacity:.7">▸</span>`;
+  const badge = (src, t) => `<img src="${src}" title="${t}" style="height:16px;width:22px;object-fit:contain;vertical-align:middle">`;
+  h += `<div style="position:absolute;left:14px;top:${62}px;font-size:12px;display:flex;flex-direction:column;gap:3px">${feed.map((f) => `<div style="background:#000a;padding:2px 7px;display:flex;align-items:center;gap:5px;${f.kt === me || f.vt === me ? "" : ""}"><span style="color:${f.kt === me ? AL : EN}">${f.k}</span>${kfIcon(f.w)}${f.ns ? badge(KF.noscope, "ноускоп") : ""}${f.head ? badge(KF.head, "в голову") : ""}<span style="color:${f.vt === me ? AL : EN}">${f.v}</span></div>`).join("")}</div>`;
   // banners
   const banner = (big, small, c = "#f3ead8") => `<div style="position:absolute;left:0;right:0;top:32%;text-align:center"><div style="display:inline-block;background:#120f0add;border-top:2px solid ${c};border-bottom:2px solid ${c};padding:12px 40px"><div style="font-size:34px;font-weight:800;letter-spacing:3px;color:${c}">${big}</div><div style="font-size:14px;opacity:.85;margin-top:4px">${small}</div></div></div>`;
   if (phase === "over") h += banner(wins[me] === wins[them] ? "НИЧЬЯ" : wins[me] > wins[them] ? "МАТЧ ВЫИГРАН" : "МАТЧ ПРОИГРАН", `${wins[me]} : ${wins[them]} · новый матч через ${Math.max(0, Math.ceil((P.waitSince + 8000 - now) / 1000))} с`, wins[me] > wins[them] ? AL : EN);
   else if (phase === "ending") h += banner(P.winner === me ? "РАУНД ЗА НАМИ" : "РАУНД ПОТЕРЯН", `${P.why ? P.why + " · " : ""}счёт ${wins[me]} : ${wins[them]}`, P.winner === me ? AL : EN);
+  if (s.dead) { // КАМЕРА СМЕРТИ: the whole screen red at the fall, sinking into dark over 2.6 s (creator's ask, 2026-11-29)
+    const u = Math.min(1, Math.max(0, (now - (s.deadAt ?? now)) / 2600)), dark = 0.15 + 0.7 * u * u;
+    h += `<div style="position:absolute;inset:0;pointer-events:none;background:rgba(150,0,0,${(0.42 * (1 - u * 0.6)).toFixed(3)})"></div><div style="position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 50% 50%, rgba(0,0,0,${(dark * 0.6).toFixed(3)}) 0, rgba(0,0,0,${Math.min(0.95, dark + 0.1).toFixed(3)}) 75%)"></div>`;
+    const kb = s.killedBy; if (kb) h += `<div style="position:absolute;left:0;right:0;top:66%;text-align:center"><span style="display:inline-flex;align-items:center;gap:6px;background:#000b;padding:4px 12px;font-size:13px;color:#f3ead8">${kb.w && (KF[kb.w] || KF_SVG[kb.w]) ? (KF[kb.w] ? `<img src="${KF[kb.w]}" style="height:20px;width:52px;object-fit:contain">` : KF_SVG[kb.w]) : ""}${kb.ns ? `<img src="${KF.noscope}" style="height:18px;width:26px;object-fit:contain">` : ""}${kb.head ? `<img src="${KF.head}" style="height:18px;width:26px;object-fit:contain">` : ""}${kb.ns ? "НОУСКОП" : ""}${kb.ns && kb.head ? " · " : ""}${kb.head ? "В ГОЛОВУ" : ""}</span></div>`;
+  }
   if (s.dead) h += `<div style="position:absolute;left:0;right:0;top:58%;text-align:center;font-size:18px;color:#ff8a6a">УБИТ${s.killedBy ? ` · ${s.killedBy.name}` : ""}${M.respawn === false && phase === "live" ? `<div style="font-size:13px;opacity:.8;margin-top:4px">вернёшься в следующем раунде</div>` : ""}</div>`;
   if (bombMode) h += econHud(ctx, P, s, now);
   if (!(s.shop && bombMode && (P.buyUntil ?? 0) > now)) h += touchPad(s, bombMode); // the shop has the screen while it is open
