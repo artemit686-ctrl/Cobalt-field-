@@ -26,6 +26,7 @@ function run(ctx, T, now) {
   const from = -FAR * t.dir, to = FAR * t.dir, at = { x: 0, y: 1, z: T.z };
   if (t.phase === "hidden") {
     tr.feetPosition = { x: from, y: -0.85, z: T.z };
+    if (tr.visible === false) tr.visible = true;
     animate(ctx, tr, { "feetPosition.x": 0 }, { duration: IN, easing: "easeOutCubic" });
     ctx.emit("playSound", { clip: SND.arrive, position: at, volume: 0.9, maxDistance: 80 });
     st[T.id] = { ...t, phase: "in", until: now + IN * 1000 };
@@ -42,6 +43,7 @@ function run(ctx, T, now) {
     st[T.id] = { ...t, phase: "out", until: now + OUT * 1000 };
   } else {
     st[T.id] = { phase: "hidden", dir: -t.dir, until: now + HIDE * 1000 }; // next time from the other tunnel
+    tr.visible = false; // a train in the tunnel draws nothing and lights nothing (her cut for the tablet's frame)
   }
 }
 export function tick(ctx) {
