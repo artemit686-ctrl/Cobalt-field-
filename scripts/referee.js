@@ -162,10 +162,16 @@ export function tick(ctx) {
   if (s.phase === "over") { if (now >= (s.waitSince ?? 0) + 8000) startRound(ctx, true); return; }
   // deaths, from people and bots alike
   const deaths = [...ctx.changed("place.players.*.state.deaths"), ...ctx.changed("place.objects.*.state.deaths")];
+  const once = new Set(); s.lastDeath ??= {};
   for (const c of deaths) {
     if (!(c.value > (c.prev ?? 0))) continue;
     const id = c.path.split(".")[2], v = ctx.place.players.find((p) => p.id === id) ?? ctx.place.objects[id];
     if (!v) continue;
+    // one death, one line (creator, 2026-11-29: "чтобы сообщение килфида не повторялось"): a soldier's body is both a
+    // player row and an object row, so the same death surfaced twice; one count per body per death number
+    const key = `${id}:${c.value}`;
+    if (once.has(id) || s.lastDeath[id] === c.value) continue;
+    once.add(id); s.lastDeath = { ...s.lastDeath, [id]: c.value }; void key;
     const vt = v.state.team, k = v.state.killedBy ?? v.state.lastBy;
     if (s.phase === "live" && vt && M.respawn !== false) s.tickets = { ...s.tickets, [vt]: Math.max(0, s.tickets[vt] - 1) };
     s.feed = [...s.feed.slice(-4), { at: now, k: k?.name ?? "—", kt: k?.team ?? other(vt), v: v.displayName ?? v.state.name ?? "?", vt, head: !!k?.head, w: k?.w ?? null, ns: !!k?.ns, air: !!k?.air }];
