@@ -16,8 +16,8 @@ cfg = G["rifle"]("pkm", PKM["sec"], PKM, rack=PKM["rack"])
 
 # inspect: a tamer turn that keeps both hands inside arm's reach (the template's 58° roll pulled the arms through the gun)
 _Z = [0, 0, 0, 0, 0, 0]
-cfg["clips"]["inspect"]["gun"] = [[0, _Z], [0.12, [0.004, -0.005, 0.004, -2, -2, 3]], [0.45, [-0.04, 0.03, 0.02, 30, 6, 22]], [1.1, [-0.045, 0.035, 0.02, 34, 5, 25]],
-    [1.25, [-0.04, 0.035, 0.02, 28, 8, 12]], [1.55, [-0.025, 0.04, 0.015, -14, 12, -40]], [2.0, [-0.026, 0.042, 0.015, -16, 11, -44]], [2.5, [-0.025, 0.04, 0.015, -15, 11, -42]],
+cfg["clips"]["inspect"]["gun"] = [[0, _Z], [0.12, [0.004, -0.005, 0.004, -2, -2, 3]], [0.45, [-0.04, 0.03, 0.02, 20, 6, 18]], [1.1, [-0.045, 0.035, 0.02, 22, 5, 20]],
+    [1.25, [-0.04, 0.035, 0.02, 18, 8, 10]], [1.55, [-0.025, 0.04, 0.015, -14, 12, -40]], [2.0, [-0.026, 0.042, 0.015, -16, 11, -44]], [2.5, [-0.025, 0.04, 0.015, -15, 11, -42]],
     [2.85, [0.004, -0.006, 0.004, 2, -2, -3]], [3.2, _Z]]
 
 # reload tail: seat the box, drop under it, rise up the LEFT side to slap the feed cover shut from above, back down, rack the handle from BELOW on the right, return under the handguard
@@ -26,7 +26,7 @@ _L += [[2.86, {"p": "magL", "o": [0.02, -0.1, 0.0]}], [3.1, {"p": "magL", "o": [
        [3.6, {"p": "foreL", "o": [0.0, -0.1, 0.06]}], [3.85, {"p": "foreL", "o": [0.0, -0.02, 0.01]}],
        [4.09, [0, -0.008, 0.01, 0, -4, 3]], [4.3364, _Z], [4.5, _Z]]
 R = cfg["clips"]["reload"]; R["L"] = _L
-R["Lf"] = [k for k in R["Lf"] if k[0] <= 2.79] + [[2.82, "magg"], [2.9, "open"], [3.1, "flat"], [3.3, "flat"], [3.45, "open"], [3.9, "fore"], [4.5, "fore"]]
+R["Lf"] = [k for k in R["Lf"] if k[0] <= 2.79] + [[2.82, "magg"], [2.9, "open"], [3.1, "flat"], [3.3, "flat"], [3.45, "open"], [3.8, "open"], [4.0, "fore"], [4.5, "fore"]]
 R["poleL"] = [k for k in R["poleL"] if k[0] < 2.7] + [[2.86, [0.1, -0.7, 0.0]], [3.3, [0.1, -0.7, 0.0]], [3.8, [0, -0.2, 0.0]], [4.1, [0, 0, 0]], [4.5, [0, 0, 0]]]
 cfg["shoulders"] = [0.06, 0.36, -0.30, -30]   # bladed stance: left elbow bent ~135°, right ~88°
 cfg["hip"] = [0.22, 0.0, 0.40]; cfg["shoulderOff"] = {"R": [0.05, -0.18, 0.02], "L": [0.0, -0.04, -0.09]}   # M4 stance: the right hand low-right in frame on the grip, the eye close behind it
