@@ -35,6 +35,6 @@ I = cfg["clips"]["inspect"]
 I["gun"] = [[t, [v[0], v[1], v[2], v[3], v[4], v[5] * 0.7]] for t, v in I["gun"]]
 I["L"] = [[0, [0, 0, 0, 0, 0, 0]], [1.3, [0, -0.005, 0, 0, 0, 0]], [1.9, [0, 0, 0, 0, 0, 0]], [1.98, [0, -0.07, 0.03, 0, 0, 0]], [2.06, {"p": "magL", "o": [-0.02, -0.12, -0.05]}]] + [k for k in I["L"] if k[0] >= 2.15 and k[0] <= 2.54] + \
     [[2.64, {"p": "magL", "o": [-0.02, -0.12, -0.05]}], [2.76, [0, -0.07, 0.03, 0, 0, 0]], [2.95, [0, 0, 0, 0, 0, 0]], [3.2, [0, 0, 0, 0, 0, 0]]]
-cfg["shoulders"] = [0.06, 0.46, -0.33, -30]
-cfg["hip"] = [0.14, -0.15, 0.74]; cfg["shoulderOff"] = {"R": [0.05, -0.18, 0.02]}   # M4 stance: the right hand low-right in frame on the grip, the eye close behind it
+cfg["shoulders"] = [0.06, 0.52, -0.32, -30]
+cfg["hip"] = [0.14, -0.15, 0.66]; cfg["shoulderOff"] = {"R": [0.05, -0.18, 0.02]}   # M4 stance: the right hand low-right in frame on the grip, the eye close behind it
 json.dump(cfg, open(f"{D}/ksvk.json", "w"), indent=1); print("ksvk ok")
