@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "basedOnSpecVersion": 455,
-  "updatedAt": "2026-11-29T09:42:51.506Z",
-  "summary": "Cobalt Field is a multiplayer first-person team shooter with shared combat maps, ephemeral solo bot arenas, a firing range, and a shared metro lobby. world.config.yaml starts soldiers in the lobby; fps.js owns player combat and progression, referee.js and bots.js run matches, and ui.js presents the HUD, shop, menus and controls.",
+  "basedOnSpecVersion": 462,
+  "updatedAt": "2026-11-29T09:48:17.246Z",
+  "summary": "Cobalt Field is a multiplayer first-person team shooter with shared combat maps, ephemeral solo bot arenas, a firing range, and a shared metro lobby. world.config.yaml starts soldiers in the lobby; fps.js owns player combat and progression, referee.js and bots.js run matches, and ui.js presents the HUD, shop, menus and controls. Weapon presentation pairs fps.js first-person rigs with shared third-person rig helpers; PKM is now wired into both.",
   "scriptPaths": [],
   "places": [
     "places/main/ and places/main-solo/ (КОМПАУНД) - stormy walled compound; solo is ephemeral; layout and perimeter walls span places/main/cells/* and places/main-solo/cells/*.",
@@ -42,11 +42,11 @@
     "scripts/lib/match.js - exports MAPS, MODES, mapKey, mapOf, modeOf, isSolo, seat; scripts/lib/ragdoll.js exports pushOf, knock, standUp.",
     "scripts/ui.js - exports padDown, padUp, padGrab, padMove, padDrop, padSet, default; ui/nametag.js exports default.",
     "scripts/gen/metro-kit.js - exports geometry, collider; scripts/gen/building.js - exports geometry; scripts/gen/props.js - exports geometry, collider.",
-    "scripts/player.js - exports onInput, update; scripts/camera.js and scripts/humanoid-locomotion.js export update; scripts/arrival.js exports onArrive, onLeave."
+    "scripts/player.js - exports onInput, update; scripts/camera.js and scripts/humanoid-locomotion.js export update; scripts/arrival.js exports onArrive, onLeave; scripts/lib/hold.js exports weapon-rig constants and helpers."
   ],
   "ownership": [
     "scripts/fps.js - owns player weapon/ammo inventory, recoil/reload/fire, bomb inventory/money/shop/armor/nade selection, hitscan, respawn/travel and console; supports m4, ak74, mp5, saiga, pistols, sniper, pkm, obrez and ksvk.",
-    "scripts/fps.js - owns player xp/xpPop/rankUp and daily task progress/rewards, rank-gated skins, lobby combat suppression/knifeOff and harmless knife shove state.",
+    "scripts/fps.js - owns player XP/xpPop/rankUp and daily task progress/rewards, rank-gated skins, lobby combat suppression/knifeOff and harmless knife shove state.",
     "scripts/fps.js - creates/collects player weapon drops, selects nearby pickup, and schedules killer-perspective death replay; range deaths do not drop a weapon.",
     "scripts/lib/extras.js - owns shared weapon-drop payload/reach and weapon stats/name lookup, daily-task constants/helpers, sandbag row damage/repair and knife tuning/effects.",
     "scripts/lib/armor.js - owns shared damage calculation and victim hp/armor writes; fps.js/bots.js write hit feedback and lastBy attribution.",
@@ -63,10 +63,10 @@
     "places/lobby/sim.js samples riders as doors close and writes place.state.board {id,map,mode,at,riders,online}; fps.js consumes fresh events per rider and routes solo visitors to <map>-solo or groups to shared combat maps.",
     "scripts/ui.js board/menu actions write player.state.sel; go → scripts/fps.js goFight selects map/mode, routes range to range-solo, and opens selected solo/shared arena.",
     "scripts/lib/data/combat.yml and shop.yml → fps.js weapon stats/handling and ui.js buy categories; pkm, obrez and ksvk are included in inventory, shops and HUD/drop labels.",
+    "fps.js per-weapon RIFLES viewmodel definitions → first-person gun/mag models and reload animation; pkm uses its body/box assets and 4.5 s reload rig from art/fp-arms-rig/cfg_pkm.py and pkm.json.",
+    "scripts/lib/hold.js LONG_TP and showWeapon → player/bot third-person gun child; pkm shares that mapping with scripts/lib/extras.js drop presentation and skins.",
     "fps.js hitscan → extras.hitCover for tagged cover from scripts/gen/sandbags.js, which lowers rows after damage; referee round setup → extras.mendCovers restores rows.",
-    "fps.js and bots.js create tagged weapon drops on combat deaths; fps.js finds nearby drops into player.state.nearDrop, UI offers pickup, use/E swaps gun and ammo; referee clears drops between rounds.",
-    "fps.js refreshes player.state.daily from world.date → combat events bump tasks → completed tasks award XP and s.dailyDone; ui.js displays progress and completion.",
-    "fps.js/bots.js/grenade.js write victim hitDmg/hitAt/hitFrom and lastBy → referee feed and ui.js; death state drives ragdoll/body-follow camera and death UI/replay. In lobby, holster toggles knifeOff and fire only swings when knife is out."
+    "fps.js and bots.js create tagged weapon drops on combat deaths; fps.js finds nearby drops into player.state.nearDrop, UI offers pickup, use/E swaps gun and ammo; referee clears drops between rounds."
   ],
   "behaviorFamilies": [
     "scripts/gen/depo-rails.js, depo-shed.js, depo-tower.js, depo-wagon.js and depo-yard.js - procedural rail/depot structures reused by depo and depo-solo cells; lengths, wagon kinds and yard layout vary.",
@@ -76,7 +76,7 @@
     "scripts/gen/props.js wall kind and perimeter-wall objects in main/main-solo - merged slab/cap/inside pilasters form perimeter runs; trim and wreck/barrel details vary by LOD.",
     "scripts/gen/mirage-kit.js - reusable dusty-town architecture and streetscape for mirage and mirage-solo, varied by structure/placement.",
     "scripts/gen/metro-kit.js - procedural metro station/train geometry and colliders reused by lobby placements; train animation and track placement vary.",
-    "scripts/lib/hold.js and art/fp-arms-rig/{make_cfgs.py,cfg_*.py,*json} - shared first-person weapon rig generation; per-weapon models, offsets, poses and clips vary. KSVK uses rifle(); Obrez adds a separate animated barrels part and break-open reload."
+    "scripts/lib/hold.js and art/fp-arms-rig/{make_cfgs.py,cfg_*.py,*json} - shared weapon rig helpers/config generation with per-gun assets, offsets, poses and clips; PKM's generated rig reloads at 4.5 s, KSVK uses rifle(), and Obrez animates separate barrels."
   ],
   "probableOrphans": [
     "scripts/gen/rifle.js - procedural third-person rifle geometry has no active caller; player/bot children use authored weapon models.",
@@ -89,8 +89,8 @@
     "Lobby is shared, not a solo map; preserve alignment between board anchor, lobby spawn, tracks/door zones, sim boarding test and UI boarding guidance; knife hits there shove but never deal damage, and knifeOff suppresses the view and swing.",
     "Lobby train state is place.state.trains; boarding events are place.state.board and fps.js consumes them by timestamp per player. Train IDs, rider-sign child IDs and scene track directions must stay aligned.",
     "Damage feedback contract: fps.js, bots.js and grenade.js write victim.state.hitAt/hitDmg and where applicable hitFrom; hitDmg is actual HP lost. lastBy carries killer/weapon and badges into referee feed/UI.",
-    "Weapon stats live in combat.yml; sniper and ksvk are scoped, obrez is semi-auto with multiple pellet hits, and only sniper has the bolt-cycle timer. Keep IDs aligned across combat.yml, shop.yml, fps.js, extras.js, UI and weapon-rig JSON; Obrez's barrels are a distinct rig part animated by its reload clip.",
-    "Drops store weapon plus magazine/reserve; player and bot deaths drop guns except in range, drops expire after 20 s and referee clears them between rounds. Cover rows accumulate state damage and reset to rows0 at round setup; daily task state is refreshed from world.date."
+    "Weapon stats live in combat.yml; sniper and ksvk are scoped, obrez is semi-auto with multiple pellet hits, and only sniper has the bolt-cycle timer. Keep weapon IDs aligned across combat.yml, shop.yml, fps.js, extras.js, UI, hold.js and weapon-rig configs/models.",
+    "Drops store weapon plus magazine/reserve; player and bot deaths drop guns except in range, drops expire after 20 s and referee clears them between rounds. PKM viewmodel assets/offsets are shared by fps.js and hold.js; its rig config sets a 4.5 s reload. Cover rows accumulate state damage and reset to rows0 at round setup; daily task state is persisted on the player."
   ],
-  "basedOnManifest": "dcc3db3de05e65926b7860eda650c66531abb8d8e9d136854dc9b5bcd6229354"
+  "basedOnManifest": "007ae021ea1b50d019a32476823559a60d478a12f1b94f825211d52da214e65b"
 }
