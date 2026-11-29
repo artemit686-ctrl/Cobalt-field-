@@ -501,7 +501,7 @@ PD = os.environ.get("PROOFDIR", "/workspace/fprig/proof"); os.makedirs(PD, exist
 def shoot(path, clip, t, view):
     a, N, C = ACT[clip]; arm.animation_data.action = a; sc.frame_set(fr(t)); bpy.context.view_layer.update()
     if view == "eye":
-        sc.render.resolution_x, sc.render.resolution_y = 640, 294; cam.data.angle = math.radians(52)
+        sc.render.resolution_x, sc.render.resolution_y = (960, 540) if os.environ.get("EYE169") else (640, 294); cam.data.angle = math.radians(52)
         cam.location = CAM; cam.rotation_euler = (math.radians(90 - 3), 0, 0)
     else:   # close: around the hands, from the left-below
         sc.render.resolution_x, sc.render.resolution_y = 420, 294; cam.data.angle = math.radians(40)
