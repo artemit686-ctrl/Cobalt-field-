@@ -20,6 +20,7 @@ const FP = { // each weapon in the creator's camo arms (art/fp-arms-rig, one con
   saiga: { id: "/cdn/value.2ed11e7532cc5baebe3239f1019cc246a0433c4c85858f3e1d3dfdb6dea48f29.glb", offset: [0, -0.917, 0] },
   pm: { id: "/cdn/value.f9f98c0119536c6ec5b5f3b5cb9e5b0062e65081c2d262ca138f585052b94037.glb", offset: [0, -0.883, 0] },
   glock: { id: "/cdn/value.955d06e2420379f0752557e17a82c42bd050f15c6a92727d28765fc7e8282aca.glb", offset: [0, -0.883, 0] },
+  sniper: { id: "/cdn/value.15a4b8636d45ed83db20100dbb57a20bdc5fd8424400ddc4d87cac8073050337.glb", offset: [0.004, -0.718, 0.0806] }, // its bolt is a bone: the "bolt" clip runs it after each shot
 };
 const INSPECT_MS = { pm: 2800, glock: 2800 };
 const R_ARM = { model: "/cdn/value.089517bf1831c4c03f5605b5ad30f959ac1ff5b7ea6adf02ae7f8665a1105f60.glb", at: { x: 0.036, y: -0.09, z: 0.185 }, rot: { yaw: 15, pitch: 18, roll: 0 } };
@@ -652,9 +653,9 @@ export function update(ctx, dt) {
   if (m.tpWeapon !== tpKey && ctx.getObject(ctx.self.id + "/gun")) { m.tpWeapon = tpKey; showWeapon(ctx, ctx.self.id, s.weapon, skin); }
   // the viewmodel, mine alone
   // a viewmodel from an older build (left hand baked into the gun) is replaced once
-  const VM = 10 + ({ sniper: 100, ak74: 200, pm: 300, glock: 400, mp5: 500, saiga: 600 }[s.weapon] ?? 0) + "|" + skin, RF = RIFLES[s.weapon] ?? RIFLES.m4;
+  const VM = 11 + ({ sniper: 100, ak74: 200, pm: 300, glock: 400, mp5: 500, saiga: 600 }[s.weapon] ?? 0) + "|" + skin, RF = RIFLES[s.weapon] ?? RIFLES.m4;
   if (m.gunId && m.vm !== VM) { for (const id of [m.gunId, m.handId, m.magId, m.rArmId]) if (id && ctx.getObject(id)) ctx.destroy(id); m.gunId = m.handId = m.magId = m.rArmId = null; }
-  if (s.weapon === "sniper" && (!m.gunId || !ctx.getObject(m.gunId) || !m.handId || !ctx.getObject(m.handId))) {
+  if (s.weapon === "sniper" && !FP.sniper && (!m.gunId || !ctx.getObject(m.gunId) || !m.handId || !ctx.getObject(m.handId))) {
     for (const id of [m.gunId, m.handId, m.magId, m.rArmId]) if (id && ctx.getObject(id)) ctx.destroy(id);
     m.vm = VM; m.rig = false;
     const vm = { audience: "local", scope: "session", interpolation: null, castShadow: false };
@@ -668,8 +669,8 @@ export function update(ctx, dt) {
     for (const id of [m.gunId, m.handId, m.magId, m.rArmId]) if (id && ctx.getObject(id)) ctx.destroy(id);
     m.vm = VM;
     const rig = !!FP[s.weapon ?? "m4"];
-    m.gunId = ctx.spawn({ audience: "local", scope: "session", interpolation: null, castShadow: false, feetPosition: { attach: "camera", ...RF.HIP, fov: 52 },
-      model: rig ? { ...skinned(FP[s.weapon ?? "m4"], s.weapon ?? "m4", skin), animation: { clip: "idle", loop: "loop" } } : skinned(RF.model, s.weapon ?? "m4", skin), sockets: { muzzle: RF.muzzle } }); // the creator's M4 (art/m4/build.py), origin at the grip
+    m.gunId = ctx.spawn({ audience: "local", scope: "session", interpolation: null, castShadow: false, feetPosition: { attach: "camera", ...(s.weapon === "sniper" ? SN.HIP : RF.HIP), fov: 52 },
+      model: rig ? { ...skinned(FP[s.weapon ?? "m4"], s.weapon ?? "m4", skin), animation: { clip: "idle", loop: "loop" } } : skinned(RF.model, s.weapon ?? "m4", skin), sockets: { muzzle: s.weapon === "sniper" ? [0, 0.168, -0.6] : RF.muzzle } }); // the creator's M4 (art/m4/build.py), origin at the grip
     s.gunId = m.gunId; m.rig = rig; m.clip = "idle";
     if (rig) { m.handId = m.gunId; m.rArmId = m.magId = null; }
     // the left hand and the magazine move on their own for the reload
@@ -745,7 +746,8 @@ export function update(ctx, dt) {
     roll: HIP_ROT.roll * (1 - m.ads) - m.swayX * 70 * sw - swing + R.roll - m.kick * (m.kickSide ?? 0) * 5 - S * 18 + Math.cos(m.ph) * 4 * S };
   if (m.rig) {
     if (m.inspectAt && now - m.inspectAt > (INSPECT_MS[s.weapon] ?? 3200)) m.inspectAt = null;
-    const want = s.reloading ? "reload" : m.inspectAt ? "inspect" : "idle";
+    const cycling = s.weapon === "sniper" && m.cycleAt && now >= m.cycleAt && now < m.cycleUntil;
+    const want = s.reloading ? "reload" : cycling ? "bolt" : m.inspectAt ? "inspect" : "idle";
     if (m.clip !== want) { m.clip = want; gun.anim.vm = { clip: want, loop: want === "idle", blend: 0.15 }; }
   } else inspectPose(ctx, m, now, gun, s.weapon);
   throwPose(ctx, m, now, gun);
