@@ -112,7 +112,7 @@ function lobbyBoard(ctx, player, s) {
   }
   if (!near) return `<div data-world-anchor="${BOARD.id}" data-anchor-offset="0 2.75 0" style="background:#0d2a6bcc;border:1px solid #e8eef8;padding:3px 10px;font-size:11px;font-weight:800;letter-spacing:2px;white-space:nowrap">⚙ ПУЛЬТ ОТРЯДА</div>`;
   // the buttons themselves are on the board now (creator's ask): only the full-screen switch stays a screen button, a browser rule wants a real tap for it
-  h += `<button ${FS} style="pointer-events:auto;touch-action:manipulation;position:absolute;left:14px;bottom:14px;background:#0a1430ee;border:1px solid #9fb4e0aa;color:#f3ead8;font-family:inherit;font-size:12px;font-weight:800;letter-spacing:1px;padding:6px 10px">⛶ ЭКРАН</button>`;
+  h += `<button ${FS} style="pointer-events:auto;touch-action:manipulation;position:absolute;left:14px;top:196px;background:#0a1430ee;border:1px solid #9fb4e0aa;color:#f3ead8;font-family:inherit;font-size:12px;font-weight:800;letter-spacing:1px;padding:6px 10px">⛶ ЭКРАН</button>`;
   return h;
 }
 function mainMenu(ctx, P, people, s) {
