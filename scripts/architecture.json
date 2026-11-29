@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "basedOnSpecVersion": 684,
-  "updatedAt": "2026-11-29T15:02:53.557Z",
+  "basedOnSpecVersion": 687,
+  "updatedAt": "2026-11-29T15:10:26.010Z",
   "summary": "Cobalt Field is a multiplayer first-person team shooter with a shared Cobalt metro lobby, shared combat maps, ephemeral solo bot arenas and a firing range. Players enter through the lobby; fps.js owns player combat and interactions, while referee.js and bots.js run matches, with bots using tactical movement and combat tuning from combat.yml. A shared soldier template and libraries support first- and third-person weapon handling.",
   "scriptPaths": [],
   "places": [
@@ -54,8 +54,8 @@
   ],
   "flows": [
     "world.config.yaml defaultPlace lobby and templates/player.js → fps.js onSpawn/update: fresh visits start in the metro; fps.js routes players there when needed; engine.behaviors → arrival.js onArrive/onLeave.",
-    "world.config.yaml player → templates/player.js → humanoid-locomotion.js, player.js and fps.js; configured actions/axes drive movement, combat, console, touch, menu and bench interactions; player.js writes player.state.crouch and pad from input, while controls.js exposes the touch surface.",
-    "places/lobby/sim.js reads maps.yml/modes.yml and selects an allowed ready map/mode for each train arrival; place.state.trains stores route/phase, then it writes place.state.board {id,map,mode,at,riders,online}; fps.js consumes fresh per-rider events and routes solo visitors to <map>-solo or groups to shared combat maps.",
+    "world.config.yaml player → templates/player.js → humanoid-locomotion.js, player.js and fps.js; configured actions/axes drive movement, combat, console, touch, menu and bench interactions; player.js writes player.state.crouch and pad from input.",
+    "places/lobby/sim.js reads maps.yml/modes.yml and selects an allowed ready map/mode for each train arrival; place.state.trains stores route/phase, then it writes place.state.board {id,map,mode,at,riders,online}; fps.js consumes fresh per-rider board state.",
     "lobby board face button regions → fps.js panelAim intersects player input ray; pressed use/fire dispatches skins, touch editing, key settings, range travel or knife toggle; ui.js reflects board/menu state.",
     "scripts/ui.js lobby emote button/grid → emote action; fps.js accepts it only inLobby, resolves scripts/lib/data/emotes.yml and sets player.state.emote plus character animation; camera.js reads that state for third-person emote view.",
     "lobby bench proximity in fps.js → player.state.nearBench → scripts/ui.js contextual СЕСТЬ button or B action → fps.js reserves a free bench seat, adjusts player model/position and starts bench emote; leave/death releases reservation.",
@@ -72,7 +72,7 @@
     "scripts/gen/building.js, sandbags.js and props.js - compound buildings, tagged cover walls, battlefield props and perimeter wall runs reused across main/main-solo; placement, rotation and LOD vary.",
     "scripts/gen/mirage-kit.js - reusable dusty-town architecture and streetscape for mirage and mirage-solo, varied by structure/placement.",
     "scripts/gen/metro-kit.js - procedural station/train geometry and colliders reused by lobby placements; train animation and track placement vary.",
-    "art/fp-arms-rig/build.py, make_cfgs.py, cfg_<gun>.py and per-gun JSON - generate weapon-specific first-person rigs varied by offsets, poses and reload/inspect tracks; HAND_TUNED in make_cfgs.py skips hand-authored AK-74/MP5/Saiga JSON, and cfg_pkm.py customizes PKM pose/reload.",
+    "art/fp-arms-rig/build.py, make_cfgs.py, cfg_<gun>.py and per-gun JSON - generate weapon-specific first-person rigs varied by offsets, poses and reload/inspect tracks; HAND_TUNED in make_cfgs.py skips hand-authored AK-74/MP5/Saiga JSON.",
     "scripts/bots.js - shared combat bot behavior across combat sims; combat.yml varies weapon/combat and AI tuning, including reaction, accuracy, bursts, head chance and strafe."
   ],
   "probableOrphans": [
@@ -82,12 +82,12 @@
     "world.assets/f0/~2fcdn~2fvalue.590e0131593676fd628682863e68c28a2c978e6c5ed8814e5063de735e3b0a9a.glb.yaml - former bot-body-lite model; current bots use the shared external spetsnaz model."
   ],
   "migrationNotes": [
-    "scripts/lib/data/maps.yml and modes.yml are runtime/selection sources; mirage is bombOnly, range is hidden from random/map selection and routes to places/range-solo with no online twin.",
+    "scripts/lib/data/maps.yml and modes.yml are runtime/selection sources; mirage is bombOnly, range is hidden from random/map selection and routes to places/range-solo with no online twin; the range minimap queries dummy targets defensively because query results may be null.",
     "Lobby is shared, not solo; preserve alignment between board anchor, lobby spawn, tracks/door zones, sim boarding test and UI guidance. Knife hits shove but never deal damage; knifeOff suppresses view and swing.",
-    "Lobby train state is place.state.trains and boarding events are place.state.board per rider/timestamp; train IDs, rider-sign child IDs, scene track directions and the board face ray/button bounds must remain aligned with fps.js and lobby sim.",
+    "Lobby train state is place.state.trains and boarding events are place.state.board per rider/timestamp; train IDs, rider-sign child IDs, scene track directions and the board face ray/button bounds must remain aligned with fps.js and lobby sim/UI.",
     "Player and attendant bench seating share <benchId>:<0|1|2> among three offsets [-0.72,0,0.72]; player emote and attendant state.benchSeat both count as occupied; transfers/departures must release reservations.",
-    "Third-person gun children are attached to Spine2 using GUN_BONE; locomotion and bot crouch code must not overwrite feetPosition on attached guns. CROUCH_LH is a local gun-frame reach; crouched attached rifle positioning is also explicitly adjusted in humanoid-locomotion.js.",
-    "Console targets use tags cbot/dummy/soldier and team dummy; fps.js allows bot commands only in solo or world.mode dev, caps them at 10, and recognizes cbot in hit targeting. In the rig generator, HAND_TUNED guns are skipped to preserve their per-gun authored JSON."
+    "Third-person gun children are attached to Spine2 using GUN_BONE; locomotion and bot crouch code must not overwrite feetPosition on attached guns. CROUCH_LH is a local gun-frame reach; crouched attached rifle positioning is also explicitly adjusted.",
+    "Console targets use tags cbot/dummy/soldier and team dummy; fps.js allows bot commands only in solo or world.mode dev, caps them at 10, and recognizes cbot in hit targeting. In the rig generator, HAND_TUNED guns are skipped to preserve the hand-authored JSON."
   ],
-  "basedOnManifest": "2e0ad97dfe236cfeff1246ea848f0efa9ea75cd9c1e0190a585320deaa9e3c6c"
+  "basedOnManifest": "9d52497c07824be96d65823f3212acfba714129c944ac8fc7e2326126e57e769"
 }
