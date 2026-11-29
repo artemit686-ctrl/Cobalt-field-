@@ -160,11 +160,13 @@ function minimap(ctx, player, P, s, me) {
     const team = o.state?.team ?? (o.tags?.includes("red") ? "red" : o.tags?.includes("blue") ? "blue" : null), p = o.feetPosition;
     if (!team || !p) continue;
     if (team === me) g += dot(p, "#5ab0ff", 2.6);
+    else if ((s.droneUntil ?? 0) > ctx.now()) g += dot(p, "#ff3a2a", 3.2) + `<circle cx="${px(p.x).toFixed(1)}" cy="${pz(p.z).toFixed(1)}" r="${(4 + (ctx.now() % 900) / 150).toFixed(1)}" fill="none" stroke="#ff3a2a88"/>`; // ДРОН: every enemy, pinging
     else { const dx = p.x - pos.x, dz = p.z - pos.z, d = Math.hypot(dx, dz); if (d < 30 && (dx * f.x + dz * f.z) / (d || 1) > 0.5) g += dot(p, "#ff5a3a", 2.6); }
   }
   const b = P.bomb; if (b && (b.state === "planted" || b.state === "dropped") && b.at) g += `<text x="${px(b.at.x)}" y="${pz(b.at.z) + 4}" font-size="11" text-anchor="middle">💣</text>`;
   const a = `translate(${px(pos.x).toFixed(1)},${pz(pos.z).toFixed(1)}) rotate(${(-yaw).toFixed(0)})`;
   g += `<g transform="${a}"><path d="M0,-6 L4,4 L0,2 L-4,4 Z" fill="#fff" stroke="#000" stroke-width="1"/></g>`;
+  if ((s.droneUntil ?? 0) > ctx.now()) g += `<text x="${S / 2}" y="${S - 5}" font-size="8" font-weight="800" fill="#ff6a4a" text-anchor="middle">ДРОН ${Math.ceil((s.droneUntil - ctx.now()) / 1000)}с</text>`;
   return `<div style="position:absolute;left:8px;top:50px;width:${S}px;height:${S}px;background:#0d0b08b8;border:1px solid #c8b08a66;border-radius:6px;overflow:hidden;pointer-events:none"><svg width="${S}" height="${S}" viewBox="0 0 ${S} ${S}"><line x1="0" y1="${S / 2}" x2="${S}" y2="${S / 2}" stroke="#ffffff14"/><line x1="${S / 2}" y1="0" x2="${S / 2}" y2="${S}" stroke="#ffffff14"/>${g}</svg></div>`;
 }
 

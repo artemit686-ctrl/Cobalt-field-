@@ -541,6 +541,26 @@ function goLobby(ctx) {
   const r = ctx.cross(ctx.self, "+lobby");
   if (!r?.crossed) { s.menu = true; ctx.log("cross refused", "lobby", r?.verdict); }
 }
+// ДРОН-РАЗВЕДЧИК (creator 2026-11-29): five kills without dying lift a scout drone over you; for 12 s every enemy shows on your minimap (her picks)
+const DRONE = { streak: 5, ms: 12000, voice: "/cdn/voice-gruff-russian-male-military-commander-on-a-crackling-radio-saying-%D0%94%D1%80%D0%BE%D0%BD%20%D0%B2%20%D0%B2%D0%BE%D0%B7%D0%B4%D1%83%D1%85%D0%B5.%20%D0%92%D0%B8%D0%B6%D1%83%20%D0%BF%D1%80%D0%BE%D1%82%D0%B8%D0%B2%D0%BD%D0%B8%D0%BA%D0%B0..mp3" };
+function launchDrone(ctx, now) {
+  const s = ctx.self.state; s.droneUntil = now + DRONE.ms;
+  ctx.emit("playSound", { clip: DRONE.voice, volume: 1 }, { audience: { player: ctx.self.id } });
+  ctx.emit("playSound", { clip: "cdn/moodboard-realistic-gritty/sfx-ui-killstreak-reward-radio-beep.mp3", volume: 0.8 }, { audience: { player: ctx.self.id } });
+  s.xpPop = { at: now, text: "ДРОН В ВОЗДУХЕ" };
+  const p = ctx.self.feetPosition, arm = (x, z) => ({ feetPosition: { x, y: 0.02, z }, primitive: { kind: "cylinder", radiusTop: 0.16, radiusBottom: 0.16, height: 0.015 }, material: { color: "#222", transparent: true, opacity: 0.5 } });
+  const id = ctx.spawn({ feetPosition: { x: p.x, y: p.y + 22, z: p.z }, lifetime: DRONE.ms / 1000, audience: "all",
+    primitive: { kind: "box", width: 0.35, height: 0.1, depth: 0.35 }, material: { color: "#2a2d2a", roughness: 0.6, metalness: 0.4 },
+    audio: { clip: "cdn/moodboard-realistic-gritty/sfx-quadcopter-drone-buzz-hover-loop.mp3", loop: true, spatial: true, gain: 0.6, maxDistance: 60 },
+    children: [
+      { feetPosition: { x: 0, y: 0.02, z: 0 }, primitive: { kind: "box", width: 0.9, height: 0.03, depth: 0.05 }, material: { color: "#1a1a1a" }, rotation: 45 },
+      { feetPosition: { x: 0, y: 0.02, z: 0 }, primitive: { kind: "box", width: 0.9, height: 0.03, depth: 0.05 }, material: { color: "#1a1a1a" }, rotation: -45 },
+      arm(0.32, 0.32), arm(-0.32, 0.32), arm(0.32, -0.32), arm(-0.32, -0.32),
+      { feetPosition: { x: 0, y: -0.06, z: -0.12 }, primitive: { kind: "sphere", radius: 0.025 }, material: { color: "#ff2a1a", emissive: "#ff2a1a", emissiveIntensity: 5 }, light: { kind: "point", color: "#ff3a2a", intensity: 0.6, distance: 6 } },
+    ] });
+  ctx.self.session.drone = id;
+}
+
 function goFight(ctx) {
   const s = ctx.self.state, m = g(ctx), sel = s.sel ?? {};
   if (sel.map === "lobby") return goLobby(ctx);
@@ -937,7 +957,7 @@ function strike(ctx, s, m, W, ray, dir, ign, sniper, now, first) {
     t.state.hitAt = now; t.state.hitDmg = Math.max(0, Math.round(was - Math.max(0, t.state.hp))); // the bar flinches by this much on their screen
     t.state.hitFrom = { x: ctx.self.feetPosition.x, z: ctx.self.feetPosition.z }; t.state.hitPow = pushOf(dmg);
     t.state.lastBy = { id: ctx.self.id, name: ctx.self.displayName ?? "Игрок", team: s.team, head, w: s.weapon ?? "m4", ns: sniper && !s.scoped, air: !ctx.self.grounded }; // air: the shooter was mid-jump (wings in the feed) // килфид: what killed and how (noscope = the sniper fired without the scope)
-    s.hm = now; if (kill) { s.km = now; s.kills = (s.kills ?? 0) + 1; gainXp(ctx, XP.kill + (head ? XP.head : 0), head ? "в голову" : "убийство"); daily(ctx, "kill"); if (head) daily(ctx, "head"); if (!ctx.self.grounded) daily(ctx, "air"); if (s.weapon === "pm" || s.weapon === "glock") daily(ctx, "pistol"); if (sniper) daily(ctx, "sniper"); }
+    s.hm = now; if (kill) { s.km = now; s.kills = (s.kills ?? 0) + 1; s.streak = (s.streak ?? 0) + 1; if (s.streak % DRONE.streak === 0) launchDrone(ctx, now); gainXp(ctx, XP.kill + (head ? XP.head : 0), head ? "в голову" : "убийство"); daily(ctx, "kill"); if (head) daily(ctx, "head"); if (!ctx.self.grounded) daily(ctx, "air"); if (s.weapon === "pm" || s.weapon === "glock") daily(ctx, "pistol"); if (sniper) daily(ctx, "sniper"); }
     ctx.emit("fx", { position: hit.position, script: STRIKE, params: { normal: { x: -dir.x, y: -dir.y, z: -dir.z } } });
     ctx.emit("squash", { target: t.id, axis: "y", intensity: 0.06, duration: 0.12 });
     ctx.emit("playSound", { clip: SND.tick, position: ray.origin, volume: kill ? 0.9 : 0.55, pitch: head || kill ? 1.25 : 1 }, { audience: { player: ctx.self.id } });
@@ -1063,7 +1083,7 @@ export function update(ctx, dt) {
   if (s.infAmmo && !s.dead && s.mag < stats(s).mag) { s.mag = stats(s).mag; s.reloading = false; } // console: infammo
   // death and the quick way back
   if (!s.dead && (s.hp ?? C.hp) <= 0) {
-    s.use = false; s.dead = true; s.deaths = (s.deaths ?? 0) + 1; s.killedBy = s.lastBy ?? null; s.deadAt = now; s.ads = false; s.reloading = false;
+    s.streak = 0; s.use = false; s.dead = true; s.deaths = (s.deaths ?? 0) + 1; s.killedBy = s.lastBy ?? null; s.deadAt = now; s.ads = false; s.reloading = false;
     m.adsOn = false;
     if (!String(ctx.place.mintedFrom ?? ctx.place.id ?? "").startsWith("range")) dropWeapon(ctx, ctx.self.feetPosition, s.weapon, s.mag, s.reserve); // ДРОП: the gun falls where you fall
     // ПОВТОР УБИЙСТВА: after the fall, the last seconds again over the killer's shoulder, looking at you
