@@ -89,8 +89,8 @@ function bombTick(ctx, now) {
       ctx.emit("shockwave", { position: b.at, speed: 40, thickness: 3, intensity: 1 }, { audience: "all" });
       ctx.emit("screenShake", { intensity: 0.8, duration: 0.8 }, { audience: { nearby: b.at, radius: 60 } });
       ctx.emit("playSound", { clip: BOOM, position: b.at, volume: 1, maxDistance: 300 });
-      for (const p of ctx.place.players) if (p.state.team && !p.state.dead && d2(p.feetPosition, b.at) < 14) { p.state.hp = (p.state.hp ?? 100) - 500; p.state.lastBy = { name: "БОМБА", team: "red" }; }
-      for (const q of ctx.query({ tags: ["bot"], center: b.at, radius: 14 })) if (!q.state.dead) { q.state.hp = -500; q.state.lastBy = { name: "БОМБА", team: "red" }; }
+      for (const p of ctx.place.players) if (p.state.team && !p.state.dead && d2(p.feetPosition, b.at) < 14) { p.state.hp = (p.state.hp ?? 100) - 500; p.state.lastBy = { name: "БОМБА", team: "red", w: "bomb" }; }
+      for (const q of ctx.query({ tags: ["bot"], center: b.at, radius: 14 })) if (!q.state.dead) { q.state.hp = -500; q.state.lastBy = { name: "БОМБА", team: "red", w: "bomb" }; }
       if (ctx.place.objects["bomb-c4"]) ctx.destroy("bomb-c4");
       s.bomb = b; endRound(ctx, "red", "бомба взорвана"); return;
     }
@@ -145,7 +145,7 @@ export function tick(ctx) {
     if (!v) continue;
     const vt = v.state.team, k = v.state.killedBy ?? v.state.lastBy;
     if (s.phase === "live" && vt && M.respawn !== false) s.tickets = { ...s.tickets, [vt]: Math.max(0, s.tickets[vt] - 1) };
-    s.feed = [...s.feed.slice(-4), { at: now, k: k?.name ?? "—", kt: k?.team ?? other(vt), v: v.displayName ?? v.state.name ?? "?", vt, head: !!k?.head }];
+    s.feed = [...s.feed.slice(-4), { at: now, k: k?.name ?? "—", kt: k?.team ?? other(vt), v: v.displayName ?? v.state.name ?? "?", vt, head: !!k?.head, w: k?.w ?? null, ns: !!k?.ns }];
   }
   if (s.phase === "live") {
     if (s.mode === "bomb") bombTick(ctx, now);

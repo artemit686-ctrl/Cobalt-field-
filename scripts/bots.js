@@ -242,7 +242,7 @@ function fire(ctx, b, m, t) {
   ctx.emit("playSound", { clip: GUN_SND[b.state.weapon] ?? GUN_SND.m4, position: muzzle, volume: d > 45 ? 0.45 : 0.7, pitch: (d > 45 ? 0.85 : 0.94) + ctx.random() * 0.08, maxDistance: 260 });
   if (hitIt) {
     const dmg = Math.round(B.dmg * (BOT_DMG[b.state.weapon] ?? 1)); t.state.hitDmg = Math.max(0, Math.round(hurt(t, dmg, false))); t.state.hitAt = now; t.state.hitFrom = { x: me.x, z: me.z }; t.state.hitPow = pushOf(B.dmg);
-    t.state.lastBy = { id: b.id, name: b.state.name, team: b.state.team };
+    t.state.lastBy = { id: b.id, name: b.state.name, team: b.state.team, w: b.state.weapon ?? "m4" };
     ctx.emit("fx", { position: aim, script: STRIKE, params: { normal: { x: -dir.x, y: 0, z: -dir.z } } });
     ctx.emit("playSound", { clip: SND.flesh, position: aim, volume: 0.5 });
   } else {

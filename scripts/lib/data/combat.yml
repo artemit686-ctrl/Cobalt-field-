@@ -9,7 +9,7 @@ spreadHip: 2.0     # degrees off the crosshair from the hip
 spreadAds: 0.25    # aimed down the red dot
 spreadMove: 1.5    # added while running, hip
 reloadMs: 2200
-respawnMs: 900     # back on your feet within a second
+respawnMs: 3000    # her pick (2026-11-29): 3 s of death cam, the thrown body and the red fading to dark, then back on your feet
 hp: 100
 regenDelayMs: 5000
 regenPerSec: 20
