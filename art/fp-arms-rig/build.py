@@ -402,13 +402,15 @@ for name, C in CFG["clips"].items():
     bpy.ops.nla.bake(frame_start=1, frame_end=N + 1, only_selected=True, visual_keying=True, clear_constraints=False, use_current_action=True, bake_types={"POSE"})
     bpy.ops.object.mode_set(mode="OBJECT")
     a = arm.animation_data.action; a.name = name; ACT[name] = (a, N, C)
-    errs = {"L": (0, 0), "R": (0, 0)}
+    errs = {"L": (0, 0), "R": (0, 0)}; DREACH = {}
     for f in range(1, N + 2, 2):
         sc.frame_set(f); bpy.context.view_layer.update()
         for k in ("L", "R"):
             e = (arm.pose.bones[SIDES[k]["wr"]].head - (TGT[k].matrix_world.translation)).length
-            if e > errs[k][0]: errs[k] = (e, f)
-    print(f"REACH {name} " + " ".join(f"{k}:{e*1000:.0f}mm@{(f-1)/FPS:.2f}s" for k, (e, f) in errs.items()))
+            if e > errs[k][0]:
+                S = SIDES[k]; sh_ = arm.pose.bones[S["shoulder"]].head; L_ = arm.pose.bones[S["shoulder"]].length + arm.pose.bones[S["el"]].length
+                errs[k] = (e, f); DREACH[k] = (round((TGT[k].matrix_world.translation - sh_).length, 3), round(L_, 3), [round(x, 3) for x in (TGT[k].matrix_world.translation - sh_)])
+    print(f"REACH {name} " + " ".join(f"{k}:{e*1000:.0f}mm@{(f-1)/FPS:.2f}s" for k, (e, f) in errs.items()), DREACH)
 if os.environ.get("DEBUG"):
     for name, (a, N, C) in ACT.items():
         arm.animation_data.action = a
