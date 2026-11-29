@@ -287,11 +287,16 @@ export default function render(ctx, player) {
   const hp = Math.max(0, Math.round(s.hp ?? 100)), ar = Math.max(0, Math.round(s.armor ?? 0)), mag = s.mag ?? 30, res = s.reserve ?? 360, sn = s.weapon === "sniper", cap = sn ? 5 : ({ pm: 8, glock: 17, saiga: 8 }[s.weapon] ?? 30), WN = { m4: "M4", ak74: "АК-74М", mp5: "MP5", saiga: "САЙГА-12", pm: "ПМ", glock: "GLOCK 17", sniper: "СНАЙПЕРКА" };
   const low = hp < 35, hc = low ? "#ff5a44" : "#f3ead8", mc = mag === 0 ? "#ff5a44" : mag <= (sn ? 1 : Math.ceil(cap * 0.2)) ? "#ffb04a" : "#f3ead8";
   const plate = "background:linear-gradient(0deg,#120f0aee,#1a160fcc);border:1px solid #c8b08a55;border-bottom:none;box-shadow:0 -2px 10px #0006";
+  // ВЗДРОГ: a hit shakes the health plate and drops a red "-N" over it for 0.8 s; the lost chunk glows white then fades (her ask-approved idea, 2026-11-29)
+  const hk = now - (s.hitAt ?? -1e9), fresh = hk < 800 && (s.hitDmg ?? 0) > 0, k = fresh ? 1 - hk / 800 : 0;
+  const shake = fresh ? `transform:translate(${(Math.sin(hk * 0.09) * 7 * k).toFixed(1)}px,${(Math.cos(hk * 0.13) * 2 * k).toFixed(1)}px);` : "";
+  const lost = fresh ? Math.min(100, hp + s.hitDmg) : hp;
+  if (fresh) h += `<div style="position:absolute;left:96px;bottom:${44 + (1 - k) * 26}px;font-size:${20 + 8 * k}px;font-weight:900;color:rgba(255,80,60,${k.toFixed(2)});text-shadow:0 2px 3px #000">-${s.hitDmg}</div>`;
   h += `<style>.hud-ammo{left:min(270px,24vw)}@media (pointer:fine){.hud-ammo{left:auto;right:18px}}${low && !s.dead ? "@keyframes hpbeat{50%{opacity:.55}}.hud-hp-n{animation:hpbeat .9s infinite}" : ""}</style>
-  <div style="position:absolute;left:12px;bottom:0;${plate};padding:6px 12px 7px;display:flex;align-items:center;gap:12px;width:min(240px,22vw);box-sizing:border-box">
+  <div style="position:absolute;left:12px;bottom:0;${plate};${shake}${fresh ? `box-shadow:0 0 ${Math.round(18 * k)}px rgba(255,60,40,${(0.8 * k).toFixed(2)});` : ""}padding:6px 12px 7px;display:flex;align-items:center;gap:12px;width:min(240px,22vw);box-sizing:border-box">
     <div style="display:flex;align-items:center;gap:6px;min-width:76px"><span style="font-size:22px;color:${hc};line-height:1">✚</span><span class="hud-hp-n" style="font-size:30px;font-weight:900;line-height:1;color:${hc};font-variant-numeric:tabular-nums">${hp}</span></div>
     <div style="flex:1;display:flex;flex-direction:column;gap:4px">
-      <div style="height:8px;background:#0009;border:1px solid #ffffff1a;display:flex;gap:1px;padding:1px">${Array.from({ length: 10 }, (_, i) => `<div style="flex:1;background:${hp > i * 10 ? (low ? "#e5483a" : "#d8c49a") : "transparent"};opacity:${hp >= (i + 1) * 10 ? 1 : hp > i * 10 ? 0.55 : 1}"></div>`).join("")}</div>
+      <div style="height:8px;background:#0009;border:1px solid #ffffff1a;display:flex;gap:1px;padding:1px">${Array.from({ length: 10 }, (_, i) => `<div style="flex:1;background:${hp > i * 10 ? (low ? "#e5483a" : "#d8c49a") : lost > i * 10 ? `rgba(255,255,255,${(0.9 * k).toFixed(2)})` : "transparent"};opacity:${hp >= (i + 1) * 10 ? 1 : hp > i * 10 ? 0.55 : 1}"></div>`).join("")}</div>
       <div style="display:flex;align-items:center;gap:5px;font-size:11px;opacity:${ar ? 1 : 0.45}"><span>${s.helmet ? "⛑" : "🛡"}</span><div style="flex:1;height:4px;background:#0009"><div style="height:100%;width:${ar}%;background:#7fb6e0"></div></div><span style="font-variant-numeric:tabular-nums">${ar}</span></div>
     </div></div>
   <div class="hud-ammo" style="position:absolute;bottom:0;${plate};padding:6px 12px 7px;min-width:150px;box-sizing:border-box">

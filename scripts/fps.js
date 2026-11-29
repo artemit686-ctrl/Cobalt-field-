@@ -717,7 +717,7 @@ export function onInput(ctx, input) {
     const was = t.state.hp ?? 100; t.state.hp = was; hurt(t, dmg, head, sniper ? 0.35 : 0);
     const kill = t.state.hp <= 0;
     if (kill && kit(ctx)) pay(s, SHOP.killReward);
-    t.state.hitAt = now;
+    t.state.hitAt = now; t.state.hitDmg = Math.max(0, Math.round(was - Math.max(0, t.state.hp))); // the bar flinches by this much on their screen
     t.state.hitFrom = { x: ctx.self.feetPosition.x, z: ctx.self.feetPosition.z }; t.state.hitPow = pushOf(dmg);
     t.state.lastBy = { id: ctx.self.id, name: ctx.self.displayName ?? "Игрок", team: s.team, head };
     s.hm = now; if (kill) { s.km = now; s.kills = (s.kills ?? 0) + 1; gainXp(ctx, XP.kill + (head ? XP.head : 0), head ? "в голову" : "убийство"); }
