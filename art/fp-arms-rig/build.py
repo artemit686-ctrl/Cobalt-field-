@@ -306,7 +306,7 @@ if os.environ.get("NOSOLVE") is None:
             if it == 0:
                 byb = {}
                 for p, bn, bs in arm_verts(dg):
-                    if bn in side_bones(k)[1] or bs & {c[0] for c in side_bones(k)[2]}: byb[bn] = round(min(byb.get(bn, 1), sdist(GUNBVH, p)) * 1000)
+                    if bn in side_bones(k)[1] or bs & {c[0] for c in side_bones(k)[2]}: byb[bn] = round(max(-1.0, min(byb.get(bn, 1), sdist(GUNBVH, p), 1.0)) * 1000)
                 print("SEAT2-0", pname, byb)
             if 0.002 <= sd <= 0.008: break
             mv = (-0.003 if sd < 0.002 else 0.003) * nE; P["c"] = [P["c"][0] + mv.x, P["c"][1] + mv.z, P["c"][2] - mv.y]
