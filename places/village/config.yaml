@@ -40,9 +40,9 @@ terrain:
   kind: heightmap
   material: {kind: scripted, script: scripts/ground-material.js}
   materials:
-    - {albedo: cdn/texture-terrain-autumn-meadow-grass-realistic-albedo.png, antiTiling: stochastic, id: grass, textureScale: 3, tint: oklch(0.86 0.06 85)}
-    - {albedo: cdn/texture-terrain-dirt-road-realistic-albedo.png, antiTiling: stochastic, id: dirt, textureScale: 2.5, tint: oklch(0.82 0.04 65)}
-    - {albedo: cdn/texture-terrain-wet-mud-realistic-albedo.png, antiTiling: stochastic, id: mud, textureScale: 2, tint: oklch(0.7 0.04 60)}
+    - {albedo: cdn/texture-terrain-autumn-meadow-grass-realistic-albedo.png, id: grass, textureScale: 3, tint: oklch(0.86 0.06 85)}
+    - {albedo: cdn/texture-terrain-dirt-road-realistic-albedo.png, id: dirt, textureScale: 2.5, tint: oklch(0.82 0.04 65)}
+    - {albedo: cdn/texture-terrain-wet-mud-realistic-albedo.png, id: mud, textureScale: 2, tint: oklch(0.7 0.04 60)}
   seed: 7
   marks:
     cutNorth: {kind: hole, points: [[-3000, -80], [3000, -80], [3000, -3000], [-3000, -3000]]}

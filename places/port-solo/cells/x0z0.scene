@@ -684,7 +684,7 @@ port-quay-s:
   tags: [perimeter]
 port-rain-s:
   feetPosition: {x: 0, z: 0}
-  fx: {script: "fx follow=camera\npop drops n=?ultra:6000|high:3000|medium:900|low:200|1200 on=box(36,1,36).c(14) wrap=36;0;36 life=1.5..1.8 v=<0,-9,0>+wind()*.6+sdir()*.15 size=.01..0.016\n  col=oklch(.82 .05 70) a=0>.15:.4>.8:.4>0 sz=$size floor=die collide=die r=sprite(droplet,alpha,velocity,.03)\npop mist n=?ultra:50|high:24|0 on=box(60,2,60).c(1) wrap=60;2;60 life=6..10 v=wind()*.3 size=5..8 acc=curl(.2)*.3 col=oklch(.5 .06 60) a=0>.07:.3>.7:.12>0 sz=$size r=sprite(smoke-puff,alpha)"}
+  fx: {script: "fx follow=camera\npop drops n=?ultra:6000|high:3000|medium:600|low:60|600 on=box(36,1,36).c(14) wrap=36;0;36 life=1.5..1.8 v=<0,-9,0>+wind()*.6+sdir()*.15 size=.01..0.016\n  col=oklch(.82 .05 70) a=0>.15:.4>.8:.4>0 sz=$size floor=die collide=die r=sprite(droplet,alpha,velocity,.03)\npop mist n=?ultra:50|high:24|0 on=box(60,2,60).c(1) wrap=60;2;60 life=6..10 v=wind()*.3 size=5..8 acc=curl(.2)*.3 col=oklch(.5 .06 60) a=0>.07:.3>.7:.12>0 sz=$size r=sprite(smoke-puff,alpha)"}
   id: port-rain-s
   tags: [weather]
 port-sandbags-0-s:

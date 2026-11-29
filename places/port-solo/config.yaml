@@ -45,10 +45,10 @@ terrain:
   kind: heightmap
   material: {kind: scripted, script: scripts/ground-material.js}
   materials:
-    - {albedo: cdn/texture-terrain-wet-dark-asphalt-realistic-albedo.png, antiTiling: stochastic, id: asphalt, textureScale: 4, tint: oklch(0.62 0.01 250)}
-    - {albedo: cdn/texture-terrain-cracked-patched-asphalt-realistic-albedo.png, antiTiling: stochastic, id: patch, textureScale: 5, tint: oklch(0.58 0.01 240)}
-    - {albedo: cdn/texture-terrain-concrete-quay-slabs-realistic-albedo.png, antiTiling: stochastic, id: concrete, textureScale: 4, tint: oklch(0.68 0.01 80)}
-    - {albedo: cdn/texture-terrain-gravel-realistic-albedo.png, antiTiling: stochastic, id: gravel, textureScale: 2, tint: oklch(0.55 0.02 70)}
+    - {albedo: cdn/texture-terrain-wet-dark-asphalt-realistic-albedo.png, id: asphalt, textureScale: 4, tint: oklch(0.62 0.01 250)}
+    - {albedo: cdn/texture-terrain-cracked-patched-asphalt-realistic-albedo.png, id: patch, textureScale: 5, tint: oklch(0.58 0.01 240)}
+    - {albedo: cdn/texture-terrain-concrete-quay-slabs-realistic-albedo.png, id: concrete, textureScale: 4, tint: oklch(0.68 0.01 80)}
+    - {albedo: cdn/texture-terrain-gravel-realistic-albedo.png, id: gravel, textureScale: 2, tint: oklch(0.55 0.02 70)}
   seed: 7
   marks:
     cutNorth: {kind: hole, points: [[-3000, -80], [3000, -80], [3000, -3000], [-3000, -3000]]}

@@ -590,7 +590,7 @@ squad-brain:
 storm-rain:
   audio: {bus: Ambience, clip: cdn/sfx-heavy-rain-on-stone-and-leaves-steady-downpour-loop.mp3, gain: 0.2, loop: true, spatial: false}
   feetPosition: {x: 0, z: 0}
-  fx: {script: "fx follow=camera\npop drops n=?ultra:20000|high:9000|medium:2500|low:500|3000 on=box(36,1,36).c(14) wrap=36;0;36 life=1.5..1.8 v=<0,-9.5,0>+wind()*.8+sdir()*.2 size=.012..0.02\n  col=oklch(.86 .02 250) a=0>.2:.5>.8:.5>0 sz=$size floor=die collide=die r=sprite(droplet,alpha,velocity,.03)\npop splash on=@drops?(?ultra:0.35|high:0.25|0) burst=1 life=.15..0.25 v=<0,1,0>*(.6..1.2)+sdir()*(.3..0.6) size=.01..0.02 acc=grav()*.6+drag(2)\n  col=oklch(.9 .02 250) a=.5>0 sz=$size*(1>1.8) r=sprite(soft-disc,alpha)\npop mist n=?ultra:60|high:30|0 on=box(50,3,50).c(1) wrap=50;3;50 life=6..10 v=wind()*.4 size=4..7 acc=curl(.2)*.3 col=oklch(.75 .015 240) a=0>.08:.3>.7:.15>0 sz=$size r=sprite(smoke-puff,alpha)"}
+  fx: {script: "fx follow=camera\npop drops n=?ultra:20000|high:9000|medium:1500|low:0|1500 on=box(36,1,36).c(14) wrap=36;0;36 life=1.5..1.8 v=<0,-9.5,0>+wind()*.8+sdir()*.2 size=.012..0.02\n  col=oklch(.86 .02 250) a=0>.2:.5>.8:.5>0 sz=$size floor=die collide=die r=sprite(droplet,alpha,velocity,.03)\npop splash on=@drops?(?ultra:0.35|high:0.25|0) burst=1 life=.15..0.25 v=<0,1,0>*(.6..1.2)+sdir()*(.3..0.6) size=.01..0.02 acc=grav()*.6+drag(2)\n  col=oklch(.9 .02 250) a=.5>0 sz=$size*(1>1.8) r=sprite(soft-disc,alpha)\npop mist n=?ultra:60|high:30|0 on=box(50,3,50).c(1) wrap=50;3;50 life=6..10 v=wind()*.4 size=4..7 acc=curl(.2)*.3 col=oklch(.75 .015 240) a=0>.08:.3>.7:.15>0 sz=$size r=sprite(smoke-puff,alpha)"}
   id: storm-rain
   tags: [weather]
 valley-wind:
