@@ -512,7 +512,6 @@ export function onSpawn(ctx) {
   s.hp ??= C.hp; s.weapon ??= "m4"; s.mag ??= stats(s).mag; s.reserve ??= stats(s).reserve; s.deaths ??= 0;
   s.turnTo = "camera";
   // the creator alone wears the fox (her ask, 2026-11-29: «надень на меня … только на меня»); everyone else stays the spetsnaz
-  if (ctx.self.userId === "pa_9de45b835f50d39793df38dc9b01b2e4") ctx.self.model = "/cdn/value.c4b82867f129ccbec54c672a3d22249f477799040602329a3c523d4916b8a9f9.glb";
   // in your own eye the body's arms and head step aside for the viewmodel; legs and torso stay, walking under you
   // in your eye: everything from the chest up hides (Spine1 carries chest, arms, neck, head), hips and legs stay
   ctx.self.bones = holdBones(ctx.self.id, { Spine1: { visibleInFirstPerson: false }, "mixamorig:Spine1": { visibleInFirstPerson: false }, Spine01: { visibleInFirstPerson: false } });
