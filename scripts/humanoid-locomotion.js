@@ -398,10 +398,10 @@ export function update(ctx, dt) {
     ctx.self.anim.run = { clip: runClip, loop: 'loop', weight: rung === 'run' ? g : 0.001, speed: runRate, blendIn: 0.15 }
     if (hasSprint) ctx.self.anim.sprint = { clip: sprintClip, loop: 'loop', weight: rung === 'sprint' ? g : 0.001, speed: sprintRate, blendIn: 0.15 }
     else if (ctx.self.anim.sprint) ctx.self.anim.sprint = null
-    if (crouch !== !!gait.crouchGun) { // the shouldered rifle sinks with the body (GUN_AT in scripts/lib/hold.js; her pick: 0.58 m lower, 0.32 m further ahead, where the crouch's hands meet it)
+    if (crouch !== !!gait.crouchGun) { // the shouldered rifle sinks with the body (GUN_AT in scripts/lib/hold.js; her pick, measured: grip by the crouched right shoulder, the handguard within the left arm's reach)
       gait.crouchGun = crouch
       const gun = ctx.getObject(ctx.self.id + '/gun')
-      if (gun) gun.feetPosition = crouch ? { x: 0.13, y: 0.74, z: -0.42 } : { x: 0.13, y: 1.16, z: -0.4 }
+      if (gun) gun.feetPosition = crouch ? { x: 0.04, y: 0.72, z: -0.56 } : { x: 0.13, y: 1.16, z: -0.4 }
     }
     if (ctx.self.bones && (ctx.self.bones.Spine2?.pitch ?? 0) !== (crouch ? -50 : 0)) { // the crouch clip tips the hips far forward: the chest straightens back up over them (her pick: -50°, a positive pitch bows it further)
       ctx.self.bones.Spine2 = { ...(ctx.self.bones.Spine2 || {}), pitch: crouch ? -50 : 0 }
