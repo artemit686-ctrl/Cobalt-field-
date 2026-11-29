@@ -1,12 +1,14 @@
 // ЛОББИ: two metro trains (creator's ask, 2026-11-29), one per track. Each rolls in from one tunnel,
 // stands at the platform, leaves into the other, then comes back the other way.
+// Each train is a route: south → КОМПАУНД, north → ДЕПО. Stand at its doors when they close and it takes you there:
+// two or more riders go online together, one rider goes to the map's solo copy with bots.
 // Her numbers: hidden 25 s, in 7 s, standing 12 s, out 7 s; the north train runs ~25 s behind the south.
 import { animate } from "builtin/tween";
 export const cadence = "250ms";
 const FAR = 85, HIDE = 25, IN = 7, STAND = 12, OUT = 7;
 const TRAINS = [
-  { id: "train", z: 7.6, dir: 1, firstIn: 5 },
-  { id: "train2", z: -7.6, dir: -1, firstIn: 30 },
+  { id: "train", z: 7.6, dir: 1, firstIn: 5, map: "main" },
+  { id: "train2", z: -7.6, dir: -1, firstIn: 30, map: "depo" },
 ];
 const SND = {
   arrive: "cdn/moodboard-realistic-gritty/sfx-subway-train-arriving-brakes-squeal-and-hiss-of-air.mp3",
@@ -31,6 +33,9 @@ function run(ctx, T, now) {
     ctx.emit("screenShake", { intensity: 0.08, duration: 0.4 }, { audience: { nearby: at, radius: 14 } });
     st[T.id] = { ...t, phase: "stand", until: now + STAND * 1000 };
   } else if (t.phase === "stand") {
+    // ПОСАДКА: whoever stands at this train's doors when they close rides it into the fight (creator's ok, 2026-11-29)
+    const sz = Math.sign(T.z), riders = (ctx.place.players ?? []).filter((p) => { const f = p.feetPosition; return f && Math.abs(f.x) < 27 && f.z * sz > 3.6 && f.z * sz < 6.2; }).map((p) => p.id);
+    if (riders.length) ctx.place.state.board = { id: T.id, map: T.map, at: now, riders, online: riders.length > 1 };
     ctx.emit("playSound", { clip: SND.chime, position: at, volume: 0.8, maxDistance: 60 });
     ctx.emit("playSound", { clip: SND.depart, position: at, volume: 0.9, maxDistance: 80 });
     animate(ctx, tr, { "feetPosition.x": to }, { duration: OUT, easing: "easeInCubic" });
