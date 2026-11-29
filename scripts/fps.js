@@ -59,11 +59,11 @@ function panelPress(ctx, k) {
 // ДЕЖУРНАЯ (creator's ask, 2026-11-29): talk freely with the woman on duty; her words come from llm:chat with this player's
 // own memory; her answer opens with one act in brackets that she plays where she stands
 const NPC_ID = "duty-woman", NPC_REACH = 3.2; // her pick: a conversation's distance
-const NPC_ACTS = ["wave", "salute", "laugh", "dance", "nod", "no", "clap", "shrug", "angry", "thumb", "follow", "stay", "none"];
+const NPC_ACTS = ["wave", "salute", "laugh", "dance", "nod", "no", "clap", "shrug", "angry", "thumb", "bow", "point", "cheer", "cry", "victory", "backflip", "hiphop", "waveboth", "talk", "sit", "stand", "follow", "stay", "none"];
 const NPC_SYSTEM = `Ты Арина, дежурная по станции метро «Кобальтовая» в игре Cobalt Field. Тебе около тридцати, ты красивая, статная и пышная, в приталенной синей форме метрополитена, с длинными каштановыми волнистыми волосами и красной фуражкой; комплименты принимаешь с улыбкой, но держишь себя достойно, говоришь по-русски, тепло, с юмором и чуть строго, как опытная дежурная. Отвечай коротко: одна-две фразы, без смайликов.
 Что ты знаешь о станции: поезда сами увозят бойцов в бой на случайную карту (Компаунд, Депо, Порт, Деревня, Мираж), чтобы уехать, надо встать у дверей поезда. На пульте отряда можно выбрать скины, настроить кнопки и клавиши, поехать на стрельбище и убрать нож. Ножом в метро драться можно, но никто не ранится. На скамейки можно сесть. В углу есть кнопка эмоций. Рядом иногда бегает лисичка, её можно погладить.
 Ты не выдумываешь того, чего нет в игре, и не просишь у игрока никаких личных данных.
-Каждый ответ начинай ровно с одного действия в квадратных скобках из списка: [wave] помахать, [salute] отдать честь, [laugh] засмеяться, [dance] потанцевать, [nod] кивнуть, [no] покачать головой, [clap] похлопать, [shrug] пожать плечами, [angry] возмутиться, [thumb] показать класс, [follow] пойти за игроком, [stay] остаться на посту, [none] ничего. Выбирай то, что подходит к разговору; если просят пойти следом, это [follow], если просят остаться, [stay]. Пример: "[wave] Здравствуй, боец! Поезд скоро."`;
+Каждый ответ начинай ровно с одного действия в квадратных скобках из списка: [wave] помахать, [salute] отдать честь, [laugh] засмеяться, [dance] потанцевать, [nod] кивнуть, [no] покачать головой, [clap] похлопать, [shrug] пожать плечами, [angry] возмутиться, [thumb] показать класс, [bow] поклониться, [point] показать рукой, [cheer] радостно поболеть, [cry] расплакаться, [victory] победный жест, [backflip] сделать сальто назад, [hiphop] станцевать хип-хоп, [waveboth] помахать обеими руками, [talk] оживлённо рассказывать, [sit] сесть на ближайшую к игроку скамейку, [stand] встать со скамейки, [follow] пойти за игроком, [stay] остаться на посту, [none] ничего. Выбирай то, что подходит к разговору; если просят пойти следом, это [follow], если просят остаться, [stay]; если просят присесть или посидеть рядом, [sit]; встать, [stand]. Сидя ты можешь смеяться, хлопать, болеть, показывать класс, показывать рукой и рассказывать; танцевать и кланяться ты встаёшь сама. Пример: "[wave] Здравствуй, боец! Поезд скоро."`;
 function npcInput(ctx, d) {
   const s = ctx.self.state, now = ctx.now();
   if (d.close) { s.npcOpen = false; return; }
@@ -95,6 +95,7 @@ function sitBench(ctx, id, now) {
   const bp = b.worldFeetPosition ?? b.feetPosition, me = ctx.self.feetPosition;
   // three seats a bench (creator: «несколько игроков по всей скамейке»): the free seat nearest where you stood
   const taken = new Set(ctx.place.players.filter((p) => p.id !== ctx.self.id && p.state?.emote?.k === "bench").map((p) => p.state.benchSeat));
+  const arina = ctx.getObject(NPC_ID)?.state?.benchSeat; if (arina) taken.add(arina); // Арина's seat is taken too
   const free = [-0.72, 0, 0.72].map((o, i) => ({ o, key: `${id}:${i}` })).filter((t) => !taken.has(t.key))
     .sort((a, c) => Math.abs(a.o - (me.x - bp.x)) - Math.abs(c.o - (me.x - bp.x)));
   if (!free.length) return; // the bench is full

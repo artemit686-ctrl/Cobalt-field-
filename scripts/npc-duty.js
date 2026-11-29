@@ -11,16 +11,56 @@ const ACTS = {
   shrug: { clip: "cdn/clip-shrug.glb", sec: 2 },
   angry: { clip: "cdn/clip-angry.glb", sec: 2.5 },
   thumb: { clip: "cdn/clip-thumbs-up.glb", sec: 2 },
+  bow: { clip: "cdn/clip-bow.glb", sec: 2.5 },
+  point: { clip: "cdn/clip-point.glb", sec: 2 },
+  cheer: { clip: "cdn/clip-cheer-loop.glb", sec: 3 },
+  cry: { clip: "cdn/clip-cry-loop.glb", sec: 3 },
+  victory: { clip: "cdn/clip-victory.glb", sec: 3 },
+  backflip: { clip: "cdn/clip-backflip.glb", sec: 2.2 },
+  hiphop: { clip: "cdn/clip-step-hip-hop-dance-loop.glb", sec: 8 },
+  waveboth: { clip: "cdn/clip-waving-both-hands-loop.glb", sec: 2.5 },
+  talk: { clip: "cdn/clip-talk-female-loop.glb", sec: 3 },
 };
+// seated, a gesture plays its sitting cut; one with none keeps her sitting
+const SEATED = { laugh: "cdn/clip-sitting-laughing-loop.glb", clap: "cdn/clip-sitting-clapping-female-loop.glb", cheer: "cdn/clip-sitting-cheering-loop.glb", thumb: "cdn/clip-sitting-thumbs-up.glb", point: "cdn/clip-sitting-pointing.glb", talk: "cdn/clip-sitting-talking-female-loop.glb", wave: "cdn/clip-sitting-talking-female-loop.glb" };
+// СКАМЕЙКА (creator's ask, 2026-11-29: «пусть тоже сможет садиться на скамейку»): the same three seats a bench as players (fps.js sitBench)
+const SEATS = [-0.72, 0, 0.72], SIT_OFFSET = [0, -0.36, 0.18];
+function freeSeat(ctx, near) {
+  const taken = new Set(ctx.place.players.filter((p) => p.state?.emote?.k === "bench").map((p) => p.state.benchSeat));
+  let best = null, bd = Infinity;
+  for (const b of ctx.query({ tags: ["metro-kit"], center: near, radius: 14 })) {
+    if (!String(b.id).includes("bench")) continue;
+    const bp = b.feetPosition;
+    SEATS.forEach((o, i) => { const key = `${b.id}:${i}`; if (taken.has(key)) return; const d = Math.hypot(bp.x + o - near.x, bp.z - near.z); if (d < bd) { bd = d; best = { key, x: bp.x + o, y: bp.y, z: bp.z, bx: bp.x }; } });
+  }
+  return best;
+}
+function standUp(ctx) {
+  const s = ctx.self.state; if (!s.seat) return;
+  if (s.sat) { ctx.self.model = s.model0 ?? ctx.self.model?.id ?? ctx.self.model; ctx.self.feetPosition = { x: s.seat.x, y: s.seat.y + 0.02, z: s.seat.z - 0.62 }; ctx.self.anim.sit = null; }
+  s.seat = null; s.sat = false; s.benchSeat = null; s.route = null;
+}
 const FOLLOW_MS = 20000, WALK = 1.6, RUN = 3.2; // her picks
 export const updateSchedule = { every: { seconds: 0.1 } };
 export const ears = {
   "npc:act": (ctx, p) => {
     const s = ctx.self.state, now = ctx.now();
     s.face = p.by ?? s.face;
+    if (p.act === "sit") {
+      if (s.seat) return;
+      const by = ctx.place.players.find((q) => q.id === p.by), seat = freeSeat(ctx, by?.feetPosition ?? ctx.self.feetPosition);
+      if (!seat) return;
+      s.follow = null; s.seat = seat; s.benchSeat = seat.key; s.sat = false;
+      const me = ctx.self.feetPosition, side = me.x < seat.bx ? -1.7 : 1.7; // round the bench's end when she starts behind it
+      s.route = me.z > seat.z - 0.3 ? [{ x: seat.bx + side, z: me.z }, { x: seat.bx + side, z: seat.z - 1.1 }, { x: seat.x, z: seat.z - 0.62 }] : [{ x: seat.x, z: seat.z - 0.62 }];
+      return;
+    }
+    if (p.act === "stand" || p.act === "follow" || p.act === "stay") standUp(ctx);
     if (p.act === "follow") { s.follow = { id: p.by, until: now + FOLLOW_MS }; return; }
-    if (p.act === "stay") { s.follow = null; return; }
+    if (p.act === "stay" || p.act === "stand") { s.follow = null; return; }
     const A = ACTS[p.act]; if (!A) return;
+    if (s.sat) { const c = SEATED[p.act]; if (!c) return; ctx.self.anim.act = { clip: c, loop: "loop", weight: 7, blendIn: 0.25 }; s.actUntil = now + A.sec * 1000; return; }
+    if (s.seat) standUp(ctx); // asked to dance on the way: she forgets the bench
     ctx.self.anim.act = { clip: A.clip, loop: "loop", weight: 6, blendIn: 0.25 };
     s.actUntil = now + A.sec * 1000;
   },
@@ -35,6 +75,24 @@ export function update(ctx, dt) {
   s.home ??= home;
   if (s.actUntil && now > s.actUntil) { s.actUntil = 0; ctx.self.anim.act = null; }
   const players = ctx.place.players;
+  if (s.sat) { const v = ctx.self.velocity; ctx.self.velocity = { x: 0, y: Math.min(0, v?.y ?? 0) + ctx.place.gravity.y * dt, z: 0 }; return ctx.sleep(0.5); }
+  if (s.seat && s.route?.length) {
+    const wp = s.route[0], dx = wp.x - me.x, dz = wp.z - me.z, d = Math.hypot(dx, dz);
+    if (d < 0.3) { s.route = s.route.slice(1); if (!s.route.length) {
+      s.sat = true; s.model0 = ctx.self.model?.id ?? ctx.self.model;
+      ctx.self.model = { id: s.model0, offset: SIT_OFFSET };
+      ctx.self.feetPosition = { x: s.seat.x, y: s.seat.y + 0.47, z: s.seat.z - 0.12 }; ctx.self.velocity = { x: 0, y: 0, z: 0 }; ctx.self.yaw = 0;
+      ctx.self.anim.sit = { clip: "cdn/clip-sit-female-loop.glb", loop: "loop", weight: 5, blendIn: 0.35 };
+      ctx.emit("playSound", { clip: "cdn/moodboard-realistic-gritty/sfx-wooden-bench-creak-sit-down.mp3", position: { x: s.seat.x, y: 0.5, z: s.seat.z }, volume: 0.6 });
+      if (s.gait !== "idle") { s.gait = "idle"; ctx.self.anim.walk = { ...ctx.self.anim.walk, weight: 0.001 }; ctx.self.anim.run = { ...ctx.self.anim.run, weight: 0.001 }; ctx.self.anim.idle = { ...ctx.self.anim.idle, weight: 1 }; }
+      return;
+    } }
+    const sp = WALK; ctx.self.velocity = { x: (dx / Math.max(d, 0.01)) * sp, y: (ctx.self.velocity?.y ?? 0) + ctx.place.gravity.y * dt, z: (dz / Math.max(d, 0.01)) * sp };
+    if (s.gait !== "walk") { s.gait = "walk"; ctx.self.anim.idle = { ...ctx.self.anim.idle, weight: 0.001, blendIn: 0.2 }; ctx.self.anim.walk = { ...ctx.self.anim.walk, weight: 1, blendIn: 0.2 }; ctx.self.anim.run = { ...ctx.self.anim.run, weight: 0.001 }; }
+    const t = (Math.atan2(-dx, -dz) * 180) / Math.PI, cur = ctx.self.yaw ?? 0, diff = ((t - cur + 540) % 360) - 180;
+    ctx.self.yaw = cur + Math.sign(diff) * Math.min(Math.abs(diff), 300 * dt);
+    return;
+  }
   let goal = null, look = null;
   if (s.follow && now < s.follow.until) { const p = players.find((q) => q.id === s.follow.id); if (p) { goal = p.feetPosition; look = p.feetPosition; } }
   else if (s.follow) s.follow = null;
