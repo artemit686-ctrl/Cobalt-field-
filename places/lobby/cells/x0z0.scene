@@ -1,0 +1,1406 @@
+# spawn-scene v2 yaml x0z0
+lobby-0:
+  feetPosition: {x: 0, y: -1.2, z: 0}
+  id: lobby-0
+  material: {color: oklch(0.38 0.02 30), metalness: 0.1, repeat: [0.5, 0.5], roughness: 0.4, texture: cdn/texture-cracked-stained-concrete-floor.png, wrap: repeat}
+  physics: static
+  primitive: {depth: 10, height: 1.2, kind: box, width: 64}
+lobby-1:
+  feetPosition: {x: 0, y: -0.01, z: -4.7}
+  id: lobby-1
+  material: {color: oklch(0.72 0.14 90), roughness: 0.6}
+  physics: none
+  primitive: {depth: 0.35, height: 0.02, kind: box, width: 64}
+lobby-10:
+  feetPosition: {x: -21.20000000000001, y: -1.2, z: -7.6}
+  id: lobby-10
+  material: {color: oklch(0.22 0.02 50), roughness: 1}
+  physics: none
+  primitive: {depth: 2.4, height: 0.12, kind: box, width: 0.25}
+lobby-100:
+  feetPosition: {x: 23.599999999999984, y: -1.2, z: 7.6}
+  id: lobby-100
+  material: {color: oklch(0.22 0.02 50), roughness: 1}
+  physics: none
+  primitive: {depth: 2.4, height: 0.12, kind: box, width: 0.25}
+lobby-101:
+  feetPosition: {x: 24.999999999999982, y: -1.2, z: 7.6}
+  id: lobby-101
+  material: {color: oklch(0.22 0.02 50), roughness: 1}
+  physics: none
+  primitive: {depth: 2.4, height: 0.12, kind: box, width: 0.25}
+lobby-102:
+  feetPosition: {x: 26.39999999999998, y: -1.2, z: 7.6}
+  id: lobby-102
+  material: {color: oklch(0.22 0.02 50), roughness: 1}
+  physics: none
+  primitive: {depth: 2.4, height: 0.12, kind: box, width: 0.25}
+lobby-103:
+  feetPosition: {x: 27.79999999999998, y: -1.2, z: 7.6}
+  id: lobby-103
+  material: {color: oklch(0.22 0.02 50), roughness: 1}
+  physics: none
+  primitive: {depth: 2.4, height: 0.12, kind: box, width: 0.25}
+lobby-104:
+  feetPosition: {x: 29.199999999999978, y: -1.2, z: 7.6}
+  id: lobby-104
+  material: {color: oklch(0.22 0.02 50), roughness: 1}
+  physics: none
+  primitive: {depth: 2.4, height: 0.12, kind: box, width: 0.25}
+lobby-105:
+  feetPosition: {x: 30.599999999999977, y: -1.2, z: 7.6}
+  id: lobby-105
+  material: {color: oklch(0.22 0.02 50), roughness: 1}
+  physics: none
+  primitive: {depth: 2.4, height: 0.12, kind: box, width: 0.25}
+lobby-106:
+  feetPosition: {x: 31.999999999999975, y: -1.2, z: 7.6}
+  id: lobby-106
+  material: {color: oklch(0.22 0.02 50), roughness: 1}
+  physics: none
+  primitive: {depth: 2.4, height: 0.12, kind: box, width: 0.25}
+lobby-107:
+  feetPosition: {x: 0, y: -1.08, z: 6.85}
+  id: lobby-107
+  material: {color: oklch(0.5 0.03 50), metalness: 0.85, roughness: 0.35}
+  physics: none
+  primitive: {depth: 0.08, height: 0.14, kind: box, width: 64}
+lobby-108:
+  feetPosition: {x: 0, y: -1.08, z: 8.35}
+  id: lobby-108
+  material: {color: oklch(0.5 0.03 50), metalness: 0.85, roughness: 0.35}
+  physics: none
+  primitive: {depth: 0.08, height: 0.14, kind: box, width: 64}
+lobby-109:
+  feetPosition: {x: 0, y: -1.5, z: 10.4}
+  id: lobby-109
+  material: {color: oklch(0.42 0.08 250), repeat: [0.5, 0.5], roughness: 0.5, texture: cdn/texture-dirty-cracked-white-subway-wall-tiles.png, wrap: repeat}
+  physics: static
+  primitive: {depth: 0.4, height: 2.6, kind: box, width: 64}
+lobby-11:
+  feetPosition: {x: -19.80000000000001, y: -1.2, z: -7.6}
+  id: lobby-11
+  material: {color: oklch(0.22 0.02 50), roughness: 1}
+  physics: none
+  primitive: {depth: 2.4, height: 0.12, kind: box, width: 0.25}
+lobby-110:
+  feetPosition: {x: 0, y: 1.1, z: 10.4}
+  id: lobby-110
+  material: {color: oklch(0.62 0.03 200), repeat: [0.5, 0.5], roughness: 0.55, texture: cdn/texture-dirty-cracked-white-subway-wall-tiles.png, wrap: repeat}
+  physics: static
+  primitive: {depth: 0.4, height: 5.4, kind: box, width: 64}
+lobby-111:
+  feetPosition: {x: -30.8, y: -1.2, z: 5.25}
+  id: lobby-111
+  material: {color: oklch(0.5 0.01 80), repeat: [0.3, 0.3], roughness: 0.92, texture: cdn/texture-cracked-stained-concrete-floor.png, wrap: repeat}
+  physics: static
+  primitive: {depth: 0.5, height: 0.8999999999999999, kind: box, width: 1.6}
+lobby-112:
+  feetPosition: {x: -30.8, y: -1.2, z: 5.75}
+  id: lobby-112
+  material: {color: oklch(0.5 0.01 80), repeat: [0.3, 0.3], roughness: 0.92, texture: cdn/texture-cracked-stained-concrete-floor.png, wrap: repeat}
+  physics: static
+  primitive: {depth: 0.5, height: 0.6, kind: box, width: 1.6}
+lobby-113:
+  feetPosition: {x: -30.8, y: -1.2, z: 6.25}
+  id: lobby-113
+  material: {color: oklch(0.5 0.01 80), repeat: [0.3, 0.3], roughness: 0.92, texture: cdn/texture-cracked-stained-concrete-floor.png, wrap: repeat}
+  physics: static
+  primitive: {depth: 0.5, height: 0.30000000000000004, kind: box, width: 1.6}
+lobby-114:
+  feetPosition: {x: 30.8, y: -1.2, z: 5.25}
+  id: lobby-114
+  material: {color: oklch(0.5 0.01 80), repeat: [0.3, 0.3], roughness: 0.92, texture: cdn/texture-cracked-stained-concrete-floor.png, wrap: repeat}
+  physics: static
+  primitive: {depth: 0.5, height: 0.8999999999999999, kind: box, width: 1.6}
+lobby-115:
+  feetPosition: {x: 30.8, y: -1.2, z: 5.75}
+  id: lobby-115
+  material: {color: oklch(0.5 0.01 80), repeat: [0.3, 0.3], roughness: 0.92, texture: cdn/texture-cracked-stained-concrete-floor.png, wrap: repeat}
+  physics: static
+  primitive: {depth: 0.5, height: 0.6, kind: box, width: 1.6}
+lobby-116:
+  feetPosition: {x: 30.8, y: -1.2, z: 6.25}
+  id: lobby-116
+  material: {color: oklch(0.5 0.01 80), repeat: [0.3, 0.3], roughness: 0.92, texture: cdn/texture-cracked-stained-concrete-floor.png, wrap: repeat}
+  physics: static
+  primitive: {depth: 0.5, height: 0.30000000000000004, kind: box, width: 1.6}
+lobby-117:
+  feetPosition: {x: -32.2, y: -1.5, z: 0}
+  id: lobby-117
+  material: {color: oklch(0.62 0.03 200), repeat: [0.5, 0.5], roughness: 0.55, texture: cdn/texture-dirty-cracked-white-subway-wall-tiles.png, wrap: repeat}
+  physics: static
+  primitive: {depth: 10, height: 8, kind: box, width: 0.4}
+lobby-118:
+  feetPosition: {x: -32.25, y: -1.2, z: -7.6}
+  id: lobby-118
+  material: {color: oklch(0.06 0 0), roughness: 1}
+  physics: none
+  primitive: {depth: 4.6, height: 4.4, kind: box, width: 0.3}
+lobby-119:
+  feetPosition: {x: -32.2, y: 3.2, z: -7.6}
+  id: lobby-119
+  material: {color: oklch(0.62 0.03 200), repeat: [0.5, 0.5], roughness: 0.55, texture: cdn/texture-dirty-cracked-white-subway-wall-tiles.png, wrap: repeat}
+  physics: static
+  primitive: {depth: 5.6, height: 3.3, kind: box, width: 0.4}
+lobby-12:
+  feetPosition: {x: -18.400000000000013, y: -1.2, z: -7.6}
+  id: lobby-12
+  material: {color: oklch(0.22 0.02 50), roughness: 1}
+  physics: none
+  primitive: {depth: 2.4, height: 0.12, kind: box, width: 0.25}
+lobby-120:
+  feetPosition: {x: -32.25, y: -1.2, z: 7.6}
+  id: lobby-120
+  material: {color: oklch(0.06 0 0), roughness: 1}
+  physics: none
+  primitive: {depth: 4.6, height: 4.4, kind: box, width: 0.3}
+lobby-121:
+  feetPosition: {x: -32.2, y: 3.2, z: 7.6}
+  id: lobby-121
+  material: {color: oklch(0.62 0.03 200), repeat: [0.5, 0.5], roughness: 0.55, texture: cdn/texture-dirty-cracked-white-subway-wall-tiles.png, wrap: repeat}
+  physics: static
+  primitive: {depth: 5.6, height: 3.3, kind: box, width: 0.4}
+lobby-122:
+  feetPosition: {x: 32.2, y: -1.5, z: 0}
+  id: lobby-122
+  material: {color: oklch(0.62 0.03 200), repeat: [0.5, 0.5], roughness: 0.55, texture: cdn/texture-dirty-cracked-white-subway-wall-tiles.png, wrap: repeat}
+  physics: static
+  primitive: {depth: 10, height: 8, kind: box, width: 0.4}
+lobby-123:
+  feetPosition: {x: 32.25, y: -1.2, z: -7.6}
+  id: lobby-123
+  material: {color: oklch(0.06 0 0), roughness: 1}
+  physics: none
+  primitive: {depth: 4.6, height: 4.4, kind: box, width: 0.3}
+lobby-124:
+  feetPosition: {x: 32.2, y: 3.2, z: -7.6}
+  id: lobby-124
+  material: {color: oklch(0.62 0.03 200), repeat: [0.5, 0.5], roughness: 0.55, texture: cdn/texture-dirty-cracked-white-subway-wall-tiles.png, wrap: repeat}
+  physics: static
+  primitive: {depth: 5.6, height: 3.3, kind: box, width: 0.4}
+lobby-125:
+  feetPosition: {x: 32.25, y: -1.2, z: 7.6}
+  id: lobby-125
+  material: {color: oklch(0.06 0 0), roughness: 1}
+  physics: none
+  primitive: {depth: 4.6, height: 4.4, kind: box, width: 0.3}
+lobby-126:
+  feetPosition: {x: 32.2, y: 3.2, z: 7.6}
+  id: lobby-126
+  material: {color: oklch(0.62 0.03 200), repeat: [0.5, 0.5], roughness: 0.55, texture: cdn/texture-dirty-cracked-white-subway-wall-tiles.png, wrap: repeat}
+  physics: static
+  primitive: {depth: 5.6, height: 3.3, kind: box, width: 0.4}
+lobby-127:
+  feetPosition: {x: 0, y: 6.4, z: 0}
+  id: lobby-127
+  material: {color: oklch(0.42 0.01 80), repeat: [0.3, 0.3], roughness: 0.92, texture: cdn/texture-cracked-stained-concrete-floor.png, wrap: repeat}
+  physics: static
+  primitive: {depth: 21.2, height: 0.5, kind: box, width: 65}
+lobby-128:
+  feetPosition: {x: 0, y: 5.6, z: 0}
+  id: lobby-128
+  material: {color: oklch(0.55 0.01 80), repeat: [0.3, 0.3], roughness: 0.92, texture: cdn/texture-cracked-stained-concrete-floor.png, wrap: repeat}
+  physics: none
+  primitive: {depth: 6.5, height: 0.8, kind: box, width: 64}
+lobby-129:
+  feetPosition: {x: -26, y: 0, z: -3.2}
+  id: lobby-129
+  material: {color: oklch(0.38 0.02 30), metalness: 0.1, repeat: [0.5, 0.5], roughness: 0.4, texture: cdn/texture-cracked-stained-concrete-floor.png, wrap: repeat}
+  physics: static
+  primitive: {depth: 1, height: 0.6, kind: box, width: 1}
+lobby-13:
+  feetPosition: {x: -17.000000000000014, y: -1.2, z: -7.6}
+  id: lobby-13
+  material: {color: oklch(0.22 0.02 50), roughness: 1}
+  physics: none
+  primitive: {depth: 2.4, height: 0.12, kind: box, width: 0.25}
+lobby-130:
+  feetPosition: {x: -26, y: 0.6, z: -3.2}
+  id: lobby-130
+  material: {color: oklch(0.62 0.03 200), repeat: [0.5, 0.5], roughness: 0.55, texture: cdn/texture-dirty-cracked-white-subway-wall-tiles.png, wrap: repeat}
+  physics: static
+  primitive: {depth: 0.8, height: 5, kind: box, width: 0.8}
+lobby-131:
+  feetPosition: {x: -26, y: 5.4, z: -3.2}
+  id: lobby-131
+  material: {color: oklch(0.45 0.01 250), metalness: 0.8, roughness: 0.4}
+  physics: none
+  primitive: {depth: 1.05, height: 0.25, kind: box, width: 1.05}
+lobby-132:
+  feetPosition: {x: -26, y: 0, z: 3.2}
+  id: lobby-132
+  material: {color: oklch(0.38 0.02 30), metalness: 0.1, repeat: [0.5, 0.5], roughness: 0.4, texture: cdn/texture-cracked-stained-concrete-floor.png, wrap: repeat}
+  physics: static
+  primitive: {depth: 1, height: 0.6, kind: box, width: 1}
+lobby-133:
+  feetPosition: {x: -26, y: 0.6, z: 3.2}
+  id: lobby-133
+  material: {color: oklch(0.62 0.03 200), repeat: [0.5, 0.5], roughness: 0.55, texture: cdn/texture-dirty-cracked-white-subway-wall-tiles.png, wrap: repeat}
+  physics: static
+  primitive: {depth: 0.8, height: 5, kind: box, width: 0.8}
+lobby-134:
+  feetPosition: {x: -26, y: 5.4, z: 3.2}
+  id: lobby-134
+  material: {color: oklch(0.45 0.01 250), metalness: 0.8, roughness: 0.4}
+  physics: none
+  primitive: {depth: 1.05, height: 0.25, kind: box, width: 1.05}
+lobby-135:
+  feetPosition: {x: -18, y: 0, z: -3.2}
+  id: lobby-135
+  material: {color: oklch(0.38 0.02 30), metalness: 0.1, repeat: [0.5, 0.5], roughness: 0.4, texture: cdn/texture-cracked-stained-concrete-floor.png, wrap: repeat}
+  physics: static
+  primitive: {depth: 1, height: 0.6, kind: box, width: 1}
+lobby-136:
+  feetPosition: {x: -18, y: 0.6, z: -3.2}
+  id: lobby-136
+  material: {color: oklch(0.62 0.03 200), repeat: [0.5, 0.5], roughness: 0.55, texture: cdn/texture-dirty-cracked-white-subway-wall-tiles.png, wrap: repeat}
+  physics: static
+  primitive: {depth: 0.8, height: 5, kind: box, width: 0.8}
+lobby-137:
+  feetPosition: {x: -18, y: 5.4, z: -3.2}
+  id: lobby-137
+  material: {color: oklch(0.45 0.01 250), metalness: 0.8, roughness: 0.4}
+  physics: none
+  primitive: {depth: 1.05, height: 0.25, kind: box, width: 1.05}
+lobby-138:
+  feetPosition: {x: -18, y: 0, z: 3.2}
+  id: lobby-138
+  material: {color: oklch(0.38 0.02 30), metalness: 0.1, repeat: [0.5, 0.5], roughness: 0.4, texture: cdn/texture-cracked-stained-concrete-floor.png, wrap: repeat}
+  physics: static
+  primitive: {depth: 1, height: 0.6, kind: box, width: 1}
+lobby-139:
+  feetPosition: {x: -18, y: 0.6, z: 3.2}
+  id: lobby-139
+  material: {color: oklch(0.62 0.03 200), repeat: [0.5, 0.5], roughness: 0.55, texture: cdn/texture-dirty-cracked-white-subway-wall-tiles.png, wrap: repeat}
+  physics: static
+  primitive: {depth: 0.8, height: 5, kind: box, width: 0.8}
+lobby-14:
+  feetPosition: {x: -15.600000000000014, y: -1.2, z: -7.6}
+  id: lobby-14
+  material: {color: oklch(0.22 0.02 50), roughness: 1}
+  physics: none
+  primitive: {depth: 2.4, height: 0.12, kind: box, width: 0.25}
+lobby-140:
+  feetPosition: {x: -18, y: 5.4, z: 3.2}
+  id: lobby-140
+  material: {color: oklch(0.45 0.01 250), metalness: 0.8, roughness: 0.4}
+  physics: none
+  primitive: {depth: 1.05, height: 0.25, kind: box, width: 1.05}
+lobby-141:
+  feetPosition: {x: -10, y: 0, z: -3.2}
+  id: lobby-141
+  material: {color: oklch(0.38 0.02 30), metalness: 0.1, repeat: [0.5, 0.5], roughness: 0.4, texture: cdn/texture-cracked-stained-concrete-floor.png, wrap: repeat}
+  physics: static
+  primitive: {depth: 1, height: 0.6, kind: box, width: 1}
+lobby-142:
+  feetPosition: {x: -10, y: 0.6, z: -3.2}
+  id: lobby-142
+  material: {color: oklch(0.62 0.03 200), repeat: [0.5, 0.5], roughness: 0.55, texture: cdn/texture-dirty-cracked-white-subway-wall-tiles.png, wrap: repeat}
+  physics: static
+  primitive: {depth: 0.8, height: 5, kind: box, width: 0.8}
+lobby-143:
+  feetPosition: {x: -10, y: 5.4, z: -3.2}
+  id: lobby-143
+  material: {color: oklch(0.45 0.01 250), metalness: 0.8, roughness: 0.4}
+  physics: none
+  primitive: {depth: 1.05, height: 0.25, kind: box, width: 1.05}
+lobby-144:
+  feetPosition: {x: -10, y: 0, z: 3.2}
+  id: lobby-144
+  material: {color: oklch(0.38 0.02 30), metalness: 0.1, repeat: [0.5, 0.5], roughness: 0.4, texture: cdn/texture-cracked-stained-concrete-floor.png, wrap: repeat}
+  physics: static
+  primitive: {depth: 1, height: 0.6, kind: box, width: 1}
+lobby-145:
+  feetPosition: {x: -10, y: 0.6, z: 3.2}
+  id: lobby-145
+  material: {color: oklch(0.62 0.03 200), repeat: [0.5, 0.5], roughness: 0.55, texture: cdn/texture-dirty-cracked-white-subway-wall-tiles.png, wrap: repeat}
+  physics: static
+  primitive: {depth: 0.8, height: 5, kind: box, width: 0.8}
+lobby-146:
+  feetPosition: {x: -10, y: 5.4, z: 3.2}
+  id: lobby-146
+  material: {color: oklch(0.45 0.01 250), metalness: 0.8, roughness: 0.4}
+  physics: none
+  primitive: {depth: 1.05, height: 0.25, kind: box, width: 1.05}
+lobby-147:
+  feetPosition: {x: -2, y: 0, z: -3.2}
+  id: lobby-147
+  material: {color: oklch(0.38 0.02 30), metalness: 0.1, repeat: [0.5, 0.5], roughness: 0.4, texture: cdn/texture-cracked-stained-concrete-floor.png, wrap: repeat}
+  physics: static
+  primitive: {depth: 1, height: 0.6, kind: box, width: 1}
+lobby-148:
+  feetPosition: {x: -2, y: 0.6, z: -3.2}
+  id: lobby-148
+  material: {color: oklch(0.62 0.03 200), repeat: [0.5, 0.5], roughness: 0.55, texture: cdn/texture-dirty-cracked-white-subway-wall-tiles.png, wrap: repeat}
+  physics: static
+  primitive: {depth: 0.8, height: 5, kind: box, width: 0.8}
+lobby-149:
+  feetPosition: {x: -2, y: 5.4, z: -3.2}
+  id: lobby-149
+  material: {color: oklch(0.45 0.01 250), metalness: 0.8, roughness: 0.4}
+  physics: none
+  primitive: {depth: 1.05, height: 0.25, kind: box, width: 1.05}
+lobby-15:
+  feetPosition: {x: -14.200000000000014, y: -1.2, z: -7.6}
+  id: lobby-15
+  material: {color: oklch(0.22 0.02 50), roughness: 1}
+  physics: none
+  primitive: {depth: 2.4, height: 0.12, kind: box, width: 0.25}
+lobby-150:
+  feetPosition: {x: -2, y: 0, z: 3.2}
+  id: lobby-150
+  material: {color: oklch(0.38 0.02 30), metalness: 0.1, repeat: [0.5, 0.5], roughness: 0.4, texture: cdn/texture-cracked-stained-concrete-floor.png, wrap: repeat}
+  physics: static
+  primitive: {depth: 1, height: 0.6, kind: box, width: 1}
+lobby-151:
+  feetPosition: {x: -2, y: 0.6, z: 3.2}
+  id: lobby-151
+  material: {color: oklch(0.62 0.03 200), repeat: [0.5, 0.5], roughness: 0.55, texture: cdn/texture-dirty-cracked-white-subway-wall-tiles.png, wrap: repeat}
+  physics: static
+  primitive: {depth: 0.8, height: 5, kind: box, width: 0.8}
+lobby-152:
+  feetPosition: {x: -2, y: 5.4, z: 3.2}
+  id: lobby-152
+  material: {color: oklch(0.45 0.01 250), metalness: 0.8, roughness: 0.4}
+  physics: none
+  primitive: {depth: 1.05, height: 0.25, kind: box, width: 1.05}
+lobby-153:
+  feetPosition: {x: 6, y: 0, z: -3.2}
+  id: lobby-153
+  material: {color: oklch(0.38 0.02 30), metalness: 0.1, repeat: [0.5, 0.5], roughness: 0.4, texture: cdn/texture-cracked-stained-concrete-floor.png, wrap: repeat}
+  physics: static
+  primitive: {depth: 1, height: 0.6, kind: box, width: 1}
+lobby-154:
+  feetPosition: {x: 6, y: 0.6, z: -3.2}
+  id: lobby-154
+  material: {color: oklch(0.62 0.03 200), repeat: [0.5, 0.5], roughness: 0.55, texture: cdn/texture-dirty-cracked-white-subway-wall-tiles.png, wrap: repeat}
+  physics: static
+  primitive: {depth: 0.8, height: 5, kind: box, width: 0.8}
+lobby-155:
+  feetPosition: {x: 6, y: 5.4, z: -3.2}
+  id: lobby-155
+  material: {color: oklch(0.45 0.01 250), metalness: 0.8, roughness: 0.4}
+  physics: none
+  primitive: {depth: 1.05, height: 0.25, kind: box, width: 1.05}
+lobby-156:
+  feetPosition: {x: 6, y: 0, z: 3.2}
+  id: lobby-156
+  material: {color: oklch(0.38 0.02 30), metalness: 0.1, repeat: [0.5, 0.5], roughness: 0.4, texture: cdn/texture-cracked-stained-concrete-floor.png, wrap: repeat}
+  physics: static
+  primitive: {depth: 1, height: 0.6, kind: box, width: 1}
+lobby-157:
+  feetPosition: {x: 6, y: 0.6, z: 3.2}
+  id: lobby-157
+  material: {color: oklch(0.62 0.03 200), repeat: [0.5, 0.5], roughness: 0.55, texture: cdn/texture-dirty-cracked-white-subway-wall-tiles.png, wrap: repeat}
+  physics: static
+  primitive: {depth: 0.8, height: 5, kind: box, width: 0.8}
+lobby-158:
+  feetPosition: {x: 6, y: 5.4, z: 3.2}
+  id: lobby-158
+  material: {color: oklch(0.45 0.01 250), metalness: 0.8, roughness: 0.4}
+  physics: none
+  primitive: {depth: 1.05, height: 0.25, kind: box, width: 1.05}
+lobby-159:
+  feetPosition: {x: 14, y: 0, z: -3.2}
+  id: lobby-159
+  material: {color: oklch(0.38 0.02 30), metalness: 0.1, repeat: [0.5, 0.5], roughness: 0.4, texture: cdn/texture-cracked-stained-concrete-floor.png, wrap: repeat}
+  physics: static
+  primitive: {depth: 1, height: 0.6, kind: box, width: 1}
+lobby-16:
+  feetPosition: {x: -12.800000000000013, y: -1.2, z: -7.6}
+  id: lobby-16
+  material: {color: oklch(0.22 0.02 50), roughness: 1}
+  physics: none
+  primitive: {depth: 2.4, height: 0.12, kind: box, width: 0.25}
+lobby-160:
+  feetPosition: {x: 14, y: 0.6, z: -3.2}
+  id: lobby-160
+  material: {color: oklch(0.62 0.03 200), repeat: [0.5, 0.5], roughness: 0.55, texture: cdn/texture-dirty-cracked-white-subway-wall-tiles.png, wrap: repeat}
+  physics: static
+  primitive: {depth: 0.8, height: 5, kind: box, width: 0.8}
+lobby-161:
+  feetPosition: {x: 14, y: 5.4, z: -3.2}
+  id: lobby-161
+  material: {color: oklch(0.45 0.01 250), metalness: 0.8, roughness: 0.4}
+  physics: none
+  primitive: {depth: 1.05, height: 0.25, kind: box, width: 1.05}
+lobby-162:
+  feetPosition: {x: 14, y: 0, z: 3.2}
+  id: lobby-162
+  material: {color: oklch(0.38 0.02 30), metalness: 0.1, repeat: [0.5, 0.5], roughness: 0.4, texture: cdn/texture-cracked-stained-concrete-floor.png, wrap: repeat}
+  physics: static
+  primitive: {depth: 1, height: 0.6, kind: box, width: 1}
+lobby-163:
+  feetPosition: {x: 14, y: 0.6, z: 3.2}
+  id: lobby-163
+  material: {color: oklch(0.62 0.03 200), repeat: [0.5, 0.5], roughness: 0.55, texture: cdn/texture-dirty-cracked-white-subway-wall-tiles.png, wrap: repeat}
+  physics: static
+  primitive: {depth: 0.8, height: 5, kind: box, width: 0.8}
+lobby-164:
+  feetPosition: {x: 14, y: 5.4, z: 3.2}
+  id: lobby-164
+  material: {color: oklch(0.45 0.01 250), metalness: 0.8, roughness: 0.4}
+  physics: none
+  primitive: {depth: 1.05, height: 0.25, kind: box, width: 1.05}
+lobby-165:
+  feetPosition: {x: 22, y: 0, z: -3.2}
+  id: lobby-165
+  material: {color: oklch(0.38 0.02 30), metalness: 0.1, repeat: [0.5, 0.5], roughness: 0.4, texture: cdn/texture-cracked-stained-concrete-floor.png, wrap: repeat}
+  physics: static
+  primitive: {depth: 1, height: 0.6, kind: box, width: 1}
+lobby-166:
+  feetPosition: {x: 22, y: 0.6, z: -3.2}
+  id: lobby-166
+  material: {color: oklch(0.62 0.03 200), repeat: [0.5, 0.5], roughness: 0.55, texture: cdn/texture-dirty-cracked-white-subway-wall-tiles.png, wrap: repeat}
+  physics: static
+  primitive: {depth: 0.8, height: 5, kind: box, width: 0.8}
+lobby-167:
+  feetPosition: {x: 22, y: 5.4, z: -3.2}
+  id: lobby-167
+  material: {color: oklch(0.45 0.01 250), metalness: 0.8, roughness: 0.4}
+  physics: none
+  primitive: {depth: 1.05, height: 0.25, kind: box, width: 1.05}
+lobby-168:
+  feetPosition: {x: 22, y: 0, z: 3.2}
+  id: lobby-168
+  material: {color: oklch(0.38 0.02 30), metalness: 0.1, repeat: [0.5, 0.5], roughness: 0.4, texture: cdn/texture-cracked-stained-concrete-floor.png, wrap: repeat}
+  physics: static
+  primitive: {depth: 1, height: 0.6, kind: box, width: 1}
+lobby-169:
+  feetPosition: {x: 22, y: 0.6, z: 3.2}
+  id: lobby-169
+  material: {color: oklch(0.62 0.03 200), repeat: [0.5, 0.5], roughness: 0.55, texture: cdn/texture-dirty-cracked-white-subway-wall-tiles.png, wrap: repeat}
+  physics: static
+  primitive: {depth: 0.8, height: 5, kind: box, width: 0.8}
+lobby-17:
+  feetPosition: {x: -11.400000000000013, y: -1.2, z: -7.6}
+  id: lobby-17
+  material: {color: oklch(0.22 0.02 50), roughness: 1}
+  physics: none
+  primitive: {depth: 2.4, height: 0.12, kind: box, width: 0.25}
+lobby-170:
+  feetPosition: {x: 22, y: 5.4, z: 3.2}
+  id: lobby-170
+  material: {color: oklch(0.45 0.01 250), metalness: 0.8, roughness: 0.4}
+  physics: none
+  primitive: {depth: 1.05, height: 0.25, kind: box, width: 1.05}
+lobby-171:
+  feetPosition: {x: -22, y: 0.42, z: 0}
+  id: lobby-171
+  material: {color: oklch(0.36 0.06 55), roughness: 0.85}
+  physics: static
+  primitive: {depth: 0.5, height: 0.08, kind: box, width: 2.2}
+lobby-172:
+  feetPosition: {x: -22.9, y: 0, z: 0}
+  id: lobby-172
+  material: {color: oklch(0.45 0.01 250), metalness: 0.8, roughness: 0.4}
+  physics: static
+  primitive: {depth: 0.45, height: 0.42, kind: box, width: 0.1}
+lobby-173:
+  feetPosition: {x: -21.1, y: 0, z: 0}
+  id: lobby-173
+  material: {color: oklch(0.45 0.01 250), metalness: 0.8, roughness: 0.4}
+  physics: static
+  primitive: {depth: 0.45, height: 0.42, kind: box, width: 0.1}
+lobby-174:
+  feetPosition: {x: -22, y: 0.5, z: 0.24}
+  id: lobby-174
+  material: {color: oklch(0.36 0.06 55), roughness: 0.85}
+  physics: none
+  primitive: {depth: 0.06, height: 0.45, kind: box, width: 2.2}
+lobby-175:
+  feetPosition: {x: -14, y: 0.42, z: 0}
+  id: lobby-175
+  material: {color: oklch(0.36 0.06 55), roughness: 0.85}
+  physics: static
+  primitive: {depth: 0.5, height: 0.08, kind: box, width: 2.2}
+lobby-176:
+  feetPosition: {x: -14.9, y: 0, z: 0}
+  id: lobby-176
+  material: {color: oklch(0.45 0.01 250), metalness: 0.8, roughness: 0.4}
+  physics: static
+  primitive: {depth: 0.45, height: 0.42, kind: box, width: 0.1}
+lobby-177:
+  feetPosition: {x: -13.1, y: 0, z: 0}
+  id: lobby-177
+  material: {color: oklch(0.45 0.01 250), metalness: 0.8, roughness: 0.4}
+  physics: static
+  primitive: {depth: 0.45, height: 0.42, kind: box, width: 0.1}
+lobby-178:
+  feetPosition: {x: -14, y: 0.5, z: 0.24}
+  id: lobby-178
+  material: {color: oklch(0.36 0.06 55), roughness: 0.85}
+  physics: none
+  primitive: {depth: 0.06, height: 0.45, kind: box, width: 2.2}
+lobby-179:
+  feetPosition: {x: -6, y: 0.42, z: 0}
+  id: lobby-179
+  material: {color: oklch(0.36 0.06 55), roughness: 0.85}
+  physics: static
+  primitive: {depth: 0.5, height: 0.08, kind: box, width: 2.2}
+lobby-18:
+  feetPosition: {x: -10.000000000000012, y: -1.2, z: -7.6}
+  id: lobby-18
+  material: {color: oklch(0.22 0.02 50), roughness: 1}
+  physics: none
+  primitive: {depth: 2.4, height: 0.12, kind: box, width: 0.25}
+lobby-180:
+  feetPosition: {x: -6.9, y: 0, z: 0}
+  id: lobby-180
+  material: {color: oklch(0.45 0.01 250), metalness: 0.8, roughness: 0.4}
+  physics: static
+  primitive: {depth: 0.45, height: 0.42, kind: box, width: 0.1}
+lobby-181:
+  feetPosition: {x: -5.1, y: 0, z: 0}
+  id: lobby-181
+  material: {color: oklch(0.45 0.01 250), metalness: 0.8, roughness: 0.4}
+  physics: static
+  primitive: {depth: 0.45, height: 0.42, kind: box, width: 0.1}
+lobby-182:
+  feetPosition: {x: -6, y: 0.5, z: 0.24}
+  id: lobby-182
+  material: {color: oklch(0.36 0.06 55), roughness: 0.85}
+  physics: none
+  primitive: {depth: 0.06, height: 0.45, kind: box, width: 2.2}
+lobby-183:
+  feetPosition: {x: 2, y: 0.42, z: 0}
+  id: lobby-183
+  material: {color: oklch(0.36 0.06 55), roughness: 0.85}
+  physics: static
+  primitive: {depth: 0.5, height: 0.08, kind: box, width: 2.2}
+lobby-184:
+  feetPosition: {x: 1.1, y: 0, z: 0}
+  id: lobby-184
+  material: {color: oklch(0.45 0.01 250), metalness: 0.8, roughness: 0.4}
+  physics: static
+  primitive: {depth: 0.45, height: 0.42, kind: box, width: 0.1}
+lobby-185:
+  feetPosition: {x: 2.9, y: 0, z: 0}
+  id: lobby-185
+  material: {color: oklch(0.45 0.01 250), metalness: 0.8, roughness: 0.4}
+  physics: static
+  primitive: {depth: 0.45, height: 0.42, kind: box, width: 0.1}
+lobby-186:
+  feetPosition: {x: 2, y: 0.5, z: 0.24}
+  id: lobby-186
+  material: {color: oklch(0.36 0.06 55), roughness: 0.85}
+  physics: none
+  primitive: {depth: 0.06, height: 0.45, kind: box, width: 2.2}
+lobby-187:
+  feetPosition: {x: 10, y: 0.42, z: 0}
+  id: lobby-187
+  material: {color: oklch(0.36 0.06 55), roughness: 0.85}
+  physics: static
+  primitive: {depth: 0.5, height: 0.08, kind: box, width: 2.2}
+lobby-188:
+  feetPosition: {x: 9.1, y: 0, z: 0}
+  id: lobby-188
+  material: {color: oklch(0.45 0.01 250), metalness: 0.8, roughness: 0.4}
+  physics: static
+  primitive: {depth: 0.45, height: 0.42, kind: box, width: 0.1}
+lobby-189:
+  feetPosition: {x: 10.9, y: 0, z: 0}
+  id: lobby-189
+  material: {color: oklch(0.45 0.01 250), metalness: 0.8, roughness: 0.4}
+  physics: static
+  primitive: {depth: 0.45, height: 0.42, kind: box, width: 0.1}
+lobby-19:
+  feetPosition: {x: -8.600000000000012, y: -1.2, z: -7.6}
+  id: lobby-19
+  material: {color: oklch(0.22 0.02 50), roughness: 1}
+  physics: none
+  primitive: {depth: 2.4, height: 0.12, kind: box, width: 0.25}
+lobby-190:
+  feetPosition: {x: 10, y: 0.5, z: 0.24}
+  id: lobby-190
+  material: {color: oklch(0.36 0.06 55), roughness: 0.85}
+  physics: none
+  primitive: {depth: 0.06, height: 0.45, kind: box, width: 2.2}
+lobby-191:
+  feetPosition: {x: 18, y: 0.42, z: 0}
+  id: lobby-191
+  material: {color: oklch(0.36 0.06 55), roughness: 0.85}
+  physics: static
+  primitive: {depth: 0.5, height: 0.08, kind: box, width: 2.2}
+lobby-192:
+  feetPosition: {x: 17.1, y: 0, z: 0}
+  id: lobby-192
+  material: {color: oklch(0.45 0.01 250), metalness: 0.8, roughness: 0.4}
+  physics: static
+  primitive: {depth: 0.45, height: 0.42, kind: box, width: 0.1}
+lobby-193:
+  feetPosition: {x: 18.9, y: 0, z: 0}
+  id: lobby-193
+  material: {color: oklch(0.45 0.01 250), metalness: 0.8, roughness: 0.4}
+  physics: static
+  primitive: {depth: 0.45, height: 0.42, kind: box, width: 0.1}
+lobby-194:
+  feetPosition: {x: 18, y: 0.5, z: 0.24}
+  id: lobby-194
+  material: {color: oklch(0.36 0.06 55), roughness: 0.85}
+  physics: none
+  primitive: {depth: 0.06, height: 0.45, kind: box, width: 2.2}
+lobby-195:
+  feetPosition: {x: -6, y: -0.6, z: -7.6}
+  id: lobby-195
+  material: {color: oklch(0.2 0.01 250), roughness: 0.8}
+  physics: static
+  primitive: {depth: 2.9, height: 0.4, kind: box, width: 19}
+lobby-196:
+  feetPosition: {x: -6, y: -0.2, z: -9}
+  id: lobby-196
+  material: {color: oklch(0.38 0.11 255), metalness: 0.5, roughness: 0.45}
+  physics: static
+  primitive: {depth: 0.1, height: 2.6, kind: box, width: 19}
+lobby-197:
+  feetPosition: {x: -6, y: 2.4, z: -7.6}
+  id: lobby-197
+  material: {color: oklch(0.6 0.02 250), metalness: 0.6, roughness: 0.4}
+  physics: static
+  primitive: {depth: 2.9, height: 0.35, kind: box, width: 19}
+lobby-198:
+  feetPosition: {x: -13.5, y: -0.2, z: -6.199999999999999}
+  id: lobby-198
+  material: {color: oklch(0.38 0.11 255), metalness: 0.5, roughness: 0.45}
+  physics: static
+  primitive: {depth: 0.1, height: 2.6, kind: box, width: 3.4}
+lobby-199:
+  feetPosition: {x: -13.5, y: 0.9, z: -6.18}
+  id: lobby-199
+  material: {color: oklch(0.75 0.06 200), emissive: "#8fd8ff", emissiveIntensity: 0.25, roughness: 0.1}
+  physics: none
+  primitive: {depth: 0.04, height: 0.9, kind: box, width: 2.6}
+lobby-2:
+  feetPosition: {x: 0, y: -1.5, z: -7.6}
+  id: lobby-2
+  material: {color: oklch(0.16 0.01 60), roughness: 1}
+  physics: static
+  primitive: {depth: 5.2, height: 0.3, kind: box, width: 64}
+lobby-20:
+  feetPosition: {x: -7.200000000000012, y: -1.2, z: -7.6}
+  id: lobby-20
+  material: {color: oklch(0.22 0.02 50), roughness: 1}
+  physics: none
+  primitive: {depth: 2.4, height: 0.12, kind: box, width: 0.25}
+lobby-200:
+  feetPosition: {x: -8.5, y: -0.2, z: -6.199999999999999}
+  id: lobby-200
+  material: {color: oklch(0.38 0.11 255), metalness: 0.5, roughness: 0.45}
+  physics: static
+  primitive: {depth: 0.1, height: 2.6, kind: box, width: 3.4}
+lobby-201:
+  feetPosition: {x: -8.5, y: 0.9, z: -6.18}
+  id: lobby-201
+  material: {color: oklch(0.75 0.06 200), emissive: "#8fd8ff", emissiveIntensity: 0.25, roughness: 0.1}
+  physics: none
+  primitive: {depth: 0.04, height: 0.9, kind: box, width: 2.6}
+lobby-202:
+  feetPosition: {x: -3.5, y: -0.2, z: -6.199999999999999}
+  id: lobby-202
+  material: {color: oklch(0.38 0.11 255), metalness: 0.5, roughness: 0.45}
+  physics: static
+  primitive: {depth: 0.1, height: 2.6, kind: box, width: 3.4}
+lobby-203:
+  feetPosition: {x: -3.5, y: 0.9, z: -6.18}
+  id: lobby-203
+  material: {color: oklch(0.75 0.06 200), emissive: "#8fd8ff", emissiveIntensity: 0.25, roughness: 0.1}
+  physics: none
+  primitive: {depth: 0.04, height: 0.9, kind: box, width: 2.6}
+lobby-204:
+  feetPosition: {x: 1.5, y: -0.2, z: -6.199999999999999}
+  id: lobby-204
+  material: {color: oklch(0.38 0.11 255), metalness: 0.5, roughness: 0.45}
+  physics: static
+  primitive: {depth: 0.1, height: 2.6, kind: box, width: 3.4}
+lobby-205:
+  feetPosition: {x: 1.5, y: 0.9, z: -6.18}
+  id: lobby-205
+  material: {color: oklch(0.75 0.06 200), emissive: "#8fd8ff", emissiveIntensity: 0.25, roughness: 0.1}
+  physics: none
+  primitive: {depth: 0.04, height: 0.9, kind: box, width: 2.6}
+lobby-206:
+  feetPosition: {x: -15.5, y: -0.2, z: -7.6}
+  id: lobby-206
+  material: {color: oklch(0.38 0.11 255), metalness: 0.5, roughness: 0.45}
+  physics: static
+  primitive: {depth: 2.9, height: 2.6, kind: box, width: 0.1}
+lobby-207:
+  feetPosition: {x: 3.5, y: -0.2, z: -7.6}
+  id: lobby-207
+  material: {color: oklch(0.38 0.11 255), metalness: 0.5, roughness: 0.45}
+  physics: static
+  primitive: {depth: 2.9, height: 2.6, kind: box, width: 0.1}
+lobby-208:
+  feetPosition: {x: -6, y: -0.35, z: -7.6}
+  id: lobby-208
+  material: {color: oklch(0.3 0.02 60), roughness: 0.9}
+  physics: static
+  primitive: {depth: 2.7, height: 0.12, kind: box, width: 18.8}
+lobby-209:
+  feetPosition: {x: -11, y: -0.23, z: -8.6}
+  id: lobby-209
+  material: {color: oklch(0.35 0.08 25), roughness: 0.8}
+  physics: static
+  primitive: {depth: 0.5, height: 0.45, kind: box, width: 3.6}
+lobby-21:
+  feetPosition: {x: -5.800000000000011, y: -1.2, z: -7.6}
+  id: lobby-21
+  material: {color: oklch(0.22 0.02 50), roughness: 1}
+  physics: none
+  primitive: {depth: 2.4, height: 0.12, kind: box, width: 0.25}
+lobby-210:
+  feetPosition: {x: -6, y: -0.23, z: -8.6}
+  id: lobby-210
+  material: {color: oklch(0.35 0.08 25), roughness: 0.8}
+  physics: static
+  primitive: {depth: 0.5, height: 0.45, kind: box, width: 3.6}
+lobby-211:
+  feetPosition: {x: -1, y: -0.23, z: -8.6}
+  id: lobby-211
+  material: {color: oklch(0.35 0.08 25), roughness: 0.8}
+  physics: static
+  primitive: {depth: 0.5, height: 0.45, kind: box, width: 3.6}
+lobby-212:
+  feetPosition: {x: -15.6, y: 0.2, z: -7.6}
+  id: lobby-212
+  material: {color: "#ffe9b0", emissive: "#ffd27a", emissiveIntensity: 2}
+  physics: none
+  primitive: {depth: 0.4, height: 0.25, kind: box, width: 0.05}
+lobby-213:
+  feetPosition: {x: 20, y: 0, z: 2.2}
+  id: lobby-213
+  material: {color: oklch(0.32 0.04 160), roughness: 0.7}
+  physics: static
+  primitive: {depth: 1.6, height: 2.6, kind: box, width: 2.4}
+lobby-214:
+  feetPosition: {x: 20, y: 1, z: 1.39}
+  id: lobby-214
+  material: {color: "#ffe2a8", emissive: "#ffc56a", emissiveIntensity: 0.8}
+  physics: none
+  primitive: {depth: 0.04, height: 0.9, kind: box, width: 1.8}
+lobby-215:
+  feetPosition: {x: 14, y: 0, z: -1.6}
+  id: lobby-215
+  material: {color: oklch(0.45 0.01 250), metalness: 0.8, roughness: 0.4}
+  physics: static
+  primitive: {depth: 0.5, height: 0.8, kind: box, width: 0.5}
+lobby-216:
+  feetPosition: {x: -2, y: 0.005, z: 1.2}
+  id: lobby-216
+  material: {color: oklch(0.75 0.01 90)}
+  physics: none
+  primitive: {depth: 0.45, height: 0.01, kind: box, width: 0.6}
+  rotation: {yaw: 20}
+lobby-217:
+  feetPosition: {x: -18, y: 3.2, z: -10.18}
+  id: lobby-217
+  rotation: {yaw: 0}
+  vector: "<svg viewBox='0 0 400 70' width='7m'><rect x='0' y='0' width='400' height='70' rx='6' fill='#0d2a6b'/><rect x='6' y='6' width='388' height='58' rx='4' fill='none' stroke='#e8eef8' stroke-width='2'/><text x='200' y='47' font-family='sans-serif' font-size='34' font-weight='700' fill='#f3f6fb' text-anchor='middle' letter-spacing='4'>КОБАЛЬТОВАЯ</text></svg>"
+lobby-218:
+  feetPosition: {x: 14, y: 3.2, z: -10.18}
+  id: lobby-218
+  rotation: {yaw: 0}
+  vector: "<svg viewBox='0 0 400 70' width='7m'><rect x='0' y='0' width='400' height='70' rx='6' fill='#0d2a6b'/><rect x='6' y='6' width='388' height='58' rx='4' fill='none' stroke='#e8eef8' stroke-width='2'/><text x='200' y='47' font-family='sans-serif' font-size='34' font-weight='700' fill='#f3f6fb' text-anchor='middle' letter-spacing='4'>КОБАЛЬТОВАЯ</text></svg>"
+lobby-219:
+  feetPosition: {x: -18, y: 3.2, z: 10.18}
+  id: lobby-219
+  rotation: {yaw: 180}
+  vector: "<svg viewBox='0 0 400 70' width='7m'><rect x='0' y='0' width='400' height='70' rx='6' fill='#0d2a6b'/><rect x='6' y='6' width='388' height='58' rx='4' fill='none' stroke='#e8eef8' stroke-width='2'/><text x='200' y='47' font-family='sans-serif' font-size='34' font-weight='700' fill='#f3f6fb' text-anchor='middle' letter-spacing='4'>КОБАЛЬТОВАЯ</text></svg>"
+lobby-22:
+  feetPosition: {x: -4.400000000000011, y: -1.2, z: -7.6}
+  id: lobby-22
+  material: {color: oklch(0.22 0.02 50), roughness: 1}
+  physics: none
+  primitive: {depth: 2.4, height: 0.12, kind: box, width: 0.25}
+lobby-220:
+  feetPosition: {x: 14, y: 3.2, z: 10.18}
+  id: lobby-220
+  rotation: {yaw: 180}
+  vector: "<svg viewBox='0 0 400 70' width='7m'><rect x='0' y='0' width='400' height='70' rx='6' fill='#0d2a6b'/><rect x='6' y='6' width='388' height='58' rx='4' fill='none' stroke='#e8eef8' stroke-width='2'/><text x='200' y='47' font-family='sans-serif' font-size='34' font-weight='700' fill='#f3f6fb' text-anchor='middle' letter-spacing='4'>КОБАЛЬТОВАЯ</text></svg>"
+lobby-221:
+  feetPosition: {x: -28, y: 5.5, z: 0}
+  id: lobby-221
+  material: {color: "#fff4dc", emissive: "#ffe6b8", emissiveIntensity: 1.6}
+  physics: none
+  primitive: {depth: 0.35, height: 0.08, kind: box, width: 3}
+lobby-222:
+  feetPosition: {x: -28, y: 4.6, z: 0}
+  id: lobby-222
+  light: {color: "#ffe2b8", distance: 16, intensity: 2.2, kind: point}
+lobby-223:
+  feetPosition: {x: -20, y: 5.5, z: 0}
+  id: lobby-223
+  material: {color: "#fff4dc", emissive: "#ffe6b8", emissiveIntensity: 1.6}
+  physics: none
+  primitive: {depth: 0.35, height: 0.08, kind: box, width: 3}
+lobby-224:
+  feetPosition: {x: -12, y: 5.5, z: 0}
+  id: lobby-224
+  material: {color: "#fff4dc", emissive: "#ffe6b8", emissiveIntensity: 1.6}
+  physics: none
+  primitive: {depth: 0.35, height: 0.08, kind: box, width: 3}
+lobby-225:
+  feetPosition: {x: -12, y: 4.6, z: 0}
+  id: lobby-225
+  light: {color: "#ffe2b8", distance: 16, intensity: 2.2, kind: point}
+lobby-226:
+  feetPosition: {x: -4, y: 5.5, z: 0}
+  id: lobby-226
+  material: {color: "#fff4dc", emissive: "#ffe6b8", emissiveIntensity: 1.6}
+  physics: none
+  primitive: {depth: 0.35, height: 0.08, kind: box, width: 3}
+lobby-227:
+  feetPosition: {x: 4, y: 5.5, z: 0}
+  id: lobby-227
+  material: {color: "#fff4dc", emissive: "#ffe6b8", emissiveIntensity: 1.6}
+  physics: none
+  primitive: {depth: 0.35, height: 0.08, kind: box, width: 3}
+lobby-228:
+  feetPosition: {x: 4, y: 4.6, z: 0}
+  id: lobby-228
+  light: {color: "#ffe2b8", distance: 16, intensity: 2.2, kind: point}
+lobby-229:
+  feetPosition: {x: 12, y: 5.5, z: 0}
+  id: lobby-229
+  material: {color: "#fff4dc", emissive: "#ffe6b8", emissiveIntensity: 1.6}
+  physics: none
+  primitive: {depth: 0.35, height: 0.08, kind: box, width: 3}
+lobby-23:
+  feetPosition: {x: -3.000000000000011, y: -1.2, z: -7.6}
+  id: lobby-23
+  material: {color: oklch(0.22 0.02 50), roughness: 1}
+  physics: none
+  primitive: {depth: 2.4, height: 0.12, kind: box, width: 0.25}
+lobby-230:
+  feetPosition: {x: 20, y: 5.5, z: 0}
+  id: lobby-230
+  material: {color: "#fff4dc", emissive: "#ffe6b8", emissiveIntensity: 1.6}
+  physics: none
+  primitive: {depth: 0.35, height: 0.08, kind: box, width: 3}
+lobby-231:
+  feetPosition: {x: 20, y: 4.6, z: 0}
+  id: lobby-231
+  light: {color: "#ffe2b8", distance: 16, intensity: 2.2, kind: point}
+lobby-232:
+  feetPosition: {x: 28, y: 5.5, z: 0}
+  id: lobby-232
+  material: {color: "#fff4dc", emissive: "#ffe6b8", emissiveIntensity: 1.6}
+  physics: none
+  primitive: {depth: 0.35, height: 0.08, kind: box, width: 3}
+lobby-233:
+  feetPosition: {x: -8, y: 3.4, z: -9.6}
+  id: lobby-233
+  light: {color: "#9ec4ff", distance: 12, intensity: 1, kind: point}
+lobby-234:
+  feetPosition: {x: 8, y: 3.4, z: 9.6}
+  id: lobby-234
+  light: {color: "#9ec4ff", distance: 12, intensity: 1, kind: point}
+lobby-235:
+  feetPosition: {x: -32.05, y: 1.3, z: -6.3}
+  id: lobby-235
+  material: {color: "#ff2a1a", emissive: "#ff1a0a", emissiveIntensity: 3}
+  physics: none
+  primitive: {depth: 0.14, height: 0.14, kind: box, width: 0.05}
+lobby-236:
+  audio: {bus: ambience, clip: cdn/moodboard-realistic-gritty/sfx-empty-metro-station-ambience-distant-train-rumble-dripping-water-loop.mp3, gain: 0.2, loop: true, spatial: false}
+  feetPosition: {x: 0, y: 2, z: 0}
+  id: lobby-236
+lobby-24:
+  feetPosition: {x: -1.6000000000000112, y: -1.2, z: -7.6}
+  id: lobby-24
+  material: {color: oklch(0.22 0.02 50), roughness: 1}
+  physics: none
+  primitive: {depth: 2.4, height: 0.12, kind: box, width: 0.25}
+lobby-25:
+  feetPosition: {x: -0.20000000000001128, y: -1.2, z: -7.6}
+  id: lobby-25
+  material: {color: oklch(0.22 0.02 50), roughness: 1}
+  physics: none
+  primitive: {depth: 2.4, height: 0.12, kind: box, width: 0.25}
+lobby-26:
+  feetPosition: {x: 1.1999999999999886, y: -1.2, z: -7.6}
+  id: lobby-26
+  material: {color: oklch(0.22 0.02 50), roughness: 1}
+  physics: none
+  primitive: {depth: 2.4, height: 0.12, kind: box, width: 0.25}
+lobby-27:
+  feetPosition: {x: 2.5999999999999885, y: -1.2, z: -7.6}
+  id: lobby-27
+  material: {color: oklch(0.22 0.02 50), roughness: 1}
+  physics: none
+  primitive: {depth: 2.4, height: 0.12, kind: box, width: 0.25}
+lobby-28:
+  feetPosition: {x: 3.9999999999999885, y: -1.2, z: -7.6}
+  id: lobby-28
+  material: {color: oklch(0.22 0.02 50), roughness: 1}
+  physics: none
+  primitive: {depth: 2.4, height: 0.12, kind: box, width: 0.25}
+lobby-29:
+  feetPosition: {x: 5.399999999999988, y: -1.2, z: -7.6}
+  id: lobby-29
+  material: {color: oklch(0.22 0.02 50), roughness: 1}
+  physics: none
+  primitive: {depth: 2.4, height: 0.12, kind: box, width: 0.25}
+lobby-3:
+  feetPosition: {x: -31, y: -1.2, z: -7.6}
+  id: lobby-3
+  material: {color: oklch(0.22 0.02 50), roughness: 1}
+  physics: none
+  primitive: {depth: 2.4, height: 0.12, kind: box, width: 0.25}
+lobby-30:
+  feetPosition: {x: 6.799999999999988, y: -1.2, z: -7.6}
+  id: lobby-30
+  material: {color: oklch(0.22 0.02 50), roughness: 1}
+  physics: none
+  primitive: {depth: 2.4, height: 0.12, kind: box, width: 0.25}
+lobby-31:
+  feetPosition: {x: 8.199999999999989, y: -1.2, z: -7.6}
+  id: lobby-31
+  material: {color: oklch(0.22 0.02 50), roughness: 1}
+  physics: none
+  primitive: {depth: 2.4, height: 0.12, kind: box, width: 0.25}
+lobby-32:
+  feetPosition: {x: 9.599999999999989, y: -1.2, z: -7.6}
+  id: lobby-32
+  material: {color: oklch(0.22 0.02 50), roughness: 1}
+  physics: none
+  primitive: {depth: 2.4, height: 0.12, kind: box, width: 0.25}
+lobby-33:
+  feetPosition: {x: 10.99999999999999, y: -1.2, z: -7.6}
+  id: lobby-33
+  material: {color: oklch(0.22 0.02 50), roughness: 1}
+  physics: none
+  primitive: {depth: 2.4, height: 0.12, kind: box, width: 0.25}
+lobby-34:
+  feetPosition: {x: 12.39999999999999, y: -1.2, z: -7.6}
+  id: lobby-34
+  material: {color: oklch(0.22 0.02 50), roughness: 1}
+  physics: none
+  primitive: {depth: 2.4, height: 0.12, kind: box, width: 0.25}
+lobby-35:
+  feetPosition: {x: 13.79999999999999, y: -1.2, z: -7.6}
+  id: lobby-35
+  material: {color: oklch(0.22 0.02 50), roughness: 1}
+  physics: none
+  primitive: {depth: 2.4, height: 0.12, kind: box, width: 0.25}
+lobby-36:
+  feetPosition: {x: 15.19999999999999, y: -1.2, z: -7.6}
+  id: lobby-36
+  material: {color: oklch(0.22 0.02 50), roughness: 1}
+  physics: none
+  primitive: {depth: 2.4, height: 0.12, kind: box, width: 0.25}
+lobby-37:
+  feetPosition: {x: 16.59999999999999, y: -1.2, z: -7.6}
+  id: lobby-37
+  material: {color: oklch(0.22 0.02 50), roughness: 1}
+  physics: none
+  primitive: {depth: 2.4, height: 0.12, kind: box, width: 0.25}
+lobby-38:
+  feetPosition: {x: 17.99999999999999, y: -1.2, z: -7.6}
+  id: lobby-38
+  material: {color: oklch(0.22 0.02 50), roughness: 1}
+  physics: none
+  primitive: {depth: 2.4, height: 0.12, kind: box, width: 0.25}
+lobby-39:
+  feetPosition: {x: 19.399999999999988, y: -1.2, z: -7.6}
+  id: lobby-39
+  material: {color: oklch(0.22 0.02 50), roughness: 1}
+  physics: none
+  primitive: {depth: 2.4, height: 0.12, kind: box, width: 0.25}
+lobby-4:
+  feetPosition: {x: -29.6, y: -1.2, z: -7.6}
+  id: lobby-4
+  material: {color: oklch(0.22 0.02 50), roughness: 1}
+  physics: none
+  primitive: {depth: 2.4, height: 0.12, kind: box, width: 0.25}
+lobby-40:
+  feetPosition: {x: 20.799999999999986, y: -1.2, z: -7.6}
+  id: lobby-40
+  material: {color: oklch(0.22 0.02 50), roughness: 1}
+  physics: none
+  primitive: {depth: 2.4, height: 0.12, kind: box, width: 0.25}
+lobby-41:
+  feetPosition: {x: 22.199999999999985, y: -1.2, z: -7.6}
+  id: lobby-41
+  material: {color: oklch(0.22 0.02 50), roughness: 1}
+  physics: none
+  primitive: {depth: 2.4, height: 0.12, kind: box, width: 0.25}
+lobby-42:
+  feetPosition: {x: 23.599999999999984, y: -1.2, z: -7.6}
+  id: lobby-42
+  material: {color: oklch(0.22 0.02 50), roughness: 1}
+  physics: none
+  primitive: {depth: 2.4, height: 0.12, kind: box, width: 0.25}
+lobby-43:
+  feetPosition: {x: 24.999999999999982, y: -1.2, z: -7.6}
+  id: lobby-43
+  material: {color: oklch(0.22 0.02 50), roughness: 1}
+  physics: none
+  primitive: {depth: 2.4, height: 0.12, kind: box, width: 0.25}
+lobby-44:
+  feetPosition: {x: 26.39999999999998, y: -1.2, z: -7.6}
+  id: lobby-44
+  material: {color: oklch(0.22 0.02 50), roughness: 1}
+  physics: none
+  primitive: {depth: 2.4, height: 0.12, kind: box, width: 0.25}
+lobby-45:
+  feetPosition: {x: 27.79999999999998, y: -1.2, z: -7.6}
+  id: lobby-45
+  material: {color: oklch(0.22 0.02 50), roughness: 1}
+  physics: none
+  primitive: {depth: 2.4, height: 0.12, kind: box, width: 0.25}
+lobby-46:
+  feetPosition: {x: 29.199999999999978, y: -1.2, z: -7.6}
+  id: lobby-46
+  material: {color: oklch(0.22 0.02 50), roughness: 1}
+  physics: none
+  primitive: {depth: 2.4, height: 0.12, kind: box, width: 0.25}
+lobby-47:
+  feetPosition: {x: 30.599999999999977, y: -1.2, z: -7.6}
+  id: lobby-47
+  material: {color: oklch(0.22 0.02 50), roughness: 1}
+  physics: none
+  primitive: {depth: 2.4, height: 0.12, kind: box, width: 0.25}
+lobby-48:
+  feetPosition: {x: 31.999999999999975, y: -1.2, z: -7.6}
+  id: lobby-48
+  material: {color: oklch(0.22 0.02 50), roughness: 1}
+  physics: none
+  primitive: {depth: 2.4, height: 0.12, kind: box, width: 0.25}
+lobby-49:
+  feetPosition: {x: 0, y: -1.08, z: -8.35}
+  id: lobby-49
+  material: {color: oklch(0.5 0.03 50), metalness: 0.85, roughness: 0.35}
+  physics: none
+  primitive: {depth: 0.08, height: 0.14, kind: box, width: 64}
+lobby-5:
+  feetPosition: {x: -28.200000000000003, y: -1.2, z: -7.6}
+  id: lobby-5
+  material: {color: oklch(0.22 0.02 50), roughness: 1}
+  physics: none
+  primitive: {depth: 2.4, height: 0.12, kind: box, width: 0.25}
+lobby-50:
+  feetPosition: {x: 0, y: -1.08, z: -6.85}
+  id: lobby-50
+  material: {color: oklch(0.5 0.03 50), metalness: 0.85, roughness: 0.35}
+  physics: none
+  primitive: {depth: 0.08, height: 0.14, kind: box, width: 64}
+lobby-51:
+  feetPosition: {x: 0, y: -1.5, z: -10.4}
+  id: lobby-51
+  material: {color: oklch(0.42 0.08 250), repeat: [0.5, 0.5], roughness: 0.5, texture: cdn/texture-dirty-cracked-white-subway-wall-tiles.png, wrap: repeat}
+  physics: static
+  primitive: {depth: 0.4, height: 2.6, kind: box, width: 64}
+lobby-52:
+  feetPosition: {x: 0, y: 1.1, z: -10.4}
+  id: lobby-52
+  material: {color: oklch(0.62 0.03 200), repeat: [0.5, 0.5], roughness: 0.55, texture: cdn/texture-dirty-cracked-white-subway-wall-tiles.png, wrap: repeat}
+  physics: static
+  primitive: {depth: 0.4, height: 5.4, kind: box, width: 64}
+lobby-53:
+  feetPosition: {x: -30.8, y: -1.2, z: -5.25}
+  id: lobby-53
+  material: {color: oklch(0.5 0.01 80), repeat: [0.3, 0.3], roughness: 0.92, texture: cdn/texture-cracked-stained-concrete-floor.png, wrap: repeat}
+  physics: static
+  primitive: {depth: 0.5, height: 0.8999999999999999, kind: box, width: 1.6}
+lobby-54:
+  feetPosition: {x: -30.8, y: -1.2, z: -5.75}
+  id: lobby-54
+  material: {color: oklch(0.5 0.01 80), repeat: [0.3, 0.3], roughness: 0.92, texture: cdn/texture-cracked-stained-concrete-floor.png, wrap: repeat}
+  physics: static
+  primitive: {depth: 0.5, height: 0.6, kind: box, width: 1.6}
+lobby-55:
+  feetPosition: {x: -30.8, y: -1.2, z: -6.25}
+  id: lobby-55
+  material: {color: oklch(0.5 0.01 80), repeat: [0.3, 0.3], roughness: 0.92, texture: cdn/texture-cracked-stained-concrete-floor.png, wrap: repeat}
+  physics: static
+  primitive: {depth: 0.5, height: 0.30000000000000004, kind: box, width: 1.6}
+lobby-56:
+  feetPosition: {x: 30.8, y: -1.2, z: -5.25}
+  id: lobby-56
+  material: {color: oklch(0.5 0.01 80), repeat: [0.3, 0.3], roughness: 0.92, texture: cdn/texture-cracked-stained-concrete-floor.png, wrap: repeat}
+  physics: static
+  primitive: {depth: 0.5, height: 0.8999999999999999, kind: box, width: 1.6}
+lobby-57:
+  feetPosition: {x: 30.8, y: -1.2, z: -5.75}
+  id: lobby-57
+  material: {color: oklch(0.5 0.01 80), repeat: [0.3, 0.3], roughness: 0.92, texture: cdn/texture-cracked-stained-concrete-floor.png, wrap: repeat}
+  physics: static
+  primitive: {depth: 0.5, height: 0.6, kind: box, width: 1.6}
+lobby-58:
+  feetPosition: {x: 30.8, y: -1.2, z: -6.25}
+  id: lobby-58
+  material: {color: oklch(0.5 0.01 80), repeat: [0.3, 0.3], roughness: 0.92, texture: cdn/texture-cracked-stained-concrete-floor.png, wrap: repeat}
+  physics: static
+  primitive: {depth: 0.5, height: 0.30000000000000004, kind: box, width: 1.6}
+lobby-59:
+  feetPosition: {x: 0, y: -0.01, z: 4.7}
+  id: lobby-59
+  material: {color: oklch(0.72 0.14 90), roughness: 0.6}
+  physics: none
+  primitive: {depth: 0.35, height: 0.02, kind: box, width: 64}
+lobby-6:
+  feetPosition: {x: -26.800000000000004, y: -1.2, z: -7.6}
+  id: lobby-6
+  material: {color: oklch(0.22 0.02 50), roughness: 1}
+  physics: none
+  primitive: {depth: 2.4, height: 0.12, kind: box, width: 0.25}
+lobby-60:
+  feetPosition: {x: 0, y: -1.5, z: 7.6}
+  id: lobby-60
+  material: {color: oklch(0.16 0.01 60), roughness: 1}
+  physics: static
+  primitive: {depth: 5.2, height: 0.3, kind: box, width: 64}
+lobby-61:
+  feetPosition: {x: -31, y: -1.2, z: 7.6}
+  id: lobby-61
+  material: {color: oklch(0.22 0.02 50), roughness: 1}
+  physics: none
+  primitive: {depth: 2.4, height: 0.12, kind: box, width: 0.25}
+lobby-62:
+  feetPosition: {x: -29.6, y: -1.2, z: 7.6}
+  id: lobby-62
+  material: {color: oklch(0.22 0.02 50), roughness: 1}
+  physics: none
+  primitive: {depth: 2.4, height: 0.12, kind: box, width: 0.25}
+lobby-63:
+  feetPosition: {x: -28.200000000000003, y: -1.2, z: 7.6}
+  id: lobby-63
+  material: {color: oklch(0.22 0.02 50), roughness: 1}
+  physics: none
+  primitive: {depth: 2.4, height: 0.12, kind: box, width: 0.25}
+lobby-64:
+  feetPosition: {x: -26.800000000000004, y: -1.2, z: 7.6}
+  id: lobby-64
+  material: {color: oklch(0.22 0.02 50), roughness: 1}
+  physics: none
+  primitive: {depth: 2.4, height: 0.12, kind: box, width: 0.25}
+lobby-65:
+  feetPosition: {x: -25.400000000000006, y: -1.2, z: 7.6}
+  id: lobby-65
+  material: {color: oklch(0.22 0.02 50), roughness: 1}
+  physics: none
+  primitive: {depth: 2.4, height: 0.12, kind: box, width: 0.25}
+lobby-66:
+  feetPosition: {x: -24.000000000000007, y: -1.2, z: 7.6}
+  id: lobby-66
+  material: {color: oklch(0.22 0.02 50), roughness: 1}
+  physics: none
+  primitive: {depth: 2.4, height: 0.12, kind: box, width: 0.25}
+lobby-67:
+  feetPosition: {x: -22.60000000000001, y: -1.2, z: 7.6}
+  id: lobby-67
+  material: {color: oklch(0.22 0.02 50), roughness: 1}
+  physics: none
+  primitive: {depth: 2.4, height: 0.12, kind: box, width: 0.25}
+lobby-68:
+  feetPosition: {x: -21.20000000000001, y: -1.2, z: 7.6}
+  id: lobby-68
+  material: {color: oklch(0.22 0.02 50), roughness: 1}
+  physics: none
+  primitive: {depth: 2.4, height: 0.12, kind: box, width: 0.25}
+lobby-69:
+  feetPosition: {x: -19.80000000000001, y: -1.2, z: 7.6}
+  id: lobby-69
+  material: {color: oklch(0.22 0.02 50), roughness: 1}
+  physics: none
+  primitive: {depth: 2.4, height: 0.12, kind: box, width: 0.25}
+lobby-7:
+  feetPosition: {x: -25.400000000000006, y: -1.2, z: -7.6}
+  id: lobby-7
+  material: {color: oklch(0.22 0.02 50), roughness: 1}
+  physics: none
+  primitive: {depth: 2.4, height: 0.12, kind: box, width: 0.25}
+lobby-70:
+  feetPosition: {x: -18.400000000000013, y: -1.2, z: 7.6}
+  id: lobby-70
+  material: {color: oklch(0.22 0.02 50), roughness: 1}
+  physics: none
+  primitive: {depth: 2.4, height: 0.12, kind: box, width: 0.25}
+lobby-71:
+  feetPosition: {x: -17.000000000000014, y: -1.2, z: 7.6}
+  id: lobby-71
+  material: {color: oklch(0.22 0.02 50), roughness: 1}
+  physics: none
+  primitive: {depth: 2.4, height: 0.12, kind: box, width: 0.25}
+lobby-72:
+  feetPosition: {x: -15.600000000000014, y: -1.2, z: 7.6}
+  id: lobby-72
+  material: {color: oklch(0.22 0.02 50), roughness: 1}
+  physics: none
+  primitive: {depth: 2.4, height: 0.12, kind: box, width: 0.25}
+lobby-73:
+  feetPosition: {x: -14.200000000000014, y: -1.2, z: 7.6}
+  id: lobby-73
+  material: {color: oklch(0.22 0.02 50), roughness: 1}
+  physics: none
+  primitive: {depth: 2.4, height: 0.12, kind: box, width: 0.25}
+lobby-74:
+  feetPosition: {x: -12.800000000000013, y: -1.2, z: 7.6}
+  id: lobby-74
+  material: {color: oklch(0.22 0.02 50), roughness: 1}
+  physics: none
+  primitive: {depth: 2.4, height: 0.12, kind: box, width: 0.25}
+lobby-75:
+  feetPosition: {x: -11.400000000000013, y: -1.2, z: 7.6}
+  id: lobby-75
+  material: {color: oklch(0.22 0.02 50), roughness: 1}
+  physics: none
+  primitive: {depth: 2.4, height: 0.12, kind: box, width: 0.25}
+lobby-76:
+  feetPosition: {x: -10.000000000000012, y: -1.2, z: 7.6}
+  id: lobby-76
+  material: {color: oklch(0.22 0.02 50), roughness: 1}
+  physics: none
+  primitive: {depth: 2.4, height: 0.12, kind: box, width: 0.25}
+lobby-77:
+  feetPosition: {x: -8.600000000000012, y: -1.2, z: 7.6}
+  id: lobby-77
+  material: {color: oklch(0.22 0.02 50), roughness: 1}
+  physics: none
+  primitive: {depth: 2.4, height: 0.12, kind: box, width: 0.25}
+lobby-78:
+  feetPosition: {x: -7.200000000000012, y: -1.2, z: 7.6}
+  id: lobby-78
+  material: {color: oklch(0.22 0.02 50), roughness: 1}
+  physics: none
+  primitive: {depth: 2.4, height: 0.12, kind: box, width: 0.25}
+lobby-79:
+  feetPosition: {x: -5.800000000000011, y: -1.2, z: 7.6}
+  id: lobby-79
+  material: {color: oklch(0.22 0.02 50), roughness: 1}
+  physics: none
+  primitive: {depth: 2.4, height: 0.12, kind: box, width: 0.25}
+lobby-8:
+  feetPosition: {x: -24.000000000000007, y: -1.2, z: -7.6}
+  id: lobby-8
+  material: {color: oklch(0.22 0.02 50), roughness: 1}
+  physics: none
+  primitive: {depth: 2.4, height: 0.12, kind: box, width: 0.25}
+lobby-80:
+  feetPosition: {x: -4.400000000000011, y: -1.2, z: 7.6}
+  id: lobby-80
+  material: {color: oklch(0.22 0.02 50), roughness: 1}
+  physics: none
+  primitive: {depth: 2.4, height: 0.12, kind: box, width: 0.25}
+lobby-81:
+  feetPosition: {x: -3.000000000000011, y: -1.2, z: 7.6}
+  id: lobby-81
+  material: {color: oklch(0.22 0.02 50), roughness: 1}
+  physics: none
+  primitive: {depth: 2.4, height: 0.12, kind: box, width: 0.25}
+lobby-82:
+  feetPosition: {x: -1.6000000000000112, y: -1.2, z: 7.6}
+  id: lobby-82
+  material: {color: oklch(0.22 0.02 50), roughness: 1}
+  physics: none
+  primitive: {depth: 2.4, height: 0.12, kind: box, width: 0.25}
+lobby-83:
+  feetPosition: {x: -0.20000000000001128, y: -1.2, z: 7.6}
+  id: lobby-83
+  material: {color: oklch(0.22 0.02 50), roughness: 1}
+  physics: none
+  primitive: {depth: 2.4, height: 0.12, kind: box, width: 0.25}
+lobby-84:
+  feetPosition: {x: 1.1999999999999886, y: -1.2, z: 7.6}
+  id: lobby-84
+  material: {color: oklch(0.22 0.02 50), roughness: 1}
+  physics: none
+  primitive: {depth: 2.4, height: 0.12, kind: box, width: 0.25}
+lobby-85:
+  feetPosition: {x: 2.5999999999999885, y: -1.2, z: 7.6}
+  id: lobby-85
+  material: {color: oklch(0.22 0.02 50), roughness: 1}
+  physics: none
+  primitive: {depth: 2.4, height: 0.12, kind: box, width: 0.25}
+lobby-86:
+  feetPosition: {x: 3.9999999999999885, y: -1.2, z: 7.6}
+  id: lobby-86
+  material: {color: oklch(0.22 0.02 50), roughness: 1}
+  physics: none
+  primitive: {depth: 2.4, height: 0.12, kind: box, width: 0.25}
+lobby-87:
+  feetPosition: {x: 5.399999999999988, y: -1.2, z: 7.6}
+  id: lobby-87
+  material: {color: oklch(0.22 0.02 50), roughness: 1}
+  physics: none
+  primitive: {depth: 2.4, height: 0.12, kind: box, width: 0.25}
+lobby-88:
+  feetPosition: {x: 6.799999999999988, y: -1.2, z: 7.6}
+  id: lobby-88
+  material: {color: oklch(0.22 0.02 50), roughness: 1}
+  physics: none
+  primitive: {depth: 2.4, height: 0.12, kind: box, width: 0.25}
+lobby-89:
+  feetPosition: {x: 8.199999999999989, y: -1.2, z: 7.6}
+  id: lobby-89
+  material: {color: oklch(0.22 0.02 50), roughness: 1}
+  physics: none
+  primitive: {depth: 2.4, height: 0.12, kind: box, width: 0.25}
+lobby-9:
+  feetPosition: {x: -22.60000000000001, y: -1.2, z: -7.6}
+  id: lobby-9
+  material: {color: oklch(0.22 0.02 50), roughness: 1}
+  physics: none
+  primitive: {depth: 2.4, height: 0.12, kind: box, width: 0.25}
+lobby-90:
+  feetPosition: {x: 9.599999999999989, y: -1.2, z: 7.6}
+  id: lobby-90
+  material: {color: oklch(0.22 0.02 50), roughness: 1}
+  physics: none
+  primitive: {depth: 2.4, height: 0.12, kind: box, width: 0.25}
+lobby-91:
+  feetPosition: {x: 10.99999999999999, y: -1.2, z: 7.6}
+  id: lobby-91
+  material: {color: oklch(0.22 0.02 50), roughness: 1}
+  physics: none
+  primitive: {depth: 2.4, height: 0.12, kind: box, width: 0.25}
+lobby-92:
+  feetPosition: {x: 12.39999999999999, y: -1.2, z: 7.6}
+  id: lobby-92
+  material: {color: oklch(0.22 0.02 50), roughness: 1}
+  physics: none
+  primitive: {depth: 2.4, height: 0.12, kind: box, width: 0.25}
+lobby-93:
+  feetPosition: {x: 13.79999999999999, y: -1.2, z: 7.6}
+  id: lobby-93
+  material: {color: oklch(0.22 0.02 50), roughness: 1}
+  physics: none
+  primitive: {depth: 2.4, height: 0.12, kind: box, width: 0.25}
+lobby-94:
+  feetPosition: {x: 15.19999999999999, y: -1.2, z: 7.6}
+  id: lobby-94
+  material: {color: oklch(0.22 0.02 50), roughness: 1}
+  physics: none
+  primitive: {depth: 2.4, height: 0.12, kind: box, width: 0.25}
+lobby-95:
+  feetPosition: {x: 16.59999999999999, y: -1.2, z: 7.6}
+  id: lobby-95
+  material: {color: oklch(0.22 0.02 50), roughness: 1}
+  physics: none
+  primitive: {depth: 2.4, height: 0.12, kind: box, width: 0.25}
+lobby-96:
+  feetPosition: {x: 17.99999999999999, y: -1.2, z: 7.6}
+  id: lobby-96
+  material: {color: oklch(0.22 0.02 50), roughness: 1}
+  physics: none
+  primitive: {depth: 2.4, height: 0.12, kind: box, width: 0.25}
+lobby-97:
+  feetPosition: {x: 19.399999999999988, y: -1.2, z: 7.6}
+  id: lobby-97
+  material: {color: oklch(0.22 0.02 50), roughness: 1}
+  physics: none
+  primitive: {depth: 2.4, height: 0.12, kind: box, width: 0.25}
+lobby-98:
+  feetPosition: {x: 20.799999999999986, y: -1.2, z: 7.6}
+  id: lobby-98
+  material: {color: oklch(0.22 0.02 50), roughness: 1}
+  physics: none
+  primitive: {depth: 2.4, height: 0.12, kind: box, width: 0.25}
+lobby-99:
+  feetPosition: {x: 22.199999999999985, y: -1.2, z: 7.6}
+  id: lobby-99
+  material: {color: oklch(0.22 0.02 50), roughness: 1}
+  physics: none
+  primitive: {depth: 2.4, height: 0.12, kind: box, width: 0.25}
