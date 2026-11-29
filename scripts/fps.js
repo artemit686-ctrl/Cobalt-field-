@@ -945,7 +945,7 @@ function strike(ctx, s, m, W, ray, dir, ign, sniper, now, first) {
     ctx.emit("hitstop", { duration: kill ? 0.05 : 0.02 }, { audience: { player: ctx.self.id } });
   } else {
     const n = hit.normal ?? { x: 0, y: 1, z: 0 };
-    if (t && t.tags?.includes("cover") && hitCover(ctx, t, W.dmg, hit.position, n)) { ctx.emit("playSound", { clip: SND.impact, position: hit.position, volume: 0.4, pitch: 0.7 }); return; } // РАЗРУШАЕМЫЕ МЕШКИ
+    if (t && hitCover(ctx, t, W.dmg, hit.position, n)) { ctx.emit("playSound", { clip: SND.impact, position: hit.position, volume: 0.4, pitch: 0.7 }); return; } // РАЗРУШАЕМЫЕ МЕШКИ
     if (t && t.physics?.body === "dynamic") { const k = pushOf(W.dmg) * 0.25; ctx.emit("impulse", { target: t.id, impulse: { x: dir.x * k, y: dir.y * k + k * 0.15, z: dir.z * k }, position: hit.position }); } // her pick: a quarter of a body's push
     ctx.emit("decal", { position: hit.position, normal: n, texture: "cdn/decal-bullet-hole-concrete.png", size: 0.11, lifetime: 6 });
     ctx.emit("fx", { position: hit.position, script: DUST, params: { normal: n } });

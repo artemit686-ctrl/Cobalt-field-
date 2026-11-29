@@ -49,7 +49,40 @@ export const ROW_HP = 120; // her pick: four rifle hits a row
 const SAND = `fx
 pop sand burst=16..24 life=.6..1.1 v=<%n|0,1,0>*(1.5..3)+sdir()*(.8..1.6)+up(1) size=.05..0.1 acc=grav()*.8+drag(1.2) col=<.62,.52,.38> a=1>.7:1>0 sz=$size floor=die r=sprite(soft-disc,alpha)
 pop dust burst=5..8 life=1..1.8 v=sdir()*.6+up(.4) size=.4..0.7 acc=buoy(.2)+drag(1.5) col=<.6,.53,.42> a=0>.15:.4>.7:.2>0 sz=$size*(.6>1.8) rot=spin(.2) r=sprite(smoke-puff,alpha)`;
+// РАЗРУШАЕМЫЕ ЯЩИКИ (creator 2026-11-29: «делай 5 ... на всех картах»): a crate, pallet stack or barrel takes bullets,
+// throws chips at every hit and bursts at its hp; a new round stands it again (mendCovers). hp is her pick: ~6 rifle hits a crate
+export const PROP_HP = { crate: 180, pallets: 240, barrel: 260, drum: 260 };
+const propKind = (id) => { const m = String(id ?? "").match(/(crate|pallets|barrel|drum)/); return m ? m[1] : null; };
+const CHIPS = `fx
+pop chip burst=10..16 life=.6..1.2 v=<%n|0,1,0>*(2..4)+sdir()*(1..2)+up(1.5) size=.03..0.08 spin=-9..9 acc=grav()+drag(.8) col=<.55,.42,.27> a=1>.8:1>0 sz=$size rot=$age*$spin floor=stick r=sprite(stalk,alpha,velocity,.02)
+pop dust burst=3..5 life=.6..1 v=sdir()*.5+up(.3) size=.2..0.35 acc=buoy(.2)+drag(1.5) col=<.5,.44,.36> a=0>.2:.35>.7:.15>0 sz=$size*(.6>1.6) rot=spin(.2) r=sprite(smoke-puff,alpha)`;
+const BURST = `fx
+pop plank burst=22..30 life=1.2..2 v=sdir()*(3..6)+up(3..5) size=.12..0.3 spin=-8..8 acc=grav()+drag(.4) col=<.6,.46,.3> a=1>.85:1>0 sz=$size rot=$age*$spin floor=bounce(.3) r=sprite(stalk,alpha,velocity,.06)
+pop chip burst=30..40 life=.8..1.4 v=sdir()*(2..5)+up(2) size=.03..0.07 acc=grav()+drag(.6) col=<.5,.38,.24> a=1>.8:1>0 sz=$size floor=stick r=sprite(soft-disc,alpha)
+pop dust burst=8..12 life=1.4..2.4 v=sdir()*1.2+up(.6) size=.6..1.1 acc=buoy(.25)+drag(1.2) col=<.48,.42,.35> a=0>.3:.4>.7:.2>0 sz=$size*(.6>2) rot=spin(.15) r=sprite(smoke-puff,alpha)`;
+export function hitProp(ctx, t, dmg, pos, n) {
+  const k = propKind(t.id); if (!k || t.state?.broken) return false;
+  t.state.pdmg = (t.state.pdmg ?? 0) + dmg;
+  const metal = k === "barrel" || k === "drum";
+  if (t.state.pdmg < PROP_HP[k]) {
+    ctx.emit("fx", { position: pos, script: metal ? STRIKE_SPARK : CHIPS, params: { n: n ?? { x: 0, y: 1, z: 0 } } });
+    ctx.emit("playSound", { clip: metal ? "cdn/moodboard-realistic-gritty/sfx-bullet-impact-metal-barrel-ping.mp3" : "cdn/moodboard-realistic-gritty/sfx-bullet-impact-wood-crate-splinter.mp3", position: pos, volume: 0.6, pitch: 0.9 + ctx.random() * 0.2, maxDistance: 50 });
+    return true;
+  }
+  const c = t.bounds?.center ?? { x: t.feetPosition.x, y: t.feetPosition.y + 0.5, z: t.feetPosition.z };
+  t.state.broken = true; t.state.phys0 = t.physics?.body ?? "static"; t.visible = false; t.physics = "none";
+  ctx.emit("fx", { position: c, script: metal ? DENT : BURST });
+  ctx.emit("playSound", { clip: metal ? "cdn/moodboard-realistic-gritty/sfx-metal-barrel-burst-clang-tumble.mp3" : "cdn/moodboard-realistic-gritty/sfx-wooden-crate-smash-break-planks-scatter.mp3", position: c, volume: 0.9, maxDistance: 70 });
+  ctx.emit("shake", { target: t.id, intensity: 0.2, duration: 0.1 });
+  return true;
+}
+const STRIKE_SPARK = `fx
+pop spark burst=8..14 life=.15..0.35 v=<%n|0,1,0>*(3..6)+sdir()*2 size=.015..0.03 acc=grav()*.5 col=hdr(4,2.6,1) a=1>0 sz=$size r=sprite(ember,add,velocity,.03)`;
+const DENT = `fx
+pop spark burst=30..40 life=.2..0.5 v=sdir()*(4..8)+up(2) size=.02..0.04 acc=grav()*.6 col=hdr(4,2.4,.9) a=1>0 sz=$size r=sprite(ember,add,velocity,.04)
+pop dust burst=8..12 life=1.2..2 v=sdir()*1+up(.6) size=.5..0.9 acc=buoy(.3)+drag(1.2) col=<.35,.33,.32> a=0>.3:.4>.7:.2>0 sz=$size*(.6>2) r=sprite(smoke-puff,alpha)`;
 export function hitCover(ctx, t, dmg, pos, n) {
+  if (hitProp(ctx, t, dmg, pos, n)) return true;
   const pr = t.primitive;
   if (!pr || !String(pr.script ?? "").endsWith("sandbags.js")) return false;
   const rows = pr.params?.rows ?? 5;
@@ -65,6 +98,12 @@ export function hitCover(ctx, t, dmg, pos, n) {
   return true;
 }
 export function mendCovers(ctx) {
+  for (const c of ctx.query({ anyTags: ["cover", "cover-hard", "crate", "prop"], center: { x: 0, y: 0, z: 0 }, radius: 600 })) { // the broken props stand whole again
+    if (!c.state?.broken && !c.state?.pdmg) continue;
+    const o = ctx.getObject(c.id); if (!o) continue;
+    if (o.state.broken) { o.visible = true; o.physics = o.state.phys0 ?? "static"; }
+    o.state.broken = false; o.state.pdmg = 0;
+  }
   for (const c of ctx.query({ tags: ["cover"], center: { x: 0, y: 0, z: 0 }, radius: 600 })) {
     if (c.state?.rows0 == null) continue;
     const o = ctx.getObject(c.id); if (!o?.primitive) continue;
