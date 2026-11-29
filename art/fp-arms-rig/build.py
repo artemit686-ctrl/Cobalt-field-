@@ -347,7 +347,7 @@ def resolve_clip(name, N):
         sc.frame_set(f)
         for k in ("L", "R"): base[k][f] = TGT[k].location.copy()
     corr = {k: {f: Vector() for f in F} for k in ("L", "R")}; touched = False
-    for rnd in range(4):
+    for rnd in range(6):
         add = {k: {} for k in ("L", "R")}; worst = 0
         for f in F:
             sc.frame_set(f)
@@ -356,7 +356,7 @@ def resolve_clip(name, N):
             bpy.context.view_layer.update()
             for k, (d, nr) in frame_depth().items():
                 worst = max(worst, d)
-                if d > 0.003: add[k][f] = nr * (d + 0.003)
+                if d > 0.003: add[k][f] = nr * (d + 0.004)
         print(f"RESOLVE {name} round {rnd} worst={worst*1000:.1f}mm frames={sum(len(v) for v in add.values())}")
         if not any(add.values()): break
         touched = True
@@ -378,6 +378,11 @@ for name, C in CFG["clips"].items():
     for k, v in SHOFF.items():
         bn = arm.data.bones[SIDES[k]["shoulder"]]; pb = arm.pose.bones[bn.name]; pb.location = bn.matrix_local.to_3x3().inverted() @ Vector(v)
         pb.keyframe_insert("location", frame=1); pb.keyframe_insert("location", frame=N + 1)
+    for k in ("L", "R"):   # a shoulder that rolls back / drops for a close reach (rack, inspect): offsets on top of SHOFF, Blender axes
+        if "sh" + k not in C: continue
+        bn = arm.data.bones[SIDES[k]["shoulder"]]; pb = arm.pose.bones[bn.name]; base = Vector(SHOFF.get(k, [0, 0, 0]))
+        for t, v in C["sh" + k]:
+            pb.location = bn.matrix_local.to_3x3().inverted() @ (base + Vector(v)); pb.keyframe_insert("location", frame=fr(t))
     for t, v in C["gun"]:
         G = Matrix.Translation(b(v[:3])) @ Rb(*v[3:6]); pg.location = G.translation; q = G.to_quaternion(); q = -q if q.w < 0 else q; pg.rotation_quaternion = q; pg.keyframe_insert("location", frame=fr(t)); pg.keyframe_insert("rotation_quaternion", frame=fr(t))
     QPREV.clear()

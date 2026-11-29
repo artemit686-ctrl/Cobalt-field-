@@ -14,6 +14,7 @@ def rifle(w, sec, a, slap=True, rack="over"):
            [0.7, [-0.01, 0.03, 0.02, 10, 10, -31]], [1.05, [-0.01, 0.028, 0.02, 10, 11, -31]], [1.28, [-0.012, 0.024, 0.02, 9, 10, -30]], [1.36, [-0.012, 0.042, 0.018, 9, 15, -28]], [1.44, [-0.012, 0.028, 0.02, 9, 11, -30]],
            [1.5, [-0.012, 0.036, 0.02, 9, 13, -29]], [1.58, [-0.008, 0.03, 0.02, 6, 10, -16]], [1.7, [-0.006, 0.03, 0.02, 4, 9, -10]], [1.76, [-0.004, 0.018, 0.03, 3, 5, -8]], [1.84, [-0.003, 0.03, 0.02, 2, 7, -8]],
            [2.02, [0.002, -0.004, -0.002, -1, -1.5, 2]], [2.2, Z]]
+    shL = None
     L = [[0, Z], [0.08, [0, -0.01, 0.02, 0, -5, 5]], [0.2, {"p": "magL", "o": [-0.03, -0.05, -0.03]}], [0.27, {"p": "magL"}], [0.33, {"p": "magL"}], [0.42, {"p": "magL", "o": [-0.01, -0.16, 0.0]}],
          [0.5, {"p": "magL", "o": [-0.08, -0.22, 0.02]}], [0.55, {"p": "magL", "o": [-0.15, -0.25, 0.03]}], [0.72, {"p": "vestL"}], [0.84, {"p": "vestL", "o": [0, -0.03, 0]}], [1.02, {"p": "magL", "o": [-0.06, -0.22, 0.02]}],
          [1.18, {"p": "magL", "o": [-0.005, -0.09, -0.005]}], [1.3, {"p": "magL", "o": [0, -0.02, 0]}], [1.36, {"p": "magL"}], [1.42, {"p": "slapL", "o": [0, -0.05, 0]}], [1.48, {"p": "slapL"}]]
@@ -21,6 +22,7 @@ def rifle(w, sec, a, slap=True, rack="over"):
     if rack == "over":   # АК / Сайга: the left hand reaches over the top and rips the handle back
         L += [[1.58, {"p": "rackL", "o": [-0.02, 0.04, -0.01]}], [1.66, {"p": "rackL"}], [1.74, {"p": "rackL", "o": [0, 0, 0.07]}], [1.8, {"p": "rackL", "o": [-0.01, 0.03, 0.06]}]]
         Lf += [[1.56, "open"], [1.66, "hook"], [1.75, "hook"], [1.8, "open"]]
+        shL = [[0, [0, 0, 0]], [1.42, [0, 0, 0]], [1.6, [0.02, -0.13, -0.02]], [1.84, [0.02, -0.13, -0.02]], [2.1, [0, 0, 0]], [2.2, [0, 0, 0]]]
     elif rack == "slap":  # MP5: the HK slap, the palm drives the handle down
         L += [[1.58, {"p": "boltL", "o": [-0.03, 0.05, 0.0]}], [1.68, {"p": "boltL", "o": [0, 0.02, 0]}], [1.74, {"p": "boltL"}], [1.82, {"p": "boltL", "o": [-0.03, 0.02, 0]}]]
         Lf += [[1.5, "flat"], [1.82, "flat"]]
@@ -30,6 +32,7 @@ def rifle(w, sec, a, slap=True, rack="over"):
               "Rf": scale([[0, "grip"], [0.22, "grip"], [0.27, "press"], [0.33, "press"], [0.38, "grip"], [2.2, "grip"]], k),
               "poleL": scale([[0, [0, 0, 0]], [0.3, [0, -0.1, 0.05]], [0.8, [0.05, -0.2, 0]], [1.4, [0, -0.1, 0.05]], [2.2, [0, 0, 0]]], k),
               "mag": [["hand", 0.27 * k, 0.55 * k, "grab"], ["fly", 0.567 * k, 0.75 * k], ["hide", 0.767 * k, 0.833 * k], ["hand", 0.84 * k, 1.36 * k, "seat", [0, 0, 0]]]}
+    if shL: reload["shL"] = scale(shL, k)
     return {"frame": "raw", "body": F + a["body"] + ".glb", "mag": F + a["mag"] + ".glb", "hip": a["hip"], "old": OLD, "rest": {"L": "fore", "R": "grip"},
             "restPose": {"L": {"p": "foreL"}, "R": {"p": "gripR"}}, "poses": a["poses"], "shapes": SHAPES,
             "clips": {"idle": IDLE, "reload": reload, "inspect": INSPECT}}
@@ -51,7 +54,8 @@ RIFLES = {
           "magL": common([0.0, -0.07, -0.19]), "slapL": {"c": [0.0, -0.16, -0.12], "d": [0.3, 0, -1], "n": [0, 1, 0]},
           "rackL": {"c": [0.01, 0.08, -0.07], "d": [1, -0.35, 0], "n": [0, -1, 0]}, "vestL": {"c": [-0.02, -0.36, 0.1], "d": [0.2, -1, 0], "n": [0.3, 0, 1]}}),
 }
-for w, a in RIFLES.items(): json.dump(rifle(w, a["sec"], a, rack=a["rack"]), open(f"{D}/{w}.json", "w"), indent=1)
+STANCE = {"ak74": {"R": [0.05, -0.18, 0.02]}, "saiga": {"R": [0.05, -0.18, 0.02]}, "mp5": {"R": [0.05, -0.08, 0.02]}}   # the rifles' shoulders: bladed, left elbow bent, the right hand close under the eye
+for w, a in RIFLES.items(): json.dump({**rifle(w, a["sec"], a, rack=a["rack"]), "shoulders": [0.06, 0.36, -0.30, -30], "shoulderOff": STANCE[w]}, open(f"{D}/{w}.json", "w"), indent=1)
 # the pistols: both hands on the grip, the left wrapping the right; reload drops the mag free
 def pistol(w, sec, a):
     k = sec / 1.7
