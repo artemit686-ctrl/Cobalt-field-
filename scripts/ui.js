@@ -1,4 +1,5 @@
 import { MAPS, MODES } from "./lib/match.js";
+import EMOTES from "./lib/data/emotes.yml";
 import SHOP from "./lib/data/shop.yml";
 import { SKINS, SKIN_ORDER } from "./lib/skins.js";
 import { RANKS, rankOf, skinRank } from "./lib/ranks.js";
@@ -208,6 +209,11 @@ export default function render(ctx, player) {
     const n = ctx.place.players?.length ?? 1;
     let h = `<div style="position:fixed;inset:0;pointer-events:none;font-family:inherit;color:#f3ead8;text-shadow:0 1px 3px #000">`;
     h += lobbyBoard(ctx, player, s);
+    { // ЭМОЦИИ (creator's ask): the corner button, then a grid of every emote; only here in the metro
+      h += `<button id="lb-emo" onclick="sendAction('emote', { menu: ${!s.emoteMenu} })" style="pointer-events:auto;touch-action:manipulation;position:absolute;left:14px;top:236px;background:${s.emoteMenu ? "oklch(0.62 0.12 75 / 0.9)" : "#0a1430ee"};border:1px solid #9fb4e0aa;color:#f3ead8;font-family:inherit;font-size:13px;font-weight:800;letter-spacing:1px;padding:7px 12px">😀 ЭМОЦИИ</button>`;
+      if (s.emoteMenu) h += `<div style="pointer-events:auto;position:absolute;left:14px;top:278px;width:min(330px,60vw);max-height:calc(100vh - 300px);overflow:auto;display:grid;grid-template-columns:repeat(4,1fr);gap:5px;background:#0d1a3aee;border:2px solid #e8eef8;padding:7px">${EMOTES.map((e) => `<button onclick="sendAction('emote', { k: '${e.k}' })" style="touch-action:manipulation;background:${s.emote?.k === e.k ? "oklch(0.45 0.16 30 / 0.95)" : "#0a1430ee"};border:1px solid #9fb4e0aa;color:#f3ead8;font-family:inherit;padding:5px 2px;display:flex;flex-direction:column;align-items:center;gap:2px"><span style="font-size:22px;line-height:1">${e.icon}</span><span style="font-size:8px;font-weight:800;letter-spacing:.5px;white-space:nowrap">${e.name}</span></button>`).join("")}</div>`;
+      if (s.emote) { const E = EMOTES.find((x) => x.k === s.emote.k); if (E) h += `<div style="position:absolute;left:50%;bottom:22vh;transform:translateX(-50%);background:#0d2a6bcc;border:1px solid #e8eef8;padding:4px 12px;font-size:12px;font-weight:800">${E.icon} ${E.name} · сдвинься, чтобы закончить</div>`; }
+    }
     { // ТОЧКА (creator's ask): the centre dot aims at the board's buttons; over one it turns gold and says what it does
       const hk = s.boardHover, aa = s.aimAssist === false ? "ВЫКЛ" : s.aimAssist === "max" ? "999 🔥" : "ВКЛ";
       const NAME = { skins: "🎨 СКИНЫ", aim: `🎯 ПОМОЩЬ В ПРИЦЕЛЕ: ${aa}`, pads: "⚙ НАСТРОИТЬ КНОПКИ", keys: "⌨ КЛАВИШИ", range: "🔫 НА СТРЕЛЬБИЩЕ", knife: s.knifeOff ? "🔪 ДОСТАТЬ НОЖ" : "🔪 УБРАТЬ НОЖ" };
