@@ -34,6 +34,150 @@ b-w:
   primitive: {kind: scripted, params: {d: 6, h: 3, ruined: true, w: 7}, script: scripts/gen/building.js}
   rotation: 90
   tags: [building]
+crate-main-0:
+  feetPosition: {x: -12, y: {terrain: 0}, z: 24}
+  id: crate-main-0
+  physics: static
+  primitive: {kind: scripted, params: {kind: crate, s: 1.2}, script: scripts/gen/village-props.js}
+  rotation: 0
+  tags: [cover-hard, crate]
+  visibleRange: {max: 90}
+crate-main-0b:
+  feetPosition: {x: -10.85, y: {terrain: 0}, z: 24.2}
+  id: crate-main-0b
+  physics: static
+  primitive: {kind: scripted, params: {kind: crate, s: 0.8}, script: scripts/gen/village-props.js}
+  rotation: 0
+  tags: [cover-hard, crate]
+  visibleRange: {max: 90}
+crate-main-1:
+  feetPosition: {x: -19, y: {terrain: 0}, z: 17}
+  id: crate-main-1
+  physics: static
+  primitive: {kind: scripted, params: {kind: crate, s: 1}, script: scripts/gen/village-props.js}
+  rotation: 37
+  tags: [cover-hard, crate]
+  visibleRange: {max: 90}
+crate-main-10:
+  feetPosition: {x: -22, y: {terrain: 0}, z: 0}
+  id: crate-main-10
+  physics: static
+  primitive: {kind: scripted, params: {kind: crate, s: 1}, script: scripts/gen/village-props.js}
+  rotation: 10
+  tags: [cover-hard, crate]
+  visibleRange: {max: 90}
+crate-main-10b:
+  feetPosition: {x: -20.85, y: {terrain: 0}, z: 0.2}
+  id: crate-main-10b
+  physics: static
+  primitive: {kind: scripted, params: {kind: crate, s: 0.8}, script: scripts/gen/village-props.js}
+  rotation: 80
+  tags: [cover-hard, crate]
+  visibleRange: {max: 90}
+crate-main-11:
+  feetPosition: {x: 22, y: {terrain: 0}, z: -2}
+  id: crate-main-11
+  physics: static
+  primitive: {kind: scripted, params: {kind: crate, s: 1}, script: scripts/gen/village-props.js}
+  rotation: 47
+  tags: [cover-hard, crate]
+  visibleRange: {max: 90}
+crate-main-2:
+  feetPosition: {x: 14, y: {terrain: 0}, z: 24}
+  id: crate-main-2
+  physics: static
+  primitive: {kind: scripted, params: {kind: crate, s: 1}, script: scripts/gen/village-props.js}
+  rotation: 74
+  tags: [cover-hard, crate]
+  visibleRange: {max: 90}
+crate-main-2b:
+  feetPosition: {x: 15.15, y: {terrain: 0}, z: 24.2}
+  id: crate-main-2b
+  physics: static
+  primitive: {kind: scripted, params: {kind: crate, s: 0.8}, script: scripts/gen/village-props.js}
+  rotation: 16
+  tags: [cover-hard, crate]
+  visibleRange: {max: 90}
+crate-main-3:
+  feetPosition: {x: -4, y: {terrain: 0}, z: 4}
+  id: crate-main-3
+  physics: static
+  primitive: {kind: scripted, params: {kind: crate, s: 1.2}, script: scripts/gen/village-props.js}
+  rotation: 21
+  tags: [cover-hard, crate]
+  visibleRange: {max: 90}
+crate-main-4:
+  feetPosition: {x: 5, y: {terrain: 0}, z: -4}
+  id: crate-main-4
+  physics: static
+  primitive: {kind: scripted, params: {kind: crate, s: 1}, script: scripts/gen/village-props.js}
+  rotation: 58
+  tags: [cover-hard, crate]
+  visibleRange: {max: 90}
+crate-main-4b:
+  feetPosition: {x: 6.15, y: {terrain: 0}, z: -3.8}
+  id: crate-main-4b
+  physics: static
+  primitive: {kind: scripted, params: {kind: crate, s: 0.8}, script: scripts/gen/village-props.js}
+  rotation: 32
+  tags: [cover-hard, crate]
+  visibleRange: {max: 90}
+crate-main-5:
+  feetPosition: {x: -8, y: {terrain: 0}, z: -20}
+  id: crate-main-5
+  physics: static
+  primitive: {kind: scripted, params: {kind: crate, s: 1}, script: scripts/gen/village-props.js}
+  rotation: 5
+  tags: [cover-hard, crate]
+  visibleRange: {max: 90}
+crate-main-6:
+  feetPosition: {x: 9, y: {terrain: 0}, z: -22}
+  id: crate-main-6
+  physics: static
+  primitive: {kind: scripted, params: {kind: crate, s: 1.2}, script: scripts/gen/village-props.js}
+  rotation: 42
+  tags: [cover-hard, crate]
+  visibleRange: {max: 90}
+crate-main-6b:
+  feetPosition: {x: 10.15, y: {terrain: 0}, z: -21.8}
+  id: crate-main-6b
+  physics: static
+  primitive: {kind: scripted, params: {kind: crate, s: 0.8}, script: scripts/gen/village-props.js}
+  rotation: 48
+  tags: [cover-hard, crate]
+  visibleRange: {max: 90}
+crate-main-7:
+  feetPosition: {x: -6, y: {terrain: 0}, z: 36}
+  id: crate-main-7
+  physics: static
+  primitive: {kind: scripted, params: {kind: crate, s: 1}, script: scripts/gen/village-props.js}
+  rotation: 79
+  tags: [cover-hard, crate]
+  visibleRange: {max: 90}
+crate-main-8:
+  feetPosition: {x: 7, y: {terrain: 0}, z: 38}
+  id: crate-main-8
+  physics: static
+  primitive: {kind: scripted, params: {kind: crate, s: 1}, script: scripts/gen/village-props.js}
+  rotation: 26
+  tags: [cover-hard, crate]
+  visibleRange: {max: 90}
+crate-main-8b:
+  feetPosition: {x: 8.15, y: {terrain: 0}, z: 38.2}
+  id: crate-main-8b
+  physics: static
+  primitive: {kind: scripted, params: {kind: crate, s: 0.8}, script: scripts/gen/village-props.js}
+  rotation: 64
+  tags: [cover-hard, crate]
+  visibleRange: {max: 90}
+crate-main-9:
+  feetPosition: {x: 0, y: {terrain: 0}, z: -38}
+  id: crate-main-9
+  physics: static
+  primitive: {kind: scripted, params: {kind: crate, s: 1.2}, script: scripts/gen/village-props.js}
+  rotation: 63
+  tags: [cover-hard, crate]
+  visibleRange: {max: 90}
 hq:
   feetPosition: {x: 0, y: 5.770806293272449e-12, z: -4}
   id: hq
