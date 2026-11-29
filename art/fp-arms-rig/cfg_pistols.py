@@ -41,3 +41,11 @@ for w in ("pm", "glock"):
         if isinstance(k[1], dict) and k[1].get("p") == "magL" and "o" not in k[1]: k[1]["o"] = [0, -0.004, 0]
     json.dump(c, open(f"{w}.json", "w"), indent=1)
 print("ok4")
+# pass 4: the left hand opens to a flat palm just before the mag seats (wrapped fingertips met the grip frame)
+for w in ("pm", "glock"):
+    c = json.load(open(f"{w}.json")); r = c["clips"]["reload"]
+    r["Lf"] = [k for k in r["Lf"] if not (0.85 < k[0] < 1.2)] + [[0.88, "magg"], [0.96, "flat"], [1.15, "flat"]]
+    r["Lf"].sort(key=lambda k: k[0])
+    c["clips"]["inspect"]["L"] = [[0, Z], [0.3, [-0.004, -0.003, 0, 0, 0, 0]], [2.68, [-0.004, -0.003, 0, 0, 0, 0]], [2.8, Z]]
+    json.dump(c, open(f"{w}.json", "w"), indent=1)
+print("ok5")
