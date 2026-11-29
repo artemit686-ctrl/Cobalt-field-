@@ -734,6 +734,7 @@ function runCmd(ctx, raw) {
   const CHEAT = ["ammo", "infammo", "sv_infinite_ammo", "god", "heal", "hp", "give", "money", "aim", "bot", "bot_add", "bot_kick", "kickbot"];
   conSay(s, "] " + line);
   if (CHEAT.includes(cmd) && !cheatsOk) return conSay(s, "читы только в одиночной игре (sv_cheats 0)");
+  if (["bot", "bot_add"].includes(cmd) && !isSolo(ctx) && ctx.world.mode !== "dev") return conSay(s, "боты только в одиночной игре"); // creator rule: no bots in multiplayer
   const flag = (cur) => (arg == null ? !cur : arg === "1" || arg === "on");
   switch (cmd) {
     case "help": return conSay(s, TG_HINT());
