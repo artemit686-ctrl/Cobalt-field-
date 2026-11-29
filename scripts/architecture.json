@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "basedOnSpecVersion": 500,
-  "updatedAt": "2026-11-29T10:38:54.002Z",
+  "basedOnSpecVersion": 512,
+  "updatedAt": "2026-11-29T10:57:42.322Z",
   "summary": "Cobalt Field is a multiplayer first-person team shooter with a shared metro lobby, shared combat maps, ephemeral solo bot arenas and a firing range. world.config.yaml enters players through the lobby; fps.js owns player combat and progression, referee.js/bots.js run matches, and ui.js presents the HUD, shop, menus and touch controls. Weapon presentation combines fps.js first-person rigs with shared third-person helpers and authored weapon assets.",
   "scriptPaths": [],
   "places": [
@@ -60,7 +60,7 @@
     "places/lobby/sim.js samples riders as doors close and writes place.state.board {id,map,mode,at,riders,online}; fps.js consumes fresh events per rider and routes solo visitors to <map>-solo or groups to shared combat maps.",
     "scripts/ui.js board/menu actions write player.state.sel; go → scripts/fps.js goFight selects map/mode, routes range to range-solo, and opens selected solo/shared arena.",
     "scripts/lib/data/combat.yml and shop.yml → fps.js weapon stats/handling and ui.js buy categories; pkm, obrez and ksvk are included in inventory, shops and HUD/drop labels.",
-    "fps.js per-weapon RIFLES viewmodel definitions → first-person gun/mag models and reload animation; authored assets/configs live under art/weapons and art/fp-arms-rig.",
+    "fps.js per-weapon RIFLES viewmodel definitions → first-person gun/mag models and reload animation; authored assets/configs live under art/weapons and art/fp-arms-rig; pkm, obrez and ksvk now point to v2 rigs.",
     "scripts/lib/hold.js LONG_TP and showWeapon → player/bot third-person gun child; pkm, obrez and ksvk share this mapping with scripts/lib/extras.js drop presentation and skins.",
     "fps.js hitscan → extras.hitCover for tagged cover from scripts/gen/sandbags.js, which lowers rows after damage; referee round setup → extras.mendCovers restores rows.",
     "fps.js console help emits the creator's Telegram URL; scripts/ui.js escapes console lines then renders https://t.me links as clickable external anchors."
@@ -73,7 +73,7 @@
     "scripts/gen/props.js wall kind and perimeter-wall objects in main/main-solo - merged slab/cap/inside pilasters form perimeter runs; trim and wreck/barrel details vary by LOD.",
     "scripts/gen/mirage-kit.js - reusable dusty-town architecture and streetscape for mirage and mirage-solo, varied by structure/placement.",
     "scripts/gen/metro-kit.js - procedural station/train geometry and colliders reused by lobby placements; train animation and track placement vary.",
-    "art/fp-arms-rig/build.py and make_cfgs.py with cfg_*.py/per-gun JSON - generate weapon-specific first-person arms and animations; AK74/MP5/Saiga gain close-reach shoulder pose/offsets, while PKM/KSVK configs tune reload and inspect hand poses."
+    "art/fp-arms-rig/build.py, make_cfgs.py, cfg_*.py and per-gun JSON - generate weapon-specific first-person arms/animations; recent PKM, Obrez and KSVK v2 rigs adjust hand paths to avoid barrel/receiver penetration, with KSVK's flat support palm."
   ],
   "probableOrphans": [
     "scripts/gen/rifle.js - procedural third-person rifle geometry has no active caller; player/bot children use authored weapon models.",
@@ -87,7 +87,7 @@
     "Lobby train state is place.state.trains; boarding events are place.state.board and fps.js consumes them by timestamp per player. Train IDs, rider-sign child IDs and scene track directions must stay aligned.",
     "Damage feedback contract: fps.js, bots.js and grenade.js write victim.state.hitAt/hitDmg and where applicable hitFrom; hitDmg is actual HP lost. lastBy carries killer/weapon and badges into referee feed/UI.",
     "Keep weapon IDs aligned across combat.yml, shop.yml, fps.js, extras.js, UI, hold.js and authored assets; sniper and ksvk are scoped, obrez is semi-auto multi-pellet, and only sniper has a bolt-cycle timer.",
-    "art/fp-arms-rig/build.py applies clip shL offsets on top of SHOFF, then iteratively resolves arm/gun penetration for up to six rounds with a 4 mm clearance threshold; cfg_pkm.py and cfg_ksvk.py also customize reload/inspect poses."
+    "art/fp-arms-rig/build.py applies clip shL offsets on top of SHOFF, then iteratively resolves arm/gun penetration for up to six rounds with a 4 mm clearance threshold; cfg_pkm.py and cfg_ksvk.py tune reload/hand poses, and fps.js uses the matching v2 model IDs for PKM/Obrez/KSVK."
   ],
-  "basedOnManifest": "9f20ccba1a27ce0e2233dbe1cdb71ecc0c433f04762937223c3e741e11df55ec"
+  "basedOnManifest": "9227e1e78fb57835f102fd91fc911cc216152610062efdd936b3b7f4ffa5f94a"
 }
