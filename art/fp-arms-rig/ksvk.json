@@ -3,9 +3,9 @@
  "body": "/workspace/fprig/909c85dadbfcb63e2e2b23cdf7aa73ef82b15ad9c0e314d177165e2f4a3632ec.glb",
  "mag": "/workspace/fprig/1a9723b73daa2b1e2859c3f2bb0ce72e754f928201045b04004f597327e6fc67.glb",
  "hip": [
-  0.24,
-  -0.08,
-  0.78
+  0.13,
+  -0.1,
+  0.42
  ],
  "old": {
   "L": [
@@ -1654,9 +1654,16 @@
   }
  },
  "shoulders": [
-  0.18,
-  0.42,
-  -0.4,
+  0.06,
+  0.36,
+  -0.32,
   -30
- ]
+ ],
+ "shoulderOff": {
+  "R": [
+   0.05,
+   -0.18,
+   0.02
+  ]
+ }
 }
