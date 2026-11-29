@@ -3,6 +3,7 @@
 // Mode and map: scripts/lib/match.js (mode = place.state.mode, set by the player who picks it).
 import C from "./lib/data/combat.yml";
 import { MODES, mapOf, modeOf, isSolo } from "./lib/match.js";
+import { mendCovers } from "./lib/extras.js";
 export const cadence = "200ms";
 const FREEZE_MS = 15000; // her pick: 15 s to buy before each bomb round
 const other = (t) => (t === "blue" ? "red" : "blue");
@@ -30,6 +31,8 @@ function startRound(ctx, fresh) {
   if (s.mode === "bomb") s.bomb = { state: "carried", carrier: null, at: null, prog: 0, dprog: 0, target: ctx.random() < 0.5 ? "A" : "B" };
   else s.bomb = null;
   if (ctx.place.objects["bomb-c4"]) ctx.destroy("bomb-c4");
+  mendCovers(ctx); // РАЗРУШАЕМЫЕ МЕШКИ: every wall whole again
+  for (const d of ctx.query({ tags: ["drop"], center: { x: 0, y: 0, z: 0 }, radius: 600 })) ctx.destroy(d.id); // last round's guns off the ground
 }
 function endRound(ctx, w, why) {
   const s = ctx.place.state;

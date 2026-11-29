@@ -1,3 +1,4 @@
+import { dropWeapon } from "./lib/extras.js";
 import { knock, standUp, pushOf } from "./lib/ragdoll.js";
 import { holdBones, gunChild, GUN_AT, showWeapon } from "./lib/hold.js";
 import { hurt } from "./lib/armor.js";
@@ -167,6 +168,7 @@ export function update(ctx, dt) {
     if (b.state.hp <= 0) {
       b.state.dead = true; b.state.deaths = (b.state.deaths ?? 0) + 1; b.state.killedBy = b.state.lastBy ?? null;
       knock(b); // limp, thrown along the killing shot
+      dropWeapon(ctx, b.feetPosition, b.state.weapon ?? "m4"); // ДРОП: his gun stays where he fell
       m.respawnAt = now + B.respawnMs; b.velocity = { x: 0, y: 0, z: 0 }; m.vSet = false; continue;
     }
     if (b.state.hitAt && b.state.hitAt !== m.seenHit) { m.seenHit = b.state.hitAt; m.hurtAt = now; if (b.state.hp < 45 && m.plan !== "cover") { m.plan = "cover"; m.goal = null; } }
