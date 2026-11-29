@@ -642,36 +642,6 @@ lobby-194:
   material: {color: oklch(0.36 0.06 55), roughness: 0.85}
   physics: none
   primitive: {depth: 0.06, height: 0.45, kind: box, width: 2.2}
-lobby-195:
-  feetPosition: {x: -6, y: -0.6, z: -7.6}
-  id: lobby-195
-  material: {color: oklch(0.2 0.01 250), roughness: 0.8}
-  physics: static
-  primitive: {depth: 2.9, height: 0.4, kind: box, width: 19}
-lobby-196:
-  feetPosition: {x: -6, y: -0.2, z: -9}
-  id: lobby-196
-  material: {color: oklch(0.38 0.11 255), metalness: 0.5, roughness: 0.45}
-  physics: static
-  primitive: {depth: 0.1, height: 2.6, kind: box, width: 19}
-lobby-197:
-  feetPosition: {x: -6, y: 2.4, z: -7.6}
-  id: lobby-197
-  material: {color: oklch(0.6 0.02 250), metalness: 0.6, roughness: 0.4}
-  physics: static
-  primitive: {depth: 2.9, height: 0.35, kind: box, width: 19}
-lobby-198:
-  feetPosition: {x: -13.5, y: -0.2, z: -6.199999999999999}
-  id: lobby-198
-  material: {color: oklch(0.38 0.11 255), metalness: 0.5, roughness: 0.45}
-  physics: static
-  primitive: {depth: 0.1, height: 2.6, kind: box, width: 3.4}
-lobby-199:
-  feetPosition: {x: -13.5, y: 0.9, z: -6.18}
-  id: lobby-199
-  material: {color: oklch(0.75 0.06 200), emissive: "#8fd8ff", emissiveIntensity: 0.25, roughness: 0.1}
-  physics: none
-  primitive: {depth: 0.04, height: 0.9, kind: box, width: 2.6}
 lobby-2:
   feetPosition: {x: 0, y: -1.5, z: -7.6}
   id: lobby-2
@@ -684,90 +654,12 @@ lobby-20:
   material: {color: oklch(0.22 0.02 50), roughness: 1}
   physics: none
   primitive: {depth: 2.4, height: 0.12, kind: box, width: 0.25}
-lobby-200:
-  feetPosition: {x: -8.5, y: -0.2, z: -6.199999999999999}
-  id: lobby-200
-  material: {color: oklch(0.38 0.11 255), metalness: 0.5, roughness: 0.45}
-  physics: static
-  primitive: {depth: 0.1, height: 2.6, kind: box, width: 3.4}
-lobby-201:
-  feetPosition: {x: -8.5, y: 0.9, z: -6.18}
-  id: lobby-201
-  material: {color: oklch(0.75 0.06 200), emissive: "#8fd8ff", emissiveIntensity: 0.25, roughness: 0.1}
-  physics: none
-  primitive: {depth: 0.04, height: 0.9, kind: box, width: 2.6}
-lobby-202:
-  feetPosition: {x: -3.5, y: -0.2, z: -6.199999999999999}
-  id: lobby-202
-  material: {color: oklch(0.38 0.11 255), metalness: 0.5, roughness: 0.45}
-  physics: static
-  primitive: {depth: 0.1, height: 2.6, kind: box, width: 3.4}
-lobby-203:
-  feetPosition: {x: -3.5, y: 0.9, z: -6.18}
-  id: lobby-203
-  material: {color: oklch(0.75 0.06 200), emissive: "#8fd8ff", emissiveIntensity: 0.25, roughness: 0.1}
-  physics: none
-  primitive: {depth: 0.04, height: 0.9, kind: box, width: 2.6}
-lobby-204:
-  feetPosition: {x: 1.5, y: -0.2, z: -6.199999999999999}
-  id: lobby-204
-  material: {color: oklch(0.38 0.11 255), metalness: 0.5, roughness: 0.45}
-  physics: static
-  primitive: {depth: 0.1, height: 2.6, kind: box, width: 3.4}
-lobby-205:
-  feetPosition: {x: 1.5, y: 0.9, z: -6.18}
-  id: lobby-205
-  material: {color: oklch(0.75 0.06 200), emissive: "#8fd8ff", emissiveIntensity: 0.25, roughness: 0.1}
-  physics: none
-  primitive: {depth: 0.04, height: 0.9, kind: box, width: 2.6}
-lobby-206:
-  feetPosition: {x: -15.5, y: -0.2, z: -7.6}
-  id: lobby-206
-  material: {color: oklch(0.38 0.11 255), metalness: 0.5, roughness: 0.45}
-  physics: static
-  primitive: {depth: 2.9, height: 2.6, kind: box, width: 0.1}
-lobby-207:
-  feetPosition: {x: 3.5, y: -0.2, z: -7.6}
-  id: lobby-207
-  material: {color: oklch(0.38 0.11 255), metalness: 0.5, roughness: 0.45}
-  physics: static
-  primitive: {depth: 2.9, height: 2.6, kind: box, width: 0.1}
-lobby-208:
-  feetPosition: {x: -6, y: -0.35, z: -7.6}
-  id: lobby-208
-  material: {color: oklch(0.3 0.02 60), roughness: 0.9}
-  physics: static
-  primitive: {depth: 2.7, height: 0.12, kind: box, width: 18.8}
-lobby-209:
-  feetPosition: {x: -11, y: -0.23, z: -8.6}
-  id: lobby-209
-  material: {color: oklch(0.35 0.08 25), roughness: 0.8}
-  physics: static
-  primitive: {depth: 0.5, height: 0.45, kind: box, width: 3.6}
 lobby-21:
   feetPosition: {x: -5.800000000000011, y: -1.2, z: -7.6}
   id: lobby-21
   material: {color: oklch(0.22 0.02 50), roughness: 1}
   physics: none
   primitive: {depth: 2.4, height: 0.12, kind: box, width: 0.25}
-lobby-210:
-  feetPosition: {x: -6, y: -0.23, z: -8.6}
-  id: lobby-210
-  material: {color: oklch(0.35 0.08 25), roughness: 0.8}
-  physics: static
-  primitive: {depth: 0.5, height: 0.45, kind: box, width: 3.6}
-lobby-211:
-  feetPosition: {x: -1, y: -0.23, z: -8.6}
-  id: lobby-211
-  material: {color: oklch(0.35 0.08 25), roughness: 0.8}
-  physics: static
-  primitive: {depth: 0.5, height: 0.45, kind: box, width: 3.6}
-lobby-212:
-  feetPosition: {x: -15.6, y: 0.2, z: -7.6}
-  id: lobby-212
-  material: {color: "#ffe9b0", emissive: "#ffd27a", emissiveIntensity: 2}
-  physics: none
-  primitive: {depth: 0.4, height: 0.25, kind: box, width: 0.05}
 lobby-213:
   feetPosition: {x: 20, y: 0, z: 2.2}
   id: lobby-213
@@ -1405,10 +1297,6 @@ lobby-99:
   material: {color: oklch(0.22 0.02 50), roughness: 1}
   physics: none
   primitive: {depth: 2.4, height: 0.12, kind: box, width: 0.25}
-lobby-carlight:
-  feetPosition: {x: -6, y: 1.6, z: -7.6}
-  id: lobby-carlight
-  light: {color: "#cfe6ff", distance: 9, intensity: 3, kind: point}
 lobby-lamp--20:
   feetPosition: {x: -20, y: 4.6, z: 0}
   id: lobby-lamp--20
