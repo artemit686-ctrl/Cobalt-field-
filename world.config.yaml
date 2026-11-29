@@ -2,7 +2,7 @@
 name: "Cobalt Field"
 description: ""
 camera: templates/camera.js#camera
-lighting: scripts/lighting.js
+# lighting: scripts/lighting.js
 defaultPlace: main
 engine:
   behaviors:
