@@ -151,7 +151,7 @@ export function tick(ctx) {
     if (s.mode === "bomb") bombTick(ctx, now);
     else { const loser = s.tickets.blue <= 0 ? "blue" : s.tickets.red <= 0 ? "red" : null; if (loser) endRound(ctx, other(loser), "у противника кончились жизни"); }
   } else if (s.phase === "ending" && now >= s.endAt) {
-    if (s.wins[s.winner] >= M.roundsToWin) { s.phase = "over"; s.waitSince = now; }
+    if (s.wins[s.winner] >= M.roundsToWin || (M.maxRounds && s.wins.blue + s.wins.red >= M.maxRounds)) { s.phase = "over"; s.waitSince = now; } // creator: bomb mode is 12 rounds at most; 7 wins it, 6:6 is a draw
     else startRound(ctx, false);
   }
 }

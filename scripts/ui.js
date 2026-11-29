@@ -173,7 +173,7 @@ export default function render(ctx, player) {
     <div style="font-size:22px;font-weight:800;letter-spacing:2px">${wins[me]}<span style="opacity:.5"> : </span>${wins[them]}</div>
     <div style="font-size:11px;color:${EN}">${side(them)} · ОНИ</div>
     <div style="font-size:18px;font-weight:800;min-width:52px;text-align:center;color:${P.bomb?.state === "planted" ? "#ff5a3a" : "#f3ead8"}">${P.bomb?.state === "planted" ? "💣 " : ""}${clock}</div></div>
-    <div style="position:absolute;top:58px;left:50%;transform:translateX(-50%);font-size:11px;opacity:.75;text-align:center">РАУНД ${P.round ?? 1} · ДО ${M.roundsToWin} ПОБЕД · ЗАКЛАДКА БОМБЫ</div>`;
+    <div style="position:absolute;top:58px;left:50%;transform:translateX(-50%);font-size:11px;opacity:.75;text-align:center">РАУНД ${Math.min(M.maxRounds ?? 99, (wins[me] ?? 0) + (wins[them] ?? 0) + (phase === "ending" || phase === "over" ? 0 : 1))} / ${M.maxRounds ?? "∞"} · ДО ${M.roundsToWin} ПОБЕД · ЗАКЛАДКА БОМБЫ</div>`;
   else h += `<div style="position:absolute;top:10px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;background:#1a160fcc;padding:6px 12px;border:1px solid #c8b08a55">
     <div style="text-align:right"><div style="font-size:11px;color:${AL}">АЛЬФА · ${tk[me]}</div>${bar(tk[me], AL, true)}</div>
     <div style="font-size:22px;font-weight:800;letter-spacing:2px">${wins[me]}<span style="opacity:.5"> : </span>${wins[them]}</div>
@@ -234,7 +234,7 @@ export default function render(ctx, player) {
   h += `<div style="position:absolute;left:14px;top:${62}px;font-size:12px;display:flex;flex-direction:column;gap:3px">${feed.map((f) => `<div style="background:#000a;padding:2px 7px"><span style="color:${f.kt === me ? AL : EN}">${f.k}</span> ${f.head ? "⌖" : "▸"} <span style="color:${f.vt === me ? AL : EN}">${f.v}</span></div>`).join("")}</div>`;
   // banners
   const banner = (big, small, c = "#f3ead8") => `<div style="position:absolute;left:0;right:0;top:32%;text-align:center"><div style="display:inline-block;background:#120f0add;border-top:2px solid ${c};border-bottom:2px solid ${c};padding:12px 40px"><div style="font-size:34px;font-weight:800;letter-spacing:3px;color:${c}">${big}</div><div style="font-size:14px;opacity:.85;margin-top:4px">${small}</div></div></div>`;
-  if (phase === "over") h += banner(wins[me] > wins[them] ? "МАТЧ ВЫИГРАН" : "МАТЧ ПРОИГРАН", `${wins[me]} : ${wins[them]} · новый матч через ${Math.max(0, Math.ceil((P.waitSince + 8000 - now) / 1000))} с`, wins[me] > wins[them] ? AL : EN);
+  if (phase === "over") h += banner(wins[me] === wins[them] ? "НИЧЬЯ" : wins[me] > wins[them] ? "МАТЧ ВЫИГРАН" : "МАТЧ ПРОИГРАН", `${wins[me]} : ${wins[them]} · новый матч через ${Math.max(0, Math.ceil((P.waitSince + 8000 - now) / 1000))} с`, wins[me] > wins[them] ? AL : EN);
   else if (phase === "ending") h += banner(P.winner === me ? "РАУНД ЗА НАМИ" : "РАУНД ПОТЕРЯН", `${P.why ? P.why + " · " : ""}счёт ${wins[me]} : ${wins[them]}`, P.winner === me ? AL : EN);
   if (s.dead) h += `<div style="position:absolute;left:0;right:0;top:58%;text-align:center;font-size:18px;color:#ff8a6a">УБИТ${s.killedBy ? ` · ${s.killedBy.name}` : ""}${M.respawn === false && phase === "live" ? `<div style="font-size:13px;opacity:.8;margin-top:4px">вернёшься в следующем раунде</div>` : ""}</div>`;
   if (bombMode) h += econHud(ctx, P, s, now);
