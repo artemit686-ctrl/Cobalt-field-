@@ -218,6 +218,10 @@ button{font-family:"Russo",sans-serif!important;font-weight:400!important;letter
  background-image:linear-gradient(180deg,#ffffff14,#0000 40%,#00000059),url(${STEEL})!important;background-size:100% 100%,180px 180px!important;background-blend-mode:normal,overlay!important;
  border-radius:0!important;clip-path:polygon(7px 0,calc(100% - 7px) 0,100% 7px,100% calc(100% - 7px),calc(100% - 7px) 100%,7px 100%,0 calc(100% - 7px),0 7px);
  box-shadow:inset 0 1px 0 #ffffff26,inset 0 -2px 0 #0000008c,inset 0 0 0 1px #0000004d!important;text-shadow:0 1px 0 #000,0 -1px 0 #ffffff1a!important;transition:transform .06s,filter .06s}
+div[style*="#c8b08a"],div[style*="#15120c"],div[style*="#1a160f"],div[style*="#12161f"],div[style*="#0d0b08"]{border-radius:0!important;
+ background-image:linear-gradient(180deg,#ffffff0d,#0000 30%,#00000040),url(${STEEL})!important;background-size:100% 100%,220px 220px!important;background-blend-mode:normal,overlay!important;
+ clip-path:polygon(6px 0,calc(100% - 6px) 0,100% 6px,100% calc(100% - 6px),calc(100% - 6px) 100%,6px 100%,0 calc(100% - 6px),0 6px);box-shadow:inset 0 1px 0 #ffffff1f,inset 0 0 0 1px #00000066!important}
+div[style*="#c8b08a"] b,div[style*="letter-spacing:2px"],div[style*="letter-spacing:1px"]{font-family:"Russo",sans-serif}
 button:active{transform:translateY(1px);filter:brightness(1.25)}
 button[id^="pad-"]{clip-path:polygon(30% 0,70% 0,100% 30%,100% 70%,70% 100%,30% 100%,0 70%,0 30%)}
 button[id^="pad-"]:active{transform:translate(-50%,-50%) scale(.95)!important}
