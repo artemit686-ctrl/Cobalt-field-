@@ -51,8 +51,8 @@ pop sand burst=16..24 life=.6..1.1 v=<%n|0,1,0>*(1.5..3)+sdir()*(.8..1.6)+up(1) 
 pop dust burst=5..8 life=1..1.8 v=sdir()*.6+up(.4) size=.4..0.7 acc=buoy(.2)+drag(1.5) col=<.6,.53,.42> a=0>.15:.4>.7:.2>0 sz=$size*(.6>1.8) rot=spin(.2) r=sprite(smoke-puff,alpha)`;
 // РАЗРУШАЕМЫЕ ЯЩИКИ (creator 2026-11-29: «делай 5 ... на всех картах»): a crate, pallet stack or barrel takes bullets,
 // throws chips at every hit and bursts at its hp; a new round stands it again (mendCovers). hp is her pick: ~6 rifle hits a crate
-export const PROP_HP = { crate: 180, pallets: 240, barrel: 260, drum: 260 };
-const propKind = (id) => { const m = String(id ?? "").match(/(crate|pallets|barrel|drum)/); return m ? m[1] : null; };
+export const PROP_HP = { crate: 180, pallets: 240, barrel: 260, drum: 260, door: 150, pane: 1 }; // ДВЕРИ И ОКНА В ДЕРЕВНЕ (creator 2026-11-29): a door ~4 rifle hits, glass the first
+const propKind = (id) => { const m = String(id ?? "").match(/(crate|pallets|barrel|drum|door|pane)/); return m ? m[1] : null; };
 const CHIPS = `fx
 pop chip burst=10..16 life=.6..1.2 v=<%n|0,1,0>*(2..4)+sdir()*(1..2)+up(1.5) size=.03..0.08 spin=-9..9 acc=grav()+drag(.8) col=<.55,.42,.27> a=1>.8:1>0 sz=$size rot=$age*$spin floor=stick r=sprite(stalk,alpha,velocity,.02)
 pop dust burst=3..5 life=.6..1 v=sdir()*.5+up(.3) size=.2..0.35 acc=buoy(.2)+drag(1.5) col=<.5,.44,.36> a=0>.2:.35>.7:.15>0 sz=$size*(.6>1.6) rot=spin(.2) r=sprite(smoke-puff,alpha)`;
@@ -63,7 +63,14 @@ pop dust burst=8..12 life=1.4..2.4 v=sdir()*1.2+up(.6) size=.6..1.1 acc=buoy(.25
 export function hitProp(ctx, t, dmg, pos, n) {
   const k = propKind(t.id); if (!k || t.state?.broken) return false;
   t.state.pdmg = (t.state.pdmg ?? 0) + dmg;
-  const metal = k === "barrel" || k === "drum";
+  const metal = k === "barrel" || k === "drum", glass = k === "pane";
+  if (glass) { // the pane goes at the first hit: shards out along the shot, a bright tinkle
+    t.state.broken = true; t.state.phys0 = t.physics?.body ?? "static"; t.visible = false; t.physics = "none";
+    const P = ctx.place.state; P.brokenProps = [...(P.brokenProps ?? []).filter((x) => x !== t.id), t.id];
+    ctx.emit("fx", { position: pos, script: SHARDS, params: { n: n ?? { x: 0, y: 1, z: 0 } } });
+    ctx.emit("playSound", { clip: "cdn/moodboard-realistic-gritty/sfx-window-glass-shatter-bullet.mp3", position: pos, volume: 0.9, pitch: 0.9 + ctx.random() * 0.2, maxDistance: 60 });
+    return true;
+  }
   if (t.state.pdmg < PROP_HP[k]) {
     ctx.emit("fx", { position: pos, script: metal ? STRIKE_SPARK : CHIPS, params: { n: n ?? { x: 0, y: 1, z: 0 } } });
     ctx.emit("playSound", { clip: metal ? "cdn/moodboard-realistic-gritty/sfx-bullet-impact-metal-barrel-ping.mp3" : "cdn/moodboard-realistic-gritty/sfx-bullet-impact-wood-crate-splinter.mp3", position: pos, volume: 0.6, pitch: 0.9 + ctx.random() * 0.2, maxDistance: 50 });
@@ -77,6 +84,9 @@ export function hitProp(ctx, t, dmg, pos, n) {
   ctx.emit("shake", { target: t.id, intensity: 0.2, duration: 0.1 });
   return true;
 }
+const SHARDS = `fx
+pop shard burst=26..36 life=.6..1.2 v=<%n|0,1,0>*-1*(1.5..3)+sdir()*(1..2.5)+up(1) size=.02..0.06 spin=-12..12 acc=grav()+drag(.4) col=<.75,.85,.9> a=.9>.6:.9>0 sz=$size rot=$age*$spin floor=stick r=sprite(stalk,alpha,velocity,.03)
+pop glint burst=8..12 life=.15..0.3 v=sdir()*(2..4) size=.03..0.05 col=hdr(3,3.2,3.4) a=1>0 sz=$size r=sprite(ember,add)`;
 const STRIKE_SPARK = `fx
 pop spark burst=8..14 life=.15..0.35 v=<%n|0,1,0>*(3..6)+sdir()*2 size=.015..0.03 acc=grav()*.5 col=hdr(4,2.6,1) a=1>0 sz=$size r=sprite(ember,add,velocity,.03)`;
 const DENT = `fx
