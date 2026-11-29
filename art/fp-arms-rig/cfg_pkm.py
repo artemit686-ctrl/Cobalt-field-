@@ -23,10 +23,12 @@ cfg["clips"]["inspect"]["gun"] = [[0, _Z], [0.12, [0.004, -0.005, 0.004, -2, -2,
 
 # reload tail: seat the box, swing out to the right, close the feed cover from ABOVE, rack, back under the handguard
 _L = [k for k in cfg["clips"]["reload"]["L"] if k[0] <= 2.79]
-_L += [[2.86, {"p": "magL", "o": [0.08, 0.06, 0.0]}], [2.98, {"p": "slapL", "o": [0.06, 0.07, 0.0]}], [3.07, {"p": "slapL"}], [3.15, {"p": "slapL", "o": [0.05, 0.06, 0.0]}],
-       [3.30, {"p": "rackL", "o": [0.03, 0.04, -0.01]}], [3.42, {"p": "rackL"}], [3.58, {"p": "rackL", "o": [0, 0, 0.07]}], [3.70, {"p": "rackL", "o": [0.04, 0.04, 0.06]}],
+_L += [[2.86, {"p": "magL", "o": [0.08, 0.06, 0.0]}], [2.98, {"p": "slapL", "o": [0.06, 0.12, 0.0]}], [3.07, {"p": "slapL"}], [3.15, {"p": "slapL", "o": [0.05, 0.12, 0.0]}],
+       [3.30, {"p": "rackL", "o": [0.03, 0.08, -0.01]}], [3.42, {"p": "rackL"}], [3.58, {"p": "rackL", "o": [0, 0, 0.07]}], [3.70, {"p": "rackL", "o": [0.04, 0.1, 0.06]}],
        [3.86, {"p": "foreL", "o": [0.0, -0.1, 0.06]}], [4.09, [0, -0.008, 0.01, 0, -4, 3]], [4.3364, _Z], [4.5, _Z]]
 cfg["clips"]["reload"]["L"] = _L
+_P = cfg["clips"]["reload"]["poleL"]
+cfg["clips"]["reload"]["poleL"] = [k for k in _P if k[0] < 2.7] + [[2.86, [0, -0.1, 0.05]], [3.05, [-0.1, 0.3, 0.0]], [3.7, [-0.1, 0.3, 0.0]], [4.0, [0, 0, 0]], [4.5, [0, 0, 0]]]   # elbow up and out: the forearm crosses OVER the receiver to the right-side handle
 cfg["shoulders"] = [0.08, 0.2, -0.42, -35]   # bladed stance: left elbow bent ~135°, right ~88°
 json.dump(cfg, open(f"{D}/pkm.json", "w"), indent=1)
 print("pkm ok")

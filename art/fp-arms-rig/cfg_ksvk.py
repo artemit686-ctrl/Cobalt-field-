@@ -9,10 +9,10 @@ A = dict(sec=3.8, rack="over",
          body="909c85dadbfcb63e2e2b23cdf7aa73ef82b15ad9c0e314d177165e2f4a3632ec", mag="1a9723b73daa2b1e2859c3f2bb0ce72e754f928201045b04004f597327e6fc67",
          hip=[0.14, -0.19, 0.6],
          poses={"gripR": {"c": [0.02, -0.095, 0.025], "d": [0, -0.34, -0.94], "n": [-1, 0, 0]},
-                "foreL": {"c": [0.0, -0.051, -0.24], "d": [0.5, 0.0, -0.86], "n": [0, 1, 0]},   # flat palm under the fore-end, fingers forward-right up its side, wrist straight
+                "foreL": {"c": [0.0, -0.056, -0.24], "d": [0.5, 0.0, -0.86], "n": [0, 1, 0]},   # flat palm under the fore-end, fingers forward-right up its side, wrist straight
                 "magL": g["common"]([0.0, -0.13, 0.165]),
                 "slapL": {"c": [0.0, -0.19, 0.165], "d": [0.3, 0, -1], "n": [0, 1, 0]},
-                "rackL": {"c": [0.088, 0.028, 0.30], "d": [0, 0.25, -0.97], "n": [-1, 0, 0]},
+                "rackL": {"c": [0.094, 0.028, 0.30], "d": [0, 0.25, -0.97], "n": [-1, 0, 0]},
                 "vestL": {"c": [-0.12, -0.2, 0.25], "d": [0.2, -1, 0], "n": [0.3, 0, 1]}})
 cfg = g["rifle"]("ksvk", A["sec"], A, rack=A["rack"])
 
@@ -28,5 +28,12 @@ _L += [[2.64, {"p": "rackL", "o": [0.05, -0.15, 0.0]}], [2.7291, {"p": "rackL", 
        [3.1091, {"p": "rackL", "o": [0.04, 0.0, 0.06]}], [3.25, {"p": "rackL", "o": [0.06, -0.16, -0.1]}], [3.36, {"p": "foreL", "o": [0.08, -0.08, 0.12]}],
        [3.4545, [0, -0.008, 0.01, 0, -4, 3]], [3.6618, _Z], [3.8, _Z]]
 R["L"] = _L
+R["poleL"] = [k for k in R["poleL"] if k[0] < 2.5] + [[2.75, [-0.05, -0.25, 0.05]], [3.15, [-0.05, -0.25, 0.05]], [3.8, [0, 0, 0]]]   # elbow dropped while the hand works behind the grip
+
+# inspect: softer roll for the big scope, and the mag check reaches BELOW the trigger guard, not through it
+I = cfg["clips"]["inspect"]
+I["gun"] = [[t, [v[0], v[1], v[2], v[3], v[4], v[5] * 0.7]] for t, v in I["gun"]]
+I["L"] = [k for k in I["L"] if k[0] < 1.9] + [[1.9, [0, 0, 0, 0, 0, 0]], [1.98, [0, -0.07, 0.03, 0, 0, 0]], [2.06, {"p": "magL", "o": [-0.02, -0.12, -0.05]}]] + [k for k in I["L"] if k[0] >= 2.15 and k[0] <= 2.54] + \
+    [[2.64, {"p": "magL", "o": [-0.02, -0.12, -0.05]}], [2.76, [0, -0.07, 0.03, 0, 0, 0]], [2.95, [0, 0, 0, 0, 0, 0]], [3.2, [0, 0, 0, 0, 0, 0]]]
 cfg["shoulders"] = [0.08, 0.36, -0.42, -30]
 json.dump(cfg, open(f"{D}/ksvk.json", "w"), indent=1); print("ksvk ok")
