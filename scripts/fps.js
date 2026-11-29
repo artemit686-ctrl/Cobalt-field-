@@ -86,7 +86,7 @@ const FP = { // each weapon in the creator's camo arms (art/fp-arms-rig, one con
   glock: { id: "/cdn/value.955d06e2420379f0752557e17a82c42bd050f15c6a92727d28765fc7e8282aca.glb", offset: [0, -0.883, 0] },
   pkm: { id: "/cdn/value.6bf64a8cc66b77dd681fba70f206385b85db4e759420a37672cf123498b99f7f.glb", offset: [0, -0.818, 0] }, // ПКМ (art/fp-arms-rig/cfg_pkm.py): left hand works the box, racks the handle, 4.5 s
   obrez: { id: "/cdn/value.c6cccdd323db7208449d9d3e512f227bce6a46690ea7e306a2084aee20223bc8.glb", offset: [0, -0.911, 0] }, // ОБРЕЗ (art/fp-arms-rig/cfg_obrez.py): break-open reload, 2.4 s
-  ksvk: { id: "/cdn/value.aa226dcbfac527c8ea16dd166e29fb97317dceb3ff868c78f6ce6dfef2c59b12.glb", offset: [0.07, -0.88, -0.1] }, // КСВК 12.7 (art/fp-arms-rig/cfg_ksvk.py): bullpup, box behind the grip, 3.8 s
+  ksvk: { id: "/cdn/value.aa226dcbfac527c8ea16dd166e29fb97317dceb3ff868c78f6ce6dfef2c59b12.glb", offset: [0, -0.813, 0] }, // КСВК 12.7 (art/fp-arms-rig/cfg_ksvk.py): bullpup, box behind the grip, 3.8 s
   sniper: { id: "/cdn/value.15a4b8636d45ed83db20100dbb57a20bdc5fd8424400ddc4d87cac8073050337.glb", offset: [0.004, -0.718, 0.0806] }, // its bolt is a bone: the "bolt" clip runs it after each shot
 };
 const INSPECT_MS = { pm: 2800, glock: 2800 };
@@ -515,6 +515,8 @@ RIFLES.saiga = LONG({ id: "/cdn/value.5131c0305599c330889de47fd36d8618ed8373c9d6
 RIFLES.pkm = LONG({ id: "/cdn/value.c1aa7ba3276db2d3f91a497e1fcd4a6aeda023a8c921fd18e338d30195cf7041.glb", offset: [-0.011, -0.137, -0.171] }, { id: "/cdn/value.309242ed664c9bd6ef2c858c9b21bd77657eea7a7529cdbaf091d520fd7cc146.glb", offset: [0.052, -0.16, -0.127] }, [0, 0.1, -0.174], [0, 0.042, -0.783]); // ПКМ (art/weapons/pkm)
 RIFLES.obrez = LONG({ id: "/cdn/value.2bd99819ad94208402bd9eb2cf65a1c1ba0b783e8faf33970d930cbf063f1b6c.glb", offset: [0, -0.107, -0.133] }, { id: "/cdn/value.5c23455365778861a09f3bc474bac62e902bde94e1ef49ec4715557de5f27d9e.glb", offset: [0, 0.021, -0.097] }, [0, 0.059, -0.04], [0, 0.032, -0.37]); // ОБРЕЗ (art/weapons/obrez)
 RIFLES.ksvk = LONG({ id: "/cdn/value.909c85dadbfcb63e2e2b23cdf7aa73ef82b15ad9c0e314d177165e2f4a3632ec.glb", offset: [0.017, -0.164, -0.333] }, { id: "/cdn/value.1a9723b73daa2b1e2859c3f2bb0ce72e754f928201045b04004f597327e6fc67.glb", offset: [0, -0.171, 0.17] }, [0, 0.135, 0.347], [0, 0.03, -1.115]); // КСВК (art/weapons/ksvk)
+// the three new guns' arms were rigged around their own eye point (art/fp-arms-rig/<w>.json hip): the gun stands there, or the shoulders and the eye disagree
+RIFLES.pkm.HIP = { x: 0.165, y: -0.185, depth: 0.38 }; RIFLES.obrez.HIP = { x: 0.12, y: -0.092, depth: 0.3 }; RIFLES.ksvk.HIP = { x: 0.14, y: -0.19, depth: 0.6 };
 const VM_KICK = { m4: { push: 1, flip: 1, snap: 1 }, ak74: { push: 1.2, flip: 1.15, snap: 0.9 }, mp5: { push: 0.65, flip: 0.7, snap: 1.35 },
   saiga: { push: 1.9, flip: 1.6, snap: 0.75 }, pm: { push: 0.8, flip: 2.2, snap: 1.2 }, glock: { push: 0.75, flip: 2, snap: 1.25 }, sniper: { push: 1, flip: 1, snap: 0.8 },
   pkm: { push: 1.3, flip: 0.9, snap: 0.85 }, obrez: { push: 2.4, flip: 2.2, snap: 0.6 }, ksvk: { push: 1.6, flip: 1.4, snap: 0.6 } };
