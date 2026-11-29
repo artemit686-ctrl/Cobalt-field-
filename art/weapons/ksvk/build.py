@@ -143,7 +143,11 @@ box("scope_rail_shim", (0, 0.27, SZ - 0.03), (0.012, 0.03, 0.004), BLACK, bev=0.
 box("mag_body", (0, -0.165, -0.085), (0.054, 0.17, 0.15), BLACK, grp="mag", bev=0.006)
 for s in (-1, 1):
     for i in range(3): box("mag_rib", (s * 0.0275, -0.165, -0.06 - i * 0.03), (0.004, 0.15, 0.006), BLACK, grp="mag", bev=0.0015)
-    box("mag_window", (s * 0.0272, -0.21, -0.07), (0.002, 0.03, 0.08), PORT, grp="mag", bev=0)
+    box("mag_window", (s * 0.0272, -0.165, -0.07), (0.002, 0.13, 0.085), PORT, grp="mag", bev=0)
+    for i in range(5):   # the fat 12.7 rounds seen through the witness window, tips forward
+        zz = -0.04 - i * 0.016
+        box("win_case", (s * 0.0276, -0.18, zz), (0.002, 0.09, 0.012), BRASS, grp="mag", bev=0.0008)
+        box("win_tip", (s * 0.0276, -0.118, zz), (0.002, 0.034, 0.008), TIP, grp="mag", bev=0.0008)
     for i in range(5): box("mag_count", (s * 0.0282, -0.19, -0.035 - i * 0.016), (0.001, 0.008, 0.002), STEEL2, grp="mag", bev=0)
 box("mag_floor", (0, -0.165, -0.165), (0.06, 0.18, 0.012), STEEL, grp="mag", bev=0.003)
 box("mag_floor_tab", (0, -0.258, -0.16), (0.03, 0.012, 0.012), STEEL, grp="mag", bev=0.002)
