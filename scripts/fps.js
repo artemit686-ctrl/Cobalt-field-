@@ -762,7 +762,7 @@ export function update(ctx, dt) {
     if (B && B.at !== m.boarded && ctx.now() - B.at < 4000 && B.riders?.includes(ctx.self.id)) {
       m.boarded = B.at;
       ctx.emit("screenFlash", { color: "#000000", duration: 0.9, intensity: 1 }, { audience: { player: ctx.self.id } });
-      s.sel = { ...(s.sel ?? {}), map: B.map, mode: "tdm3", online: !!B.online, page: null };
+      s.sel = { ...(s.sel ?? {}), map: B.map, mode: B.mode ?? "tdm3", online: !!B.online, page: null };
       goFight(ctx);
     }
     return;

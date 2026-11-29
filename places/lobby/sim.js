@@ -1,9 +1,18 @@
 // ЛОББИ: two metro trains (creator's ask, 2026-11-29), one per track. Each rolls in from one tunnel,
 // stands at the platform, leaves into the other, then comes back the other way.
-// Each train is a route: south → КОМПАУНД, north → ДЕПО. Stand at its doors when they close and it takes you there:
+// Each arrival rolls a random map and mode (shown on the board in ui.js). Stand at its doors when they close and it takes you there:
 // two or more riders go online together, one rider goes to the map's solo copy with bots.
 // Her numbers: hidden 25 s, in 7 s, standing 12 s, out 7 s; the north train runs ~25 s behind the south.
 import { animate } from "builtin/tween";
+import MAPS from "../../scripts/lib/data/maps.yml";
+import MODES from "../../scripts/lib/data/modes.yml";
+// КУДА: each arrival rolls a fresh route: any fighting map (not the range), any mode; МИРАЖ only takes БОМБА (creator's ask, 2026-11-29)
+function roll(ctx) {
+  const maps = Object.keys(MAPS).filter((k) => MAPS[k]?.ready && !MAPS[k]?.hidden);
+  const map = maps[Math.floor(ctx.random() * maps.length)];
+  const modes = MAPS[map].bombOnly ? ["bomb"] : MODES.order;
+  return { map, mode: modes[Math.floor(ctx.random() * modes.length)] };
+}
 export const cadence = "250ms";
 const FAR = 85, HIDE = 25, IN = 7, STAND = 12, OUT = 7;
 const TRAINS = [
@@ -29,14 +38,14 @@ function run(ctx, T, now) {
     if (tr.visible === false) tr.visible = true;
     animate(ctx, tr, { "feetPosition.x": 0 }, { duration: IN, easing: "easeOutCubic" });
     ctx.emit("playSound", { clip: SND.arrive, position: at, volume: 0.9, maxDistance: 80 });
-    st[T.id] = { ...t, phase: "in", until: now + IN * 1000 };
+    st[T.id] = { ...t, ...roll(ctx), phase: "in", until: now + IN * 1000 };
   } else if (t.phase === "in") {
     ctx.emit("screenShake", { intensity: 0.08, duration: 0.4 }, { audience: { nearby: at, radius: 14 } });
     st[T.id] = { ...t, phase: "stand", until: now + STAND * 1000 };
   } else if (t.phase === "stand") {
     // ПОСАДКА: whoever stands at this train's doors when they close rides it into the fight (creator's ok, 2026-11-29)
     const sz = Math.sign(T.z), riders = (ctx.place.players ?? []).filter((p) => { const f = p.feetPosition; return f && Math.abs(f.x) < 27 && f.z * sz > 3.6 && f.z * sz < 6.2; }).map((p) => p.id);
-    if (riders.length) ctx.place.state.board = { id: T.id, map: T.map, at: now, riders, online: riders.length > 1 };
+    if (riders.length) ctx.place.state.board = { id: T.id, map: t.map ?? T.map, mode: t.mode ?? "tdm3", at: now, riders, online: riders.length > 1 };
     ctx.emit("playSound", { clip: SND.chime, position: at, volume: 0.8, maxDistance: 60 });
     ctx.emit("playSound", { clip: SND.depart, position: at, volume: 0.9, maxDistance: 80 });
     animate(ctx, tr, { "feetPosition.x": to }, { duration: OUT, easing: "easeInCubic" });
