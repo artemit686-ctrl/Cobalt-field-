@@ -12,7 +12,7 @@ A = dict(sec=3.8, rack="over",
                 "foreL": {"c": [0.0, -0.056, -0.24], "d": [0.5, 0.0, -0.86], "n": [0, 1, 0]},   # flat palm under the fore-end, fingers forward-right up its side, wrist straight
                 "magL": g["common"]([0.0, -0.13, 0.165]),
                 "slapL": {"c": [0.0, -0.19, 0.165], "d": [0.3, 0, -1], "n": [0, 1, 0]},
-                "rackL": {"c": [0.094, 0.028, 0.30], "d": [0, 0.25, -0.97], "n": [-1, 0, 0]},
+                "rackL": {"c": [0.099, 0.028, 0.30], "d": [0, 0.25, -0.97], "n": [-1, 0, 0]},
                 "vestL": {"c": [-0.12, -0.2, 0.25], "d": [0.2, -1, 0], "n": [0.3, 0, 1]}})
 cfg = g["rifle"]("ksvk", A["sec"], A, rack=A["rack"])
 
