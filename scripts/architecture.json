@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "basedOnSpecVersion": 701,
-  "updatedAt": "2026-11-29T15:28:00.427Z",
+  "basedOnSpecVersion": 715,
+  "updatedAt": "2026-11-29T15:45:53.585Z",
   "summary": "Cobalt Field is a multiplayer first-person team shooter with a shared Cobalt metro lobby, shared combat maps, ephemeral solo bot arenas and a firing range. Players enter through the lobby; fps.js owns player combat and interactions, while referee.js and bots.js run matches, with shared soldier and weapon-handling code serving player and bot bodies.",
   "scriptPaths": [],
   "places": [
@@ -41,7 +41,7 @@
     "scripts/lib/match.js - exports MAPS, MODES, mapKey, mapOf, modeOf, isSolo, seat; scripts/lib/ragdoll.js exports pushOf, knock, standUp.",
     "scripts/lib/fx.js - exports MUZZLE, BOT_MUZZLE, TRACER, DUST, STRIKE, GUN_SND_NEW, GUN_SND, GUN_PITCH, GUN_VOL, GUN_TAIL, SND.",
     "scripts/ui.js - exports padDown, padUp, padGrab, padMove, padDrop, padSet, default; ui/nametag.js exports default.",
-    "scripts/lib/hold.js - exports GUN_AT, GUN_BONE, HANDS, handsFor, handReach, holdBones, M4_MODEL, M4_MAG, SNIPER_TP, AK_TP, PISTOL_TP, LONG_TP; scripts/player.js exports onInput, update; scripts/humanoid-locomotion.js exports sit, onInput, …"
+    "scripts/lib/hold.js - exports GUN_AT, GUN_BONE, HANDS, handsFor, handReach, holdBones, M4_MODEL, M4_MAG, SNIPER_TP, AK_TP, PISTOL_TP, LONG_TP; scripts/player.js exports onInput, update; scripts/humanoid-locomotion.js exports sit, onInput."
   ],
   "ownership": [
     "scripts/fps.js - owns player weapon/ammo inventory, recoil/reload/fire, bomb inventory/money/shop/armor/nade selection, hitscan, respawn/travel, console, XP/ranks/daily tasks and lobby emotes/knife suppression; creates/collects weapon drops.",
@@ -55,8 +55,8 @@
   ],
   "flows": [
     "world.config.yaml defaultPlace lobby and templates/player.js → fps.js onSpawn/update: fresh visits start in the metro; fps.js routes players there when needed; engine.behaviors → arrival.js onArrive/onLeave.",
-    "world.config.yaml player → templates/player.js → humanoid-locomotion.js, player.js and fps.js; configured actions/axes drive movement, combat, console, touch, menu and bench interactions; player.js writes player.state.crouch and pad input …",
-    "places/lobby/sim.js reads maps.yml/modes.yml and selects an allowed ready map/mode for each train arrival; place.state.trains stores train phase/route and shared turn, then it writes place.state.board {id,map,mode,at,riders,online}; player…",
+    "world.config.yaml player → templates/player.js → humanoid-locomotion.js, player.js and fps.js; configured actions/axes drive movement, combat, console, touch, menu and bench interactions; player.js writes player.state.crouch and pad input for ui.js.",
+    "places/lobby/sim.js reads maps.yml/modes.yml and selects an allowed ready map/mode for each train arrival; place.state.trains stores train phase/route and shared turn, then it writes place.state.board {id,map,mode,at,riders,online}; player state receives the rider's board selection.",
     "lobby board face button regions → fps.js panelAim intersects player input ray; pressed use/fire dispatches skins, touch editing, key settings, range travel or knife toggle; ui.js reflects board/menu state.",
     "scripts/ui.js lobby emote button/grid → emote action; fps.js accepts it only inLobby, resolves scripts/lib/data/emotes.yml and sets player.state.emote plus character animation; camera.js reads that state for third-person emote view.",
     "lobby bench proximity in fps.js → player.state.nearBench → scripts/ui.js contextual СЕСТЬ button or B action → fps.js reserves a free bench seat, adjusts player model/position and starts bench emote; leave/death releases reservation.",
@@ -74,7 +74,7 @@
     "scripts/gen/building.js, sandbags.js and props.js - compound buildings, tagged cover walls, battlefield props and perimeter wall runs reused across main/main-solo; placement, rotation and LOD vary.",
     "scripts/gen/mirage-kit.js - reusable dusty-town architecture and streetscape for mirage and mirage-solo, varied by structure/placement.",
     "scripts/gen/metro-kit.js - procedural station/train geometry and colliders reused by lobby placements; train animation and track placement vary.",
-    "art/fp-arms-rig/build.py, make_cfgs.py, cfg_<gun>.py and per-gun JSON - generate weapon-specific first-person rigs varied by offsets, poses and reload/inspect tracks; build.py lifts dark sleeve/glove materials for visibility, while HAND_TUNED in make_cfgs.py skips hand-authored AK-74/MP5/Saiga JSON.",
+    "art/fp-arms-rig/build.py, make_cfgs.py, cfg_<gun>.py and per-gun JSON - generate weapon-specific first-person rigs varied by offsets, poses and reload/inspect tracks; cfg_pistols.py tunes PM/Glock grip and reload magazine reaches, cfg_obrez.py tunes Obrez pose/reload, and build.py lifts sleeve/glove linear colors by 0.045/0.04 with sheen 0.06.",
     "scripts/lib/hold.js HANDS - per-weapon third-person hand reaches reused by player, combat bots and console targets; grip positions vary by weapon, with paired-grip pistol offsets and custom long-gun handguard positions."
   ],
   "probableOrphans": [
@@ -86,10 +86,10 @@
   "migrationNotes": [
     "scripts/lib/data/maps.yml and modes.yml are runtime/selection sources; mirage is bombOnly, range is hidden from random/map selection and routes to places/range-solo with no online twin; the range minimap queries dummy targets defensively.",
     "Lobby is shared, not solo; preserve alignment between board anchor, lobby spawn, tracks/door zones, sim boarding test and UI guidance. Knife hits shove but never deal damage; knifeOff suppresses view and swing.",
-    "Lobby train IDs, rider-sign child IDs, scene track directions and board face ray/button bounds must align with fps.js and sim.js; place.state.trains sequences turns and place.state.board is per-rider/board data.",
+    "Lobby train IDs, rider-sign child IDs, scene track directions and board face ray/button bounds must align with fps.js and sim.js; place.state.trains sequences turns and place.state.board is per-rider/board data. The duty-woman scene placement is terrain-anchored with quaternion rotation/scale; scripts/npc-duty.js still uses state.homeYaw.",
     "Player and attendant bench seating share <benchId>:<0|1|2> among three offsets [-0.72,0,0.72]; player emote and attendant state.benchSeat both count as occupied; transfers/departures must release reservations.",
-    "Third-person gun children attach to Spine2 using GUN_BONE; hold.js hand offsets are in gun-local coordinates (-z toward muzzle), and crouch locomotion adds its M4-tuned nudge relative to each weapon's own left-hand reach. Keep weapon state aligned across body and view rigs.",
-    "Console targets use tags cbot/dummy/soldier and team dummy; fps.js allows bot commands only in solo or world.mode dev, caps them at 10, and recognizes cbot in hit targeting. art/fp-arms-rig/build.py lifts only sleeve/glove-named textures to target linear means 0.10/0.085, sets roughness 0.7 and sheen 0.2, and marks processed images lifted; preserve this generator-side, idempotent pass."
+    "Third-person gun children attach to Spine2 using GUN_BONE; hold.js hand offsets are in gun-local coordinates (-z toward muzzle), and crouch locomotion adds its M4-tuned nudge relative to each weapon's own left-hand reach. Keep weapon state in sync when changing models.",
+    "Console targets use tags cbot/dummy/soldier and team dummy; fps.js allows bot commands only in solo or world.mode dev, caps them at 10, and recognizes cbot in hit targeting. art/fp-arms-rig/build.py only lifts sleeve/glove materials; current lift factors are 0.045/0.04 with 0.06 sheen, and PM/Glock/Obrez reload reaches are per-gun authored."
   ],
-  "basedOnManifest": "d23b912489ce9377c61e6d009c1ffffc09c6b869750d74f88dda092c32fd5865"
+  "basedOnManifest": "e392ec1e62b57bf3b964be8a9a13a0d2aa9f855af3df2e4ea11edc1a8eaa7932"
 }
