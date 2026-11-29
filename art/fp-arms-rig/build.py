@@ -316,6 +316,58 @@ if os.environ.get("NOSOLVE") is None:
         if nm in SH and gR and nm != CFG["rest"]["R"]: SH[nm] = {**gR, "f": [list(SH[nm]["f"][0])] + [list(r) for r in gR["f"][1:]]}
     if "fore2" in SH and CFG["rest"]["L"] == "fore":
         s0 = SH["fore"]; SH["fore2"] = {**s0, "f": [[max(0, a - 6) for a in r] if i in (1, 2) else r for i, r in enumerate(s0["f"])]}
+
+# ---------- keep every frame out of the gun: where a hand sinks, its target is pushed out along the surface normal (smoothed, a few rounds)
+SIDEB = {}
+for k, S in SIDES.items():
+    bb = arm.data.bones[S["shoulder"]]; SIDEB[k] = {bone_short(bb.name)} | {bone_short(c.name) for c in bb.children_recursive}
+def sdn(Ts, p, lim=0.05):
+    best = (lim, None)
+    for T in Ts:
+        loc, nrm, idx, dist = T.find_nearest(p, lim)
+        if loc is None: continue
+        if (p - loc).dot(nrm) < 0 and sum(parity(T, p, d) for d in DIRS) >= 2: dist = -dist
+        if dist < best[0]: best = (dist, nrm.normalized())
+    return best
+def frame_depth():
+    lo, hi = GBOX; Gi = (pg.matrix @ pg.bone.matrix_local.inverted()).inverted()
+    dg = bpy.context.evaluated_depsgraph_get(); out = {"L": (0, None), "R": (0, None)}
+    for p, bn, bs in arm_verts(dg):
+        q = Gi @ p
+        if not all(lo[i] <= q[i] <= hi[i] for i in range(3)): continue
+        d, nr = sdn(GUNBVH, q)
+        if nr is None or d >= 0: continue
+        k = "L" if bn in SIDEB["L"] else "R"
+        if -d > out[k][0]: out[k] = (-d, nr)
+    return out
+_lo, _hi = bounds(PARTS); GBOX = (_lo - Vector((0.01,) * 3), _hi + Vector((0.01,) * 3))
+def resolve_clip(name, N):
+    F = range(1, N + 2); base = {"L": {}, "R": {}}
+    for f in F:
+        sc.frame_set(f)
+        for k in ("L", "R"): base[k][f] = TGT[k].location.copy()
+    corr = {k: {f: Vector() for f in F} for k in ("L", "R")}; touched = False
+    for rnd in range(4):
+        add = {k: {} for k in ("L", "R")}; worst = 0
+        for f in F:
+            sc.frame_set(f)
+            for k in ("L", "R"):
+                if touched: TGT[k].location = base[k][f] + corr[k][f]
+            bpy.context.view_layer.update()
+            for k, (d, nr) in frame_depth().items():
+                worst = max(worst, d)
+                if d > 0.003: add[k][f] = nr * (d + 0.003)
+        print(f"RESOLVE {name} round {rnd} worst={worst*1000:.1f}mm frames={sum(len(v) for v in add.values())}")
+        if not any(add.values()): break
+        touched = True
+        for k in ("L", "R"):
+            for f in F:   # spread each push over its neighbours so the hand eases out and back
+                v = Vector()
+                for g, w in ((f - 3, .25), (f - 2, .5), (f - 1, .85), (f, 1), (f + 1, .85), (f + 2, .5), (f + 3, .25)):
+                    if g in add[k] and add[k][g].length * w > v.length: v = add[k][g] * w
+                corr[k][f] += v
+            for f in F:
+                TGT[k].location = base[k][f] + corr[k][f]; TGT[k].keyframe_insert("location", frame=f)
 arm.animation_data_create()
 ACT = {}
 for name, C in CFG["clips"].items():
@@ -339,6 +391,7 @@ for name, C in CFG["clips"].items():
             pp.location = b(v[:3]); pp.keyframe_insert("location", frame=fr(t))
             q = Rb(*(list(v[3:6]) + [0, 0, 0])[:3]).to_quaternion(); pp.rotation_quaternion = q; pp.keyframe_insert("rotation_quaternion", frame=fr(t))
     sc.frame_start, sc.frame_end = 1, N + 1
+    if os.environ.get("NORESOLVE") is None: resolve_clip(name, N)
     bpy.ops.object.select_all(action="DESELECT"); arm.select_set(True); bpy.context.view_layer.objects.active = arm
     bpy.ops.object.mode_set(mode="POSE"); bpy.ops.pose.select_all(action="SELECT")
     bpy.ops.nla.bake(frame_start=1, frame_end=N + 1, only_selected=True, visual_keying=True, clear_constraints=False, use_current_action=True, bake_types={"POSE"})
