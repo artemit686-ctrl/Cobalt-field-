@@ -1,4 +1,116 @@
 # spawn-scene v2 yaml x0z0
+crate-depo-0:
+  feetPosition: {x: -18, y: {terrain: 0}, z: 15}
+  id: crate-depo-0
+  physics: static
+  primitive: {kind: scripted, params: {kind: crate, s: 1.2}, script: scripts/gen/village-props.js}
+  rotation: 0
+  tags: [cover-hard, crate]
+  visibleRange: {max: 90}
+crate-depo-0b:
+  feetPosition: {x: -16.85, y: {terrain: 0}, z: 15.2}
+  id: crate-depo-0b
+  physics: static
+  primitive: {kind: scripted, params: {kind: crate, s: 0.8}, script: scripts/gen/village-props.js}
+  rotation: 0
+  tags: [cover-hard, crate]
+  visibleRange: {max: 90}
+crate-depo-1:
+  feetPosition: {x: -25, y: {terrain: 0}, z: 9}
+  id: crate-depo-1
+  physics: static
+  primitive: {kind: scripted, params: {kind: crate, s: 1}, script: scripts/gen/village-props.js}
+  rotation: 37
+  tags: [cover-hard, crate]
+  visibleRange: {max: 90}
+crate-depo-2:
+  feetPosition: {x: 20, y: {terrain: 0}, z: 19}
+  id: crate-depo-2
+  physics: static
+  primitive: {kind: scripted, params: {kind: crate, s: 1}, script: scripts/gen/village-props.js}
+  rotation: 74
+  tags: [cover-hard, crate]
+  visibleRange: {max: 90}
+crate-depo-2b:
+  feetPosition: {x: 21.15, y: {terrain: 0}, z: 19.2}
+  id: crate-depo-2b
+  physics: static
+  primitive: {kind: scripted, params: {kind: crate, s: 0.8}, script: scripts/gen/village-props.js}
+  rotation: 16
+  tags: [cover-hard, crate]
+  visibleRange: {max: 90}
+crate-depo-3:
+  feetPosition: {x: 27, y: {terrain: 0}, z: 12}
+  id: crate-depo-3
+  physics: static
+  primitive: {kind: scripted, params: {kind: crate, s: 1.2}, script: scripts/gen/village-props.js}
+  rotation: 21
+  tags: [cover-hard, crate]
+  visibleRange: {max: 90}
+crate-depo-4:
+  feetPosition: {x: -5, y: {terrain: 0}, z: 2}
+  id: crate-depo-4
+  physics: static
+  primitive: {kind: scripted, params: {kind: crate, s: 1}, script: scripts/gen/village-props.js}
+  rotation: 58
+  tags: [cover-hard, crate]
+  visibleRange: {max: 90}
+crate-depo-4b:
+  feetPosition: {x: -3.85, y: {terrain: 0}, z: 2.2}
+  id: crate-depo-4b
+  physics: static
+  primitive: {kind: scripted, params: {kind: crate, s: 0.8}, script: scripts/gen/village-props.js}
+  rotation: 32
+  tags: [cover-hard, crate]
+  visibleRange: {max: 90}
+crate-depo-5:
+  feetPosition: {x: 6, y: {terrain: 0}, z: -3}
+  id: crate-depo-5
+  physics: static
+  primitive: {kind: scripted, params: {kind: crate, s: 1}, script: scripts/gen/village-props.js}
+  rotation: 5
+  tags: [cover-hard, crate]
+  visibleRange: {max: 90}
+crate-depo-6:
+  feetPosition: {x: 11, y: {terrain: 0}, z: -28}
+  id: crate-depo-6
+  physics: static
+  primitive: {kind: scripted, params: {kind: crate, s: 1.2}, script: scripts/gen/village-props.js}
+  rotation: 42
+  tags: [cover-hard, crate]
+  visibleRange: {max: 90}
+crate-depo-6b:
+  feetPosition: {x: 12.15, y: {terrain: 0}, z: -27.8}
+  id: crate-depo-6b
+  physics: static
+  primitive: {kind: scripted, params: {kind: crate, s: 0.8}, script: scripts/gen/village-props.js}
+  rotation: 48
+  tags: [cover-hard, crate]
+  visibleRange: {max: 90}
+crate-depo-7:
+  feetPosition: {x: -8, y: {terrain: 0}, z: 35}
+  id: crate-depo-7
+  physics: static
+  primitive: {kind: scripted, params: {kind: crate, s: 1}, script: scripts/gen/village-props.js}
+  rotation: 79
+  tags: [cover-hard, crate]
+  visibleRange: {max: 90}
+crate-depo-8:
+  feetPosition: {x: 9, y: {terrain: 0}, z: 38}
+  id: crate-depo-8
+  physics: static
+  primitive: {kind: scripted, params: {kind: crate, s: 1}, script: scripts/gen/village-props.js}
+  rotation: 26
+  tags: [cover-hard, crate]
+  visibleRange: {max: 90}
+crate-depo-8b:
+  feetPosition: {x: 10.15, y: {terrain: 0}, z: 38.2}
+  id: crate-depo-8b
+  physics: static
+  primitive: {kind: scripted, params: {kind: crate, s: 0.8}, script: scripts/gen/village-props.js}
+  rotation: 64
+  tags: [cover-hard, crate]
+  visibleRange: {max: 90}
 depo-barrier-0:
   feetPosition: {x: -26, y: {terrain: 0}, z: -50}
   id: depo-barrier-0
