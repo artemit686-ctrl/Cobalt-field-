@@ -56,6 +56,19 @@ function panelPress(ctx, k) {
   else if (k === "knife") s.knifeOff = !s.knifeOff;
   ctx.emit("playSound", { clip: "cdn/moodboard-realistic-gritty/sfx-metal-panel-button-press-click.mp3", position: ctx.self.feetPosition, volume: 0.6 }, { audience: { player: ctx.self.id } });
 }
+// СКАМЕЙКИ (creator's ask, 2026-11-29): sit on a metro bench, the eye goes third-person like an emote; moving stands you up
+const BENCH_REACH = 1.6; // her pick: a step from the seat
+function sitBench(ctx, id, now) {
+  const s = ctx.self.state, b = ctx.getObject(id); if (!b) return;
+  const bp = b.worldFeetPosition ?? b.feetPosition, me = ctx.self.feetPosition;
+  const x = bp.x + Math.max(-0.7, Math.min(0.7, me.x - bp.x)); // where along the bench you stood
+  ctx.self.feetPosition = { x, y: bp.y + 0.02, z: bp.z - 0.42 };
+  ctx.self.velocity = { x: 0, y: 0, z: 0 };
+  ctx.self.yaw = 0; // the sitter faces -z, away from the bench's back
+  s.emote = { k: "bench", until: 0 }; s.emoteMenu = false; s.turnTo = "none";
+  ctx.self.anim.emote = { clip: "cdn/clip-sit-loop.glb", loop: "loop", weight: 6, blendIn: 0.35 };
+  ctx.emit("playSound", { clip: "cdn/moodboard-realistic-gritty/sfx-wooden-bench-creak-sit-down.mp3", position: bp, volume: 0.6 });
+}
 // НОЖ: a swing in the metro; whoever it meets in front of you gets shoved, nobody gets hurt
 function knifeSwing(ctx, input) {
   const s = ctx.self.state, m = g(ctx), now = ctx.now();
@@ -734,6 +747,7 @@ export function onInput(ctx, input) {
     if ((s.boardHover ?? null) !== hk) { s.boardHover = hk; panelMark(ctx, m, hb); }
     if (hk && (input.pressed.use || input.pressed.fire)) { panelPress(ctx, hk); return; }
     if (input.pressed.pet) petFox(ctx);
+    if (input.pressed.bench && s.nearBench) sitBench(ctx, s.nearBench, now);
     if (input.pressed.pick) { const d = input.actionData?.pick ?? {}; if (d.aimAssist != null) s.aimAssist = d.aimAssist === "max" ? "max" : !!d.aimAssist; else s.sel = { ...(s.sel ?? {}), ...d }; }
     if (input.pressed.skin) { const d = input.actionData?.skin ?? {}; if (d.w && rankOf(s.xp ?? 0) >= skinRank(RANK_SKINS, d.k)) s.skins = { ...(s.skins ?? {}), [d.w]: d.k ?? null }; }
     if (input.pressed.go && s.sel?.map === "range") goFight(ctx);
@@ -872,6 +886,7 @@ export function update(ctx, dt) {
   if (ctx.self.anim.knife && now - (m.knifeSwing ?? 0) > 650) ctx.self.anim.knife = null;
   // the fox (Savi's body) near you: the ПОГЛАДИТЬ button shows; checked twice a second, written on change
   if (now >= (m.foxAt ?? 0)) { m.foxAt = now + 500; const near = ctx.query({ tags: ["helper"], radius: FOX_REACH }).length > 0; if (!!s.nearFox !== near) s.nearFox = near; }
+  if (now >= (m.benchAt ?? 0)) { m.benchAt = now + 400; let nb = null; if (inLobby(ctx) && s.emote?.k !== "bench") { const r = ctx.query({ tags: ["metro-kit"], radius: BENCH_REACH }).find((o) => String(o.id).includes("bench")); nb = r ? r.id : null; } if ((s.nearBench ?? null) !== nb) s.nearBench = nb; }
   // the main menu: opens on every fresh visit, the camera circling the compound, its music on this screen alone
   // НЕТ ГЛАВНОГО МЕНЮ (creator's ask, 2026-11-29): every fresh visit starts in the metro; the board there holds the settings
   if (s.menu !== false) s.menu = false;

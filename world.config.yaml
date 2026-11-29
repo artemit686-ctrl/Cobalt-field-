@@ -36,6 +36,11 @@ inputs:
         - f
       touch:
         button: false
+    bench:
+      keys:
+        - b
+      touch:
+        button: false
     holster:
       keys:
         - h
