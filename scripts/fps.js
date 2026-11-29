@@ -172,8 +172,8 @@ const FP = { // each weapon in the creator's camo arms (art/fp-arms-rig, one con
   ak74: { id: "/cdn/value.20418c9b37fe89f77fd873b7a8c7fae1bbb825bf53781bd71b92841192c63326.glb", offset: [0, -0.917, 0] },
   mp5: { id: "/cdn/value.2f5964fee716fd6c2b9428e59dc488a20abf6212160e9e2d4634776971fc6321.glb", offset: [0, -0.923, 0] },
   saiga: { id: "/cdn/value.2ed11e7532cc5baebe3239f1019cc246a0433c4c85858f3e1d3dfdb6dea48f29.glb", offset: [0, -0.917, 0] },
-  pm: { id: "/cdn/value.f9f98c0119536c6ec5b5f3b5cb9e5b0062e65081c2d262ca138f585052b94037.glb", offset: [0, -0.883, 0] },
-  glock: { id: "/cdn/value.955d06e2420379f0752557e17a82c42bd050f15c6a92727d28765fc7e8282aca.glb", offset: [0, -0.883, 0] },
+  pm: { id: "/cdn/value.d62d72a81a081a3143db717ebdaef7410ef93ecc9ba36f5f90c7a46043db61e4.glb", offset: [0, -0.9358, 0] },
+  glock: { id: "/cdn/value.0b9e49be83c99ef22569a06368ae5b13c58368908c038d028a9f900594ff7c0a.glb", offset: [0, -0.9358, 0] },
   pkm: { id: "/cdn/value.6bf64a8cc66b77dd681fba70f206385b85db4e759420a37672cf123498b99f7f.glb", offset: [0, -0.818, 0] }, // ПКМ (art/fp-arms-rig/cfg_pkm.py): left hand works the box, racks the handle, 4.5 s
   obrez: { id: "/cdn/value.c6cccdd323db7208449d9d3e512f227bce6a46690ea7e306a2084aee20223bc8.glb", offset: [0, -0.911, 0] }, // ОБРЕЗ (art/fp-arms-rig/cfg_obrez.py): break-open reload, 2.4 s
   ksvk: { id: "/cdn/value.aa226dcbfac527c8ea16dd166e29fb97317dceb3ff868c78f6ce6dfef2c59b12.glb", offset: [0, -0.813, 0] }, // КСВК 12.7 (art/fp-arms-rig/cfg_ksvk.py): bullpup, box behind the grip, 3.8 s
