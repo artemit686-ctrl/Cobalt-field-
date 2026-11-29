@@ -242,6 +242,7 @@ export default function render(ctx, player) {
     if (s.stabs || s.stabbed) h += `<div style="position:absolute;right:14px;top:60px;background:#1a160fcc;border:1px solid #c8b08a88;padding:4px 10px;font-size:12px;font-weight:800">🔪 ударил: ${s.stabs ?? 0} · получил: ${s.stabbed ?? 0}</div>`;
     if (s.nearBench && !s.nearFox) h += `<button onpointerdown="padDown(event,'bench')" onpointerup="padUp(event,'bench')" onpointercancel="padUp(event,'bench')" style="pointer-events:auto;touch-action:none;position:absolute;left:50%;top:66%;transform:translateX(-50%);background:oklch(0.35 0.06 60 / 0.88);border:2px solid oklch(0.75 0.1 70);border-radius:22px;color:#fff;font-size:15px;font-weight:800;letter-spacing:1px;padding:10px 22px;font-family:inherit">🪑 СЕСТЬ</button>`;
     if (s.nearFox) h += `<button onpointerdown="padDown(event,'pet')" onpointerup="padUp(event,'pet')" onpointercancel="padUp(event,'pet')" style="pointer-events:auto;touch-action:none;position:absolute;left:50%;top:66%;transform:translateX(-50%);background:oklch(0.62 0.16 350 / 0.85);border:2px solid #ffd6e6;border-radius:22px;color:#fff;font-size:15px;font-weight:800;padding:10px 22px;font-family:inherit">🦊 ПОГЛАДИТЬ ЛИСИЧКУ</button>`;
+    h += npcPanel(s);
     return h + `</div>`;
   }
   const me = s.team ?? "blue", them = me === "blue" ? "red" : "blue";
@@ -425,4 +426,23 @@ function econHud(ctx, P, s, now) {
     h += `</div>`;
   }
   return h + `<div style="font-size:11px;opacity:.6;margin-top:8px">деньги: +$${SHOP.killReward} за убийство, +$${SHOP.winBonus} за победу в раунде, +$${SHOP.lossBonus} за поражение. умер — снаряжение пропадает</div></div>`;
+}
+
+// ДЕЖУРНАЯ ГАЛИНА (creator's ask, 2026-11-29): near her a ГОВОРИТЬ button; the panel holds her last words, a field and quick asks
+function npcPanel(s) {
+  const e = (x) => String(x).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
+  if (!s.nearNpc) return "";
+  if (!s.npcOpen) return `<button onclick="sendAction('npc',{open:true})" style="pointer-events:auto;touch-action:manipulation;position:absolute;left:50%;top:56%;transform:translateX(-50%);background:oklch(0.32 0.09 255 / 0.9);border:2px solid oklch(0.78 0.1 80);border-radius:22px;color:#fff;font-size:15px;font-weight:800;letter-spacing:1px;padding:10px 22px;font-family:inherit">💬 ГОВОРИТЬ С ГАЛИНОЙ</button>`;
+  const log = (s.npcLog ?? []).slice(-5).map((l) => l.w === "me"
+    ? `<div style="align-self:flex-end;max-width:85%;background:#2b3a55;border-radius:10px 10px 2px 10px;padding:5px 9px;margin:2px 0">${e(l.t)}</div>`
+    : `<div style="align-self:flex-start;max-width:85%;background:#3a2f22;border-radius:10px 10px 10px 2px;padding:5px 9px;margin:2px 0"><b style="color:#ffd27a">Галина:</b> ${e(l.t)}</div>`).join("");
+  const quick = [["👋", "Привет!"], ["💃", "Станцуй!"], ["🚶", "Пойдём со мной"], ["🛑", "Останься тут"], ["🚇", "Куда едут поезда?"]]
+    .map(([i, t]) => `<button onclick="sendAction('npc',{line:'${t}'})" style="background:#1f2a3d;border:1px solid #7f9cc788;color:#f3ead8;border-radius:14px;padding:5px 9px;font-family:inherit;font-size:12px;font-weight:700">${i} ${t}</button>`).join("");
+  return `<div style="pointer-events:auto;position:absolute;left:50%;bottom:12px;transform:translateX(-50%);width:min(440px,62vw);background:#12161fe8;border:1px solid #c8b08a88;border-radius:12px;padding:8px 10px;color:#f3ead8;font-size:13px;font-family:inherit">
+    <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;letter-spacing:2px;color:#c8b08a;margin-bottom:4px"><span>ДЕЖУРНАЯ ПО СТАНЦИИ · ГАЛИНА</span><button onclick="sendAction('npc',{close:true})" style="background:none;border:none;color:#c8b08a;font-family:inherit;font-weight:800;font-size:14px">✕</button></div>
+    <div style="display:flex;flex-direction:column;max-height:26vh;overflow:hidden;justify-content:flex-end">${log}${s.npcBusy ? `<div style="color:#c8b08a;font-style:italic">Галина думает…</div>` : ""}</div>
+    <div style="display:flex;flex-wrap:wrap;gap:4px;margin:6px 0">${quick}</div>
+    <div style="display:flex;gap:6px"><input id="npc-in" autocomplete="off" maxlength="200" placeholder="скажи Галине…" onkeydown="event.stopPropagation();if(event.key==='Enter'){event.preventDefault();sendAction('npc',{line:this.value});this.value=''}" style="flex:1;background:#1a1712;border:1px solid #c8b08a55;color:#f3ead8;font-family:inherit;font-size:14px;padding:6px 8px;outline:none;border-radius:6px">
+    <button onclick="const i=document.getElementById('npc-in');sendAction('npc',{line:i.value});i.value=''" style="background:#3a2f22;border:1px solid #c8b08a88;color:#f3ead8;font-family:inherit;font-weight:800;padding:6px 12px;border-radius:6px">➤</button></div>
+  </div>`;
 }
