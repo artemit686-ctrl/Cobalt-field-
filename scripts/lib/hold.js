@@ -8,7 +8,7 @@ for (const side of ["Left", "Right"]) for (const f of ["Index", "Middle", "Ring"
 // СТОЙКА (creator 2026-11-29: «чтобы он не стоял криво»): the aiming clip stands wide and bladed; legs drawn in, hips squared,
 // the chest turned back so the shoulders face ahead (Spine2: Spine/Spine1 belong to the torso-first turn in humanoid-locomotion.js)
 const STANCE = {};
-for (const pre of ["", "mixamorig:"]) { STANCE[pre + "LeftUpLeg"] = { roll: -8 }; STANCE[pre + "RightUpLeg"] = { roll: 8 }; STANCE[pre + "Hips"] = { yaw: -15 }; STANCE[pre + "Spine2"] = { yaw: 15 }; } // боевая стойка (creator: «стойку ног пошире»): feet wider than the clip
+for (const pre of ["", "mixamorig:"]) { STANCE[pre + "LeftUpLeg"] = { roll: -3 }; STANCE[pre + "RightUpLeg"] = { roll: 3 }; STANCE[pre + "Hips"] = { yaw: -15 }; STANCE[pre + "Spine2"] = { yaw: 15 }; } // боевая стойка (creator: «стойку ног пошире»): feet a touch wider than the clip; -8 was «слишком широко»
 export function holdBones(id, extra = {}) {
   const gun = id + "/gun";
   return {
