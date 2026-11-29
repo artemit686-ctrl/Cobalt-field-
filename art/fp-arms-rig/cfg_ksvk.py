@@ -7,7 +7,7 @@ src = src.split("RIFLES = {")[0]          # templates only: SHAPES, OLD, rifle()
 g = {"__file__": f"{D}/make_cfgs.py"}; exec(src, g)
 A = dict(sec=3.8, rack="over",
          body="909c85dadbfcb63e2e2b23cdf7aa73ef82b15ad9c0e314d177165e2f4a3632ec", mag="1a9723b73daa2b1e2859c3f2bb0ce72e754f928201045b04004f597327e6fc67",
-         hip=[0.22, -0.23, 0.62],
+         hip=[0.14, -0.19, 0.6],
          poses={"gripR": {"c": [0.02, -0.095, 0.025], "d": [0, -0.34, -0.94], "n": [-1, 0, 0]},
                 "foreL": {"c": [-0.012, -0.03, -0.31], "d": [0.9, 0.25, -0.4], "n": [0.3, 1, 0]},
                 "magL": g["common"]([0.0, -0.13, 0.165]),
