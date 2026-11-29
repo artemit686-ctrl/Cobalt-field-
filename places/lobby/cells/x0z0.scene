@@ -223,6 +223,14 @@ lobby-59:
   material: {color: oklch(0.72 0.14 90), roughness: 0.6}
   physics: none
   primitive: {depth: 0.35, height: 0.02, kind: box, width: 64}
+lobby-board:
+  children: [{feetPosition: {x: -0.85, y: 0.06, z: 0}, id: postL, material: {color: oklch(0.28 0.01 250), metalness: 0.7, roughness: 0.45}, primitive: {height: 2.5, kind: cylinder, radiusBottom: 0.05, radiusTop: 0.04}}, {feetPosition: {x: 0.85, y: 0.06, z: 0}, id: postR, material: {color: oklch(0.28 0.01 250), metalness: 0.7, roughness: 0.45}, primitive: {height: 2.5, kind: cylinder, radiusBottom: 0.05, radiusTop: 0.04}}, {feetPosition: {x: 0, y: 0.85, z: 0}, id: frame, material: {color: oklch(0.28 0.01 250), metalness: 0.7, roughness: 0.45}, primitive: {depth: 0.08, height: 1.5, kind: box, width: 1.8}}, {feetPosition: {x: 0, y: 0.9, z: -0.045}, id: face, material: {color: oklch(0.3 0.12 262), metalness: 0.1, roughness: 0.35}, primitive: {depth: 0.02, height: 1.4, kind: box, width: 1.66}}, {feetPosition: {x: 0, y: 2.33, z: -0.03}, id: trimT, material: {color: oklch(0.72 0.11 80), metalness: 0.9, roughness: 0.3}, primitive: {depth: 0.1, height: 0.04, kind: box, width: 1.84}}, {feetPosition: {x: 0, y: 0.83, z: -0.03}, id: trimB, material: {color: oklch(0.72 0.11 80), metalness: 0.9, roughness: 0.3}, primitive: {depth: 0.1, height: 0.04, kind: box, width: 1.84}}, {feetPosition: {x: 0, y: 2.38, z: 0}, id: cap, material: {color: oklch(0.28 0.01 250), metalness: 0.7, roughness: 0.45}, primitive: {depth: 0.22, height: 0.12, kind: box, width: 1.95}}, {feetPosition: {x: 0, y: 2.18, z: -0.06}, id: title, ui: "<div face=\"front\" width=\"1.6m\" emissive style=\"font-size:110px;font-weight:900;color:#e8eef8;text-align:center;letter-spacing:12px\">ПУЛЬТ ОТРЯДА</div>"}, {feetPosition: {x: 0, y: 2.6, z: -0.5}, id: glow, light: {color: "#bcd0ff", distance: 4, intensity: 1.2, kind: point}}]
+  feetPosition: {x: -4.5, y: 0, z: 0}
+  id: lobby-board
+  material: {color: oklch(0.4 0.01 60), roughness: 0.8}
+  physics: {body: static, collider: box}
+  primitive: {depth: 0.5, height: 0.06, kind: box, width: 1.9}
+  rotation: {yaw: -90}
 lobby-lamp--20:
   feetPosition: {x: -20, y: 4.6, z: 0}
   id: lobby-lamp--20
