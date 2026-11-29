@@ -232,7 +232,7 @@ button[id^="pad-"] img{filter:drop-shadow(0 1px 0 #000) sepia(.25)}
 function directorHud(ctx, P, now) {
   const BL = "oklch(0.72 0.14 240)", RD = "oklch(0.68 0.19 28)";
   const fighters = (ctx.place.players ?? []).filter((p) => p.state?.team && !p.state?.observer && !p.state?.director);
-  const nm = (t) => fighters.find((p) => p.state.team === t)?.displayName ?? (t === "blue" ? "СИНИЕ" : "КРАСНЫЕ");
+  const nm = (t) => fighters.find((p) => p.state.team === t)?.displayName ?? (t === "blue" ? "СИНИЕ" : "SAVI");
   const w = P.wins ?? { blue: 0, red: 0 }, tk = P.tickets ?? { blue: 0, red: 0 };
   const kfIcon = (k) => KF[k] ? `<img src="${KF[k]}" style="height:22px;width:56px;object-fit:contain;vertical-align:middle">` : KF_SVG[k] ?? "▸";
   const feed = (P.feed ?? []).filter((f) => now - f.at < 8000);
