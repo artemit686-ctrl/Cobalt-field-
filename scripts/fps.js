@@ -89,14 +89,20 @@ export function npcReply(ctx, r) {
 }
 // СКАМЕЙКИ (creator's ask, 2026-11-29): sit on a metro bench, the eye goes third-person like an emote; moving stands you up
 const BENCH_REACH = 1.6; // her pick: a step from the seat
+const SIT_OFFSET = [0, -0.14, 0.1]; // her pick, tuned by eye: hips onto the seat, back toward the backrest
 function sitBench(ctx, id, now) {
   const s = ctx.self.state, b = ctx.getObject(id); if (!b) return;
   const bp = b.worldFeetPosition ?? b.feetPosition, me = ctx.self.feetPosition;
-  const x = bp.x + Math.max(-0.7, Math.min(0.7, me.x - bp.x)); // where along the bench you stood
-  // the sit clip puts the hips over the feet: feet on the floor under the seat, the body's capsule off while seated so
-  // the seat never shoves it up on top (creator: «сижу в воздухе»); standing gives the capsule back in front of the bench
-  ctx.self.physics = { body: "kinematic", collider: "capsule" };
-  ctx.self.feetPosition = { x, y: bp.y, z: bp.z - 0.02 };
+  // three seats a bench (creator: «несколько игроков по всей скамейке»): the free seat nearest where you stood
+  const taken = new Set(ctx.place.players.filter((p) => p.id !== ctx.self.id && p.state?.emote?.k === "bench").map((p) => p.state.benchSeat));
+  const free = [-0.72, 0, 0.72].map((o, i) => ({ o, key: `${id}:${i}` })).filter((t) => !taken.has(t.key))
+    .sort((a, c) => Math.abs(a.o - (me.x - bp.x)) - Math.abs(c.o - (me.x - bp.x)));
+  if (!free.length) return; // the bench is full
+  const x = bp.x + free[0].o; s.benchSeat = free[0].key;
+  // the capsule rests on the seat top and the drawn body is lowered onto the slats (creator: «сижу в воздухе»)
+  ctx.self.feetPosition = { x, y: bp.y + 0.47, z: bp.z - 0.12 }; // the capsule rests on the seat top
+  const mdl = ctx.self.model, mid = typeof mdl === "string" ? mdl : mdl?.id;
+  if (mid && !s.benchModel) { s.benchModel = mdl; ctx.self.model = { id: mid, offset: SIT_OFFSET }; } // the body drawn down onto the slats
   s.benchFrom = { x, y: bp.y + 0.02, z: bp.z - 0.62 };
   ctx.self.velocity = { x: 0, y: 0, z: 0 };
   ctx.self.yaw = 0; // the sitter faces -z, away from the bench's back
@@ -106,9 +112,10 @@ function sitBench(ctx, id, now) {
 }
 function standBench(ctx) {
   const s = ctx.self.state;
-  ctx.self.physics = { body: "character" };
+  if (s.benchModel) ctx.self.model = s.benchModel;
+  delete s.benchModel;
   if (s.benchFrom) ctx.self.feetPosition = s.benchFrom;
-  delete s.benchFrom;
+  delete s.benchFrom; delete s.benchSeat;
 }
 // НОЖ: a swing in the metro; whoever it meets in front of you gets shoved, nobody gets hurt
 function knifeSwing(ctx, input) {
