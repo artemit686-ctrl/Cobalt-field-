@@ -138,6 +138,11 @@ def empty(name, parent_bone=None):
 bpy.context.view_layer.update()
 P_REST = Matrix.Translation(BC + Vector((0, 0.1, 0)))
 TGT, POLE = {}, {}
+SHOFF = json.loads(os.environ["SHOFF"]) if os.environ.get("SHOFF") else CFG.get("shoulderOff", {})   # per-arm shoulder nudge, Blender axes from the placed shoulder
+for k, v in SHOFF.items():
+    bn = arm.data.bones[SIDES[k]["shoulder"]]; arm.pose.bones[bn.name].location = bn.matrix_local.to_3x3().inverted() @ Vector(v)
+    if k == "L": shL = shL + place.to_3x3().inverted() @ Vector(v)
+    else: shR = shR + place.to_3x3().inverted() @ Vector(v)
 for k, S in SIDES.items():
     t = empty("tgt_" + k, "gun"); t.matrix_parent_inverse = Matrix.Identity(4); t.matrix_basis = P_REST.inverted() @ HAND[k]; TGT[k] = t
     sh = place @ (shL if k == "L" else shR); out = -1 if k == "L" else 1
