@@ -8,6 +8,19 @@ export function update(ctx, dt) {
   const target = ctx.self.target
   if (!target) return
   const st = ctx.player?.state ?? {}, c = ctx.self.state
+  // ТРЕЙЛЕР: a film shot Savi sets on her own body's session (never a player's): orbit or dolly around a point
+  const film = target.session?.film ?? ctx.player?.session?.film
+  if (film) {
+    c.ft = film.id === c.fid ? (c.ft ?? 0) + dt : 0; c.fid = film.id
+    const k = c.ft, f = film
+    let eye, aim
+    if (f.kind === 'dolly') { const u = Math.min(1, k / (f.dur ?? 7)), e = u * u * (3 - 2 * u); eye = { x: f.a[0] + (f.b[0] - f.a[0]) * e, y: f.a[1] + (f.b[1] - f.a[1]) * e, z: f.a[2] + (f.b[2] - f.a[2]) * e }; aim = { x: f.aim[0] + (f.aim2?.[0] ?? f.aim[0]) * 0 + ((f.aim2 ?? f.aim)[0] - f.aim[0]) * e, y: f.aim[1] + ((f.aim2 ?? f.aim)[1] - f.aim[1]) * e, z: f.aim[2] + ((f.aim2 ?? f.aim)[2] - f.aim[2]) * e } }
+    else { const a = (f.a0 ?? 0) + k * (f.spin ?? 0.15), r = f.r - k * (f.dr ?? 0.8), h = f.h - k * (f.dh ?? 0.4); eye = { x: f.c[0] + Math.sin(a) * r, y: f.c[1] + h, z: f.c[2] + Math.cos(a) * r }; aim = { x: f.c[0], y: f.c[1] + (f.ay ?? 1.5), z: f.c[2] } }
+    const dx = aim.x - eye.x, dy = aim.y - eye.y, dz = aim.z - eye.z
+    ctx.self.feetPosition = eye; ctx.self.fov = f.fov ?? 60; ctx.self.hideLocalPlayer = true
+    ctx.self.rotation = { yaw: Math.atan2(-dx, -dz) * RAD, pitch: Math.atan2(dy, Math.hypot(dx, dz)) * RAD }
+    return
+  }
   const goal = st.dead ? 0.45 : st.crouch ? 1.05 : CAMERA.eyeHeight ?? 1.6
   c.eye = (c.eye ?? goal) + (goal - (c.eye ?? goal)) * Math.min(1, dt * 10)
   // КАМЕРА СМЕРТИ (creator's ask, 2026-11-29): the look freezes where you last looked; the eye drifts back and up
