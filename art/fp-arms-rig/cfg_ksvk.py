@@ -37,4 +37,5 @@ I["L"] = [[0, [0, 0, 0, 0, 0, 0]], [1.3, [0, -0.005, 0, 0, 0, 0]], [1.9, [0, 0, 
     [[2.64, {"p": "magL", "o": [-0.02, -0.12, -0.05]}], [2.76, [0, -0.07, 0.03, 0, 0, 0]], [2.95, [0, 0, 0, 0, 0, 0]], [3.2, [0, 0, 0, 0, 0, 0]]]
 cfg["shoulders"] = [0.06, 0.36, -0.30, -30]
 cfg["hip"] = [0.10, -0.12, 0.55]; cfg["shoulderOff"] = {"R": [0.05, -0.18, 0.02]}   # M4 stance: the right hand low-right in frame on the grip, the eye close behind it
+cfg["gunTris"] = 9000  # tablet budget for the housing (build.py decimates past it)
 json.dump(cfg, open(f"{D}/ksvk.json", "w"), indent=1); print("ksvk ok")

@@ -23,6 +23,14 @@ def imp(path):
         if o.type != "MESH": bpy.data.objects.remove(o, do_unlink=True)
     return [o for o in new if o.name in bpy.data.objects]
 body = imp(CFG["body"]); mag = imp(CFG["mag"]) if CFG.get("mag") else []
+# a heavy gun body on a tablet (КСВК housing 30.5k tris, creator: 10 fps in a fight): Decimate collapse down to GUN_TRIS (her pick 9000), UVs kept
+GUN_TRIS = int(CFG.get("gunTris", 0))
+for o in body:
+    n = sum(len(p.vertices) - 2 for p in o.data.polygons)
+    if GUN_TRIS and n > GUN_TRIS:
+        d = o.modifiers.new("lite", "DECIMATE"); d.ratio = GUN_TRIS / n; d.use_collapse_triangulate = True
+        bpy.context.view_layer.objects.active = o; bpy.ops.object.modifier_apply(modifier="lite")
+        print("DECIMATE", o.name, n, "->", sum(len(p.vertices) - 2 for p in o.data.polygons))
 EXTRA = {nm: imp(e["file"]) for nm, e in CFG.get("extra", {}).items()}
 def bounds(objs):
     P = [o.matrix_world @ v.co for o in objs for v in o.data.vertices]
