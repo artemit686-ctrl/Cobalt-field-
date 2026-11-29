@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "basedOnSpecVersion": 390,
-  "updatedAt": "2026-11-29T02:12:45.136Z",
+  "basedOnSpecVersion": 393,
+  "updatedAt": "2026-11-29T02:20:16.931Z",
   "summary": "Cobalt Field is a multiplayer first-person team shooter with five combat maps, ephemeral solo copies with bots, a shared firing range, and a shared weaponless metro lobby. world.config.yaml wires the player, camera, menu/HUD and controls; fps.js handles player combat, progression and transitions, while referee.js and bots.js run match state and combat AI.",
   "scriptPaths": [],
   "places": [
@@ -86,10 +86,10 @@
   "migrationNotes": [
     "scripts/lib/data/maps.yml and modes.yml are runtime/selection sources; mirage is bombOnly, range is hidden from map selection and routes to places/range-solo with no online twin.",
     "Lobby is a shared +lobby destination, not a solo map; preserve alignment between lobby spawn, tracks/door zones (x within 27, z magnitude 3.6–6.2), sim boarding test and UI boarding guidance.",
-    "Lobby train state lives at place.state.trains, while a recent boarding event is place.state.board; fps.js consumes board once per player via its timestamp. Keep north/south train IDs and map routes aligned with scene IDs.",
+    "Lobby train state lives at place.state.trains, while a recent boarding event is place.state.board; fps.js consumes board once per player via its timestamp. Keep north/south train IDs and map routes aligned with scene IDs; hidden trains set visible=false and must be made visible on arrival.",
     "XP and chosen skins are player state; rank thresholds/unlocks depend on scripts/lib/ranks.js and scripts/lib/skins.js SKIN_ORDER, so keep their ordering in sync. Match XP is de-duplicated by referee startedAt.",
     "Bomb mode in modes.yml is first to 7 wins, at most 12 rounds; referee ends at either threshold; bomb shop/economy is bomb-mode-only and sourced from shop.yml.",
-    "Online combat has no bot seats: solo combat places create bots; referee also recognizes tagged team players in room census when determining online team presence."
+    "Online combat has no bot seats: solo combat places create bots; referee also recognizes tagged team players in room census when determining online team presence. fps.js emits the distant muzzle flash only when place.players has more than one player."
   ],
-  "basedOnManifest": "a78466ec4bbacfcedeed642d1b24965cbab46fe47f3501be827d47ff867522ed"
+  "basedOnManifest": "eac0d13392fb973447d6d4be4cb9e58527118a787b29d9a7b4b26f3a4b17303d"
 }
