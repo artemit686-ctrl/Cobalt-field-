@@ -33,7 +33,7 @@ function daily(ctx, k, n = 1) {
 // ПУЛЬТ ОТРЯДА (creator's ask, 2026-11-29): the buttons live ON the board; the centre dot aims, ОГОНЬ / НАЖАТЬ / E presses.
 // The face (places/lobby/cells/x0z0.scene, lobby-board/face) looks down +X: its left edge at z +0.83, top at y 2.3, 1 px = 1 mm
 const PANEL = { x: -4.435, left: 0.83, top: 2.3, reach: 5 };
-const PANEL_BTNS = [{ k: "skins", x: 70, y: 330 }, { k: "aim", x: 850, y: 330 }, { k: "pads", x: 70, y: 660 }, { k: "keys", x: 850, y: 660 }, { k: "range", x: 70, y: 990 }, { k: "knife", x: 850, y: 990 }];
+const PANEL_BTNS = [{ k: "skins", x: 70, y: 330 }, { k: "pads", x: 70, y: 660 }, { k: "keys", x: 850, y: 660 }, { k: "range", x: 70, y: 990 }, { k: "knife", x: 850, y: 990 }];
 function panelAim(ctx, input) {
   const r = getInputRay(ctx, input); if (!r || r.direction.x > -0.05) return null;
   const t = (PANEL.x - r.origin.x) / r.direction.x; if (t < 0 || t > PANEL.reach) return null;
@@ -50,7 +50,6 @@ function panelMark(ctx, m, b) { // the hovered button lights up on this player's
 function panelPress(ctx, k) {
   const s = ctx.self.state;
   if (k === "skins") s.sel = { ...(s.sel ?? {}), page: "skins" };
-  else if (k === "aim") s.aimAssist = s.aimAssist === false ? true : s.aimAssist === "max" ? false : "max";
   else if (k === "pads") s.padEdit = true;
   else if (k === "keys") ctx.emit("openSettings", { page: "keys" });
   else if (k === "range") { s.sel = { ...(s.sel ?? {}), map: "range", mode: "tdm1", online: false, page: null }; goFight(ctx); }
@@ -661,7 +660,7 @@ const NAMES = { m4: "m4", ak: "ak74", ak74: "ak74", mp5: "mp5", saiga: "saiga", 
 // КОМАНДЫ: no list in the game (creator's ask, 2026-11-29): whoever doesn't know them goes to the creator's Telegram channel
 const TG = "https://t.me/SPIRITofficialCHANNEL"; // the creator's channel (#2026-11-29)
 const TG_HINT = () => "команды знают в телеграм-канале автора" + (TG ? ": " + TG : " (ссылка скоро)");
-const HELP = ["help · clear · ammo · infammo · god · heal · hp N", "give m4|ak|mp5|saiga|pm|glock|sniper|pkm|obrez|ksvk", "aim on|off|999 · money N · kill · fps 0|1 · sens N"];
+const HELP = ["help · clear · ammo · infammo · god · heal · hp N", "give m4|ak|mp5|saiga|pm|glock|sniper|pkm|obrez|ksvk", "aim on|off|999 · money N · kill · fps 0|1 · wh · reset"];
 function conSay(s, ...lines) { s.conLog = [...(s.conLog ?? []), ...lines].slice(-10); }
 function runCmd(ctx, raw) {
   const s = ctx.self.state, line = String(raw ?? "").trim().toLowerCase().slice(0, 60);
