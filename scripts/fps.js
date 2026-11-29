@@ -93,7 +93,7 @@ function sitBench(ctx, id, now) {
   const s = ctx.self.state, b = ctx.getObject(id); if (!b) return;
   const bp = b.worldFeetPosition ?? b.feetPosition, me = ctx.self.feetPosition;
   const x = bp.x + Math.max(-0.7, Math.min(0.7, me.x - bp.x)); // where along the bench you stood
-  ctx.self.feetPosition = { x, y: bp.y + 0.02, z: bp.z - 0.42 };
+  ctx.self.feetPosition = { x, y: bp.y + 0.02, z: bp.z - 0.06 }; // on the seat itself: the sit clip puts the hips over the feet
   ctx.self.velocity = { x: 0, y: 0, z: 0 };
   ctx.self.yaw = 0; // the sitter faces -z, away from the bench's back
   s.emote = { k: "bench", until: 0 }; s.emoteMenu = false; s.turnTo = "none";
