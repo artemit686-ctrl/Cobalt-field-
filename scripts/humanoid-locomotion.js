@@ -403,8 +403,8 @@ export function update(ctx, dt) {
       const gun = ctx.getObject(ctx.self.id + '/gun')
       if (gun) gun.feetPosition = crouch ? { x: 0.13, y: 0.74, z: -0.42 } : { x: 0.13, y: 1.16, z: -0.4 }
     }
-    if (ctx.self.bones && (ctx.self.bones.Spine2?.pitch ?? 0) !== (crouch ? 45 : 0)) { // the crouch clip tips the hips far forward: the chest straightens back up over them (her pick: 45°)
-      ctx.self.bones.Spine2 = { ...(ctx.self.bones.Spine2 || {}), pitch: crouch ? 45 : 0 }
+    if (ctx.self.bones && (ctx.self.bones.Spine2?.pitch ?? 0) !== (crouch ? -50 : 0)) { // the crouch clip tips the hips far forward: the chest straightens back up over them (her pick: -50°, a positive pitch bows it further)
+      ctx.self.bones.Spine2 = { ...(ctx.self.bones.Spine2 || {}), pitch: crouch ? -50 : 0 }
     }
     if (crouch || ctx.self.anim.crouch) {
       ctx.self.anim.crouch = { clip: 'cdn/clip-crouch-idle-loop.glb', loop: 'loop', weight: crouch && !crouchMoving ? 1 : 0.001, blendIn: 0.2 }
