@@ -284,7 +284,7 @@ const MENU_ANIMS = [
 ];
 const stats = (s) => (s.weapon === "sniper" ? C.sniper : C[s.weapon] && s.weapon !== "m4" ? { ...C, ...C[s.weapon] } : C);
 function stashAmmo(s) { s.ammo = { ...(s.ammo ?? {}), [s.weapon ?? "m4"]: { mag: s.mag, reserve: s.reserve } }; }
-function fullAmmo(s) { s.ammo = { m4: { mag: C.mag, reserve: C.reserve }, ak74: { mag: C.ak74.mag, reserve: C.ak74.reserve }, pm: { mag: C.pm.mag, reserve: C.pm.reserve }, mp5: { mag: C.mp5.mag, reserve: C.mp5.reserve }, saiga: { mag: C.saiga.mag, reserve: C.saiga.reserve }, glock: { mag: C.glock.mag, reserve: C.glock.reserve }, sniper: { mag: C.sniper.mag, reserve: C.sniper.reserve } }; const a = s.ammo[s.weapon ?? "m4"]; s.mag = a.mag; s.reserve = a.reserve; }
+function fullAmmo(s) { s.ammo = {}; for (const w of ORDER) { const W = w === "m4" ? C : C[w]; s.ammo[w] = { mag: W.mag, reserve: W.reserve }; } const a = s.ammo[s.weapon ?? "m4"]; s.mag = a.mag; s.reserve = a.reserve; }
 function swapWeapon(ctx) {
   const s = ctx.self.state, m = g(ctx), now = ctx.now();
   if (now < (m.swapAt ?? 0) + 450) return;
@@ -510,8 +510,10 @@ RIFLES.mp5 = LONG({ id: "/cdn/value.153de41286b7baa2c9ff79273b25f3fc1967070a1de5
 RIFLES.mp5.R = { x: 0.03, y: -0.215, z: 0.155 }; // the right fist closed on the MP5 grip, not under it (creator, 2026-11-28)
 RIFLES.saiga = LONG({ id: "/cdn/value.5131c0305599c330889de47fd36d8618ed8373c9d639aefb0f2e78a87ebd2df1.glb", offset: [0.009, -0.112, -0.121] }, { id: "/cdn/value.626241088d8292aa2689f1a2828aef02d915f1fd1d4c0aa02c94915c874a8a45.glb", offset: [0, -0.148, -0.118] }, [0, 0.088, -0.175], [0, 0.032, -0.665]);
 const VM_KICK = { m4: { push: 1, flip: 1, snap: 1 }, ak74: { push: 1.2, flip: 1.15, snap: 0.9 }, mp5: { push: 0.65, flip: 0.7, snap: 1.35 },
-  saiga: { push: 1.9, flip: 1.6, snap: 0.75 }, pm: { push: 0.8, flip: 2.2, snap: 1.2 }, glock: { push: 0.75, flip: 2, snap: 1.25 }, sniper: { push: 1, flip: 1, snap: 0.8 } };
-const ORDER = ["m4", "ak74", "mp5", "saiga", "pm", "glock", "sniper"];
+  saiga: { push: 1.9, flip: 1.6, snap: 0.75 }, pm: { push: 0.8, flip: 2.2, snap: 1.2 }, glock: { push: 0.75, flip: 2, snap: 1.25 }, sniper: { push: 1, flip: 1, snap: 0.8 },
+  pkm: { push: 1.3, flip: 0.9, snap: 0.85 }, obrez: { push: 2.4, flip: 2.2, snap: 0.6 }, ksvk: { push: 1.6, flip: 1.4, snap: 0.6 } };
+const ORDER = ["m4", "ak74", "mp5", "saiga", "pm", "glock", "sniper", "pkm", "obrez", "ksvk"];
+const SCOPED = (w) => w === "sniper" || w === "ksvk"; // the guns that look through glass (КСВК: creator's new guns, 2026-11-29)
 const REST = { gx: 0, gy: 0, gz: 0, yaw: 0, pitch: 0, roll: 0, hx: 0, hy: 0, hz: 0, mx: 0, my: 0, mz: 0, mr: 0, mp: 0, mv: true };
 function reloadPose(u, on, m, ctx) {
   if (!on || u <= 0) { m.relBeat = 0; return REST; }
@@ -618,11 +620,11 @@ function petFox(ctx) {
   ctx.emit("damageNumber", { position: head, text: m.pets % 5 === 0 ? words[4] : words[Math.floor(ctx.random() * 4)], color: "#ff9ec4", size: 1.2 });
 }
 // ---- КОНСОЛЬ (creator's ask): ~ opens it, a line runs here; cheats in solo copies, the range, or for builders ----
-const NAMES = { m4: "m4", ak: "ak74", ak74: "ak74", mp5: "mp5", saiga: "saiga", pm: "pm", glock: "glock", sniper: "sniper", awp: "sniper", mosin: "sniper" };
+const NAMES = { m4: "m4", ak: "ak74", ak74: "ak74", mp5: "mp5", saiga: "saiga", pm: "pm", glock: "glock", sniper: "sniper", awp: "sniper", mosin: "sniper", pkm: "pkm", pk: "pkm", obrez: "obrez", ksvk: "ksvk" };
 // КОМАНДЫ: no list in the game (creator's ask, 2026-11-29): whoever doesn't know them goes to the creator's Telegram channel
 const TG = ""; // the channel link: the creator sends it later
 const TG_HINT = () => "команды знают в телеграм-канале автора" + (TG ? ": " + TG : " (ссылка скоро)");
-const HELP = ["help · clear · ammo · infammo · god · heal · hp N", "give m4|ak|mp5|saiga|pm|glock|sniper", "aim on|off|999 · money N · kill · fps 0|1 · sens N"];
+const HELP = ["help · clear · ammo · infammo · god · heal · hp N", "give m4|ak|mp5|saiga|pm|glock|sniper|pkm|obrez|ksvk", "aim on|off|999 · money N · kill · fps 0|1 · sens N"];
 function conSay(s, ...lines) { s.conLog = [...(s.conLog ?? []), ...lines].slice(-10); }
 function runCmd(ctx, raw) {
   const s = ctx.self.state, line = String(raw ?? "").trim().toLowerCase().slice(0, 60);
@@ -722,7 +724,7 @@ export function onInput(ctx, input) {
   if (input.pressed.swap) swapWeapon(ctx);
   if ((P.phase ?? "waiting") === "waiting" || P.phase === "over") return;
   if (touch) { if (input.pressed.aim) m.adsOn = !m.adsOn; } else m.adsOn = !!input.held.aim;
-  if (s.reloading || now < (m.cycleUntil ?? 0)) m.adsOn = s.weapon === "sniper" && !s.reloading ? m.adsOn : false;
+  if (s.reloading || now < (m.cycleUntil ?? 0)) m.adsOn = SCOPED(s.weapon) && !s.reloading ? m.adsOn : false;
   if (!!s.ads !== m.adsOn) { s.ads = m.adsOn; if (m.adsOn) { const r = getInputRay(ctx, input), to = assistTarget(ctx, r, s, true, 200); if (to) pullLook(m, r.direction, to, s.aimAssist === "max" ? 1 : AA.snap); } }
   if (input.pressed.crouch && !s.flying) s.crouch = !s.crouch;
   if (input.pressed.jump && s.crouch) s.crouch = false;
@@ -730,8 +732,8 @@ export function onInput(ctx, input) {
   if (m.inspectAt && (input.pressed.fire || input.pressed.reload || input.held.aim || input.pressed.swap || input.held.nade || s.reloading || m.inspectW !== s.weapon)) m.inspectAt = null; // anything you do ends the look
   if (input.pressed.reload) startReload(ctx);
   if (P.phase !== "live" || now < (P.freezeUntil ?? 0)) return; // the buy freeze: no shots yet
-  const W = stats(s), sniper = s.weapon === "sniper";
-  if (!(sniper ? input.pressed.fire : input.held.fire) || s.reloading || now < (m.nextShotAt ?? 0) || now < (m.cycleUntil ?? 0)) return;
+  const W = stats(s), sniper = SCOPED(s.weapon), semi = sniper || s.weapon === "obrez";
+  if (!(semi ? input.pressed.fire : input.held.fire) || s.reloading || now < (m.nextShotAt ?? 0) || now < (m.cycleUntil ?? 0)) return;
   if (s.mag <= 0) {
     if (input.pressed.fire) { ctx.emit("playSound", { clip: SND.dry, position: ctx.self.feetPosition, volume: 0.6 }, { audience: { player: ctx.self.id } }); startReload(ctx); }
     return;
@@ -741,7 +743,7 @@ export function onInput(ctx, input) {
   // each gun kicks in the hands its own way (her picks): push = shove back, flip = muzzle up, snap = how fast it settles
   const KF = VM_KICK[s.weapon] ?? VM_KICK.m4;
   m.kickV += (m.ads > 0.5 ? 6 : 10) * (sniper ? 2.6 : 1) * KF.push; m.flip = KF.flip; m.snap = KF.snap;
-  if (sniper && s.mag > 0) { m.cycleAt = now + 180; m.cycleUntil = now + 180 + C.sniper.cycleMs; m.cycleSnd = false; }
+  if (s.weapon === "sniper" && s.mag > 0) { m.cycleAt = now + 180; m.cycleUntil = now + 180 + C.sniper.cycleMs; m.cycleSnd = false; }
   // recoil: a punch the eye recovers from (up and to a side), plus a small climb the look keeps.
   // the side drifts: it leans one way for a few shots, then the other, never a straight line up
   const k = (m.ads > 0.5 ? 0.55 : 1) * (sniper ? 4.5 : 1);
@@ -764,22 +766,31 @@ export function onInput(ctx, input) {
   let dir = { x: d0.x + rx.x * r1 + uy.x * r2, y: d0.y + rx.y * r1 + uy.y * r2, z: d0.z + rx.z * r1 + uy.z * r2 };
   const dl = Math.hypot(dir.x, dir.y, dir.z); dir = { x: dir.x / dl, y: dir.y / dl, z: dir.z / dl };
   const ign = [ctx.self.id]; if (m.gunId) ign.push(m.gunId);
+  strike(ctx, s, m, W, ray, dir, ign, sniper, now, true);
+  for (let p = 1; p < (W.pellets ?? 1); p++) { // ОБРЕЗ: the rest of the charge, each pellet its own line in the cone
+    const a = (ctx.random() - 0.5) * 2 * sp, b = (ctx.random() - 0.5) * 2 * sp;
+    let d = { x: d0.x + rx.x * a + uy.x * b, y: d0.y + rx.y * a + uy.y * b, z: d0.z + rx.z * a + uy.z * b }; const l = Math.hypot(d.x, d.y, d.z); d = { x: d.x / l, y: d.y / l, z: d.z / l };
+    strike(ctx, s, m, W, ray, d, ign, sniper, now, false);
+  }
+}
+function strike(ctx, s, m, W, ray, dir, ign, sniper, now, first) {
   const hit = raycast(ctx, ray.origin, dir, { distance: W.range, ignoreEntities: ign });
   const end = hit ? hit.position : { x: ray.origin.x + dir.x * W.range, y: ray.origin.y + dir.y * W.range, z: ray.origin.z + dir.z * W.range };
   const mz = m.gunId ? ctx.getObjectSocket(m.gunId, "muzzle") : null;
   const from = mz?.position ?? { x: ray.origin.x + dir.x * 0.6, y: ray.origin.y - 0.15, z: ray.origin.z + dir.z * 0.6 };
-  if (m.gunId && !s.scoped) ctx.emit("fx", { position: from, attachTo: m.gunId, script: MUZZLE, params: { dir } }, { audience: { player: ctx.self.id } });
+  if (first) if (m.gunId && !s.scoped) ctx.emit("fx", { position: from, attachTo: m.gunId, script: MUZZLE, params: { dir } }, { audience: { player: ctx.self.id } });
   const far = { x: ctx.self.feetPosition.x + dir.x * 0.7, y: ctx.self.feetPosition.y + 1.45, z: ctx.self.feetPosition.z + dir.z * 0.7 };
-  if ((ctx.place.players?.length ?? 1) > 1) ctx.emit("fx", { position: far, script: MUZZLE, params: { dir } }, { audience: { nearby: far, radius: 150 } }); // others' view of my muzzle: nobody else, no emit
+  if (first) if ((ctx.place.players?.length ?? 1) > 1) ctx.emit("fx", { position: far, script: MUZZLE, params: { dir } }, { audience: { nearby: far, radius: 150 } }); // others' view of my muzzle: nobody else, no emit
   const dist = Math.hypot(end.x - from.x, end.y - from.y, end.z - from.z);
   ctx.emit("fx", { position: from, script: TRACER, params: { dir, life: Math.max(0.02, dist / 420) } });
-  ctx.emit("cameraPunch", { direction: { x: 0, y: 0.3, z: -1 }, intensity: (m.ads > 0.5 ? 0.12 : 0.22) * (sniper ? 2.2 : 1) }, { audience: { player: ctx.self.id } });
-  ctx.emit("playSound", { clip: GUN_SND[s.weapon] ?? SND.shot, position: ray.origin, volume: GUN_VOL[s.weapon] ?? 0.9, pitch: (GUN_PITCH[s.weapon] ?? 1) * (0.96 + ctx.random() * 0.08), maxDistance: sniper ? 450 : 300 });
-  if (s.mag === 0) startReload(ctx);
+  if (first) ctx.emit("cameraPunch", { direction: { x: 0, y: 0.3, z: -1 }, intensity: (m.ads > 0.5 ? 0.12 : 0.22) * (sniper ? 2.2 : 1) }, { audience: { player: ctx.self.id } });
+  if (first) ctx.emit("playSound", { clip: GUN_SND[s.weapon] ?? SND.shot, position: ray.origin, volume: GUN_VOL[s.weapon] ?? 0.9, pitch: (GUN_PITCH[s.weapon] ?? 1) * (0.96 + ctx.random() * 0.08), maxDistance: sniper ? 450 : 300 });
+  if (first) if (s.mag === 0) startReload(ctx);
   if (!hit) return;
   const t = hit.id ? ctx.getObject(hit.id) : null;
   const soldier = t && (t.tags?.includes("bot") || t.tags?.includes("player")) && !t.state.dead;
   if (soldier) {
+    if ((t.state.hp ?? 100) <= 0) return; // a pellet after the kill
     const rel = hit.position.y - t.feetPosition.y;
     if (t.state.crouch && rel > 1.25) { ctx.emit("fx", { position: hit.position, script: DUST, params: { normal: hit.normal ?? { x: 0, y: 1, z: 0 } } }); return; }
     if (t.state.team === s.team) return; // no friendly fire
@@ -864,7 +875,7 @@ export function update(ctx, dt) {
   if (m.tpWeapon !== tpKey && ctx.getObject(ctx.self.id + "/gun")) { m.tpWeapon = tpKey; showWeapon(ctx, ctx.self.id, s.weapon, skin); }
   // the viewmodel, mine alone
   // a viewmodel from an older build (left hand baked into the gun) is replaced once
-  const VM = 11 + ({ sniper: 100, ak74: 200, pm: 300, glock: 400, mp5: 500, saiga: 600 }[s.weapon] ?? 0) + "|" + skin, RF = RIFLES[s.weapon] ?? RIFLES.m4;
+  const VM = 11 + ({ sniper: 100, ak74: 200, pm: 300, glock: 400, mp5: 500, saiga: 600, pkm: 700, obrez: 800, ksvk: 900 }[s.weapon] ?? 0) + "|" + skin, RF = RIFLES[s.weapon] ?? RIFLES.m4;
   if (m.gunId && m.vm !== VM) { for (const id of [m.gunId, m.handId, m.magId, m.rArmId]) if (id && ctx.getObject(id)) ctx.destroy(id); m.gunId = m.handId = m.magId = m.rArmId = null; }
   if (s.weapon === "sniper" && !FP.sniper && (!m.gunId || !ctx.getObject(m.gunId) || !m.handId || !ctx.getObject(m.handId))) {
     for (const id of [m.gunId, m.handId, m.magId, m.rArmId]) if (id && ctx.getObject(id)) ctx.destroy(id);
@@ -920,7 +931,7 @@ export function update(ctx, dt) {
   if (s.reloading && now >= m.reloadUntil) { const need = stats(s).mag - s.mag, take = Math.min(need, s.reserve); s.mag += take; s.reserve -= take; s.reloading = false; }
   if (m.cycleAt && now >= m.cycleAt && !m.cycleSnd) { m.cycleSnd = true; ctx.emit("playSound", { clip: SND.bolt, position: ctx.self.feetPosition, volume: 0.75 }); }
   // the scope: once the eye is down the tube, the rifle leaves the picture and the HUD draws the glass
-  const scoped = s.weapon === "sniper" && m.adsOn && m.ads > 0.85 && !s.reloading;
+  const scoped = SCOPED(s.weapon) && m.adsOn && m.ads > 0.85 && !s.reloading;
   if (!!s.scoped !== scoped) s.scoped = scoped;
   if (s.hp < C.hp && now - (s.hitAt ?? 0) > C.regenDelayMs && now - (m.regenAt ?? 0) > 250) { m.regenAt = now; s.hp = Math.min(C.hp, s.hp + C.regenPerSec / 4); }
   // hurt: a pulse that rises as you bleed
