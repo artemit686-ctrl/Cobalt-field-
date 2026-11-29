@@ -4,3 +4,15 @@ for w in ("pm", "glock"):
     c = json.load(open(f"{w}.json")); c["hip"] = [0.1, -0.02, 0.43]
     json.dump(c, open(f"{w}.json", "w"), indent=1)
 print("ok")
+# idle: the support hand stays put (its tiny nudge pushed the fingertips into the frame)
+# inspect: both hands keep the grip; the gun rolls to show one flank, then the other, close to the body
+Z = [0, 0, 0, 0, 0, 0]
+for w in ("pm", "glock"):
+    c = json.load(open(f"{w}.json")); cl = c["clips"]
+    cl["idle"]["L"] = [[0, Z], [4, Z]]
+    cl["inspect"] = {"sec": 2.8,
+        "gun": [[0, Z], [0.15, [0, -0.004, 0, -2, 0, -3]], [0.6, [0, 0.01, 0, 18, 4, 38]], [1.15, [0, 0.012, 0, 20, 6, 40]],
+                [1.35, [0, 0.008, 0, 14, 2, 22]], [1.8, [0, 0.01, 0, 8, -6, -32]], [2.25, [0, 0.011, 0, 9, -7, -34]], [2.6, [0, -0.003, 0, -1, 0, 2]], [2.8, Z]],
+        "L": [[0, Z], [2.8, Z]], "Lf": [[0, "support"], [2.8, "support"]], "Rf": [[0, "grip"], [2.8, "grip"]]}
+    json.dump(c, open(f"{w}.json", "w"), indent=1)
+print("ok2")
