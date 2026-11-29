@@ -78,16 +78,16 @@ const g = (ctx) => (ctx.self.session.fps ??= { kick: 0, kickV: 0, swayX: 0, sway
 const lerp = (a, b, t) => a + (b - a) * t;
 // the M4 in rigged arms (art/fp-arms-rig/build.py): one skinned file, clips idle / reload / inspect; offset puts its gun where the old M4 drew
 const FP = { // each weapon in the creator's camo arms (art/fp-arms-rig, one config per gun): clips idle / reload / inspect
-  m4: { id: "/cdn/value.13f830466f4860714bd533cedd7966d87a05d6642f392e600ec6364bdcbee674.glb", offset: [0, -0.778, 0] },
-  ak74: { id: "/cdn/value.20418c9b37fe89f77fd873b7a8c7fae1bbb825bf53781bd71b92841192c63326.glb", offset: [0, -0.917, 0] },
-  mp5: { id: "/cdn/value.2f5964fee716fd6c2b9428e59dc488a20abf6212160e9e2d4634776971fc6321.glb", offset: [0, -0.923, 0] },
-  saiga: { id: "/cdn/value.2ed11e7532cc5baebe3239f1019cc246a0433c4c85858f3e1d3dfdb6dea48f29.glb", offset: [0, -0.917, 0] },
-  pm: { id: "/cdn/value.f9f98c0119536c6ec5b5f3b5cb9e5b0062e65081c2d262ca138f585052b94037.glb", offset: [0, -0.883, 0] },
-  glock: { id: "/cdn/value.955d06e2420379f0752557e17a82c42bd050f15c6a92727d28765fc7e8282aca.glb", offset: [0, -0.883, 0] },
+  m4: { id: "/cdn/value.fd3f961fcb223188fb78317a2c551d822f08fb0a5f904df32a4aadce417c8a19.glb", offset: [0, -0.723, 0] },
+  ak74: { id: "/cdn/value.278f4910bf2518ebfba8afbb317bda0e343d5839e65dd604c5a04ffd9bf2d87b.glb", offset: [0, -0.862, 0] },
+  mp5: { id: "/cdn/value.4e58eb5fcaca178157d2de715f2f2c377f0aed7121e8c54d412cb5dce625a577.glb", offset: [0, -0.868, 0] },
+  saiga: { id: "/cdn/value.470ed2c4b6860712b57e2b59d7f3d1f05bf6af75fb59af86f95f2d0b306c5009.glb", offset: [0, -0.862, 0] },
+  pm: { id: "/cdn/value.75555f9b3711190cdc582b2b00f865c72ce719a31e4487f0e7dfb3dc398a665f.glb", offset: [0, -0.883, 0] },
+  glock: { id: "/cdn/value.80d7914ccf7a3eab7ca2955c8da5129acd5731d2f51631e45aedfa1f12a52232.glb", offset: [0, -0.883, 0] },
   pkm: { id: "/cdn/value.f309492e3e87a53de6b3c8a928445baaedc536e59c0eb68fb95fafa3f00b8eca.glb", offset: [0, -0.883, 0] }, // ПКМ (art/fp-arms-rig/cfg_pkm.py): left hand works the box, racks the handle, 4.5 s
   obrez: { id: "/cdn/value.75d4fa02a34e749760c3ecbde2f05f0444e5d8630615facba87387db293fe9c0.glb", offset: [0, -0.856, 0] }, // ОБРЕЗ (art/fp-arms-rig/cfg_obrez.py): break-open reload, 2.4 s
   ksvk: { id: "/cdn/value.88e14791c565bd902eb95091d9d22c9537a43e612d0b8db5e452041c4a4ba66c.glb", offset: [0, -0.878, 0] }, // КСВК 12.7 (art/fp-arms-rig/cfg_ksvk.py): bullpup, box behind the grip, 3.8 s
-  sniper: { id: "/cdn/value.15a4b8636d45ed83db20100dbb57a20bdc5fd8424400ddc4d87cac8073050337.glb", offset: [0.004, -0.718, 0.0806] }, // its bolt is a bone: the "bolt" clip runs it after each shot
+  sniper: { id: "/cdn/value.421aa29b583a22bb34a406ab64371aa42aa2bf30fab8a4bd3c5a9a081c0c15e6.glb", offset: [0.004, -0.718, 0.0806] }, // its bolt is a bone: the "bolt" clip runs it after each shot
 };
 const INSPECT_MS = { pm: 2800, glock: 2800 };
 const R_ARM = { model: "/cdn/value.089517bf1831c4c03f5605b5ad30f959ac1ff5b7ea6adf02ae7f8665a1105f60.glb", at: { x: 0.036, y: -0.09, z: 0.185 }, rot: { yaw: 15, pitch: 18, roll: 0 } };
