@@ -691,7 +691,7 @@ export function onSpawn(ctx) {
   // the creator alone wears the fox (her ask, 2026-11-29: «надень на меня … только на меня»); everyone else stays the spetsnaz
   // in your own eye the body's arms and head step aside for the viewmodel; legs and torso stay, walking under you
   // in your eye: everything from the chest up hides (Spine1 carries chest, arms, neck, head), hips and legs stay
-  ctx.self.bones = holdBones(ctx.self.id, { Spine1: { visibleInFirstPerson: false }, "mixamorig:Spine1": { visibleInFirstPerson: false }, Spine01: { visibleInFirstPerson: false } });
+  ctx.self.bones = holdBones(ctx.self.id, { Spine1: { visibleInFirstPerson: false }, "mixamorig:Spine1": { visibleInFirstPerson: false }, Spine01: { visibleInFirstPerson: false } }, ctx.self.state.weapon);
 }
 function startReload(ctx) {
   const s = ctx.self.state, m = g(ctx);
@@ -1010,7 +1010,7 @@ export function update(ctx, dt) {
       goFight(ctx);
     }
     return;
-  } else if (m.lobbyHands) { if (m.knifeId && ctx.getObject(m.knifeId)) ctx.destroy(m.knifeId); m.knifeId = null; m.lobbyHands = false; ctx.self.bones = holdBones(ctx.self.id, { Spine1: { visibleInFirstPerson: false }, "mixamorig:Spine1": { visibleInFirstPerson: false }, Spine01: { visibleInFirstPerson: false } }); const tp = ctx.getObject(ctx.self.id + "/gun"); if (tp) tp.visible = true; }
+  } else if (m.lobbyHands) { if (m.knifeId && ctx.getObject(m.knifeId)) ctx.destroy(m.knifeId); m.knifeId = null; m.lobbyHands = false; ctx.self.bones = holdBones(ctx.self.id, { Spine1: { visibleInFirstPerson: false }, "mixamorig:Spine1": { visibleInFirstPerson: false }, Spine01: { visibleInFirstPerson: false } }, ctx.self.state.weapon); const tp = ctx.getObject(ctx.self.id + "/gun"); if (tp) tp.visible = true; }
   // the rifle others see on my body follows the weapon in my hands
   const skin = s.skins?.[s.weapon] ?? null, tpKey = s.weapon + "|" + skin;
   if (m.tpWeapon !== tpKey && ctx.getObject(ctx.self.id + "/gun")) { m.tpWeapon = tpKey; showWeapon(ctx, ctx.self.id, s.weapon, skin); }
