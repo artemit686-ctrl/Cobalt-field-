@@ -5,7 +5,7 @@ lobby-0:
   material: {color: oklch(0.38 0.02 30), metalness: 0.1, repeat: [0.5, 0.5], roughness: 0.4, texture: cdn/texture-cracked-stained-concrete-floor.png, wrap: repeat}
   physics: static
   primitive: {depth: 10, height: 1.2, kind: box, width: 64}
-  rotation: {w: 0.7071067690849304, x: 0, y: 0.7071067690849304, z: 0}
+  rotation: {w: 5.551115123125783e-17, x: 0, y: 1, z: 0}
 lobby-1:
   feetPosition: {x: 0, y: -0.01, z: -4.7}
   id: lobby-1
