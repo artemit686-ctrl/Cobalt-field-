@@ -12,13 +12,9 @@ bpy.ops.import_scene.gltf(filepath=SRC)
 arm = next(o for o in bpy.data.objects if o.type == "ARMATURE")
 for o in list(bpy.data.objects):
     if o.type == "MESH": bpy.data.objects.remove(o, do_unlink=True)
-mw = arm.matrix_world.copy(); arm.parent = None; arm.matrix_world = mw
-for o in list(bpy.data.objects):
-    if o.type == "EMPTY": bpy.data.objects.remove(o, do_unlink=True)
-bpy.context.view_layer.objects.active = arm; arm.select_set(True)
-bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+AW = arm.matrix_world.copy()   # the source rig stays exactly as imported (node tree, scale, rest)
 B = {bn.name.rsplit("_", 1)[0]: bn for bn in arm.data.bones}
-def H(n): return B[n].head_local.copy()
+def H(n): return AW @ B[n].head_local
 def full(n): return B[n].name
 # ---------------------------------------------------------------- mesh builder
 V, F, FM, FUV, W = [], [], [], [], []
@@ -256,8 +252,8 @@ def build_sleeve():
         return 0.051 + 0.010 * min(1, (z - 0.426) / 0.15)
     def wfun(z):
         if z < 0.29: return blend({"joint3": 0.35, "joint2": 0.65}, {"joint2": 1.0}, (z - 0.25) / 0.04)
-        if z < 0.47: return blend({"joint2": 1.0}, {"joint_00": 1.0}, (z - 0.39) / 0.07)
-        return {"joint_00": 1.0}
+        if z < 0.47: return blend({"joint2": 1.0}, {"joint": 1.0}, (z - 0.39) / 0.07)
+        return {"joint": 1.0}
     rings = []
     # the rolled lip: from inside the cuff, round the edge, out onto the sleeve
     for z, dr in ((0.272, -0.0105), (0.258, -0.0098), (0.249, -0.0075), (0.2445, -0.0035), (0.2435, 0.0)):
@@ -273,7 +269,7 @@ def build_sleeve():
             return r * k * 0.97 + fold, r * k + fold
         rings.append((sleeve_axis(z), Vector((0, 0, 1)), Vector((-1, 0, 0)), rf, wfun(z)))
     for z, sc_ in ((0.672, .9), (0.676, .65), (0.678, .3)):
-        r = base_r(0.67); rings.append((sleeve_axis(min(z, 0.648)) + Vector((0, 0, z - min(z, 0.648))), Vector((0, 0, 1)), Vector((-1, 0, 0)), (lambda r, sc_: lambda th: (r * sc_, r * sc_))(r, sc_), {"joint_00": 1.0}))
+        r = base_r(0.67); rings.append((sleeve_axis(min(z, 0.648)) + Vector((0, 0, z - min(z, 0.648))), Vector((0, 0, 1)), Vector((-1, 0, 0)), (lambda r, sc_: lambda th: (r * sc_, r * sc_))(r, sc_), {"joint": 1.0}))
     loft(rings, SLEEVE, 32, cap0=False, cap1=True, uspan=2.0)
 def build_watch():
     # military style: face on the inside of the left wrist, over the glove cuff, under the sleeve lip
@@ -309,7 +305,7 @@ NL = len(V); FL = len(F)
 # ---------------------------------------------------------------- mirror to the right arm, then the watch on the left
 def mirror_name(n):
     h = H(n); m = Vector((-h.x, h.y, h.z))
-    return min(B, key=lambda k: (B[k].head_local - m).length if B[k].parent and k != "_rootJoint" else 9)
+    return min(B, key=lambda k: (H(k) - m).length if B[k].parent and k != "_rootJoint" else 9)
 MIR = {n: mirror_name(n) for n in B if n != "_rootJoint"}
 for i in range(NL):
     p = V[i]; addv((-p.x, p.y, p.z), {MIR[k]: v for k, v in W[i].items()})
@@ -340,12 +336,11 @@ for vi, w in enumerate(W):
 for i, v in enumerate(V):
     tot = sum(W[i].values())
     for k, wv in W[i].items(): ob.vertex_groups[full(k)].add([i], wv / tot, "REPLACE")
-ob.parent = arm; ob.matrix_parent_inverse = Matrix.Identity(4); ob.modifiers.new("skin", "ARMATURE").object = arm
+ob.parent = arm; ob.matrix_parent_inverse = AW.inverted(); ob.modifiers.new("skin", "ARMATURE").object = arm
 tris = sum(len(p.vertices) - 2 for p in me.polygons)
 print(f"ARMS verts={len(me.vertices)} tris={tris}")
 # ---------------------------------------------------------------- export
-bpy.ops.object.select_all(action="DESELECT"); arm.select_set(True); ob.select_set(True)
-bpy.ops.export_scene.gltf(filepath=OUT, use_selection=True, export_apply=False, export_animation_mode="ACTIONS", export_image_format="JPEG")
+bpy.ops.export_scene.gltf(filepath=OUT, export_apply=False, export_animation_mode="ACTIONS", export_image_format="JPEG")
 print("WROTE", OUT, os.path.getsize(OUT))
 # ---------------------------------------------------------------- proof: open and fist, palm and back, lit from the camera
 if PROOF:
