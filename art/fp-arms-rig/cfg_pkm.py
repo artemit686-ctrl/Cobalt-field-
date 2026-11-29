@@ -29,6 +29,6 @@ R = cfg["clips"]["reload"]; R["L"] = _L
 R["Lf"] = [k for k in R["Lf"] if k[0] <= 2.79] + [[2.82, "magg"], [2.9, "open"], [3.05, "flat"], [3.25, "flat"], [3.4, "open"], [3.9, "fore"], [4.5, "fore"]]
 R["poleL"] = [k for k in R["poleL"] if k[0] < 2.7] + [[2.86, [0, -0.1, 0.05]], [3.0, [0, -0.25, 0.05]], [3.3, [0, -0.25, 0.05]], [3.8, [0, 0, 0]], [4.5, [0, 0, 0]]]
 cfg["shoulders"] = [0.06, 0.36, -0.30, -30]   # bladed stance: left elbow bent ~135°, right ~88°
-cfg["hip"] = [0.20, -0.05, 0.40]; cfg["shoulderOff"] = {"R": [0.05, -0.18, 0.02]}   # M4 stance: the right hand low-right in frame on the grip, the eye close behind it
+cfg["hip"] = [0.22, 0.0, 0.40]; cfg["shoulderOff"] = {"R": [0.05, -0.18, 0.02]}   # M4 stance: the right hand low-right in frame on the grip, the eye close behind it
 json.dump(cfg, open(f"{D}/pkm.json", "w"), indent=1)
 print("pkm ok")
