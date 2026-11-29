@@ -388,13 +388,20 @@ export function update(ctx, dt) {
   // (clips.fall / swim / swimIdle in player.yml, else the library's); each channel stands from the body's first time there.
   const air = !ctx.self.grounded && (vel.y || 0) !== 0 && ctx.self.physics?.body === 'character' && !ctx.self.liquid?.in
   const swim = ctx.self.liquid?.swimming === true
-  const g = air || swim ? 0.001 : 1 // the gait's share: whole on the ground, none in the air or the water
+  // ПРИСЯД (creator 2026-11-29: «я в присяде, а со стороны стою»): fps.js sets state.crouch; the body crouches, idle or creeping
+  const crouch = !!ctx.self.state?.crouch && !ctx.self.state?.dead && !air && !swim
+  const crouchMoving = crouch && (rung !== 'idle' || creeping)
+  const g = air || swim || crouch ? 0.001 : 1 // the gait's share: whole on the ground, none in the air, the water or a crouch
   if (!theirPose) {
     ctx.self.anim.idle = { clip: (ctx.self.tags?.includes?.('helper') || String(ctx.place.mintedFrom ?? ctx.place.id ?? '') === 'lobby') ? 'cdn/clip-idle-loop.glb' : (clips.idle || 'Idle'), loop: 'loop', weight: Math.max(0.001, idleWeight * g), blendIn: 0.15 }
     ctx.self.anim.walk = { clip: walkClip, loop: 'loop', weight: Math.max(0.001, walkShare * g), speed: walkRate, blendIn: 0.15 }
     ctx.self.anim.run = { clip: runClip, loop: 'loop', weight: rung === 'run' ? g : 0.001, speed: runRate, blendIn: 0.15 }
     if (hasSprint) ctx.self.anim.sprint = { clip: sprintClip, loop: 'loop', weight: rung === 'sprint' ? g : 0.001, speed: sprintRate, blendIn: 0.15 }
     else if (ctx.self.anim.sprint) ctx.self.anim.sprint = null
+    if (crouch || ctx.self.anim.crouch) {
+      ctx.self.anim.crouch = { clip: 'cdn/clip-crouch-idle-loop.glb', loop: 'loop', weight: crouch && !crouchMoving ? 1 : 0.001, blendIn: 0.2 }
+      ctx.self.anim.crouchWalk = { clip: 'cdn/clip-crouch-walk-loop.glb', loop: 'loop', weight: crouchMoving ? 1 : 0.001, speed: Math.max(0.6, Math.min(1.4, clipSpeed / 1.4)), blendIn: 0.2 }
+    }
     if (air || ctx.self.anim.fall) ctx.self.anim.fall = { clip: clips.fall || 'cdn/clip-fall-loop.glb', loop: 'loop', weight: air ? 1 : 0.001, blendIn: 0.15 }
     if (swim || ctx.self.anim.stroke) {
       const stroke = swim && (rung !== 'idle' || creeping)
