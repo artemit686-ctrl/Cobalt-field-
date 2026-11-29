@@ -228,9 +228,29 @@ button[id^="pad-"]{clip-path:polygon(30% 0,70% 0,100% 30%,100% 70%,70% 100%,30% 
 button[id^="pad-"]:active{transform:translate(-50%,-50%) scale(.95)!important}
 button[id^="pad-"] img{filter:drop-shadow(0 1px 0 #000) sepia(.25)}
 </style>`;
+// ТУРНИРНАЯ ТРАНСЛЯЦИЯ (creator's ask, 2026-11-29): Savi's filming page draws a broadcast overlay, no soldier HUD: the score bug on top, the kill feed big at the right
+function directorHud(ctx, P, now) {
+  const BL = "oklch(0.72 0.14 240)", RD = "oklch(0.68 0.19 28)";
+  const fighters = (ctx.place.players ?? []).filter((p) => p.state?.team && !p.state?.observer && !p.state?.director);
+  const nm = (t) => fighters.find((p) => p.state.team === t)?.displayName ?? (t === "blue" ? "СИНИЕ" : "КРАСНЫЕ");
+  const w = P.wins ?? { blue: 0, red: 0 }, tk = P.tickets ?? { blue: 0, red: 0 };
+  const kfIcon = (k) => KF[k] ? `<img src="${KF[k]}" style="height:22px;width:56px;object-fit:contain;vertical-align:middle">` : KF_SVG[k] ?? "▸";
+  const feed = (P.feed ?? []).filter((f) => now - f.at < 8000);
+  let h = `<div style="position:fixed;inset:0;pointer-events:none;font-family:inherit;color:#f3ead8;text-shadow:0 1px 3px #000">`;
+  h += `<div style="position:absolute;top:18px;left:50%;transform:translateX(-50%);display:flex;align-items:stretch;font-weight:900;letter-spacing:1px">
+    <div style="background:${BL};color:#06101f;padding:8px 18px;font-size:20px;min-width:180px;text-align:right;text-shadow:none">${nm("blue")}</div>
+    <div style="background:#0b0d10ee;padding:4px 16px;font-size:30px;display:flex;align-items:center;gap:12px;font-variant-numeric:tabular-nums"><span>${w.blue ?? 0}</span><span style="font-size:12px;opacity:.6">РАУНДЫ</span><span>${w.red ?? 0}</span></div>
+    <div style="background:${RD};color:#1a0604;padding:8px 18px;font-size:20px;min-width:180px;text-shadow:none">${nm("red")}</div></div>`;
+  h += `<div style="position:absolute;top:66px;left:50%;transform:translateX(-50%);background:#0b0d10cc;padding:3px 14px;font-size:12px;letter-spacing:3px;font-weight:800">COBALT FIELD · ДУЭЛЬ 1×1 · ЖИЗНИ ${tk.blue ?? 0} : ${tk.red ?? 0}</div>`;
+  h += `<div style="position:absolute;top:22px;left:22px;display:flex;align-items:center;gap:8px;font-size:13px;font-weight:900;letter-spacing:2px"><span style="width:10px;height:10px;border-radius:50%;background:#ff3b30;box-shadow:0 0 8px #ff3b30"></span>LIVE</div>`;
+  h += `<div style="position:absolute;top:110px;right:24px;display:flex;flex-direction:column;align-items:flex-end;gap:5px;font-size:17px;font-weight:800">${feed.map((f) => `<div style="background:#0b0d10d8;padding:4px 12px;display:flex;align-items:center;gap:8px;border-right:3px solid ${f.kt === "blue" ? BL : RD}"><span style="color:${f.kt === "blue" ? BL : RD}">${f.k}</span>${f.air ? KF_SVG.wings : ""}${kfIcon(f.w)}${f.ns ? `<img src="${KF.noscope}" style="height:22px">` : ""}${f.head ? `<img src="${KF.head}" style="height:22px">` : ""}<span style="color:${f.vt === "blue" ? BL : RD}">${f.v}</span></div>`).join("")}</div>`;
+  if (P.phase === "ending" || P.phase === "over") h += `<div style="position:absolute;left:0;right:0;top:34%;text-align:center"><div style="display:inline-block;background:#0b0d10e6;border-top:3px solid ${P.winner === "red" ? RD : BL};border-bottom:3px solid ${P.winner === "red" ? RD : BL};padding:14px 46px;font-size:36px;font-weight:900;letter-spacing:3px">${P.phase === "over" ? "МАТЧ" : "РАУНД"} · ${nm(P.winner ?? (w.blue >= w.red ? "blue" : "red"))}</div></div>`;
+  return h + `</div>`;
+}
 export default function render(ctx, player) { return SKIN + renderHud(ctx, player); }
 function renderHud(ctx, player) {
   const P = ctx.place.state ?? {}, s = player.state ?? {}, now = ctx.now();
+  if (s.director) return directorHud(ctx, P, now);
   if (s.menu !== false) return mainMenu(ctx, P, ctx.place.players?.length ?? 1, s) + `<div style="position:fixed;inset:0;pointer-events:none;z-index:5">${rankBadge(s, "bottom:12px;left:14px")}</div>`;
   if (String(ctx.place.mintedFrom ?? player.place ?? "") === "lobby") { // ЛОББИ: the metro, no fight HUD
     const n = ctx.place.players?.length ?? 1;

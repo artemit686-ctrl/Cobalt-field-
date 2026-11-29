@@ -8,6 +8,9 @@ export function update(ctx, dt) {
   const target = ctx.self.target
   if (!target) return
   const st = ctx.player?.state ?? {}, c = ctx.self.state
+  // ТУРНИРНАЯ КАМЕРА (creator's ask, 2026-11-29): on Savi's filming page (state.director) a director cuts between
+  // behind fighter A at B, behind B at A, high over the map, and from the side of the duel: a shot each ~6 s
+  if (st.director) { director(ctx, dt, c); return }
   // ТРЕЙЛЕР: a film shot Savi sets on her own body's session (never a player's): orbit or dolly around a point
   const film = target.session?.film ?? ctx.player?.session?.film ?? ctx.player?.state?.film
   if (film) {
@@ -77,4 +80,34 @@ export function update(ctx, dt) {
   if (Math.abs(c.rp) < 1e-5 && Math.abs(c.rpV) < 1e-4) { c.rp = 0; c.rpV = 0 }
   if (Math.abs(c.ry) < 1e-5 && Math.abs(c.ryV) < 1e-4) { c.ry = 0; c.ryV = 0 }
   if (view) ctx.self.rotation = { yaw: (view.yaw + c.ry) * RAD, pitch: (view.pitch + c.rp) * RAD }
+}
+
+function director(ctx, dt, c) {
+  ctx.self.hideLocalPlayer = true
+  const seen = new Map()
+  for (const p of ctx.place?.players ?? []) if (p.state?.team && !p.state?.observer && !p.state?.director) seen.set(p.id, p)
+  try { for (const o of ctx.query({ tags: ['player'], center: { x: 0, y: 0, z: 0 }, radius: 600 }) ?? []) if (o.state?.team && !o.state?.observer && !o.state?.director && !seen.has(o.id)) seen.set(o.id, o) } catch (e) {}
+  const F = [...seen.values()].sort((a, b) => (a.state.team < b.state.team ? -1 : 1))
+  c.dt = (c.dt ?? 0) + dt
+  const SHOT = 6, n = Math.floor(c.dt / SHOT) % 4
+  const cut = n !== c.dn; c.dn = n
+  const A = F[0]?.feetPosition ?? { x: 0, y: 0, z: 0 }, B = F[1]?.feetPosition ?? F[0]?.feetPosition ?? { x: 0, y: 0, z: 8 }
+  const mid = { x: (A.x + B.x) / 2, y: (A.y + B.y) / 2, z: (A.z + B.z) / 2 }
+  const dx = B.x - A.x, dz = B.z - A.z, len = Math.max(0.5, Math.hypot(dx, dz)), ux = dx / len, uz = dz / len
+  let eye, aim, fov = 58
+  const behind = (P, Q, sx, sz) => { // over the shoulder of P, looking at Q; pulled in where a wall stands behind
+    const head = { x: P.x, y: P.y + 1.7, z: P.z }; let back = 3.4
+    try { const hit = raycast(ctx, head, { x: -sx, y: 0.35, z: -sz }, { distance: back + 0.4, physicsOnly: true, ignoreEntities: F.map((f) => f.id) }); if (hit) back = Math.max(0.8, hit.distance - 0.4) } catch (e) {}
+    return { eye: { x: P.x - sx * back + sz * 0.7, y: P.y + 2.3, z: P.z - sz * back - sx * 0.7 }, aim: { x: Q.x, y: Q.y + 1.1, z: Q.z } }
+  }
+  if (n === 0 && F.length) ({ eye, aim } = behind(A, B, ux, uz))
+  else if (n === 1 && F.length > 1) ({ eye, aim } = behind(B, A, -ux, -uz))
+  else if (n === 2 || !F.length) { const h = Math.max(26, len * 1.1); eye = { x: mid.x + uz * 6, y: mid.y + h, z: mid.z - ux * 6 }; aim = { x: mid.x, y: mid.y, z: mid.z }; fov = 55 }
+  else { const d = Math.max(12, len * 0.85); eye = { x: mid.x - uz * d, y: mid.y + 4.5, z: mid.z + ux * d }; aim = { x: mid.x, y: mid.y + 1.2, z: mid.z }; fov = 52 }
+  const k = cut || !c.de ? 1 : Math.min(1, dt * 3.5)
+  c.de = c.de ? { x: c.de.x + (eye.x - c.de.x) * k, y: c.de.y + (eye.y - c.de.y) * k, z: c.de.z + (eye.z - c.de.z) * k } : eye
+  c.da = c.da ? { x: c.da.x + (aim.x - c.da.x) * k, y: c.da.y + (aim.y - c.da.y) * k, z: c.da.z + (aim.z - c.da.z) * k } : aim
+  const ax = c.da.x - c.de.x, ay = c.da.y - c.de.y, az = c.da.z - c.de.z
+  ctx.self.feetPosition = c.de; ctx.self.fov = fov
+  ctx.self.rotation = { yaw: Math.atan2(-ax, -az) * RAD, pitch: Math.atan2(ay, Math.hypot(ax, az)) * RAD }
 }

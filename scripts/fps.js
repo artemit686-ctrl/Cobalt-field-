@@ -1010,11 +1010,13 @@ export function update(ctx, dt) {
   const s = ctx.self.state, m = g(ctx), now = ctx.now(), P = ctx.place.state;
   if (!ctx.self.isLocal) return;
   // ТРЕЙЛЕР: while Savi's film camera flies (state.film, set only on her tester), the first-person gun and arms hide
-  if (s.film || m.filmHid) {
+  // ТУРНИРНАЯ КАМЕРА (creator's ask, 2026-11-29): a director page (state.director, set only on Savi's filming page) hides its gun the same way
+  const filming = !!(s.film || s.director);
+  if (filming || m.filmHid) {
     const ids = [m.gunId, m.armT, m.knifeId].filter(Boolean);
-    for (const id of ids) { const o = ctx.getObject(id); if (o) o.visible = !s.film; }
-    m.filmHid = !!s.film;
-    if (s.film) return;
+    for (const id of ids) { const o = ctx.getObject(id); if (o) o.visible = !filming; }
+    m.filmHid = filming;
+    if (filming) return;
   }
   { const day = ctx.world.date; if (day && s.daily?.date !== day) s.daily = dailyFor(day); } // ЕЖЕДНЕВНЫЕ: a fresh three each UTC day
   // a knife swing is a one-shot: it ends and the arms drop, never held up before the face (creator's note, 2026-11-29)
