@@ -219,16 +219,21 @@ export default function render(ctx, player) {
     const world = Math.atan2(-dx, -dz) * 180 / Math.PI, rel = yaw - world, op = 1 - (now - s.hitAt) / 1200;
     h += `<div style="position:absolute;left:50%;top:50%;width:0;height:0;transform:rotate(${rel}deg)"><div style="position:absolute;left:-26px;top:-120px;width:52px;height:14px;border-radius:50% 50% 0 0;border-top:4px solid rgba(255,60,40,${op})"></div></div>`;
   }
-  // health and ammo, bottom-left (right side belongs to the thumb buttons)
-  const hp = Math.max(0, Math.round(s.hp ?? 100)), mag = s.mag ?? 30, res = s.reserve ?? 360, sn = s.weapon === "sniper", cap = sn ? 5 : ({ pm: 8, glock: 17, saiga: 8 }[s.weapon] ?? 30), WN = { m4: "M4 · АВТОМАТ", ak74: "АК-74М · АВТОМАТ", mp5: "MP5 · ПИСТОЛЕТ-ПУЛЕМЁТ", saiga: "САЙГА-12 · ДРОБОВИК", pm: "ПМ · ПИСТОЛЕТ", glock: "GLOCK 17 · ПИСТОЛЕТ", sniper: "СНАЙПЕРКА · ЗАТВОР" };
-  h += `<div style="position:absolute;left:18px;bottom:150px;background:#1a160fcc;border:1px solid #c8b08a55;padding:8px 10px;min-width:170px">
-    <div style="display:flex;justify-content:space-between;font-size:12px"><span>ЗДОРОВЬЕ</span><span>${hp}</span></div>
-    <div style="height:7px;background:#0008;margin:3px 0 8px"><div style="height:100%;width:${hp}%;background:${hp < 35 ? "#e5483a" : "#d8c49a"}"></div></div>
-    <div style="font-size:11px;letter-spacing:2px;opacity:.8;margin-bottom:2px">${WN[s.weapon] ?? WN.m4} <span style="opacity:.6">[Q / СМЕНА]</span></div>
-    <div style="display:flex;align-items:flex-end;gap:8px"><span style="font-size:30px;font-weight:800;line-height:1;color:${mag <= (sn ? 1 : 5) ? "#ff6a4a" : "#f3ead8"}">${mag}</span><span style="opacity:.7">/ ${res}</span></div>
-    <div style="display:flex;gap:2px;margin-top:5px">${Array.from({ length: cap }, (_, i) => `<div style="width:${sn ? 8 : 3}px;height:9px;background:${i < mag ? "#d8b46a" : "#ffffff22"}"></div>`).join("")}</div>
-    ${s.reloading ? `<div style="font-size:12px;color:#ffd27a;margin-top:4px">ПЕРЕЗАРЯДКА…</div>` : s.mag === 0 ? `<div style="font-size:12px;color:#ff6a4a;margin-top:4px">ПУСТО · ПЕРЕЗАРЯДИ</div>` : ""}
-    ${s.crouch ? `<div style="font-size:11px;opacity:.7;margin-top:3px">ПРИСЕД</div>` : ""}</div>`;
+  // health along the bottom edge, ammo beside it (creator's ask): under the stick on a tablet, ammo bottom-right on a computer
+  const hp = Math.max(0, Math.round(s.hp ?? 100)), ar = Math.max(0, Math.round(s.armor ?? 0)), mag = s.mag ?? 30, res = s.reserve ?? 360, sn = s.weapon === "sniper", cap = sn ? 5 : ({ pm: 8, glock: 17, saiga: 8 }[s.weapon] ?? 30), WN = { m4: "M4", ak74: "АК-74М", mp5: "MP5", saiga: "САЙГА-12", pm: "ПМ", glock: "GLOCK 17", sniper: "СНАЙПЕРКА" };
+  const low = hp < 35, hc = low ? "#ff5a44" : "#f3ead8", mc = mag === 0 ? "#ff5a44" : mag <= (sn ? 1 : Math.ceil(cap * 0.2)) ? "#ffb04a" : "#f3ead8";
+  const plate = "background:linear-gradient(0deg,#120f0aee,#1a160fcc);border:1px solid #c8b08a55;border-bottom:none;box-shadow:0 -2px 10px #0006";
+  h += `<style>.hud-ammo{left:min(270px,24vw)}@media (pointer:fine){.hud-ammo{left:auto;right:18px}}${low && !s.dead ? "@keyframes hpbeat{50%{opacity:.55}}.hud-hp-n{animation:hpbeat .9s infinite}" : ""}</style>
+  <div style="position:absolute;left:12px;bottom:0;${plate};padding:6px 12px 7px;display:flex;align-items:center;gap:12px;width:min(240px,22vw);box-sizing:border-box">
+    <div style="display:flex;align-items:center;gap:6px;min-width:76px"><span style="font-size:22px;color:${hc};line-height:1">✚</span><span class="hud-hp-n" style="font-size:30px;font-weight:900;line-height:1;color:${hc};font-variant-numeric:tabular-nums">${hp}</span></div>
+    <div style="flex:1;display:flex;flex-direction:column;gap:4px">
+      <div style="height:8px;background:#0009;border:1px solid #ffffff1a;display:flex;gap:1px;padding:1px">${Array.from({ length: 10 }, (_, i) => `<div style="flex:1;background:${hp > i * 10 ? (low ? "#e5483a" : "#d8c49a") : "transparent"};opacity:${hp >= (i + 1) * 10 ? 1 : hp > i * 10 ? 0.55 : 1}"></div>`).join("")}</div>
+      <div style="display:flex;align-items:center;gap:5px;font-size:11px;opacity:${ar ? 1 : 0.45}"><span>${s.helmet ? "⛑" : "🛡"}</span><div style="flex:1;height:4px;background:#0009"><div style="height:100%;width:${ar}%;background:#7fb6e0"></div></div><span style="font-variant-numeric:tabular-nums">${ar}</span></div>
+    </div></div>
+  <div class="hud-ammo" style="position:absolute;bottom:0;${plate};padding:6px 12px 7px;min-width:150px;box-sizing:border-box">
+    ${s.reloading ? `<div style="position:absolute;left:0;right:0;top:-20px;text-align:center;font-size:12px;font-weight:800;color:#ffd27a">ПЕРЕЗАРЯДКА…</div>` : mag === 0 ? `<div style="position:absolute;left:0;right:0;top:-20px;text-align:center;font-size:12px;font-weight:800;color:#ff6a4a">ПУСТО · ПЕРЕЗАРЯДИ</div>` : ""}
+    <div style="display:flex;align-items:baseline;justify-content:space-between;gap:10px"><span style="font-size:10px;letter-spacing:2px;opacity:.75">${WN[s.weapon] ?? WN.m4}${s.crouch ? " · ПРИСЕД" : ""}</span><span style="white-space:nowrap"><span style="font-size:30px;font-weight:900;line-height:1;color:${mc};font-variant-numeric:tabular-nums">${s.infAmmo ? "∞" : mag}</span><span style="font-size:15px;opacity:.7;font-variant-numeric:tabular-nums"> / ${s.infAmmo ? "∞" : res}</span></span></div>
+    <div style="display:flex;gap:2px;margin-top:3px;justify-content:flex-end">${Array.from({ length: cap }, (_, i) => `<div style="width:${sn ? 9 : cap > 20 ? 3 : 5}px;height:10px;border-radius:1px 1px 0 0;background:${i < mag ? "#d8b46a" : "#ffffff22"}"></div>`).join("")}</div></div>`;
   // kill feed, top-left
   const feed = (P.feed ?? []).filter((f) => now - f.at < 7000);
   h += `<div style="position:absolute;left:14px;top:${62}px;font-size:12px;display:flex;flex-direction:column;gap:3px">${feed.map((f) => `<div style="background:#000a;padding:2px 7px"><span style="color:${f.kt === me ? AL : EN}">${f.k}</span> ${f.head ? "⌖" : "▸"} <span style="color:${f.vt === me ? AL : EN}">${f.v}</span></div>`).join("")}</div>`;
@@ -265,11 +270,11 @@ const CAT = [["ПИСТОЛЕТЫ", ["pm", "glock"]], ["ОРУЖИЕ", ["mp5", "
 const NADE_ICON = { he: "💣", flash: "💥", smoke: "💨", molly: "🔥" };
 function econHud(ctx, P, s, now) {
   const buyLeft = P.phase === "live" && P.buyUntil ? Math.max(0, Math.ceil((P.buyUntil - now) / 1000)) : 0, money = s.money ?? 0;
-  let h = `<div style="position:absolute;left:18px;bottom:270px;background:#1a160fcc;border:1px solid #c8b08a55;padding:5px 10px;min-width:170px;display:flex;justify-content:space-between;align-items:center">
+  let h = `<div style="position:absolute;left:12px;bottom:124px;background:#1a160fcc;border:1px solid #c8b08a55;padding:5px 10px;min-width:170px;display:flex;justify-content:space-between;align-items:center">
     <span style="font-size:20px;font-weight:900;color:#8fe08a">$${money}</span>
     <span style="font-size:12px">${(s.armor ?? 0) > 0 ? `${s.helmet ? "⛑" : "🦺"} ${Math.round(s.armor)}` : `<span style="opacity:.5">без брони</span>`}</span></div>`;
   const have = ["he", "flash", "smoke", "molly"].filter((k) => s.nades?.[k] > 0);
-  if (have.length) h += `<button onclick="sendAction('nadesel')" style="pointer-events:auto;position:absolute;left:18px;bottom:236px;background:#1a160fcc;border:1px solid #c8b08a55;color:#f3ead8;font-family:inherit;padding:4px 8px;display:flex;gap:8px;font-size:15px">${have.map((k) => `<span style="opacity:${s.nadeSel === k ? 1 : 0.45};${s.nadeSel === k ? "border-bottom:2px solid #ffd27a" : ""}">${NADE_ICON[k]}${s.nades[k] > 1 ? `×${s.nades[k]}` : ""}</span>`).join("")}<span class="mm-key" style="font-size:10px;opacity:.6">4 · G</span></button>`;
+  if (have.length) h += `<button onclick="sendAction('nadesel')" style="pointer-events:auto;position:absolute;left:12px;bottom:90px;background:#1a160fcc;border:1px solid #c8b08a55;color:#f3ead8;font-family:inherit;padding:4px 8px;display:flex;gap:8px;font-size:15px">${have.map((k) => `<span style="opacity:${s.nadeSel === k ? 1 : 0.45};${s.nadeSel === k ? "border-bottom:2px solid #ffd27a" : ""}">${NADE_ICON[k]}${s.nades[k] > 1 ? `×${s.nades[k]}` : ""}</span>`).join("")}<span class="mm-key" style="font-size:10px;opacity:.6">4 · G</span></button>`;
   // ГРАНАТА tapped: a little window of the four, above the button; a tap picks and shuts it
   if (s.nadePick && !s.dead) {
     const NAMES = { he: "ОСКОЛОЧНАЯ", flash: "СВЕТОШУМ.", smoke: "ДЫМОВАЯ", molly: "МОЛОТОВ" }, at = s.pad?.nade ?? PAD.nade;
