@@ -31,7 +31,8 @@ mn, mx = bounds(body); BC = Vector(((mn.x + mx.x) / 2, (mn.y + mx.y) / 2, mn.z))
 if CFG.get("frame") == "raw": BC = Vector((0, 0, 0))   # the gun's own origin is where the game stands it (grip top)
 MAGC = sum(bounds(mag), Vector()) / 2 if mag else BC
 # ---------- the arms
-bpy.ops.import_scene.gltf(filepath="/workspace/arms/arms.glb")
+ARMS = os.environ.get("ARMS", "/workspace/arms/arms_black.glb")
+bpy.ops.import_scene.gltf(filepath=ARMS)
 if "Icosphere" in bpy.data.objects: bpy.data.objects.remove(bpy.data.objects["Icosphere"], do_unlink=True)
 arm = next(o for o in bpy.data.objects if o.type == "ARMATURE")
 amesh = [o for o in bpy.data.objects if o.type == "MESH" and o.find_armature() == arm]
@@ -469,24 +470,27 @@ if pm:
             if 'pose.bones["mag"]' in fcv.data_path:
                 for kp in fcv.keyframe_points: kp.interpolation = "LINEAR"
 # ---------- pass-through: arm vertices inside the gun body deeper than 8 mm, every frame of every clip
-WHO = {}
+WHO = {}; WHO0 = {}
 def pen_check():
     lo, hi = bounds(PARTS); lo -= Vector((0.01,) * 3); hi += Vector((0.01,) * 3)
     gl = pg.bone.matrix_local.inverted(); res = {}; WHO.clear()
     for name, (a, N, C) in ACT.items():
-        arm.animation_data.action = a; worst = (0, 1, 0); bad = 0; WHO[name] = {}
+        arm.animation_data.action = a; worst = (0, 1, 0); bad = 0; bad0 = 0; v0 = 0; WHO[name] = {}; WHO0[name] = {}
         for f in range(1, N + 2):
             sc.frame_set(f); bpy.context.view_layer.update(); dg = bpy.context.evaluated_depsgraph_get()
-            Gi = (pg.matrix @ gl).inverted(); dmax = 0; cnt = 0
+            Gi = (pg.matrix @ gl).inverted(); dmax = 0; cnt = 0; cnt0 = 0
             for p, bn, bs in arm_verts(dg):
                 q = Gi @ p
                 if not all(lo[i] <= q[i] <= hi[i] for i in range(3)): continue
                 d = -sdist(GUNBVH, q, 0.05)
+                if d > 0.0001: cnt0 += 1; WHO0[name][bn] = max(WHO0[name].get(bn, 0), round(d * 1000, 1))
                 if d > 0.008: cnt += 1; WHO[name][bn] = max(WHO[name].get(bn, 0), round(d * 1000))
                 dmax = max(dmax, d)
             if cnt: bad += 1
+            if cnt0: bad0 += 1; v0 = max(v0, cnt0)
             if dmax > worst[0]: worst = (dmax, f, cnt)
         res[name] = worst
+        print(f"PEN0 {name} frames>0mm={bad0}/{N+1} maxverts>0mm={v0} bones={WHO0[name]}")
         print(f"PEN {name} worst={worst[0]*1000:.1f}mm at t={(worst[1]-1)/FPS:.2f}s verts>8mm={worst[2]} frames>8mm={bad}/{N+1} bones={WHO[name]}")
     return res
 if os.environ.get("EXPORT") or os.environ.get("CHECK"): PEN = pen_check()
@@ -501,7 +505,7 @@ PD = os.environ.get("PROOFDIR", "/workspace/fprig/proof"); os.makedirs(PD, exist
 def shoot(path, clip, t, view):
     a, N, C = ACT[clip]; arm.animation_data.action = a; sc.frame_set(fr(t)); bpy.context.view_layer.update()
     if view == "eye":
-        sc.render.resolution_x, sc.render.resolution_y = (960, 540) if os.environ.get("EYE169") else (640, 294); cam.data.angle = math.radians(52)
+        sc.render.resolution_x, sc.render.resolution_y = (960, 540) if os.environ.get("EYE169") else (1272, 584); cam.data.angle = math.radians(52)
         cam.location = CAM; cam.rotation_euler = (math.radians(90 - 3), 0, 0)
     else:   # close: around the hands, from the left-below
         sc.render.resolution_x, sc.render.resolution_y = 420, 294; cam.data.angle = math.radians(40)
