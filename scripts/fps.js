@@ -687,7 +687,8 @@ export function onInput(ctx, input) {
     if (input.pressed.pick) { const d = input.actionData?.pick ?? {}; if (d.aimAssist != null) s.aimAssist = d.aimAssist === "max" ? "max" : !!d.aimAssist; else s.sel = { ...(s.sel ?? {}), ...d }; }
     if (input.pressed.skin) { const d = input.actionData?.skin ?? {}; if (d.w && rankOf(s.xp ?? 0) >= skinRank(RANK_SKINS, d.k)) s.skins = { ...(s.skins ?? {}), [d.w]: d.k ?? null }; }
     if (input.pressed.go && s.sel?.map === "range") goFight(ctx);
-    if (input.pressed.fire) knifeSwing(ctx, input);
+    if (input.pressed.holster) { s.knifeOff = !s.knifeOff; ctx.emit("playSound", { clip: KNIFE_SND.swing, position: ctx.self.feetPosition, volume: 0.35, pitch: s.knifeOff ? 0.7 : 1.3 }, { audience: { player: ctx.self.id } }); } // УБРАТЬ / ДОСТАТЬ НОЖ (creator's ask)
+    if (input.pressed.fire && !s.knifeOff) knifeSwing(ctx, input);
     return;
   } // the lobby: hands empty, nothing fires
   // USE (E / the on-screen button): held to plant or defuse the bomb
@@ -840,7 +841,7 @@ export function update(ctx, dt) {
     const tp = ctx.getObject(ctx.self.id + "/gun"); if (tp && tp.visible !== false) tp.visible = false;
     if (!m.lobbyHands) { m.lobbyHands = true; ctx.self.bones = null; } m.tpWeapon = null;
     if (s.dead) { s.dead = false; s.hp = C.hp; standUp(ctx.self); }
-    knifeView(ctx, m, now);
+    if (!s.knifeOff) knifeView(ctx, m, now); else if (m.knifeId) { if (ctx.getObject(m.knifeId)) ctx.destroy(m.knifeId); m.knifeId = null; } // the knife put away: hands empty
     // НОЖ: someone's swing found me: shoved back and up, a little shake, no harm
     if (s.stab && s.stab.at !== m.stabSeen && now - s.stab.at < 1500) {
       m.stabSeen = s.stab.at; const f = ctx.self.feetPosition, dx = f.x - s.stab.from.x, dz = f.z - s.stab.from.z, l = Math.hypot(dx, dz) || 1;
