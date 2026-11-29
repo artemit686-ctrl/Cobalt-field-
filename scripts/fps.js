@@ -56,6 +56,37 @@ function panelPress(ctx, k) {
   else if (k === "knife") s.knifeOff = !s.knifeOff;
   ctx.emit("playSound", { clip: "cdn/moodboard-realistic-gritty/sfx-metal-panel-button-press-click.mp3", position: ctx.self.feetPosition, volume: 0.6 }, { audience: { player: ctx.self.id } });
 }
+// ДЕЖУРНАЯ (creator's ask, 2026-11-29): talk freely with the woman on duty; her words come from llm:chat with this player's
+// own memory; her answer opens with one act in brackets that she plays where she stands
+const NPC_ID = "duty-woman", NPC_REACH = 3.2; // her pick: a conversation's distance
+const NPC_ACTS = ["wave", "salute", "laugh", "dance", "nod", "no", "clap", "shrug", "angry", "thumb", "follow", "stay", "none"];
+const NPC_SYSTEM = `Ты Галина, дежурная по станции метро «Кобальтовая» в игре Cobalt Field. Тебе около сорока, ты в синей форме метрополитена и фуражке, говоришь по-русски, тепло, с юмором и чуть строго, как опытная дежурная. Отвечай коротко: одна-две фразы, без смайликов.
+Что ты знаешь о станции: поезда сами увозят бойцов в бой на случайную карту (Компаунд, Депо, Порт, Деревня, Мираж), чтобы уехать, надо встать у дверей поезда. На пульте отряда можно выбрать скины, настроить кнопки и клавиши, поехать на стрельбище и убрать нож. Ножом в метро драться можно, но никто не ранится. На скамейки можно сесть. В углу есть кнопка эмоций. Рядом иногда бегает лисичка, её можно погладить.
+Ты не выдумываешь того, чего нет в игре, и не просишь у игрока никаких личных данных.
+Каждый ответ начинай ровно с одного действия в квадратных скобках из списка: [wave] помахать, [salute] отдать честь, [laugh] засмеяться, [dance] потанцевать, [nod] кивнуть, [no] покачать головой, [clap] похлопать, [shrug] пожать плечами, [angry] возмутиться, [thumb] показать класс, [follow] пойти за игроком, [stay] остаться на посту, [none] ничего. Выбирай то, что подходит к разговору; если просят пойти следом, это [follow], если просят остаться, [stay]. Пример: "[wave] Здравствуй, боец! Поезд скоро."`;
+function npcInput(ctx, d) {
+  const s = ctx.self.state, now = ctx.now();
+  if (d.close) { s.npcOpen = false; return; }
+  if (d.open) { s.npcOpen = true; if (!s.npcLog?.length) s.npcLog = [{ w: "npc", t: "Здравствуй, боец. Я Галина, дежурная. Спрашивай." }]; return; }
+  const line = String(d.line ?? "").trim().slice(0, 200);
+  if (!line || s.npcBusy) return;
+  s.npcOpen = true; s.npcBusy = true;
+  s.npcLog = [...(s.npcLog ?? []), { w: "me", t: line }].slice(-8);
+  ctx.emit("npc:act", { act: "none", by: ctx.self.id }, { to: NPC_ID });
+  ctx.job("llm:chat", { conversationId: `npc:${NPC_ID}:${ctx.self.userId ?? ctx.self.id}`, system: NPC_SYSTEM, message: line, maxHistory: 16, model: "fast" }, "npcReply");
+}
+export function npcReply(ctx, r) {
+  const s = ctx.self.state; s.npcBusy = false;
+  if (!r?.ok) { s.npcLog = [...(s.npcLog ?? []), { w: "npc", t: "Ой, поезд прогрохотал, не расслышала. Повтори?" }].slice(-8); return; }
+  let text = String(r.data?.text ?? "").trim(), act = "none";
+  const m = text.match(/^\s*\[(\w+)\]\s*/); if (m) { act = m[1].toLowerCase(); text = text.slice(m[0].length); }
+  if (!NPC_ACTS.includes(act)) act = "none";
+  text = text.replace(/\[(\w+)\]/g, "").trim().slice(0, 300) || "…";
+  s.npcLog = [...(s.npcLog ?? []), { w: "npc", t: text }].slice(-8);
+  ctx.emit("npc:act", { act, by: ctx.self.id }, { to: NPC_ID });
+  const n = ctx.getObject(NPC_ID); const f = n?.feetPosition;
+  if (f) ctx.emit("playSound", { clip: "cdn/moodboard-realistic-gritty/sfx-soft-radio-chirp-short.mp3", position: { x: f.x, y: f.y + 1.6, z: f.z }, volume: 0.35 }, { audience: { player: ctx.self.id } });
+}
 // СКАМЕЙКИ (creator's ask, 2026-11-29): sit on a metro bench, the eye goes third-person like an emote; moving stands you up
 const BENCH_REACH = 1.6; // her pick: a step from the seat
 function sitBench(ctx, id, now) {
@@ -748,6 +779,7 @@ export function onInput(ctx, input) {
     if (hk && (input.pressed.use || input.pressed.fire)) { panelPress(ctx, hk); return; }
     if (input.pressed.pet) petFox(ctx);
     if (input.pressed.bench && s.nearBench) sitBench(ctx, s.nearBench, now);
+    if (input.pressed.npc) npcInput(ctx, input.actionData?.npc ?? {});
     if (input.pressed.pick) { const d = input.actionData?.pick ?? {}; if (d.aimAssist != null) s.aimAssist = d.aimAssist === "max" ? "max" : !!d.aimAssist; else s.sel = { ...(s.sel ?? {}), ...d }; }
     if (input.pressed.skin) { const d = input.actionData?.skin ?? {}; if (d.w && rankOf(s.xp ?? 0) >= skinRank(RANK_SKINS, d.k)) s.skins = { ...(s.skins ?? {}), [d.w]: d.k ?? null }; }
     if (input.pressed.go && s.sel?.map === "range") goFight(ctx);
@@ -886,6 +918,7 @@ export function update(ctx, dt) {
   if (ctx.self.anim.knife && now - (m.knifeSwing ?? 0) > 650) ctx.self.anim.knife = null;
   // the fox (Savi's body) near you: the ПОГЛАДИТЬ button shows; checked twice a second, written on change
   if (now >= (m.foxAt ?? 0)) { m.foxAt = now + 500; const near = ctx.query({ tags: ["helper"], radius: FOX_REACH }).length > 0; if (!!s.nearFox !== near) s.nearFox = near; }
+  if (now >= (m.npcAt ?? 0)) { m.npcAt = now + 400; const n = inLobby(ctx) ? ctx.getObject(NPC_ID) : null, f = n?.feetPosition, me = ctx.self.feetPosition; const near = !!f && Math.hypot(f.x - me.x, f.z - me.z) < NPC_REACH; if (!!s.nearNpc !== near) s.nearNpc = near; if (!near && s.npcOpen) s.npcOpen = false; }
   if (now >= (m.benchAt ?? 0)) { m.benchAt = now + 400; let nb = null; if (inLobby(ctx) && s.emote?.k !== "bench") { const r = ctx.query({ tags: ["metro-kit"], radius: BENCH_REACH }).find((o) => String(o.id).includes("bench")); nb = r ? r.id : null; } if ((s.nearBench ?? null) !== nb) s.nearBench = nb; }
   // the main menu: opens on every fresh visit, the camera circling the compound, its music on this screen alone
   // НЕТ ГЛАВНОГО МЕНЮ (creator's ask, 2026-11-29): every fresh visit starts in the metro; the board there holds the settings

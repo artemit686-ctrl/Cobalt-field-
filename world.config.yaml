@@ -82,6 +82,9 @@ inputs:
     cmd:
       touch:
         button: false
+    npc:
+      touch:
+        button: false
     duel:
       touch:
         button: false
