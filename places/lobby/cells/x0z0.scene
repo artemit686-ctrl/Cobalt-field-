@@ -1404,3 +1404,23 @@ lobby-99:
   material: {color: oklch(0.22 0.02 50), roughness: 1}
   physics: none
   primitive: {depth: 2.4, height: 0.12, kind: box, width: 0.25}
+lobby-carlight:
+  feetPosition: {x: -6, y: 1.6, z: -7.6}
+  id: lobby-carlight
+  light: {color: "#cfe6ff", distance: 9, intensity: 3, kind: point}
+lobby-lamp--20:
+  feetPosition: {x: -20, y: 4.6, z: 0}
+  id: lobby-lamp--20
+  light: {color: "#ffe2b8", distance: 20, intensity: 7, kind: point}
+lobby-lamp--4:
+  feetPosition: {x: -4, y: 4.6, z: 0}
+  id: lobby-lamp--4
+  light: {color: "#ffe2b8", distance: 20, intensity: 7, kind: point}
+lobby-lamp-12:
+  feetPosition: {x: 12, y: 4.6, z: 0}
+  id: lobby-lamp-12
+  light: {color: "#ffe2b8", distance: 20, intensity: 7, kind: point}
+lobby-lamp-28:
+  feetPosition: {x: 28, y: 4.6, z: 0}
+  id: lobby-lamp-28
+  light: {color: "#ffe2b8", distance: 20, intensity: 7, kind: point}
