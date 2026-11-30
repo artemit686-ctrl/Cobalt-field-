@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "basedOnSpecVersion": 850,
-  "updatedAt": "2026-11-30T07:51:58.320Z",
+  "basedOnSpecVersion": 853,
+  "updatedAt": "2026-11-30T08:03:51.542Z",
   "summary": "Cobalt Field is a multiplayer first-person team shooter with a shared metro lobby, shared combat maps, ephemeral solo bot arenas and a firing range. scripts/fps.js owns player combat, travel and progression; scripts/referee.js and scripts/bots.js coordinate matches and bots, while UI and camera scripts handle lobby services and match presentation.",
   "scriptPaths": [],
   "places": [
@@ -45,7 +45,7 @@
     "scripts/ui.js - exports padDown, padUp, padGrab, padMove, padDrop, padSet, default; ui/nametag.js exports default; scripts/player.js exports onInput/update."
   ],
   "ownership": [
-    "scripts/fps.js - owns player weapons/ammo/recoil/reload/fire, bomb money/shop/armor/nades/attachments, hitscan, respawn/travel, XP/ranks/tasks, weekly kill/win accumulation, quick-chat/mark state, downed/revive and lobby tir; update also sets player Spine1/Neck/Head pitch from camera look.",
+    "scripts/fps.js - owns player weapons/ammo/recoil/reload/fire, bomb money/shop/armor/nades/attachments, hitscan, respawn/travel, XP/ranks/tasks, weekly kill/win accumulation, quick-chat/mark state, downed/revive and lobby tir; update also steers torso/head pitch.",
     "scripts/referee.js - owns match/round phase, teams, bot seats, bomb, kill feed and flow; s.lastDeath de-duplicates player/object death streams; s.mvp captures top fighter and last-kill replay timing/data.",
     "scripts/bots.js - owns bot tactical memory/decisions: target/last-seen hunt, routes, cover/crouch, strafing, bursts, aim and hit attribution; combat.yml supplies tuning.",
     "scripts/console-bot.js - owns target pose/crouch animation, gun visibility/hand bones and dummy hp/dead/upAt with 3-second stand-up reset; targets do not shoot.",
@@ -57,13 +57,13 @@
   "flows": [
     "world.config.yaml defaultPlace lobby and templates/player.js → fps.js onSpawn/update: visits start in metro and fps routes players there when needed; engine behaviors call arrival.js onArrive/onLeave.",
     "world.config.yaml player → templates/player.js → humanoid-locomotion.js, player.js and fps.js; configured actions/axes drive movement, combat, console, touch, menu and bench; player.js writes crouch/pad input state and accepts ui.js pad events.",
-    "ctx.self.camera.rotation.pitch → scripts/fps.js update → ctx.self.bones Spine1/Neck/Head pitch: quantized clamped look pitches torso and head, and neutralizes while dead or menu active.",
+    "ctx.self.camera.rotation.pitch → scripts/fps.js update → ctx.self.bones Spine1/Neck/Head pitch: rounded to 3° and clamped to ±45°, with reduced torso bend; neutralized while dead or menu active.",
     "places/lobby/sim.js reads maps.yml/modes.yml and selects a ready map/mode on train arrival; place.state.trains stores phase/route/turn, place.state.board captures riders; fps.js/UI read it and route riders to solo/shared arenas.",
     "scripts/ui.js board/menu actions write player.state.sel; go → scripts/fps.js goFight chooses map/mode, routes range to range-solo and opens arena; lobby face buttons dispatch skins, touch editing/settings and range.",
     "scripts/fps.js proximity/input → player.state.nearBench and nearTir; UI contextual actions start bench seating or 30-second tir; fps.js writes tirLast/tirBest and lobby sim raises place.state.tirRec and updates tir-board.",
     "scripts/ui.js Arina panel → fps.js npc action; fps.js checks lobby proximity, updates player.state.npcLog and starts per-player llm:chat job; callback fps.js npcReply emits npc:act for scripts/npc-duty.js.",
     "UI lobby emote grid → emote action → fps.js validates emotes.yml, sets player.state.emote and character animation; camera.js reads state for third-person emote view.",
-    "Combat sim adapters → scripts/referee.js and scripts/bots.js; referee spawns squad brain, manages rounds and de-duplicates player/object deaths into ticket/feed/round state; bots.js reads combat.yml, hunts opponents and emits shots/hit state through armor/fx paths; referee selects MVP/replay.",
+    "Combat sim adapters → scripts/referee.js and scripts/bots.js; referee spawns squad brain, manages rounds and de-duplicates player/object deaths into ticket/feed/round state; bots.js reads combat.yml, hunts opponents and emits shots/hit state.",
     "scripts/fps.js hitscan → scripts/lib/armor.js for fighters and scripts/lib/extras.js hitCover for tagged cover/door/pane props; extras records place.state.brokenProps and referee restores cover at round setup.",
     "fps.js mark/qchat actions → team-audience FX/sound and player.state.mark/qc; scripts/lib/data/quickchat.yml supplies phrases, scripts/ui.js shows teammate phrases for 4 s in a right-aligned overlay beside the reticle.",
     "fps.js accumulates weekly kills/wins → ctx.sql upsert into week (keyed by week/user); scripts/db.js migrate creates table/index; places/lobby/sim.js onTop queries top ten and ui.js displays place.state.top."
@@ -84,12 +84,12 @@
     "world.assets/d7/~2fcdn~2fvalue.a76957ab393c906d326da7e68a7d8a36c7f04712603d40e97fe063299a9f06d8.glb.yaml - uploaded savi-fox-body-light model; no active template, script or placement reference."
   ],
   "migrationNotes": [
-    "scripts/lib/data/maps.yml and modes.yml are runtime/selection sources; mirage is bombOnly, range is hidden from random/map selection and routes to range-solo with no online twin; range minimap queries dummy targets defensively.",
+    "scripts/lib/data/maps.yml and modes.yml are runtime/selection sources; mirage is bombOnly, range is hidden from random/map selection and routes to range-solo with no online twin; range minimap queries dummy targets defensively and skips null query entries.",
     "Lobby is shared, not solo; preserve alignment between board anchor, spawn, tracks/door zones, train boarding test and UI guidance. Tir range overlaps station local state but uses its own tirLast/tirBest and place.state.tirRec record board.",
     "Lobby train IDs, rider-sign child IDs, track directions and board face bounds align with fps.js/sim.js; place.state.trains sequences turns and board is rider data; bench reservations are shared occupancy.",
     "Weekly scores are grouped by weekOf(world.date) and user_id in SQL; fps.js batches deltas up to every 20 s, test accounts are excluded from top ten, and lobby sim refreshes place.state.top every 30 s while occupied.",
     "Combat attachment inventory is player.state.att keyed by weapon and attachment; grip changes recoil, dot tightens sight spread, suppressor changes shot sound/range and reduces damage; freshKit/death reset follows shop.yml purchase/loss rules.",
-    "Third-person gun children attach to Spine2 using GUN_BONE; hold.js hand offsets are gun-local (-z toward muzzle), crouch locomotion adds an M4-tuned nudge relative to each weapon's left-hand reach, and FP offsets are per weapon. Look pitch uses Spine1 at 0.55×, Neck at 0.1× and Head at 0.05× of camera pitch, in negative bone-pitch direction; preserve these proportions and menu/death neutralization."
+    "Third-person gun children attach to Spine2 using GUN_BONE; hold.js hand offsets are gun-local (-z toward muzzle), crouch locomotion adds an M4-tuned nudge relative to each weapon's left-hand reach, and FP offsets are per weapon. Look pitch is clamped ±45° and applied to Spine1 at 0.4×, Neck 0.1×, Head 0.05× (negative sign); retain 3° quantization and dead/menu neutralization."
   ],
-  "basedOnManifest": "8ca6c29ee9362715c0e3c75643819ea8dcaa50506cf22dfcdd1cca51cc2060f9"
+  "basedOnManifest": "20657acc3db3614c591bd0bd9c58aa76fee21c67c2583d4a52e9af8eac825a17"
 }
