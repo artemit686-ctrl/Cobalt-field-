@@ -1303,6 +1303,7 @@ export function update(ctx, dt) {
   }
   { // METRO ROYALE: third person in the raid: the eye's rifle and arms go, the soldier's own rifle shows in his hands
     const tpv = !!(s.raid?.at && !s.scoped && !s.dead && isRaid(ctx));
+    if (s.raid && now >= (m.tpvLog ?? 0)) { m.tpvLog = now + 3000; ctx.log("tpv", tpv, !!s.raid?.at, s.scoped, s.dead, isRaid(ctx), ctx.place.mintedFrom, ctx.place.id); }
     if (!!s.tpv !== tpv) s.tpv = tpv; // camera.js reads it: the eye over the shoulder
     if (tpv !== !!m.tpvOn || (tpv && now >= (m.tpvAt ?? 0))) { m.tpvOn = tpv; m.tpvAt = now + 500;
       for (const id of [m.gunId, m.armT, m.handId, m.magId, m.rArmId]) { const o = id && ctx.getObject(id); if (o && o.visible !== !tpv) o.visible = !tpv; }
