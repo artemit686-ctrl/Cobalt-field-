@@ -27,6 +27,7 @@ function pickDrop(ctx) {
   if (!s.ammo) fullAmmo(s); stashAmmo(s);
   if (kit(ctx)) { const old = s.owned.find((k) => pistol(k) === pistol(w)); if (old && old !== w) { const a = s.ammo[old]; dropWeapon(ctx, ctx.self.feetPosition, old, a?.mag, a?.reserve); } s.owned = [...s.owned.filter((k) => pistol(k) !== pistol(w)), w]; }
   s.ammo = { ...s.ammo, [w]: { mag: d.state.mag, reserve: d.state.reserve } };
+  if (isRaid(ctx) && s.raid) s.raid = { ...s.raid, kit: { ...s.raid.kit, gun: w }, lent: false }; // a gun picked up in the raid is yours to carry
   s.weapon = w; s.mag = d.state.mag; s.reserve = d.state.reserve; s.reloading = false; m.swapAt = ctx.now(); m.nextShotAt = ctx.now() + 450; m.adsOn = false; s.ads = false;
   ctx.destroy(d.id); s.nearDrop = null;
   ctx.emit("playSound", { clip: SND.swap, position: ctx.self.feetPosition, volume: 0.8 }, { audience: { player: ctx.self.id } });
@@ -470,7 +471,8 @@ function swapWeapon(ctx) {
   if (ladder(ctx)) return; // ГОНКА: one gun at a time, the ladder picks it
   if (!s.ammo) fullAmmo(s);
   stashAmmo(s);
-  const list = kit(ctx) ? ORDER.filter((w) => s.owned.includes(w)) : ORDER; // ЗАКЛАДКА: only what you carry
+  // METRO ROYALE (creator 2026-11-30: «пока я их не найду, или куплю»): in a raid only the gun you carry, nothing to switch to
+  const list = isRaid(ctx) ? [s.raid?.kit?.gun || "pm"] : kit(ctx) ? ORDER.filter((w) => s.owned.includes(w)) : ORDER; // ЗАКЛАДКА: only what you carry
   if (list.length < 2 && list[0] === s.weapon) return;
   s.weapon = list[(list.indexOf(s.weapon ?? "m4") + 1) % list.length] ?? list[0];
   const a = s.ammo[s.weapon] ?? (s.ammo[s.weapon] = { mag: stats(s).mag, reserve: stats(s).reserve }); s.mag = a.mag; s.reserve = a.reserve;
