@@ -249,6 +249,7 @@ export function onInput(ctx, input) {
 
 export function update(ctx, dt) {
   if (ctx.self.sprite) return // sprites animate via the 2D mixer, never these GLB clips
+  if (ctx.self.state?.tpose) return // T-ПОЗА: fps.js holds the bind pose; no gait clips meanwhile
 
   const clips = PLAYER.clips || {}
   // Seated: attached to a hull, a mount, a chair, or a sit someone else wrote on the sit channel
