@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "basedOnSpecVersion": 1182,
-  "updatedAt": "2026-11-30T19:06:20.216Z",
+  "basedOnSpecVersion": 1184,
+  "updatedAt": "2026-11-30T19:13:12.967Z",
   "summary": "Cobalt Field is a first-person team shooter built around a shared metro lobby, shared combat maps, ephemeral solo bot arenas and a firing range. scripts/fps.js owns player combat, movement and travel; scripts/referee.js and scripts/bots.js run matches, while CONFLICT ZONE links a party-shared bunker and raid to each player's market account and squad cash transfers.",
   "scriptPaths": [],
   "places": [
@@ -75,7 +75,7 @@
     "scripts/humanoid-locomotion.js and scripts/fps.js - shared fighter gait/facing and crouch/prone poses; locomotion returns for tpose and hold outside lobby/hub, but leaves gait running for hold in lobby/hub.",
     "scripts/humanoid-locomotion.js - camera-steered turns ease body rotation with speed dependent caps and reduced Spine/Spine1 yaw; idle turn-step activation ignores small twists.",
     "scripts/fps.js - Basic Shooter Pack and added SP2 clips drive combat stance; crouch/prone idle/movement, kneel↔prone transitions, hurt reactions and crouch/prone fire use state-specific clips, while forward prone crawl reuses PRONE_CRAWL.",
-    "scripts/fps.js - combat stance chooses clips by velocity, prone/crouch and airborne state; SP_SQUARE is empty, and stance updates remove existing Hips/Spine2 yaw (including mixamorig variants) so authored pack animations play without stacked body turns.",
+    "scripts/fps.js - combat stance chooses clips by velocity, prone/crouch and airborne state; SP_SQUARE is empty, stance removes Hips/Spine2 yaw, and non-prone rifle attachment is reset to RightHand with authored hand reaches removed so pack arms pose freely.",
     "scripts/gen/royale-c.js, royale-mr-out.js and royale-mr-d.js - procedural Old Blockade town, outskirts/perimeter and raid districts/inserts; scene params.kind selects geometry/collider."
   ],
   "probableOrphans": [
@@ -87,10 +87,10 @@
   "migrationNotes": [
     "scripts/lib/body.js selects by ctx.place.mintedFrom ?? ctx.place.id: only lobby, royale-hub and royale-solo retain SPETSNAZ; every other place gets HEAVY. Keep those exact place ids aligned with solo-instance metadata.",
     "templates/player.js still initially declares spetsnaz; fps.js performs local model replacement during update and skips it when s.benchModel is set. Bots and range targets call the shared selector/model constant instead.",
-    "CONFLICT ZONE profile is player.state.mr; active run is player.state.raid and temporary session state is player.session.mr. Keep market account separate from place.state referee match state; gifts arrive through the targeted mrGift ear on fps.js.",
+    "CONFLICT ZONE profile is player.state.mr; active run is player.state.raid and temporary session state is player.session.mr. Keep market account separate from place.state referee match state; gifts use targeted mrGift ears.",
     "Both Royale places use party instances (solo when alone), up to four; bunker squad ordering/slots and the raidGo follow stamp connect invitation, hub and raid transitions; trade targets another player currently in the bunker.",
     "scripts/lib/anims.js gait pace is metres per second; humanoid-locomotion selects clips and owns crouch offsets. PRONE/PRONE_CRAWL are weight-8 full-body overrides on anim.prone; fps.js clears that channel while its SP combat stance runs.",
-    "templates/player.js chest gun transform and scripts/lib/hold.js GUN_BONE stay aligned (Spine2, yaw 171.6°, pitch 1.5°); fps.js keeps SP_SQUARE empty and strips Hips/Spine2 yaw from existing bones so authored pack stance is not compounded by old weapon/CT-measured turns on the spetsnaz rig."
+    "templates/player.js chest gun transform and scripts/lib/hold.js GUN_BONE stay aligned (Spine2, yaw 171.6°, pitch 1.5°); fps.js keeps SP_SQUARE empty and strips Hips/Spine2 yaw so pack stance is not compounded. In non-prone SP stance it retargets the rifle to RightHand with feetPosition {x:-0.056,y:0.28,z:-0.094} and rotation {x:-0.615,y:-0.178,z:0.2,w:-0.742}, and removes RightHand/LeftHand reach overrides."
   ],
-  "basedOnManifest": "e466ffaaccb2dbc6f82c05f0527de4e22e488638227d83c81abb8d58a40782fc"
+  "basedOnManifest": "4003117faf226d92fc0050a4ab1e88c609c84a7cd393c2ff4dc8f658e0141091"
 }
