@@ -205,16 +205,16 @@ def sweep(m, pts, w, h, reg, nseg, nside, up, e=1.):
 # ---------------- the pieces ----------------
 def helmet():
     m = M()
-    sq(m, (0, .13, .04), .158, .172, .17, .85, .75, 22, 14, "PLAS")                          # the blast shell
+    sq(m, (0, .13, .04), .158, .172, .17, .85, .75, 18, 12, "PLAS")                          # the blast shell
     lathe(m, [(.98, .05, .05, False), (1.04, 0., .3, False), (1.13, -.045, .6, False), (1.26, -.085, .95, False),
               (1.22, -.098, 1, False), (1.1, -.09, 1, False), (.98, -.04, .5, False), (.9, .04, .1, False), (.98, .05, .05, False)],
-          22, "FABD", 0, .03, .16, .16)                                                       # flared padded neck guard
+          18, "FABD", 0, .03, .16, .16)                                                       # flared padded neck guard
     K = 1.6
     rbox(m, (0, .13, .208), (.104, .078, .018), "VIS", (5, 4, 1), .01, K)                     # smoked visor
     for y in (.214, .046): rbox(m, (0, y, .21), (.118, .013, .022), "PLAS", (5, 1, 1), .008, K)
     for x in (-.113, .113): rbox(m, (x, .13, .206), (.013, .092, .024), "PLAS", (1, 4, 1), .008, K)
     rbox(m, (0, .13, .23), (.007, .078, .006), "MET", (1, 3, 1), .003, K)                      # vertical grill bar
-    for y in (.09, .12, .15, .18): rbox(m, (0, y, .229), (.101, .004, .006), "MET", (4, 1, 1), .003, K)  # slats
+    for y in (.09, .12, .15, .18): rbox(m, (0, y, .229), (.101, .004, .006), "MET", (2, 1, 1), .003, K)  # slats
     ridge = []
     for ph in (50, 72, 94, 116, 138, 160):
         r = math.radians(ph); ridge.append((0, .13 + .175 * math.sin(r), .04 + .175 * math.cos(r)))
