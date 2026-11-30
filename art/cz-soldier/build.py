@@ -95,7 +95,7 @@ for f in body.data.polygons:
     c = mw @ f.center; idx = 1 if d > h else 0
     if idx == 0 and EL and ER:
         for E in (EL, ER):
-            if abs(c.x - E.x) < .03 and abs(c.z - E.z) < .02 and c.y < E.y + .01: idx = 2   # eye slot of the balaclava
+            if abs(c.x - E.x) < .024 and abs(c.z - E.z) < .013 and c.y < E.y: idx = 2   # eye slot of the balaclava
     f.material_index = idx
 
 # ---------- clothes: olive jacket stays, jeans to dark charcoal trousers, red stripes to dark grey ----------
@@ -128,7 +128,7 @@ gl = bpy.data.meshes.new("glasses"); go = bpy.data.objects.new("glasses", gl); b
 bm = bmesh.new()
 ex = (EL + ER) / 2 if EL and ER else None
 ey, ez = ex.y, ex.z
-R = .105; cy = ey - .016 + R
+R = .09; cy = ey - .038 + R
 def arcpts(rad, z, n=24, span=64):
     return [(math.sin(math.radians(a)) * rad, cy - math.cos(math.radians(a)) * rad, z) for a in np.linspace(-span, span, n)]
 def strip(rad_o, rad_i, z0, z1, n, span, m_i):
@@ -140,12 +140,12 @@ def strip(rad_o, rad_i, z0, z1, n, span, m_i):
             f = bm.faces.new((A[j], A[j + 1], B[j + 1], B[j])); f.material_index = m_i
     for j in (0, n - 1):
         f = bm.faces.new((V[0][j], V[1][j], V[2][j], V[3][j]) if j == 0 else (V[3][j], V[2][j], V[1][j], V[0][j])); f.material_index = m_i
-strip(R, R - .003, ez - .021, ez + .019, 26, 62, 0)              # smoked wrap lens
-strip(R + .003, R - .004, ez + .017, ez + .027, 26, 64, 1)       # brow bar
-strip(R + .003, R - .004, ez - .006, ez + .012, 3, 3, 1)          # nose bridge block
+strip(R, R - .003, ez - .02, ez + .017, 26, 66, 0)              # smoked wrap lens
+strip(R + .002, R - .004, ez + .015, ez + .023, 26, 68, 1)       # brow bar
+strip(R + .002, R - .004, ez - .004, ez + .015, 3, 4, 1)          # nose bridge block
 for sx in (-1, 1):                                                # temples back over the ears
-    a = math.radians(64); x0 = math.sin(a) * R * sx; y0 = cy - math.cos(a) * R
-    bmesh.ops.create_cube(bm, size=1, matrix=__import__("mathutils").Matrix.LocRotScale((x0 * 1.02, y0 + .05, ez + .01), None, (.006, .11, .01)))
+    a = math.radians(68); x0 = math.sin(a) * R * sx; y0 = cy - math.cos(a) * R
+    bmesh.ops.create_cube(bm, size=1, matrix=__import__("mathutils").Matrix.LocRotScale((x0 * 1.02, y0 + .055, ez + .012), None, (.005, .11, .008)))
 bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
 bm.to_mesh(gl); bm.free()
 M_LENS = mat("lens", col=(.02, .025, .03, 1), rough=.06, metal=.4); M_FRAME = mat("frame", col=(.03, .03, .03, 1), rough=.45)
