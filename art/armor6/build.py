@@ -205,7 +205,7 @@ def sweep(m, pts, w, h, reg, nseg, nside, up, e=1.):
 # ---------------- the pieces ----------------
 def helmet():
     m = M()
-    sq(m, (0, .13, .04), .158, .172, .17, .85, .75, 18, 12, "PLAS")                          # the blast shell
+    sq(m, (0, .13, .05), .16, .176, .185, .85, .75, 18, 12, "PLAS")                          # the blast shell
     lathe(m, [(.98, .05, .05, False), (1.04, 0., .3, False), (1.13, -.045, .6, False), (1.26, -.085, .95, False),
               (1.22, -.098, 1, False), (1.1, -.09, 1, False), (.98, -.04, .5, False), (.9, .04, .1, False), (.98, .05, .05, False)],
           18, "FABD", 0, .03, .16, .16)                                                       # flared padded neck guard
@@ -213,7 +213,7 @@ def helmet():
     rbox(m, (0, .12, .23), (.104, .085, .018), "VIS", (5, 4, 1), .01, K)                     # smoked visor
     for y in (.212, .028): rbox(m, (0, y, .232), (.118, .013, .024), "PLAS", (5, 1, 1), .008, K)
     for x in (-.113, .113): rbox(m, (x, .12, .228), (.013, .1, .026), "PLAS", (1, 4, 1), .008, K)
-    rbox(m, (0, -.035, .19), (.135, .055, .095), "PLAS", (4, 2, 2), .03, 1.2)                 # chin guard over the mask and filters
+    rbox(m, (0, -.05, .205), (.145, .08, .105), "PLAS", (4, 2, 2), .03, 1.2)                 # chin guard over the mask and filters
     rbox(m, (0, .12, .175), (.15, .105, .045), "PLAS", (3, 3, 1), .02, 1.2)                   # visor frame body joining the shell
     rbox(m, (0, .12, .252), (.007, .085, .006), "MET", (1, 3, 1), .003, K)                      # vertical grill bar
     for y in (.06, .09, .12, .15, .18): rbox(m, (0, y, .251), (.101, .004, .006), "MET", (2, 1, 1), .003, K)  # slats

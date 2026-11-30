@@ -8,7 +8,7 @@ export const player = {
   children: [
     // ТЯЖЁЛЫЙ КОМПЛЕКТ ур.6 (Metro Royale): fps.js shows these when the level-6 vest / helmet is worn
     // a sand bomb suit, one Blender model per bone (art/armor6/build.py); offset re-seats each in its bone's frame
-    { id: "a6h", tags: ["a6h"], visible: false, visibleInFirstPerson: false, castShadow: true, visibleRange: { max: 60 }, attachment: { bone: "Head" }, model: { id: "/cdn/value.4217e1218915b911eeb8aafd1a62f0a3b06b3c2bd865d2b9628e670460a4fae3.glb", offset: [0.0, -0.098, 0.0567] } }, // helmet
+    { id: "a6h", tags: ["a6h"], visible: false, visibleInFirstPerson: false, castShadow: true, visibleRange: { max: 60 }, attachment: { bone: "Head" }, model: { id: "/cdn/value.075ee7934e3f50aac28fdc4103b0eeb0690b3f8ebc3e7e4c9c8a210f3ac591e8.glb", offset: [0.0, -0.13, 0.0692] } }, // helmet
     { id: "a6-Spine2", tags: ["a6"], visible: false, visibleInFirstPerson: false, castShadow: true, visibleRange: { max: 60 }, attachment: { bone: "Spine2" }, model: { id: "/cdn/value.3341fa49f96c9fa16e111f40a7916c35338215adb8e984d9c8fe78cc24ebc6e4.glb", offset: [0.0, -0.44, 0.0571] } }, // chest
     { id: "a6-Hips", tags: ["a6"], visible: false, visibleInFirstPerson: false, castShadow: true, visibleRange: { max: 60 }, attachment: { bone: "Hips" }, model: { id: "/cdn/value.f15ec85d4de755f4577401738f9cc6649a9809f633288116b3899f0236918e28.glb", offset: [0.0, -0.2722, 0.0] } }, // apron
     { id: "a6-LeftArm", tags: ["a6"], visible: false, visibleInFirstPerson: false, castShadow: true, visibleRange: { max: 60 }, attachment: { bone: "LeftArm" }, model: { id: "/cdn/value.3a970fac4f9856e4e3c01b992852534c2e5f4b015b89783f7ee824d947204996.glb", offset: [0.0, -0.075, 0.0] } }, // pad_L
