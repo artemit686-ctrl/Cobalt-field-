@@ -13,8 +13,8 @@ export const RUN_GUN = { attachment: { bone: "Spine2" }, feetPosition: { x: 0.0,
 export const AIM = { everyMs: 140, gain: 0.7, dead: 1.2, yawMax: 40, pitchMax: 18, chestMax: 15 }; // creator 2026-11-30 «персонажа и так он кривит»: ksvk pinned the spine at 45° pitch, hips −35°
 export const RUN_AIM = { yaw: 55, pitch: 38 };
 export const TPV_BLADE = { svd: 7, sniper: 8, ksvk: 9, pkm: 6, ak74: 4, m4: 3, val: 3, bizon: 3, saiga: 5, obrez: 2, mp5: 2, pm: 0, glock: 0, aps: 1 };
-export const GUN_FWD = { ksvk: 0.16 }; // creator 2026-11-30 «винтовку вперёд отодвинь»: the long 12.7 mm sits this far further out from the chest, hands follow (they reach the gun)
-export const gunPos = (w, p = GUN_BONE.feetPosition) => GUN_FWD[w] ? { ...p, z: p.z + GUN_FWD[w] } : p;
+export const GUN_FWD = { ksvk: { x: -0.14, z: 0.16 } }; // x: Spine2's +x is his left, so −0.14 brings it to the right shoulder (creator 2026-11-30 «к правому плечу»; measured: the grip sat 4 cm left of centre) // creator 2026-11-30 «винтовку вперёд отодвинь»: the long 12.7 mm sits this far further out from the chest, hands follow (they reach the gun)
+export const gunPos = (w, p = GUN_BONE.feetPosition) => { const f = GUN_FWD[w]; return f ? { x: p.x + (f.x ?? 0), y: p.y + (f.y ?? 0), z: p.z + (f.z ?? 0) } : p; };
 export const GUN_BONE = { attachment: { bone: "Spine2" }, feetPosition: { x: 0.08, y: 0, z: 0.36 }, rotation: { yaw: 171.6, pitch: 1.5, roll: 0 } }; // creator 2026-11-30 «криво»: pitch 7.4 drew the barrel ~20° up on a range dummy, -1 a touch down: 1.5 is level // measured on the creator 2026-11-30: 213.6 drew the barrel 42° left of the camera («смотрит в бок»)
 // the fingers close round the grip and the handguard (the spetsnaz rig: <Side>Hand<Finger>1..3, curled by pitch: the bone runs along +Y)
 const CURL = {};
