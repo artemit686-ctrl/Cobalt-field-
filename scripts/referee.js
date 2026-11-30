@@ -150,7 +150,7 @@ export function tick(ctx) {
   for (const p of players) if (!p.state.team && p.state.menu === false) { const t = humans.blue <= humans.red ? "blue" : "red"; p.state.team = t; humans[t]++; }
   // bots only on the range copies (creator's ask, 2026-11-28): online seats stay empty, live people alone
   const solo = isSolo(ctx);
-  const seats = solo ? { blue: Math.max(0, M.teamSize - humans.blue), red: Math.max(0, M.teamSize - humans.red) } : { blue: 0, red: 0 };
+  const seats = M.raid ? { blue: 0, red: solo ? M.teamSize : 0 } : solo ? { blue: Math.max(0, M.teamSize - humans.blue), red: Math.max(0, M.teamSize - humans.red) } : { blue: 0, red: 0 };
   if (!s.seats || s.seats.blue !== seats.blue || s.seats.red !== seats.red) s.seats = seats;
   // online: no fight until both sides have a person in it
   // a body the room's census leaves out (Savi playing beside the creator) still fights: count tagged soldiers with a side too

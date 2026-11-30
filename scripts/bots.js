@@ -101,6 +101,13 @@ function pickGoal(ctx, bot, m, plan, target) {
   if (!best && plan === "advance") best = { x: threat.x * 0.5 + me.x * 0.5, z: threat.z * 0.5 + me.z * 0.5 };
   return best ?? { x: me.x, z: me.z };
 }
+// METRO ROYALE: a raider keeps to his post and wanders a little round it; seen or heard a fight, he plays it like any soldier
+function raidGoal(ctx, bot, m, target, now) {
+  if (target) return pickGoal(ctx, bot, m, m.plan === "advance" ? "cover" : m.plan, target);
+  if (m.lastSeen && now - (m.lastSeenAt ?? 0) < 20000) return { ...m.lastSeen };
+  const post = seat(mapOf(ctx), bot.state.team, bot.state.slot ?? 0);
+  return { x: post.x + (ctx.random() - 0.5) * 10, z: post.z + (ctx.random() - 0.5) * 10 };
+}
 function all0(ctx) { return ctx.query({ tags: ["bot"], center: { x: 0, y: 0, z: 0 }, radius: 600, select: "ids" }).length; }
 // the bomb round: red carries it to the site and plants, the rest escort; blue holds both sites, then runs to the bomb
 function bombGoal(ctx, bot, m, P) {
@@ -195,7 +202,7 @@ export function update(ctx, dt) {
     if (!live || now < (P.freezeUntil ?? 0)) { move(ctx, b, m, 0, 0, dt); continue; }
     const bk = P.mode === "bomb" ? `${P.bomb?.state}|${P.bomb?.carrier}|${P.bomb?.at?.x}` : "";
     if (bk !== m.bk) { m.bk = bk; m.goal = null; }
-    if (!m.goal || now > (m.goalUntil ?? 0)) { m.goal = P.mode === "bomb" ? bombGoal(ctx, b, m, P) ?? pickGoal(ctx, b, m, m.plan, target) : pickGoal(ctx, b, m, m.plan, target); m.goalUntil = now + 9000; m.route = null; }
+    if (!m.goal || now > (m.goalUntil ?? 0)) { m.goal = P.mode === "bomb" ? bombGoal(ctx, b, m, P) ?? pickGoal(ctx, b, m, m.plan, target) : M.raid ? raidGoal(ctx, b, m, target, now) : pickGoal(ctx, b, m, m.plan, target); m.goalUntil = now + (M.raid && !target ? 6000 + ctx.random() * 8000 : 9000); m.route = null; }
     const me = b.feetPosition, gd = d2(me, m.goal);
     let vx = 0, vz = 0;
     const holding = !!target; // in a firefight a player stops to shoot and strafes between bursts, never walks while spraying
