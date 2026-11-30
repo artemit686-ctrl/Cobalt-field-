@@ -62,10 +62,11 @@ export function mrInput(ctx, d, h) {
 }
 
 function goRaid(ctx, mr, h) { // В РЕЙД: the loadout goes on you; it comes back only through an exit
-  const s = ctx.self.state, kit = { ...mr.kit, gun: mr.kit.gun || "pm" }; // no gun bought: the market lends a ПМ
+  const s = ctx.self.state, lent = !mr.kit.gun, kit = { ...mr.kit, gun: mr.kit.gun || "pm" }; // no gun bought: the market lends a ПМ
+  ctx.self.session.mr = { going: ctx.now() };
   mr.kit = { armor: 0, helmet: 0, bag: 0, gun: null }; mr.raids = (mr.raids ?? 0) + 1; mr.last = null;
   s.mr = mr;
-  s.raid = { at: null, kit, slots: kit.bag ? R.bag[kit.bag].slots : R.pockets, bag: [], open: null, lent: !mr.kit.gun && !kit.gunOwned };
+  s.raid = { at: null, kit, slots: kit.bag ? R.bag[kit.bag].slots : R.pockets, bag: [], open: null, lent };
   s.mrMenu = null; s.emote = null; ctx.self.anim.emote = null;
   s.pick = { map: "royale", mode: "royale", online: false, at: ctx.now() };
   s.menu = false; s.use = false; s.team = null;
@@ -142,7 +143,8 @@ export function mrRaidInput(ctx, d, h) {
 // every frame on the player in the raid (cheap: checks at 4 Hz)
 export function mrTick(ctx, now, h) {
   const s = ctx.self.state, m = ctx.self.session.mr ??= {};
-  if (!isRaid(ctx)) { if (s.raid && !m.crossing) abandon(ctx, "ушёл из рейда"); return; }
+  if (!isRaid(ctx)) { if (s.raid && now - (m.going ?? -1e9) > 20000) abandon(ctx, "ушёл из рейда"); return; }
+  m.going = null;
   const raid = s.raid;
   if (!raid) { if (!m.kicked) { m.kicked = true; h.goLobby(); } return; } // no ticket in: back to the metro
   if (!raid.at) { // first frame in the zone: an insertion point, the loadout on your body
@@ -193,7 +195,7 @@ function finish(ctx, ok, why, h) { // the end of a raid: an exit keeps it all, a
   mr.last = { ok, why, value, n: raid.bag.length, at: ctx.world.date };
   s.mr = mr; s.raid = null; s.mrArmor = null; s.mrHelmet = null; s.nearLoot = null; s.mrBag = false;
   s.mrMenu = "play";
-  ctx.self.session.mr = { crossing: true };
+  ctx.self.session.mr = {};
   h.goLobby();
 }
 function abandon(ctx, why) { // left the zone some other way (☰, a reload): the gear stays in the zone
@@ -201,4 +203,3 @@ function abandon(ctx, why) { // left the zone some other way (☰, a reload): th
   mr.last = { ok: false, why, value: raidValue(s.raid?.bag), n: s.raid?.bag?.length ?? 0 };
   s.mr = mr; s.raid = null; s.mrArmor = null; s.mrHelmet = null; s.nearLoot = null;
 }
-export function mrArrived(ctx) { const m = ctx.self.session.mr; if (m) m.crossing = false; }
