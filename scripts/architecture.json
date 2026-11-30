@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "basedOnSpecVersion": 839,
-  "updatedAt": "2026-11-30T06:34:01.261Z",
-  "summary": "Cobalt Field is a multiplayer first-person team shooter with a shared metro lobby, shared combat maps, ephemeral solo bot arenas and a firing range. scripts/fps.js owns player combat, progression and travel; scripts/referee.js and scripts/bots.js coordinate matches and bots, with UI/camera support for lobby services and match presentation.",
+  "basedOnSpecVersion": 845,
+  "updatedAt": "2026-11-30T07:10:00.244Z",
+  "summary": "Cobalt Field is a multiplayer first-person team shooter with a shared metro lobby, shared combat maps, ephemeral solo bot arenas and a firing range. scripts/fps.js owns player combat, progression, travel and the lobby shooting gallery; scripts/referee.js and scripts/bots.js coordinate matches and bots, with UI/camera support for lobby services and match presentation.",
   "scriptPaths": [],
   "places": [
     "places/main/ and places/main-solo/ (КОМПАУНД) - stormy walled compound; solo is ephemeral; terrain and layout/perimeter span both places' cells/*.",
@@ -11,7 +11,7 @@
     "places/village/ and places/village-solo/ (ДЕРЕВНЯ) - autumn village with street, palisade, houses, barn and church; breakable doors/panes; solo is ephemeral.",
     "places/mirage/ and places/mirage-solo/ (МИРАЖ) - dusty-town bomb-mode map; solo is ephemeral; terrain uses scripts/terrain-mirage.js.",
     "places/range-solo/ (СТРЕЛЬБИЩЕ) - firing range with target lines, dynamic props and local duel scoreboard; terrain uses scripts/terrain-range.js; no online twin.",
-    "places/lobby/ - shared Cobalt metro: station, platforms, board, benches, trains, attendant and platform-end pneumatic shooting gallery with record board span places/lobby/cells/*; sim.js runs train, weekly leaderboard and range record flows.",
+    "places/lobby/ - shared Cobalt metro: station, platforms, board, benches, trains, attendant and platform-end pneumatic shooting gallery with record board span places/lobby/cells/*; sim.js runs train, weekly leaderboard and range record flow.",
     "Solo arena configs use instance: solo and ephemeral persistence; shared map twins are ordinary 3D places."
   ],
   "roots": [
@@ -45,7 +45,7 @@
     "scripts/ui.js - exports padDown, padUp, padGrab, padMove, padDrop, padSet, default; ui/nametag.js exports default; scripts/player.js exports onInput/update."
   ],
   "ownership": [
-    "scripts/fps.js - owns player weapons/ammo/recoil/reload/fire, bomb money/shop/armor/nades/attachments, hitscan, respawn/travel, XP/ranks/tasks, weekly kill/win accumulation, quick-chat/mark state, downed/revive, lobby tir and streak/drone state.",
+    "scripts/fps.js - owns player weapons/ammo/recoil/reload/fire, bomb money/shop/armor/nades/attachments, hitscan, respawn/travel, XP/ranks/tasks, weekly kill/win accumulation, quick-chat/mark state, downed/revive, lobby tir and streak/drone; tir session kit equips an M4 and creates/cleans its temporary enclosure.",
     "scripts/referee.js - owns match/round phase, teams, bot seats, bomb, kill feed and flow; s.lastDeath de-duplicates player/object death streams; s.mvp captures top fighter and last-kill replay timing/data.",
     "scripts/bots.js - owns bot tactical memory/decisions: target/last-seen hunt, routes, cover/crouch, strafing, bursts, aim and hit attribution; combat.yml supplies tuning.",
     "scripts/console-bot.js - owns target pose/crouch animation, gun visibility/hand bones and dummy hp/dead/upAt with 3-second stand-up reset; targets do not shoot.",
@@ -56,7 +56,7 @@
   ],
   "flows": [
     "world.config.yaml defaultPlace lobby and templates/player.js → fps.js onSpawn/update: visits start in metro and fps routes players there when needed; engine behaviors call arrival.js onArrive/onLeave.",
-    "world.config.yaml player → templates/player.js → humanoid-locomotion.js, player.js and fps.js; configured actions/axes drive movement, combat, console, touch, menu and bench; player.js writes crouch/pad input state.",
+    "world.config.yaml player → templates/player.js → humanoid-locomotion.js, player.js and fps.js; configured actions/axes drive movement, combat, console, touch, menu and bench; player.js writes crouch/pad input state and accepts ui.js pad edits for every drawn button (including mark, qchat and leanL/leanR).",
     "places/lobby/sim.js reads maps.yml/modes.yml and selects a ready map/mode on train arrival; place.state.trains stores phase/route/turn, place.state.board captures riders; fps.js/UI read it and route riders to solo/shared arenas.",
     "scripts/ui.js board/menu actions write player.state.sel; go → scripts/fps.js goFight chooses map/mode, routes range to range-solo and opens arena; lobby face buttons dispatch skins, touch editing/settings and range.",
     "scripts/fps.js proximity/input → player.state.nearBench and nearTir; UI contextual actions start bench seating or 30-second tir; fps.js writes tirLast/tirBest and lobby sim raises place.state.tirRec and updates tir-board.",
@@ -74,7 +74,7 @@
     "scripts/gen/village-izba.js, village-barn.js, village-church.js and village-props.js - village buildings/props varied by dimensions, damage, openings, kind and placement; doors/panes are separately placed breakable props.",
     "scripts/gen/building.js, sandbags.js and props.js - compound buildings, tagged cover walls, battlefield props and perimeter walls reused across main/main-solo; placement, rotation and LOD vary.",
     "scripts/gen/mirage-kit.js - reusable dusty-town architecture and streetscape for mirage and mirage-solo, varied by structure/placement.",
-    "scripts/gen/metro-kit.js - procedural station/train geometry and colliders reused by lobby placements; train animation, track placement and new tir placement vary.",
+    "scripts/gen/metro-kit.js - procedural station/train geometry and colliders reused by lobby placements; train animation, track placement and tir placement vary.",
     "art/fp-arms-rig/build.py, make_cfgs.py, cfg_<gun>.py and per-gun JSON - generate weapon-specific first-person rigs varied by offsets, poses and reload/inspect tracks; cfg_ksvk.py sets a 9,000-triangle gun housing budget.",
     "scripts/lib/hold.js HANDS and LONG_TP/PISTOL_TP - per-weapon third-person hand reaches and model transforms reused by player, combat bots and console targets; grip positions vary by weapon."
   ],
@@ -89,7 +89,7 @@
     "Lobby train IDs, rider-sign child IDs, track directions and board face bounds align with fps.js/sim.js; place.state.trains sequences turns and board is rider data; bench reservations are shared occupancy.",
     "Weekly scores are grouped by weekOf(world.date) and user_id in SQL; fps.js batches deltas up to every 20 s, test accounts are excluded from top ten, and lobby sim refreshes place.state.top every 30 s while occupied.",
     "Combat attachment inventory is player.state.att keyed by weapon and attachment; grip changes recoil, dot tightens sight spread, suppressor changes shot sound/range and reduces damage; freshKit/death reset follows shop.yml purchase/loss rules.",
-    "Third-person gun children attach to Spine2 using GUN_BONE; hold.js hand offsets are gun-local (-z toward muzzle), crouch locomotion adds an M4-tuned nudge relative to each weapon's left-hand reach, and FP offsets are per weapon."
+    "Third-person gun children attach to Spine2 using GUN_BONE; hold.js hand offsets are gun-local (-z toward muzzle), crouch locomotion adds an M4-tuned nudge relative to each weapon's left-hand reach, and FP offsets are per weapon. Lobby tir builds local M4/wall session objects only while s.tir is active; destroy the enclosure and restore ordinary lobby hands/weapon visibility on exit."
   ],
-  "basedOnManifest": "b4e4bb2a047d67e808d7371f12c9a24bb9d55964d366f965f07f68c2e2b949b3"
+  "basedOnManifest": "b9f8f81b2c60dd482e99424157f11e8dc5c0e1cdd87c95ced192168e2365677d"
 }
