@@ -1332,9 +1332,8 @@ export function update(ctx, dt) {
     if (rel !== m.spRel) { m.spRel = rel; ctx.self.anim.spReload = rel ? { clip: SP.reload, loop: "once", weight: 6, blendIn: 0.15, speed: 3.3 / ((m.reloadMs ?? C.reloadMs) / 1000), mask: { from: "Spine" } } : null; }
     const firing = !rel && now < (m.nextShotAt ?? 0) + 250;
     if (firing !== !!m.fbxFiring) { m.fbxFiring = firing; ctx.self.anim.spFire = firing ? { clip: SP.fire, loop: "loop", weight: 4, blendIn: 0.05, mask: { from: "Spine" } } : null; }
-    mrTick(ctx, now, mrHelp(ctx)); // the raid's clock, insertion and exits run under the pack stance too (its early return had skipped them: the splash never lifted)
-    return; }
-  if (m.holdPosed) { m.holdPosed = null; m.fbxFiring = false; m.gunHold = null; m.gunHoldW = null; ctx.self.anim.spBase = null; ctx.self.anim.spFire = null; ctx.self.anim.spReload = null; m.spBase = null; m.spRel = false; const tg = ctx.getObject(ctx.self.id + "/gun"); if (tg) tg.attachment = { ...GUN_BONE.attachment }; m.backW = undefined; m.tpWeapon = null; const calm = inLobby(ctx); for (const k of ["gun", "backgun"]) { const o = ctx.getObject(ctx.self.id + "/" + k); if (o) o.visible = !calm; } }
+    } // no early return: the raid camera, clock, suit and bag below run under the pack stance too (creator 2026-11-30: the raid was stuck loading, then first person)
+  if (m.holdPosed && !(s.tpose === "hold" && !inLobby(ctx) && !isHub(ctx))) { m.holdPosed = null; m.fbxFiring = false; m.gunHold = null; m.gunHoldW = null; ctx.self.anim.spBase = null; ctx.self.anim.spFire = null; ctx.self.anim.spReload = null; m.spBase = null; m.spRel = false; const tg = ctx.getObject(ctx.self.id + "/gun"); if (tg) tg.attachment = { ...GUN_BONE.attachment }; m.backW = undefined; m.tpWeapon = null; const calm = inLobby(ctx); for (const k of ["gun", "backgun"]) { const o = ctx.getObject(ctx.self.id + "/" + k); if (o) o.visible = !calm; } }
   // ТРЕЙЛЕР: while Savi's film camera flies (state.film, set only on her tester), the first-person gun and arms hide
   // ТУРНИРНАЯ КАМЕРА (creator's ask, 2026-11-29): a director page (state.director, set only on Savi's filming page) hides its gun the same way
   const filming = !!(s.film || s.director);
@@ -1356,7 +1355,7 @@ export function update(ctx, dt) {
       { // ХВАТ В ДВИЖЕНИИ: walking, shouldered and ready; running, the rifle hugged across the chest, body square to the run
         const v = ctx.self.velocity ?? { x: 0, z: 0 }, sp = Math.hypot(v.x ?? 0, v.z ?? 0);
         const hold = s.prone && !s.dead ? "prone" : tpv && !shooting && !back && !m.tpAnim && !s.reloading && sp > 2.6 ? "run" : "ready";
-        if ((hold !== m.gunHold || s.weapon !== m.gunHoldW) && !m.tpAnim && !isHub(ctx)) { m.gunHold = hold; m.gunHoldW = s.weapon; const tg = ctx.getObject(ctx.self.id + "/gun"), G = hold === "run" ? RUN_GUN : hold === "prone" ? PRONE_GUN : GUN_BONE;
+        if ((hold !== m.gunHold || s.weapon !== m.gunHoldW) && !m.tpAnim && !isHub(ctx) && s.tpose !== "hold") { m.gunHold = hold; m.gunHoldW = s.weapon; const tg = ctx.getObject(ctx.self.id + "/gun"), G = hold === "run" ? RUN_GUN : hold === "prone" ? PRONE_GUN : GUN_BONE;
           if (tg) { tg.feetPosition = G === GUN_BONE ? gunPos(s.weapon) : G.feetPosition; tg.rotation = G === GUN_BONE ? gunRot(s.weapon) : G.rotation; }
           const b = ctx.self.bones; if (b && !tpv) { const st = stanceFor(s.weapon); for (const k of ["Hips", "Spine2"]) if (b[k]) b[k] = { ...b[k], yaw: hold === "run" ? 0 : (st[k]?.yaw ?? 0) }; } }
       }
@@ -1364,7 +1363,7 @@ export function update(ctx, dt) {
         // splayed thighs (UpLeg roll ±3..8) and bladed hips (yaw −10..−28) go to zero so feet track under the hips, knees along the travel;
         // standing still, each gun's own stance comes back
         const gm = tpv && walking, b = ctx.self.bones;
-        if (b && gm !== !!m.gaitLegs) { m.gaitLegs = gm; const st = stanceFor(s.weapon);
+        if (b && gm !== !!m.gaitLegs && s.tpose !== "hold") { m.gaitLegs = gm; const st = stanceFor(s.weapon);
           for (const k of ["LeftUpLeg", "RightUpLeg", "Hips", "Spine2"]) { const q = b[k] ?? b["mixamorig:" + k] ? (b[k] ? k : "mixamorig:" + k) : null; if (!q) continue;
             const keepPitch = (s.crouch && /UpLeg|Spine2/.test(k)) || (s.prone && /Hips|UpLeg|Leg|Spine2|Neck|Head/.test(k)); /* the crouch owns the thighs' and chest's pitch (creator 2026-11-30 «кривит»: knees at 100° under upright thighs) */ b[q] = gm ? { ...b[q], roll: 0, pitch: keepPitch ? b[q].pitch : 0, yaw: 0 } : { ...b[q], roll: st[k]?.roll ?? 0, pitch: keepPitch ? b[q].pitch : (st[k]?.pitch ?? (b[q].pitch ?? 0)), yaw: st[k]?.yaw ?? 0 }; } }
       }
@@ -1384,7 +1383,7 @@ export function update(ctx, dt) {
   // a knife swing is a one-shot: it ends and the arms drop, never held up before the face (creator's note, 2026-11-29)
   if (ctx.self.anim.knife && now - (m.knifeSwing ?? 0) > 650) ctx.self.anim.knife = null;
   mortarTick(ctx, s, m, now);
-  tpGunAnim(ctx, s, m, now); tpvAim(ctx, s, m, now); // the gun's reload and inspect as others (and the shoulder camera) see them
+  if (s.tpose !== "hold") { tpGunAnim(ctx, s, m, now); tpvAim(ctx, s, m, now); } // the pack's own reload and fire clips own the arms under the pack stance // the gun's reload and inspect as others (and the shoulder camera) see them
   mrTick(ctx, now, mrHelp(ctx)); // METRO ROYALE: the raid's clock, loot near you, the exits
   { // ТЯЖЁЛЫЙ КОМПЛЕКТ ур.6: the sand bomb suit and blast helmet on the soldier while they are worn (bunker: the kit; raid: what you wear)
     const hub = isHub(ctx), raid = isRaid(ctx);
