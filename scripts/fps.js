@@ -1457,8 +1457,14 @@ export function update(ctx, dt) {
     if (suit !== m.a6 || helm !== m.a6h || m.a6pV !== 1) { m.a6pV = 1; m.a6 = suit; m.a6h = helm;
       for (const b of ["Spine2", "Hips", "LeftArm", "RightArm", "LeftForeArm", "RightForeArm", "LeftUpLeg", "RightUpLeg", "LeftLeg", "RightLeg"]) { const o = ctx.getObject(ctx.self.id + "/a6-" + b); if (o) o.visible = suit; }
       const h6 = ctx.getObject(ctx.self.id + "/a6h"); if (h6) h6.visible = helm; }
-    const bag = hub ? (s.mr?.kit?.bag ?? 0) > 0 : raid ? (s.raid?.kit?.bag ?? 0) > 0 : false; // РЮКЗАК (creator 2026-11-30: «вот такой рюкзак»): on the back while one is worn
+    const bl = hub ? (s.mr?.kit?.bag ?? 0) : raid ? (s.raid?.kit?.bag ?? 0) : 0, bag = bl > 0 && bl !== 4 && bl !== 5; // РЮКЗАК (creator 2026-11-30: «вот такой рюкзак»): on the back while one is worn; ур.4/5 wear their own
     if (bag !== m.bagOn) { m.bagOn = bag; const bo = ctx.getObject(ctx.self.id + "/bag"); if (bo) bo.visible = bag; }
+    { // КОМПЛЕКТЫ ур.4 / ур.5 (creator 2026-11-30 screenshots): each worn piece shows its own level's model
+      const al = hub ? (s.mr?.kit?.armor ?? 0) : raid ? (s.mrArmor?.lvl ?? 0) : 0, hl = hub ? (s.mr?.kit?.helmet ?? 0) : raid ? (s.mrHelmet?.lvl ?? 0) : 0;
+      const key = al + "|" + hl + "|" + bl;
+      if (m.a45 !== key) { m.a45 = key;
+        const want = { a4h: hl === 4, a4v: al === 4, a4b: bl === 4, a5h: hl === 5, a5v: al === 5, a5pL: al === 5, a5pR: al === 5, a5b: bl === 5 };
+        for (const k in want) { const o = ctx.getObject(ctx.self.id + "/" + k); if (o && o.visible !== want[k]) o.visible = want[k]; } } }
   }
   if (isHub(ctx)) { // the bunker menu: no gun in the eye, nothing of the fight runs
     for (const id of [m.gunId, m.armT, m.handId, m.magId, m.rArmId, m.knifeId]) if (id && ctx.getObject(id)) ctx.destroy(id);
