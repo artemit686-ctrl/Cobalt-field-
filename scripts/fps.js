@@ -5,7 +5,7 @@ import { knock, standUp, pushOf } from "./lib/ragdoll.js";
 import { stanceFor, RUN_GUN, RUN_AIM, TPV_BLADE, AIM } from "./lib/hold.js";
 // ЛЁЖА: the chest lies tilted ~58° forward, so the rifle is pitched back up by that much to lie level ahead, hands on it, not stabbed into the ground (creator 2026-11-30 screenshot)
 const PRONE_GUN = { feetPosition: { x: 0.08, y: 0.06, z: 0.3 }, rotation: { yaw: 171.6, pitch: 1.5 + 58, roll: 0 } };
-import { holdBones, showWeapon, GUN_AT, GUN_BONE, HUB_GUN, M4_MODEL, M4_MAG, gunChild, handReach, handsFor, SNIPER_TP, AK_TP, LONG_TP, PISTOL_TP } from "./lib/hold.js";
+import { holdBones, showWeapon, GUN_AT, GUN_BONE, HUB_GUN, M4_MODEL, M4_MAG, gunChild, handReach, handsFor, SNIPER_TP, AK_TP, LONG_TP, PISTOL_TP, gunPos } from "./lib/hold.js";
 import { POSES, POSE_WORDS } from "./console-bot.js";
 // The soldier you are: the rifle on your eye (hip, red-dot ADS, recoil spring, sway, bob, reload dip),
 // hitscan from the eye, health, regen, death and a respawn inside a second at your team's safe ground.
@@ -1325,8 +1325,8 @@ export function update(ctx, dt) {
       { // ХВАТ В ДВИЖЕНИИ: walking, shouldered and ready; running, the rifle hugged across the chest, body square to the run
         const v = ctx.self.velocity ?? { x: 0, z: 0 }, sp = Math.hypot(v.x ?? 0, v.z ?? 0);
         const hold = s.prone && !s.dead ? "prone" : tpv && !shooting && !back && !m.tpAnim && !s.reloading && sp > 2.6 ? "run" : "ready";
-        if (hold !== m.gunHold && !m.tpAnim && !isHub(ctx)) { m.gunHold = hold; const tg = ctx.getObject(ctx.self.id + "/gun"), G = hold === "run" ? RUN_GUN : hold === "prone" ? PRONE_GUN : GUN_BONE;
-          if (tg) { tg.feetPosition = G.feetPosition; tg.rotation = G.rotation; }
+        if ((hold !== m.gunHold || s.weapon !== m.gunHoldW) && !m.tpAnim && !isHub(ctx)) { m.gunHold = hold; m.gunHoldW = s.weapon; const tg = ctx.getObject(ctx.self.id + "/gun"), G = hold === "run" ? RUN_GUN : hold === "prone" ? PRONE_GUN : GUN_BONE;
+          if (tg) { tg.feetPosition = G === GUN_BONE ? gunPos(s.weapon) : G.feetPosition; tg.rotation = G.rotation; }
           const b = ctx.self.bones; if (b && !tpv) { const st = stanceFor(s.weapon); for (const k of ["Hips", "Spine2"]) if (b[k]) b[k] = { ...b[k], yaw: hold === "run" ? 0 : (st[k]?.yaw ?? 0) }; } }
       }
       { // НОГИ ПОД СОБОЙ (creator 2026-11-30: «кривые, ноги в стороны»): on the move the authored gait owns the legs: the weapon stance's
@@ -1385,7 +1385,7 @@ export function update(ctx, dt) {
     return;
   }
   if (m.hubArmed) { m.hubArmed = false; const tg = ctx.getObject(ctx.self.id + "/gun"); // out of the bunker: the rifle goes back on the chest bone
-    if (tg) { tg.attachment = GUN_BONE.attachment; tg.feetPosition = GUN_BONE.feetPosition; tg.rotation = GUN_BONE.rotation; } ctx.self.bones = holdBones(ctx.self.id, { Spine1: { visibleInFirstPerson: false }, "mixamorig:Spine1": { visibleInFirstPerson: false }, Spine01: { visibleInFirstPerson: false } }, s.weapon); /* was null: the hands lost the gun and the arms stood out in a T (creator 2026-11-30) */ ctx.self.anim.hubPose = null; ctx.self.anim.hubBreath = null; m.hubPoseV = 0; m.tirArmed = false; m.tpWeapon = null; }
+    if (tg) { tg.attachment = GUN_BONE.attachment; tg.feetPosition = gunPos(s.weapon); tg.rotation = GUN_BONE.rotation; } ctx.self.bones = holdBones(ctx.self.id, { Spine1: { visibleInFirstPerson: false }, "mixamorig:Spine1": { visibleInFirstPerson: false }, Spine01: { visibleInFirstPerson: false } }, s.weapon); /* was null: the hands lost the gun and the arms stood out in a T (creator 2026-11-30) */ ctx.self.anim.hubPose = null; ctx.self.anim.hubBreath = null; m.hubPoseV = 0; m.tirArmed = false; m.tpWeapon = null; }
   if (!inLobby(ctx) && !isHub(ctx) && !s.dead && now >= (m.handChk ?? 0)) { m.handChk = now + 500; const B = ctx.self.bones; if (B && !B.RightHand?.reach && ctx.getObject(ctx.self.id + "/gun")) { const keep = { Hips: B.Hips, Spine02: B.Spine02, Spine01: B.Spine01 }; ctx.self.bones = { ...holdBones(ctx.self.id, { Spine1: { visibleInFirstPerson: false }, "mixamorig:Spine1": { visibleInFirstPerson: false } }, s.weapon), ...Object.fromEntries(Object.entries(keep).filter(([, v]) => v)) }; } } // hands always back on the gun
   if (inLobby(ctx) && now >= (m.mrAt ?? 0)) { m.mrAt = now + 300; const f = ctx.self.feetPosition, near = f.x > MR_BOOTH.x0 && f.x < MR_BOOTH.x1 && Math.abs(f.z - MR_BOOTH.z) < MR_BOOTH.half; if (!!s.nearMR !== near) s.nearMR = near; if (!near && s.mrMenu && !s.mrStay) s.mrMenu = null; }
   if (!inLobby(ctx) && s.menu === false) {
@@ -1707,7 +1707,7 @@ function tpGunAnim(ctx, s, m, now) {
   if (!kind && !m.tpAnim) return;
   if (kind && now < (m.tpAnimAt ?? 0)) return; m.tpAnimAt = now + 80;
   const g = ctx.getObject(ctx.self.id + "/gun"); if (!g) return;
-  const B = GUN_BONE.feetPosition, R = GUN_BONE.rotation, mag = ctx.getObject(ctx.self.id + "/gun/mag");
+  const B = gunPos(s.weapon), R = GUN_BONE.rotation, mag = ctx.getObject(ctx.self.id + "/gun/mag");
   if (!kind) { // done: everything back where it rides
     m.tpAnim = null; g.feetPosition = B; g.rotation = R; m.gunHold = null;
     if (mag) mag.feetPosition = { x: 0, y: 0, z: 0 };
