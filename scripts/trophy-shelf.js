@@ -154,6 +154,7 @@ function read(ctx) {
   out.rs = rec?.n ? `РЕКОРД ТИРА · ${rec.n} ПОПАДАНИЙ` : "РЕКОРД ТИРА · СТАНЬ ПЕРВЫМ";
   return out;
 }
+export const updateSchedule = { every: { seconds: EVERY } }; // one read every 5 s, nothing per tick
 export function update(ctx) {
   const next = read(ctx), cur = ctx.self.state ?? {};
   if (Object.keys(next).some((k) => cur[k] !== next[k])) { // on change only
@@ -161,5 +162,4 @@ export function update(ctx) {
     const lab = ctx.place.objects["trophy-cabinet/labels"];
     if (lab) lab.state = next;
   }
-  ctx.sleep(EVERY);
 }
