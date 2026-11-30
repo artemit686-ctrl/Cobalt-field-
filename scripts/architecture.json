@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "basedOnSpecVersion": 1095,
-  "updatedAt": "2026-11-30T12:14:21.342Z",
-  "summary": "Cobalt Field is a first-person team shooter built around a shared metro lobby, shared combat maps, ephemeral solo bot arenas and a firing range. scripts/fps.js owns player combat and travel; scripts/referee.js and scripts/bots.js run matches, while Metro Royale links a party-shared bunker and raid to each player's market account.",
+  "basedOnSpecVersion": 1102,
+  "updatedAt": "2026-11-30T12:45:18.796Z",
+  "summary": "Cobalt Field is a first-person team shooter built around a shared metro lobby, shared combat maps, ephemeral solo bot arenas and a firing range. scripts/fps.js owns player combat, movement and travel; scripts/referee.js and scripts/bots.js run matches, while Metro Royale links a party-shared bunker and raid to each player's market account.",
   "scriptPaths": [],
   "places": [
     "places/main/ and places/main-solo/ (КОМПАУНД) - stormy walled compound with buildings and cover across cells/*; solo is ephemeral.",
@@ -15,13 +15,13 @@
     "places/royale-hub/ and places/royale-solo/ (СТАРАЯ ЗОНА БЛОКАДЫ) - party instances up to four, solo when alone; bunker menu/plinth and ephemeral raid with districts, loot, raiders and exits across cells/*."
   ],
   "roots": [
-    "world.config.yaml - multiplayer entry at lobby, camera/player templates, arrival behavior, UI theme and configured actions/axes.",
+    "world.config.yaml - multiplayer entry at lobby, camera/player templates, arrival behavior, UI theme and configured actions/axes, including prone on z.",
     "templates/player.js#player - soldier entry running locomotion, player input, fps combat and footsteps; carries weapon and level-6 suit, helmet and raid-bag attachments with body-follow interpolation disabled where needed.",
     "templates/camera.js#camera - camera entry using scripts/camera.js for first-person eye, recoil, lean, death/spectator, raid shoulder and hub-menu framing.",
     "places/<map>/config.yaml and cells/* - map terrain/material/spawn/atmosphere configuration and placed scenes; paired solo copies are separate places.",
     "places/<map>/sim.js adapters - combat maps run scripts/referee.js; train adapters also run scripts/train-sim.js; lobby and range-solo have specialized sims.",
     "scripts/ui.js and scripts/lib/royale-ui.js - HUD/menu presentation for metro board, lobby actions, Royale booth, party bunker, market/stash and raid.",
-    "art/fp-arms-rig/ and scripts/fps.js FP table - authored weapon-specific first-person rigs selected and posed at runtime."
+    "art/fp-arms-rig/ and scripts/fps.js FP table - authored weapon-specific first-person rigs selected and posed at runtime; fps.js also attaches the alternate long gun on the soldier's back."
   ],
   "shared": [
     "scripts/lib/data/maps.yml, modes.yml, shop.yml and combat.yml - map/mode selection, standard shop/economy and weapon/bot tuning.",
@@ -44,18 +44,19 @@
     "scripts/lib/match.js - exports MAPS, MODES, mapKey, mapOf, modeOf, isSolo, seat; scripts/humanoid-locomotion.js - exports sit, onInput, update."
   ],
   "ownership": [
-    "scripts/fps.js - player combat, weapons/ammo, movement/actions, travel and progression; dispatches Royale input/tick, equips raid kit, controls armor/bag visibility, TPV body/gun aim and raid movement penalty.",
+    "scripts/fps.js - player combat, weapons/ammo, movement/actions, travel and progression; owns player.state.prone toggle/constraints and creates the next eligible long gun as /backgun.",
     "scripts/lib/royale.js - player.state.mr account and player.state.raid run/loadout/backpack/exit progress; coordinates hub/raid transitions, party follow stamp raidGo, squad slots, searches and raid completion/abandonment.",
     "scripts/referee.js - place.state match/round phase, teams, bot seats, bomb, feed and match flow; in Royale mode solo red seats are raiders.",
     "scripts/bots.js - bot tactical memory and decisions; Royale raiders use royale.yml aim settings and hold assigned post/seat while engaging.",
     "scripts/lib/armor.js - damage calculation; reads standard armor plus mrArmor/mrHelmet, consumes durability and applies Royale soak.",
-    "scripts/camera.js and scripts/humanoid-locomotion.js - camera self.state eye/recoil/zoom/lean and player body movement/facing/animation/crouch pose; fps.js owns TPV aim and gun presentation.",
-    "scripts/ui.js and scripts/lib/royale-ui.js - render HUD and market/raid/hub screens from player state; UI sends Royale operations but owns no economy state.",
+    "scripts/camera.js and scripts/humanoid-locomotion.js - camera self.state eye/recoil/zoom/lean (eye lowers for prone) and player body movement/facing/animation/crouch/prone pose; fps.js owns TPV aim and gun presentation.",
+    "scripts/ui.js and scripts/lib/royale-ui.js - render HUD and market/raid/hub screens from player state; UI sends combat/pose and Royale operations but owns no economy state.",
     "places/lobby/sim.js and scripts/train-sim.js - lobby trains/board/top/tir records and train cycle/door state respectively; scripts/db.js owns weekly score table schema."
   ],
   "flows": [
     "world.config.yaml defaultPlace lobby and templates/player.js → fps.js onSpawn/update: players arrive in metro; fps routes lobby, hub and arenas; arrival.js handles place arrival/leave.",
     "world.config.yaml actions/axes → player scripts and scripts/ui.js → fps.js onInput: movement, combat, menus, touch, bench and contextual actions share player input/state.",
+    "world.config.yaml prone key z and scripts/ui.js touch prone button → fps.js onInput toggles player.state.prone; crouch, jump, death/down, flight and lobby restrictions clear or block it.",
     "places/lobby/sim.js reads maps.yml/modes.yml and boards riders on trains; place.state.trains and board → fps.js/UI choose and route riders to solo/shared arena places.",
     "scripts/ui.js metro board actions write player.state.sel; go → fps.js goFight resolves map/mode and crosses to arena; range routes to range-solo.",
     "lobby booth proximity → fps.js sets player.state.nearMR; UI renders mrBooth and sends hub op → fps.js mrInput → royale.js crosses party to royale-hub.",
@@ -64,18 +65,17 @@
     "accepted partyAdd → royale.js mrTick sees the lobby player share a party with a player at royale-hub, then h.goHub brings them into the bunker; bunker invite emits openInvite to the current player.",
     "royale.js goRaid writes player.state.raidGo and moves bought supplies into raid.sup; hub peers observe the stamp for six seconds and follow into party-shared royale-solo; raid entry equips kit and starts clocks.",
     "royale.js searches tagged mr-loot objects or dead tagged bots within lootReach; first open rolls object.state.items from containersSolo in solo raids or regular containers otherwise; mrRaidInput transfers loot to kit/backpack.",
-    "combat damage paths → scripts/lib/armor.js hurt → target hp plus mrArmor/mrHelmet durability; fps.js, bots and referee share hit/death flow; royale-solo sim → referee.js → bots.js runs solo raiders.",
-    "humanoid-locomotion.js → lib/anims.js authored gaits; fps.js → hold.js weapon stance and TPV body aim; in raid fps.js reads royale.yml weight and scales horizontal velocity from armor/helmet level and bag fill."
+    "combat damage paths → scripts/lib/armor.js hurt → target hp plus mrArmor/mrHelmet durability; fps.js, bots and referee share hit/death flow; royale-solo sim → referee.js → bots.js runs solo raiders."
   ],
   "behaviorFamilies": [
     "scripts/lib/anims.js - authored idle, walk/back, run/back, sprint, crouch-walk and turn-step clips; humanoid-locomotion selects by fighter speed, movement direction, crouch and turn; walk/run/sprint use compact steps.",
-    "scripts/humanoid-locomotion.js and scripts/fps.js - shared fighter gait/facing and crouch pose; crouch overrides hips/thigh/knee/chest, with a planted left leg and right knee, while FPS stance clearing preserves that pitch.",
+    "scripts/humanoid-locomotion.js and scripts/fps.js - shared fighter gait/facing and crouch/prone poses; prone sets Hips/Spine2/Neck/Head and straight legs while fps.js preserves pose-owned bone pitch during gun stance resets.",
     "scripts/humanoid-locomotion.js - camera-steered turns ease body rotation with speed dependent caps and reduced Spine/Spine1 yaw; idle turn-step activation ignores small twists to avoid flicker.",
     "scripts/gen/royale-c.js, royale-mr-out.js and royale-mr-d.js - procedural Old Blockade town, outskirts/perimeter and raid districts/inserts; scene params.kind selects geometry/collider.",
     "scripts/terrain-royale.js and scripts/lib/data/royale.yml - shared terrain districts/berm and raid inserts/exits/posts; keep terrain locations aligned with the raid data map.",
     "templates/mr-loot.js - five searchable crate/cabinet/medbox/weaponbox/safe types reused across raid and lobby decoration; kind tags select loot tables.",
     "scripts/gen/depo-rails.js, depo-shed.js, depo-tower.js, depo-wagon.js and depo-yard.js - procedural depot structures reused in depo/depo-solo; dimensions and layout vary.",
-    "scripts/gen/port-kit.js and the village/mirage/metro/train procedural kits - parameterized structures, props and markings reused by paired/shared maps with scene-specific parameters."
+    "scripts/lib/hold.js and scripts/fps.js - per-weapon third-person stance/hand alignment and back-slung gun selection; weapon rows and TP model tables vary by weapon."
   ],
   "probableOrphans": [
     "scripts/gen/rifle.js - procedural third-person rifle geometry has no active caller; player/bot children use authored weapon models.",
@@ -87,9 +87,9 @@
     "Metro Royale profile is player.state.mr; active run is player.state.raid and temporary session state is player.session.mr. Keep market account separate from place.state referee match state.",
     "Both Royale places use party instances (solo when alone), up to four; bunker squad ordering/slots and the six-second raidGo follow stamp connect invitation, hub and raid transitions.",
     "royale.yml coordinates raid positions, posts, loot/gear/supplies, timers and lootReach; solo containers use containersSolo while non-solo uses containers. terrain-royale.js keeps districts/exits at y=0 with berm under perimeter.",
-    "scripts/lib/anims.js gait pace is metres per second; humanoid-locomotion selects clips and owns crouch offsets, while fps.js clears stance pitch on moving bones but preserves crouched thigh/Spine2 pitch.",
+    "scripts/lib/anims.js gait pace is metres per second; humanoid-locomotion selects clips and owns crouch offsets, while fps.js clears stance pitch on moving bones but preserves crouch/prone-owned pitch.",
     "Camera-steered locomotion uses eased stepAngle turns, scales torso twist to 0.3 and only enables idle turn steps above 12°; keep these coupled thresholds when tuning turn smoothness.",
-    "templates/player.js no longer attaches the a6-Hips apron; level-6 armor remains chest and arm pads plus helmet, and attachment interpolation settings support body-following."
+    "templates/player.js chest gun transform and scripts/lib/hold.js GUN_BONE must stay aligned (Spine2, yaw 171.6°, pitch 1.5°); fps.js dynamically attaches backgun on Spine2, hides it in first person and omits it for raid/ladder or pistol next-weapons."
   ],
-  "basedOnManifest": "2d874690bc5ec3c3e7c5e1f565887cbc5d3b6c5b8c52ce0dfe288a03c7c08090"
+  "basedOnManifest": "534cae7feb8b65776e07e67157d3a0f7a7f60b88758e5b6773bfc31a230b79fc"
 }
