@@ -11,6 +11,7 @@ import C from "./lib/data/combat.yml";
 import { mapOf, modeOf, seat } from "./lib/match.js";
 import { BOT_MUZZLE as MUZZLE, TRACER, DUST, STRIKE, SND, GUN_SND } from "./lib/fx.js";
 const B = C.bot;
+const MUFFLED = "cdn/moodboard-realistic-gritty/sfx-gunshot-heard-through-concrete-wall-muffled-low-thump.mp3";
 const NAMES = { blue: ["Гром", "Сокол", "Витязь", "Тень", "Медведь", "Барс", "Кедр", "Рысь", "Буран", "Беркут"], red: ["Шакал", "Кобра", "Ворон", "Скорпион", "Волк", "Гюрза", "Варан", "Койот", "Гиена", "Фаланга"] };
 const nameOf = (team, i) => NAMES[team][i % 10] + (i >= 10 ? "-" + (Math.floor(i / 10) + 1) : "");
 const mem = {};
@@ -250,7 +251,11 @@ function fire(ctx, b, m, t) {
   ctx.emit("fx", { position: muzzle, script: MUZZLE, params: { dir } }, { audience: { nearby: muzzle, radius: 70 } });
   m.shots = (m.shots ?? 0) + 1;
   if (m.shots % 2) ctx.emit("fx", { position: muzzle, script: TRACER, params: { dir, life: Math.max(0.02, l / 420) } }, { audience: { nearby: muzzle, radius: 90 } });
-  ctx.emit("playSound", { clip: GUN_SND[b.state.weapon] ?? GUN_SND.m4, position: muzzle, volume: 1, pitch: 0.96 + ctx.random() * 0.08, refDistance: 8, maxDistance: 350 });
+  { // ЗВУК СКВОЗЬ СТЕНЫ (#14): a player behind a wall hears this rifle as a dull thump; asked 3× a second per bot
+    const clip = GUN_SND[b.state.weapon] ?? GUN_SND.m4, pitch = 0.96 + ctx.random() * 0.08;
+    if (!m.ears || now >= m.ears.until) { const walled = {}; for (const p of ctx.place.players ?? []) { const f = p.feetPosition; if (!f) continue; const to = { x: f.x - muzzle.x, y: f.y + 1.5 - muzzle.y, z: f.z - muzzle.z }, dd = Math.hypot(to.x, to.y, to.z); if (dd > 2 && dd < 350 && raycast(ctx, muzzle, { x: to.x / dd, y: to.y / dd, z: to.z / dd }, { distance: dd - 0.5, ignoreEntities: [b.id, p.id], physicsOnly: true, bodies: "static" })) walled[p.id] = 1; } m.ears = { until: now + 330, walled }; }
+    for (const p of ctx.place.players ?? []) ctx.emit("playSound", m.ears.walled[p.id] ? { clip: MUFFLED, position: muzzle, volume: 0.75, pitch: pitch * 0.9, refDistance: 6, maxDistance: 210 } : { clip, position: muzzle, volume: 1, pitch, refDistance: 8, maxDistance: 350 }, { audience: { player: p.id } });
+  }
   if (hitIt) {
     const head = ctx.random() < B.headChance, dmg = Math.round(B.dmg * (BOT_DMG[b.state.weapon] ?? 1) * (head ? 2.5 : 1)); t.state.hitDmg = Math.max(0, Math.round(hurt(t, dmg, head))); t.state.hitHead = head; t.state.hitAt = now; t.state.hitFrom = { x: me.x, z: me.z }; t.state.hitPow = pushOf(B.dmg);
     t.state.lastBy = { id: b.id, name: b.state.name, team: b.state.team, w: b.state.weapon ?? "m4" };
@@ -259,7 +264,7 @@ function fire(ctx, b, m, t) {
     ctx.emit("playSound", { clip: SND.flesh, position: aim, volume: 0.5 });
   } else {
     const hit = raycast(ctx, muzzle, dir, { distance: l + 25, ignoreEntities: [b.id] });
-    if (hit && ctx.random() < 0.2) { const n = hit.normal ?? { x: 0, y: 1, z: 0 }; ctx.emit("fx", { position: hit.position, script: DUST, params: { normal: n } }); ctx.emit("decal", { position: hit.position, normal: n, texture: "cdn/decal-bullet-hole-concrete.png", size: 0.1, lifetime: 5 }); }
+    if (hit && ctx.random() < 0.2) { const n = hit.normal ?? { x: 0, y: 1, z: 0 }; ctx.emit("fx", { position: hit.position, script: DUST, params: { normal: n } }); ctx.emit("decal", { position: hit.position, normal: n, texture: "cdn/decal-bullet-hole-concrete.png", size: 0.1, lifetime: (() => { const e = ctx.place.state?.roundEndsAt; return e ? Math.max(4, Math.min(240, (e - now) / 1000 + 6)) : 120; })() }); }
     if (t.tags?.includes("player")) ctx.emit("playSound", { clip: SND.whiz, position: end, volume: 0.6 }, { audience: { player: t.id } });
   }
 }
