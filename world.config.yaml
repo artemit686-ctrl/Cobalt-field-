@@ -145,6 +145,9 @@ inputs:
         - "y"
       touch:
         button: false
+    mr:
+      touch:
+        button: false
     tir:
       keys:
         - "u"

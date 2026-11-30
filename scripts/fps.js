@@ -14,6 +14,7 @@ import QC from "./lib/data/quickchat.yml";
 import C from "./lib/data/combat.yml";
 import SHOP from "./lib/data/shop.yml";
 import { hurt } from "./lib/armor.js";
+import { mrInput, mrRaidInput, mrTick, isRaid } from "./lib/royale.js"; // METRO ROYALE
 import { skinned } from "./lib/skins.js";
 import { MAPS, MODES, mapOf, mapKey, modeOf, isSolo } from "./lib/match.js";
 import { MUZZLE, TRACER, DUST, STRIKE, SND, GUN_SND, GUN_VOL, GUN_PITCH, GUN_TAIL } from "./lib/fx.js";
@@ -970,6 +971,8 @@ export function onInput(ctx, input) {
     if (input.pressed.preload) { const k = input.actionData?.preload?.k; const refs = k === "all" ? [...new Set(Object.values(PRELOAD).flat())] : PRELOAD[k]; if (refs?.length) { ctx.emit("preload", { refs }); s.loaded = { ...(s.loaded ?? {}), ...(k === "all" ? Object.fromEntries(Object.keys(PRELOAD).map((x) => [x, 1])) : { [k]: 1 }) }; ctx.emit("playSound", { clip: "cdn/moodboard-realistic-gritty/sfx-metal-panel-button-press-click.mp3", position: ctx.self.feetPosition, volume: 0.6 }, { audience: { player: ctx.self.id } }); } }
     if (input.pressed.skin) { const d = input.actionData?.skin ?? {}; if (d.w && rankOf(s.xp ?? 0) >= skinRank(RANK_SKINS, d.k)) s.skins = { ...(s.skins ?? {}), [d.w]: d.k ?? null }; }
     if (input.pressed.go && s.sel?.map === "range") goFight(ctx);
+    if (input.pressed.mr) { mrInput(ctx, input.actionData?.mr ?? {}, mrHelp(ctx)); return; } // METRO ROYALE: the window's menu
+    if (s.mrMenu) return; // the menu covers the screen: nothing else answers
     if (input.pressed.holster) { s.knifeOff = !s.knifeOff; ctx.emit("playSound", { clip: KNIFE_SND.swing, position: ctx.self.feetPosition, volume: 0.35, pitch: s.knifeOff ? 0.7 : 1.3 }, { audience: { player: ctx.self.id } }); } // УБРАТЬ / ДОСТАТЬ НОЖ (creator's ask)
     if (input.pressed.tir && s.nearTir && !s.tir) { s.tir = { until: now + TIR.ms, n: 0 }; s.emote = null; ctx.self.anim.emote = null; ctx.emit("playSound", { clip: "cdn/moodboard-realistic-gritty/sfx-metal-panel-button-press-click.mp3", position: ctx.self.feetPosition, volume: 0.7 }, { audience: { player: ctx.self.id } }); }
     if (s.tir) { if (input.pressed.fire) tirShot(ctx, input); return; } // ТИР: the air rifle in your hands, the knife put by
@@ -977,6 +980,7 @@ export function onInput(ctx, input) {
     return;
   } // the lobby: hands empty, nothing fires
   // USE (E / the on-screen button): held to plant or defuse the bomb
+  if (input.pressed.mr && isRaid(ctx)) { mrRaidInput(ctx, input.actionData?.mr ?? {}, mrHelp(ctx)); return; } // METRO ROYALE: search, take, wear, heal
   if (input.pressed.qchat) quickChat(ctx, input.actionData?.qchat);
   if (input.pressed.mark && !s.dead) placeMark(ctx, input);
   if (input.pressed.use && s.stabTarget && !s.dead && !s.downed && backstab(ctx)) return; // НОЖ СЗАДИ
@@ -1103,6 +1107,10 @@ function quickChat(ctx, d) {
   for (const p of ctx.place.players) if (p.id === ctx.self.id || (s.team && p.state?.team === s.team)) ctx.emit("playSound", { clip: QC_SND, position: ctx.self.feetPosition, volume: 0.5, spatial: false }, { audience: { player: p.id } });
 }
 // ТИР В МЕТРО (creator's pick #2): a toy air rifle at the platform's end; it knocks down targets and nothing else (the lobby stays harmless)
+// METRO ROYALE: the window at the far end of the hall, opposite the tir (creator's ask, 2026-11-30); her picks: the floor box before it
+const MR_BOOTH = { x0: 27.6, x1: 32, z: 0, half: 2.2 };
+function mrHelp(ctx) { const s = ctx.self.state, m = g(ctx); return { maxHp: C.hp, goLobby: () => goLobby(ctx),
+  arm: (w) => { s.weapon = ORDER.includes(w) ? w : "pm"; fullAmmo(s); s.reloading = false; m.reloadUntil = 0; m.swapAt = ctx.now(); ctx.emit("playSound", { clip: SND.swap, position: ctx.self.feetPosition, volume: 0.8 }, { audience: { player: ctx.self.id } }); } }; }
 const TIR = { x0: -24.5, x1: -20.5, z: 1.9, ms: 30000 }; // her picks: the booth's floor box, one round's length
 const TIR_POP = "cdn/moodboard-realistic-gritty/sfx-rifle-dry-fire-click.mp3";
 // ТИР: an M4 for the round (the creator's own, his skin on it) and a box of invisible walls; both go when it ends
@@ -1297,6 +1305,8 @@ export function update(ctx, dt) {
   // a knife swing is a one-shot: it ends and the arms drop, never held up before the face (creator's note, 2026-11-29)
   if (ctx.self.anim.knife && now - (m.knifeSwing ?? 0) > 650) ctx.self.anim.knife = null;
   mortarTick(ctx, s, m, now);
+  mrTick(ctx, now, mrHelp(ctx)); // METRO ROYALE: the raid's clock, loot near you, the exits
+  if (inLobby(ctx) && now >= (m.mrAt ?? 0)) { m.mrAt = now + 300; const f = ctx.self.feetPosition, near = f.x > MR_BOOTH.x0 && f.x < MR_BOOTH.x1 && Math.abs(f.z - MR_BOOTH.z) < MR_BOOTH.half; if (!!s.nearMR !== near) s.nearMR = near; if (!near && s.mrMenu && !s.mrStay) s.mrMenu = null; }
   if (!inLobby(ctx) && s.menu === false) {
     if (now >= (m.stabChk ?? 0)) { m.stabChk = now + 200; const t = !s.dead && !s.downed ? behindOf(ctx, s) : null; if ((s.stabTarget ?? null) !== (t?.id ?? null)) s.stabTarget = t?.id ?? null; }
     const lvl = Math.floor((s.streak ?? 0) / C.mortar.streak); // every 3 kills without dying arm it once
