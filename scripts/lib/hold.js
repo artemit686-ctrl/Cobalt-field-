@@ -21,7 +21,7 @@ export const HANDS = {
   ak74:   { R: { x: 0, y: 0.03, z: 0.18 }, L: { x: -0.01, y: 0.05, z: -0.28 } },
   aps:    { R: { x: 0, y: 0.03, z: -0.07 }, L: { x: -0.035, y: 0.02, z: -0.08 } },
   bizon:  { R: { x: 0, y: 0.03, z: 0.17 }, L: { x: -0.01, y: 0.02, z: -0.2 } },
-  svd:    { R: { x: 0, y: 0.03, z: 0.18 }, L: { x: -0.01, y: 0.04, z: -0.3 } },
+  svd:    { R: { x: 0, y: 0.03, z: 0.18 }, L: { x: -0.01, y: 0.075, z: -0.3 }, LP: { x: -0.45, y: 0.55, z: -0.25 } }, // creator 2026-11-30: «левую руку чутка поверни, и вверх чуть»
   val:    { R: { x: 0, y: 0.03, z: 0.18 }, L: { x: -0.01, y: 0.05, z: -0.22 } },
   mp5:    { R: { x: 0, y: 0.03, z: 0.16 }, L: { x: -0.01, y: 0.05, z: -0.14 } },
   saiga:  { R: { x: 0, y: 0.03, z: 0.18 }, L: { x: -0.01, y: 0.05, z: -0.3 } },
@@ -33,9 +33,9 @@ export const HANDS = {
   glock:  { R: { x: 0, y: 0.03, z: -0.07 }, L: { x: -0.035, y: 0.02, z: -0.08 } },
 };
 export const handsFor = (weapon) => HANDS[weapon] ?? HANDS.m4;
-export const handReach = (id, side, off) => side === "R"
+export const handReach = (id, side, off, lp) => side === "R"
   ? { reach: { to: { object: id + "/gun", offset: off }, pole: { object: id, offset: { x: 0.7, y: 0.6, z: 0.3 } } } } // on the pistol grip
-  : { reach: { to: { object: id + "/gun", offset: off }, pole: { object: id, offset: { x: -0.6, y: 0.2, z: -0.1 } } } }; // palm up under the handguard
+  : { reach: { to: { object: id + "/gun", offset: off }, pole: { object: id, offset: lp ?? { x: -0.6, y: 0.2, z: -0.1 } } } }; // palm up under the handguard
 // СТОЙКА ПОД КАЖДЫЙ СТВОЛ (creator 2026-11-30: «к каждому оружию своя стойка»): her picks, degrees on top of the base stance
 const KIND = { pm: "pistol", glock: "pistol", aps: "pistol", pkm: "mg", sniper: "sniper", ksvk: "sniper", svd: "sniper", saiga: "shotgun", obrez: "shotgun" };
 const POSE = {
@@ -47,7 +47,7 @@ const POSE = {
 export const stanceFor = (weapon) => { const P = POSE[KIND[weapon]]; if (!P) return STANCE; const o = { ...STANCE }; for (const pre of ["", "mixamorig:"]) for (const [b, v] of Object.entries(P)) o[pre + b] = { ...(STANCE[pre + b] ?? {}), ...v }; return o; };
 export function holdBones(id, extra = {}, weapon) {
   const h = handsFor(weapon);
-  return { ...CURL, ...stanceFor(weapon), ...extra, RightHand: handReach(id, "R", h.R), LeftHand: handReach(id, "L", h.L) };
+  return { ...CURL, ...stanceFor(weapon), ...extra, RightHand: handReach(id, "R", h.R), LeftHand: handReach(id, "L", h.L, h.LP) };
 }
 // the same rifles the first-person eye holds (creator's ask): the M4 (origin at the grip) and the sniper, its stock wrist moved onto the grip
 export const M4_MODEL = "/cdn/value.818edfb3581bf350108ed92c160e810affc930258d876d49f0a90eb923dce168.glb";
@@ -65,5 +65,5 @@ export function showWeapon(ctx, bodyId, weapon, skin) {
   g.primitive = null; g.model = skinned(weapon === "sniper" ? SNIPER_TP : weapon === "ak74" ? AK_TP : PISTOL_TP[weapon] ?? LONG_TP[weapon] ?? M4_MODEL, weapon, skin);
   if (mag) mag.visible = weapon === "m4";
   const body = ctx.getObject(bodyId), h = handsFor(weapon);
-  if (body?.bones?.RightHand?.reach) { const b = body.bones; const st = stanceFor(weapon); for (const k of Object.keys(st)) if (!/^(mixamorig:)?(Spine2)$/.test(k) || !b[k]?.roll) b[k] = { ...(b[k] ?? {}), ...st[k] }; b.RightHand = handReach(bodyId, "R", h.R); if (!body.state?.crouch) b.LeftHand = handReach(bodyId, "L", h.L); } // the hands follow the gun they now hold
+  if (body?.bones?.RightHand?.reach) { const b = body.bones; const st = stanceFor(weapon); for (const k of Object.keys(st)) if (!/^(mixamorig:)?(Spine2)$/.test(k) || !b[k]?.roll) b[k] = { ...(b[k] ?? {}), ...st[k] }; b.RightHand = handReach(bodyId, "R", h.R); if (!body.state?.crouch) b.LeftHand = handReach(bodyId, "L", h.L, h.LP); } // the hands follow the gun they now hold
 }
