@@ -7,11 +7,11 @@ export const ART = { vest: "/cdn/value.a3035644d883572ccdd72f4b0987cdafaca11051f
   maps: { blockade: "/cdn/value.63bfb59d3bc51528a1cdca99c229cec9316e76103d1c291ce5f27377c5b41708.png", arctic: "/cdn/value.fb57154b6a6a56c98fb5a74850150e467d6123a2d8c3edaeeb38a8efdfe73514.png", fogport: "/cdn/value.993c4e63421f3aea6897223f7e901e175a7ea11134d5487f033e9a701b545122.png", sealtown: "/cdn/value.e8a1a54afc13993aafdc83096a7a5dc50f5da1649b0b1026338861a7ba1de08e.png" } };
 const EMBLEM = "/cdn/value.ef071f652a481f08cdedd06d777cce597d677750724ad0f05450ffa0e9f72ff5.png";
 // ЗАСТАВКА (creator 2026-11-30: «сделай такую же загрузку в режим, только своё»): the ride from the metro into the zone,
-// and its first 3 s there: dark navy, our emblem, the mode's name, «Запуск Metro Royale…». Only on the way into a raid.
+// and its first half-second there: dark navy, our emblem, the mode's name, «Запуск Metro Royale…». Only on the way into a raid.
 export function mrSplash(s, now) {
   const r = s.raid; if (!r) return "";
-  const t = r.at ? now - r.at : 0; if (r.at && t > 3200) return "";
-  const fade = r.at ? Math.max(0, Math.min(1, (3200 - t) / 700)) : 1;
+  const t = r.at ? now - r.at : 0; if (r.at && t > 500) return ""; // creator 2026-11-30: «загрузка в рейд такая долгая»: it lifts the moment you stand, no 3 s hold
+  const fade = r.at ? Math.max(0, Math.min(1, (500 - t) / 400)) : 1;
   return `<div style="position:fixed;inset:0;z-index:40;background:#090d18;opacity:${fade};pointer-events:${fade > 0.5 ? "auto" : "none"};display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:inherit;color:#c9cfdc">
     <div style="display:flex;align-items:center;gap:min(80px,8vw)">
       <img src="${EMBLEM}" style="height:min(130px,24vh);filter:drop-shadow(0 0 12px #3a5aa066)">
