@@ -10,7 +10,7 @@ export const HUB_GUN = { attachment: { bone: "Spine2" }, feetPosition: { x: -0.0
 export const RUN_GUN = { attachment: { bone: "Spine2" }, feetPosition: { x: 0.0, y: -0.12, z: 0.42 }, rotation: { yaw: 250, pitch: 35, roll: 0 } };
 // ХВАТ ПО ПРИЦЕЛУ (fps.js tpvAim): the barrel held on the crosshair over the shoulder. RUN_AIM: the port-arms barrel off the run, degrees
 // (+yaw = to his left, +pitch = up). TPV_BLADE: each gun's own stance, degrees the hips turn the legs off the chest (her picks)
-export const AIM = { everyMs: 140, gain: 0.7, dead: 1.2, yawMax: 70, pitchMax: 45, chestMax: 15 };
+export const AIM = { everyMs: 140, gain: 0.7, dead: 1.2, yawMax: 40, pitchMax: 18, chestMax: 15 }; // creator 2026-11-30 «персонажа и так он кривит»: ksvk pinned the spine at 45° pitch, hips −35°
 export const RUN_AIM = { yaw: 55, pitch: 38 };
 export const TPV_BLADE = { svd: 7, sniper: 8, ksvk: 9, pkm: 6, ak74: 4, m4: 3, val: 3, bizon: 3, saiga: 5, obrez: 2, mp5: 2, pm: 0, glock: 0, aps: 1 };
 export const GUN_BONE = { attachment: { bone: "Spine2" }, feetPosition: { x: 0.08, y: 0, z: 0.36 }, rotation: { yaw: 213.6, pitch: 7.4, roll: 0 } };
@@ -58,10 +58,10 @@ const WPOSE = {
   val:    { Hips: { yaw: -10 }, Spine2: { yaw: 9, pitch: 6 }, LeftUpLeg: { roll: -3, pitch: -5 }, RightUpLeg: { roll: 3, pitch: 4 } },   // quiet gun: low, hunched forward
   mp5:    { Hips: { yaw: -8 }, Spine2: { yaw: 6, pitch: 5 }, LeftUpLeg: { roll: -3 }, RightUpLeg: { roll: 3 } },                     // smg: square, close-quarters
   bizon:  { Hips: { yaw: -12 }, Spine2: { yaw: 10, pitch: 3 }, LeftUpLeg: { roll: -4, pitch: -3 }, RightUpLeg: { roll: 4, pitch: 2 } },
-  pkm:    { Hips: { yaw: -24 }, Spine2: { yaw: 19, pitch: -9 }, LeftUpLeg: { roll: -9, pitch: -7 }, RightUpLeg: { roll: 9, pitch: 7 } },  // heavy: wide, leaning back
-  svd:    { Hips: { yaw: -24 }, Spine2: { yaw: 21, pitch: 3 }, LeftUpLeg: { roll: -4 }, RightUpLeg: { roll: 4 } },
-  sniper: { Hips: { yaw: -28 }, Spine2: { yaw: 24, pitch: 4 }, LeftUpLeg: { roll: -4 }, RightUpLeg: { roll: 4, pitch: 3 } },
-  ksvk:   { Hips: { yaw: -32 }, Spine2: { yaw: 26, pitch: -3 }, LeftUpLeg: { roll: -7, pitch: -5 }, RightUpLeg: { roll: 7, pitch: 5 } }, // 12.7 mm: braced wide
+  pkm:    { Hips: { yaw: -16 }, Spine2: { yaw: 13, pitch: -4 }, LeftUpLeg: { roll: -4, pitch: -2 }, RightUpLeg: { roll: 4, pitch: 2 } },  // heavy: wide, leaning back
+  svd:    { Hips: { yaw: -16 }, Spine2: { yaw: 13, pitch: 3 }, LeftUpLeg: { roll: -3 }, RightUpLeg: { roll: 3 } },
+  sniper: { Hips: { yaw: -16 }, Spine2: { yaw: 13, pitch: 3 }, LeftUpLeg: { roll: -3 }, RightUpLeg: { roll: 3, pitch: 2 } },
+  ksvk:   { Hips: { yaw: -16 }, Spine2: { yaw: 13, pitch: -2 }, LeftUpLeg: { roll: -4, pitch: -2 }, RightUpLeg: { roll: 4, pitch: 2 } }, // 12.7 mm: braced wide
   saiga:  { Hips: { yaw: -18 }, Spine2: { yaw: 14, pitch: 9 }, LeftUpLeg: { roll: -5, pitch: -8 }, RightUpLeg: { roll: 5, pitch: 4 } },
   obrez:  { Hips: { yaw: -8 }, Spine2: { yaw: 6, pitch: 7 }, LeftUpLeg: { roll: -4, pitch: -6 }, RightUpLeg: { roll: 4, pitch: 3 } },  // sawn-off: square, weight forward
   pm:     { Hips: { yaw: 0 }, Spine2: { yaw: 0, pitch: 4 }, LeftUpLeg: { roll: -2 }, RightUpLeg: { roll: 2 } },
