@@ -877,7 +877,7 @@ export function onInput(ctx, input) {
     if (input.pressed.pet) petFox(ctx);
     if (input.pressed.bench && s.nearBench) sitBench(ctx, s.nearBench, now);
     if (input.pressed.npc) npcInput(ctx, input.actionData?.npc ?? {});
-    if (input.pressed.pick) { const d = input.actionData?.pick ?? {}; if (d.aimAssist != null) s.aimAssist = d.aimAssist === "max" ? "max" : !!d.aimAssist; else s.sel = { ...(s.sel ?? {}), ...d }; }
+    if (input.pressed.pick) { const d = input.actionData?.pick ?? {}; if (d.top != null) s.topOpen = !!d.top; else if (d.aimAssist != null) s.aimAssist = d.aimAssist === "max" ? "max" : !!d.aimAssist; else s.sel = { ...(s.sel ?? {}), ...d }; }
     if (input.pressed.preload) { const k = input.actionData?.preload?.k; const refs = k === "all" ? [...new Set(Object.values(PRELOAD).flat())] : PRELOAD[k]; if (refs?.length) { ctx.emit("preload", { refs }); s.loaded = { ...(s.loaded ?? {}), ...(k === "all" ? Object.fromEntries(Object.keys(PRELOAD).map((x) => [x, 1])) : { [k]: 1 }) }; ctx.emit("playSound", { clip: "cdn/moodboard-realistic-gritty/sfx-metal-panel-button-press-click.mp3", position: ctx.self.feetPosition, volume: 0.6 }, { audience: { player: ctx.self.id } }); } }
     if (input.pressed.skin) { const d = input.actionData?.skin ?? {}; if (d.w && rankOf(s.xp ?? 0) >= skinRank(RANK_SKINS, d.k)) s.skins = { ...(s.skins ?? {}), [d.w]: d.k ?? null }; }
     if (input.pressed.go && s.sel?.map === "range") goFight(ctx);
