@@ -1316,7 +1316,7 @@ export function update(ctx, dt) {
   // «сделай руки так, будто он держит оружие»: state.tpose = "hold" keeps the full gun stance, the guns hidden
   if (s.tpose === "hold" && !inLobby(ctx) && !isHub(ctx)) { // БОЕВАЯ СТОЙКА ИЗ ПАКА (only in a fight: the metro stays unarmed, the bunker keeps its menu stance): idle, walk, run, back, strafes, jump, reload and fire from the creator's pack; body faces the camera
     const tg = ctx.getObject(ctx.self.id + "/gun");
-    if (m.holdPosed !== "sp2") { m.holdPosed = "sp2"; ctx.self.bones = {}; m.lookShown = null; // the old stance's leftovers (Hips −14°, Spine2 +12°, hands pulled to the gun) turned him sideways on top of the pack clip: cleared (creator 2026-11-30 «боком не стоял») m.spBase = null; m.fbxFiring = false; m.spRel = false;
+    if (m.holdPosed !== "sp2") { m.holdPosed = "sp2"; ctx.self.bones = {}; m.lookShown = null; /* the old stance's leftovers (Hips −14°, Spine2 +12°, hands pulled to the gun) turned him sideways on top of the pack clip: cleared (creator 2026-11-30 «боком не стоял») */ m.spBase = null; m.fbxFiring = false; m.spRel = false;
       for (const k of Object.keys(ctx.self.anim ?? {})) ctx.self.anim[k] = null;
       const bg = ctx.getObject(ctx.self.id + "/backgun"); if (bg) bg.visible = false;
       if (tg) { tg.attachment = { bone: "RightHand" }; tg.feetPosition = { x: -0.056, y: 0.28, z: -0.094 }; tg.rotation = { x: -0.615, y: -0.178, z: 0.2, w: -0.742 }; tg.visible = true; } } // measured on a test fighter in the pack idle: barrel level ahead, stock at the right shoulder
