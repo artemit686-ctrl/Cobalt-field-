@@ -147,7 +147,7 @@ sit.units = 'hips'
 sit.duration = 0.1
 
 // The channels this script writes.
-const GAIT_CHANNELS = ['idle', 'walk', 'run', 'sprint', 'fall', 'stroke', 'tread', 'sit']
+const GAIT_CHANNELS = ['idle', 'walk', 'run', 'sprint', 'fall', 'stroke', 'tread', 'sit', 'prone'] // prone is the gait's own (creator 2026-11-30 «застрял в положении лёжа»: at weight 8 it read as a held pose and froze the gait that clears it)
 
 // A whole-body pose another script holds stands the gait down: a loop above weight 1 (a sleep, a swim, a dance), or a
 // one-shot kept on its last key at weight 1 or more (a death: clampWhenFinished). It writes no clip but still turns the
