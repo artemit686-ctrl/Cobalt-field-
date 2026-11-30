@@ -12,8 +12,8 @@ PAL = {
   "4": {"#8a7a5e": "#6f6a4a", "#6b5d45": "#55513a", "#a69a7f": "#8a8568", "#4f4433": "#3a3828", "#8d7d5f": "#262c3d", "#b5a888": "#4c5672",
         "#76674c": "#5d5a3d", "#86775a": "#76724f", "#7c6d52": "#5f5b40"},
   # ур.5: grey-sand laser-cut plate carrier, olive drab helmet
-  "5": {"#8a7a5e": "#8e897b", "#6b5d45": "#6c685c", "#a69a7f": "#aaa596", "#4f4433": "#48463e", "#8d7d5f": "#50553c", "#b5a888": "#767c5c",
-        "#76674c": "#848072", "#86775a": "#9b9686", "#7c6d52": "#6e6a5a"},
+  "5": {"#8a7a5e": "#7c776a", "#6b5d45": "#5e5a50", "#a69a7f": "#958f80", "#4f4433": "#48463e", "#8d7d5f": "#50553c", "#b5a888": "#767c5c",
+        "#76674c": "#726e61", "#86775a": "#868173", "#7c6d52": "#625e50"},
   # ур.5 pack: brown-olive canvas
   "b5": {"#8a7a5e": "#6a604a", "#6b5d45": "#4f4736", "#a69a7f": "#857b62", "#4f4433": "#36312a", "#76674c": "#5c5440", "#86775a": "#6e6550", "#7c6d52": "#5a523f"},
 }
@@ -43,15 +43,15 @@ def mask(m, filters_side):
         sweep(m, [(x0 * 1.36, -.02, .276), (x0 * 1.38, -.021, .282)], .03, .03, "RUB", 1, 12, (0, 1, 0))
 def helmet4():
     m = M()
-    sq(m, (0, .14, .035), .17, .175, .195, .8, .7, 18, 12, "PLAS")                               # glossy navy moto shell
-    lathe(m, [(.99, .03, 0, False), (1.05, -.01, .4, False), (1.08, -.05, .9, False), (1.0, -.05, 1, False), (.95, .0, .4, False), (.99, .03, 0, False)], 18, "FABD", 0, .03, .165, .17)  # padded neck roll
-    ring(m, .118, .034, .175, .2, .035, "RUB")                                                      # goggle strap round the shell
+    dome(m, .12, .186, .206, .205, .035, "PLAS", 22, 9, .014, 80, 116)                            # glossy navy moto shell, open face, deep cheeks
+    lathe(m, [(.99, .03, 0, False), (1.04, .0, .4, False), (1.06, -.035, .9, False), (.98, -.035, 1, False), (.94, .01, .4, False), (.99, .03, 0, False)], 18, "FABD", 0, .02, .16, .165)  # padded neck roll
+    ring(m, .16, .03, .19, .21, .035, "RUB")                                                        # goggle strap round the shell
     for sx in (-1, 1):
-        rbox(m, (sx * .052, .135, .222), (.055, .042, .02), "RUB", (2, 2, 1), .014, 1.4)          # goggle frames
-        rbox(m, (sx * .052, .136, .238), (.043, .031, .01), "VIS", (2, 2, 1), .012, 1.4)          # tinted lenses
-    rbox(m, (0, .125, .232), (.016, .012, .012), "RUB", (1, 1, 1), .005)                            # bridge
+        rbox(m, (sx * .05, .14, .222), (.052, .038, .02), "RUB", (2, 2, 1), .014, 1.4)            # goggle frames
+        rbox(m, (sx * .05, .141, .238), (.041, .028, .01), "VIS", (2, 2, 1), .012, 1.4)           # tinted lenses
+    rbox(m, (0, .13, .232), (.014, .012, .012), "RUB", (1, 1, 1), .005)                            # bridge
     mask(m, False)
-    rbox(m, (0, .295, .14), (.05, .012, .05), "MET", (1, 1, 1), .006, 0)                            # top vent
+    rbox(m, (0, .31, .1), (.045, .01, .05), "MET", (1, 1, 1), .006, 0)                             # top vent
     return m
 def helmet5():
     m = M()
@@ -102,6 +102,11 @@ def vest5():
     for x, z in ((-.17, .17), (.17, .17), (-.23, -.02), (.23, -.02)):
         rbox(m, (x, -.45, z * 1.15), (.035, .045, .025), "FABP", (1, 1, 1), .01)                   # belt pouches
     return m
+def fit(m, k, piv, sh):
+    m.v = [tuple(piv[i] + (p[i] - piv[i]) * k[i] + sh[i] for i in range(3)) for p in m.v]; return m
+_v4, _v5 = vest4, vest5
+def vest4(): return fit(_v4(), (.82, .9, .82), (0, -.2, .02), (0, -.04, -.03))
+def vest5(): return fit(_v5(), (.82, .9, .82), (0, -.2, .02), (0, -.04, -.03))
 def pad5():
     m = M(); t0 = 1 / 6
     cap = [(0, -.07, t0, False), (.05, -.062, t0 + .06, True), (.083, -.04, t0 + .12, True), (.1, -.01, t0 + .18, True), (.105, .03, t0 + .24, True),
