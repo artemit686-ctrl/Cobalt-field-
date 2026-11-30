@@ -600,6 +600,7 @@ function ggUp(ctx) {
   ctx.emit("screenFlash", { color: "#ffd27a", duration: 0.2, intensity: 0.2 }, { audience: { player: ctx.self.id } });
 }
 function respawn(ctx) {
+  if (ctx.self.state.spec) ctx.self.state.spec = null;
   const s = ctx.self.state, m = g(ctx);
   ctx.self.feetPosition = spawnPoint(ctx, s.team);
   ctx.self.velocity = { x: 0, y: 0, z: 0 };
@@ -887,7 +888,7 @@ export function onInput(ctx, input) {
   if (input.released.use && s.use) s.use = false;
   if (input.pressed.pet) petFox(ctx);
   if (input.pressed.duel) s.duelReq = ctx.now(); // the range sim reads it and starts a 40 s duel
-  if (s.dead) { hideArc(ctx, m); return; }
+  if (s.dead) { hideArc(ctx, m); if (input.pressed.fire && s.spec) m.specNext = true; return; } // НАБЛЮДЕНИЕ: огонь переключает напарника
   if (input.pressed.shop) s.shop = !s.shop && canBuy(ctx);
   if (input.pressed.buy && input.actionData?.buy?.item) buy(ctx, input.actionData.buy.item);
   if (input.pressed.nadesel && kit(ctx)) {
@@ -1225,6 +1226,18 @@ export function update(ctx, dt) {
     ctx.self.vignette = 0; // the red death screen is ui.js's, fading with s.deadAt
     { const gd = m.gunId && ctx.getObject(m.gunId); if (gd && gd.visible !== false) gd.visible = false; const ad = m.armT && ctx.getObject(m.armT); if (ad && ad.visible !== false) ad.visible = false; } // dead: no gun or hands in your eye (creator, 2026-11-29)
     if (m.killcam && now >= m.killcam.at) { const kc = m.killcam; m.killcam = null; if (ctx.getObject(kc.id)) ctx.emit("replay", { from: s.deadAt - 2600, to: s.deadAt + 400, scale: 0.85, camera: { parent: kc.id, eye: { x: 0.35, y: 1.8, z: 1.3 }, aim: ctx.self.id, fov: 55 } }, { audience: { player: ctx.self.id } }); }
+    { // НАБЛЮДЕНИЕ (creator's pick #29): one life a round: after the killcam the eye rides behind a living teammate; checked 3× a second
+      const oneLife = modeOf(ctx).respawn === false && !((P?.phase ?? "waiting") === "waiting" && !isSolo(ctx));
+      if (oneLife && !m.killcam && now >= (m.specAt ?? 0) && now - (s.deadAt ?? now) > (C.killcamMs ?? 0) + 1600) {
+        m.specAt = now + 330;
+        const mates = [...ctx.place.players.filter((p) => p.id !== ctx.self.id && p.state?.team === s.team && !p.state.dead).map((p) => ({ id: p.id, name: p.displayName ?? "Игрок" })),
+          ...ctx.query({ tags: ["bot"], center: { x: 0, y: 0, z: 0 }, radius: 600 }).filter((b) => b.state?.team === s.team && !b.state.dead && (b.state.hp ?? 1) > 0).map((b) => ({ id: b.id, name: b.state.name ?? "Боец" }))];
+        let i = Math.max(0, mates.findIndex((x) => x.id === s.spec?.id));
+        if (m.specNext) { m.specNext = false; i = mates.length ? (i + 1) % mates.length : 0; }
+        const pick = mates[i] ?? null;
+        if ((s.spec?.id ?? null) !== (pick?.id ?? null)) s.spec = pick ? { id: pick.id, name: pick.name, n: mates.length } : null;
+      } else if (!oneLife && s.spec) s.spec = null;
+    }
     if (now >= m.respawnAt && (modeOf(ctx).respawn !== false || ((P?.phase ?? "waiting") === "waiting" && !isSolo(ctx)))) respawn(ctx); // warm-up deaths come back even in bomb mode // bomb: one life a round, back at the next round
     return;
   }

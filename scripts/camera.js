@@ -28,6 +28,24 @@ export function update(ctx, dt) {
   c.eye = (c.eye ?? goal) + (goal - (c.eye ?? goal)) * Math.min(1, dt * 10)
   // КАМЕРА СМЕРТИ (creator's ask, 2026-11-29): the look freezes where you last looked; the eye drifts back and up
   // behind the thrown body (its hips bone, wherever the ragdoll carries it), still facing that frozen way
+  // НАБЛЮДЕНИЕ (#29): dead for the round, the eye rides over a living teammate's shoulder, looking where he looks
+  if (st.dead && st.spec) {
+    const mate = ctx.getObject?.(st.spec.id) ?? null
+    if (mate && mate.feetPosition) {
+      const r = mate.rotation, yaw = typeof r === 'number' ? r / RAD : r?.w != null ? Math.atan2(2 * (r.w * r.y + r.x * r.z), 1 - 2 * (r.y * r.y + r.x * r.x)) : (r?.yaw ?? 0) / RAD
+      const fx = -Math.sin(yaw), fz = -Math.cos(yaw), rx = Math.cos(yaw), rz = -Math.sin(yaw), f = mate.feetPosition
+      const head = { x: f.x, y: f.y + 1.7, z: f.z }
+      let back = 1.7
+      try { const hit = raycast(ctx, head, { x: -fx, y: 0.15, z: -fz }, { distance: back + 0.3, ignoreEntities: [mate.id, target.id], physicsOnly: true }); if (hit) back = Math.max(0.4, hit.distance - 0.3) } catch (err) {}
+      const goal = { x: head.x - fx * back + rx * 0.35, y: head.y + 0.15 + back * 0.12, z: head.z - fz * back + rz * 0.35 }
+      c.sp = c.sp && c.spId === st.spec.id ? { x: c.sp.x + (goal.x - c.sp.x) * Math.min(1, dt * 10), y: c.sp.y + (goal.y - c.sp.y) * Math.min(1, dt * 10), z: c.sp.z + (goal.z - c.sp.z) * Math.min(1, dt * 10) } : goal
+      c.spId = st.spec.id
+      c.syaw = c.syaw == null ? yaw : c.syaw + Math.atan2(Math.sin(yaw - c.syaw), Math.cos(yaw - c.syaw)) * Math.min(1, dt * 8)
+      ctx.self.feetPosition = c.sp; ctx.self.fov = c.fov = 70; ctx.self.hideLocalPlayer = true
+      ctx.self.rotation = { yaw: c.syaw * RAD, pitch: -6 }
+      return
+    }
+  }
   if (st.dead) {
     const view0 = ctx.self.view
     if (!c.dc) c.dc = { yaw: view0?.yaw ?? 0, pitch: Math.min(view0?.pitch ?? 0, 0.1), t: 0, at: null }
