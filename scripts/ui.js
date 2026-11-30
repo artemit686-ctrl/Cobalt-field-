@@ -260,7 +260,7 @@ function directorHud(ctx, P, now) {
   if (P.phase === "ending" || P.phase === "over") h += `<div style="position:absolute;left:0;right:0;top:34%;text-align:center"><div style="display:inline-block;background:#0b0d10e6;border-top:3px solid ${P.winner === "red" ? RD : BL};border-bottom:3px solid ${P.winner === "red" ? RD : BL};padding:14px 46px;font-size:36px;font-weight:900;letter-spacing:3px">${P.phase === "over" ? "МАТЧ" : "РАУНД"} · ${nm(P.winner ?? (w.blue >= w.red ? "blue" : "red"))}</div></div>`;
   return h + `</div>`;
 }
-export default function render(ctx, player) { return SKIN + renderHud(ctx, player); }
+export default function render(ctx, player) { return SKIN + renderHud(ctx, player) + mrSplash(player.state ?? {}, ctx.now()); } // METRO ROYALE: the launch screen rides over everything
 // the creator's diagnostic panel: FPS, frame, draws, triangles, objects, script time
 function fpsPanel(ctx, at) {
   const V = ctx.view ?? {}, f = Math.round(V.fps ?? 0), col = f >= 50 ? "#7ee08a" : f >= 30 ? "#f0d36a" : "#ff7a6a"; // the creator's diagnostic panel (2026-11-29): this screen's own numbers, read once a second by the engine
@@ -276,6 +276,7 @@ function renderHud(ctx, player) {
   if (s.menu !== false) return mainMenu(ctx, P, ctx.place.players?.length ?? 1, s) + `<div style="position:fixed;inset:0;pointer-events:none;z-index:5">${rankBadge(s, "bottom:12px;left:14px")}</div>`;
   if (String(ctx.place.mintedFrom ?? player.place ?? "") === "lobby") { // ЛОББИ: the metro, no fight HUD
     const n = ctx.place.players?.length ?? 1;
+    if (s.mrMenu) return mrMenu(s); // METRO ROYALE: the mode's menu covers the metro
     let h = `<div style="position:fixed;inset:0;pointer-events:none;font-family:inherit;color:#f3ead8;text-shadow:0 1px 3px #000">`;
     h += lobbyBoard(ctx, player, s);
     { // ЭМОЦИИ (creator's ask): the corner button, then a grid of every emote; only here in the metro
@@ -326,6 +327,7 @@ function renderHud(ctx, player) {
     if (s.nearBench && !s.nearFox) h += `<button onpointerdown="padDown(event,'bench')" onpointerup="padUp(event,'bench')" onpointercancel="padUp(event,'bench')" style="pointer-events:auto;touch-action:none;position:absolute;left:50%;top:66%;transform:translateX(-50%);background:oklch(0.35 0.06 60 / 0.88);border:2px solid oklch(0.75 0.1 70);border-radius:22px;color:#fff;font-size:15px;font-weight:800;letter-spacing:1px;padding:10px 22px;font-family:inherit">🪑 СЕСТЬ</button>`;
     if (s.nearFox) h += `<button onpointerdown="padDown(event,'pet')" onpointerup="padUp(event,'pet')" onpointercancel="padUp(event,'pet')" style="pointer-events:auto;touch-action:none;position:absolute;left:50%;top:66%;transform:translateX(-50%);background:oklch(0.62 0.16 350 / 0.85);border:2px solid #ffd6e6;border-radius:22px;color:#fff;font-size:15px;font-weight:800;padding:10px 22px;font-family:inherit">🦊 ПОГЛАДИТЬ ЛИСИЧКУ</button>`;
     h += npcPanel(s);
+    h += mrBooth(s); // METRO ROYALE: the window's button
     if (!s.hideFps) h += fpsPanel(ctx, "top:196px;right:56px");
     return h + `</div>`;
   }
@@ -500,6 +502,7 @@ function renderHud(ctx, player) {
   }
   h += `<button onpointerdown="padDown(event,'menu')" onpointerup="padUp(event,'menu')" onpointercancel="padUp(event,'menu')" style="pointer-events:auto;touch-action:none;position:absolute;top:10px;left:14px;background:#1a160fcc;border:1px solid #c8b08a88;color:#f3ead8;font-size:12px;font-weight:800;letter-spacing:1px;padding:7px 12px;font-family:inherit">🚇 МЕТРО</button>`;
   if ((s.blindUntil ?? 0) > now) { const f = Math.min(1, ((s.blindUntil - now) / 1000) / Math.max(0.4, (s.blindSec ?? 2) * 0.6)); h += `<div style="position:absolute;inset:0;background:#fff;opacity:${f.toFixed(2)}"></div>`; }
+  if (s.raid) h += mrRaidHud(ctx, s, now, player.feetPosition ?? player.position); // METRO ROYALE: the raid's clock, exits, gear, search
   return h + waitBanner + `</div>`;
 }
 // ---- ЗАКЛАДКА: money, armor, grenades and the shop (shop.yml) ----
