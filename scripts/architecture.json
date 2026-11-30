@@ -1,18 +1,18 @@
 {
   "schemaVersion": 1,
-  "basedOnSpecVersion": 970,
-  "updatedAt": "2026-11-30T09:43:04.977Z",
-  "summary": "Cobalt Field is a first-person team shooter built around a shared metro lobby, shared combat maps, ephemeral solo bot arenas and a firing range. scripts/fps.js owns player combat and travel, while scripts/referee.js and scripts/bots.js run matches; Metro Royale now has a separate player-local bunker hub which links its persistent market/stash to solo raids.",
+  "basedOnSpecVersion": 973,
+  "updatedAt": "2026-11-30T09:58:57.017Z",
+  "summary": "Cobalt Field is a first-person team shooter built around a shared metro lobby, shared combat maps, ephemeral solo bot arenas and a firing range. scripts/fps.js owns player combat and travel, while scripts/referee.js and scripts/bots.js run matches; Metro Royale has a separate player-local bunker hub linking its market/stash to solo raids.",
   "scriptPaths": [],
   "places": [
     "places/main/ and places/main-solo/ (КОМПАУНД) - stormy walled compound with buildings, cover and perimeter across both places' cells/*; solo is ephemeral.",
-    "places/depo/ and places/depo-solo/ (ДЕПО) - snowy rail depot with tracks, shed, wagons, tower and yard; places/port/ and places/port-solo/ (ПОРТ) - night container port with warehouses, quay and explosive barrels; each spans cells/* and solo copies are ephemeral.",
+    "places/depo/ and places/depo-solo/ (ДЕПО) - snowy rail depot with tracks, shed, wagons, tower and yard; places/port/ and places/port-solo/ (ПОРТ) - night container port with warehouses, quay and explosive barrels; each spans cells/*.",
     "places/village/ and places/village-solo/ (ДЕРЕВНЯ), plus places/mirage/ and places/mirage-solo/ (МИРАЖ) - autumn village with breakable doors/panes and dusty-town bomb map; solo copies are ephemeral.",
     "places/train/ and places/train-solo/ (ПОЕЗД) - six-car 81-717 train, platform and tunnel across cells/*; solo is ephemeral and train sim runs alongside referee.",
     "places/range-solo/ (СТРЕЛЬБИЩЕ) - firing range with target lines, dynamic props and local duel scoreboard; terrain uses scripts/terrain-range.js.",
     "places/lobby/ - shared Cobalt metro; platforms, trains, board, benches, tir and Metro Royale booth/decorations span cells/*; sim.js owns trains, boarding and weekly/tir records.",
     "places/royale-hub/ - ephemeral solo Metro Royale bunker/menu, with soldier mark, dark enclosed staging scene and menu camera; cells/x0z0.scene holds the hub set dressing.",
-    "places/royale-solo/ (СТАРАЯ ЗОНА БЛОКАДЫ) - ephemeral solo raid across 3×3 cells: outskirts roads/perimeter, east factory, west garages and south quarantine camp; terrain-royale.js shapes districts and sim.js delegates to the shared referee."
+    "places/royale-solo/ (СТАРАЯ ЗОНА БЛОКАДЫ) - ephemeral solo raid across 3×3 cells: outskirts roads/perimeter, east factory, west garages and south quarantine camp; terrain-royale.js shapes districts and sim.js delegates combat to the shared referee."
   ],
   "roots": [
     "world.config.yaml - multiplayer entry at lobby, camera/player templates, arrival behavior, UI theme and configured actions/axes.",
@@ -45,7 +45,7 @@
     "scripts/lib/match.js - exports MAPS, MODES, mapKey, mapOf, modeOf, isSolo, seat; scripts/db.js - exports migrate."
   ],
   "ownership": [
-    "scripts/fps.js - player combat, weapons/ammo, movement/combat actions, travel and progression; dispatches Royale input/tick, equips raid kit, sets player.state.tpv and suppresses combat/first-person rigs in the hub.",
+    "scripts/fps.js - player combat, weapons/ammo, movement/combat actions, travel and progression; dispatches Royale input/tick and equips raid kit. In the hub it owns the local hubArmed presentation transition, third-person weapon pose and calm idle, then restores the normal chest-bone weapon setup on exit.",
     "scripts/lib/royale.js - player.state.mr market account (cash, inventory, loot, kit and raid history), player.state.raid run/loadout/backpack/exit progress and hub mode flag; owns raid completion/abandonment; container state.items owns rolled contents.",
     "scripts/referee.js - place.state match/round phase, teams, bot seats, bomb, feed and match flow; in royale mode solo red seats are raiders and are referee-managed bots.",
     "scripts/bots.js - bot tactical memory and decisions; raidGoal keeps unengaged raiders near configured posts and switches to combat pursuit when targets appear.",
@@ -65,7 +65,7 @@
     "royale.js searches tagged mr-loot objects or dead tagged bots within lootReach; first open rolls into object.state.items, and mrRaidInput moves gear/items between container contents, raid kit and backpack.",
     "combat damage paths → scripts/lib/armor.js hurt → target state hp plus mrArmor/mrHelmet durability; fps.js, bots and referee share the hit/death flow.",
     "places/royale-solo/sim.js → scripts/referee.js → scripts/bots.js: solo royale creates red raider seats; raiders hold posts, perceive combat and act through shared combat logic.",
-    "player.state.tpv → scripts/camera.js raid shoulder camera and fps.js body/weapon visibility; player.state.hub → camera.js hub still framing while fps.js removes first-person rigs.",
+    "player.state.tpv → scripts/camera.js raid shoulder camera and fps.js body/weapon visibility; player.state.hub → camera.js hub still framing and fps.js hubPose/hubArmed presentation (kit rifle or fallback M4 at MENU_GUN pose).",
     "royale.js mrTick exit/deadline or death → finish updates player.state.mr.last and clears player.state.raid, then crosses to hub; mrHub shows evac loot/seen result, while death/abandonment forfeits run gear."
   ],
   "behaviorFamilies": [
@@ -89,7 +89,7 @@
     "scripts/lib/data/royale.yml coordinates raid positions, posts, loot/gear, timers and lootReach; terrain-royale.js must keep districts/exits at y=0 with the berm under the perimeter.",
     "Raid equipment mrArmor/mrHelmet is distinct from standard shop armor/helmet; hurt() consumes durability by absorbed damage, and scoped sniper pierce modifies soak.",
     "Lobby MR booth lives at x 27.6–32, z≈0; keep fps proximity bounds, mr-booth placement and nearby crates/decor aligned. It sends players to royale-hub; hub menu is kept by player.state.hub and its menu-camera path.",
-    "Hub mrTick pins the soldier at (0, 0.05, 0) facing yaw 180 for camera framing; keep that mark aligned with royale-hub scene/config. Raid exits return to the hub; the hub leave action returns to lobby."
+    "Hub mrTick pins the soldier at (0, 0.05, 0) facing yaw 180 for camera framing. Hub entry detaches the third-person gun and positions it at MENU_GUN, selecting the carried kit gun except pm/glock (fallback m4); leaving must restore GUN_BONE attachment/transform and clear hubPose/bones. Raid exits return to the hub; hub leave returns to lobby."
   ],
-  "basedOnManifest": "642b3fb7093273a344d4babe49c43947e01c760b55a38ebb0b8ee7e433196825"
+  "basedOnManifest": "4d17c4dc983c691fca9506c56e5a88a36d78b368a9b316d560dfa1b3c5192ebf"
 }
