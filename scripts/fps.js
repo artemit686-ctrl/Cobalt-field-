@@ -792,6 +792,8 @@ const VM_KICK = { m4: { push: 1, flip: 1, snap: 1 }, ak74: { push: 1.2, flip: 1.
   saiga: { push: 1.9, flip: 1.6, snap: 0.75 }, pm: { push: 0.8, flip: 2.2, snap: 1.2 }, glock: { push: 0.75, flip: 2, snap: 1.25 }, sniper: { push: 1, flip: 1, snap: 0.8 },
   pkm: { push: 1.3, flip: 0.9, snap: 0.85 }, obrez: { push: 2.4, flip: 2.2, snap: 0.6 }, ksvk: { push: 1.6, flip: 1.4, snap: 0.6 }, val: { push: 0.8, flip: 0.85, snap: 1.2 }, aps: { push: 0.7, flip: 1.8, snap: 1.3 }, bizon: { push: 0.6, flip: 0.65, snap: 1.4 }, svd: { push: 1.4, flip: 1.3, snap: 0.7 } };
 const BACK_GUN = { feetPosition: { x: 0, y: -0.05, z: -0.24 }, rotation: { yaw: 90, pitch: -55, roll: 0 } }; // her pick, tuned on a range dummy
+// the spetsnaz (CONFLICT ZONE) wears it at a flatter slant, stock over the right shoulder, muzzle down to the left hip (creator 2026-11-30 «и на спине тоже»; fitted on her body in the raid)
+const backRot = (ctx) => (bodyFor(ctx) === SPETSNAZ ? { yaw: 90, pitch: -35, roll: 0 } : BACK_GUN.rotation);
 const ORDER = ["m4", "ak74", "val", "bizon", "svd", "aps", "mp5", "saiga", "pm", "glock", "sniper", "pkm", "obrez", "ksvk"];
 const SCOPED = (w) => w === "sniper" || w === "ksvk"; // the guns that look through glass (КСВК: creator's new guns, 2026-11-29)
 const REST = { gx: 0, gy: 0, gz: 0, yaw: 0, pitch: 0, roll: 0, hx: 0, hy: 0, hz: 0, mx: 0, my: 0, mz: 0, mr: 0, mp: 0, mv: true };
@@ -1569,8 +1571,8 @@ export function update(ctx, dt) {
     if (m.backW !== bk) { m.backW = bk; const id = ctx.self.id + "/backgun", o = ctx.getObject(id);
       const model = bk ? (bk === "sniper" ? SNIPER_TP : bk === "ak74" ? AK_TP : LONG_TP[bk] ?? M4_MODEL) : null;
       if (!bk) { if (o) o.visible = false; }
-      else if (o) { o.model = model; o.visible = true; }
-      else ctx.spawn("backgun", { parent: ctx.self.id, attachment: { bone: "Spine2" }, feetPosition: BACK_GUN.feetPosition, rotation: BACK_GUN.rotation, model, visibleInFirstPerson: false, castShadow: true, visibleRange: { max: 40 }, interpolation: null }); } }
+      else if (o) { o.model = model; o.visible = true; o.rotation = backRot(ctx); }
+      else ctx.spawn("backgun", { parent: ctx.self.id, attachment: { bone: "Spine2" }, feetPosition: BACK_GUN.feetPosition, rotation: backRot(ctx), model, visibleInFirstPerson: false, castShadow: true, visibleRange: { max: 40 }, interpolation: null }); } }
   // the viewmodel, mine alone
   // a viewmodel from an older build (left hand baked into the gun) is replaced once
   const VM = 11 + ({ sniper: 100, ak74: 200, pm: 300, glock: 400, mp5: 500, saiga: 600, pkm: 700, obrez: 800, ksvk: 900 }[s.weapon] ?? 0) + "|" + skin, RF = RIFLES[s.weapon] ?? RIFLES.m4;
