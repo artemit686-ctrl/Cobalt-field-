@@ -40,7 +40,7 @@ export function mrInput(ctx, d, h) {
   if (op === "leave") { s.mrMenu = null; s.hub = false; h.goLobby(); return; } // В МЕТРО
   if (op === "menu") { s.mrMenu = d.tab ?? (d.open === false ? null : "play"); if (d.cat) s.mrCat = d.cat; if (d.open === false) s.mrMenu = null; if (s.mrMenu) { s.emote = null; ctx.self.anim.emote = null; } return; }
   if (op === "cat") { s.mrCat = d.cat; return; }
-  if (op === "seen") { mr.last = null; s.mr = mr; return; }
+  if (op === "seen") { mr.last = mr.last ? { ...mr.last, seen: true, items: [] } : null; s.mr = mr; return; }
   if (op === "buy") { // ЧЁРНЫЙ РЫНОК
     const g = d.g, v = d.v, pr = priceOf(g, v);
     if (!pr || !(g === "gun" ? R.guns[v] : R[g]?.[v])) return;

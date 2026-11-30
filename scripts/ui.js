@@ -273,7 +273,7 @@ function fpsPanel(ctx, at) {
 function renderHud(ctx, player) {
   const P = ctx.place.state ?? {}, s = player.state ?? {}, now = ctx.now();
   if (s.director) return directorHud(ctx, P, now);
-  if (String(ctx.place.mintedFrom ?? player.place ?? "") === "royale-hub") return mrMenu(s, true); // METRO ROYALE: the bunker is the menu
+  if (String(ctx.place.mintedFrom ?? player.place ?? "") === "royale-hub") return mrHub(s); // METRO ROYALE: the bunker is the menu
   if (s.menu !== false) return mainMenu(ctx, P, ctx.place.players?.length ?? 1, s) + `<div style="position:fixed;inset:0;pointer-events:none;z-index:5">${rankBadge(s, "bottom:12px;left:14px")}</div>`;
   if (String(ctx.place.mintedFrom ?? player.place ?? "") === "lobby") { // ЛОББИ: the metro, no fight HUD
     const n = ctx.place.players?.length ?? 1;
@@ -508,7 +508,7 @@ function renderHud(ctx, player) {
 }
 // ---- ЗАКЛАДКА: money, armor, grenades and the shop (shop.yml) ----
 const CAT = [["ПИСТОЛЕТЫ", ["pm", "glock"]], ["ОРУЖИЕ", ["obrez", "mp5", "saiga", "ak74", "m4", "pkm", "sniper", "ksvk"]], ["СНАРЯЖЕНИЕ", ["vest", "helmet", "kit"]], ["ОБВЕСЫ · на оружие в руках", ["sup", "grip", "dot"]], ["ГРАНАТЫ", ["flash", "smoke", "he", "molly"]]];
-import { mrBooth, mrMenu, mrRaidHud, mrSplash } from "./lib/royale-ui.js"; // METRO ROYALE
+import { mrBooth, mrMenu, mrHub, mrRaidHud, mrSplash } from "./lib/royale-ui.js"; // METRO ROYALE
 const NADE_ICON = { he: "💣", flash: "💥", smoke: "💨", molly: "🔥" };
 function econHud(ctx, P, s, now) {
   const buyLeft = P.phase === "live" && P.buyUntil ? Math.max(0, Math.ceil((P.buyUntil - now) / 1000)) : 0, money = s.money ?? 0;

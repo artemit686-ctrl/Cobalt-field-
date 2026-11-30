@@ -152,3 +152,44 @@ export function mrRaidHud(ctx, s, now, me) {
   if (s.dead) h += `<div style="position:absolute;left:50%;top:22%;transform:translateX(-50%);text-align:center;pointer-events:none"><div style="font-size:30px;font-weight:900;letter-spacing:4px;color:#e0503a">ТЫ ПОГИБ В ЗОНЕ</div><div style="font-size:13px;color:${INK}">всё снаряжение и добыча остаются здесь</div></div>`;
   return h;
 }
+
+// ── the bunker: the mode's own main menu (creator 2026-11-30, after PUBG's Metro Royale screens) ──
+// left: your kit and НАЧАТЬ; the middle stays open for your soldier; right: the zones, the black market or the stash
+export function mrHub(s) {
+  const mr = s.mr ?? { cash: R.startCash, inv: {}, loot: {}, kit: {} }, tab = s.mrMenu ?? "play";
+  const L = mr.last;
+  if (L?.ok && L.items?.length && !L.seen) return got(L); // «ТЫ ВЫНЕС»: what came out of the zone, before anything else
+  let h = `<div style="position:fixed;inset:0;z-index:20;pointer-events:none;color:${INK};font-family:inherit;text-shadow:0 1px 2px #000">`;
+  // top strip
+  h += `<div data-interactive style="pointer-events:auto;position:absolute;left:0;right:0;top:0;display:flex;align-items:center;gap:6px;padding:7px 14px;background:linear-gradient(#000d,#0000)">
+    <div style="font-size:min(22px,4vh);font-weight:900;letter-spacing:4px;color:${ACC};margin-right:10px">METRO ROYALE</div>`;
+  for (const [k, t] of [["play", "ЗОНЫ"], ["market", "ЧЁРНЫЙ РЫНОК"], ["stash", "СКЛАД"]]) h += btn(act({ op: "menu", tab: k }), t, "", `background:${tab === k ? ACC : "#0008"};color:${tab === k ? "#14110b" : INK};border:1px solid ${tab === k ? ACC : LINE};padding:6px 12px;font-size:12px;border-radius:3px;text-shadow:none`);
+  h += `<div style="flex:1"></div><div style="font-size:min(20px,3.6vh);font-weight:900;color:${CASH}">₽ ${money(mr.cash)}</div>`;
+  h += btn(act({ op: "leave" }), "⟵ В МЕТРО", "", `margin-left:10px;margin-right:46px;background:#2a241acc;border:1px solid ${LINE};color:${INK};padding:6px 12px;font-size:12px;border-radius:3px`) + `</div>`;
+  // left column: the result of the last raid, the kit, НАЧАТЬ
+  h += `<div data-interactive style="pointer-events:auto;position:absolute;left:12px;top:min(56px,10vh);bottom:12px;width:min(290px,30vw);display:flex;flex-direction:column;gap:8px">`;
+  if (L && !L.seen) h += `<div style="background:${L.ok ? "#1a2614e8" : "#2a1410e8"};border:1px solid ${L.ok ? CASH : "#e0503a"};padding:6px 8px;border-radius:3px;font-size:12px"><b style="color:${L.ok ? CASH : "#e0503a"};letter-spacing:2px">${L.ok ? "ЭВАКУИРОВАН" : "РЕЙД ПРОВАЛЕН"}</b> · ${esc(L.why)}${L.ok ? "" : L.n ? ` · потеряно на ₽ ${money(L.value)}` : ""} ${btn(act({ op: "seen" }), "✕", "", `float:right;background:transparent;border:none;color:${DIM};font-size:12px;padding:0 2px`)}</div>`;
+  h += `<div style="background:#0d0c0ad0;border:1px solid ${LINE};border-radius:3px;padding:7px"><div style="font-size:10px;letter-spacing:3px;color:${DIM};margin-bottom:5px">СНАРЯЖЕНИЕ НА РЕЙД</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:5px">`;
+  for (const g of ["gun", "armor", "helmet", "bag"]) { const v = mr.kit?.[g]; h += `<div style="background:${PANEL};border:1px solid ${v ? tierCol(g === "gun" ? 4 : v) : LINE};border-radius:3px;padding:4px;display:flex;align-items:center;gap:4px">${gearPic(g, 34)}<div style="min-width:0"><div style="font-size:9px;letter-spacing:2px;color:${DIM}">${GN[g]}</div><div style="font-size:11px;font-weight:800;color:${v ? INK : DIM};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${v ? label(g, v) : g === "gun" ? "ПМ (выдадут)" : "пусто"}</div></div></div>`; }
+  h += `</div></div><div style="flex:1"></div>`;
+  h += `<div style="background:#0d0c0ad0;border:1px solid ${ACC};border-radius:3px;overflow:hidden"><div style="height:min(70px,11vh);background:url(${ART.maps.blockade}) center/cover"></div><div style="padding:5px 8px;font-size:12px;font-weight:900;letter-spacing:1px">${R.map.name}<div style="font-size:10px;font-weight:400;color:${DIM}">${R.raidSec / 60} мин · рейдеры · ${R.map.exits.length} выхода · рейдов ${mr.raids ?? 0}, выходов ${mr.outs ?? 0}</div></div></div>`;
+  h += btn(act({ op: "go" }), "НАЧАТЬ", "", `background:${ACC};color:#14110b;border:none;padding:min(14px,2.6vh) 0;font-size:min(24px,4.4vh);letter-spacing:6px;border-radius:3px;box-shadow:0 0 22px #e8a23a55;text-shadow:none`);
+  h += `</div>`;
+  // right column: zones, market or stash
+  h += `<div data-interactive style="pointer-events:auto;position:absolute;right:58px;top:min(56px,10vh);bottom:12px;width:min(500px,44vw);overflow:auto;background:#0d0c0ad8;border:1px solid ${LINE};border-radius:3px;padding:8px">`;
+  if (tab === "market") h += market(s, mr);
+  else if (tab === "stash") h += stash(mr);
+  else { h += `<div style="font-size:10px;letter-spacing:3px;color:${DIM};margin-bottom:6px">ВЫБОР ЗОНЫ</div><div style="display:flex;flex-direction:column;gap:6px">`;
+    for (const M of MAPS) h += `<div style="height:min(74px,13vh);position:relative;border:2px solid ${M.open ? ACC : LINE};border-radius:3px;overflow:hidden;background:#222 url(${ART.maps[M.k]}) center/cover;${M.open ? "" : "filter:grayscale(1) brightness(.5)"}"><div style="position:absolute;inset:auto 0 0 0;padding:4px 8px;background:linear-gradient(transparent,#000d)"><div style="font-size:14px;font-weight:900">${M.name}</div><div style="font-size:10px;color:${M.open ? ACC : DIM}">${M.open ? "✔ выбрана · " + M.sub : "🔒 " + M.sub}</div></div></div>`;
+    h += `</div><div style="font-size:11px;color:${DIM};line-height:1.45;margin-top:8px">обыскивай ящики, шкафы, сейфы и рейдеров. выходы открываются через 2 минуты: постой в зоне ${R.exitSec} с. погибнешь — всё, что взял с собой и нашёл, останется в зоне.</div>`; }
+  return h + `</div></div>`;
+}
+function got(L) { // after an exit: what you carried out, tap to go on (PUBG's «YOU GOT», our own)
+  const items = L.items.map((t) => thing(t));
+  return `<div data-interactive ${act({ op: "seen" })} style="pointer-events:auto;position:fixed;inset:0;z-index:30;background:#000c;display:flex;flex-direction:column;justify-content:center;font-family:inherit;color:${INK}">
+    <div style="position:relative;background:linear-gradient(90deg,#3a3730,#6a665c 40%,#3a3730);border-bottom:4px solid ${ACC};padding:min(26px,5vh) 8vw min(30px,6vh)">
+      <div style="position:absolute;left:6vw;top:calc(-1 * min(44px,8vh));font-size:min(54px,10vh);font-weight:900;letter-spacing:2px;color:${ACC};text-shadow:0 3px 0 #000">ТЫ ВЫНЕС</div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:min(14px,2vh)">${items.map((T) => `<div style="width:min(78px,13vh);background:#14130fe0;border:1px solid ${tierCol(T.tier)};border-bottom:3px solid ${tierCol(T.tier)};padding:5px 3px;text-align:center"><div style="font-size:min(28px,5vh)">${T.icon}</div><div style="font-size:9px;line-height:1.1;height:20px;overflow:hidden">${T.name}</div><div style="font-size:10px;color:${CASH};font-weight:800">₽${money(T.val)}</div></div>`).join("")}</div>
+      <div style="text-align:center;margin-top:10px;font-size:min(20px,3.6vh);font-weight:900;color:${CASH}">на ₽ ${money(L.value)} · ${esc(L.why)}</div></div>
+    <div style="text-align:center;margin-top:14px;font-size:12px;color:${DIM}">нажми, чтобы продолжить</div></div>`;
+}
