@@ -748,7 +748,7 @@ RIFLES.pkm.HIP = { x: 0.165, y: -0.185, depth: 0.38 }; RIFLES.obrez.HIP = { x: 0
 const VM_KICK = { m4: { push: 1, flip: 1, snap: 1 }, ak74: { push: 1.2, flip: 1.15, snap: 0.9 }, mp5: { push: 0.65, flip: 0.7, snap: 1.35 },
   saiga: { push: 1.9, flip: 1.6, snap: 0.75 }, pm: { push: 0.8, flip: 2.2, snap: 1.2 }, glock: { push: 0.75, flip: 2, snap: 1.25 }, sniper: { push: 1, flip: 1, snap: 0.8 },
   pkm: { push: 1.3, flip: 0.9, snap: 0.85 }, obrez: { push: 2.4, flip: 2.2, snap: 0.6 }, ksvk: { push: 1.6, flip: 1.4, snap: 0.6 }, val: { push: 0.8, flip: 0.85, snap: 1.2 }, aps: { push: 0.7, flip: 1.8, snap: 1.3 }, bizon: { push: 0.6, flip: 0.65, snap: 1.4 }, svd: { push: 1.4, flip: 1.3, snap: 0.7 } };
-const BACK_GUN = { feetPosition: { x: 0, y: -0.22, z: -0.2 }, rotation: { yaw: 90, pitch: -35, roll: -45 } }; // her pick, tuned on a range dummy
+const BACK_GUN = { feetPosition: { x: 0, y: -0.05, z: -0.24 }, rotation: { yaw: 90, pitch: -55, roll: 0 } }; // her pick, tuned on a range dummy
 const ORDER = ["m4", "ak74", "val", "bizon", "svd", "aps", "mp5", "saiga", "pm", "glock", "sniper", "pkm", "obrez", "ksvk"];
 const SCOPED = (w) => w === "sniper" || w === "ksvk"; // the guns that look through glass (КСВК: creator's new guns, 2026-11-29)
 const REST = { gx: 0, gy: 0, gz: 0, yaw: 0, pitch: 0, roll: 0, hx: 0, hy: 0, hz: 0, mx: 0, my: 0, mz: 0, mr: 0, mp: 0, mv: true };
