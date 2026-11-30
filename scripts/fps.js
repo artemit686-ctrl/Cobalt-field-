@@ -1341,6 +1341,7 @@ export function update(ctx, dt) {
     if (tg && !m.hubArmed) { m.hubArmed = true; const w = s.mr?.kit?.gun && !["pm", "glock"].includes(s.mr.kit.gun) ? s.mr.kit.gun : "m4";
       showWeapon(ctx, ctx.self.id, w, null); tg.attachment = null; tg.feetPosition = MENU_GUN.at; tg.rotation = MENU_GUN.rot; tg.visible = true;
       ctx.self.bones = holdBones(ctx.self.id, {}, w); ctx.self.anim.emote = null; m.tpWeapon = null; }
+    { const yw = 180 + (s.hubYaw ?? 0); if (m.hubYawShown !== yw) { m.hubYawShown = yw; ctx.self.rotation = { yaw: yw }; } } // ⟲ the drag in the bunker turns him
     if (!ctx.self.anim.hubPose) ctx.self.anim.hubPose = { clip: "cdn/clip-idle-loop.glb", loop: "loop", weight: 6, blendIn: 0.3 }; // a calm stand over the aiming idle: square to the camera, not bladed
     return;
   }

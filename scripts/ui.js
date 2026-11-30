@@ -36,6 +36,11 @@ export function padMove(e) {
 }
 export function padDrop() { if (!grab) return; sendAction("pad", { k: grab.k, x: grab.x, y: grab.y }); const g = grab; setTimeout(() => { if (grab === g) grab = null; }, 400); }
 export function padSet(v) { sendAction("pad", v); }
+// METRO ROYALE bunker (creator 2026-11-30: «крутить персонажа в главном меню»): a drag across the soldier turns him
+let spin = null;
+export function spinDown(e) { spin = { x: e.clientX }; try { e.currentTarget.setPointerCapture(e.pointerId); } catch {} }
+export function spinMove(e) { if (!spin) return; const dx = e.clientX - spin.x; if (Math.abs(dx) >= 6) { spin.x = e.clientX; sendAction("mr", { op: "spin", dx }); } }
+export function spinUp() { spin = null; }
 function touchPad(s, bomb) {
   const L = s.pad ?? {}, size = L.size ?? 1, alpha = L.alpha ?? 0.75, edit = !!s.padEdit;
   let h = `<div class="tpad" style="position:absolute;inset:0">`;

@@ -164,6 +164,9 @@ export function mrHub(s) {
   const L = mr.last;
   if (L?.ok && L.items?.length && !L.seen) return got(L); // «ТЫ ВЫНЕС»: what came out of the zone, before anything else
   let h = `<div style="position:fixed;inset:0;z-index:20;pointer-events:none;color:${INK};font-family:inherit;text-shadow:0 1px 2px #000">`;
+  // the soldier's ground: a drag here turns him (her pick: the middle third of the screen, under the panels)
+  h += `<div data-interactive onpointerdown="spinDown(event)" onpointermove="spinMove(event)" onpointerup="spinUp()" onpointercancel="spinUp()" style="pointer-events:auto;touch-action:none;position:absolute;left:32%;right:32%;top:12%;bottom:6%;cursor:grab"></div>
+    <div style="position:absolute;left:50%;bottom:10px;transform:translateX(-50%);font-size:11px;letter-spacing:2px;color:${DIM};pointer-events:none">⟲ ПРОВЕДИ, ЧТОБЫ ПОВЕРНУТЬ ⟳</div>`;
   // top strip
   h += `<div data-interactive style="pointer-events:auto;position:absolute;left:0;right:0;top:0;display:flex;align-items:center;gap:6px;padding:7px 14px;background:linear-gradient(#000d,#0000)">
     <div style="font-size:min(22px,4vh);font-weight:900;letter-spacing:4px;color:${ACC};margin-right:10px">METRO ROYALE</div>`;

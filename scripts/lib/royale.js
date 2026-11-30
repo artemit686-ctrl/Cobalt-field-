@@ -39,6 +39,7 @@ export function mrInput(ctx, d, h) {
   if (op === "hub") { if (!isHub(ctx)) h.goHub(); return; } // the metro window: into the mode
   if (op === "leave") { s.mrMenu = null; s.hub = false; h.goLobby(); return; } // В МЕТРО
   if (op === "menu") { s.mrMenu = d.tab ?? (d.open === false ? null : "play"); if (d.cat) s.mrCat = d.cat; if (d.open === false) s.mrMenu = null; if (s.mrMenu) { s.emote = null; ctx.self.anim.emote = null; } return; }
+  if (op === "spin") { s.hubYaw = (((s.hubYaw ?? 0) + Math.max(-60, Math.min(60, +d.dx || 0)) * 0.7) % 360 + 360) % 360; return; } // the bunker soldier turns under your finger
   if (op === "cat") { s.mrCat = d.cat; s.mrSel = null; return; }
   if (op === "sel") { s.mrSel = { g: d.g, v: d.v }; return; } // ЧЁРНЫЙ РЫНОК: the card on the left
   if (op === "seen") { mr.last = mr.last ? { ...mr.last, seen: true, items: [] } : null; s.mr = mr; return; }
