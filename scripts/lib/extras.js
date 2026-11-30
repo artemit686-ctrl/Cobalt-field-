@@ -51,8 +51,8 @@ pop sand burst=16..24 life=.6..1.1 v=<%n|0,1,0>*(1.5..3)+sdir()*(.8..1.6)+up(1) 
 pop dust burst=5..8 life=1..1.8 v=sdir()*.6+up(.4) size=.4..0.7 acc=buoy(.2)+drag(1.5) col=<.6,.53,.42> a=0>.15:.4>.7:.2>0 sz=$size*(.6>1.8) rot=spin(.2) r=sprite(smoke-puff,alpha)`;
 // РАЗРУШАЕМЫЕ ЯЩИКИ (creator 2026-11-29: «делай 5 ... на всех картах»): a crate, pallet stack or barrel takes bullets,
 // throws chips at every hit and bursts at its hp; a new round stands it again (mendCovers). hp is her pick: ~6 rifle hits a crate
-export const PROP_HP = { crate: 180, pallets: 240, barrel: 260, drum: 260, door: 150, pane: 1 }; // ДВЕРИ И ОКНА В ДЕРЕВНЕ (creator 2026-11-29): a door ~4 rifle hits, glass the first
-const propKind = (id) => { const m = String(id ?? "").match(/(crate|pallets|barrel|drum|door|pane)/); return m ? m[1] : null; };
+export const PROP_HP = { xbarrel: 90, crate: 180, pallets: 240, barrel: 260, drum: 260, door: 150, pane: 1 }; // ДВЕРИ И ОКНА В ДЕРЕВНЕ (creator 2026-11-29): a door ~4 rifle hits, glass the first
+const propKind = (id) => { const m = String(id ?? "").match(/(xbarrel|crate|pallets|barrel|drum|door|pane)/); return m ? m[1] : null; };
 const CHIPS = `fx
 pop chip burst=10..16 life=.6..1.2 v=<%n|0,1,0>*(2..4)+sdir()*(1..2)+up(1.5) size=.03..0.08 spin=-9..9 acc=grav()+drag(.8) col=<.55,.42,.27> a=1>.8:1>0 sz=$size rot=$age*$spin floor=stick r=sprite(stalk,alpha,velocity,.02)
 pop dust burst=3..5 life=.6..1 v=sdir()*.5+up(.3) size=.2..0.35 acc=buoy(.2)+drag(1.5) col=<.5,.44,.36> a=0>.2:.35>.7:.15>0 sz=$size*(.6>1.6) rot=spin(.2) r=sprite(smoke-puff,alpha)`;
@@ -63,7 +63,7 @@ pop dust burst=8..12 life=1.4..2.4 v=sdir()*1.2+up(.6) size=.6..1.1 acc=buoy(.25
 export function hitProp(ctx, t, dmg, pos, n) {
   const k = propKind(t.id); if (!k || t.state?.broken) return false;
   t.state.pdmg = (t.state.pdmg ?? 0) + dmg;
-  const metal = k === "barrel" || k === "drum", glass = k === "pane";
+  const metal = k === "barrel" || k === "drum" || k === "xbarrel", glass = k === "pane";
   if (glass) { // the pane goes at the first hit: shards out along the shot, a bright tinkle
     t.state.broken = true; t.state.phys0 = t.physics?.body ?? "static"; t.visible = false; t.physics = "none";
     const P = ctx.place.state; P.brokenProps = [...(P.brokenProps ?? []).filter((x) => x !== t.id), t.id];
@@ -79,10 +79,36 @@ export function hitProp(ctx, t, dmg, pos, n) {
   const c = t.bounds?.center ?? { x: t.feetPosition.x, y: t.feetPosition.y + 0.5, z: t.feetPosition.z };
   t.state.broken = true; t.state.phys0 = t.physics?.body ?? "static"; t.visible = false; t.physics = "none";
   const P = ctx.place.state; P.brokenProps = [...(P.brokenProps ?? []).filter((x) => x !== t.id), t.id]; // the round mends exactly these
+  if (k === "xbarrel") { boom(ctx, t, c); return true; } // ВЗРЫВНЫЕ БОЧКИ (creator's idea #13): «прострелил, рвануло, укрытие исчезло»
   ctx.emit("fx", { position: c, script: metal ? DENT : BURST });
   ctx.emit("playSound", { clip: metal ? "cdn/moodboard-realistic-gritty/sfx-metal-barrel-burst-clang-tumble.mp3" : "cdn/moodboard-realistic-gritty/sfx-wooden-crate-smash-break-planks-scatter.mp3", position: c, volume: 0.9, maxDistance: 70 });
   ctx.emit("shake", { target: t.id, intensity: 0.2, duration: 0.1 });
   return true;
+}
+// ВЗРЫВНАЯ БОЧКА: fire, smoke, steel scraps, one short light; 5 m hurts (120 at the drum, 0 at the edge), 4 m sets the next drum off, 3.5 m breaks cover. Her numbers.
+export const XBARREL = { hurt: 120, hurtR: 5, chainR: 4, chainDmg: 200, coverR: 3.5, shakeR: 25 };
+const XBOOM = `fx
+pop flash burst=1 life=.2 size=8 col=hdr(8,5,2) a=1>0 sz=$size*(.5>1.3) r=sprite(soft-disc,add)
+pop fire burst=?mobile:24|36 on=sphere(.4) life=.4..0.9 v=sdir()*(3..7)+up(2.5) size=.6..1.2 acc=drag(3)+buoy(1.6) col=hdr(5,2.4,.6)>.4:hdr(2,.6,.1)>hdr(.3,.1,.05) a=1>.6:.8>0 sz=$size*(.6>1.7) rot=spin(.5) r=sprite(flame-wisp,add)
+pop smoke burst=?mobile:12|20 on=sphere(.6) life=2..3.5 v=sdir()*(1.5..3)+up(2.5) size=1.4..2.4 acc=drag(1.5)+buoy(.6) col=<.16,.14,.13> a=0>.1:.7>.6:.45>0 sz=$size*(.6>2.2) rot=spin(.2) r=sprite(smoke-puff,alpha)
+pop scrap burst=?mobile:14|22 on=sphere(.3) life=1..1.8 v=sdir()*(5..10)+up(4) size=.05..0.12 spin=-9..9 acc=grav() col=<.42,.1,.08> a=1 rot=$age*$spin floor=bounce(.3) r=sprite(stalk,alpha,velocity,.05)
+pop spark burst=20 life=.3..0.7 v=sdir()*(5..10)+up(2) size=.02..0.04 acc=grav()*.6 col=hdr(5,2.6,.8) a=1>0 sz=$size r=sprite(ember,add,velocity,.04)
+pop light burst=1 life=.5 r=light(<1,.55,.2>,160*(1>0),18)`;
+function boom(ctx, t, c) {
+  const X = XBARREL, at = { x: c.x, y: t.feetPosition.y + 0.45, z: c.z };
+  const d = (p) => Math.hypot(p.x - at.x, p.y + 0.9 - at.y, p.z - at.z);
+  ctx.emit("fx", { position: at, script: XBOOM });
+  ctx.emit("playSound", { clip: "cdn/moodboard-realistic-gritty/sfx-fuel-barrel-explosion-boom.mp3", position: at, volume: 1, maxDistance: 120 });
+  ctx.emit("screenShake", { intensity: 0.6, duration: 0.5 }, { audience: { nearby: at, radius: X.shakeR } });
+  const by = { name: "ВЗРЫВ БОЧКИ", team: null, w: "barrel" };
+  for (const p of ctx.place.players) { if (p.state.dead || !p.feetPosition) continue; const r = d(p.feetPosition); if (r < X.hurtR) { const dmg = Math.round(X.hurt * (1 - r / X.hurtR)); p.state.hp = (p.state.hp ?? 100) - dmg; p.state.lastBy = by; p.state.hitAt = ctx.now(); p.state.hitDmg = dmg; p.state.hitFrom = { x: at.x, z: at.z }; } }
+  for (const q of ctx.query({ tags: ["bot"], center: at, radius: X.hurtR + 1 })) { if (q.state.dead) continue; const r = d(q.feetPosition); if (r < X.hurtR) { const b = ctx.getObject(q.id); if (!b) continue; b.state.hp = (b.state.hp ?? 100) - Math.round(X.hurt * (1 - r / X.hurtR)); b.state.lastBy = by; b.state.hitAt = ctx.now(); } }
+  for (const q of ctx.query({ center: at, radius: X.chainR + 0.5 })) { // the blast takes the next drum and the cover beside it
+    if (q.id === t.id || q.state?.broken) continue; const o = ctx.getObject(q.id); if (!o) continue;
+    const r = Math.hypot(q.feetPosition.x - at.x, q.feetPosition.z - at.z), mid = { x: q.feetPosition.x, y: q.feetPosition.y + 0.5, z: q.feetPosition.z };
+    if (/xbarrel/.test(q.id)) { if (r < X.chainR) hitProp(ctx, o, X.chainDmg, mid); }
+    else if (r < X.coverR) hitCover(ctx, o, 999, mid);
+  }
 }
 const SHARDS = `fx
 pop shard burst=26..36 life=.6..1.2 v=<%n|0,1,0>*-1*(1.5..3)+sdir()*(1..2.5)+up(1) size=.02..0.06 spin=-12..12 acc=grav()+drag(.4) col=<.75,.85,.9> a=.9>.6:.9>0 sz=$size rot=$age*$spin floor=stick r=sprite(stalk,alpha,velocity,.03)
