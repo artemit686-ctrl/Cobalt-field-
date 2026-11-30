@@ -5,7 +5,7 @@ export const GUN_AT = { x: 0.13, y: 1.16, z: -0.4 }; // shouldered (creator 2026
 // the rifle rides the chest bone (creator 2026-11-29: «оружие в руках у модели тоже шевелилось»): it breathes, steps and turns with the torso.
 // measured on the spetsnaz rig: this offset in Spine2's frame puts the grip at GUN_AT, level, barrel ahead
 // В БУНКЕРЕ (creator 2026-11-30: «оружие и руки к груди, не направлять ствол в камеру»): low ready across the chest, muzzle down to his left
-export const HUB_GUN = { attachment: { bone: "Spine2" }, feetPosition: { x: 0.02, y: -0.22, z: 0.24 }, rotation: { yaw: 250, pitch: -36, roll: 0 } };
+export const HUB_GUN = { attachment: { bone: "Spine2" }, feetPosition: { x: 0.02, y: -0.22, z: 0.38 }, rotation: { yaw: 226, pitch: -30, roll: 0 } };
 export const GUN_BONE = { attachment: { bone: "Spine2" }, feetPosition: { x: -0.07, y: 0, z: 0.49 }, rotation: { yaw: 188.6, pitch: 7.4, roll: 0 } };
 // the fingers close round the grip and the handguard (the spetsnaz rig: <Side>Hand<Finger>1..3, curled by pitch: the bone runs along +Y)
 const CURL = {};
