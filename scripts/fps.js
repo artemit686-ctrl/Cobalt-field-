@@ -1339,10 +1339,9 @@ export function update(ctx, dt) {
     // the show is the camera's alone: the rifle in my eye and its arms step off screen for those 7 s (creator, 2026-11-30)
     const show = !!(mv && now - mv.at < 7000);
     const vmIds = show ? [m.gunId, m.armT, m.handId, m.rArmId, m.magId, m.knifeId].filter(Boolean) : [], vmKey = vmIds.join(",");
-    if ((m.mvpHid ?? "") !== vmKey) { // my screen hides the viewmodel while the show runs, and gives it back after
-      const old = (m.mvpHid ?? "").split(",").filter(Boolean);
-      ctx.self.hidden = [...(ctx.self.hidden ?? []).filter((h) => !old.includes(h)), ...vmIds]; m.mvpHid = vmKey;
-    }
+    if (show) { for (const id of vmIds) { const o = ctx.getObject(id); if (o && o.visible !== false) o.visible = false; } m.mvpHid = vmKey; } // every frame while it runs: nothing re-shows it
+    else if (m.mvpHid) { for (const id of m.mvpHid.split(",")) { const o = ctx.getObject(id); if (o) o.visible = true; } m.mvpHid = null; }
+
   }
   { // ЗВАНИЯ: a finished match pays experience once, to whoever fought in it
     const P = ctx.place.state ?? {};
