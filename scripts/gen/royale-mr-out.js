@@ -3,7 +3,7 @@
 // built by the same code through an emitter: s() is solid (drawn + collides), d() is drawn only, h() collides only.
 // Randomness is a hash of params.seed so the collider and every LOD agree.
 import { box, blob } from "./shapes.js";
-const TC = "cdn/texture-weathered-concrete-wall.png", TR = "cdn/texture-rusted-metal-sheet.png", TW = "cdn/texture-weathered-wood-planks.png";
+const TC = "cdn/texture-cracked-stained-concrete-floor.png", TR = "cdn/texture-rusted-metal-sheet.png", TW = "cdn/texture-weathered-wood-planks.png";
 const hash = (a, b = 0) => { const v = Math.sin(a * 127.1 + b * 311.7 + 7.13) * 43758.5453; return v - Math.floor(v); };
 const D = Math.PI / 180;
 function rot(v, yaw = 0, pitch = 0, roll = 0) { // roll (z), pitch (x), yaw (y), degrees
