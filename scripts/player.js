@@ -4,7 +4,7 @@ import C from './lib/data/combat.yml'
 const BREATH = { calm: 'cdn/moodboard-realistic-gritty/sfx-man-breathing-slowly-through-gas-mask-inhale-exhale-hollow-rubber-v2-loop.mp3', heavy: 'cdn/moodboard-realistic-gritty/sfx-man-panting-hard-through-gas-mask-fast-inhale-exhale-v2-loop.mp3' }
 function walkOf(ctx) { return (ctx.self.session['player.js'] ??= {}) }
 // the touch-button editor (scripts/ui.js) sends its edits here as the "pad" action
-const PAD_KEYS = ['fire', 'aim', 'reload', 'jump', 'crouch', 'sprint', 'swap', 'nade', 'shop', 'inspect']
+const PAD_KEYS = ['fire', 'aim', 'reload', 'jump', 'crouch', 'sprint', 'swap', 'nade', 'shop', 'inspect', 'mark', 'qchat', 'leanL', 'leanR'] // every button ui.js PAD draws; a new one goes here too or its drag is dropped
 function padEdit(ctx, d) {
   const s = ctx.self.state, pad = { ...(s.pad ?? {}) }
   if (d.edit != null) s.padEdit = !!d.edit
