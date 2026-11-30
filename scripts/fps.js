@@ -1164,6 +1164,11 @@ export function update(ctx, dt) {
     if (m.rainHidden) { m.rainHidden = false; ctx.self.hidden = (ctx.self.hidden ?? []).filter((h) => !MENU_HIDE.includes(h)); }
     ctx.view.camera = null; const vm = m.gunId && ctx.getObject(m.gunId); if (vm) vm.visible = true;
   }
+  { // ЛУЧШИЙ ИГРОК: the match's best fighter celebrates on every screen for 7 s
+    const mv = P?.phase === "over" ? P.mvp : null, me = mv && mv.id === ctx.self.id && now - mv.at < 7000;
+    if (me && m.mvpAt !== mv.at) { m.mvpAt = mv.at; ctx.self.anim.emote = { clip: "cdn/clip-victory.glb", loop: "loop", weight: 6, blendIn: 0.25 }; gainXp(ctx, 100, "лучший игрок матча"); }
+    else if (!me && m.mvpAt && ctx.self.anim.emote?.clip === "cdn/clip-victory.glb") { ctx.self.anim.emote = null; m.mvpAt = null; }
+  }
   { // ЗВАНИЯ: a finished match pays experience once, to whoever fought in it
     const P = ctx.place.state ?? {};
     if (P.phase === "over" && s.team && P.startedAt != null && m.xpMatch !== P.startedAt) {

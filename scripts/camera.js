@@ -11,6 +11,17 @@ export function update(ctx, dt) {
   // ТУРНИРНАЯ КАМЕРА (creator's ask, 2026-11-29): on Savi's filming page (state.director) a director cuts between
   // behind fighter A at B, behind B at A, high over the map, and from the side of the duel: a shot each ~6 s
   if (st.director) { director(ctx, dt, c); return }
+  // ЛУЧШИЙ ИГРОК (creator's pick #10): the match is over: every eye circles the best fighter for 7 s while he celebrates
+  { const P = ctx.place?.state, mv = P?.phase === 'over' ? P.mvp : null, hero = mv && (ctx.now() - mv.at < 7000) ? ctx.getObject?.(mv.id) : null
+    if (hero?.feetPosition) {
+      c.mt = mv.at === c.mat ? (c.mt ?? 0) + dt : 0; c.mat = mv.at
+      const f = hero.feetPosition, a = 0.6 + c.mt * 0.35, r = 3.4 - Math.min(1, c.mt / 7) * 0.9
+      const eye = { x: f.x + Math.sin(a) * r, y: f.y + 1.55, z: f.z + Math.cos(a) * r }, aim = { x: f.x, y: f.y + 1.15, z: f.z }
+      const dx = aim.x - eye.x, dy = aim.y - eye.y, dz = aim.z - eye.z
+      ctx.self.feetPosition = eye; ctx.self.fov = c.fov = 55; ctx.self.hideLocalPlayer = false
+      ctx.self.rotation = { yaw: Math.atan2(-dx, -dz) * RAD, pitch: Math.atan2(dy, Math.hypot(dx, dz)) * RAD }
+      return
+    } }
   // ТРЕЙЛЕР: a film shot Savi sets on her own body's session (never a player's): orbit or dolly around a point
   const film = target.session?.film ?? ctx.player?.session?.film ?? ctx.player?.state?.film
   if (film) {
