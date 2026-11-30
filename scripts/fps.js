@@ -1395,12 +1395,14 @@ export function update(ctx, dt) {
   if (m.holdPosed && !(s.tpose === "hold" && !s.holstered && !inLobby(ctx) && !isHub(ctx))) { m.holdPosed = null; m.fbxFiring = false; m.gunHold = null; m.gunHoldW = null; ctx.self.anim.spBase = null; ctx.self.anim.spFire = null; ctx.self.anim.spReload = null; ctx.self.anim.spTrans = null; ctx.self.anim.spHit = null; m.spProne = null; m.spBase = null; m.spRel = false; const tg = ctx.getObject(ctx.self.id + "/gun"); if (tg) tg.attachment = { ...GUN_BONE.attachment }; m.backW = undefined; m.tpWeapon = null; const calm = inLobby(ctx); for (const k of ["gun", "backgun"]) { const o = ctx.getObject(ctx.self.id + "/" + k); if (o) o.visible = !calm; } }
   // ТРЕЙЛЕР: while Savi's film camera flies (state.film, set only on her tester), the first-person gun and arms hide
   // ТУРНИРНАЯ КАМЕРА (creator's ask, 2026-11-29): a director page (state.director, set only on Savi's filming page) hides its gun the same way
-  const filming = !!(s.film || s.director || s.holstered);
+  const filming = !!(s.film || s.director);
   if (filming || m.filmHid) {
     const ids = [m.gunId, m.armT, m.knifeId].filter(Boolean);
     for (const id of ids) { const o = ctx.getObject(id); if (o) o.visible = !filming; }
     m.filmHid = filming;
     if (filming) return;
+  }
+  { const hid = !!s.holstered; if (hid || m.holsterHid) { for (const id of [m.gunId, m.armT, m.handId, m.magId, m.rArmId]) { const o = id && ctx.getObject(id); if (o && o.visible === hid) o.visible = !hid; } m.holsterHid = hid; } // УБРАНО: the first-person gun and arms put away too
   }
   { // CONFLICT ZONE: third person in the raid: the eye's rifle and arms go, the soldier's own rifle shows in his hands
     const tpv = !!(s.raid?.at && !s.scoped && !s.ads && !s.dead && isRaid(ctx)); // ПРИЦЕЛ: first person down the sights (creator 2026-11-30)
