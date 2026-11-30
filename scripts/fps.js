@@ -1338,7 +1338,7 @@ export function update(ctx, dt) {
     if (!inLobby(ctx) && !s.dead && s.weapon && (s.mag ?? 1) <= 0 && (s.reserve ?? 1) <= 0 && !s.reloading) swapWeapon(ctx);
     // the show is the camera's alone: the rifle in my eye and its arms step off screen for those 7 s (creator, 2026-11-30)
     const show = !!(mv && now - mv.at < 7000);
-    const vmIds = show ? [m.gunId, m.armT, m.handId, m.rArmId, m.magId, m.knifeId].filter(Boolean) : [], vmKey = vmIds.join(",");
+    const vmIds = show ? [m.gunId, m.armT, m.handId, m.rArmId, m.magId, m.knifeId].filter(Boolean) : [], vmKey = vmIds.join(","); if (show && s.dbgMvp !== vmKey + '|' + (ctx.self.hidden ?? []).length) s.dbgMvp = vmKey + '|' + (ctx.self.hidden ?? []).length;
     if ((m.mvpHid ?? "") !== vmKey) { // my screen hides the viewmodel while the show runs, and gives it back after
       const old = (m.mvpHid ?? "").split(",").filter(Boolean);
       ctx.self.hidden = [...(ctx.self.hidden ?? []).filter((h) => !old.includes(h)), ...vmIds]; m.mvpHid = vmKey;
