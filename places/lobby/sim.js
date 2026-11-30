@@ -6,6 +6,7 @@
 import { animate } from "builtin/tween";
 import MAPS from "../../scripts/lib/data/maps.yml";
 import MODES from "../../scripts/lib/data/modes.yml";
+import { weekOf } from "../../scripts/lib/extras.js";
 // КУДА: each arrival rolls a fresh route: any fighting map (not the range), any mode; МИРАЖ only takes БОМБА (creator's ask, 2026-11-29)
 function roll(ctx) {
   const maps = Object.keys(MAPS).filter((k) => MAPS[k]?.ready && !MAPS[k]?.hidden);
@@ -78,6 +79,15 @@ function signs(ctx, T) {
   }
 }
 export function tick(ctx) {
+  if (ctx.now() >= topAt && (ctx.place.players?.length ?? 0) > 0) { topAt = ctx.now() + 30000; onTop(ctx); }
   const now = ctx.now();
   for (const T of TRAINS) { run(ctx, T, now); signs(ctx, T); }
+}
+
+// ТАБЛИЦА НЕДЕЛИ: the week's top ten, read every 30 s while someone stands here; the board draws place.state.top
+let topAt = 0, topBusy = false;
+export async function onTop(ctx) {
+  if (topBusy) return; topBusy = true;
+  try { const wk = weekOf(ctx.world.date); const r = await ctx.sql`SELECT name, kills, wins FROM week WHERE wk = ${wk} AND NOT test ORDER BY kills DESC, wins DESC LIMIT 10`; ctx.place.state.top = { wk, rows: r.rows }; }
+  catch (e) { ctx.log("top", e?.detail ?? String(e)); } finally { topBusy = false; }
 }

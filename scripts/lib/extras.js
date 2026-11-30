@@ -128,3 +128,10 @@ export const KNIFE = { reach: 2.2, cone: 0.55, cooldownMs: 450, shove: 7, lift: 
 export const KNIFE_SND = { swing: "cdn/moodboard-realistic-gritty/sfx-knife-swing-whoosh-fast.mp3", hit: "cdn/moodboard-realistic-gritty/sfx-knife-hit-body-thud-cloth.mp3" };
 export const KNIFE_HIT = `fx
 pop puff burst=8..12 life=.25..0.45 v=sdir()*(1.5..3) size=.05..0.09 acc=drag(4) col=<1,.95,.85> a=1>0 sz=$size r=sprite(soft-disc,add)`;
+
+// ТАБЛИЦА НЕДЕЛИ: the week a UTC day falls in, Monday first ("2026-W48")
+export function weekOf(day) {
+  const d = new Date((day ?? "1970-01-01") + "T00:00:00Z"), dow = (d.getUTCDay() + 6) % 7;
+  d.setUTCDate(d.getUTCDate() - dow + 3); const y = d.getUTCFullYear(), jan4 = new Date(Date.UTC(y, 0, 4));
+  return y + "-W" + String(1 + Math.round(((d - jan4) / 864e5 - 3 + ((jan4.getUTCDay() + 6) % 7)) / 7)).padStart(2, "0");
+}

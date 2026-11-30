@@ -15,7 +15,7 @@ import { hurt } from "./lib/armor.js";
 import { skinned } from "./lib/skins.js";
 import { MAPS, MODES, mapOf, mapKey, modeOf, isSolo } from "./lib/match.js";
 import { MUZZLE, TRACER, DUST, STRIKE, SND, GUN_SND, GUN_VOL, GUN_PITCH, GUN_TAIL } from "./lib/fx.js";
-import { dropWeapon, DROP_REACH, dailyFor, bumpDaily, DAILY_XP, hitCover, KNIFE, KNIFE_SND, KNIFE_HIT } from "./lib/extras.js";
+import { weekOf, dropWeapon, DROP_REACH, dailyFor, bumpDaily, DAILY_XP, hitCover, KNIFE, KNIFE_SND, KNIFE_HIT } from "./lib/extras.js";
 // ДРОП: take the gun at your feet: its ammo, into your hands (bomb mode: it takes that slot, yours drops in its place)
 function pickDrop(ctx) {
   const s = ctx.self.state, m = g(ctx), d = s.nearDrop && ctx.getObject(s.nearDrop.id);
@@ -1101,7 +1101,7 @@ function strike(ctx, s, m, W, ray, dir, ign, sniper, now, first, pass = null) {
     t.state.hitAt = now; t.state.hitDmg = Math.max(0, Math.round(was - Math.max(0, t.state.hp))); // the bar flinches by this much on their screen
     t.state.hitFrom = { x: ctx.self.feetPosition.x, z: ctx.self.feetPosition.z }; t.state.hitPow = pushOf(dmg);
     t.state.lastBy = { id: ctx.self.id, name: ctx.self.displayName ?? "Игрок", team: s.team, head, w: s.weapon ?? "m4", ns: sniper && !s.scoped, air: !ctx.self.grounded, wall: !!pass }; // air: the shooter was mid-jump (wings in the feed) // wall: through a wall // килфид: what killed and how (noscope = the sniper fired without the scope)
-    s.hm = now; if (kill) { s.km = now; s.kills = (s.kills ?? 0) + 1; s.streak = (s.streak ?? 0) + 1; if (s.streak % DRONE.streak === 0) launchDrone(ctx, now); ggUp(ctx); gainXp(ctx, XP.kill + (head ? XP.head : 0), head ? "в голову" : "убийство"); daily(ctx, "kill"); if (head) daily(ctx, "head"); if (!ctx.self.grounded) daily(ctx, "air"); if (s.weapon === "pm" || s.weapon === "glock") daily(ctx, "pistol"); if (sniper) daily(ctx, "sniper"); }
+    s.hm = now; if (kill) { s.km = now; s.kills = (s.kills ?? 0) + 1; if (!String(ctx.place.mintedFrom ?? ctx.place.id ?? "").startsWith("range")) m.wkK = (m.wkK ?? 0) + 1; s.streak = (s.streak ?? 0) + 1; if (s.streak % DRONE.streak === 0) launchDrone(ctx, now); ggUp(ctx); gainXp(ctx, XP.kill + (head ? XP.head : 0), head ? "в голову" : "убийство"); daily(ctx, "kill"); if (head) daily(ctx, "head"); if (!ctx.self.grounded) daily(ctx, "air"); if (s.weapon === "pm" || s.weapon === "glock") daily(ctx, "pistol"); if (sniper) daily(ctx, "sniper"); }
     ctx.emit("fx", { position: hit.position, script: STRIKE, params: { normal: { x: -dir.x, y: -dir.y, z: -dir.z } } });
     ctx.emit("squash", { target: t.id, axis: "y", intensity: 0.06, duration: 0.12 });
     ctx.emit("playSound", { clip: SND.tick, position: ray.origin, volume: kill ? 0.9 : 0.55, pitch: head || kill ? 1.25 : 1 }, { audience: { player: ctx.self.id } });
@@ -1167,6 +1167,10 @@ export function update(ctx, dt) {
     if (m.rainHidden) { m.rainHidden = false; ctx.self.hidden = (ctx.self.hidden ?? []).filter((h) => !MENU_HIDE.includes(h)); }
     ctx.view.camera = null; const vm = m.gunId && ctx.getObject(m.gunId); if (vm) vm.visible = true;
   }
+  if ((m.wkK || m.wkW) && now >= (m.wkAt ?? 0)) { // ТАБЛИЦА НЕДЕЛИ: what I earned, sent at most every 20 s
+    m.wkAt = now + 20000; const k = m.wkK ?? 0, w = m.wkW ?? 0; m.wkK = 0; m.wkW = 0;
+    ctx.sql`INSERT INTO week (wk, user_id, name, kills, wins, test) VALUES (${weekOf(ctx.world.date)}, @caller, ${ctx.self.displayName ?? "Игрок"}, ${k}, ${w}, ${ctx.self.isTestAccount ? 1 : 0}) ON CONFLICT (wk, user_id) DO UPDATE SET name = excluded.name, kills = kills + excluded.kills, wins = wins + excluded.wins`.catch?.((e) => ctx.log("week", e?.detail ?? String(e)));
+  }
   { // ЛУЧШИЙ ИГРОК: the match's best fighter celebrates on every screen for 7 s
     const mv = P?.phase === "over" ? P.mvp : null, me = mv && mv.id === ctx.self.id && now - mv.at < 7000;
     if (me && m.mvpAt !== mv.at) { m.mvpAt = mv.at; ctx.self.anim.emote = { clip: "cdn/clip-victory.glb", loop: "loop", weight: 6, blendIn: 0.25 }; gainXp(ctx, 100, "лучший игрок матча"); }
@@ -1178,7 +1182,7 @@ export function update(ctx, dt) {
       m.xpMatch = P.startedAt;
       const w = P.wins ? (P.wins.blue > P.wins.red ? "blue" : P.wins.red > P.wins.blue ? "red" : null) : P.winner;
       gainXp(ctx, w === s.team ? XP.win : XP.loss, w === s.team ? "победа" : "матч");
-      if (w === s.team) daily(ctx, "win");
+      if (w === s.team) { daily(ctx, "win"); m.wkW = (m.wkW ?? 0) + 1; }
     }
   }
   if (inLobby(ctx)) { // no rifle in the eye, none on the body, hands free
