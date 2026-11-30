@@ -367,7 +367,7 @@ export function update(ctx, dt) {
       mode === 'movement' || mode === 'walk' || !steered
         ? stepAngle(from, target, dt, { smoothing: PLAYER.turnSmoothing, maxDegPerSec: PLAYER.turnSpeed })
         : camSteer
-          ? (() => { const off0 = wrapDeg(target - from), far = Math.max(0, Math.abs(off0) - 70); return stepAngle(from, target, dt, { smoothing: 0.09, maxDegPerSec: (movedSpeed > 0.3 ? 420 : 200) + far * 8 }) })() // eased, never snapped: a wide look turns faster, but still glides (creator 2026-11-30: «чтобы не дёргало»)
+          ? (() => { const off0 = wrapDeg(target - from), far = Math.max(0, Math.abs(off0) - 70); return stepAngle(from, target, dt, { smoothing: 0.09, maxDegPerSec: (movedSpeed > 0.3 ? 480 : 360) + far * 8 }) })() // eased, never snapped: a wide look turns faster, but still glides (creator 2026-11-30: «чтобы не дёргало»)
           : target
     if (camSteer) gait.twist = wrapDeg(target - gait.bodyYaw)
     gait.wroteYaw = gait.bodyYaw + (PLAYER.modelYaw || 0) // modelYaw: degrees a model's forward is off its rig's
@@ -382,7 +382,7 @@ export function update(ctx, dt) {
   if (gait.twist || gait.twistShown) {
     if (Math.abs(gait.twist || 0) < 0.5) gait.twist = 0
     const shown = Math.round(gait.twist)
-    if (shown !== gait.twistShown && ctx.self.bones) { ctx.self.bones.Spine = shown ? { yaw: shown * 0.55 } : null; ctx.self.bones.Spine1 = shown ? { ...(ctx.self.bones.Spine1 || {}), yaw: shown * 0.55 } : { ...(ctx.self.bones.Spine1 || {}), yaw: 0 }; gait.twistShown = shown }
+    if (shown !== gait.twistShown && ctx.self.bones) { ctx.self.bones.Spine = shown ? { yaw: shown * 0.3 } : null; ctx.self.bones.Spine1 = shown ? { ...(ctx.self.bones.Spine1 || {}), yaw: shown * 0.3 } : { ...(ctx.self.bones.Spine1 || {}), yaw: 0 }; gait.twistShown = shown }
   }
   // Anim channels are addresses: assign a channel object and the mixer follows (an equal write is a compare, never a row).
   // Each rung's clip plays at the rate paceRate reads off the body's speed and that clip's own pace. `clips: { run: Sprint }` in player.yml puts
@@ -391,7 +391,7 @@ export function update(ctx, dt) {
   // then cover the body's speed: share × pace/PACE_BAND), the Idle taking the rest. On the idle rung a body that still
   // moves (creeping, under the Walk's switch) wears the same share, so its feet step what it moves. A body with no
   // measured paces walks whole.
-  const stepping = rung === 'idle' && !creeping && Math.abs(gait.twist || 0) > 4
+  const stepping = rung === 'idle' && !creeping && Math.abs(gait.twist || 0) > 12 // creator 2026-11-30 «при поворотах дёргает»: small looks no longer flick the step clip on and off
   const walkShare = stepping ? 0.75 : creeping ? clipSpeed / walkFloor : rung !== 'walk' ? 0.001 : walkFloor > 0 && clipSpeed < walkFloor ? Math.max(0.001, clipSpeed / walkFloor) : 1
   const idleWeight = rung === 'walk' || creeping || stepping ? Math.max(0.001, 1 - walkShare) : rung === 'idle' ? 1 : 0.001
   const walkRate = stepping ? 0.9 : Math.max(1 / PACE_BAND, paceRate(clipSpeed, walkPace))
