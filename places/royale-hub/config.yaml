@@ -1,0 +1,22 @@
+# METRO ROYALE: the mode's main menu (creator 2026-11-30: «отдельный режим, телепортирует в главное меню этого режима»).
+# A bunker of your own: your soldier on his mark, the menu round him. A copy per player.
+instance: solo
+persistence: ephemeral
+mode: 3d
+terrain: { kind: "off" }
+gravity: { x: 0, y: -24, z: 0 }
+defaultSpawnPoint: { x: 0, y: 0.05, z: 0 }
+defaultSpawnRotation: { yaw: 180 }
+worldBounds: { bottom: -20 }
+atmosphere:
+  clouds: { enabled: false }
+  stars: { enabled: false }
+  sky: { kind: color, color: "#07080a" }
+  fog: { kind: linear, near: 10, far: 30, color: oklch(0.1 0.01 70) }
+  ambient: { light: { color: "#b8a888", intensity: 0.9 } }
+  sun: { light: { intensity: 0 } }
+  hemisphere: { groundColor: "#1a1510", intensity: 0.35, skyColor: "#c8b898" }
+  timeOfDay: 0
+  look:
+    script: scripts/look-ultra.js
+    params: { bloomStrength: 0, vignette: 0.45 }

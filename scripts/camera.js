@@ -11,6 +11,12 @@ export function update(ctx, dt) {
   // ТУРНИРНАЯ КАМЕРА (creator's ask, 2026-11-29): on Savi's filming page (state.director) a director cuts between
   // behind fighter A at B, behind B at A, high over the map, and from the side of the duel: a shot each ~6 s
   if (st.director) { director(ctx, dt, c); return }
+  // METRO ROYALE bunker: a still shot of your soldier on his mark, a little off to the side, the menu round him
+  if (st.hub) { const f = target.feetPosition, eye = { x: f.x + 1.1, y: f.y + 1.35, z: f.z + 3.4 }, aim = { x: f.x + 0.35, y: f.y + 1.0, z: f.z }
+    const dx = aim.x - eye.x, dy = aim.y - eye.y, dz = aim.z - eye.z
+    ctx.self.feetPosition = eye; ctx.self.fov = c.fov = 50; ctx.self.hideLocalPlayer = false
+    ctx.self.rotation = { yaw: Math.atan2(-dx, -dz) * RAD, pitch: Math.atan2(dy, Math.hypot(dx, dz)) * RAD }
+    return }
   // ЛУЧШИЙ ИГРОК (creator's pick #10): the match is over: every eye circles the best fighter for 7 s while he celebrates
   { const P = ctx.place?.state, mv = P?.phase === 'over' ? P.mvp : null, hero = mv && (ctx.now() - mv.at < 7000) ? ctx.getObject?.(mv.id) : null
     if (hero?.feetPosition) {

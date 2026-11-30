@@ -151,6 +151,7 @@ export function mrTick(ctx, now, h) {
     if (!s.hub) s.hub = true; if (!s.mrMenu) s.mrMenu = "play";
     if (s.raid && now - (m.going ?? -1e9) > 20000) abandon(ctx, "ушёл из рейда");
     const f = ctx.self.feetPosition; if (Math.hypot(f.x, f.z) > 0.3 || Math.abs(f.y) > 0.5) { ctx.self.feetPosition = { x: 0, y: 0.05, z: 0 }; ctx.self.velocity = { x: 0, y: 0, z: 0 }; }
+    if (s.turnTo !== "none") s.turnTo = "none"; if (!m.faced) { m.faced = true; ctx.self.rotation = { yaw: 180, pitch: 0, roll: 0 }; } // he faces the camera
     return;
   }
   if (s.hub) s.hub = false;
@@ -203,7 +204,7 @@ function finish(ctx, ok, why, h) { // the end of a raid: an exit keeps it all, a
     mr.outs = (mr.outs ?? 0) + 1;
     me(ctx, SND.exit, 1);
   }
-  mr.last = { ok, why, value, n: raid.bag.length, at: ctx.world.date };
+  mr.last = { ok, why, value, n: raid.bag.length, at: ctx.world.date, items: ok ? raid.bag.slice(0, 24) : [] };
   s.mr = mr; s.raid = null; s.mrArmor = null; s.mrHelmet = null; s.nearLoot = null; s.mrBag = false;
   s.mrMenu = "play";
   ctx.self.session.mr = {};
