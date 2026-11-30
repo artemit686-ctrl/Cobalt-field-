@@ -250,7 +250,7 @@ export function onInput(ctx, input) {
 export function update(ctx, dt) {
   if (ctx.self.sprite) return // sprites animate via the 2D mixer, never these GLB clips
   { const tp = ctx.self.state?.tpose, pl = String(ctx.place?.mintedFrom ?? ctx.place?.id ?? '')
-    if (tp === true || (tp === 'hold' && pl !== 'lobby' && !pl.startsWith('royale-hub'))) return } // T-ПОЗА / pack stance: fps.js owns the clips in a fight; the metro and bunker keep the gait
+    if (tp === true || (tp === 'hold' && !ctx.self.state?.holstered && pl !== 'lobby' && !pl.startsWith('royale-hub'))) return } // T-ПОЗА / pack stance: fps.js owns the clips in a fight; the metro and bunker keep the gait
 
   const clips = PLAYER.clips || {}
   // Seated: attached to a hull, a mount, a chair, or a sit someone else wrote on the sit channel

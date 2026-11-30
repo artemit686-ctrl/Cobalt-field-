@@ -491,12 +491,39 @@ function swapWeapon(ctx) {
   if (!s.ammo) fullAmmo(s);
   stashAmmo(s);
   // CONFLICT ZONE (creator 2026-11-30: «пока я их не найду, или куплю»): in a raid only the gun you carry, nothing to switch to
-  const list = isRaid(ctx) ? [s.raid?.kit?.gun || "pm"] : kit(ctx) ? ORDER.filter((w) => s.owned.includes(w)) : ORDER; // ЗАКЛАДКА: only what you carry
-  if (list.length < 2 && list[0] === s.weapon) return;
-  s.weapon = list[(list.indexOf(s.weapon ?? "m4") + 1) % list.length] ?? list[0];
+  const list = carried(ctx); // ЗАКЛАДКА: only what you carry; CONFLICT ZONE: the gun in your hands and the second on your back
+  if (list.length < 2 && list[0] === s.weapon && !s.holstered) return;
+  const next = s.holstered ? s.weapon : list[(list.indexOf(s.weapon ?? "m4") + 1) % list.length] ?? list[0];
+  // СМЕНА (creator 2026-11-30 «первое оружие убирается за спину, и второе достаётся»): the right hand reaches over the shoulder; at the top of the reach the guns trade places
+  m.swapPend = { w: next, at: now + SWAP_MID }; m.swapAt = now; m.nextShotAt = now + SWAP_MS; reachAnim(ctx, now);
+  s.reloading = false; m.reloadUntil = 0; m.adsOn = false; s.ads = false;
+  ctx.emit("playSound", { clip: SND.swap, position: ctx.self.feetPosition, volume: 0.5, pitch: 0.85 }, { audience: { player: ctx.self.id } });
+}
+// her picks: 0.8 s a swap, the guns trade at 0.36 s with the hand at the shoulder
+const SWAP_MS = 800, SWAP_MID = 360;
+const REACH = { duration: SWAP_MS / 1000, tracks: {
+  RightShoulder: { roll: [[0, 0], [0.36, -18], [0.8, 0]] },
+  RightArm: { roll: [[0, 0], [0.36, -65], [0.8, 0]], pitch: [[0, 0], [0.36, -30], [0.8, 0]] },
+  RightForeArm: { yaw: [[0, 0], [0.36, 75], [0.8, 0]] },
+  Spine2: { yaw: [[0, 0], [0.36, -10], [0.8, 0]] } } };
+function reachAnim(ctx, now) { ctx.self.anim.swapReach = { clip: REACH, loop: "once", weight: 1, blend: "additive", blendIn: 0.05 }; g(ctx).reachUntil = now + SWAP_MS; }
+function carried(ctx) { const s = ctx.self.state; return isRaid(ctx) ? [s.raid?.kit?.gun || "pm", s.raid?.kit?.gun2].filter(Boolean) : ladder(ctx) ? [s.weapon] : kit(ctx) ? ORDER.filter((w) => s.owned.includes(w)) : ORDER; }
+// УБРАТЬ ОРУЖИЕ (creator 2026-11-30 «убирать оружие с рук в матче»): the gun goes onto the back, the hands hang free; fire, aim or reload draws it again
+function setHolster(ctx, on) {
+  const s = ctx.self.state, m = g(ctx), now = ctx.now();
+  if (s.dead || inLobby(ctx) || isHub(ctx) || !!s.holstered === on || now < (m.swapAt ?? 0) + 450) return;
+  m.swapPend = { w: s.weapon, at: now + SWAP_MID, holster: on }; m.swapAt = now; m.nextShotAt = now + SWAP_MS; reachAnim(ctx, now);
+  s.reloading = false; m.reloadUntil = 0; m.adsOn = false; s.ads = false; m.inspectAt = null;
+  ctx.emit("playSound", { clip: SND.swap, position: ctx.self.feetPosition, volume: 0.55, pitch: on ? 0.8 : 1 }, { audience: { player: ctx.self.id } });
+}
+function applySwap(ctx) {
+  const s = ctx.self.state, m = g(ctx), now = ctx.now(), P = m.swapPend; m.swapPend = null;
+  if (P.holster != null) { s.holstered = P.holster; return; }
+  s.holstered = false; s.weapon = P.w;
+  if (!s.ammo) fullAmmo(s);
   const a = s.ammo[s.weapon] ?? (s.ammo[s.weapon] = { mag: stats(s).mag, reserve: stats(s).reserve }); s.mag = a.mag; s.reserve = a.reserve;
   s.reloading = false; m.reloadUntil = 0; m.cycleUntil = 0; m.adsOn = false; s.ads = false; m.ads = 0; m.swapAt = now;
-  m.nextShotAt = now + 450;
+  m.nextShotAt = Math.max(m.nextShotAt ?? 0, now + 450);
   ctx.emit("playSound", { clip: SND.swap, position: ctx.self.feetPosition, volume: 0.7 }, { audience: { player: ctx.self.id } });
 }
 
@@ -1037,6 +1064,8 @@ export function onInput(ctx, input) {
   const touch = a.touchActive === 1;
   // the corner button (or Enter) starts the fight; between matches too
   if (input.pressed.swap) swapWeapon(ctx);
+  if (input.pressed.holster) setHolster(ctx, !s.holstered);
+  if (s.holstered && !m.swapPend && (input.pressed.fire || input.pressed.aim || input.pressed.reload)) setHolster(ctx, false); // a press to fight draws the gun
   // РАЗМИНКА (creator 2026-11-29): online, while the other side is still coming, the guns fire freely
   const warm = (P.phase ?? "waiting") === "waiting" && !isSolo(ctx) && !inLobby(ctx);
   if (((P.phase ?? "waiting") === "waiting" && !warm) || P.phase === "over") return;
@@ -1056,6 +1085,7 @@ export function onInput(ctx, input) {
   if (input.pressed.jump && s.prone) s.prone = false;
   if (input.pressed.inspect && !s.reloading && !m.adsOn && !s.scoped) { m.inspectAt = now; m.inspectW = s.weapon; ctx.emit("playSound", { clip: SND.swap, position: ctx.self.feetPosition, volume: 0.35, pitch: 1.15 }, { audience: { player: ctx.self.id } }); }
   if (m.inspectAt && (input.pressed.fire || input.pressed.reload || input.held.aim || input.pressed.swap || input.held.nade || s.reloading || m.inspectW !== s.weapon)) m.inspectAt = null; // anything you do ends the look
+  if (s.holstered || m.swapPend) { m.adsOn = false; if (s.ads) s.ads = false; return; } // hands empty or mid-swap: nothing fires
   if (input.pressed.reload) startReload(ctx);
   if (!warm && (P.phase !== "live" || now < (P.freezeUntil ?? 0))) return; // the buy freeze: no shots yet
   if (s.downed) return; // РАНЕН: no shots from the floor
@@ -1325,7 +1355,10 @@ export function update(ctx, dt) {
   if (s.tpose === true) { if (!m.tposed) { m.tposed = true; for (const k of ["gun", "backgun"]) { const o = ctx.getObject(ctx.self.id + "/" + k); if (o) o.visible = false; } for (const k of Object.keys(ctx.self.anim ?? {})) ctx.self.anim[k] = null; for (const k of Object.keys(ctx.self.bones ?? {})) ctx.self.bones[k] = { pitch: 0, yaw: 0, roll: 0 }; } return; }
   if (m.tposed) { m.tposed = false; m.gunHold = null; m.gunHoldW = null; for (const k of ["gun", "backgun"]) { const o = ctx.getObject(ctx.self.id + "/" + k); if (o) o.visible = true; } }
   // «сделай руки так, будто он держит оружие»: state.tpose = "hold" keeps the full gun stance, the guns hidden
-  if (s.tpose === "hold" && !inLobby(ctx) && !isHub(ctx)) { // БОЕВАЯ СТОЙКА ИЗ ПАКА (only in a fight: the metro stays unarmed, the bunker keeps its menu stance): idle, walk, run, back, strafes, jump, reload and fire from the creator's pack; body faces the camera
+  if (m.swapPend && now >= m.swapPend.at) applySwap(ctx);
+  if (m.reachUntil && now >= m.reachUntil) { m.reachUntil = null; ctx.self.anim.swapReach = null; }
+  if (s.holstered && (s.dead || inLobby(ctx) || isHub(ctx))) s.holstered = false;
+  if (s.tpose === "hold" && !s.holstered && !inLobby(ctx) && !isHub(ctx)) { // БОЕВАЯ СТОЙКА ИЗ ПАКА (only in a fight: the metro stays unarmed, the bunker keeps its menu stance): idle, walk, run, back, strafes, jump, reload and fire from the creator's pack; body faces the camera
     const tg = ctx.getObject(ctx.self.id + "/gun");
     if (m.holdPosed !== "sp3") { m.holdPosed = "sp3"; ctx.self.bones = {}; m.lookShown = null; /* the old stance's leftovers (Hips −14°, Spine2 +12°, hands pulled to the gun) turned him sideways on top of the pack clip: cleared (creator 2026-11-30 «боком не стоял») */ m.spBase = null; m.fbxFiring = false; m.spRel = false;
       for (const k of Object.keys(ctx.self.anim ?? {})) ctx.self.anim[k] = null;
@@ -1356,10 +1389,10 @@ export function update(ctx, dt) {
     const fireClip = pr ? SP.proneFire : cr ? SP.crouchFire : SP.fire;
     if (firing !== !!m.fbxFiring || (firing && fireClip !== m.fbxFiring)) { m.fbxFiring = firing ? fireClip : false; ctx.self.anim.spFire = firing ? { clip: fireClip, loop: "loop", weight: 4, blendIn: 0.05, mask: { from: "Spine" } } : null; } // prone and crouch fire with their own pack clips
     } // no early return: the raid camera, clock, suit and bag below run under the pack stance too (creator 2026-11-30: the raid was stuck loading, then first person)
-  if (m.holdPosed && !(s.tpose === "hold" && !inLobby(ctx) && !isHub(ctx))) { m.holdPosed = null; m.fbxFiring = false; m.gunHold = null; m.gunHoldW = null; ctx.self.anim.spBase = null; ctx.self.anim.spFire = null; ctx.self.anim.spReload = null; ctx.self.anim.spTrans = null; ctx.self.anim.spHit = null; m.spProne = null; m.spBase = null; m.spRel = false; const tg = ctx.getObject(ctx.self.id + "/gun"); if (tg) tg.attachment = { ...GUN_BONE.attachment }; m.backW = undefined; m.tpWeapon = null; const calm = inLobby(ctx); for (const k of ["gun", "backgun"]) { const o = ctx.getObject(ctx.self.id + "/" + k); if (o) o.visible = !calm; } }
+  if (m.holdPosed && !(s.tpose === "hold" && !s.holstered && !inLobby(ctx) && !isHub(ctx))) { m.holdPosed = null; m.fbxFiring = false; m.gunHold = null; m.gunHoldW = null; ctx.self.anim.spBase = null; ctx.self.anim.spFire = null; ctx.self.anim.spReload = null; ctx.self.anim.spTrans = null; ctx.self.anim.spHit = null; m.spProne = null; m.spBase = null; m.spRel = false; const tg = ctx.getObject(ctx.self.id + "/gun"); if (tg) tg.attachment = { ...GUN_BONE.attachment }; m.backW = undefined; m.tpWeapon = null; const calm = inLobby(ctx); for (const k of ["gun", "backgun"]) { const o = ctx.getObject(ctx.self.id + "/" + k); if (o) o.visible = !calm; } }
   // ТРЕЙЛЕР: while Savi's film camera flies (state.film, set only on her tester), the first-person gun and arms hide
   // ТУРНИРНАЯ КАМЕРА (creator's ask, 2026-11-29): a director page (state.director, set only on Savi's filming page) hides its gun the same way
-  const filming = !!(s.film || s.director);
+  const filming = !!(s.film || s.director || s.holstered);
   if (filming || m.filmHid) {
     const ids = [m.gunId, m.armT, m.knifeId].filter(Boolean);
     for (const id of ids) { const o = ctx.getObject(id); if (o) o.visible = !filming; }
@@ -1528,8 +1561,9 @@ export function update(ctx, dt) {
   const skin = s.skins?.[s.weapon] ?? null, tpKey = s.weapon + "|" + skin;
   if (m.tpWeapon !== tpKey && ctx.getObject(ctx.self.id + "/gun")) { m.tpWeapon = tpKey; showWeapon(ctx, ctx.self.id, s.weapon, skin); }
   // ЗА СПИНОЙ (creator 2026-11-30, PUBG reference): the next long gun you would swap to rides slung across the back, muzzle down to the right
-  { const list = isRaid(ctx) || ladder(ctx) ? [] : kit(ctx) ? ORDER.filter((w) => s.owned.includes(w)) : ORDER;
-    const nx = !s.dead && !inLobby(ctx) && !isHub(ctx) && list.length > 1 ? list[(list.indexOf(s.weapon) + 1) % list.length] : null;
+  { const list = ladder(ctx) ? [] : carried(ctx);
+    const nx = s.dead || inLobby(ctx) || isHub(ctx) ? null : s.holstered ? s.weapon : list.length > 1 ? list[(list.indexOf(s.weapon) + 1) % list.length] : null;
+    { const hg = ctx.getObject(ctx.self.id + "/gun"), want = !s.holstered && s.tpose !== true; if (hg && hg.visible !== want && !inLobby(ctx)) hg.visible = want; } // УБРАНО: the hands are empty
     const bk = nx && nx !== s.weapon && !PISTOL_TP[nx] && nx !== "aps" ? nx : null;
     if (m.backW !== bk) { m.backW = bk; const id = ctx.self.id + "/backgun", o = ctx.getObject(id);
       const model = bk ? (bk === "sniper" ? SNIPER_TP : bk === "ak74" ? AK_TP : LONG_TP[bk] ?? M4_MODEL) : null;

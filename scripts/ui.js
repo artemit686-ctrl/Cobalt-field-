@@ -23,6 +23,7 @@ const PAD = {
   leanL: { label: "◀ ВЫГЛ", x: 6, y: 58, d: 56, txt: true }, // ВЫГЛЯДЫВАНИЕ (creator's pick #25): tap leans, tap again stands straight
   leanR: { label: "ВЫГЛ ▶", x: 15, y: 50, d: 56, txt: true },
   nade: { icon: "/cdn/value.ffb8cdd7350a21f6fb3b61b904015353464575cda54a589083a9a83e529d939d.png", label: "ГРАНАТА", x: 55, y: 66, d: 60, bomb: true }, // hold: the arc; let go: the throw
+  holster: { label: "УБРАТЬ", x: 33, y: 89, d: 52, txt: true }, // УБРАТЬ ОРУЖИЕ (creator 2026-11-30): the gun onto the back, again to draw it
   prone: { label: "ЛЁЖА", x: 44, y: 76, d: 52, txt: true }, // ЛЁЖА (creator 2026-11-30, PUBG reference): tap lies down, tap again stands
   inspect: { icon: "/cdn/value.7fa15b7d6bc2cbe539c03691309817e6da17a8d40907b3dee9450e411c8ecb28.png", label: "ОСМОТР", x: 44, y: 89, d: 52 },
   shop: { icon: "/cdn/value.7f75326d662d21dcaf50d20e730eadad5272f966bf0b7fa2e2efcf4ca58c0eaf.png", label: "ЗАКУП", x: 91, y: 38, d: 54, bomb: true },
@@ -49,7 +50,7 @@ function touchPad(s, bomb) {
   for (const [k, b] of Object.entries(PAD)) {
     if (b.bomb && !bomb && !(k === "nade" && s.raid?.at && s.nades?.he > 0)) continue; // CONFLICT ZONE: ГРАНАТА while you carry one
     const at = grab?.k === k ? grab : L[k] ?? b, d = Math.round(b.d * size);
-    const on = k === "qchat" ? s.qcOpen : k === "leanL" ? s.lean === -1 : k === "leanR" ? s.lean === 1 : k === "aim" ? s.ads : k === "crouch" ? s.crouch : k === "prone" ? s.prone : k === "sprint" ? s.sprint : k === "fly" ? s.flying : false;
+    const on = k === "qchat" ? s.qcOpen : k === "leanL" ? s.lean === -1 : k === "leanR" ? s.lean === 1 : k === "aim" ? s.ads : k === "crouch" ? s.crouch : k === "prone" ? s.prone : k === "holster" ? s.holstered : k === "sprint" ? s.sprint : k === "fly" ? s.flying : false;
     const bg = b.hot ? `oklch(0.45 0.16 30 / ${alpha})` : on ? `oklch(0.62 0.1 75 / ${alpha})` : `oklch(0.22 0.02 80 / ${alpha * 0.8})`;
     const ev = edit
       ? `onpointerdown="padGrab(event,'${k}')" onpointermove="padMove(event)" onpointerup="padDrop()" onpointercancel="padDrop()"`
