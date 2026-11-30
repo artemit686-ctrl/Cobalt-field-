@@ -28,6 +28,7 @@ import C from "./lib/data/combat.yml";
 import SHOP from "./lib/data/shop.yml";
 import { hurt } from "./lib/armor.js";
 import { mrInput, mrRaidInput, mrTick, isRaid, isHub, HUB_PLACE, ROYALE, mrGift } from "./lib/royale.js"; // CONFLICT ZONE
+const SP_TWIST = 12; // degrees per spine bone (×3 ≈ 36° left) on the aiming idle alone, her pick
 const SP_FACE = 0; // creator 2026-11-30 «почему я опять боком»: the pack's aiming idle blades him ~35° right of the look; standing, the body turns that much left so chest and barrel face the crosshair (her pick, eased; walking keeps the plain heading)
 export const ears = { mrGift: (ctx, g) => mrGift(ctx, g) }; // ТРЕЙД: a squadmate's cash arrives here
 import { skinned } from "./lib/skins.js";
@@ -1342,6 +1343,7 @@ export function update(ctx, dt) {
     const base = pr ? (crawl ? "crawl" : "prone") : cr ? (sp < 0.4 ? "crouch" : fwd >= 0 || Math.abs(side) > Math.abs(fwd) ? "crouchWalk" : "crouchBack")
       : air ? "jump" : sp < 0.4 ? "idle" : Math.abs(side) > Math.abs(fwd) * 1.2 ? (side > 0 ? "right" : "left") : fwd >= 0 ? (sp > 3.2 ? "run" : "walk") : (sp > 3.2 ? "runBack" : "walkBack"); // her picks: 3.2 m/s splits walk from run
     if (base !== m.spBase) { m.spBase = base; ctx.self.anim.spBase = base === "crawl" ? { clip: PRONE_CRAWL.clip, loop: "loop", weight: 1, blendIn: 0.25 } : { clip: SP[base], loop: base === "jump" ? "once" : "loop", weight: 1, blendIn: 0.2, clampWhenFinished: base === "jump" }; } // the pack has no forward crawl: the authored crawl carries it
+    { const tw = base === "idle" ? SP_TWIST : 0; if (m.spTwist !== tw) { m.spTwist = tw; const B = { ...(ctx.self.bones ?? {}) }; for (const b of ["Spine", "Spine1", "Spine2"]) { if (tw) B[b] = { ...(B[b] || {}), yaw: tw }; else if (B[b]) { const { yaw, ...rest } = B[b]; B[b] = rest; } } ctx.self.bones = B; } } // creator 2026-11-30 «я боком»: the pack's aiming idle blades the chest right; the spine turns it back to the crosshair, the legs stay planted
     if (pr && (s.hp ?? 100) < (m.spHp ?? s.hp ?? 100) && now >= (m.spTransUntil ?? 0)) { ctx.self.anim.spHit = { clip: SP.proneHit, loop: "once", weight: 5, blendIn: 0.05 }; m.spHitUntil = now + 600; }
     m.spHp = s.hp; if (m.spHitUntil && now >= m.spHitUntil) { m.spHitUntil = null; ctx.self.anim.spHit = null; }
     if (s.reloading && now >= (m.reloadUntil ?? 0)) { const need = stats(s).mag - s.mag, take = Math.min(need, s.reserve); s.mag += take; s.reserve -= take; s.reloading = false; }
