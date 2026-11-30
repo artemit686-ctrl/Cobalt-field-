@@ -25,6 +25,7 @@ import SHOP from "./lib/data/shop.yml";
 import { hurt } from "./lib/armor.js";
 import { mrInput, mrRaidInput, mrTick, isRaid, isHub, HUB_PLACE, ROYALE } from "./lib/royale.js"; // CONFLICT ZONE
 import { skinned } from "./lib/skins.js";
+import { bodyFor } from "./lib/body.js";
 import { MAPS, MODES, mapOf, mapKey, modeOf, isSolo } from "./lib/match.js";
 import { MUZZLE, TRACER, DUST, STRIKE, SND, GUN_SND, GUN_VOL, GUN_PITCH, GUN_TAIL } from "./lib/fx.js";
 import { weekOf, dropWeapon, DROP_REACH, dailyFor, bumpDaily, DAILY_XP, hitCover, KNIFE, KNIFE_SND, KNIFE_HIT } from "./lib/extras.js";
@@ -922,7 +923,7 @@ function runCmd(ctx, raw) {
       if (mine.length >= 10) return conSay(s, "ботов уже 10, убери кого-нибудь: bot_kick");
       const yaw = me?.camera?.rotation?.yaw ?? 0, r = yaw * Math.PI / 180, f = ctx.self.feetPosition;
       const x = f.x - Math.sin(r) * 4, z = f.z - Math.cos(r) * 4;
-      ctx.spawn({ model: "cdn/model-humanoid-spetsnaz-soldier-gas-mask-helmet-tactical-vest.glb", physics: "character",
+      ctx.spawn({ model: bodyFor(ctx), physics: "character",
         behavior: ["scripts/humanoid-locomotion.js", "scripts/console-bot.js"], tags: ["dummy", "cbot", "soldier"], rotation: { yaw: yaw + 180 },
         feetPosition: { x, y: (ctx.place.terrain.heightAt(x, z) ?? f.y) + 0.2, z },
         state: { pose: k, hp: 100, team: "dummy", name: "Бот " + (mine.length + 1), turnTo: "none" }, children: [gunChild()] });
@@ -1310,6 +1311,7 @@ function strike(ctx, s, m, W, ray, dir, ign, sniper, now, first, pass = null) {
 export function update(ctx, dt) {
   const s = ctx.self.state, m = g(ctx), now = ctx.now(), P = ctx.place.state;
   if (!ctx.self.isLocal) return;
+  { const want = bodyFor(ctx), mdl = ctx.self.model, cur = typeof mdl === "string" ? mdl : mdl?.id; if (cur !== want && !s.benchModel) ctx.self.model = want; } // ТЕЛО: heavy agent in fights, spetsnaz in metro + CONFLICT ZONE
   // T-ПОЗА (creator 2026-11-30 «убери с рук и спины оружие, и поставь персонажа в Т образную форму»): state.tpose holds the bind pose, no guns, until cleared
   if (s.tpose === true) { if (!m.tposed) { m.tposed = true; for (const k of ["gun", "backgun"]) { const o = ctx.getObject(ctx.self.id + "/" + k); if (o) o.visible = false; } for (const k of Object.keys(ctx.self.anim ?? {})) ctx.self.anim[k] = null; for (const k of Object.keys(ctx.self.bones ?? {})) ctx.self.bones[k] = { pitch: 0, yaw: 0, roll: 0 }; } return; }
   if (m.tposed) { m.tposed = false; m.gunHold = null; m.gunHoldW = null; for (const k of ["gun", "backgun"]) { const o = ctx.getObject(ctx.self.id + "/" + k); if (o) o.visible = true; } }
