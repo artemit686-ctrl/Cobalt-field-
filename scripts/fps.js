@@ -3,6 +3,8 @@ import { XP, RANKS, rankOf, skinRank } from "./lib/ranks.js";
 import { SKIN_ORDER as RANK_SKINS } from "./lib/skins.js";
 import { knock, standUp, pushOf } from "./lib/ragdoll.js";
 import { stanceFor, RUN_GUN, RUN_AIM, TPV_BLADE, AIM } from "./lib/hold.js";
+// ЛЁЖА: the chest lies tilted ~58° forward, so the rifle is pitched back up by that much to lie level ahead, hands on it, not stabbed into the ground (creator 2026-11-30 screenshot)
+const PRONE_GUN = { feetPosition: { x: 0.08, y: 0.06, z: 0.3 }, rotation: { yaw: 171.6, pitch: 1.5 + 58, roll: 0 } };
 import { holdBones, showWeapon, GUN_AT, GUN_BONE, HUB_GUN, M4_MODEL, M4_MAG, gunChild, handReach, handsFor, SNIPER_TP, AK_TP, LONG_TP, PISTOL_TP } from "./lib/hold.js";
 import { POSES, POSE_WORDS } from "./console-bot.js";
 // The soldier you are: the rifle on your eye (hip, red-dot ADS, recoil spring, sway, bob, reload dip),
@@ -1322,8 +1324,8 @@ export function update(ctx, dt) {
       const want = tpv && walking && !shooting && !back ? "movement" : "camera";
       { // ХВАТ В ДВИЖЕНИИ: walking, shouldered and ready; running, the rifle hugged across the chest, body square to the run
         const v = ctx.self.velocity ?? { x: 0, z: 0 }, sp = Math.hypot(v.x ?? 0, v.z ?? 0);
-        const hold = tpv && !shooting && !back && !m.tpAnim && !s.reloading && sp > 2.6 ? "run" : "ready";
-        if (hold !== m.gunHold && !m.tpAnim && !isHub(ctx)) { m.gunHold = hold; const tg = ctx.getObject(ctx.self.id + "/gun"), G = hold === "run" ? RUN_GUN : GUN_BONE;
+        const hold = s.prone && !s.dead ? "prone" : tpv && !shooting && !back && !m.tpAnim && !s.reloading && sp > 2.6 ? "run" : "ready";
+        if (hold !== m.gunHold && !m.tpAnim && !isHub(ctx)) { m.gunHold = hold; const tg = ctx.getObject(ctx.self.id + "/gun"), G = hold === "run" ? RUN_GUN : hold === "prone" ? PRONE_GUN : GUN_BONE;
           if (tg) { tg.feetPosition = G.feetPosition; tg.rotation = G.rotation; }
           const b = ctx.self.bones; if (b && !tpv) { const st = stanceFor(s.weapon); for (const k of ["Hips", "Spine2"]) if (b[k]) b[k] = { ...b[k], yaw: hold === "run" ? 0 : (st[k]?.yaw ?? 0) }; } }
       }
@@ -1333,7 +1335,7 @@ export function update(ctx, dt) {
         const gm = tpv && walking, b = ctx.self.bones;
         if (b && gm !== !!m.gaitLegs) { m.gaitLegs = gm; const st = stanceFor(s.weapon);
           for (const k of ["LeftUpLeg", "RightUpLeg", "Hips", "Spine2"]) { const q = b[k] ?? b["mixamorig:" + k] ? (b[k] ? k : "mixamorig:" + k) : null; if (!q) continue;
-            const keepPitch = (s.crouch && /UpLeg|Spine2/.test(k)) || (s.prone && /Hips|UpLeg|Spine2/.test(k)); /* the crouch owns the thighs' and chest's pitch (creator 2026-11-30 «кривит»: knees at 100° under upright thighs) */ b[q] = gm ? { ...b[q], roll: 0, pitch: keepPitch ? b[q].pitch : 0, yaw: 0 } : { ...b[q], roll: st[k]?.roll ?? 0, pitch: keepPitch ? b[q].pitch : (st[k]?.pitch ?? (b[q].pitch ?? 0)), yaw: st[k]?.yaw ?? 0 }; } }
+            const keepPitch = (s.crouch && /UpLeg|Spine2/.test(k)) || (s.prone && /Hips|UpLeg|Leg|Spine2|Neck|Head/.test(k)); /* the crouch owns the thighs' and chest's pitch (creator 2026-11-30 «кривит»: knees at 100° under upright thighs) */ b[q] = gm ? { ...b[q], roll: 0, pitch: keepPitch ? b[q].pitch : 0, yaw: 0 } : { ...b[q], roll: st[k]?.roll ?? 0, pitch: keepPitch ? b[q].pitch : (st[k]?.pitch ?? (b[q].pitch ?? 0)), yaw: st[k]?.yaw ?? 0 }; } }
       }
       const rev = !!(tpv && back); // legs step backwards while backing up, not a moonwalk
       void rev; // the reversed-legs write left the walk clip at full weight while standing: removed

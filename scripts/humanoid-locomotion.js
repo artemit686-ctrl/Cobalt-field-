@@ -454,11 +454,12 @@ export function update(ctx, dt) {
     const prone = !!ctx.self.state?.prone && !ctx.self.state?.dead
     if (ctx.self.bones && prone !== !!gait.proneShown) {
       const b = ctx.self.bones
-      b.Hips = { ...(b.Hips || {}), pitch: prone ? 80 : 0, y: prone ? -0.75 : 0 }
-      b.Spine2 = { ...(b.Spine2 || {}), pitch: prone ? -35 : 0 }
-      b.Neck = { ...(b.Neck || {}), pitch: prone ? -25 : 0 }
-      b.Head = { ...(b.Head || {}), pitch: prone ? -20 : 0 }
-      for (const side of ['Left', 'Right']) { b[side + 'UpLeg'] = { ...(b[side + 'UpLeg'] || {}), pitch: 0 }; b[side + 'Leg'] = { ...(b[side + 'Leg'] || {}), pitch: 0 } }
+      // creator 2026-11-30 screenshot: 80° + -0.75 m left him hovering on his arms over the sand, knees up: flatter and lower now, shins straightened against the clip's bend
+      b.Hips = { ...(b.Hips || {}), pitch: prone ? 88 : 0, y: prone ? -0.9 : 0 }
+      b.Spine2 = { ...(b.Spine2 || {}), pitch: prone ? -30 : 0 }
+      b.Neck = { ...(b.Neck || {}), pitch: prone ? -30 : 0 }
+      b.Head = { ...(b.Head || {}), pitch: prone ? -25 : 0 }
+      for (const side of ['Left', 'Right']) { b[side + 'UpLeg'] = { ...(b[side + 'UpLeg'] || {}), pitch: prone ? 4 : 0 }; b[side + 'Leg'] = { ...(b[side + 'Leg'] || {}), pitch: prone ? -30 : 0 } }
       gait.proneShown = prone
     }
     for (const k of ['crouch', 'crouchWalk', 'crouchAim']) if (ctx.self.anim[k]) ctx.self.anim[k] = null
