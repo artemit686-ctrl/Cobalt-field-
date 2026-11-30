@@ -851,11 +851,12 @@ export function onInput(ctx, input) {
   if (m.lastYaw != null) { const dy = Math.atan2(Math.sin(yaw - m.lastYaw), Math.cos(yaw - m.lastYaw)); m.pullX = Math.max(-0.05, Math.min(0.05, m.pullX + dy * 0.9)); m.pullY = Math.max(-0.04, Math.min(0.04, m.pullY - (pitch - m.lastPitch) * 0.7)); }
   m.lastYaw = yaw; m.lastPitch = pitch;
   // creator 2026-11-30: «чтобы её так сильно не гнуло»: шея 0.3→0.1, голова 0.15→0.05
+  // creator 2026-11-30 «стою криво»: взгляд под ноги горбил солдата; предел 70→45°, корпус 0.55→0.4
   // взгляд вверх-вниз (creator 2026-11-30): корпус с оружием и голова тянутся за камерой; + pitch на кости = наклон вперёд
-  { const cp = ctx.self.camera?.rotation?.pitch, look = s.dead || s.menu !== false ? 0 : Math.max(-70, Math.min(70, typeof cp === "number" ? cp : pitch * 57.3));
+  { const cp = ctx.self.camera?.rotation?.pitch, look = s.dead || s.menu !== false ? 0 : Math.max(-45, Math.min(45, typeof cp === "number" ? cp : pitch * 57.3));
     const q = Math.round(look / 3) * 3;
     if (q !== m.lookShown && ctx.self.bones) { m.lookShown = q; const B = ctx.self.bones;
-      B.Spine1 = { ...(B.Spine1 || {}), pitch: -q * 0.55 }; B.Neck = { ...(B.Neck || {}), pitch: -q * 0.1 }; B.Head = { ...(B.Head || {}), pitch: -q * 0.05 }; } }
+      B.Spine1 = { ...(B.Spine1 || {}), pitch: -q * 0.4 }; B.Neck = { ...(B.Neck || {}), pitch: -q * 0.1 }; B.Head = { ...(B.Head || {}), pitch: -q * 0.05 }; } }
   if (input.pressed.console) { s.con = !s.con; if (s.con && !s.conLog?.length) conSay(s, "консоль. введи команду"); }
   if (input.pressed.cmd) { const d = input.actionData?.cmd ?? {}; if (d.close) s.con = false; else runCmd(ctx, d.line); }
   // the main menu: nothing but ИГРАТЬ (Enter) answers until it closes
