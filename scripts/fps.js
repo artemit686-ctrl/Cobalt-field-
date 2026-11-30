@@ -33,7 +33,7 @@ const SP_SQUARE = {}; // 2026-11-30: per-clip squaring measured on the heavy CT 
 const SP_FACE = 0; // creator 2026-11-30 «почему я опять боком»: the pack's aiming idle blades him ~35° right of the look; standing, the body turns that much left so chest and barrel face the crosshair (her pick, eased; walking keeps the plain heading)
 export const ears = { mrGift: (ctx, g) => mrGift(ctx, g) }; // ТРЕЙД: a squadmate's cash arrives here
 import { skinned } from "./lib/skins.js";
-import { bodyFor } from "./lib/body.js";
+import { bodyFor, SPETSNAZ } from "./lib/body.js";
 import { PRONE_CRAWL } from "./lib/anims.js";
 import { MAPS, MODES, mapOf, mapKey, modeOf, isSolo } from "./lib/match.js";
 import { MUZZLE, TRACER, DUST, STRIKE, SND, GUN_SND, GUN_VOL, GUN_PITCH, GUN_TAIL } from "./lib/fx.js";
