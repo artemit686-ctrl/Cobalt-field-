@@ -28,7 +28,7 @@ import C from "./lib/data/combat.yml";
 import SHOP from "./lib/data/shop.yml";
 import { hurt } from "./lib/armor.js";
 import { mrInput, mrRaidInput, mrTick, isRaid, isHub, HUB_PLACE, ROYALE, mrGift } from "./lib/royale.js"; // CONFLICT ZONE
-const SP_FACE = 35; // creator 2026-11-30 «почему я опять боком»: the pack's aiming idle blades him ~35° right of the look; standing, the body turns that much left so chest and barrel face the crosshair (her pick, eased; walking keeps the plain heading)
+const SP_FACE = 0; // creator 2026-11-30 «почему я опять боком»: the pack's aiming idle blades him ~35° right of the look; standing, the body turns that much left so chest and barrel face the crosshair (her pick, eased; walking keeps the plain heading)
 export const ears = { mrGift: (ctx, g) => mrGift(ctx, g) }; // ТРЕЙД: a squadmate's cash arrives here
 import { skinned } from "./lib/skins.js";
 import { bodyFor } from "./lib/body.js";
