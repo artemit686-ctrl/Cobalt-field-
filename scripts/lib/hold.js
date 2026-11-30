@@ -48,20 +48,20 @@ const KIND = { pm: "pistol", glock: "pistol", aps: "pistol", pkm: "mg", sniper: 
 const POSE = {
   pistol:  { Hips: { yaw: 0 }, Spine2: { yaw: 0, pitch: 4 }, LeftUpLeg: { roll: 0, pitch: 0 }, RightUpLeg: { roll: 0, pitch: 0 } },              // square to the target, arms out
   mg:      { Hips: { yaw: -22 }, Spine2: { yaw: 18, pitch: -8 }, LeftUpLeg: { roll: 0, pitch: 0 }, RightUpLeg: { roll: 0, pitch: 0 } }, // wide feet, leaning back against the weight
-  sniper:  { Hips: { yaw: -28 }, Spine2: { yaw: 24, pitch: 4 }, LeftUpLeg: { roll: 0, pitch: 0 }, RightUpLeg: { roll: 0, pitch: 0 } },              // bladed, cheek down on the stock
+  sniper:  { Hips: { yaw: -28 }, Spine2: { yaw: 24, pitch: 10 }, LeftUpLeg: { roll: 0, pitch: 0 }, RightUpLeg: { roll: 0, pitch: 0 } },              // bladed, cheek down on the stock
   shotgun: { Hips: { yaw: -18 }, Spine2: { yaw: 14, pitch: 9 }, LeftUpLeg: { roll: 0, pitch: 0 }, RightUpLeg: { roll: 0, pitch: 0 } }, // weight forward, ready for the kick
 };
 // СВОЯ СТОЙКА ПОД КАЖДЫЙ СТВОЛ (creator 2026-11-30: «к каждому оружию своя стойка»): each gun's own row over its class (her picks, degrees)
-const WPOSE = {
-  m4:     { Hips: { yaw: -14 }, Spine2: { yaw: 12, pitch: 2 }, LeftUpLeg: { roll: 0, pitch: 0 }, RightUpLeg: { roll: 0, pitch: 0 } },                 // modern rifle: squared, compact
-  ak74:   { Hips: { yaw: -18 }, Spine2: { yaw: 15, pitch: 4 }, LeftUpLeg: { roll: 0, pitch: 0 }, RightUpLeg: { roll: 0, pitch: 0 } }, // bladed a touch more, leaning in
-  val:    { Hips: { yaw: -10 }, Spine2: { yaw: 9, pitch: 6 }, LeftUpLeg: { roll: 0, pitch: 0 }, RightUpLeg: { roll: 0, pitch: 0 } },   // quiet gun: low, hunched forward
-  mp5:    { Hips: { yaw: -8 }, Spine2: { yaw: 6, pitch: 5 }, LeftUpLeg: { roll: 0, pitch: 0 }, RightUpLeg: { roll: 0, pitch: 0 } },                     // smg: square, close-quarters
-  bizon:  { Hips: { yaw: -12 }, Spine2: { yaw: 10, pitch: 3 }, LeftUpLeg: { roll: 0, pitch: 0 }, RightUpLeg: { roll: 0, pitch: 0 } },
+const WPOSE = { // creator 2026-11-30 PUBG reference: +6° forward lean on every long gun, cheek down on the stock
+  m4:     { Hips: { yaw: -14 }, Spine2: { yaw: 12, pitch: 8 }, LeftUpLeg: { roll: 0, pitch: 0 }, RightUpLeg: { roll: 0, pitch: 0 } },                 // modern rifle: squared, compact
+  ak74:   { Hips: { yaw: -18 }, Spine2: { yaw: 15, pitch: 10 }, LeftUpLeg: { roll: 0, pitch: 0 }, RightUpLeg: { roll: 0, pitch: 0 } }, // bladed a touch more, leaning in
+  val:    { Hips: { yaw: -10 }, Spine2: { yaw: 9, pitch: 12 }, LeftUpLeg: { roll: 0, pitch: 0 }, RightUpLeg: { roll: 0, pitch: 0 } },   // quiet gun: low, hunched forward
+  mp5:    { Hips: { yaw: -8 }, Spine2: { yaw: 6, pitch: 11 }, LeftUpLeg: { roll: 0, pitch: 0 }, RightUpLeg: { roll: 0, pitch: 0 } },                     // smg: square, close-quarters
+  bizon:  { Hips: { yaw: -12 }, Spine2: { yaw: 10, pitch: 9 }, LeftUpLeg: { roll: 0, pitch: 0 }, RightUpLeg: { roll: 0, pitch: 0 } },
   pkm:    { Hips: { yaw: -16 }, Spine2: { yaw: 13, pitch: -4 }, LeftUpLeg: { roll: 0, pitch: 0 }, RightUpLeg: { roll: 0, pitch: 0 } },  // heavy: wide, leaning back
-  svd:    { Hips: { yaw: -16 }, Spine2: { yaw: 13, pitch: 3 }, LeftUpLeg: { roll: 0, pitch: 0 }, RightUpLeg: { roll: 0, pitch: 0 } },
+  svd:    { Hips: { yaw: -16 }, Spine2: { yaw: 13, pitch: 9 }, LeftUpLeg: { roll: 0, pitch: 0 }, RightUpLeg: { roll: 0, pitch: 0 } },
   sniper: { Hips: { yaw: -16 }, Spine2: { yaw: 13, pitch: 3 }, LeftUpLeg: { roll: 0, pitch: 0 }, RightUpLeg: { roll: 0, pitch: 0 } },
-  ksvk:   { Hips: { yaw: -16 }, Spine2: { yaw: 13, pitch: -2 }, LeftUpLeg: { roll: 0, pitch: 0 }, RightUpLeg: { roll: 0, pitch: 0 } }, // 12.7 mm: braced wide
+  ksvk:   { Hips: { yaw: -16 }, Spine2: { yaw: 13, pitch: 4 }, LeftUpLeg: { roll: 0, pitch: 0 }, RightUpLeg: { roll: 0, pitch: 0 } }, // 12.7 mm: braced wide
   saiga:  { Hips: { yaw: -18 }, Spine2: { yaw: 14, pitch: 9 }, LeftUpLeg: { roll: 0, pitch: 0 }, RightUpLeg: { roll: 0, pitch: 0 } },
   obrez:  { Hips: { yaw: -8 }, Spine2: { yaw: 6, pitch: 7 }, LeftUpLeg: { roll: 0, pitch: 0 }, RightUpLeg: { roll: 0, pitch: 0 } },  // sawn-off: square, weight forward
   pm:     { Hips: { yaw: 0 }, Spine2: { yaw: 0, pitch: 4 }, LeftUpLeg: { roll: 0, pitch: 0 }, RightUpLeg: { roll: 0, pitch: 0 } },
