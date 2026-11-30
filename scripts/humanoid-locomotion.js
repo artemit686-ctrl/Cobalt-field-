@@ -358,7 +358,7 @@ export function update(ctx, dt) {
       mode === 'movement' || mode === 'walk' || !steered
         ? stepAngle(from, target, dt, { smoothing: PLAYER.turnSmoothing, maxDegPerSec: PLAYER.turnSpeed })
         : camSteer
-          ? (() => { let y = stepAngle(from, target, dt, { maxDegPerSec: movedSpeed > 0.3 ? 600 : 220 }); const off = wrapDeg(target - y); if (Math.abs(off) > 70) y = target - Math.sign(off) * 70; return y })()
+          ? (() => { const off0 = wrapDeg(target - from), far = Math.max(0, Math.abs(off0) - 70); return stepAngle(from, target, dt, { smoothing: 0.09, maxDegPerSec: (movedSpeed > 0.3 ? 420 : 200) + far * 8 }) })() // eased, never snapped: a wide look turns faster, but still glides (creator 2026-11-30: «чтобы не дёргало»)
           : target
     if (camSteer) gait.twist = wrapDeg(target - gait.bodyYaw)
     gait.wroteYaw = gait.bodyYaw + (PLAYER.modelYaw || 0) // modelYaw: degrees a model's forward is off its rig's
