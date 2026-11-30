@@ -1314,7 +1314,7 @@ export function update(ctx, dt) {
   if (s.tpose === true) { if (!m.tposed) { m.tposed = true; for (const k of ["gun", "backgun"]) { const o = ctx.getObject(ctx.self.id + "/" + k); if (o) o.visible = false; } for (const k of Object.keys(ctx.self.anim ?? {})) ctx.self.anim[k] = null; for (const k of Object.keys(ctx.self.bones ?? {})) ctx.self.bones[k] = { pitch: 0, yaw: 0, roll: 0 }; } return; }
   if (m.tposed) { m.tposed = false; m.gunHold = null; m.gunHoldW = null; for (const k of ["gun", "backgun"]) { const o = ctx.getObject(ctx.self.id + "/" + k); if (o) o.visible = true; } }
   // «сделай руки так, будто он держит оружие»: state.tpose = "hold" keeps the full gun stance, the guns hidden
-  if (s.tpose === "hold") { // БОЕВАЯ СТОЙКА ИЗ ПАКА: idle, walk, run, back, strafes, jump, reload and fire from the creator's pack; body faces the camera
+  if (s.tpose === "hold" && !inLobby(ctx) && !isHub(ctx)) { // БОЕВАЯ СТОЙКА ИЗ ПАКА (only in a fight: the metro stays unarmed, the bunker keeps its menu stance): idle, walk, run, back, strafes, jump, reload and fire from the creator's pack; body faces the camera
     const tg = ctx.getObject(ctx.self.id + "/gun");
     if (m.holdPosed !== "sp") { m.holdPosed = "sp"; ctx.self.bones = null; m.spBase = null; m.fbxFiring = false; m.spRel = false;
       for (const k of Object.keys(ctx.self.anim ?? {})) ctx.self.anim[k] = null;
@@ -1333,7 +1333,7 @@ export function update(ctx, dt) {
     const firing = !rel && now < (m.nextShotAt ?? 0) + 250;
     if (firing !== !!m.fbxFiring) { m.fbxFiring = firing; ctx.self.anim.spFire = firing ? { clip: SP.fire, loop: "loop", weight: 4, blendIn: 0.05, mask: { from: "Spine" } } : null; }
     return; }
-  if (m.holdPosed) { m.holdPosed = null; m.fbxFiring = false; m.gunHold = null; m.gunHoldW = null; ctx.self.anim.spBase = null; ctx.self.anim.spFire = null; ctx.self.anim.spReload = null; m.spBase = null; m.spRel = false; const tg = ctx.getObject(ctx.self.id + "/gun"); if (tg) tg.attachment = { ...GUN_BONE.attachment }; for (const k of ["gun", "backgun"]) { const o = ctx.getObject(ctx.self.id + "/" + k); if (o) o.visible = true; } }
+  if (m.holdPosed) { m.holdPosed = null; m.fbxFiring = false; m.gunHold = null; m.gunHoldW = null; ctx.self.anim.spBase = null; ctx.self.anim.spFire = null; ctx.self.anim.spReload = null; m.spBase = null; m.spRel = false; const tg = ctx.getObject(ctx.self.id + "/gun"); if (tg) tg.attachment = { ...GUN_BONE.attachment }; m.backW = undefined; m.tpWeapon = null; const calm = inLobby(ctx); for (const k of ["gun", "backgun"]) { const o = ctx.getObject(ctx.self.id + "/" + k); if (o) o.visible = !calm; } }
   // ТРЕЙЛЕР: while Savi's film camera flies (state.film, set only on her tester), the first-person gun and arms hide
   // ТУРНИРНАЯ КАМЕРА (creator's ask, 2026-11-29): a director page (state.director, set only on Savi's filming page) hides its gun the same way
   const filming = !!(s.film || s.director);
