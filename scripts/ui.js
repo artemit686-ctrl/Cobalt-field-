@@ -174,7 +174,7 @@ function minimap(ctx, player, P, s, me) {
   for (const t of ["blue", "red"]) { const sp = MP?.spawns?.[t]; if (sp) g += `<rect x="${px(sp.x) - 7}" y="${pz(sp.z) - 3}" width="14" height="6" fill="${t === me ? "#5ab0ff33" : "#ff5a3a33"}"/>`; }
   const dot = (p, c, r) => `<circle cx="${px(p.x).toFixed(1)}" cy="${pz(p.z).toFixed(1)}" r="${r}" fill="${c}" stroke="#000a" stroke-width="1"/>`;
   for (const o of ctx.query({ tags: ["soldier"], center: { x: pos.x, y: 0, z: pos.z }, radius: 2 * R })) {
-    if (o.id === player.id || o.state?.dead) continue;
+    if (!o || o.id === player.id || o.state?.dead) continue;
     const team = o.state?.team ?? (o.tags?.includes("red") ? "red" : o.tags?.includes("blue") ? "blue" : null), p = o.feetPosition;
     if (!team || !p) continue;
     if (team === me) g += dot(p, "#5ab0ff", 2.6);
