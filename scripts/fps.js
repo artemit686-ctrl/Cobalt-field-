@@ -1015,13 +1015,43 @@ function quickChat(ctx, d) {
 // ТИР В МЕТРО (creator's pick #2): a toy air rifle at the platform's end; it knocks down targets and nothing else (the lobby stays harmless)
 const TIR = { x0: -24.5, x1: -20.5, z: 1.9, ms: 30000 }; // her picks: the booth's floor box, one round's length
 const TIR_POP = "cdn/moodboard-realistic-gritty/sfx-rifle-dry-fire-click.mp3";
+// ТИР: an M4 for the round (the creator's own, his skin on it) and a box of invisible walls; both go when it ends
+const TIR_BOX = { front: -24.45, depth: 2, half: 0.85, h: 3, t: 0.2 }; // her picks: front = the counter's face, 2 m deep, 1.7 m wide
+function tirKit(ctx, m) {
+  const s = ctx.self.state;
+  if (!m.tirWalls) {
+    const f = ctx.self.feetPosition, B = TIR_BOX, x0 = B.front, x1 = B.front + B.depth;
+    const cz = Math.max(-TIR.z + B.half + 0.1, Math.min(TIR.z - B.half - 0.1, f.z)), cx = (x0 + x1) / 2;
+    const px = Math.max(x0 + 0.4, Math.min(x1 - 0.4, f.x)), pz = Math.max(cz - B.half + 0.4, Math.min(cz + B.half - 0.4, f.z));
+    if (px !== f.x || pz !== f.z) ctx.self.feetPosition = { x: px, y: f.y, z: pz };
+    const w = (x, z, wd, dp, y = 0, h = B.h) => ctx.spawn({ scope: "session", lifetime: 40, visible: false, castShadow: false, tags: ["tir-wall"], physics: "static", feetPosition: { x, y, z }, primitive: { kind: "box", width: wd, height: h, depth: dp } });
+    m.tirWalls = [
+      w(x0 - B.t / 2, cz, B.t, B.half * 2 + B.t * 2), w(x1 + B.t / 2, cz, B.t, B.half * 2 + B.t * 2),
+      w(cx, cz - B.half - B.t / 2, B.depth + B.t * 2, B.t), w(cx, cz + B.half + B.t / 2, B.depth + B.t * 2, B.t),
+      w(cx, cz, B.depth + B.t * 2, B.half * 2 + B.t * 2, B.h, B.t), // the lid: no jumping out
+    ];
+  }
+  if (!m.tirArmed) { m.tirArmed = true; m.lobbyHands = false; ctx.self.bones = holdBones(ctx.self.id, { Spine1: { visibleInFirstPerson: false }, "mixamorig:Spine1": { visibleInFirstPerson: false }, Spine01: { visibleInFirstPerson: false } }, "m4"); const tp = ctx.getObject(ctx.self.id + "/gun"); if (tp) { showWeapon(ctx, ctx.self.id, "m4", s.skins?.m4 ?? null); tp.visible = true; } }
+  if (!m.gunId || !ctx.getObject(m.gunId)) {
+    for (const id of [m.handId, m.magId, m.rArmId]) if (id && ctx.getObject(id)) ctx.destroy(id);
+    const RF = RIFLES.m4, skin = s.skins?.m4 ?? null;
+    m.gunId = ctx.spawn({ audience: "local", scope: "session", interpolation: null, castShadow: false, feetPosition: { attach: "camera", ...RF.HIP, fov: 52 },
+      model: { ...skinned(FP.m4, "m4", skin), animation: { clip: "idle", loop: "loop" } }, sockets: { muzzle: RF.muzzle } });
+    m.handId = m.gunId; m.rArmId = m.magId = null; m.rig = true; m.clip = "idle"; m.vm = "tir";
+  }
+}
+function tirFree(ctx, m) {
+  for (const id of m.tirWalls ?? []) if (ctx.getObject(id)) ctx.destroy(id);
+  m.tirWalls = null;
+}
 function tirShot(ctx, input) {
   const s = ctx.self.state, now = ctx.now(), m = g(ctx);
   if (now < (m.tirNext ?? 0)) return; m.tirNext = now + 260;
-  ctx.emit("playSound", { clip: TIR_POP, position: ctx.self.feetPosition, volume: 0.8, pitch: 1.7 + ctx.random() * 0.1 });
+  ctx.emit("playSound", { clip: GUN_SND.m4 ?? TIR_POP, position: ctx.self.feetPosition, volume: (GUN_VOL.m4 ?? 1) * 0.6, pitch: (GUN_PITCH.m4 ?? 1) * (0.97 + ctx.random() * 0.06), maxDistance: 60 });
+  if (m.gunId) ctx.emit("fx", { position: ctx.self.feetPosition, attachTo: m.gunId, script: MUZZLE, params: { dir: { x: 0, y: 0, z: -1 } } }, { audience: { player: ctx.self.id } });
   ctx.emit("cameraPunch", { direction: { x: 0, y: 0.2, z: -1 }, intensity: 0.08 }, { audience: { player: ctx.self.id } });
   const ray = getInputRay(ctx, input); if (!ray) return;
-  const hit = raycast(ctx, ray.origin, ray.direction, { distance: 20, ignoreEntities: [ctx.self.id], tags: ["tir-target"] });
+  const hit = raycast(ctx, ray.origin, ray.direction, { distance: 20, ignoreEntities: [ctx.self.id], tags: ["tir-target"], ...{ ignoreEntities: [ctx.self.id, ...(m.tirWalls ?? []), ...(m.gunId ? [m.gunId] : [])] } });
   if (!hit) return;
   const t = ctx.getObject(hit.id); if (!t || now < (t.state.upAt ?? 0)) return;
   t.state.upAt = now + 1600; s.tir = { ...s.tir, n: (s.tir.n ?? 0) + 1 };
@@ -1206,9 +1236,12 @@ export function update(ctx, dt) {
     }
   }
   if (inLobby(ctx)) { // no rifle in the eye, none on the body, hands free
-    for (const id of [m.gunId, m.handId, m.magId, m.rArmId]) if (id && ctx.getObject(id)) ctx.destroy(id); m.gunId = m.handId = m.magId = m.rArmId = null;
-    const tp = ctx.getObject(ctx.self.id + "/gun"); if (tp && tp.visible !== false) tp.visible = false;
-    if (!m.lobbyHands) { m.lobbyHands = true; ctx.self.bones = null; } m.tpWeapon = null;
+    if (s.tir) tirKit(ctx, m); else { // ТИР: the M4 in hands and the box around you only while a round runs (creator's ask, 2026-11-30)
+      if (m.tirWalls) tirFree(ctx, m);
+      for (const id of [m.gunId, m.handId, m.magId, m.rArmId]) if (id && ctx.getObject(id)) ctx.destroy(id); m.gunId = m.handId = m.magId = m.rArmId = null;
+      const tp = ctx.getObject(ctx.self.id + "/gun"); if (tp && tp.visible !== false) tp.visible = false;
+      if (!m.lobbyHands || m.tirArmed) { m.lobbyHands = true; m.tirArmed = false; ctx.self.bones = null; } m.tpWeapon = null;
+    }
     if (s.dead) { s.dead = false; s.hp = C.hp; standUp(ctx.self); }
     if (!s.knifeOff && !s.emote && !s.tir) knifeView(ctx, m, now); else if (m.knifeId) { if (ctx.getObject(m.knifeId)) ctx.destroy(m.knifeId); m.knifeId = null; } // the knife put away: hands empty
     // НОЖ: someone's swing found me: shoved back and up, a little shake, no harm
