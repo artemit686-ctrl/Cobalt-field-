@@ -1,4 +1,12 @@
 # spawn-scene v2 yaml x1z1
+mr-out-breach:
+  children: [{id: chem, material: {color: "#8dff6a", emissive: "#4dff30", emissiveIntensity: 8}, primitive: {kind: scripted, params: {kind: glow, pts: [[2.85, 2.6, 2.6, 0.06]]}, script: scripts/gen/royale-mr-out.js}, visibleRange: {max: 160}}, {feetPosition: {x: 2.85, y: 2.3, z: 2.2}, id: chem-l, light: {color: "#6dff50", distance: 9, intensity: 2.5, kind: point}}, {feetPosition: {x: 5.5, y: 2.2, z: 2.84}, id: sign, rotation: {yaw: 180}, vector: "<svg viewBox='0 0 220 80' width='3.2m'><text x='110' y='58' font-family='display' font-size='54' fill='#d23a22' text-anchor='middle' stroke='#5a1208' stroke-width='2'>ПРОЛОМ →</text></svg>", visibleRange: {max: 90}}]
+  feetPosition: {x: 120, y: 0, z: 115}
+  id: mr-out-breach
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: breach}, script: scripts/gen/royale-mr-out.js}
+  tags: [mr-exit, mr-out]
 mr-out-wall-1-6:
   feetPosition: {x: 92.5, y: 5.247309292257307, z: 148}
   id: mr-out-wall-1-6

@@ -1,4 +1,13 @@
 # spawn-scene v2 yaml x-1z1
+mr-out-metro:
+  children: [{feetPosition: {x: 0, y: 6.3, z: -3.32}, id: m-sign, vector: "<svg viewBox='0 0 300 90' width='5m'><rect x='2' y='2' width='296' height='86' fill='#3b4146' stroke='#22262a' stroke-width='4'/><rect x='2' y='2' width='296' height='86' fill='#6b4a30' opacity='0.25'/><text x='60' y='70' font-family='display' font-size='72' fill='#c3231a' text-anchor='middle'>М</text><text x='190' y='64' font-family='display' font-size='46' fill='#d8d4c6' text-anchor='middle'>МЕТРО</text></svg>", visibleRange: {max: 120}}, {id: g-lamp, material: {color: "#7dff8a", emissive: "#38ff5a", emissiveIntensity: 6}, primitive: {kind: scripted, params: {kind: glow, pts: [[0, 2.35, 2.55, 0.14]]}, script: scripts/gen/royale-mr-out.js}, visibleRange: {max: 160}}, {feetPosition: {x: 0, y: 2.1, z: 3.4}, id: g-light, light: {color: "#5dff78", distance: 9, intensity: 3, kind: point}}, {feetPosition: {x: 0, y: 2.3, z: 5.6}, id: t-light, light: {color: "#ffe0a8", distance: 5, intensity: 1.6, kind: point}}, {feetPosition: {x: 2.6, y: 1.2, z: -6.2}, id: w-sign, vector: "<svg viewBox='0 0 200 80' width='1.8m'><rect x='3' y='3' width='194' height='74' fill='#c9c5b4' stroke='#6b3a22' stroke-width='5'/><rect x='3' y='60' width='194' height='17' fill='#7a5a40' opacity='0.5'/><text x='100' y='44' font-family='display' font-size='34' fill='#a02018' text-anchor='middle'>ВЫХОД</text><text x='100' y='70' font-family='sans-serif' font-size='12' fill='#2a2a26' text-anchor='middle'>ПОДЗЕМНЫЙ ПЕРЕХОД ЗАКРЫТ</text></svg>", visibleRange: {max: 60}}]
+  feetPosition: {x: -112.9, y: 0, z: 112.9}
+  id: mr-out-metro
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: metro}, script: scripts/gen/royale-mr-out.js}
+  rotation: {yaw: -45}
+  tags: [mr-exit, mr-out]
 mr-out-tower-2:
   feetPosition: {x: -70, y: 2.663300366521629, z: 145.4}
   id: mr-out-tower-2
