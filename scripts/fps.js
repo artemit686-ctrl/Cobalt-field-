@@ -2,7 +2,7 @@ import PRELOAD from "./lib/data/preload.yml"; // ЗАГРУЗКА: what the lobb
 import { XP, RANKS, rankOf, skinRank } from "./lib/ranks.js";
 import { SKIN_ORDER as RANK_SKINS } from "./lib/skins.js";
 import { knock, standUp, pushOf } from "./lib/ragdoll.js";
-import { holdBones, showWeapon, GUN_AT, GUN_BONE, M4_MODEL, M4_MAG, gunChild } from "./lib/hold.js";
+import { holdBones, showWeapon, GUN_AT, GUN_BONE, M4_MODEL, M4_MAG, gunChild, handReach, handsFor } from "./lib/hold.js";
 import { POSES, POSE_WORDS } from "./console-bot.js";
 // The soldier you are: the rifle on your eye (hip, red-dot ADS, recoil spring, sway, bob, reload dip),
 // hitscan from the eye, health, regen, death and a respawn inside a second at your team's safe ground.
@@ -940,7 +940,7 @@ export function onInput(ctx, input) {
   { const cp = ctx.self.camera?.rotation?.pitch, look = s.dead || s.menu !== false ? 0 : Math.max(-45, Math.min(45, typeof cp === "number" ? cp : pitch * 57.3));
     const q = Math.round(look / 3) * 3, ln = s.dead ? 0 : (s.lean ?? 0), key = q + ln * 1000; // ВЫГЛЯДЫВАНИЕ на теле (creator 2026-11-30 «анимации нет что я в наклоне»): корпус клонится в сторону выглядывания, все видят
     if (key !== m.lookShown && ctx.self.bones) { m.lookShown = key; const B = ctx.self.bones, LEAN = 20; // her pick: 20° корпусом, ещё 6° головой
-      B.Spine = { ...(B.Spine || {}), roll: -ln * LEAN * 0.45 }; B.Spine1 = { ...(B.Spine1 || {}), pitch: -q * 0.4, roll: -ln * LEAN * 0.55 }; B.Neck = { ...(B.Neck || {}), pitch: -q * 0.1 }; B.Head = { ...(B.Head || {}), pitch: -q * 0.05, roll: -ln * 6 }; } }
+      B.Spine = { ...(B.Spine || {}), roll: ln * LEAN * 0.45 }; B.Spine1 = { ...(B.Spine1 || {}), pitch: -q * 0.4, roll: ln * LEAN * 0.55 }; B.Neck = { ...(B.Neck || {}), pitch: -q * 0.1 }; B.Head = { ...(B.Head || {}), pitch: -q * 0.05, roll: ln * 6 }; } } // sign fixed (creator 2026-11-30: «выглядываю вправо, а персонаж влево»)
   if (input.pressed.console) { s.con = !s.con; if (s.con && !s.conLog?.length) conSay(s, "консоль. введи команду"); }
   if (input.pressed.cmd) { const d = input.actionData?.cmd ?? {}; if (d.close) s.con = false; else runCmd(ctx, d.line); }
   if (isHub(ctx)) { if (input.pressed.mr) mrInput(ctx, input.actionData?.mr ?? {}, mrHelp(ctx)); return; } // METRO ROYALE bunker: only its menu answers
@@ -1319,6 +1319,7 @@ export function update(ctx, dt) {
   // a knife swing is a one-shot: it ends and the arms drop, never held up before the face (creator's note, 2026-11-29)
   if (ctx.self.anim.knife && now - (m.knifeSwing ?? 0) > 650) ctx.self.anim.knife = null;
   mortarTick(ctx, s, m, now);
+  tpGunAnim(ctx, s, m, now); // the gun's reload and inspect as others (and the shoulder camera) see them
   mrTick(ctx, now, mrHelp(ctx)); // METRO ROYALE: the raid's clock, loot near you, the exits
   { // ТЯЖЁЛЫЙ КОМПЛЕКТ ур.6: the sand bomb suit and blast helmet on the soldier while they are worn (bunker: the kit; raid: what you wear)
     const hub = isHub(ctx), raid = isRaid(ctx);
@@ -1604,4 +1605,40 @@ export function update(ctx, dt) {
     hand.rotation = { yaw: L_ARM.rot.yaw + 20 * away, pitch: L_ARM.rot.pitch - 25 * away, roll: L_ARM.rot.roll };
   }
   if (mag) { mag.feetPosition = { x: RF.MAG.x + R.mx, y: RF.MAG.y + R.my, z: RF.MAG.z + R.mz }; mag.rotation = { yaw: 0, pitch: R.mp, roll: R.mr }; if (mag.visible !== R.mv) mag.visible = R.mv; }
+}
+
+// ПЕРЕЗАРЯДКА И ОСМОТР ОТ ТРЕТЬЕГО ЛИЦА (creator 2026-11-30): the body's gun rides Spine2 and the hands reach for it, so moving
+// the gun moves the arms. Reload: the gun cants, the left hand drops to the magazine, it falls away and a fresh one goes in.
+// Inspect: the gun lifts and turns over to show its side. Written at ~12 Hz; the engine smooths between. Her picks for the angles.
+const ease = (x) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
+function tpGunAnim(ctx, s, m, now) {
+  if (m.hubArmed || isHub(ctx) || s.dead) { m.tpAnim = null; return; }
+  const rl = s.reloading && m.reloadUntil ? 1 - (m.reloadUntil - now) / (m.reloadMs || 2000) : null;
+  const ins = !rl && m.inspectAt ? (now - m.inspectAt) / (INSPECT_MS[s.weapon] ?? 3200) : null;
+  const kind = rl != null && rl >= 0 && rl < 1 ? "r" : ins != null && ins >= 0 && ins < 1 ? "i" : null;
+  if (!kind && !m.tpAnim) return;
+  if (kind && now < (m.tpAnimAt ?? 0)) return; m.tpAnimAt = now + 80;
+  const g = ctx.getObject(ctx.self.id + "/gun"); if (!g) return;
+  const B = GUN_BONE.feetPosition, R = GUN_BONE.rotation, mag = ctx.getObject(ctx.self.id + "/gun/mag");
+  if (!kind) { // done: everything back where it rides
+    m.tpAnim = null; g.feetPosition = B; g.rotation = R;
+    if (mag) mag.feetPosition = { x: 0, y: 0, z: 0 };
+    if (m.tpLeft) { m.tpLeft = false; const b = ctx.self.bones; if (b?.LeftHand?.reach && !s.crouch) b.LeftHand = handReach(ctx.self.id, "L", handsFor(s.weapon).L); }
+    return;
+  }
+  m.tpAnim = kind;
+  let dx = 0, dy = 0, dz = 0, roll = 0, pitch = 0, yaw = 0;
+  if (kind === "r") {
+    const w = ease(rl / 0.15) * (1 - ease((rl - 0.85) / 0.15));
+    roll = 38 * w; pitch = -14 * w; dy = -0.06 * w; dx = 0.03 * w;
+    const down = rl > 0.15 && rl < 0.82; // the left hand on the magazine while it is out
+    if (down !== !!m.tpLeft && ctx.self.bones?.LeftHand) { m.tpLeft = down;
+      ctx.self.bones.LeftHand = down ? { reach: { to: { object: ctx.self.id + "/gun", offset: { x: 0, y: -0.14, z: -0.02 } }, pole: { object: ctx.self.id, offset: { x: -0.6, y: -0.2, z: 0.2 } } } } : handReach(ctx.self.id, "L", handsFor(s.weapon).L); }
+    if (mag) { const out = rl < 0.2 ? 0 : rl < 0.4 ? ease((rl - 0.2) / 0.2) : rl < 0.6 ? 1 : rl < 0.78 ? 1 - ease((rl - 0.6) / 0.18) : 0; mag.feetPosition = { x: 0, y: -0.3 * out, z: 0.02 * out }; }
+  } else {
+    const a = Math.sin(Math.PI * ease(ins)), b = Math.sin(Math.PI * 2 * ease(ins));
+    dy = 0.07 * a; dz = -0.05 * a; roll = -62 * a; yaw = 18 * b; pitch = 8 * a;
+  }
+  g.feetPosition = { x: B.x + dx, y: B.y + dy, z: B.z + dz };
+  g.rotation = { yaw: R.yaw + yaw, pitch: R.pitch + pitch, roll: R.roll + roll };
 }

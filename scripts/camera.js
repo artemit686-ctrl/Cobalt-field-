@@ -87,7 +87,8 @@ export function update(ctx, dt) {
     c.sh = (c.sh ?? 0) + ((st.ads ? 1 : 0) - (c.sh ?? 0)) * Math.min(1, dt * 10)
     const head = { x: pos.x, y: pos.y + (st.crouch ? 1.15 : 1.6), z: pos.z }
     const back = { x: Math.sin(yaw) * Math.cos(pitch), y: -Math.sin(pitch) * 0.8, z: Math.cos(yaw) * Math.cos(pitch) }, right = { x: Math.cos(yaw), z: -Math.sin(yaw) }
-    const side = 0.6 - 0.15 * c.sh, want = 2.6 - 1.35 * c.sh
+    c.ln = (c.ln ?? 0) + ((st.dead ? 0 : st.lean ?? 0) - (c.ln ?? 0)) * Math.min(1, dt * 9) // ВЫГЛЯДЫВАНИЕ: the shoulder camera slides out the same side
+    const side = 0.6 - 0.15 * c.sh + c.ln * 0.55, want = 2.6 - 1.35 * c.sh
     const pivot = { x: head.x + right.x * side, y: head.y, z: head.z + right.z * side }
     { c.shFar = want; try { const hit = raycast(ctx, pivot, back, { distance: want + 0.3, ignoreEntities: [target.id], physicsOnly: true }); if (hit) c.shFar = Math.max(0.5, hit.distance - 0.25) } catch (err) {} }
     const d = Math.min(want, c.shFar ?? want)
