@@ -83,7 +83,7 @@ export function holdBones(id, extra = {}, weapon, neutral) {
   return { ...CURL, ...(neutral ? NEUTRAL : stanceFor(weapon)), ...extra, RightHand: handReach(id, "R", h.R), LeftHand: handReach(id, "L", h.L, h.LP) };
 }
 // the same rifles the first-person eye holds (creator's ask): the M4 (origin at the grip) and the sniper, its stock wrist moved onto the grip
-export const M4_MODEL = { id: "/cdn/value.aafd89b7dab4861f8de1fb615a2b35bab9f9d0b9de929a410f6cc442defc788d.glb", offset: [0, -0.02, -0.055] }; // creator 2026-11-30 «м4а4 в руках отодвинь назад»: 6 cm back toward the shoulder // creator 2026-11-30: «второй файл замени вместо М4»; CS2 M4A4, muzzle −z, its grip moved onto the old grip, mag built in
+export const M4_MODEL = { id: "/cdn/value.aafd89b7dab4861f8de1fb615a2b35bab9f9d0b9de929a410f6cc442defc788d.glb", offset: [0, -0.02, 0.005] }; // creator 2026-11-30 «м4а4 в руках отодвинь назад», then «ище на столько же»: 12 cm back toward the shoulder // creator 2026-11-30: «второй файл замени вместо М4»; CS2 M4A4, muzzle −z, its grip moved onto the old grip, mag built in
 export const M4_MAG = "/cdn/value.53a5d7faaf3bbee4c55f992700a7fa7634fb5257b250106cad9a32c5f47c47af.glb";
 export const SNIPER_TP = { id: "/cdn/value.961fc27b06058497d6a87382b3bafab21aba026561f2f7693403bf3ba6d29e7c.glb", offset: [-0.004, -0.075, -0.25] };
 export const AK_TP = { id: "/cdn/value.66822db1b70a220cee85546878e7bef6332e5bf026e39863edd9984b486d6846.glb", offset: [0.007, -0.118 + 0.11, -0.111 + 0.05] }; // the АК-74М on the body, grip where the M4's sits
