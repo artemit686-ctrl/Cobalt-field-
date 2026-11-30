@@ -581,7 +581,7 @@ function inspectPose(ctx, m, now, gun, w) {
   let i = 0; while (i < A.k.length - 2 && A.k[i + 1][0] <= t) i++;
   const a = A.k[i], b = A.k[i + 1], u = ss(Math.max(0, Math.min(1, (t - a[0]) / (b[0] - a[0] || 1)))), L = (j) => a[j] + (b[j] - a[j]) * u;
   const p = gun.feetPosition, r = gun.rotation;
-  gun.feetPosition = { attach: "camera", x: p.x + L(1), y: p.y + L(2), depth: Math.max(0.08, p.depth + L(3)), fov: p.fov ?? 52 };
+  gun.feetPosition = { attach: "camera", x: p.x + L(1), y: p.y + L(2) + (m.mvpHid ? -4 : 0), depth: Math.max(0.08, p.depth + L(3)), fov: p.fov ?? 52 };
   gun.rotation = { yaw: r.yaw + L(4), pitch: r.pitch + L(5), roll: r.roll + L(6) };
 }
 // the throw, seen from the eye: the rifle dips out of the way, the right arm comes up behind the shoulder with the grenade, then whips forward
@@ -603,9 +603,9 @@ function throwPose(ctx, m, now, gun) {
   const nd = ctx.getObject(m.armNade);
   if (nd) { const c = (NADE_LOOK[m.cockKind] ?? NADE_LOOK.he).color; if (nd.material?.color !== c) nd.material = { color: c, roughness: 0.6, metalness: m.cockKind === "molly" ? 0 : 0.5 }; nd.visible = cocked || swing < 0.45; }
   if (cocked) { const k = ss(Math.min(1, (now - (m.cockAt ?? now)) / 220)), b = Math.sin(now / 260) * 0.004;
-    T.feetPosition = { attach: "camera", x: 0.2 - 0.04 * k, y: -0.3 + 0.27 * k + b, depth: 0.3 - 0.04 * k, fov: 52 }; T.rotation = { yaw: -10 * k, pitch: 35 * k, roll: -15 * k };
+    T.feetPosition = { attach: "camera", x: 0.2 - 0.04 * k, y: -0.3 + 0.27 * k + b + (m.mvpHid ? -4 : 0), depth: 0.3 - 0.04 * k, fov: 52 }; T.rotation = { yaw: -10 * k, pitch: 35 * k, roll: -15 * k };
   } else { const k = ss(Math.min(1, swing));
-    T.feetPosition = { attach: "camera", x: 0.16 - 0.1 * k, y: -0.03 - 0.3 * k, depth: 0.26 + 0.3 * k, fov: 52 }; T.rotation = { yaw: -10 + 10 * k, pitch: 35 - 95 * k, roll: -15 + 10 * k }; }
+    T.feetPosition = { attach: "camera", x: 0.16 - 0.1 * k, y: -0.03 - 0.3 * k + (m.mvpHid ? -4 : 0), depth: 0.26 + 0.3 * k, fov: 52 }; T.rotation = { yaw: -10 + 10 * k, pitch: 35 - 95 * k, roll: -15 + 10 * k }; }
 }
 const NADE_LOOK = { he: { color: "#3d4a2e" }, flash: { color: "#8a8f94" }, smoke: { color: "#5e6670" }, molly: { color: "#6a3a18" } };
 function throwNade(ctx, ray) {
@@ -1136,7 +1136,7 @@ function tirRecoil(ctx, m, dt, now) {
   const RF = RIFLES.m4, H = RF.HIP; dt = Math.min(dt ?? 0.016, 0.05);
   const t = (now - (m.tirShotAt ?? -1e9)) / 70; // a shot's kick by its age, the same at any frame rate: up in 70 ms, settled by ~0.4 s
   const k = t >= 0 && t < 6 ? 0.75 * t * Math.exp(1 - t) : 0, br = Math.sin(now / 900) * 0.004, side = m.tirSide ?? 0;
-  gun.feetPosition = { attach: "camera", x: H.x + k * side * 0.01, y: H.y + k * 0.03 + br, depth: Math.max(0.065, H.depth - k * 0.22), fov: 52 };
+  gun.feetPosition = { attach: "camera", x: H.x + k * side * 0.01, y: H.y + k * 0.03 + br + (m.mvpHid ? -4 : 0), depth: Math.max(0.065, H.depth - k * 0.22), fov: 52 };
   gun.rotation = { yaw: HIP_ROT.yaw - k * side * 6, pitch: HIP_ROT.pitch + k * 9 + br * 60, roll: HIP_ROT.roll - k * side * 5 };
 }
 function tirFree(ctx, m) {
@@ -1338,7 +1338,7 @@ export function update(ctx, dt) {
     if (!inLobby(ctx) && !s.dead && s.weapon && (s.mag ?? 1) <= 0 && (s.reserve ?? 1) <= 0 && !s.reloading) swapWeapon(ctx);
     // the show is the camera's alone: the rifle in my eye and its arms step off screen for those 7 s (creator, 2026-11-30)
     const show = !!(mv && now - mv.at < 7000);
-    const vmIds = show ? [m.gunId, m.armT, m.handId, m.rArmId, m.magId, m.knifeId].filter(Boolean) : [], vmKey = vmIds.join(","); if (show && s.dbgMvp !== vmKey + '|' + (ctx.self.hidden ?? []).length) s.dbgMvp = vmKey + '|' + (ctx.self.hidden ?? []).length;
+    const vmIds = show ? [m.gunId, m.armT, m.handId, m.rArmId, m.magId, m.knifeId].filter(Boolean) : [], vmKey = vmIds.join(",");
     if ((m.mvpHid ?? "") !== vmKey) { // my screen hides the viewmodel while the show runs, and gives it back after
       const old = (m.mvpHid ?? "").split(",").filter(Boolean);
       ctx.self.hidden = [...(ctx.self.hidden ?? []).filter((h) => !old.includes(h)), ...vmIds]; m.mvpHid = vmKey;
