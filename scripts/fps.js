@@ -1322,6 +1322,7 @@ export function update(ctx, dt) {
     for (const id of [m.gunId, m.armT, m.handId, m.magId, m.rArmId, m.knifeId]) if (id && ctx.getObject(id)) ctx.destroy(id);
     m.gunId = m.armT = m.handId = m.magId = m.rArmId = m.knifeId = null;
     if (s.dead) { s.dead = false; s.hp = C.hp; }
+    if (ctx.self.ragdoll) { ctx.self.ragdoll = null; m.hubArmed = false; } // back from a lost raid: on his feet, not lying on the mark
     // СТОЙКА В БУНКЕРЕ (creator 2026-11-30: «нормальную стойку, оружие в руках, как на скриншотах»): the rifle at low ready across his chest
     const tg = ctx.getObject(ctx.self.id + "/gun");
     if (tg && !m.hubArmed) { m.hubArmed = true; const w = s.mr?.kit?.gun && !["pm", "glock"].includes(s.mr.kit.gun) ? s.mr.kit.gun : "m4";
