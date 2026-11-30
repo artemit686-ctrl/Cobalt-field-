@@ -1410,7 +1410,7 @@ export function update(ctx, dt) {
   { const hid = !!s.holstered; if (hid || m.holsterHid) { for (const id of [m.gunId, m.armT, m.handId, m.magId, m.rArmId]) { const o = id && ctx.getObject(id); if (o && o.visible === hid) o.visible = !hid; } m.holsterHid = hid; } // УБРАНО: the first-person gun and arms put away too
   }
   { // CONFLICT ZONE: third person in the raid: the eye's rifle and arms go, the soldier's own rifle shows in his hands
-    const tpv = !!(s.raid?.at && !s.scoped && !s.ads && !s.dead && isRaid(ctx)); // ПРИЦЕЛ: first person down the sights (creator 2026-11-30)
+    const tpv = !!(s.raid?.at && !s.scoped && !(s.ads && (s.weapon === "sniper" || s.weapon === "ksvk")) && !s.dead && isRaid(ctx)); // ПРИЦЕЛ (creator 2026-11-30 «прицеливание у винтовок без первого лица, только снайперки от первого»): rifles aim over the shoulder, СВД/АВП down the scope
     if (!!s.tpv !== tpv) s.tpv = tpv; // camera.js reads it: the eye over the shoulder
     { // ХОДЬБА ЛИЦОМ ВПЕРЁД (creator 2026-11-30: «бежал туда куда ведёт джойстик, а то ... ходит и бегает боком»): over the shoulder the body
       // faces its walk; a shot (or ~0.8 s after one) turns it to the crosshair. Elsewhere it keeps facing the camera
