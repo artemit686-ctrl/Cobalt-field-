@@ -250,7 +250,7 @@ def apron():
           22, "STRD", 0, .01, .236, .196)                                                     # belt
     lathe(m, [(.97, .0, 1 / 6, True), (1.0, -.04, 2 / 6, True), (1.06, -.1, 3 / 6, True), (1.14, -.26, 4 / 6, True),
               (1.1, -.27, .7, False), (.9, -.24, .72, False), (.9, .0, .15, False), (.97, .0, 1 / 6, True)],
-          22, "FAB", 0, .0, .262, .225, 1, pillow(8, .03))                                    # padded hip skirt under the belt
+          22, "FAB", 0, .0, .292, .25, 1, pillow(8, .03))                                    # padded hip skirt under the belt
     rbox(m, (0, .035, .21), (.032, .026, .008), "MET", (1, 1, 1), .004, 1.0)                  # buckle
     rbox(m, (0, -.03, .212), (.14, .07, .016), "MOLLE", (4, 3, 1), .01, 2.0, .006)            # apron: three shingled plates
     rbox(m, (0, -.14, .206), (.12, .055, .014), "FABP", (4, 2, 1), .01, 2.0, .006)
@@ -275,13 +275,13 @@ def fore():
     return m
 def thigh():
     m = M()
-    lathe(m, tube_prof(-.06, .47, .145, .115, 1 / 6, 3, .013, 2, .006), 14, "FAB", 0, .01, 1, 1, .75, pillow(6, .009))
+    lathe(m, tube_prof(-.06, .5, .15, .118, 1 / 6, 3, .013, 2, .006), 14, "FAB", 0, .01, 1, 1, .75, pillow(6, .009))
     for y in (.09, .29): band(m, y, .026, .146 - y * .07, .113 - y * .07, 14, 0, .01)
     buckle(m, .103, .14, .01); buckle(m, .303, .126, .01)
     return m
 def shin():
     m = M()
-    sq(m, (0, -.01, .075), .118, .115, .095, .75, .75, 12, 8, "PLAS")                             # hard knee cup
+    sq(m, (0, -.02, .07), .132, .135, .11, .75, .75, 12, 8, "PLAS")                             # hard knee cup
     ys = [-.08, .08, .18, .27, .34, .41]; rs = [.108, .093, .087, .087, .091, .099]
     prof = [(r, y, k / 5 * .9, False) for k, (r, y) in enumerate(zip(rs, ys))]
     prof += [(.095, .422, .95, False), (.087, .412, 1, False), (.078, .065, .02, False), (.087, .051, .01, False), prof[0]]
