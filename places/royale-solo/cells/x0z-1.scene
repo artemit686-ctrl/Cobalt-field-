@@ -1,11 +1,42 @@
 # spawn-scene v2 yaml x0z-1
+mr-loot-mr-out-1:
+  overrides:
+    feetPosition: {x: 11.35, y: 0.15, z: -111.6}
+    rotation: {yaw: 90}
+  template: templates/mr-loot.js#safe
+mr-loot-mr-out-2:
+  overrides:
+    feetPosition: {x: 11.35, y: 3.2, z: -111.4}
+    rotation: {yaw: 90}
+  template: templates/mr-loot.js#crate
+mr-loot-mr-out-3:
+  overrides:
+    feetPosition: {x: -12, y: 0.2, z: -111.35}
+    rotation: {yaw: 0}
+  template: templates/mr-loot.js#cabinet
+mr-loot-mr-out-4:
+  overrides:
+    feetPosition: {x: -12.6, y: 0.2, z: -116.4}
+    rotation: {yaw: 180}
+  template: templates/mr-loot.js#medbox
+mr-loot-mr-out-5:
+  overrides:
+    feetPosition: {x: -9, y: 0, z: -121}
+    rotation: {yaw: 0}
+  template: templates/mr-loot.js#weaponbox
+mr-loot-mr-out-6:
+  overrides:
+    feetPosition: {x: -8, y: 0, z: -109.5}
+    rotation: {yaw: 90}
+  template: templates/mr-loot.js#crate
 mr-out-site:
+  children: [{children: [{feetPosition: {x: -0.5, y: 2.6, z: 0.5}, id: lamp1, light: {color: "#ffd9a0", distance: 7, intensity: 2.2, kind: point}}, {feetPosition: {x: -0.5, y: 5.6, z: 1}, id: lamp2, light: {color: "#ffd9a0", distance: 6, intensity: 1.6, kind: point}}, {feetPosition: {x: 1.6, y: 7.45, z: -3}, id: search, light: {aim: forward, angle: 14, color: "#eef2ff", distance: 45, intensity: 30, kind: spot, penumbra: 0.5}, rotation: {pitch: -12, yaw: 20}}], feetPosition: {x: 9, y: 0, z: -12}, id: post, material: {pbr: true}, physics: static, primitive: {kind: scripted, params: {kind: guardpost}, script: scripts/gen/royale-mr-out.js}, rotation: {yaw: 90}, tags: [building]}, {children: [{feetPosition: {x: 0, y: 2.3, z: 0}, id: lamp, light: {color: "#ffe0b0", distance: 6, intensity: 1.5, kind: point}}], feetPosition: {x: -12, y: 0, z: -14}, id: office, material: {pbr: true}, physics: static, primitive: {kind: scripted, params: {color: oklch(0.6 0.06 150), kind: container}, script: scripts/gen/royale-mr-out.js}, rotation: {yaw: -90}, tags: [building]}, {feetPosition: {x: -15, y: 0, z: -25}, id: truck1, material: {pbr: true}, physics: static, primitive: {kind: scripted, params: {kind: truck, seed: 1}, script: scripts/gen/royale-mr-out.js}, rotation: {yaw: 30}, tags: [cover-hard], visibleRange: {max: 120}}, {feetPosition: {x: 17, y: 0, z: 8}, id: truck2, material: {pbr: true}, physics: static, primitive: {kind: scripted, params: {kind: truck, seed: 2}, script: scripts/gen/royale-mr-out.js}, rotation: {yaw: -100}, tags: [cover-hard], visibleRange: {max: 120}}, {feetPosition: {x: -4.3, y: 3.2, z: -8}, id: gatelamp, light: {color: "#ffcf8a", distance: 10, intensity: 2.5, kind: point}}, {feetPosition: {x: -7.3, y: 2, z: -9.08}, id: sign, rotation: {yaw: 180}, vector: "<svg viewBox='0 0 280 120' width='2.8m'><rect x='4' y='4' width='272' height='112' fill='#d8d2c0' stroke='#9c2a20' stroke-width='8'/><text x='140' y='52' font-family='display' font-size='40' fill='#9c2a20' text-anchor='middle'>СТОЙ!</text><text x='140' y='92' font-family='sans-serif' font-size='22' fill='#2a2522' text-anchor='middle'>ПРОХОД ЗАПРЕЩЁН</text></svg>"}]
   feetPosition: {x: 0, y: 0, z: -100}
   id: mr-out-site
-  material: {kind: scripted, script: engine/blueprint}
-  physics: none
-  primitive: {depth: 60, height: 10, kind: box, width: 60}
-  tags: [blueprint]
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: checkpoint}, script: scripts/gen/royale-mr-out.js}
+  tags: [mr-out, building]
 mr-out-wall-0-2:
   feetPosition: {x: -55.5, y: 6.922022259589965, z: -148}
   id: mr-out-wall-0-2
