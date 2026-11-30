@@ -1303,7 +1303,6 @@ export function update(ctx, dt) {
   }
   { // METRO ROYALE: third person in the raid: the eye's rifle and arms go, the soldier's own rifle shows in his hands
     const tpv = !!(s.raid?.at && !s.scoped && !s.dead && isRaid(ctx));
-    if (s.raid && now >= (m.tpvLog ?? 0)) { m.tpvLog = now + 3000; ctx.log("tpv", tpv, !!s.raid?.at, s.scoped, s.dead, isRaid(ctx), ctx.place.mintedFrom, ctx.place.id); }
     if (!!s.tpv !== tpv) s.tpv = tpv; // camera.js reads it: the eye over the shoulder
     if (tpv !== !!m.tpvOn || (tpv && now >= (m.tpvAt ?? 0))) { m.tpvOn = tpv; m.tpvAt = now + 500;
       for (const id of [m.gunId, m.armT, m.handId, m.magId, m.rArmId]) { const o = id && ctx.getObject(id); if (o && o.visible !== !tpv) o.visible = !tpv; }
@@ -1356,7 +1355,7 @@ export function update(ctx, dt) {
     // ПАТРОНЫ КОНЧИЛИСЬ (creator, 2026-11-30): a gun with nothing left in mag or pouch hands over to the next one by itself
     if (!inLobby(ctx) && !s.dead && s.weapon && (s.mag ?? 1) <= 0 && (s.reserve ?? 1) <= 0 && !s.reloading) swapWeapon(ctx);
     // the show is the camera's alone: the rifle in my eye and its arms step off screen for those 7 s (creator, 2026-11-30)
-    const show = !!(mv && now - mv.at < 7000);
+    const show = !!(mv && now - mv.at < 7000) || !!s.tpv; // METRO ROYALE: third person hides them the same way
     const vmIds = show ? [m.gunId, m.armT, m.handId, m.rArmId, m.magId, m.knifeId].filter(Boolean) : [], vmKey = vmIds.join(",");
     if (show) { for (const id of vmIds) { const o = ctx.getObject(id); if (o && o.visible !== false) o.visible = false; } m.mvpHid = vmKey; } // every frame while it runs: nothing re-shows it
     else if (m.mvpHid) { for (const id of m.mvpHid.split(",")) { const o = ctx.getObject(id); if (o) o.visible = true; } m.mvpHid = null; }
