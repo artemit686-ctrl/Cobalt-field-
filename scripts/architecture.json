@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "basedOnSpecVersion": 1165,
-  "updatedAt": "2026-11-30T18:29:22.527Z",
+  "basedOnSpecVersion": 1168,
+  "updatedAt": "2026-11-30T18:37:45.939Z",
   "summary": "Cobalt Field is a first-person team shooter built around a shared metro lobby, shared combat maps, ephemeral solo bot arenas and a firing range. scripts/fps.js owns player combat, movement and travel; scripts/referee.js and scripts/bots.js run matches, while CONFLICT ZONE links a party-shared bunker and raid to each player's market account, with squadmates able to transfer metro-cash.",
   "scriptPaths": [],
   "places": [
@@ -87,10 +87,10 @@
   "migrationNotes": [
     "scripts/lib/body.js selects by ctx.place.mintedFrom ?? ctx.place.id: only lobby, royale-hub and royale-solo retain SPETSNAZ; every other place gets HEAVY. Keep those exact place ids aligned with solo-instance metadata.",
     "templates/player.js still initially declares spetsnaz; fps.js performs local model replacement during update and skips it when s.benchModel is set. Bots and range targets call the shared selector/model constant instead.",
-    "CONFLICT ZONE profile is player.state.mr; active run is player.state.raid and temporary session state is player.session.mr. Keep market account separate from place.state referee match state; gifts arrive through the targeted mrGift ear into the recipient's own account.",
+    "CONFLICT ZONE profile is player.state.mr; active run is player.state.raid and temporary session state is player.session.mr. Keep market account separate from place.state referee match state; gifts arrive through the targeted mrGift ear interface.",
     "Both Royale places use party instances (solo when alone), up to four; bunker squad ordering/slots and the raidGo follow stamp connect invitation, hub and raid transitions; trade targets another player currently in the bunker.",
-    "scripts/lib/anims.js gait pace is metres per second; humanoid-locomotion selects clips and owns crouch offsets. PRONE/PRONE_CRAWL are weight-8 full-body overrides on anim.prone; fps.js clears that channel while its SP combat stance runs.",
+    "scripts/lib/anims.js gait pace is metres per second; humanoid-locomotion selects clips and owns crouch offsets. PRONE/PRONE_CRAWL are weight-8 full-body overrides on anim.prone; fps.js clears that channel while its SP combat stance runs. fps.js SP_FACE is currently 0: the eased standing camera-yaw follow applies no extra idle-facing offset.",
     "templates/player.js chest gun transform and scripts/lib/hold.js GUN_BONE must stay aligned (Spine2, yaw 171.6°, pitch 1.5°); Royale terrain/data locations and lootReach also stay coordinated in royale.yml."
   ],
-  "basedOnManifest": "15fe72a84fd42fccefc16626c57e0aba6b1f982ec57e5f6cb3cb808f0a18f4cc"
+  "basedOnManifest": "189e88b91cde05e2c1950789b06ba649d7b661818449c071d5c17e44672b4e7e"
 }
