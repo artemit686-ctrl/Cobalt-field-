@@ -501,7 +501,7 @@ function swapWeapon(ctx) {
 }
 // her picks: 0.8 s a swap, the guns trade at 0.36 s with the hand at the shoulder
 const SWAP_MS = 900, SWAP_MID = 420;
-const GUN_FIT = 5; // raise when a gun's fit in the hand or on the back changes
+const GUN_FIT = 6; // raise when a gun's fit in the hand or on the back changes
 // creator 2026-11-30 «сделать заметнее взмах руки»: a big over-the-shoulder reach, the chest turning into it
 const REACH = { duration: SWAP_MS / 1000, tracks: {
   RightShoulder: { roll: [[0, 0], [0.42, -35], [0.9, 0]] },
