@@ -1040,6 +1040,16 @@ function tirKit(ctx, m) {
     m.handId = m.gunId; m.rArmId = m.magId = null; m.rig = true; m.clip = "idle"; m.vm = "tir";
   }
 }
+// ТИР: the same spring the fight's rifle kicks on: back into the shoulder, muzzle up, a little to the side, settling in ~0.2 s
+function tirRecoil(ctx, m, dt, now) {
+  const gun = m.gunId && ctx.getObject(m.gunId); if (!gun) return;
+  const RF = RIFLES.m4, H = RF.HIP; dt = Math.min(dt ?? 0.016, 0.05);
+  m.tirKick ??= 0; m.tirKickV ??= 0;
+  m.tirKickV += (-260 * m.tirKick - 22 * m.tirKickV) * dt; m.tirKick += m.tirKickV * dt;
+  const k = m.tirKick, br = Math.sin(now / 900) * 0.004, side = m.tirSide ?? 0;
+  gun.feetPosition = { attach: "camera", x: H.x + k * side * 0.01, y: H.y + k * 0.03 + br, depth: Math.max(0.065, H.depth - k * 0.22), fov: 52 };
+  gun.rotation = { yaw: HIP_ROT.yaw - k * side * 6, pitch: HIP_ROT.pitch + k * 9 + br * 60, roll: HIP_ROT.roll - k * side * 5 };
+}
 function tirFree(ctx, m) {
   for (const id of m.tirWalls ?? []) if (ctx.getObject(id)) ctx.destroy(id);
   m.tirWalls = null;
@@ -1048,6 +1058,7 @@ function tirShot(ctx, input) {
   const s = ctx.self.state, now = ctx.now(), m = g(ctx);
   if (now < (m.tirNext ?? 0)) return; m.tirNext = now + 260;
   ctx.emit("playSound", { clip: GUN_SND.m4 ?? TIR_POP, position: ctx.self.feetPosition, volume: (GUN_VOL.m4 ?? 1) * 0.6, pitch: (GUN_PITCH.m4 ?? 1) * (0.97 + ctx.random() * 0.06), maxDistance: 60 });
+  m.tirKickV = (m.tirKickV ?? 0) + 9; m.tirSide = ctx.random() * 2 - 1;
   if (m.gunId) ctx.emit("fx", { position: ctx.self.feetPosition, attachTo: m.gunId, script: MUZZLE, params: { dir: { x: 0, y: 0, z: -1 } } }, { audience: { player: ctx.self.id } });
   ctx.emit("cameraPunch", { direction: { x: 0, y: 0.2, z: -1 }, intensity: 0.08 }, { audience: { player: ctx.self.id } });
   const ray = getInputRay(ctx, input); if (!ray) return;
@@ -1236,7 +1247,7 @@ export function update(ctx, dt) {
     }
   }
   if (inLobby(ctx)) { // no rifle in the eye, none on the body, hands free
-    if (s.tir) tirKit(ctx, m); else { // ТИР: the M4 in hands and the box around you only while a round runs (creator's ask, 2026-11-30)
+    if (s.tir) { tirKit(ctx, m); tirRecoil(ctx, m, dt, now); } else { // ТИР: the M4 in hands and the box around you only while a round runs (creator's ask, 2026-11-30)
       if (m.tirWalls) tirFree(ctx, m);
       for (const id of [m.gunId, m.handId, m.magId, m.rArmId]) if (id && ctx.getObject(id)) ctx.destroy(id); m.gunId = m.handId = m.magId = m.rArmId = null;
       const tp = ctx.getObject(ctx.self.id + "/gun"); if (tp && tp.visible !== false) tp.visible = false;
