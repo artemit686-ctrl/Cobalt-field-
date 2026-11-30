@@ -1,4 +1,13 @@
 # spawn-scene v2 yaml x-1z-1
+mr-out-car-8:
+  feetPosition: {x: -67.7, y: 0, z: -73.7}
+  id: mr-out-car-8
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: car, seed: 18}, script: scripts/gen/royale-mr-out.js}
+  rotation: {yaw: 52}
+  tags: [mr-out, car]
+  visibleRange: {max: 90}
 mr-out-tower-0:
   feetPosition: {x: -70, y: 2.0935649822233353, z: -145.4}
   id: mr-out-tower-0

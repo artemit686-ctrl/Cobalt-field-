@@ -7,6 +7,15 @@ mr-out-breach:
   physics: static
   primitive: {kind: scripted, params: {kind: breach}, script: scripts/gen/royale-mr-out.js}
   tags: [mr-exit, mr-out]
+mr-out-car-7:
+  feetPosition: {x: 73.7, y: 1.21, z: 67.7}
+  id: mr-out-car-7
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: car, seed: 17}, script: scripts/gen/royale-mr-out.js}
+  rotation: {yaw: 228}
+  tags: [mr-out, car]
+  visibleRange: {max: 90}
 mr-out-wall-1-6:
   feetPosition: {x: 92.5, y: 5.247309292257307, z: 148}
   id: mr-out-wall-1-6

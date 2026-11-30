@@ -6,6 +6,34 @@ mr-d-south:
   physics: none
   primitive: {depth: 65, height: 8, kind: box, width: 65}
   tags: [blueprint]
+mr-out-car-10:
+  feetPosition: {x: -30, y: -0.05, z: 96}
+  id: mr-out-car-10
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: car, seed: 20}, script: scripts/gen/royale-mr-out.js}
+  rotation: {yaw: 104}
+  tags: [mr-out, car]
+  visibleRange: {max: 90}
+mr-out-car-3:
+  feetPosition: {x: 4.6, y: -0.05, z: 120}
+  id: mr-out-car-3
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: car, seed: 13}, script: scripts/gen/royale-mr-out.js}
+  rotation: {yaw: -4}
+  tags: [mr-out, car]
+  visibleRange: {max: 90}
+mr-out-insert-3:
+  children: [{feetPosition: {x: 2.2, y: 0.6, z: -1.5}, id: fire, light: {color: "#ff9a4a", distance: 6, intensity: 1.4, kind: point}}]
+  feetPosition: {x: -40, y: 0, z: 135}
+  id: mr-out-insert-3
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: camp, v: 2}, script: scripts/gen/royale-mr-out.js}
+  rotation: {yaw: 20}
+  tags: [mr-out, mr-insert]
+  visibleRange: {max: 90}
 mr-out-tower-3:
   feetPosition: {x: 60, y: 6.334827365837011, z: 145.4}
   id: mr-out-tower-3

@@ -6,6 +6,25 @@ mr-d-west:
   physics: none
   primitive: {depth: 55, height: 8, kind: box, width: 55}
   tags: [blueprint]
+mr-out-car-6:
+  feetPosition: {x: -128, y: 0.55, z: -4.4}
+  id: mr-out-car-6
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: car, seed: 16}, script: scripts/gen/royale-mr-out.js}
+  rotation: {yaw: 80}
+  tags: [mr-out, car]
+  visibleRange: {max: 90}
+mr-out-insert-1:
+  children: [{feetPosition: {x: 2.2, y: 0.6, z: -1.5}, id: fire, light: {color: "#ff9a4a", distance: 6, intensity: 1.4, kind: point}}]
+  feetPosition: {x: -130, y: 0, z: -60}
+  id: mr-out-insert-1
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: camp, v: 0}, script: scripts/gen/royale-mr-out.js}
+  rotation: {yaw: 60}
+  tags: [mr-out, mr-insert]
+  visibleRange: {max: 90}
 mr-out-tower-4:
   feetPosition: {x: -145.4, y: 2.4616103289417315, z: 40}
   id: mr-out-tower-4

@@ -6,6 +6,25 @@ mr-d-east:
   physics: none
   primitive: {depth: 70, height: 16, kind: box, width: 70}
   tags: [blueprint]
+mr-out-car-9:
+  feetPosition: {x: 99, y: -0.05, z: -16}
+  id: mr-out-car-9
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: car, seed: 19}, script: scripts/gen/royale-mr-out.js}
+  rotation: {yaw: 172}
+  tags: [mr-out, car]
+  visibleRange: {max: 90}
+mr-out-insert-2:
+  children: []
+  feetPosition: {x: 130, y: 0, z: 40}
+  id: mr-out-insert-2
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: camp, v: 1}, script: scripts/gen/royale-mr-out.js}
+  rotation: {yaw: -100}
+  tags: [mr-out, mr-insert]
+  visibleRange: {max: 90}
 mr-out-tower-5:
   feetPosition: {x: 145.4, y: 2.480242380289835, z: -40}
   id: mr-out-tower-5
