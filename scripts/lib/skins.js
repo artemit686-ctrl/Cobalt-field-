@@ -14,7 +14,7 @@ export const SKIN_ORDER = ["neon", "inferno", "gold", "jade", "ocean", "candy"];
 const METAL = /^(M4_D|steel|steel_worn|steel_blued|steel_tenifer|Barrely-Dark|DarkPlastic(\.\d+)?|DarkerPlastic)$/;
 const POLY = /^(polymer.*|plum_polymer|Wood|bakelite.*|paint_white|paint_red)$/;
 const SLOTS = {
-  m4: ["M4_D"], ak74: ["steel", "steel_worn", "plum_polymer", "polymer_black"], mp5: ["steel", "steel_worn", "polymer_black"],
+  m4: ["M4_D", "weapon_rif_m4a4"], ksvk: ["weapon_snip_awp"], ak74: ["steel", "steel_worn", "plum_polymer", "polymer_black"], mp5: ["steel", "steel_worn", "polymer_black"],
   saiga: ["steel", "steel_worn", "polymer_black"], val: ["steel", "steel_worn", "polymer_black"], bizon: ["steel", "steel_worn", "polymer_black"], svd: ["steel", "steel_worn", "Wood", "polymer_black"], aps: ["steel", "steel_worn", "bakelite", "bakelite_check"], glock: ["steel_tenifer", "steel_worn", "polymer", "polymer_edge", "polymer_stippled"],
   pm: ["steel_blued", "steel_worn", "bakelite_checkered", "bakelite_worn", "bakelite_smooth"], sniper: ["DarkPlastic", "Barrely-Dark", "Wood", "DarkPlastic.002", "DarkerPlastic", "DarkPlastic.003"],
 };
