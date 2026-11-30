@@ -312,7 +312,7 @@ def build(name, m, mirror=False):
     ob = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(ob); me.materials.append(mat)
     for o in bpy.context.scene.objects: o.select_set(False)
     ob.select_set(True); bpy.context.view_layer.objects.active = ob
-    bpy.ops.export_scene.gltf(filepath=f"{OUT}/{name}.glb", use_selection=True, export_format="GLB", export_apply=True, export_yup=True)
+    bpy.ops.export_scene.gltf(filepath=f"{OUT}/{name}.glb", use_selection=True, export_format="GLB", export_apply=True, export_yup=True, export_image_format="JPEG", export_jpeg_quality=88)
     tris = sum(len(p.vertices) - 2 for p in me.polygons); print("PIECE", name, tris); bpy.data.objects.remove(ob)
     return tris
 tot = 0
