@@ -1342,11 +1342,16 @@ export function update(ctx, dt) {
       showWeapon(ctx, ctx.self.id, w, null); tg.attachment = HUB_GUN.attachment; tg.feetPosition = HUB_GUN.feetPosition; tg.rotation = HUB_GUN.rotation; tg.visible = true; // rides the chest bone: sways with him (creator 2026-11-30)
       ctx.self.bones = holdBones(ctx.self.id, {}, w, true); ctx.self.anim.emote = null; m.tpWeapon = null; }
     { const yw = 180 + (s.hubYaw ?? 0); if (m.hubYawShown !== yw) { m.hubYawShown = yw; ctx.self.rotation = { yaw: yw }; } } // ⟲ the drag in the bunker turns him
-    if (!ctx.self.anim.hubPose) ctx.self.anim.hubPose = { clip: "cdn/clip-idle-loop.glb", loop: "loop", weight: 6, blendIn: 0.3 }; // a calm stand over the aiming idle: square to the camera, not bladed
+    if (m.hubPoseV !== 2) { m.hubPoseV = 2; // ДЫХАНИЕ (creator 2026-11-30: «не колыхался сильно, лёгкое шевеление и дыхание»): the idle held on one frame, a slow breath laid over it
+      ctx.self.anim.hubPose = { clip: "cdn/clip-idle-loop.glb", loop: "loop", weight: 6, blendIn: 0.3, speed: 0, time: 0.4 };
+      ctx.self.anim.hubBreath = { blend: "additive", weight: 1, loop: "loop", clip: { duration: 4.2, tracks: { // her picks: ~4 s a breath, a degree or two
+        Spine1: { pitch: [[0, 0], [1.8, -1.2], [4.2, 0]] }, Spine2: { pitch: [[0, 0], [1.8, -1.6], [4.2, 0]] },
+        LeftShoulder: { roll: [[0, 0], [1.8, 1.2], [4.2, 0]] }, RightShoulder: { roll: [[0, 0], [1.8, -1.2], [4.2, 0]] },
+        Head: { yaw: [[0, 0], [1.4, 1.5], [3, -1], [4.2, 0]], pitch: [[0, 0], [1.8, 0.8], [4.2, 0]] } } } }; } // a calm stand over the aiming idle: square to the camera, not bladed
     return;
   }
   if (m.hubArmed) { m.hubArmed = false; const tg = ctx.getObject(ctx.self.id + "/gun"); // out of the bunker: the rifle goes back on the chest bone
-    if (tg) { tg.attachment = GUN_BONE.attachment; tg.feetPosition = GUN_BONE.feetPosition; tg.rotation = GUN_BONE.rotation; } ctx.self.bones = null; ctx.self.anim.hubPose = null; m.tirArmed = false; m.tpWeapon = null; }
+    if (tg) { tg.attachment = GUN_BONE.attachment; tg.feetPosition = GUN_BONE.feetPosition; tg.rotation = GUN_BONE.rotation; } ctx.self.bones = null; ctx.self.anim.hubPose = null; ctx.self.anim.hubBreath = null; m.hubPoseV = 0; m.tirArmed = false; m.tpWeapon = null; }
   if (inLobby(ctx) && now >= (m.mrAt ?? 0)) { m.mrAt = now + 300; const f = ctx.self.feetPosition, near = f.x > MR_BOOTH.x0 && f.x < MR_BOOTH.x1 && Math.abs(f.z - MR_BOOTH.z) < MR_BOOTH.half; if (!!s.nearMR !== near) s.nearMR = near; if (!near && s.mrMenu && !s.mrStay) s.mrMenu = null; }
   if (!inLobby(ctx) && s.menu === false) {
     if (now >= (m.stabChk ?? 0)) { m.stabChk = now + 200; const t = !s.dead && !s.downed ? behindOf(ctx, s) : null; if ((s.stabTarget ?? null) !== (t?.id ?? null)) s.stabTarget = t?.id ?? null; }
