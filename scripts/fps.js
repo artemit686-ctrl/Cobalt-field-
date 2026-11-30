@@ -1670,7 +1670,8 @@ function tpvAim(ctx, s, m, now) {
   if (Math.abs(ey) > AIM.dead) m.aimT = Math.max(-AIM.yawMax, Math.min(AIM.yawMax, (m.aimT ?? 0) + ey * AIM.gain));
   if (Math.abs(ep) > AIM.dead && !run) m.aimP = Math.max(-AIM.pitchMax, Math.min(AIM.pitchMax, (m.aimP ?? 0) - ep * AIM.gain));
   if (run) m.aimP = 0;
-  { const pinned = Math.abs(m.aimP ?? 0) >= AIM.pitchMax - 0.5 || Math.abs(m.aimT ?? 0) >= AIM.yawMax - 0.5; m.aimPin = pinned ? (m.aimPin ?? 0) + 1 : 0; if (m.aimPin > 6) { m.aimT = 0; m.aimP = 0; m.aimPin = 0; } } // stuck on a limit ~1 s: the read is wrong for this gun, stand square instead of bending
+  { const pinned = Math.abs(m.aimP ?? 0) >= AIM.pitchMax - 0.5 || Math.abs(m.aimT ?? 0) >= AIM.yawMax - 0.5; m.aimPin = pinned ? (m.aimPin ?? 0) + 1 : 0; if (m.aimPin > 6) { (m.aimOpen ??= {})[s.weapon] = true; m.aimPin = 0; } }
+  if (m.aimOpen?.[s.weapon]) { m.aimT = 0; m.aimP = run ? 0 : Math.round(-tp * 0.5); } // this gun's barrel read is untrustworthy: no chase, the spine follows the camera's pitch gently // stuck on a limit ~1 s: the read is wrong for this gun, stand square instead of bending
   const T = m.aimT ?? 0, blade = run ? 0 : (TPV_BLADE[s.weapon] ?? 0), chest = Math.round(Math.max(-AIM.chestMax, Math.min(AIM.chestMax, T * 0.5 - blade))), hips = Math.round(T - chest), P = Math.round(m.aimP ?? 0);
   if (Bn.Hips?.yaw !== hips) Bn.Hips = { ...(Bn.Hips || {}), yaw: hips };
   if (Bn.Spine02?.yaw !== chest) Bn.Spine02 = { ...(Bn.Spine02 || {}), yaw: chest };
