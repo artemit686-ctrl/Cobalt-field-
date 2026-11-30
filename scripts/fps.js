@@ -1330,7 +1330,7 @@ export function update(ctx, dt) {
         const gm = tpv && walking, b = ctx.self.bones;
         if (b && gm !== !!m.gaitLegs) { m.gaitLegs = gm; const st = stanceFor(s.weapon);
           for (const k of ["LeftUpLeg", "RightUpLeg", "Hips", "Spine2"]) { const q = b[k] ?? b["mixamorig:" + k] ? (b[k] ? k : "mixamorig:" + k) : null; if (!q) continue;
-            b[q] = gm ? { ...b[q], roll: 0, pitch: 0, yaw: 0 } : { ...b[q], roll: st[k]?.roll ?? 0, pitch: st[k]?.pitch ?? (b[q].pitch ?? 0), yaw: st[k]?.yaw ?? 0 }; } }
+            const keepPitch = s.crouch && /UpLeg|Spine2/.test(k); /* the crouch owns the thighs' and chest's pitch (creator 2026-11-30 «кривит»: knees at 100° under upright thighs) */ b[q] = gm ? { ...b[q], roll: 0, pitch: keepPitch ? b[q].pitch : 0, yaw: 0 } : { ...b[q], roll: st[k]?.roll ?? 0, pitch: keepPitch ? b[q].pitch : (st[k]?.pitch ?? (b[q].pitch ?? 0)), yaw: st[k]?.yaw ?? 0 }; } }
       }
       const rev = !!(tpv && back); // legs step backwards while backing up, not a moonwalk
       void rev; // the reversed-legs write left the walk clip at full weight while standing: removed
