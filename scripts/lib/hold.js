@@ -34,9 +34,18 @@ export const handsFor = (weapon) => HANDS[weapon] ?? HANDS.m4;
 export const handReach = (id, side, off) => side === "R"
   ? { reach: { to: { object: id + "/gun", offset: off }, pole: { object: id, offset: { x: 0.7, y: 0.6, z: 0.3 } } } } // on the pistol grip
   : { reach: { to: { object: id + "/gun", offset: off }, pole: { object: id, offset: { x: -0.6, y: 0.2, z: -0.1 } } } }; // palm up under the handguard
+// СТОЙКА ПОД КАЖДЫЙ СТВОЛ (creator 2026-11-30: «к каждому оружию своя стойка»): her picks, degrees on top of the base stance
+const KIND = { pm: "pistol", glock: "pistol", aps: "pistol", pkm: "mg", sniper: "sniper", ksvk: "sniper", svd: "sniper", saiga: "shotgun", obrez: "shotgun" };
+const POSE = {
+  pistol:  { Hips: { yaw: 0 }, Spine2: { yaw: 0, pitch: 4 }, LeftUpLeg: { roll: -2 }, RightUpLeg: { roll: 2 } },              // square to the target, arms out
+  mg:      { Hips: { yaw: -22 }, Spine2: { yaw: 18, pitch: -8 }, LeftUpLeg: { roll: -8, pitch: -6 }, RightUpLeg: { roll: 8, pitch: 6 } }, // wide feet, leaning back against the weight
+  sniper:  { Hips: { yaw: -28 }, Spine2: { yaw: 24, pitch: 4 }, LeftUpLeg: { roll: -4 }, RightUpLeg: { roll: 4 } },              // bladed, cheek down on the stock
+  shotgun: { Hips: { yaw: -18 }, Spine2: { yaw: 14, pitch: 9 }, LeftUpLeg: { roll: -5, pitch: -8 }, RightUpLeg: { roll: 5, pitch: 4 } }, // weight forward, ready for the kick
+};
+export const stanceFor = (weapon) => { const P = POSE[KIND[weapon]]; if (!P) return STANCE; const o = { ...STANCE }; for (const pre of ["", "mixamorig:"]) for (const [b, v] of Object.entries(P)) o[pre + b] = { ...(STANCE[pre + b] ?? {}), ...v }; return o; };
 export function holdBones(id, extra = {}, weapon) {
   const h = handsFor(weapon);
-  return { ...CURL, ...STANCE, ...extra, RightHand: handReach(id, "R", h.R), LeftHand: handReach(id, "L", h.L) };
+  return { ...CURL, ...stanceFor(weapon), ...extra, RightHand: handReach(id, "R", h.R), LeftHand: handReach(id, "L", h.L) };
 }
 // the same rifles the first-person eye holds (creator's ask): the M4 (origin at the grip) and the sniper, its stock wrist moved onto the grip
 export const M4_MODEL = "/cdn/value.818edfb3581bf350108ed92c160e810affc930258d876d49f0a90eb923dce168.glb";
@@ -54,5 +63,5 @@ export function showWeapon(ctx, bodyId, weapon, skin) {
   g.primitive = null; g.model = skinned(weapon === "sniper" ? SNIPER_TP : weapon === "ak74" ? AK_TP : PISTOL_TP[weapon] ?? LONG_TP[weapon] ?? M4_MODEL, weapon, skin);
   if (mag) mag.visible = weapon === "m4";
   const body = ctx.getObject(bodyId), h = handsFor(weapon);
-  if (body?.bones?.RightHand?.reach) { const b = body.bones; b.RightHand = handReach(bodyId, "R", h.R); if (!body.state?.crouch) b.LeftHand = handReach(bodyId, "L", h.L); } // the hands follow the gun they now hold
+  if (body?.bones?.RightHand?.reach) { const b = body.bones; const st = stanceFor(weapon); for (const k of Object.keys(st)) if (!/^(mixamorig:)?(Spine2)$/.test(k) || !b[k]?.roll) b[k] = { ...(b[k] ?? {}), ...st[k] }; b.RightHand = handReach(bodyId, "R", h.R); if (!body.state?.crouch) b.LeftHand = handReach(bodyId, "L", h.L); } // the hands follow the gun they now hold
 }
