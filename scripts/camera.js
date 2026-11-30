@@ -24,7 +24,7 @@ export function update(ctx, dt) {
     ctx.self.rotation = { yaw: Math.atan2(-dx, -dz) * RAD, pitch: Math.atan2(dy, Math.hypot(dx, dz)) * RAD }
     return
   }
-  const goal = st.dead ? 0.45 : st.crouch ? 1.05 : CAMERA.eyeHeight ?? 1.6
+  const goal = st.dead ? 0.45 : st.downed ? 0.5 : st.crouch ? 1.05 : CAMERA.eyeHeight ?? 1.6
   c.eye = (c.eye ?? goal) + (goal - (c.eye ?? goal)) * Math.min(1, dt * 10)
   // КАМЕРА СМЕРТИ (creator's ask, 2026-11-29): the look freezes where you last looked; the eye drifts back and up
   // behind the thrown body (its hips bone, wherever the ragdoll carries it), still facing that frozen way

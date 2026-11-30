@@ -602,6 +602,7 @@ function ggUp(ctx) {
 }
 function respawn(ctx) {
   if (ctx.self.state.spec) ctx.self.state.spec = null;
+  if (ctx.self.state.downed) ctx.self.state.downed = null; ctx.self.state.rev = 0;
   const s = ctx.self.state, m = g(ctx);
   ctx.self.feetPosition = spawnPoint(ctx, s.team);
   ctx.self.velocity = { x: 0, y: 0, z: 0 };
@@ -927,12 +928,13 @@ export function onInput(ctx, input) {
     if (s.sprint || input.pressed.jump || s.reloading && false) ln = 0;
     if ((s.lean ?? 0) !== ln) s.lean = ln;
   }
-  if (input.pressed.crouch && !s.flying) s.crouch = !s.crouch;
-  if (input.pressed.jump && s.crouch) s.crouch = false;
+  if (input.pressed.crouch && !s.flying && !s.downed) s.crouch = !s.crouch;
+  if (input.pressed.jump && s.crouch && !s.downed) s.crouch = false;
   if (input.pressed.inspect && !s.reloading && !m.adsOn && !s.scoped) { m.inspectAt = now; m.inspectW = s.weapon; ctx.emit("playSound", { clip: SND.swap, position: ctx.self.feetPosition, volume: 0.35, pitch: 1.15 }, { audience: { player: ctx.self.id } }); }
   if (m.inspectAt && (input.pressed.fire || input.pressed.reload || input.held.aim || input.pressed.swap || input.held.nade || s.reloading || m.inspectW !== s.weapon)) m.inspectAt = null; // anything you do ends the look
   if (input.pressed.reload) startReload(ctx);
   if (!warm && (P.phase !== "live" || now < (P.freezeUntil ?? 0))) return; // the buy freeze: no shots yet
+  if (s.downed) return; // РАНЕН: no shots from the floor
   const W = stats(s), sniper = SCOPED(s.weapon), semi = sniper || s.weapon === "obrez";
   if (!(semi ? input.pressed.fire : input.held.fire) || s.reloading || now < (m.nextShotAt ?? 0) || now < (m.cycleUntil ?? 0)) return;
   if (s.mag <= 0) {
@@ -1244,6 +1246,28 @@ export function update(ctx, dt) {
     for (const id in lit) if (!now[id]) { ctx.emit("highlightClear", { target: id }, me); delete lit[id]; }
   }
   if (s.infAmmo && !s.dead && s.mag < stats(s).mag) { s.mag = stats(s).mag; s.reloading = false; } // console: infammo
+  // РАНЕН (creator's pick #22): a body shot that would kill, with a living person on your side, drops you to the floor
+  // instead: you crawl, can't fire, bleed out in 15 s; a teammate holding ИСПОЛЬЗОВАТЬ beside you for 3 s stands you up at 30
+  const DOWN = { bleedMs: 15000, reviveMs: 3000, reach: 1.8, hp: 30 }; // her picks
+  if (!s.dead && !s.downed && (s.hp ?? C.hp) <= 0 && !s.lastBy?.head && now - (s.upAt ?? -1e9) > 4000 && !inLobby(ctx) && s.team && (ctx.place.players ?? []).some((p) => p.id !== ctx.self.id && p.state?.team === s.team && !p.state.dead && !p.state.downed)) {
+    s.downed = { at: now }; s.hp = 1; s.crouch = true; s.ads = false; m.adsOn = false; s.reloading = false; s.rev = 0;
+    ctx.emit("screenShake", { intensity: 0.35, duration: 0.2 }, { audience: { player: ctx.self.id } });
+    ctx.emit("playSound", { clip: SND.flesh, position: ctx.self.feetPosition, volume: 0.8, pitch: 0.8 });
+  }
+  if (s.downed && !s.dead) {
+    if ((s.rev ?? 0) >= 1) { s.downed = null; s.rev = 0; s.hp = DOWN.hp; s.crouch = false; s.upAt = now; s.hitAt = now; }
+    else if (now - s.downed.at > DOWN.bleedMs) { s.downed = null; s.hp = 0; }
+    else { if (!s.crouch) s.crouch = true; const v = ctx.self.velocity; ctx.self.velocity = { x: v.x * 0.35, y: v.y, z: v.z * 0.35 }; if (s.hp > 1) s.hp = 1; }
+  }
+  if (s.dead && s.downed) s.downed = null;
+  // ПОДНЯТЬ: a downed teammate within reach shows the button; held, my machine fills his bar 4× a second
+  if (!s.dead && !s.downed && now >= (m.revAt ?? 0)) {
+    m.revAt = now + 250; const f = ctx.self.feetPosition;
+    const d = (ctx.place.players ?? []).find((p) => p.id !== ctx.self.id && p.state?.downed && p.state.team === s.team && !p.state.dead && Math.hypot(p.feetPosition.x - f.x, p.feetPosition.z - f.z) < DOWN.reach);
+    const nd = d ? { id: d.id, name: d.displayName ?? "Игрок" } : null;
+    if ((s.nearDowned?.id ?? null) !== (nd?.id ?? null)) s.nearDowned = nd;
+    if (d && s.use) { const t = ctx.getObject(d.id); if (t) { t.state.rev = Math.min(1, (t.state.rev ?? 0) + 0.25 / (DOWN.reviveMs / 1000)); if (t.state.rev >= 1) gainXp(ctx, 25, "поднял напарника"); } }
+  }
   // death and the quick way back
   if (!s.dead && (s.hp ?? C.hp) <= 0) {
     s.streak = 0; s.use = false; s.dead = true; s.deaths = (s.deaths ?? 0) + 1; s.killedBy = s.lastBy ?? null; s.deadAt = now; s.ads = false; s.reloading = false;
@@ -1283,7 +1307,7 @@ export function update(ctx, dt) {
   // the scope: once the eye is down the tube, the rifle leaves the picture and the HUD draws the glass
   const scoped = SCOPED(s.weapon) && m.adsOn && m.ads > 0.85 && !s.reloading;
   if (!!s.scoped !== scoped) s.scoped = scoped;
-  if (s.hp < C.hp && now - (s.hitAt ?? 0) > C.regenDelayMs && now - (m.regenAt ?? 0) > 250) { m.regenAt = now; s.hp = Math.min(C.hp, s.hp + C.regenPerSec / 4); }
+  if (!s.downed && s.hp < C.hp && now - (s.hitAt ?? 0) > C.regenDelayMs && now - (m.regenAt ?? 0) > 250) { m.regenAt = now; s.hp = Math.min(C.hp, s.hp + C.regenPerSec / 4); }
   // hurt: a pulse that rises as you bleed
   const hurt = Math.max(0, (70 - s.hp) / 70) * 0.32 + (now - (s.hitAt ?? -1e9) < 220 ? 0.14 : 0);
   if (Math.abs((m.vig ?? 0) - hurt) > 0.01) { m.vig = hurt; ctx.self.vignette = hurt; }
