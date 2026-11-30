@@ -396,8 +396,8 @@ function renderHud(ctx, player) {
       ${[-3, -2, -1, 1, 2, 3].map((i) => `<div style="position:absolute;left:calc(50% + ${i * 4}vh - 2px);top:calc(50% - 2px);width:4px;height:4px;border-radius:50%;background:#000"></div><div style="position:absolute;top:calc(50% + ${i * 4}vh - 2px);left:calc(50% - 2px);width:4px;height:4px;border-radius:50%;background:#000"></div>`).join("")}
       <div style="position:absolute;left:50%;top:50%;width:3px;height:3px;margin:-1px;background:#e0302a;border-radius:50%"></div></div>`;
   // crosshair (hidden on the red dot), hitmarker
-  if (!s.ads && !s.dead) {
-    const g = 7, l = 7;
+  if ((!s.ads || s.tpv) && !s.dead) { // over the shoulder the cross stays on aim too, tighter (creator 2026-11-30 «мушку верни в прицеливании винтовок»)
+    const g = s.ads ? 4 : 7, l = s.ads ? 6 : 7;
     h += `<div style="position:absolute;left:50%;top:50%;width:0;height:0">
       ${[[0, -1], [0, 1], [-1, 0], [1, 0]].map(([x, y]) => `<div style="position:absolute;background:#f3ead8;box-shadow:0 0 2px #000;${x ? `width:${l}px;height:2px;top:-1px;left:${x > 0 ? g : -g - l}px` : `width:2px;height:${l}px;left:-1px;top:${y > 0 ? g : -g - l}px`}"></div>`).join("")}
       <div style="position:absolute;left:-1px;top:-1px;width:2px;height:2px;background:#f3ead8"></div></div>`;
