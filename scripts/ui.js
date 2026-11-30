@@ -480,13 +480,13 @@ function renderHud(ctx, player) {
   return h + waitBanner + `</div>`;
 }
 // ---- ЗАКЛАДКА: money, armor, grenades and the shop (shop.yml) ----
-const CAT = [["ПИСТОЛЕТЫ", ["pm", "glock"]], ["ОРУЖИЕ", ["obrez", "mp5", "saiga", "ak74", "m4", "pkm", "sniper", "ksvk"]], ["СНАРЯЖЕНИЕ", ["vest", "helmet", "kit"]], ["ГРАНАТЫ", ["flash", "smoke", "he", "molly"]]];
+const CAT = [["ПИСТОЛЕТЫ", ["pm", "glock"]], ["ОРУЖИЕ", ["obrez", "mp5", "saiga", "ak74", "m4", "pkm", "sniper", "ksvk"]], ["СНАРЯЖЕНИЕ", ["vest", "helmet", "kit"]], ["ОБВЕСЫ · на оружие в руках", ["sup", "grip", "dot"]], ["ГРАНАТЫ", ["flash", "smoke", "he", "molly"]]];
 const NADE_ICON = { he: "💣", flash: "💥", smoke: "💨", molly: "🔥" };
 function econHud(ctx, P, s, now) {
   const buyLeft = P.phase === "live" && P.buyUntil ? Math.max(0, Math.ceil((P.buyUntil - now) / 1000)) : 0, money = s.money ?? 0;
   let h = `<div style="position:absolute;left:12px;bottom:124px;background:#1a160fcc;border:1px solid #c8b08a55;padding:5px 10px;min-width:170px;display:flex;justify-content:space-between;align-items:center">
     <span style="font-size:20px;font-weight:900;color:#8fe08a">$${money}</span>
-    <span style="font-size:12px">${s.kit ? "✂ " : ""}${(s.armor ?? 0) > 0 ? `${s.helmet ? "⛑" : "🦺"} ${Math.round(s.armor)}` : `<span style="opacity:.5">без брони</span>`}</span></div>`;
+    <span style="font-size:12px">${Object.keys(s.att?.[s.weapon] ?? {}).map((a) => SHOP.items[a]?.icon ?? "").join("")}${s.kit ? "✂ " : ""}${(s.armor ?? 0) > 0 ? `${s.helmet ? "⛑" : "🦺"} ${Math.round(s.armor)}` : `<span style="opacity:.5">без брони</span>`}</span></div>`;
   const have = ["he", "flash", "smoke", "molly"].filter((k) => s.nades?.[k] > 0);
   if (have.length) h += `<button onclick="sendAction('nadesel')" style="pointer-events:auto;position:absolute;left:12px;bottom:90px;background:#1a160fcc;border:1px solid #c8b08a55;color:#f3ead8;font-family:inherit;padding:4px 8px;display:flex;gap:8px;font-size:15px">${have.map((k) => `<span style="opacity:${s.nadeSel === k ? 1 : 0.45};${s.nadeSel === k ? "border-bottom:2px solid #ffd27a" : ""}">${NADE_ICON[k]}${s.nades[k] > 1 ? `×${s.nades[k]}` : ""}</span>`).join("")}<span class="mm-key" style="font-size:10px;opacity:.6">4 · G</span></button>`;
   // ГРАНАТА tapped: a little window of the four, above the button; a tap picks and shuts it
@@ -499,7 +499,7 @@ function econHud(ctx, P, s, now) {
   if (frz) h += `<div style="position:absolute;left:50%;top:${s.shop ? 6 : 26}%;transform:translateX(-50%);text-align:center;pointer-events:none"><div style="font-size:12px;letter-spacing:4px;color:#8fe08a">ЗАКУПКА</div><div style="font-size:${s.shop ? 26 : 44}px;font-weight:900;line-height:1">${frz}</div><div style="font-size:12px;opacity:.8">раунд начнётся через ${frz} с</div></div>`;
   if (buyLeft > 0 && !s.shop && !s.dead && !frz) h += `<div style="position:absolute;left:50%;top:84px;transform:translateX(-50%);font-size:12px;letter-spacing:1px;background:#000a;padding:3px 10px;color:#8fe08a">ЗАКУПКА ЕЩЁ ${buyLeft} с · <span class="mm-key">B</span><span class="tpad" style="display:inline">кнопка ЗАКУП</span></div>`;
   if (!s.shop || buyLeft <= 0 || s.dead) return h;
-  const own = (k) => (k === "kit" && (s.kit || s.team !== "blue")) || (SHOP.items[k].kind === "weapon" && s.owned?.includes(k)) || (k === "vest" && (s.armor ?? 0) >= 100) || (k === "helmet" && s.helmet && (s.armor ?? 0) >= 100) || (SHOP.items[k].kind === "nade" && (s.nades?.[k] ?? 0) >= SHOP.items[k].max);
+  const own = (k) => (SHOP.items[k].kind === "att" && !!s.att?.[s.weapon]?.[k]) || (k === "kit" && (s.kit || s.team !== "blue")) || (SHOP.items[k].kind === "weapon" && s.owned?.includes(k)) || (k === "vest" && (s.armor ?? 0) >= 100) || (k === "helmet" && s.helmet && (s.armor ?? 0) >= 100) || (SHOP.items[k].kind === "nade" && (s.nades?.[k] ?? 0) >= SHOP.items[k].max);
   const price = (k) => (k === "helmet" && (s.armor ?? 0) >= 100 && !s.helmet ? SHOP.items.helmet.price - SHOP.items.vest.price : SHOP.items[k].price);
   h += `<div data-interactive style="pointer-events:auto;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#120f0af2;border:2px solid #c8b08a;padding:min(14px,2vh) 16px;width:min(620px,78vw);max-height:84vh;overflow:auto;font-family:inherit">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><div style="font-size:min(20px,3.6vh);font-weight:900;letter-spacing:3px">ЗАКУПКА</div>

@@ -400,7 +400,7 @@ function swapWeapon(ctx) {
 const kit = (ctx) => ctx.place.state?.mode === "bomb" && Array.isArray(ctx.self.state.owned);
 const BUY_SND = "cdn/moodboard-realistic-gritty/sfx-gun-shop-purchase-cash-click-and-gear-rattle.mp3";
 const NADES = ["he", "flash", "smoke", "molly"];
-function freshKit(s) { s.owned = [SHOP.pistol[s.team] ?? "pm"]; s.armor = 0; s.helmet = false; s.kit = false; s.nades = {}; s.nadeSel = null; }
+function freshKit(s) { s.owned = [SHOP.pistol[s.team] ?? "pm"]; s.armor = 0; s.helmet = false; s.kit = false; s.att = {}; s.nades = {}; s.nadeSel = null; }
 function gainXp(ctx, n, why) { // ЗВАНИЯ: experience, and the rank-up moment when it crosses a line
   const s = ctx.self.state, before = rankOf(s.xp ?? 0);
   s.xp = (s.xp ?? 0) + n;
@@ -433,7 +433,7 @@ function buy(ctx, k) {
   const nades = s.nades ?? {}, total = Object.values(nades).reduce((a, b) => a + b, 0);
   let price = it.price;
   if (k === "helmet" && (s.armor ?? 0) >= 100 && !s.helmet) price = it.price - SHOP.items.vest.price; // the vest you wear counts
-  const no = (s.money ?? 0) < price || (it.kind === "weapon" && s.owned.includes(k)) || (k === "vest" && (s.armor ?? 0) >= 100) || (k === "helmet" && s.helmet && (s.armor ?? 0) >= 100) || (it.kind === "nade" && ((nades[k] ?? 0) >= it.max || total >= 4)) || (it.kind === "gear" && (s.kit || (it.side && it.side !== s.team)));
+  const no = (s.money ?? 0) < price || (it.kind === "weapon" && s.owned.includes(k)) || (k === "vest" && (s.armor ?? 0) >= 100) || (k === "helmet" && s.helmet && (s.armor ?? 0) >= 100) || (it.kind === "nade" && ((nades[k] ?? 0) >= it.max || total >= 4)) || (it.kind === "gear" && (s.kit || (it.side && it.side !== s.team))) || (it.kind === "att" && (!!s.att?.[s.weapon]?.[k] || SCOPED(s.weapon) && k === "dot"));
   if (no) { ctx.emit("playSound", { clip: SND.dry, position: ctx.self.feetPosition, volume: 0.5 }, { audience: { player: ctx.self.id } }); return; }
   pay(s, -price);
   if (it.kind === "weapon") {
@@ -445,6 +445,7 @@ function buy(ctx, k) {
     s.weapon = k; s.mag = W.mag; s.reserve = W.reserve; s.reloading = false; g(ctx).swapAt = ctx.now(); g(ctx).nextShotAt = ctx.now() + 450;
   } else if (it.kind === "armor") { s.armor = 100; if (k === "helmet") s.helmet = true; }
   else if (it.kind === "gear") s.kit = true;
+  else if (it.kind === "att") s.att = { ...(s.att ?? {}), [s.weapon]: { ...(s.att?.[s.weapon] ?? {}), [k]: 1 } };
   else { s.nades = { ...nades, [k]: (nades[k] ?? 0) + 1 }; if (!s.nadeSel || !(s.nades[s.nadeSel] > 0)) s.nadeSel = k; }
   ctx.emit("playSound", { clip: BUY_SND, position: ctx.self.feetPosition, volume: 0.7 }, { audience: { player: ctx.self.id } });
 }
@@ -945,11 +946,12 @@ export function onInput(ctx, input) {
   s.mag -= 1;
   // each gun kicks in the hands its own way (her picks): push = shove back, flip = muzzle up, snap = how fast it settles
   const KF = VM_KICK[s.weapon] ?? VM_KICK.m4;
-  m.kickV += (m.ads > 0.5 ? 6 : 10) * (sniper ? 2.6 : 1) * KF.push; m.flip = KF.flip; m.snap = KF.snap;
+  m.kickV += (m.ads > 0.5 ? 6 : 10) * (sniper ? 2.6 : 1) * KF.push * (s.att?.[s.weapon]?.grip ? 0.7 : 1); m.flip = KF.flip; m.snap = KF.snap;
   if (s.weapon === "sniper" && s.mag > 0) { m.cycleAt = now + 180; m.cycleUntil = now + 180 + C.sniper.cycleMs; m.cycleSnd = false; }
   // recoil: a punch the eye recovers from (up and to a side), plus a small climb the look keeps.
   // the side drifts: it leans one way for a few shots, then the other, never a straight line up
-  const k = (m.ads > 0.5 ? 0.55 : 1) * (sniper ? 4.5 : 1);
+  const AT = s.att?.[s.weapon] ?? {};
+  const k = (m.ads > 0.5 ? 0.55 : 1) * (sniper ? 4.5 : 1) * (AT.grip ? 0.7 : 1);
   m.drift = Math.max(-1, Math.min(1, (m.drift ?? 0) * 0.85 + (ctx.random() - 0.5) * 0.9));
   m.recP = (m.recP ?? 0) + 0.013 * k; m.recY = (m.recY ?? 0) + (m.drift * 0.0105 + (ctx.random() - 0.5) * 0.0045) * k; // creator: stronger kick on every gun (was 0.0085 / 0.007)
   m.climb = (m.climb ?? 0) + 0.0028 * k; m.climbX = (m.climbX ?? 0) + m.drift * 0.0018 * k; // was 0.0018 / 0.0012
@@ -960,7 +962,7 @@ export function onInput(ctx, input) {
   const aim = assistTarget(ctx, ray, s, m.ads > 0.5, W.range);
   const AK = s.aimAssist === "max" ? AA999 : AA;
   if (aim) { pullLook(m, ray.direction, aim, AK.track); ray.direction = aim; }
-  const spreadDeg = (m.ads > 0.5 ? W.spreadAds : W.spreadHip + (moving ? C.spreadMove : 0)) * (aim ? AK.spread : 1);
+  const spreadDeg = (m.ads > 0.5 ? W.spreadAds * (AT.dot ? 0.6 : 1) : W.spreadHip + (moving ? C.spreadMove : 0)) * (aim ? AK.spread : 1);
   const sp = (spreadDeg * Math.PI) / 180, r1 = (ctx.random() - 0.5) * 2 * sp, r2 = (ctx.random() - 0.5) * 2 * sp;
   const d0 = ray.direction, up = Math.abs(d0.y) < 0.95 ? { x: 0, y: 1, z: 0 } : { x: 1, y: 0, z: 0 };
   const rx = { x: d0.y * up.z - d0.z * up.y, y: d0.z * up.x - d0.x * up.z, z: d0.x * up.y - d0.y * up.x };
@@ -1041,7 +1043,8 @@ function indoors(ctx, m, at) {
   return m.roof;
 }
 function gunSound(ctx, s, m, at, sniper) {
-  const clip = GUN_SND[s.weapon] ?? SND.shot, vol = GUN_VOL[s.weapon] ?? 1, pitch = (GUN_PITCH[s.weapon] ?? 1) * (0.97 + ctx.random() * 0.06), maxD = sniper ? 500 : 350;
+  const sup = !!s.att?.[s.weapon]?.sup; // ГЛУШИТЕЛЬ: the ВАЛ's thump, heard 90 m, no echo
+  const clip = sup ? GUN_SND.val : GUN_SND[s.weapon] ?? SND.shot, vol = sup ? 0.7 : GUN_VOL[s.weapon] ?? 1, pitch = (sup ? (s.weapon === "pm" || s.weapon === "glock" ? 1.15 : 0.95) : GUN_PITCH[s.weapon] ?? 1) * (0.97 + ctx.random() * 0.06), maxD = sup ? 90 : sniper ? 500 : 350;
   const many = (ctx.place.players?.length ?? 1) > 1;
   if (!many) ctx.emit("playSound", { clip, position: at, volume: vol, pitch, refDistance: 8, maxDistance: maxD });
   else {
@@ -1049,7 +1052,7 @@ function gunSound(ctx, s, m, at, sniper) {
     ctx.emit("playSound", { clip, position: at, volume: vol, pitch, refDistance: 8, maxDistance: maxD }, { audience: { player: ctx.self.id } });
     for (const p of ctx.place.players) if (p.id !== ctx.self.id) ctx.emit("playSound", walled[p.id] ? { clip: MUFFLED, position: at, volume: vol * 0.75, pitch: pitch * 0.9, refDistance: 6, maxDistance: maxD * 0.6 } : { clip, position: at, volume: vol, pitch, refDistance: 8, maxDistance: maxD }, { audience: { player: p.id } });
   }
-  if (now() >= (m.tailAt ?? 0)) { m.tailAt = now() + 350; const room = indoors(ctx, m, at);
+  if (!sup && now() >= (m.tailAt ?? 0)) { m.tailAt = now() + 350; const room = indoors(ctx, m, at);
     ctx.emit("playSound", room ? { clip: ROOM_TAIL, position: at, volume: Math.min(1, (GUN_TAIL[s.weapon] ?? 0.5) + 0.25), pitch: 0.95 + ctx.random() * 0.1, refDistance: 6, maxDistance: 120 } : { clip: SND.far, position: at, volume: GUN_TAIL[s.weapon] ?? 0.5, pitch: 0.9 + ctx.random() * 0.1, refDistance: 20, maxDistance: 600 }); }
   function now() { return ctx.now(); }
 }
@@ -1074,7 +1077,7 @@ function strike(ctx, s, m, W, ray, dir, ign, sniper, now, first, pass = null) {
     const from = mz?.position ?? { x: ray.origin.x + dir.x * 0.6, y: ray.origin.y - 0.15, z: ray.origin.z + dir.z * 0.6 };
     if (first) if (m.gunId && !s.scoped) ctx.emit("fx", { position: from, attachTo: m.gunId, script: MUZZLE, params: { dir } }, { audience: { player: ctx.self.id } });
     const far = { x: ctx.self.feetPosition.x + dir.x * 0.7, y: ctx.self.feetPosition.y + 1.45, z: ctx.self.feetPosition.z + dir.z * 0.7 };
-    if (first) if ((ctx.place.players?.length ?? 1) > 1) ctx.emit("fx", { position: far, script: MUZZLE, params: { dir } }, { audience: { nearby: far, radius: 150 } }); // others' view of my muzzle: nobody else, no emit
+    if (first) if ((ctx.place.players?.length ?? 1) > 1 && !s.att?.[s.weapon]?.sup) ctx.emit("fx", { position: far, script: MUZZLE, params: { dir } }, { audience: { nearby: far, radius: 150 } }); // others' view of my muzzle: nobody else, no emit
     const dist = Math.hypot(end.x - from.x, end.y - from.y, end.z - from.z);
     ctx.emit("fx", { position: from, script: TRACER, params: { dir, life: Math.max(0.02, dist / 420) } });
     if (first) ctx.emit("cameraPunch", { direction: { x: 0, y: 0.3, z: -1 }, intensity: (m.ads > 0.5 ? 0.12 : 0.22) * (sniper ? 2.2 : 1) }, { audience: { player: ctx.self.id } });
@@ -1090,7 +1093,7 @@ function strike(ctx, s, m, W, ray, dir, ign, sniper, now, first, pass = null) {
     const rel = hit.position.y - t.feetPosition.y;
     if (t.state.crouch && rel > 1.25) { ctx.emit("fx", { position: hit.position, script: DUST, params: { normal: hit.normal ?? { x: 0, y: 1, z: 0 } } }); return; }
     if (t.state.team === s.team) return; // no friendly fire
-    const head = rel > 1.5, dmg = Math.round((head ? W.headDmg : W.dmg) * mul);
+    const head = rel > 1.5, dmg = Math.round((head ? W.headDmg : W.dmg) * mul * (s.att?.[s.weapon]?.sup ? 0.9 : 1));
     if (head) helmetHit(ctx, t, hit.position, dir);
     const was = t.state.hp ?? 100; t.state.hp = was; hurt(t, dmg, head, sniper ? 0.35 : 0);
     const kill = t.state.hp <= 0;

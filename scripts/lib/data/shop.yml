@@ -23,6 +23,10 @@ items:
   helmet: { name: БРОНЯ + ШЛЕМ,    kind: armor, price: 1000, icon: "⛑" }
   # САПЁРНЫЕ КУСАЧКИ (creator's pick #28): defenders only, the bomb comes apart in half the time; lost on death
   kit:    { name: САПЁРНЫЕ КУСАЧКИ, kind: gear, price: 400, icon: "✂", side: blue }
+  # ОБВЕСЫ (creator's pick #1): onto the gun in your hands; lost on death (her picks)
+  sup:    { name: ГЛУШИТЕЛЬ,  kind: att, price: 350, icon: "🔇" }   # quiet thump, heard 90 m, no echo, 10% less damage
+  grip:   { name: РУКОЯТКА,   kind: att, price: 250, icon: "✊" }   # 30% less kick
+  dot:    { name: КОЛЛИМАТОР, kind: att, price: 300, icon: "🔴" }   # 40% tighter at the sight
   # grenades: one of each kind, two flashes
   flash:  { name: СВЕТОШУМОВАЯ, kind: nade, price: 200, max: 2, icon: "💥" }
   smoke:  { name: ДЫМОВАЯ,      kind: nade, price: 300, max: 1, icon: "💨" }
