@@ -481,3 +481,110 @@ metro-urn-29:
   physics: static
   primitive: {kind: scripted, params: {kind: urn}, script: scripts/gen/metro-kit.js}
   tags: [metro-kit]
+tir-backstop:
+  feetPosition: {x: -31.3, y: 0, z: 0}
+  id: tir-backstop
+  material: {color: oklch(0.18 0.01 250), roughness: 0.95}
+  physics: static
+  primitive: {depth: 3.8, height: 3, kind: box, width: 0.3}
+  tags: [tir]
+tir-board:
+  feetPosition: {x: -31.1, y: 3, z: 0}
+  id: tir-board
+  material: {color: oklch(0.22 0.04 255)}
+  primitive: {depth: 2.6, height: 0.7, kind: box, width: 0.1}
+  state: {rec: 0, who: "—"}
+  ui: "<div face=\"right\" emissive class=\"w-full h-full flex flex-col items-center justify-center\" style=\"background:#0a1430;border:6px solid #c8a24a;color:#ffd27a;font-family:sans-serif\"><div style=\"font-size:150px;font-weight:900;letter-spacing:20px\">ТИР</div><div style=\"font-size:70px;color:#f3ead8\">рекорд станции {{ state.rec | default 0 }} · {{ state.who | default — }}</div></div>"
+tir-counter:
+  feetPosition: {x: -24.7, y: 0, z: 0}
+  id: tir-counter
+  material: {color: oklch(0.34 0.05 55), roughness: 0.75}
+  physics: static
+  primitive: {depth: 3.4, height: 1.05, kind: box, width: 0.5}
+  tags: [tir]
+tir-counter-top:
+  feetPosition: {x: -24.7, y: 1.05, z: 0}
+  id: tir-counter-top
+  material: {color: oklch(0.25 0.03 55), roughness: 0.5}
+  physics: static
+  primitive: {depth: 3.5, height: 0.05, kind: box, width: 0.62}
+  tags: [tir]
+tir-lamp:
+  feetPosition: {x: -28, y: 3.4, z: 0}
+  id: tir-lamp
+  light: {color: "#ffd9a0", distance: 10, intensity: 3, kind: point}
+tir-post-0:
+  feetPosition: {x: -30.6, y: 0, z: -1.4}
+  id: tir-post-0
+  material: {color: oklch(0.3 0.01 250), metalness: 0.6, roughness: 0.5}
+  physics: static
+  primitive: {depth: 0.05, height: 1.1, kind: box, width: 0.05}
+  tags: [tir]
+tir-post-1:
+  feetPosition: {x: -30.6, y: 0, z: -0.7}
+  id: tir-post-1
+  material: {color: oklch(0.3 0.01 250), metalness: 0.6, roughness: 0.5}
+  physics: static
+  primitive: {depth: 0.05, height: 1.55, kind: box, width: 0.05}
+  tags: [tir]
+tir-post-2:
+  feetPosition: {x: -30.6, y: 0, z: 0}
+  id: tir-post-2
+  material: {color: oklch(0.3 0.01 250), metalness: 0.6, roughness: 0.5}
+  physics: static
+  primitive: {depth: 0.05, height: 1.25, kind: box, width: 0.05}
+  tags: [tir]
+tir-post-3:
+  feetPosition: {x: -30.6, y: 0, z: 0.7}
+  id: tir-post-3
+  material: {color: oklch(0.3 0.01 250), metalness: 0.6, roughness: 0.5}
+  physics: static
+  primitive: {depth: 0.05, height: 1.6, kind: box, width: 0.05}
+  tags: [tir]
+tir-post-4:
+  feetPosition: {x: -30.6, y: 0, z: 1.4}
+  id: tir-post-4
+  material: {color: oklch(0.3 0.01 250), metalness: 0.6, roughness: 0.5}
+  physics: static
+  primitive: {depth: 0.05, height: 1.15, kind: box, width: 0.05}
+  tags: [tir]
+tir-target-0:
+  feetPosition: {x: -30.6, y: 1.1, z: -1.4}
+  id: tir-target-0
+  material: {texture: cdn/texture-paper-shooting-target-red-and-white-concentric-rings.png}
+  physics: static
+  primitive: {depth: 0.5, height: 0.5, kind: box, width: 0.04}
+  state: {upAt: 0}
+  tags: [tir-target]
+tir-target-1:
+  feetPosition: {x: -30.6, y: 1.55, z: -0.7}
+  id: tir-target-1
+  material: {texture: cdn/texture-paper-shooting-target-red-and-white-concentric-rings.png}
+  physics: static
+  primitive: {depth: 0.5, height: 0.5, kind: box, width: 0.04}
+  state: {upAt: 0}
+  tags: [tir-target]
+tir-target-2:
+  feetPosition: {x: -30.6, y: 1.25, z: 0}
+  id: tir-target-2
+  material: {texture: cdn/texture-paper-shooting-target-red-and-white-concentric-rings.png}
+  physics: static
+  primitive: {depth: 0.5, height: 0.5, kind: box, width: 0.04}
+  state: {upAt: 0}
+  tags: [tir-target]
+tir-target-3:
+  feetPosition: {x: -30.6, y: 1.6, z: 0.7}
+  id: tir-target-3
+  material: {texture: cdn/texture-paper-shooting-target-red-and-white-concentric-rings.png}
+  physics: static
+  primitive: {depth: 0.5, height: 0.5, kind: box, width: 0.04}
+  state: {upAt: 0}
+  tags: [tir-target]
+tir-target-4:
+  feetPosition: {x: -30.6, y: 1.15, z: 1.4}
+  id: tir-target-4
+  material: {texture: cdn/texture-paper-shooting-target-red-and-white-concentric-rings.png}
+  physics: static
+  primitive: {depth: 0.5, height: 0.5, kind: box, width: 0.04}
+  state: {upAt: 0}
+  tags: [tir-target]
