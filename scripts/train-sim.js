@@ -22,7 +22,7 @@ const SND = {
   clunk: "cdn/moodboard-realistic-gritty/sfx-heavy-metal-latch-clunk.mp3",
   warn: `/cdn/voice-calm-adult-male-metro-announcer-saying-${encodeURIComponent("Осторожно, двери закрываются!")}.mp3`,
 };
-const mem = { speed: -1, scene: null, flick: null, nextFlick: 0, use: {} };
+const MEM = {}; let mem; // per place copy: this machine may run several
 
 const sideIds = () => CARS.flatMap((_, c) => ["a", "b"].map((s) => `train-side-${c + 1}-${s}`));
 function fightersOf(ctx) {
@@ -104,6 +104,7 @@ function flicker(ctx, now, phase) {
 }
 
 export function trainTick(ctx) {
+  mem = MEM[ctx.place.id ?? "train"] ??= { speed: -1, scene: null, flick: null, nextFlick: 0, use: {} };
   const P = ctx.place.state, now = ctx.now();
   let t = P.train;
   if (!t || typeof t.at !== "number" || t.at > now + 1000) t = P.train = { phase: "cruise", at: now, speed: CRUISE, stop: 0, closing: false };
