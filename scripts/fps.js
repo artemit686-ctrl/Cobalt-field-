@@ -1338,7 +1338,7 @@ export function update(ctx, dt) {
     if (ctx.self.ragdoll) { ctx.self.ragdoll = null; m.hubArmed = false; } // back from a lost raid: on his feet, not lying on the mark
     // СТОЙКА В БУНКЕРЕ (creator 2026-11-30: «нормальную стойку, оружие в руках, как на скриншотах»): the rifle at low ready across his chest
     const tg = ctx.getObject(ctx.self.id + "/gun");
-    if (tg && !m.hubArmed) { m.hubArmed = true; const w = s.mr?.kit?.gun && !["pm", "glock"].includes(s.mr.kit.gun) ? s.mr.kit.gun : "m4";
+    if (tg && (!m.hubArmed || !tg.attachment)) { m.hubArmed = true; // a session armed before the chest-bone hold re-arms once const w = s.mr?.kit?.gun && !["pm", "glock"].includes(s.mr.kit.gun) ? s.mr.kit.gun : "m4";
       showWeapon(ctx, ctx.self.id, w, null); tg.attachment = GUN_BONE.attachment; tg.feetPosition = GUN_BONE.feetPosition; tg.rotation = GUN_BONE.rotation; tg.visible = true; // rides the chest bone: sways with him (creator 2026-11-30)
       ctx.self.bones = holdBones(ctx.self.id, {}, w); ctx.self.anim.emote = null; m.tpWeapon = null; }
     { const yw = 180 + (s.hubYaw ?? 0); if (m.hubYawShown !== yw) { m.hubYawShown = yw; ctx.self.rotation = { yaw: yw }; } } // ⟲ the drag in the bunker turns him
