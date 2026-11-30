@@ -10,7 +10,11 @@ const SP = { idle: "cdn/clip-sp-rifle-aiming-idle-332c914d-loop.glb", walk: "cdn
   walkBack: "cdn/clip-sp-walking-backwards-435863f2-loop.glb", runBack: "cdn/clip-sp-run-backwards-209b0108-loop.glb",
   left: "cdn/clip-sp-strafe-left-817d76ba-loop.glb", right: "cdn/clip-sp-strafe-right-badf6bb9-loop.glb",
   fire: "cdn/clip-sp-firing-rifle-80616c4f.glb", reload: "cdn/clip-sp-reloading-7b69b30a.glb", jump: "cdn/clip-sp-rifle-jump-3be9d6ac.glb",
-  hit: "cdn/clip-sp-hit-reaction-59eef6b1.glb", grenade: "cdn/clip-sp-toss-grenade-db0a6219.glb" };
+  hit: "cdn/clip-sp-hit-reaction-59eef6b1.glb", grenade: "cdn/clip-sp-toss-grenade-db0a6219.glb",
+  // ДОП ПАК (creator 2026-11-30 «держи доп анимации»): crouch and prone in the fight stance
+  crouch: "cdn/clip-sp2-idle-crouching-aiming-6945caea-loop.glb", crouchWalk: "cdn/clip-sp2-crouch-walking-eaee03e6-loop.glb", crouchBack: "cdn/clip-sp2-walk-crouching-backward-02f31e92-loop.glb", crouchFire: "cdn/clip-sp2-crouch-rapid-fire-6c3b0157-loop.glb",
+  prone: "cdn/clip-sp2-prone-idle-e8fa7f76-loop.glb", proneFire: "cdn/clip-sp2-prone-firing-rifle-0b3c361c-loop.glb", proneHit: "cdn/clip-sp2-rifle-prone-hit-reaction-bd273aed-loop.glb", proneBackStop: "cdn/clip-sp2-prone-backwards-stop-b0fe72c9.glb",
+  toProne: "cdn/clip-sp2-rifle-kneel-to-prone-bc69c31e.glb", fromProne: "cdn/clip-sp2-rifle-prone-to-kneel-e37e2d1d.glb" };
 import { holdBones, showWeapon, GUN_AT, GUN_BONE, HUB_GUN, M4_MODEL, M4_MAG, gunChild, handReach, handsFor, SNIPER_TP, AK_TP, LONG_TP, PISTOL_TP, gunPos, gunRot } from "./lib/hold.js";
 import { POSES, POSE_WORDS } from "./console-bot.js";
 // The soldier you are: the rifle on your eye (hip, red-dot ADS, recoil spring, sway, bob, reload dip),
@@ -1327,15 +1331,24 @@ export function update(ctx, dt) {
     const fwd = -(v.x ?? 0) * Math.sin(yr) - (v.z ?? 0) * Math.cos(yr), side = (v.x ?? 0) * Math.cos(yr) - (v.z ?? 0) * Math.sin(yr), sp = Math.hypot(v.x ?? 0, v.z ?? 0);
     if (ctx.self.grounded) m.spAirAt = null; else m.spAirAt ??= now;
     const air = m.spAirAt != null && now - m.spAirAt > 120;
-    const base = air ? "jump" : sp < 0.4 ? "idle" : Math.abs(side) > Math.abs(fwd) * 1.2 ? (side > 0 ? "right" : "left") : fwd >= 0 ? (sp > 3.2 ? "run" : "walk") : (sp > 3.2 ? "runBack" : "walkBack"); // her picks: 3.2 m/s splits walk from run
-    if (base !== m.spBase) { m.spBase = base; ctx.self.anim.spBase = { clip: SP[base], loop: base === "jump" ? "once" : "loop", weight: 1, blendIn: 0.2, clampWhenFinished: base === "jump" }; }
+    const pr = !!s.prone && !s.dead, cr = !pr && !!s.crouch && !s.dead;
+    if (pr !== !!m.spProne) { const was = m.spProne != null; m.spProne = pr; if (was) { m.spTransUntil = now + 1100; ctx.self.anim.spTrans = { clip: pr ? SP.toProne : SP.fromProne, loop: "once", weight: 9, blend: "override", blendIn: 0.15, speed: 1.8, clampWhenFinished: true }; } } // lie down / get up: the pack's kneel↔prone, played at 1.8× so the press answers fast (her pick)
+    if (m.spTransUntil && now >= m.spTransUntil) { m.spTransUntil = null; ctx.self.anim.spTrans = null; }
+    const crawl = pr && sp > 0.3;
+    if (!!ctx.self.anim.prone !== crawl) ctx.self.anim.prone = crawl ? { clip: "cdn/clip-sp2-prone-idle-e8fa7f76-loop.glb", weight: 0 } && null : null; // locomotion's own prone channel stays off under the pack
+    const base = pr ? (crawl ? "crawl" : "prone") : cr ? (sp < 0.4 ? "crouch" : fwd >= 0 || Math.abs(side) > Math.abs(fwd) ? "crouchWalk" : "crouchBack")
+      : air ? "jump" : sp < 0.4 ? "idle" : Math.abs(side) > Math.abs(fwd) * 1.2 ? (side > 0 ? "right" : "left") : fwd >= 0 ? (sp > 3.2 ? "run" : "walk") : (sp > 3.2 ? "runBack" : "walkBack"); // her picks: 3.2 m/s splits walk from run
+    if (base !== m.spBase) { m.spBase = base; ctx.self.anim.spBase = base === "crawl" ? { clip: PRONE_CRAWL.clip, loop: "loop", weight: 1, blendIn: 0.25 } : { clip: SP[base], loop: base === "jump" ? "once" : "loop", weight: 1, blendIn: 0.2, clampWhenFinished: base === "jump" }; } // the pack has no forward crawl: the authored crawl carries it
+    if (pr && (s.hp ?? 100) < (m.spHp ?? s.hp ?? 100) && now >= (m.spTransUntil ?? 0)) { ctx.self.anim.spHit = { clip: SP.proneHit, loop: "once", weight: 5, blendIn: 0.05 }; m.spHitUntil = now + 600; }
+    m.spHp = s.hp; if (m.spHitUntil && now >= m.spHitUntil) { m.spHitUntil = null; ctx.self.anim.spHit = null; }
     if (s.reloading && now >= (m.reloadUntil ?? 0)) { const need = stats(s).mag - s.mag, take = Math.min(need, s.reserve); s.mag += take; s.reserve -= take; s.reloading = false; }
     const rel = !!s.reloading;
     if (rel !== m.spRel) { m.spRel = rel; ctx.self.anim.spReload = rel ? { clip: SP.reload, loop: "once", weight: 6, blendIn: 0.15, speed: 3.3 / ((m.reloadMs ?? C.reloadMs) / 1000), mask: { from: "Spine" } } : null; }
     const firing = !rel && now < (m.nextShotAt ?? 0) + 250;
-    if (firing !== !!m.fbxFiring) { m.fbxFiring = firing; ctx.self.anim.spFire = firing ? { clip: SP.fire, loop: "loop", weight: 4, blendIn: 0.05, mask: { from: "Spine" } } : null; }
+    const fireClip = pr ? SP.proneFire : cr ? SP.crouchFire : SP.fire;
+    if (firing !== !!m.fbxFiring || (firing && fireClip !== m.fbxFiring)) { m.fbxFiring = firing ? fireClip : false; ctx.self.anim.spFire = firing ? { clip: fireClip, loop: "loop", weight: 4, blendIn: 0.05, mask: { from: "Spine" } } : null; } // prone and crouch fire with their own pack clips
     } // no early return: the raid camera, clock, suit and bag below run under the pack stance too (creator 2026-11-30: the raid was stuck loading, then first person)
-  if (m.holdPosed && !(s.tpose === "hold" && !inLobby(ctx) && !isHub(ctx))) { m.holdPosed = null; m.fbxFiring = false; m.gunHold = null; m.gunHoldW = null; ctx.self.anim.spBase = null; ctx.self.anim.spFire = null; ctx.self.anim.spReload = null; m.spBase = null; m.spRel = false; const tg = ctx.getObject(ctx.self.id + "/gun"); if (tg) tg.attachment = { ...GUN_BONE.attachment }; m.backW = undefined; m.tpWeapon = null; const calm = inLobby(ctx); for (const k of ["gun", "backgun"]) { const o = ctx.getObject(ctx.self.id + "/" + k); if (o) o.visible = !calm; } }
+  if (m.holdPosed && !(s.tpose === "hold" && !inLobby(ctx) && !isHub(ctx))) { m.holdPosed = null; m.fbxFiring = false; m.gunHold = null; m.gunHoldW = null; ctx.self.anim.spBase = null; ctx.self.anim.spFire = null; ctx.self.anim.spReload = null; ctx.self.anim.spTrans = null; ctx.self.anim.spHit = null; m.spProne = null; m.spBase = null; m.spRel = false; const tg = ctx.getObject(ctx.self.id + "/gun"); if (tg) tg.attachment = { ...GUN_BONE.attachment }; m.backW = undefined; m.tpWeapon = null; const calm = inLobby(ctx); for (const k of ["gun", "backgun"]) { const o = ctx.getObject(ctx.self.id + "/" + k); if (o) o.visible = !calm; } }
   // ТРЕЙЛЕР: while Savi's film camera flies (state.film, set only on her tester), the first-person gun and arms hide
   // ТУРНИРНАЯ КАМЕРА (creator's ask, 2026-11-29): a director page (state.director, set only on Savi's filming page) hides its gun the same way
   const filming = !!(s.film || s.director);
