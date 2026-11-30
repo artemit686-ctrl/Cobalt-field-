@@ -37,7 +37,7 @@ const OWN_AT = { walk: 0.35, run: 2.6, sprint: 6.6 }
 const OWN_EXTRA = ['walkBack', 'turnStep', 'crouchWalk', 'runBack']
 const CROUCH_LH = { x: 0.12, y: 0.09, z: -0.2 } // the crouched left hand on the M4's handguard, in the gun's frame (creator-tuned 2026-11-29: up, right, forward)
 const crouchLH = (w) => { const L = handsFor(w).L, M = handsFor('m4').L; return { x: +(L.x + CROUCH_LH.x - M.x).toFixed(3), y: +(L.y + CROUCH_LH.y - M.y).toFixed(3), z: +(L.z + CROUCH_LH.z - M.z).toFixed(3) } } // every gun keeps the creator's crouch nudge, from its own handguard
-const CROUCH_BEND = { thighL: -68, thighR: -52, knee: 100, lean: 8, drop: 0.45 } // drop: measured, the bent boots stood 0.45 m off the floor
+const CROUCH_BEND = { thighL: -84, thighR: -6, knee: 100, kneeL: 88, kneeR: 98, lean: 8, drop: 0.45 } // creator 2026-11-30 «присяд кривой»: a PUBG kneel, left foot planted ahead, right knee on the ground // drop: measured, the bent boots stood 0.45 m off the floor
 
 // The body's own word, else the world's default.
 function turnTo(ctx) {
@@ -438,7 +438,7 @@ export function update(ctx, dt) {
       const b = ctx.self.bones
       for (const side of ['Left', 'Right']) {
         b[side + 'UpLeg'] = { ...(b[side + 'UpLeg'] || {}), pitch: bend ? bend[side === 'Left' ? 'thighL' : 'thighR'] : 0 }
-        b[side + 'Leg'] = { ...(b[side + 'Leg'] || {}), pitch: bend ? bend.knee : 0 }
+        b[side + 'Leg'] = { ...(b[side + 'Leg'] || {}), pitch: bend ? (bend['knee' + side[0]] ?? bend.knee) : 0 }
       }
       b.Spine2 = { ...(b.Spine2 || {}), pitch: bend ? bend.lean : 0 }
       b.Hips = { ...(b.Hips || {}), y: bend ? -bend.drop : 0 } // the body sinks onto the bent legs
