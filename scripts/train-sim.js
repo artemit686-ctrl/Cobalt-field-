@@ -4,6 +4,10 @@
 // Gangway doors open for a fighter within 2 m; holding ИСПОЛЬЗОВАТЬ 1 s within 1.6 m jams one shut for 20 s.
 // One car's lamp flickers every few seconds while cruising. State: place.state.train, place.state.trainDoors.
 import { animate } from "builtin/tween";
+import { isSolo } from "./lib/match.js";
+// the offline copy names its pieces "<id>-s" (the depo-solo pattern); a child is "<root>-s/<child>"
+const sfx = (ctx) => (isSolo(ctx) ? "-s" : "");
+const O = (ctx, root, child) => ctx.getObject(root + sfx(ctx) + (child ? "/" + child : ""));
 
 const CARS = [-54, -32.4, -10.8, 10.8, 32.4, 54];
 const GAPS = [-43.2, -21.6, 0, 21.6, 43.2];
@@ -28,22 +32,22 @@ function fightersOf(ctx) {
   return out;
 }
 function setRig(ctx, v) {
-  const rig = ctx.getObject("tunnel-rig"); if (!rig) return;
+  const rig = O(ctx, "tunnel-rig"); if (!rig) return;
   const z0 = (((rig.feetPosition?.z ?? 0) % 10) + 10) % 10; // ribs every 10 m: any offset is the same picture
   if (v > 0) animate(ctx, rig, { "feetPosition.z": [z0, z0 + 10] }, { duration: 10 / v, easing: "linear", loop: true });
   else animate(ctx, rig, { "feetPosition.z": z0 }, { duration: 0.3, easing: "easeOutQuad" });
 }
 function setScene(ctx, station, stop) { // idempotent: the platform, the +x wall, the side doors, the east rings
-  const plat = ctx.getObject("train-platform"), wall = ctx.getObject("tunnel-wall-e"), ribsE = ctx.getObject("tunnel-rig/ribs-e");
+  const plat = O(ctx, "train-platform"), wall = O(ctx, "tunnel-wall-e"), ribsE = O(ctx, "tunnel-rig", "ribs-e");
   if (plat) {
     plat.feetPosition = { x: 0, y: station ? 0 : HIDE_Y, z: 0 }; plat.visible = station;
-    for (const k of ["lamp-1", "lamp-2"]) { const l = ctx.getObject(`train-platform/${k}`); if (l?.light) l.light = { ...l.light, intensity: station ? 2.2 : 0 }; }
-    if (station) for (const k of ["sign-1", "sign-2", "sign-3"]) { const s = ctx.getObject(`train-platform/${k}`); if (s) s.state.name = NAMES[stop % 2]; }
+    for (const k of ["lamp-1", "lamp-2"]) { const l = O(ctx, "train-platform", k); if (l?.light) l.light = { ...l.light, intensity: station ? 2.2 : 0 }; }
+    if (station) for (const k of ["sign-1", "sign-2", "sign-3"]) { const s = O(ctx, "train-platform", k); if (s) s.state.name = NAMES[stop % 2]; }
   }
   if (wall) { wall.feetPosition = { x: 0, y: station ? HIDE_Y : 0, z: 0 }; wall.visible = !station; }
   if (ribsE) ribsE.visible = !station;
   for (const id of sideIds()) {
-    const d = ctx.getObject(id); if (!d) continue;
+    const d = O(ctx, id); if (!d) continue;
     const z0 = d.state.z0 ?? d.feetPosition.z; d.state.z0 = z0;
     animate(ctx, d, { "feetPosition.z": station ? z0 + SIDE_SLIDE * (d.state.dir ?? 1) : z0 }, { duration: 0.9, easing: "easeInOutCubic" });
   }
@@ -64,7 +68,7 @@ function stepSpeed(steps, el) { let v = steps[0][1]; for (const [t, s] of steps)
 function gangDoors(ctx, now, fighters) {
   const P = ctx.place.state; const jam = [...(P.trainDoors ?? GAPS.map(() => ({ jam: 0 })))]; let dirty = false;
   GAPS.forEach((gz, i) => {
-    const d = ctx.getObject(`train-door-${i + 1}`); if (!d || d.state.broken) return;
+    const d = O(ctx, `train-door-${i + 1}`); if (!d || d.state.broken) return;
     const near = (f, r) => !f.dead && f.pos.y < 2.4 && f.pos.y > -0.5 && Math.hypot(f.pos.x, f.pos.z - gz) < r;
     let jammed = (jam[i]?.jam ?? 0) > now;
     for (const f of fighters) {
@@ -96,7 +100,7 @@ function flicker(ctx, now, phase) {
   }
   if (phase !== "cruise" || now < mem.nextFlick) return;
   const c = 1 + Math.floor(ctx.random() * CARS.length);
-  mem.flick = { id: `train-car-${c}/lamp`, i: 0, seq: [0.15, LAMP * 1.1, 0.05, 0.9, 0.3] };
+  mem.flick = { id: `train-car-${c}${sfx(ctx)}/lamp`, i: 0, seq: [0.15, LAMP * 1.1, 0.05, 0.9, 0.3] };
 }
 
 export function trainTick(ctx) {
