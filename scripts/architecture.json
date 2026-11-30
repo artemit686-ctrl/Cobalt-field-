@@ -1,18 +1,18 @@
 {
   "schemaVersion": 1,
-  "basedOnSpecVersion": 1176,
-  "updatedAt": "2026-11-30T18:55:19.994Z",
-  "summary": "Cobalt Field is a first-person team shooter built around a shared metro lobby, shared combat maps, ephemeral solo bot arenas and a firing range. scripts/fps.js owns player combat, movement and travel; scripts/referee.js and scripts/bots.js run matches, while CONFLICT ZONE links a party-shared bunker and raid to each player's market account, with squadmates able to transfer metro-cash.",
+  "basedOnSpecVersion": 1178,
+  "updatedAt": "2026-11-30T19:01:40.262Z",
+  "summary": "Cobalt Field is a first-person team shooter built around a shared metro lobby, shared combat maps, ephemeral solo bot arenas and a firing range. scripts/fps.js owns player combat, movement and travel; scripts/referee.js and scripts/bots.js run matches, while CONFLICT ZONE links a party-shared bunker and raid to each player's market account and squad cash transfers.",
   "scriptPaths": [],
   "places": [
     "places/main/ and places/main-solo/ (КОМПАУНД) - stormy walled compound with buildings and cover across cells/*; solo is ephemeral.",
     "places/depo/ and places/depo-solo/ (ДЕПО) - snowy rail depot with tracks, shed, wagons, tower and yard across cells/*; solo is ephemeral.",
     "places/port/ and places/port-solo/ (ПОРТ) - night container port and quay across cells/*; solo is ephemeral.",
-    "places/village/ and places/village-solo/ (ДЕРЕВНЯ), plus places/mirage/ and places/mirage-solo/ (МИРАЖ) - autumn village and dusty-town bomb maps across cells/*; solo copies are ephemeral.",
+    "places/village/ and places/village-solo/ (ДЕРЕВНЯ), plus places/mirage/ and places/mirage-solo/ (МИРАЖ) - autumn village and dusty-town bomb maps; solo copies are ephemeral.",
     "places/train/ and places/train-solo/ (ПОЕЗД) - six-car train, platform and tunnel across cells/*; train sim runs alongside referee.",
-    "places/range-solo/ (СТРЕЛЬБИЩЕ) - firing range with target lines, dynamic props and local duel scoreboard; terrain uses scripts/terrain-range.js and range targets use the heavy CT model.",
+    "places/range-solo/ (СТРЕЛЬБИЩЕ) - firing range with target lines, dynamic props and local duel scoreboard; terrain uses scripts/terrain-range.js.",
     "places/lobby/ - shared Cobalt metro; platforms, trains, board, benches, tir and CONFLICT ZONE booth span cells/*; sim.js owns trains, boarding and weekly/tir records.",
-    "places/royale-hub/ and places/royale-solo/ (СТАРАЯ ЗОНА БЛОКАДЫ) - party instances (solo when alone), bunker menu/plinth and raid with districts, loot, raiders and exits across cells/*; terrain spans raid cells."
+    "places/royale-hub/ and places/royale-solo/ (СТАРАЯ ЗОНА БЛОКАДЫ) - party instances, bunker menu/plinth and raid with districts, loot, raiders and exits across cells/*."
   ],
   "roots": [
     "world.config.yaml - multiplayer entry at lobby, camera/player templates, arrival behavior, UI theme and configured actions/axes, including prone on z.",
@@ -47,7 +47,7 @@
   "ownership": [
     "scripts/fps.js - player combat, weapons/ammo, movement/actions, travel and progression; owns player.state.prone constraints and /backgun; updates local self.model by place unless s.benchModel is set.",
     "scripts/lib/body.js - canonical model identifiers and body selection: lobby/royale-hub/royale-solo use spetsnaz; other places use heavy CT agent.",
-    "scripts/lib/royale.js - player.state.mr account and player.state.raid run/loadout/backpack/exit progress; coordinates hub/raid transitions, party follow stamp, squad slots, searches, raid completion and mrGive/mrSent/mrGot trade records.",
+    "scripts/lib/royale.js - player.state.mr account and player.state.raid run/loadout/backpack/exit progress; coordinates hub/raid transitions, party follow stamp, squad slots, searches, raid completion and trade records.",
     "scripts/referee.js - place.state match/round phase, teams, bot seats, bomb, feed and match flow; in Royale mode solo red seats are raiders.",
     "scripts/bots.js - bot tactical memory and decisions; spawns match bots using bodyFor(ctx), with Royale raiders retaining spetsnaz in CONFLICT ZONE.",
     "scripts/lib/armor.js - damage calculation; reads standard armor plus mrArmor/mrHelmet, consumes durability and applies Royale soak.",
@@ -75,9 +75,8 @@
     "scripts/humanoid-locomotion.js and scripts/fps.js - shared fighter gait/facing and crouch/prone poses; locomotion returns for tpose and hold outside lobby/hub, but leaves gait running for hold in lobby/hub.",
     "scripts/humanoid-locomotion.js - camera-steered turns ease body rotation with speed dependent caps and reduced Spine/Spine1 yaw; idle turn-step activation ignores small twists.",
     "scripts/fps.js - Basic Shooter Pack and added SP2 clips drive combat stance; crouch/prone idle/movement, kneel↔prone transitions, hurt reactions and crouch/prone fire use state-specific clips, while forward prone crawl reuses PRONE_CRAWL.",
-    "scripts/fps.js - combat hold stance chooses pack clips from velocity, prone/crouch and airborne state; bones are cleared on entering stance and SP_TWIST=0 applies no bone yaw, leaving the authored clips unmodified (SP_FACE=0 adds no camera-heading offset).",
-    "scripts/gen/royale-c.js, royale-mr-out.js and royale-mr-d.js - procedural Old Blockade town, outskirts/perimeter and raid districts/inserts; scene params.kind selects geometry/collider.",
-    "scripts/lib/body.js - bodyFor(ctx) reuses the heavy CT model in range and combat places, but selects spetsnaz for lobby and both CONFLICT ZONE places; bots and local player share the selector."
+    "scripts/fps.js - combat stance chooses clips by velocity, prone/crouch and airborne state; SP_SQUARE applies per-base Hips/arm/chest yaw for idle, walk/run, strafes and backpedal to square chest/barrel toward camera; other bases get cleared yaw.",
+    "scripts/gen/royale-c.js, royale-mr-out.js and royale-mr-d.js - procedural Old Blockade town, outskirts/perimeter and raid districts/inserts; scene params.kind selects geometry/collider."
   ],
   "probableOrphans": [
     "scripts/gen/rifle.js - procedural third-person rifle geometry has no active caller; player/bot children use authored weapon models.",
@@ -90,8 +89,8 @@
     "templates/player.js still initially declares spetsnaz; fps.js performs local model replacement during update and skips it when s.benchModel is set. Bots and range targets call the shared selector/model constant instead.",
     "CONFLICT ZONE profile is player.state.mr; active run is player.state.raid and temporary session state is player.session.mr. Keep market account separate from place.state referee match state; gifts arrive through the targeted mrGift ear into the recipient's own account.",
     "Both Royale places use party instances (solo when alone), up to four; bunker squad ordering/slots and the raidGo follow stamp connect invitation, hub and raid transitions; trade targets another player currently in the bunker.",
-    "scripts/lib/anims.js gait pace is metres per second; humanoid-locomotion selects clips and owns crouch offsets. PRONE/PRONE_CRAWL are weight-8 full-body overrides on anim.prone; fps.js clears that channel while its SP combat stance runs. In that stance entry clears prior bones; SP_TWIST is 0 and the v4 spTwist block removes yaw overrides, so preserve the pack clip pose without adding bone twists; SP_FACE is also 0.",
-    "templates/player.js chest gun transform and scripts/lib/hold.js GUN_BONE must stay aligned (Spine2, yaw 171.6°, pitch 1.5°); Royale terrain/data locations and lootReach also stay coordinated in royale.yml."
+    "scripts/lib/anims.js gait pace is metres per second; humanoid-locomotion selects clips and owns crouch offsets. PRONE/PRONE_CRAWL are weight-8 full-body overrides on anim.prone; fps.js clears that channel while its SP combat stance runs.",
+    "templates/player.js chest gun transform and scripts/lib/hold.js GUN_BONE must stay aligned (Spine2, yaw 171.6°, pitch 1.5°); fps.js SP_SQUARE has per-base degrees for combat pose Hips/arms/Spine2 yaw, while unlisted bases remove those yaw offsets. Royale terrain/data locations and lootReach stay coordinated in royale.yml."
   ],
-  "basedOnManifest": "8a893de1ccb0d8e022ab0aaec53bb13f7aa439ae7479d9f72c6066d1795b3f62"
+  "basedOnManifest": "a0e772317150c41ff9d2e0578720f3228e0743b6aeddf99b54d9eab0bf8b5f70"
 }
