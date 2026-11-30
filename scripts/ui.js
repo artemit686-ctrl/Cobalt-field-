@@ -17,10 +17,10 @@ const PAD = {
   crouch: { icon: "/cdn/value.877c665dc90986786f79093d669c76dd1f3ae8c1f767ba5ca48bb64ac91fb0b4.png", label: "ПРИСЕД", x: 55, y: 89, d: 62 },
   sprint: { icon: "/cdn/value.04ddff2d4c060e43dede257f77de89312915180e9115a183c1fef05266bd55a1.png", label: "БЕГ", x: 67, y: 62, d: 60 },
   swap: { icon: "/cdn/value.95ee94c19548508a760f9ccfc3a8742edb63dbed1de8a0364351f1f6cc394fee.png", label: "СМЕНА", x: 91, y: 62, d: 58 },
-  mark: { label: "◆ МЕТКА", x: 67, y: 41, d: 54, txt: true }, // МЕТКИ: a press marks where you aim
-  qchat: { label: "💬 ЧАТ", x: 55, y: 44, d: 50, txt: true, tap: true }, // БЫСТРЫЙ ЧАТ: a tap opens the phrases
-  leanL: { label: "◀ ВЫГЛ", x: 8, y: 40, d: 56, txt: true }, // ВЫГЛЯДЫВАНИЕ (creator's pick #25): tap leans, tap again stands straight
-  leanR: { label: "ВЫГЛ ▶", x: 19, y: 40, d: 56, txt: true },
+  mark: { label: "◆ МЕТКА", x: 66, y: 30, d: 54, txt: true }, // МЕТКИ: a press marks where you aim
+  qchat: { label: "💬 ЧАТ", x: 55, y: 30, d: 50, txt: true, tap: true }, // БЫСТРЫЙ ЧАТ: a tap opens the phrases
+  leanL: { label: "◀ ВЫГЛ", x: 6, y: 58, d: 56, txt: true }, // ВЫГЛЯДЫВАНИЕ (creator's pick #25): tap leans, tap again stands straight
+  leanR: { label: "ВЫГЛ ▶", x: 15, y: 50, d: 56, txt: true },
   nade: { icon: "/cdn/value.ffb8cdd7350a21f6fb3b61b904015353464575cda54a589083a9a83e529d939d.png", label: "ГРАНАТА", x: 55, y: 66, d: 60, bomb: true }, // hold: the arc; let go: the throw
   inspect: { icon: "/cdn/value.7fa15b7d6bc2cbe539c03691309817e6da17a8d40907b3dee9450e411c8ecb28.png", label: "ОСМОТР", x: 44, y: 89, d: 52 },
   shop: { icon: "/cdn/value.7f75326d662d21dcaf50d20e730eadad5272f966bf0b7fa2e2efcf4ca58c0eaf.png", label: "ЗАКУП", x: 91, y: 38, d: 54, bomb: true },
