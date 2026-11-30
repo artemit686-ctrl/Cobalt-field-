@@ -80,6 +80,15 @@ containers:
   safe:      { name: Сейф,             rolls: 3, tiers: [0.00, 0.30, 0.50, 0.20], gear: 0.00 }
   raider:    { name: Рейдер,           rolls: 2, tiers: [0.60, 0.30, 0.10, 0.00], gear: 0.35, gun: 1.0 }
 
+# the solo raid's containers: poor pickings (creator 2026-11-30: «лут с ящиков плохим, а в мультиплеере солидным»); the table above is the multiplayer raid's. Her numbers
+containersSolo:
+  crate:     { name: Ящик,             rolls: 1, tiers: [0.92, 0.08, 0.00, 0.00], gear: 0.03 }
+  cabinet:   { name: Шкаф,             rolls: 1, tiers: [0.85, 0.15, 0.00, 0.00], gear: 0.02 }
+  medbox:    { name: Медицинский ящик, rolls: 1, tiers: [1.00, 0.00, 0.00, 0.00], gear: 0.00, meds: true }
+  weaponbox: { name: Оружейный ящик,   rolls: 1, tiers: [0.75, 0.25, 0.00, 0.00], gear: 0.25, gun: 0.5 }
+  safe:      { name: Сейф,             rolls: 2, tiers: [0.40, 0.50, 0.10, 0.00], gear: 0.00 }
+  raider:    { name: Рейдер,           rolls: 1, tiers: [0.85, 0.15, 0.00, 0.00], gear: 0.15, gun: 1.0 }
+
 # the map (scripts/terrain-royale.js keeps every district at y 0): exits, insertions, raider posts
 map:
   name: СТАРАЯ ЗОНА БЛОКАДЫ

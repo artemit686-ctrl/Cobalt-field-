@@ -82,7 +82,8 @@ function goRaid(ctx, mr, h) { // В РЕЙД: the loadout goes on you; it comes 
 
 // ── the raid ──
 function roll(ctx, kind) { // a container's contents, rolled once
-  const C = R.containers[kind] ?? R.containers.crate, out = [];
+  const T = /-solo$/.test(RAID_PLACE) || String(ctx.place.mintedFrom ?? ctx.place.id ?? "").endsWith("-solo") ? R.containersSolo ?? R.containers : R.containers; // solo raid: poor pickings
+  const C = T[kind] ?? T.crate, out = [];
   const byTier = [1, 2, 3, 4].map((t) => Object.keys(R.items).filter((k) => R.items[k].tier === t && (!C.meds || t > 1 || k === "meds" || k === "canned")));
   for (let i = 0; i < C.rolls; i++) {
     let r = ctx.random(), t = 0; for (; t < 3 && r > C.tiers[t]; t++) r -= C.tiers[t];
