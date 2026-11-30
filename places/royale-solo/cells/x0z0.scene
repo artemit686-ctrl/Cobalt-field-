@@ -1,4 +1,58 @@
 # spawn-scene v2 yaml x0z0
+mr-c-bench-1:
+  castShadow: false
+  feetPosition: {x: -6, y: 0.05, z: -20}
+  id: mr-c-bench-1
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: bench}, script: scripts/gen/royale-c.js}
+  rotation: {pitch: 0, roll: 0, yaw: 180}
+  visibleRange: {max: 60}
+mr-c-bench-2:
+  castShadow: false
+  feetPosition: {x: 6, y: 0.05, z: -20}
+  id: mr-c-bench-2
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: bench}, script: scripts/gen/royale-c.js}
+  rotation: {pitch: 0, roll: 0, yaw: 180}
+  visibleRange: {max: 60}
+mr-c-bench-3:
+  castShadow: false
+  feetPosition: {x: 20, y: 0.05, z: -6}
+  id: mr-c-bench-3
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: bench}, script: scripts/gen/royale-c.js}
+  rotation: {pitch: 0, roll: 0, yaw: -90}
+  visibleRange: {max: 60}
+mr-c-bench-4:
+  castShadow: false
+  feetPosition: {x: -20, y: 0.05, z: 6}
+  id: mr-c-bench-4
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: bench}, script: scripts/gen/royale-c.js}
+  rotation: {pitch: 0, roll: 0, yaw: 90}
+  visibleRange: {max: 60}
+mr-c-bench-5:
+  castShadow: false
+  feetPosition: {x: 6, y: 0.05, z: 20}
+  id: mr-c-bench-5
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: bench}, script: scripts/gen/royale-c.js}
+  rotation: {pitch: 0, roll: 0, yaw: 0}
+  visibleRange: {max: 60}
+mr-c-bench-6:
+  castShadow: false
+  feetPosition: {x: 20, y: 0.05, z: 6}
+  id: mr-c-bench-6
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: bench}, script: scripts/gen/royale-c.js}
+  rotation: {pitch: 0, roll: 0, yaw: -90}
+  visibleRange: {max: 60}
 mr-c-block-ne:
   castShadow: true
   feetPosition: {x: 16, y: 0, z: -27}
@@ -35,6 +89,125 @@ mr-c-block-sw:
   primitive: {kind: scripted, params: {kind: block, tint: oklch(0.78 0.03 240)}, script: scripts/gen/royale-c.js}
   receiveShadow: true
   rotation: {pitch: 0, roll: 0, yaw: 0}
+mr-c-bus:
+  castShadow: true
+  feetPosition: {x: -9.5, y: 0.05, z: 13}
+  id: mr-c-bus
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: bus}, script: scripts/gen/royale-c.js}
+  rotation: {pitch: 0, roll: 0, yaw: 8}
+  visibleRange: {max: 120}
+mr-c-fountain:
+  castShadow: true
+  feetPosition: {x: 13, y: 0.05, z: 13}
+  id: mr-c-fountain
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: fountain}, script: scripts/gen/royale-c.js}
+  rotation: {pitch: 0, roll: 0, yaw: 0}
+  visibleRange: {max: 120}
+mr-c-kiosk-1:
+  castShadow: true
+  feetPosition: {x: 10, y: 0.05, z: -13}
+  id: mr-c-kiosk-1
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: kiosk, tint: oklch(0.5 0.06 240)}, script: scripts/gen/royale-c.js}
+  rotation: {pitch: 0, roll: 0, yaw: 0}
+  visibleRange: {max: 90}
+mr-c-kiosk-2:
+  castShadow: true
+  feetPosition: {x: -14, y: 0.05, z: 7}
+  id: mr-c-kiosk-2
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: kiosk, tint: oklch(0.55 0.08 70)}, script: scripts/gen/royale-c.js}
+  rotation: {pitch: 0, roll: 0, yaw: 90}
+  visibleRange: {max: 90}
+mr-c-lamp-1:
+  castShadow: true
+  feetPosition: {x: 5, y: 0.05, z: -5}
+  id: mr-c-lamp-1
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: lamp}, script: scripts/gen/royale-c.js}
+  rotation: {pitch: 0, roll: 0, yaw: 135}
+  visibleRange: {max: 120}
+mr-c-lamp-2:
+  castShadow: true
+  feetPosition: {x: -5, y: 0.05, z: 5}
+  id: mr-c-lamp-2
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: lamp}, script: scripts/gen/royale-c.js}
+  rotation: {pitch: 0, roll: 0, yaw: -45}
+  visibleRange: {max: 120}
+mr-c-lamp-3:
+  castShadow: true
+  feetPosition: {x: 5, y: 0.05, z: 21}
+  id: mr-c-lamp-3
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: lamp}, script: scripts/gen/royale-c.js}
+  rotation: {pitch: 0, roll: 0, yaw: 0}
+  visibleRange: {max: 120}
+mr-c-lamp-4:
+  castShadow: true
+  feetPosition: {x: -21, y: 0.05, z: -5}
+  id: mr-c-lamp-4
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: lamp}, script: scripts/gen/royale-c.js}
+  rotation: {pitch: 0, roll: 0, yaw: 90}
+  visibleRange: {max: 120}
+mr-c-lamp-5:
+  castShadow: true
+  feetPosition: {x: 21, y: 0.05, z: -21}
+  id: mr-c-lamp-5
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: lamp}, script: scripts/gen/royale-c.js}
+  rotation: {pitch: 0, roll: 0, yaw: -45}
+  visibleRange: {max: 120}
+mr-c-lamp-6:
+  castShadow: true
+  feetPosition: {x: -21, y: 0.05, z: 21}
+  id: mr-c-lamp-6
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: lamp}, script: scripts/gen/royale-c.js}
+  rotation: {pitch: 0, roll: 0, yaw: 135}
+  visibleRange: {max: 120}
+mr-c-light-a:
+  feetPosition: {x: 16, y: 5.2, z: -29}
+  id: mr-c-light-a
+  light: {color: "#ffc98a", distance: 9, intensity: 2.2, kind: point, shadow: {enabled: false}}
+mr-c-light-b:
+  feetPosition: {x: 28, y: 5.2, z: 16}
+  id: mr-c-light-b
+  light: {color: "#ffc98a", distance: 9, intensity: 2.2, kind: point, shadow: {enabled: false}}
+mr-c-light-c:
+  feetPosition: {x: -16, y: 5.2, z: 32}
+  id: mr-c-light-c
+  light: {color: "#ffc98a", distance: 9, intensity: 2.2, kind: point, shadow: {enabled: false}}
+mr-c-light-d:
+  feetPosition: {x: -28, y: 8.2, z: -16}
+  id: mr-c-light-d
+  light: {color: "#ffc98a", distance: 9, intensity: 2.2, kind: point, shadow: {enabled: false}}
+mr-c-light-p:
+  feetPosition: {x: 34, y: 4.800000000000001, z: -12}
+  id: mr-c-light-p
+  light: {color: "#b9e0c8", distance: 9, intensity: 2.2, kind: point, shadow: {enabled: false}}
+mr-c-monument:
+  castShadow: true
+  feetPosition: {x: -13, y: 0.05, z: -12}
+  id: mr-c-monument
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: monument}, script: scripts/gen/royale-c.js}
+  rotation: {pitch: 0, roll: 0, yaw: 35}
+  visibleRange: {max: 140}
 mr-c-pharmacy:
   castShadow: true
   feetPosition: {x: 34, y: 0, z: -12}
@@ -52,3 +225,83 @@ mr-c-site:
   physics: static
   primitive: {kind: scripted, params: {kind: square}, script: scripts/gen/royale-c.js}
   receiveShadow: true
+mr-loot-c-1:
+  overrides:
+    feetPosition: {x: 25.5, y: 6, z: -31.52}
+    rotation: {pitch: 0, roll: 0, yaw: 180}
+  template: templates/mr-loot.js#safe
+mr-loot-c-10:
+  overrides:
+    feetPosition: {x: 30.4, y: 0.03, z: -7.999999999999999}
+    rotation: {pitch: 0, roll: 0, yaw: -90}
+  template: templates/mr-loot.js#medbox
+mr-loot-c-11:
+  overrides:
+    feetPosition: {x: 30.4, y: 3.2, z: -7.999999999999999}
+    rotation: {pitch: 0, roll: 0, yaw: -90}
+  template: templates/mr-loot.js#medbox
+mr-loot-c-12:
+  overrides:
+    feetPosition: {x: -6.5, y: 6, z: 34.62}
+    rotation: {pitch: 0, roll: 0, yaw: 0}
+  template: templates/mr-loot.js#medbox
+mr-loot-c-13:
+  overrides:
+    feetPosition: {x: 25.5, y: 3, z: -26.645}
+    rotation: {pitch: 0, roll: 0, yaw: 180}
+  template: templates/mr-loot.js#weaponbox
+mr-loot-c-14:
+  overrides:
+    feetPosition: {x: -18, y: 0.05, z: -6}
+    rotation: {pitch: 0, roll: 0, yaw: 90}
+  template: templates/mr-loot.js#crate
+mr-loot-c-15:
+  overrides:
+    feetPosition: {x: 18, y: 0.05, z: 8}
+    rotation: {pitch: 0, roll: 0, yaw: -90}
+  template: templates/mr-loot.js#crate
+mr-loot-c-16:
+  overrides:
+    feetPosition: {x: -13, y: 0.05, z: 19}
+    rotation: {pitch: 0, roll: 0, yaw: 90}
+  template: templates/mr-loot.js#weaponbox
+mr-loot-c-2:
+  overrides:
+    feetPosition: {x: 6.5, y: 0.03, z: -26.645}
+    rotation: {pitch: 0, roll: 0, yaw: 180}
+  template: templates/mr-loot.js#cabinet
+mr-loot-c-3:
+  overrides:
+    feetPosition: {x: 25.43, y: 0.03, z: 6.500000000000002}
+    rotation: {pitch: 0, roll: 0, yaw: -90}
+  template: templates/mr-loot.js#cabinet
+mr-loot-c-4:
+  overrides:
+    feetPosition: {x: -25.5, y: 3, z: 29.645}
+    rotation: {pitch: 0, roll: 0, yaw: 0}
+  template: templates/mr-loot.js#cabinet
+mr-loot-c-5:
+  overrides:
+    feetPosition: {x: -25.43, y: 6, z: -25.5}
+    rotation: {pitch: 0, roll: 0, yaw: 90}
+  template: templates/mr-loot.js#cabinet
+mr-loot-c-6:
+  overrides:
+    feetPosition: {x: -25.43, y: 0.03, z: -13}
+    rotation: {pitch: 0, roll: 0, yaw: 90}
+  template: templates/mr-loot.js#cabinet
+mr-loot-c-7:
+  overrides:
+    feetPosition: {x: 30.455, y: 3, z: 6.5}
+    rotation: {pitch: 0, roll: 0, yaw: -90}
+  template: templates/mr-loot.js#crate
+mr-loot-c-8:
+  overrides:
+    feetPosition: {x: -6.5, y: 0.03, z: 34.47}
+    rotation: {pitch: 0, roll: 0, yaw: 0}
+  template: templates/mr-loot.js#crate
+mr-loot-c-9:
+  overrides:
+    feetPosition: {x: -30.455000000000002, y: 3, z: -6.5}
+    rotation: {pitch: 0, roll: 0, yaw: 90}
+  template: templates/mr-loot.js#crate
