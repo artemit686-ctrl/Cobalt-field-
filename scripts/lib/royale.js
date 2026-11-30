@@ -68,12 +68,15 @@ export function mrInput(ctx, d, h) {
     s.mr = mr; me(ctx, SND.sell, 0.7); return;
   }
   if (op === "sellAll") { let n = 0; for (const [k, c] of Object.entries(mr.loot)) if (R.items[k]) n += R.items[k].value * c; if (!n) return; mr.cash += n; mr.loot = {}; s.mr = mr; me(ctx, SND.sell, 0.9); return; }
+  if (op === "invite") { ctx.emit("openInvite", {}, { audience: { player: ctx.self.id } }); return; } // Spawn's own invite: friends join the party, the bunker fills
   if (op === "go") return goRaid(ctx, mr, h);
 }
 
+const SQUAD_X = [0, -1.6, 1.6, -3.2]; // the bunker plinth: leader in the middle, mates beside (her pick)
+export const squad = (ctx) => [...(ctx.place.players ?? [])].sort((a, b) => (b.party?.leader ? 1 : 0) - (a.party?.leader ? 1 : 0) || String(a.id).localeCompare(String(b.id))).slice(0, 4);
 function goRaid(ctx, mr, h) { // В РЕЙД: the loadout goes on you; it comes back only through an exit
   const s = ctx.self.state, lent = !mr.kit.gun, kit = { ...mr.kit, gun: mr.kit.gun || "pm" }; // no gun bought: the market lends a ПМ
-  ctx.self.session.mr = { going: ctx.now() };
+  ctx.self.session.mr = { going: ctx.now() }; s.raidGo = ctx.now(); // mates in the bunker follow this stamp
   const sup = { ...(mr.sup ?? {}) }; mr.sup = {}; // the supplies go in with you, used or lost there
   mr.kit = { armor: 0, helmet: 0, bag: 0, gun: null }; mr.raids = (mr.raids ?? 0) + 1; mr.last = null;
   s.mr = mr;
@@ -159,7 +162,9 @@ export function mrTick(ctx, now, h) {
   if (isHub(ctx)) { // the bunker: the menu stays up, the soldier stands on his mark facing the camera
     if (!s.hub) s.hub = true; if (!s.mrMenu) s.mrMenu = "play";
     if (s.raid && now - (m.going ?? -1e9) > 20000) abandon(ctx, "ушёл из рейда");
-    const f = ctx.self.feetPosition; if (Math.hypot(f.x, f.z) > 0.3 || Math.abs(f.y) > 0.5) { ctx.self.feetPosition = { x: 0, y: 0.05, z: 0 }; ctx.self.velocity = { x: 0, y: 0, z: 0 }; }
+    const mates = squad(ctx), slot = SQUAD_X[Math.max(0, mates.findIndex((p) => p.id === ctx.self.id))] ?? 0; // the squad stands in a row on the long plinth
+    const f = ctx.self.feetPosition; if (Math.hypot(f.x - slot, f.z) > 0.3 || Math.abs(f.y) > 0.5) { ctx.self.feetPosition = { x: slot, y: 0.05, z: 0 }; ctx.self.velocity = { x: 0, y: 0, z: 0 }; }
+    if (!s.raid && !m.going) { const go = mates.find((p) => p.id !== ctx.self.id && now - (p.state?.raidGo ?? -1e9) < 6000); if (go) { const mr = { ...mrState(s) }; mr.kit = { ...mr.kit }; return goRaid(ctx, mr, h); } } // a mate pressed НАЧАТЬ: the squad goes in together
     if (s.turnTo !== "none") s.turnTo = "none"; if (!m.faced) { m.faced = true; ctx.self.rotation = { yaw: 180, pitch: 0, roll: 0 }; } // he faces the camera
     return;
   }
