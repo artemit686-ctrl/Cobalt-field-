@@ -1362,8 +1362,9 @@ export function update(ctx, dt) {
       showWeapon(ctx, ctx.self.id, w, null); tg.attachment = HUB_GUN.attachment; tg.feetPosition = HUB_GUN.feetPosition; tg.rotation = HUB_GUN.rotation; tg.visible = true; // rides the chest bone: sways with him (creator 2026-11-30)
       ctx.self.bones = holdBones(ctx.self.id, {}, w, true); ctx.self.anim.emote = null; m.tpWeapon = null; }
     { const yw = 180 + (s.hubYaw ?? 0); if (m.hubYawShown !== yw) { m.hubYawShown = yw; ctx.self.rotation = { yaw: yw }; } } // ⟲ the drag in the bunker turns him
-    if (m.hubPoseV !== 2) { m.hubPoseV = 2; // ДЫХАНИЕ (creator 2026-11-30: «не колыхался сильно, лёгкое шевеление и дыхание»): the idle held on one frame, a slow breath laid over it
-      ctx.self.anim.hubPose = { clip: "cdn/clip-idle-loop.glb", loop: "loop", weight: 6, blendIn: 0.3, speed: 0, time: 0.4 };
+    if (m.hubPoseV !== 3) { m.hubPoseV = 3; // ДЫХАНИЕ (creator 2026-11-30: «не колыхался сильно, лёгкое шевеление и дыхание»): the idle held on one frame, a slow breath laid over it
+      ctx.self.anim.hubPose = { clip: "cdn/clip-idle-loop.glb", loop: "loop", weight: 100, /* creator 2026-11-30: «в главном меню всегда нейтральная стойка, не стойка от матча»: the match idle no longer leaks through */ blendIn: 0.3, speed: 0, time: 0.4 };
+      ctx.self.anim.walk = null; ctx.self.anim.run = null; ctx.self.anim.sprint = null; ctx.self.anim.crouchArms = null;
       ctx.self.anim.hubBreath = { blend: "additive", weight: 1, loop: "loop", clip: { duration: 4.2, tracks: { // her picks: ~4 s a breath, a degree or two
         Spine1: { pitch: [[0, 0], [1.8, -1.2], [4.2, 0]] }, Spine2: { pitch: [[0, 0], [1.8, -1.6], [4.2, 0]] },
         LeftShoulder: { roll: [[0, 0], [1.8, 1.2], [4.2, 0]] }, RightShoulder: { roll: [[0, 0], [1.8, -1.2], [4.2, 0]] },
