@@ -6,6 +6,8 @@ import R from "./data/royale.yml";
 
 export const ROYALE = R;
 export const RAID_PLACE = "royale-solo";
+export const HUB_PLACE = "royale-hub"; // the mode's own main menu: a bunker, your soldier in the middle (creator 2026-11-30: «отдельный режим»)
+export const isHub = (ctx) => String(ctx.place.mintedFrom ?? ctx.place.id ?? "") === HUB_PLACE;
 export const isRaid = (ctx) => String(ctx.place.mintedFrom ?? ctx.place.id ?? "") === RAID_PLACE;
 const SND = {
   buy: "cdn/moodboard-realistic-gritty/sfx-gun-shop-purchase-cash-click-and-gear-rattle.mp3",
@@ -34,6 +36,8 @@ const put = (inv, k, n = 1) => { const v = (inv[k] ?? 0) + n; if (v > 0) inv[k] 
 export function mrInput(ctx, d, h) {
   const s = ctx.self.state, mr = { ...mrState(s) }, op = d?.op;
   mr.inv = { ...mr.inv }; mr.loot = { ...mr.loot }; mr.kit = { ...mr.kit };
+  if (op === "hub") { if (!isHub(ctx)) h.goHub(); return; } // the metro window: into the mode
+  if (op === "leave") { s.mrMenu = null; s.hub = false; h.goLobby(); return; } // В МЕТРО
   if (op === "menu") { s.mrMenu = d.tab ?? (d.open === false ? null : "play"); if (d.cat) s.mrCat = d.cat; if (d.open === false) s.mrMenu = null; if (s.mrMenu) { s.emote = null; ctx.self.anim.emote = null; } return; }
   if (op === "cat") { s.mrCat = d.cat; return; }
   if (op === "seen") { mr.last = null; s.mr = mr; return; }
@@ -143,10 +147,17 @@ export function mrRaidInput(ctx, d, h) {
 // every frame on the player in the raid (cheap: checks at 4 Hz)
 export function mrTick(ctx, now, h) {
   const s = ctx.self.state, m = ctx.self.session.mr ??= {};
+  if (isHub(ctx)) { // the bunker: the menu stays up, the soldier stands on his mark facing the camera
+    if (!s.hub) s.hub = true; if (!s.mrMenu) s.mrMenu = "play";
+    if (s.raid && now - (m.going ?? -1e9) > 20000) abandon(ctx, "ушёл из рейда");
+    const f = ctx.self.feetPosition; if (Math.hypot(f.x, f.z) > 0.3 || Math.abs(f.y) > 0.5) { ctx.self.feetPosition = { x: 0, y: 0.05, z: 0 }; ctx.self.velocity = { x: 0, y: 0, z: 0 }; }
+    return;
+  }
+  if (s.hub) s.hub = false;
   if (!isRaid(ctx)) { if (s.raid && now - (m.going ?? -1e9) > 20000) abandon(ctx, "ушёл из рейда"); return; }
   m.going = null;
   const raid = s.raid;
-  if (!raid) { if (!m.kicked) { m.kicked = true; h.goLobby(); } return; } // no ticket in: back to the metro
+  if (!raid) { if (!m.kicked) { m.kicked = true; h.goHub(); } return; } // no ticket in: back to the bunker
   if (!raid.at) { // first frame in the zone: an insertion point, the loadout on your body
     const ins = R.map.inserts[Math.floor(ctx.random() * R.map.inserts.length)];
     const y = (ctx.place.terrain.heightAt(ins.x, ins.z) ?? 0) + 0.4;
@@ -196,7 +207,7 @@ function finish(ctx, ok, why, h) { // the end of a raid: an exit keeps it all, a
   s.mr = mr; s.raid = null; s.mrArmor = null; s.mrHelmet = null; s.nearLoot = null; s.mrBag = false;
   s.mrMenu = "play";
   ctx.self.session.mr = {};
-  h.goLobby();
+  h.goHub(); // back to the bunker: the result banner waits there
 }
 function abandon(ctx, why) { // left the zone some other way (☰, a reload): the gear stays in the zone
   const s = ctx.self.state, mr = { ...mrState(s) };

@@ -43,7 +43,7 @@ const btn = (on, txt, extra = "", style = "") => `<button ${on} ${extra} style="
 // the window in the metro: walk up to it and a button says what it is
 export function mrBooth(s) {
   if (!s.nearMR || s.mrMenu) return "";
-  return btn(act({ op: "menu", open: true }), `<div style="font-size:11px;letter-spacing:4px;color:${DIM}">ОКНО</div><div style="font-size:19px;letter-spacing:3px;color:${ACC}">☢ METRO ROYALE</div>`, "", `position:absolute;left:50%;top:64%;transform:translateX(-50%);background:#16130ee8;border:2px solid ${ACC};color:${INK};padding:8px 22px;border-radius:4px;box-shadow:0 0 18px #e8a23a44`);
+  return btn(act({ op: "hub" }), `<div style="font-size:11px;letter-spacing:4px;color:${DIM}">ОКНО</div><div style="font-size:19px;letter-spacing:3px;color:${ACC}">☢ METRO ROYALE</div>`, "", `position:absolute;left:50%;top:64%;transform:translateX(-50%);background:#16130ee8;border:2px solid ${ACC};color:${INK};padding:8px 22px;border-radius:4px;box-shadow:0 0 18px #e8a23a44`);
 }
 
 // the mode's main menu: a full screen over the metro

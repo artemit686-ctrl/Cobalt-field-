@@ -14,7 +14,7 @@ import QC from "./lib/data/quickchat.yml";
 import C from "./lib/data/combat.yml";
 import SHOP from "./lib/data/shop.yml";
 import { hurt } from "./lib/armor.js";
-import { mrInput, mrRaidInput, mrTick, isRaid } from "./lib/royale.js"; // METRO ROYALE
+import { mrInput, mrRaidInput, mrTick, isRaid, isHub, HUB_PLACE } from "./lib/royale.js"; // METRO ROYALE
 import { skinned } from "./lib/skins.js";
 import { MAPS, MODES, mapOf, mapKey, modeOf, isSolo } from "./lib/match.js";
 import { MUZZLE, TRACER, DUST, STRIKE, SND, GUN_SND, GUN_VOL, GUN_PITCH, GUN_TAIL } from "./lib/fx.js";
@@ -941,6 +941,7 @@ export function onInput(ctx, input) {
       B.Spine = { ...(B.Spine || {}), roll: -ln * LEAN * 0.45 }; B.Spine1 = { ...(B.Spine1 || {}), pitch: -q * 0.4, roll: -ln * LEAN * 0.55 }; B.Neck = { ...(B.Neck || {}), pitch: -q * 0.1 }; B.Head = { ...(B.Head || {}), pitch: -q * 0.05, roll: -ln * 6 }; } }
   if (input.pressed.console) { s.con = !s.con; if (s.con && !s.conLog?.length) conSay(s, "консоль. введи команду"); }
   if (input.pressed.cmd) { const d = input.actionData?.cmd ?? {}; if (d.close) s.con = false; else runCmd(ctx, d.line); }
+  if (isHub(ctx)) { if (input.pressed.mr) mrInput(ctx, input.actionData?.mr ?? {}, mrHelp(ctx)); return; } // METRO ROYALE bunker: only its menu answers
   // the main menu: nothing but ИГРАТЬ (Enter) answers until it closes
   if (s.menu !== false) {
     // the menu's pages: ИГРАТЬ → полигон или мультиплеер → режим → карта → В БОЙ (creator's ask)
@@ -1109,7 +1110,8 @@ function quickChat(ctx, d) {
 // ТИР В МЕТРО (creator's pick #2): a toy air rifle at the platform's end; it knocks down targets and nothing else (the lobby stays harmless)
 // METRO ROYALE: the window at the far end of the hall, opposite the tir (creator's ask, 2026-11-30); her picks: the floor box before it
 const MR_BOOTH = { x0: 27.6, x1: 32, z: 0, half: 2.2 };
-function mrHelp(ctx) { const s = ctx.self.state, m = g(ctx); return { maxHp: C.hp, goLobby: () => goLobby(ctx),
+function goHub(ctx) { const s = ctx.self.state; s.emote = null; ctx.self.anim.emote = null; s.team = null; s.use = false; const r = ctx.cross(ctx.self, "+" + HUB_PLACE); if (!r?.crossed) ctx.log("cross refused", HUB_PLACE, r?.verdict); }
+function mrHelp(ctx) { const s = ctx.self.state, m = g(ctx); return { maxHp: C.hp, goLobby: () => goLobby(ctx), goHub: () => goHub(ctx),
   arm: (w) => { s.weapon = ORDER.includes(w) ? w : "pm"; fullAmmo(s); s.reloading = false; m.reloadUntil = 0; m.swapAt = ctx.now(); ctx.emit("playSound", { clip: SND.swap, position: ctx.self.feetPosition, volume: 0.8 }, { audience: { player: ctx.self.id } }); } }; }
 const TIR = { x0: -24.5, x1: -20.5, z: 1.9, ms: 30000 }; // her picks: the booth's floor box, one round's length
 const TIR_POP = "cdn/moodboard-realistic-gritty/sfx-rifle-dry-fire-click.mp3";
@@ -1316,6 +1318,12 @@ export function update(ctx, dt) {
   if (ctx.self.anim.knife && now - (m.knifeSwing ?? 0) > 650) ctx.self.anim.knife = null;
   mortarTick(ctx, s, m, now);
   mrTick(ctx, now, mrHelp(ctx)); // METRO ROYALE: the raid's clock, loot near you, the exits
+  if (isHub(ctx)) { // the bunker menu: no gun in the eye, nothing of the fight runs
+    for (const id of [m.gunId, m.armT, m.handId, m.magId, m.rArmId, m.knifeId]) if (id && ctx.getObject(id)) ctx.destroy(id);
+    m.gunId = m.armT = m.handId = m.magId = m.rArmId = m.knifeId = null;
+    if (s.dead) { s.dead = false; s.hp = C.hp; }
+    return;
+  }
   if (inLobby(ctx) && now >= (m.mrAt ?? 0)) { m.mrAt = now + 300; const f = ctx.self.feetPosition, near = f.x > MR_BOOTH.x0 && f.x < MR_BOOTH.x1 && Math.abs(f.z - MR_BOOTH.z) < MR_BOOTH.half; if (!!s.nearMR !== near) s.nearMR = near; if (!near && s.mrMenu && !s.mrStay) s.mrMenu = null; }
   if (!inLobby(ctx) && s.menu === false) {
     if (now >= (m.stabChk ?? 0)) { m.stabChk = now + 200; const t = !s.dead && !s.downed ? behindOf(ctx, s) : null; if ((s.stabTarget ?? null) !== (t?.id ?? null)) s.stabTarget = t?.id ?? null; }
