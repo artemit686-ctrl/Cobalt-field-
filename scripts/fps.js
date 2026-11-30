@@ -7,6 +7,7 @@ import { POSES, POSE_WORDS } from "./console-bot.js";
 // The soldier you are: the rifle on your eye (hip, red-dot ADS, recoil spring, sway, bob, reload dip),
 // hitscan from the eye, health, regen, death and a respawn inside a second at your team's safe ground.
 import { getInputRay, raycast } from "builtin/physics";
+import { rotate } from "builtin/vec3";
 import { animate } from "builtin/tween";
 import EMOTES from "./lib/data/emotes.yml";
 import QC from "./lib/data/quickchat.yml";
@@ -150,6 +151,81 @@ function knifeSwing(ctx, input) {
   ctx.emit("hitstop", { duration: 0.03 }, { audience: { player: ctx.self.id } });
   daily(ctx, "knife");
 }
+// НОЖ СЗАДИ (#15): close behind an enemy, one press of ИСПОЛЬЗОВАТЬ kills. Combat places only (the metro knife stays harmless)
+function foes(ctx, s, f, r) { // enemy fighters within r: players and bots of the other team, alive
+  const out = [];
+  for (const p of ctx.place.players ?? []) if (p.id !== ctx.self.id && p.feetPosition && !p.state?.dead && p.state?.team && p.state.team !== s.team && Math.hypot(p.feetPosition.x - f.x, p.feetPosition.z - f.z) < r) out.push(p);
+  for (const q of ctx.query({ tags: ["bot"], center: f, radius: r + 0.5 })) if (!q.state?.dead && q.state?.team && q.state.team !== s.team) { const b = ctx.getObject(q.id); if (b && Math.hypot(b.feetPosition.x - f.x, b.feetPosition.z - f.z) < r) out.push(b); }
+  return out;
+}
+function behindOf(ctx, s) { // the nearest enemy whose back is to me, within reach
+  const B = C.backstab, f = ctx.self.feetPosition; let best = null, bd = Infinity;
+  for (const t of foes(ctx, s, f, B.reach)) {
+    const cy = t.camera?.rotation?.yaw, fw = typeof cy === "number" ? { x: -Math.sin(cy * Math.PI / 180), z: -Math.cos(cy * Math.PI / 180) } : rotate(t.rotation ?? { yaw: 0 }, { x: 0, y: 0, z: -1 });
+    const dx = f.x - t.feetPosition.x, dz = f.z - t.feetPosition.z, d = Math.hypot(dx, dz) || 0.01, fl = Math.hypot(fw.x, fw.z) || 1;
+    if ((dx * fw.x + dz * fw.z) / (d * fl) > B.behindCos) continue;
+    if (d < bd) { bd = d; best = t; }
+  }
+  return best;
+}
+function scoreKill(ctx, s, m, now, why) { // the bookkeeping of a kill that is not a bullet's
+  s.km = now; s.kills = (s.kills ?? 0) + 1; s.streak = (s.streak ?? 0) + 1;
+  if (!String(ctx.place.mintedFrom ?? ctx.place.id ?? "").startsWith("range")) m.wkK = (m.wkK ?? 0) + 1;
+  if (kit(ctx)) pay(s, SHOP.killReward);
+  ggUp(ctx); gainXp(ctx, XP.kill, why); daily(ctx, "kill");
+}
+function backstab(ctx) {
+  const s = ctx.self.state, m = g(ctx), now = ctx.now();
+  if (now < (m.stabAt ?? 0)) return false;
+  const t = behindOf(ctx, s); if (!t) return false;
+  m.stabAt = now + C.backstab.showMs; m.stabShow = now + C.backstab.showMs; m.knifeSwing = now;
+  ctx.self.anim.knife = { clip: "cdn/clip-attack.glb", weight: 3, mask: { from: "Spine" }, loop: false };
+  const me = ctx.self.feetPosition, was = t.state.hp ?? 100;
+  t.state.hp = was - 999; t.state.hitAt = now; t.state.hitDmg = Math.round(was); t.state.hitFrom = { x: me.x, z: me.z }; t.state.hitPow = pushOf(30);
+  t.state.lastBy = { id: ctx.self.id, name: ctx.self.displayName ?? "Игрок", team: s.team, head: false, w: "knife" };
+  s.hm = now; scoreKill(ctx, s, m, now, "нож сзади"); s.stabTarget = null;
+  const at = { x: t.feetPosition.x, y: t.feetPosition.y + 1.2, z: t.feetPosition.z };
+  ctx.emit("fx", { position: at, script: KNIFE_HIT });
+  ctx.emit("playSound", { clip: "cdn/moodboard-realistic-gritty/sfx-knife-stab-takedown.mp3", position: at, volume: 1, maxDistance: 30 });
+  ctx.emit("hitstop", { duration: 0.08 }, { audience: { player: ctx.self.id } });
+  ctx.emit("squash", { target: t.id, axis: "y", intensity: 0.1, duration: 0.2 });
+  return true;
+}
+// МИНОМЁТ (#16): the mark that a 3-kill streak turns into four shells. Run from my own machine; teammates untouched
+const MORTAR_BOOM = `fx
+pop flash burst=1 life=.2 size=9 col=hdr(8,5,2) a=1>0 sz=$size*(.5>1.3) r=sprite(soft-disc,add)
+pop fire burst=?mobile:18|30 on=sphere(.4) life=.35..0.8 v=sdir()*(3..7)+up(3) size=.6..1.2 acc=drag(3)+buoy(1.4) col=hdr(5,2.4,.6)>.4:hdr(2,.6,.1)>hdr(.3,.1,.05) a=1>.6:.8>0 sz=$size*(.6>1.7) rot=spin(.5) r=sprite(flame-wisp,add)
+pop dirt burst=?mobile:16|26 on=disc(.6) life=.8..1.5 v=up(6..10)+sdir()*(2..4) size=.06..0.14 spin=-9..9 acc=grav() col=<.24,.2,.16> a=1 rot=$age*$spin floor=die r=sprite(stalk,alpha,velocity,.05)
+pop smoke burst=?mobile:10|16 on=sphere(.7) life=2..3.5 v=sdir()*(1.5..3)+up(2.5) size=1.6..2.6 acc=drag(1.5)+buoy(.5) col=<.2,.18,.16> a=0>.1:.7>.6:.45>0 sz=$size*(.6>2.2) rot=spin(.2) r=sprite(smoke-puff,alpha)
+pop light burst=1 life=.4 r=light(<1,.55,.2>,140*(1>0),16)`;
+const MORTAR_SND = { whistle: "cdn/moodboard-realistic-gritty/sfx-mortar-shell-incoming-whistle.mp3", boom: "cdn/moodboard-realistic-gritty/sfx-frag-grenade-explosion-close-heavy.mp3" };
+function mortarTick(ctx, s, m, now) {
+  const st = m.strike; if (!st) return; const M = C.mortar;
+  for (const sh of st.shells) {
+    if (!sh.wh && now >= sh.at - M.whistleMs) { sh.wh = true; ctx.emit("playSound", { clip: MORTAR_SND.whistle, position: { x: sh.x, y: st.y + 6, z: sh.z }, volume: 0.9, maxDistance: 120 }); }
+    if (!sh.hit && now >= sh.at) { sh.hit = true; shell(ctx, s, m, now, { x: sh.x, y: (ctx.place.terrain?.heightAt?.(sh.x, sh.z) ?? st.y), z: sh.z }); }
+  }
+  if (st.shells.every((x) => x.hit)) m.strike = null;
+}
+function shell(ctx, s, m, now, at) {
+  const M = C.mortar, R = M.radius;
+  ctx.emit("fx", { position: { x: at.x, y: at.y + 0.2, z: at.z }, script: MORTAR_BOOM });
+  ctx.emit("playSound", { clip: MORTAR_SND.boom, position: at, volume: 1, maxDistance: 150 });
+  ctx.emit("screenShake", { intensity: 0.7, duration: 0.5 }, { audience: { nearby: at, radius: M.shakeR } });
+  const by = { id: ctx.self.id, name: `${ctx.self.displayName ?? "Игрок"} · МИНОМЁТ`, team: s.team, head: false, w: "mortar" };
+  for (const t of foes(ctx, s, at, R)) { // enemies only: friendly fire off, and never myself
+    const r = Math.hypot(t.feetPosition.x - at.x, (t.feetPosition.y + 0.9) - at.y, t.feetPosition.z - at.z); if (r >= R) continue;
+    const dmg = Math.round(M.dmg * (1 - r / R)); if (dmg <= 0) continue;
+    const was = t.state.hp ?? 100; t.state.hp = was - dmg; t.state.lastBy = by; t.state.hitAt = now; t.state.hitDmg = Math.min(was, dmg); t.state.hitFrom = { x: at.x, z: at.z }; t.state.hitPow = pushOf(dmg);
+    if (was > 0 && t.state.hp <= 0) scoreKill(ctx, s, m, now, "миномёт");
+  }
+}
+function callMortar(ctx, s, m, at) {
+  const M = C.mortar, now = ctx.now(), shells = [];
+  for (let i = 0; i < M.shells; i++) { const a = ctx.random() * 6.283, r = Math.sqrt(ctx.random()) * M.spread; shells.push({ at: now + M.delayMs + i * M.everyMs, x: at.x + Math.cos(a) * r, z: at.z + Math.sin(a) * r }); }
+  m.strike = { y: at.y, shells }; s.mortar = false; s.mortarCall = { at: now, x: Math.round(at.x), z: Math.round(at.z) };
+  ctx.emit("playSound", { clip: MARK_SND, position: ctx.self.feetPosition, volume: 0.9, pitch: 0.7 }, { audience: { player: ctx.self.id } });
+}
 // the knife in your eye, the metro alone: blade, guard, grip; it slashes across on each swing
 function knifeView(ctx, m, now) {
   if (!m.knifeId || !ctx.getObject(m.knifeId)) {
@@ -164,6 +240,11 @@ function knifeView(ctx, m, now) {
   const k = ctx.getObject(m.knifeId); if (!k) return;
   const u = m.knifeSwing ? (now - m.knifeSwing) / 300 : 9, side = m.knifeSide ? 1 : -1;
   const sw = u < 1 ? Math.sin(u * Math.PI) : 0, br = Math.sin(now / 700) * 0.004;
+  if (now < (m.stabShow ?? 0)) { // НОЖ СЗАДИ: raise, drive the blade forward and down, hold, pull it out
+    const v = 1 - (m.stabShow - now) / C.backstab.showMs, up = Math.min(1, v / 0.25), th = v < 0.25 ? 0 : v < 0.45 ? (v - 0.25) / 0.2 : v < 0.7 ? 1 : Math.max(0, 1 - (v - 0.7) / 0.3);
+    k.feetPosition = { attach: "camera", x: 0.12 - 0.06 * th, y: -0.22 + 0.1 * up - 0.08 * th, depth: 0.36 + 0.22 * th, fov: 52 };
+    k.rotation = { yaw: 10, pitch: 35 - 120 * up + 20 * th, roll: -15 }; return;
+  }
   k.feetPosition = { attach: "camera", x: 0.2 - 0.22 * sw * side, y: -0.22 + 0.06 * sw + br, depth: 0.42 - 0.08 * sw, fov: 52 };
   k.rotation = { yaw: 15 + 60 * sw * side, pitch: 35 - 50 * sw, roll: -20 - 40 * sw * side };
 }
@@ -898,6 +979,7 @@ export function onInput(ctx, input) {
   // USE (E / the on-screen button): held to plant or defuse the bomb
   if (input.pressed.qchat) quickChat(ctx, input.actionData?.qchat);
   if (input.pressed.mark && !s.dead) placeMark(ctx, input);
+  if (input.pressed.use && s.stabTarget && !s.dead && !s.downed && backstab(ctx)) return; // НОЖ СЗАДИ
   if (input.pressed.use && s.nearDrop && !s.dead) pickDrop(ctx);
   if (input.pressed.use && !s.use) s.use = true;
   if (input.released.use && s.use) s.use = false;
@@ -1011,6 +1093,7 @@ function placeMark(ctx, input) {
   }
   const d = Math.round(Math.hypot(at.x - ctx.self.feetPosition.x, at.z - ctx.self.feetPosition.z));
   s.mark = { at: now, foe, d, x: Math.round(at.x), z: Math.round(at.z) };
+  if (s.mortar && !m.strike && !inLobby(ctx)) callMortar(ctx, s, m, at); // МИНОМЁТ: this mark is the target
 }
 function quickChat(ctx, d) {
   const s = ctx.self.state, now = ctx.now(), m = g(ctx);
@@ -1213,6 +1296,15 @@ export function update(ctx, dt) {
   { const day = ctx.world.date; if (day && s.daily?.date !== day) s.daily = dailyFor(day); } // ЕЖЕДНЕВНЫЕ: a fresh three each UTC day
   // a knife swing is a one-shot: it ends and the arms drop, never held up before the face (creator's note, 2026-11-29)
   if (ctx.self.anim.knife && now - (m.knifeSwing ?? 0) > 650) ctx.self.anim.knife = null;
+  mortarTick(ctx, s, m, now);
+  if (!inLobby(ctx) && s.menu === false) {
+    if (now >= (m.stabChk ?? 0)) { m.stabChk = now + 200; const t = !s.dead && !s.downed ? behindOf(ctx, s) : null; if ((s.stabTarget ?? null) !== (t?.id ?? null)) s.stabTarget = t?.id ?? null; }
+    const lvl = Math.floor((s.streak ?? 0) / C.mortar.streak); // every 3 kills without dying arm it once
+    if (lvl > (s.mortarLvl ?? 0)) { s.mortarLvl = lvl; if (!s.mortar) { s.mortar = true; ctx.emit("playSound", { clip: MARK_SND, position: ctx.self.feetPosition, volume: 0.8, pitch: 0.6 }, { audience: { player: ctx.self.id } }); } }
+    else if (lvl < (s.mortarLvl ?? 0)) s.mortarLvl = lvl; // the streak broke on a death
+    if (now < (m.stabShow ?? 0)) { m.stabHid = true; for (const id of [m.gunId, m.armT]) { const o = id && ctx.getObject(id); if (o && o.visible !== false) o.visible = false; } knifeView(ctx, m, now); }
+    else if (m.stabHid) { m.stabHid = false; for (const id of [m.gunId, m.armT]) { const o = id && ctx.getObject(id); if (o) o.visible = true; } if (m.knifeId) { if (ctx.getObject(m.knifeId)) ctx.destroy(m.knifeId); m.knifeId = null; } }
+  } else if (s.stabTarget) s.stabTarget = null;
   // the fox (Savi's body) near you: the ПОГЛАДИТЬ button shows; checked twice a second, written on change
   if (now >= (m.foxAt ?? 0)) { m.foxAt = now + 500; const near = ctx.query({ tags: ["helper"], radius: FOX_REACH }).length > 0; if (!!s.nearFox !== near) s.nearFox = near; }
   if (now >= (m.npcAt ?? 0)) { m.npcAt = now + 400; const n = inLobby(ctx) ? ctx.getObject(NPC_ID) : null, f = n?.feetPosition, me = ctx.self.feetPosition; const near = !!f && Math.hypot(f.x - me.x, f.z - me.z) < NPC_REACH; if (!!s.nearNpc !== near) s.nearNpc = near; if (!near && s.npcOpen) s.npcOpen = false; }
@@ -1333,7 +1425,7 @@ export function update(ctx, dt) {
   // РАНЕН (creator's pick #22): a body shot that would kill, with a living person on your side, drops you to the floor
   // instead: you crawl, can't fire, bleed out in 15 s; a teammate holding ИСПОЛЬЗОВАТЬ beside you for 3 s stands you up at 30
   const DOWN = { bleedMs: 15000, reviveMs: 3000, reach: 1.8, hp: 30 }; // her picks
-  if (!s.dead && !s.downed && (s.hp ?? C.hp) <= 0 && !s.lastBy?.head && now - (s.upAt ?? -1e9) > 4000 && !inLobby(ctx) && s.team && (ctx.place.players ?? []).some((p) => p.id !== ctx.self.id && p.state?.team === s.team && !p.state.dead && !p.state.downed)) {
+  if (!s.dead && !s.downed && (s.hp ?? C.hp) <= 0 && !s.lastBy?.head && s.lastBy?.w !== "knife" && now - (s.upAt ?? -1e9) > 4000 && !inLobby(ctx) && s.team && (ctx.place.players ?? []).some((p) => p.id !== ctx.self.id && p.state?.team === s.team && !p.state.dead && !p.state.downed)) {
     s.downed = { at: now }; s.hp = 1; s.crouch = true; s.ads = false; m.adsOn = false; s.reloading = false; s.rev = 0;
     ctx.emit("screenShake", { intensity: 0.35, duration: 0.2 }, { audience: { player: ctx.self.id } });
     ctx.emit("playSound", { clip: SND.flesh, position: ctx.self.feetPosition, volume: 0.8, pitch: 0.8 });
@@ -1354,7 +1446,7 @@ export function update(ctx, dt) {
   }
   // death and the quick way back
   if (!s.dead && (s.hp ?? C.hp) <= 0) {
-    s.streak = 0; s.use = false; s.dead = true; s.deaths = (s.deaths ?? 0) + 1; s.killedBy = s.lastBy ?? null; s.deadAt = now; s.ads = false; s.reloading = false;
+    s.streak = 0; s.stabTarget = null; s.use = false; s.dead = true; s.deaths = (s.deaths ?? 0) + 1; s.killedBy = s.lastBy ?? null; s.deadAt = now; s.ads = false; s.reloading = false;
     m.adsOn = false;
     if (!ladder(ctx) && !String(ctx.place.mintedFrom ?? ctx.place.id ?? "").startsWith("range")) dropWeapon(ctx, ctx.self.feetPosition, s.weapon, s.mag, s.reserve); // ДРОП: the gun falls where you fall
     // ПОВТОР УБИЙСТВА: after the fall, the last seconds again over the killer's shoulder, looking at you

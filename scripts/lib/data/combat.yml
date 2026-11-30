@@ -171,3 +171,17 @@ roundsToWin: 3
 spawns:
   blue: { x: 0, z: 58 }
   red: { x: 0, z: -60 }
+backstab:          # НОЖ СЗАДИ (#15, her picks): close behind an enemy, one press, one kill
+  reach: 1.6       # m, attacker to target
+  behindCos: -0.5  # cos of 120°: the target's facing vs target→attacker
+  showMs: 800      # the knife in your hands for the stab
+mortar:            # МИНОМЁТ ЗА СЕРИЮ (#16, her picks): 3 kills without dying arm it, the next mark calls it
+  streak: 3
+  delayMs: 3000    # mark → first shell
+  shells: 4
+  everyMs: 600
+  spread: 4        # m around the mark
+  whistleMs: 1100  # the whistle starts this long before each hit
+  dmg: 100         # at the centre, falling to 0 at the edge
+  radius: 5
+  shakeR: 30
