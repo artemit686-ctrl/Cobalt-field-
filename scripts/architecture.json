@@ -1,35 +1,35 @@
 {
   "schemaVersion": 1,
-  "basedOnSpecVersion": 995,
-  "updatedAt": "2026-11-30T10:30:35.349Z",
-  "summary": "Cobalt Field is a first-person team shooter built around a shared metro lobby, shared combat maps, ephemeral solo bot arenas and a firing range. scripts/fps.js owns player combat, presentation and travel; scripts/referee.js and scripts/bots.js run matches, while Metro Royale's player-local bunker hub links a persistent market/stash account to solo raids.",
+  "basedOnSpecVersion": 1005,
+  "updatedAt": "2026-11-30T10:35:43.644Z",
+  "summary": "Cobalt Field is a first-person team shooter built around a shared metro lobby, shared combat maps, ephemeral solo bot arenas and a firing range. scripts/fps.js owns player combat, presentation and travel; scripts/referee.js and scripts/bots.js run matches, while Metro Royale's bunker hub links a persistent market/stash account to solo raids.",
   "scriptPaths": [],
   "places": [
     "places/main/ and places/main-solo/ (КОМПАУНД) - stormy walled compound with buildings, cover and perimeter across both places' cells/*; solo is ephemeral.",
-    "places/depo/ and places/depo-solo/ (ДЕПО) - snowy rail depot with tracks, shed, wagons, tower and yard; each spans cells/*, solo is ephemeral.",
+    "places/depo/ and places/depo-solo/ (ДЕПО) - snowy rail depot with tracks, shed, wagons, tower and yard across cells/*; solo is ephemeral.",
     "places/port/ and places/port-solo/ (ПОРТ) - night container port with warehouses, quay and explosive barrels across cells/*; solo is ephemeral.",
-    "places/village/ and places/village-solo/ (ДЕРЕВНЯ), plus places/mirage/ and places/mirage-solo/ (МИРАЖ) - autumn village with breakables and dusty-town bomb map; each spans cells/*, solo copies are ephemeral.",
-    "places/train/ and places/train-solo/ (ПОЕЗД) - six-car 81-717 train, platform and tunnel across cells/*; solo is ephemeral and train sim runs alongside referee.",
+    "places/village/ and places/village-solo/ (ДЕРЕВНЯ), plus places/mirage/ and places/mirage-solo/ (МИРАЖ) - autumn village and dusty-town bomb map; each spans cells/*, solo copies are ephemeral.",
+    "places/train/ and places/train-solo/ (ПОЕЗД) - six-car train, platform and tunnel across cells/*; solo is ephemeral and train sim runs alongside referee.",
     "places/range-solo/ (СТРЕЛЬБИЩЕ) - firing range with target lines, dynamic props and local duel scoreboard; terrain uses scripts/terrain-range.js.",
-    "places/lobby/ - shared Cobalt metro; platforms, trains, board, benches, tir and Metro Royale booth/decor span cells/*; sim.js owns trains, boarding and weekly/tir records.",
-    "places/royale-hub/ - ephemeral solo Metro Royale bunker/menu and kit-display soldier; places/royale-solo/ (СТАРАЯ ЗОНА БЛОКАДЫ) is the ephemeral 3×3-cell raid with outskirts, east factory, west garages and south quarantine camp."
+    "places/lobby/ - shared Cobalt metro; platforms, trains, board, benches, tir and Royale booth/decor span cells/*; sim.js owns trains, boarding and weekly/tir records.",
+    "places/royale-hub/ - ephemeral solo bunker/menu and kit-display soldier; places/royale-solo/ (СТАРАЯ ЗОНА БЛОКАДЫ) is an ephemeral raid across its 3×3 cells/* with districts, inserts and exits."
   ],
   "roots": [
     "world.config.yaml - multiplayer entry at lobby, camera/player templates, arrival behavior, UI theme and configured actions/axes.",
-    "templates/player.js#player - soldier entry running locomotion, player input, fps combat and footsteps; carries authored third-person gun and hidden-by-default level-6 armor pieces.",
+    "templates/player.js#player - soldier entry running locomotion, player input, fps combat and footsteps; carries authored third-person gun and hidden level-6 armor pieces.",
     "templates/camera.js#camera - camera entry using scripts/camera.js for first-person eye, recoil, lean, death/spectator, raid shoulder and hub-menu framing.",
     "places/<map>/config.yaml and cells/* - map terrain/material/spawn/atmosphere configuration and placed scene; solo copies are separate places.",
     "places/<map>/sim.js adapters - combat places run scripts/referee.js; train adapters also run scripts/train-sim.js; lobby and range-solo have specialized sims.",
     "scripts/ui.js and scripts/lib/royale-ui.js - HUD/menu presentation roots for metro board, contextual lobby actions, Royale booth, bunker, market/stash and raid HUD.",
-    "art/fp-arms-rig/ and scripts/fps.js FP table - authored weapon-specific first-person rigs selected and posed at runtime; raid third-person hides FP arms and displays the soldier's weapon.",
-    "places/royale-hub/config.yaml - solo 3D, terrain-off bunker entry with fixed spawn, dark sky/fog and scripts/look-ultra.js grading."
+    "art/fp-arms-rig/ and scripts/fps.js FP table - authored weapon-specific first-person rigs selected and posed at runtime; raid third-person displays the soldier's weapon.",
+    "templates/player.js#player plus art/armor6/build.py - bone-attached level-6 suit pieces; armor visibility is controlled by fps.js, with bag visibility keyed to the active kit."
   ],
   "shared": [
     "scripts/lib/data/maps.yml, modes.yml, shop.yml and combat.yml - map/mode selection, standard shop/economy and weapon/bot tuning; modes.yml declares Royale mode and raid seats.",
     "scripts/lib/data/royale.yml - Metro Royale economy, armor/backpack, supplies, loot tables, raid timing, inserts/exits and raider posts/aim tuning; used by royale.js and raid systems.",
     "scripts/lib/match.js - map/mode lookup, online-versus-solo normalization and team spawn seats used by fps.js, bots.js, referee.js and train-sim.js.",
     "scripts/lib/extras.js - weapon names/stats/drop helpers, daily tasks, destructible cover/props and lobby knife tuning used across combat and UI.",
-    "scripts/lib/hold.js, ragdoll.js and armor.js - weapon alignment, death impulse/reset and damage; armor.js applies Royale vest/helmet durability mitigation on shared hit paths.",
+    "scripts/lib/hold.js, ragdoll.js and armor.js - weapon alignment/hand reach/stances, death impulse/reset and damage; armor.js applies Royale vest/helmet durability mitigation.",
     "scripts/lib/fx.js, skins.js and ranks.js - combat effects/sounds, weapon skin transforms and XP/rank helpers shared by fps.js and UI.",
     "scripts/db.js - weekly aggregate table migration; fps.js records scores and places/lobby/sim.js queries the leaderboard.",
     "scripts/look-ultra.js and scripts/gen/* - quality-gated grading/vignette and parameterized procedural geometry reused by scene placements; gen/armor6.js builds wearable armor pieces."
@@ -42,10 +42,10 @@
     "scripts/terrain-royale.js - exports heightAt, materialAt; scripts/gen/royale-c.js, royale-mr-out.js and royale-mr-d.js - export geometry, collider; scripts/gen/armor6.js - exports geometry.",
     "templates/mr-loot.js - exports crate, cabinet, medbox, weaponbox, safe searchable loot templates tagged mr-loot.",
     "places/train/sim.js and places/train-solo/sim.js - export cadence, tick; scripts/train-sim.js exports trainTick; scripts/gen/train-kit.js exports geometry, collider.",
-    "scripts/lib/match.js - exports MAPS, MODES, mapKey, mapOf, modeOf, isSolo, seat; scripts/db.js - exports migrate."
+    "scripts/lib/hold.js - exports GUN_AT, HUB_GUN, GUN_BONE, HANDS, handsFor, handReach, stanceFor, holdBones, M4_MODEL, M4_MAG, SNIPER_TP, AK_TP; scripts/lib/match.js - exports MAPS, MODES, mapKey, mapOf, modeOf, isSolo, seat."
   ],
   "ownership": [
-    "scripts/fps.js - player combat, weapons/ammo, movement/actions, travel and progression; dispatches Royale input/tick, equips raid kit, updates raid third-person presentation and turns on carried-gun reload/inspect animations.",
+    "scripts/fps.js - player combat, weapons/ammo, movement/actions, travel and progression; dispatches Royale input/tick, equips raid kit, controls armor/bag visibility and hub soldier/gun presentation.",
     "scripts/lib/royale.js - player.state.mr account (cash, inventory, loot, kit, supplies and raid history), player.state.raid run/loadout/backpack/exit progress and hub mode/rotation; owns raid completion/abandonment and loot searches.",
     "scripts/referee.js - place.state match/round phase, teams, bot seats, bomb, feed and match flow; in Royale mode solo red seats are raiders.",
     "scripts/bots.js - bot tactical memory and decisions; Royale raiders use royale.yml aim settings and hold their assigned post/seat while perceiving and engaging.",
@@ -66,7 +66,7 @@
     "royale.js searches tagged mr-loot objects or dead tagged bots within lootReach; first open rolls object.state.items using containersSolo in solo raids (regular containers otherwise); mrRaidInput transfers loot into raid kit/backpack.",
     "combat damage paths → scripts/lib/armor.js hurt → target state hp plus mrArmor/mrHelmet durability; fps.js, bots and referee share the hit/death flow.",
     "places/royale-solo/sim.js → scripts/referee.js → scripts/bots.js: solo Royale creates red raider seats; bots hold seat posts and perceive/engage through shared combat logic.",
-    "player.state.tpv → scripts/camera.js shoulder view; ADS/scoped/dead state changes it to first person. fps.js controls level-6 suit/helmet visibility, backpack visibility, third-person reload/inspect posing and raid-only gun cycling."
+    "player.state.tpv → scripts/camera.js shoulder view; ADS/scoped/dead state changes it to first person. fps.js toggles level-6 armor/backpack and poses carried weapon; hub gun uses HUB_GUN low-ready alignment with hands attached by holdBones."
   ],
   "behaviorFamilies": [
     "scripts/gen/royale-c.js, royale-mr-out.js and royale-mr-d.js - procedural Old Blockade town, outskirts/perimeter and raid districts/inserts; scene params.kind selects geometry/collider.",
@@ -76,12 +76,15 @@
     "scripts/gen/port-kit.js - parameterized warehouse, crane, lights, vehicles, cargo, quay, containers and markings reused in port/port-solo.",
     "scripts/gen/village-izba.js, village-barn.js, village-church.js and village-props.js - village buildings/props varied by dimensions, damage, openings and placement; doors/panes are separate breakables.",
     "scripts/gen/building.js, sandbags.js, props.js and scripts/gen/mirage-kit.js - compound battlefield structures and dusty-town architecture reused by online/solo map placements.",
-    "scripts/gen/metro-kit.js, scripts/gen/train-kit.js, scripts/train-sim.js and scripts/footsteps.js - shared metro/train geometry and cycle logic plus surface/speed step sounds; authored train pieces and weapon-specific FP rigs vary by place."
+    "scripts/gen/metro-kit.js, scripts/gen/train-kit.js, scripts/train-sim.js and scripts/footsteps.js - shared metro/train geometry and cycle logic plus surface/speed step sounds; authored train pieces and weapon-specific FP rigs vary by place.",
+    "scripts/lib/hold.js - shared player, console-bot and bot weapon holds; stanceFor varies pistol, MG, sniper and shotgun body stances, while handsFor/handReach align each weapon's grip; HUB_GUN is the bunker low-ready variation.",
+    "art/armor6/build.py and scripts/gen/armor6.js - level-6 wearable components generated as separate chest, apron, helmet, arm and leg pieces; model sizing/mesh detail varies by piece and revision."
   ],
   "probableOrphans": [
     "scripts/gen/rifle.js - procedural third-person rifle geometry has no active caller; player/bot children use authored weapon models.",
     "world.assets/1a/~2fcdn~2fvalue.e479adcb9865259209476cb3c7c312b434ab4dd1df9e57ddb5e522f4ec9c1cac.glb.yaml - uploaded savi-fox-body model; no active template, script or placement reference.",
-    "world.assets/d7/~2fcdn~2fvalue.a76957ab393c906d326da7e68a7d8a36c7f04712603d40e97fe063299a9f06d8.glb.yaml - uploaded savi-fox-body-light model; no active template, script or placement reference."
+    "world.assets/d7/~2fcdn~2fvalue.a76957ab393c906d326da7e68a7d8a36c7f04712603d40e97fe063299a9f06d8.glb.yaml - uploaded savi-fox-body-light model; no active template, script or placement reference.",
+    "world.assets/04/~2fcdn~2fvalue.c42ebfbf1aebe5d11a76f58b843ba2a2fe6c33045bc6e0e9828f1f99cfc21c7f.glb.yaml - uploaded a6-bag model has no active template or asset-name reference; fps.js looks for a child named /bag."
   ],
   "migrationNotes": [
     "Metro Royale profile is player.state.mr; active run is player.state.raid and temporary session state is player.session.mr. Keep market ownership separate from place.state referee match state.",
@@ -89,7 +92,7 @@
     "royale.yml coordinates raid positions, posts, loot/gear/supplies, timers and lootReach; solo containers use containersSolo while non-solo uses containers. terrain-royale.js must keep districts/exits at y=0 with the berm under the perimeter.",
     "Raid equipment mrArmor/mrHelmet is distinct from standard shop armor/helmet; hurt() consumes durability by absorbed damage, and scoped sniper pierce modifies soak. Level-6 suit/helmet are separate cosmetic bone-attached pieces toggled by fps.js.",
     "Bought supplies are one-run stock: mr.sup moves into raid.sup at launch; ammo packs each provide one full carried-gun magazine, meds are consumed before backpack meds, and HE is exposed through raid grenade controls.",
-    "Hub soldier rotation is player.state.hubYaw via Royale op spin; raid tpv is disabled while aiming/scoped/dead. Third-person gun reload/inspect animates the held gun/mag and hand reach, so preserve the template gun attachment and hand rig coupling."
+    "Third-person rifle and hand reaches are coupled through scripts/lib/hold.js; preserve weapon-specific hand offsets and the HUB_GUN Spine2 low-ready transform. fps.js toggles a /bag child from kit bag state, while the new a6-bag asset is not attached by the listed player template."
   ],
-  "basedOnManifest": "1e00447d9f073eeb09ee28b10454acfec1a9759bc620a498f6279c1d0b4e55ff"
+  "basedOnManifest": "e5a2dff2a25cf541f30b476ed29582762089d46da82efdf4178f9546dfd2c353"
 }
