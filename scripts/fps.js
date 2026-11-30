@@ -1334,6 +1334,10 @@ export function update(ctx, dt) {
     const mv = P?.phase === "over" ? P.mvp : null, me = mv && mv.id === ctx.self.id && now - mv.at < 7000;
     if (me && m.mvpAt !== mv.at) { m.mvpAt = mv.at; ctx.self.anim.emote = { clip: "cdn/clip-victory.glb", loop: "loop", weight: 6, blendIn: 0.25 }; gainXp(ctx, 100, "лучший игрок матча"); }
     else if (!me && m.mvpAt && ctx.self.anim.emote?.clip === "cdn/clip-victory.glb") { ctx.self.anim.emote = null; m.mvpAt = null; }
+    // the show is the camera's alone: the rifle in my eye and its arms step off screen for those 7 s (creator, 2026-11-30)
+    const show = !!(mv && now - mv.at < 7000);
+    if (show !== !!m.mvpHid) { m.mvpHid = show; for (const id of [m.gunId, m.armT, m.handId, m.rArmId, m.magId]) { const o = id && ctx.getObject(id); if (o) o.visible = !show; } }
+    else if (show) for (const id of [m.gunId, m.armT]) { const o = id && ctx.getObject(id); if (o && o.visible !== false) o.visible = false; }
   }
   { // ЗВАНИЯ: a finished match pays experience once, to whoever fought in it
     const P = ctx.place.state ?? {};
