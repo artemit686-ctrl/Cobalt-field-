@@ -29,7 +29,7 @@ import PLAYER from './lib/data/player.yml'
 import { stepAngle } from 'builtin/math'
 // ПРИСЯД (creator 2026-11-29: «сделай нормальный присяд»): degrees each leg bone turns over the clip, the chest's forward lean, metres the body sinks; her picks
 import { handsFor } from './lib/hold.js'
-import { PRONE, PRONE_CRAWL, IDLE_RIFLE, IDLE_UPPER, WALK, WALK_BACK, RUN_BACK, RUN, SPRINT, CROUCH_WALK, TURN_STEP } from './lib/anims.js'
+import { JUMP, PRONE, PRONE_CRAWL, IDLE_RIFLE, IDLE_UPPER, WALK, WALK_BACK, RUN_BACK, RUN, SPRINT, CROUCH_WALK, TURN_STEP } from './lib/anims.js'
 import { rotate } from 'builtin/vec3'
 // АВТОРСКИЕ (creator 2026-11-30: «не бери готовые анимации из библиотеки»): a player's body in a fight wears lib/anims.js; the lobby and the bunker menu keep theirs.
 // Gait switches for those clips, m/s: walking from a creep, the run where fps.js hugs the rifle to the chest (2.6), the sprint past the full-stick run.
@@ -472,7 +472,9 @@ export function update(ctx, dt) {
     for (const k of ['crouch', 'crouchWalk', 'crouchAim']) if (ctx.self.anim[k]) ctx.self.anim[k] = null
     // the walk swings the arms off the rifle: in a crouch the chest and arms keep the aiming pose while the legs step under it
     if (crouch || ctx.self.anim.crouchArms) ctx.self.anim.crouchArms = { clip: own ? IDLE_UPPER.clip : clips.idle || 'cdn/clip-rifle-aiming-idle-loop.glb', loop: 'loop', weight: crouch ? 3 : 0.001, mask: { from: 'Spine' }, blend: 'override', blendIn: 0.15 }
-    if (air || ctx.self.anim.fall) ctx.self.anim.fall = { clip: clips.fall || 'cdn/clip-fall-loop.glb', loop: 'loop', weight: air ? 1 : 0.001, blendIn: 0.15 }
+    if (own) { // a fighter's own jump: legs tucked under him, arms left on the rifle; written when he leaves or meets the ground, never per tick
+      if (air !== !!gait.airShown) { ctx.self.anim.fall = air ? { clip: JUMP.clip, loop: 'loop', weight: 4, blend: 'override', blendIn: 0.12 } : null; gait.airShown = air }
+    } else if (air || ctx.self.anim.fall) ctx.self.anim.fall = { clip: clips.fall || 'cdn/clip-fall-loop.glb', loop: 'loop', weight: air ? 1 : 0.001, blendIn: 0.15 }
     if (swim || ctx.self.anim.stroke) {
       const stroke = swim && (rung !== 'idle' || creeping)
       ctx.self.anim.stroke = { clip: clips.swim || 'cdn/clip-swim-loop.glb', loop: 'loop', weight: stroke ? 1 : 0.001, blendIn: 0.25 }

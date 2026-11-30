@@ -110,3 +110,15 @@ export const PRONE_CRAWL = { pace: 0.9, clip: { duration: CR, tracks: {
   LeftLeg: { pitch: keys(CR, CN, (p) => 6 + 70 * pull(p)) }, RightLeg: { pitch: keys(CR, CN, (p) => 6 + 70 * pull((p + 0.5) % 1)) },
   LeftFoot: { pitch: keys(CR, CN, (p) => 50 - 25 * pull(p)) }, RightFoot: { pitch: keys(CR, CN, (p) => 50 - 25 * pull((p + 0.5) % 1)) },
 } } };
+
+// ПРЫЖОК (creator 2026-11-30 «анимацию прыжка нормально сделай»): legs and hips only, so the arms keep the rifle at the chest.
+// A held airborne pose that breathes: knees drawn up, one leg a touch ahead, toes down, the chest leaning into the jump (her picks)
+const JD = 0.8, JN = 8;
+export const JUMP = { pace: 0, clip: { duration: JD, tracks: {
+  Hips: { pitch: keys(JD, JN, (p) => 6 + 2 * Math.sin(TAU * p)) },
+  Spine: { pitch: keys(JD, JN, () => 6) },
+  LeftUpLeg: { pitch: keys(JD, JN, (p) => -48 - 6 * Math.sin(TAU * p)), roll: keys(JD, JN, () => -4) },
+  RightUpLeg: { pitch: keys(JD, JN, (p) => -26 + 6 * Math.sin(TAU * p)), roll: keys(JD, JN, () => 4) },
+  LeftLeg: { pitch: keys(JD, JN, (p) => 78 + 6 * Math.sin(TAU * p)) }, RightLeg: { pitch: keys(JD, JN, (p) => 58 - 6 * Math.sin(TAU * p)) },
+  LeftFoot: { pitch: keys(JD, JN, () => 22) }, RightFoot: { pitch: keys(JD, JN, () => 18) },
+} } };
