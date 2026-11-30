@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "basedOnSpecVersion": 900,
-  "updatedAt": "2026-11-30T08:54:53.390Z",
+  "basedOnSpecVersion": 912,
+  "updatedAt": "2026-11-30T09:10:54.250Z",
   "summary": "Cobalt Field is a first-person team shooter with a shared metro lobby, shared combat maps, ephemeral solo bot arenas and a firing range. scripts/fps.js owns player combat, travel and progression; scripts/referee.js and scripts/bots.js coordinate matches, with lobby and train simulations adding place-specific clocks and services.",
   "scriptPaths": [],
   "places": [
@@ -20,7 +20,7 @@
     "templates/camera.js#camera - first-person camera entry running scripts/camera.js; ADS/recoil, leaning, spectator/death and match MVP/replay framing.",
     "places/<map>/config.yaml and cells/* - map scene cells plus terrain/material/spawn/atmosphere configuration.",
     "places/<map>/sim.js adapters - combat places delegate to scripts/referee.js; train and train-solo also run scripts/train-sim.js; range-solo and lobby own specialized simulations.",
-    "scripts/ui.js - HUD, metro board/map-mode selection, weekly leaderboard, lobby tir/duel, shop, touch editor, minimaps, ranks/tasks, feed, death, emote, bench, Arina and diagnostics.",
+    "scripts/ui.js - HUD, metro board/map-mode selection, weekly leaderboard, lobby tir/duel, shop, touch editor, minimaps, ranks/tasks, feed, death, emote, bench, Arina and diagnostics; owns the 7-second MVP name screen.",
     "scripts/controls.js and ui/nametag.js - configured touch-control surface and nametag renderer.",
     "art/fp-arms-rig/ and scripts/fps.js FP table - authored weapon-specific first-person rigs and runtime selection/offsets; fps also pitches/rolls third-person torso and head bones from look/lean."
   ],
@@ -45,14 +45,14 @@
     "scripts/lib/match.js - exports MAPS, MODES, mapKey, mapOf, modeOf, isSolo, seat; scripts/lib/ragdoll.js exports pushOf, knock, standUp."
   ],
   "ownership": [
-    "scripts/fps.js - owns player weapons/ammo/recoil/reload/fire, bomb money/shop/armor/nades/attachments, hitscan, respawn/travel, XP/ranks/tasks, weekly kill/win accumulation, quick-chat/mark state, downed/revive and lobby tir; also stabTarget and mortar state.",
+    "scripts/fps.js - owns player weapons/ammo/recoil/reload/fire, bomb money/shop/armor/nades/attachments, hitscan, respawn/travel, XP/ranks/tasks, weekly kill/win accumulation, quick-chat/mark state, downed/revive and lobby tir; manages weapon-viewmodel IDs, ammo-empty auto-swap and MVP viewmodel hiding/restore.",
     "scripts/referee.js - owns match/round phase, teams, bot seats, bomb, kill feed and flow; s.lastDeath de-duplicates player/object death streams; s.mvp captures top fighter and last-kill replay timing/data.",
     "scripts/bots.js - owns bot tactical memory/decisions: target/last-seen hunt, routes, cover/crouch, strafing, bursts, aim and hit attribution; combat.yml supplies tuning.",
     "scripts/console-bot.js - owns target pose/crouch animation, gun visibility/hand bones and dummy hp/dead/upAt with 3-second stand-up reset; targets do not shoot.",
     "scripts/camera.js - owns camera self.state eye/recoil/zoom/lean and third-person transition; film/director modes and match MVP/spectator framing.",
-    "scripts/ui.js - owns HUD rendering and player-facing board/menu; displays team quick-chat, revive progress, station weekly/tir records, train door banner, mortar-ready prompt and knife/mortar kill labels.",
+    "scripts/ui.js - owns HUD rendering and player-facing board/menu; displays team quick-chat, revive progress, station weekly/tir records, train door banner, mortar-ready prompt and knife/mortar kill labels; temporarily replaces the HUD with MVP name/stats.",
     "places/lobby/sim.js - owns place.state.trains, board, top and tirRec; it reads weekly aggregates, while scripts/db.js owns weekly table schema and fps.js records contributions.",
-    "scripts/train-sim.js owns train-cycle and door-jam data in place.state.train and place.state.trainDoors; scripts/trophy-shelf.js owns cabinet label fields derived from lobby top/tirRec; scripts/lib/extras.js owns brokenProps and destructible-cover rules."
+    "scripts/train-sim.js owns train-cycle and door-jam data in place.state.train and place.state.trainDoors; scripts/trophy-shelf.js owns cabinet label fields derived from lobby top/tirRec; scripts/lib/extras.js owns brokenProps and destructible-object rules."
   ],
   "flows": [
     "world.config.yaml defaultPlace lobby and templates/player.js → fps.js onSpawn/update: visits start in metro and fps routes players there when needed; engine behaviors call arrival.js onArrive/onLeave.",
@@ -66,7 +66,7 @@
     "Combat sim adapters → scripts/referee.js and scripts/bots.js; referee spawns squad brain, manages rounds and de-duplicates player/object deaths into ticket/feed/round state; bots.js reads combat.yml and emits combat actions.",
     "fps.js update finds a back-facing enemy within combat.yml backstab reach → UI exposes the НОЖ control via stabTarget → onInput use calls backstab and records a knife kill; combat-only, not lobby.",
     "fps.js update arms mortar at each combat.yml streak threshold; onInput mark → callMortar schedules randomized shells and consumes charge; mortarTick/shell apply enemy-only splash hits and effects; UI shows charge/call status, death clears it.",
-    "places/train(-solo)/sim.js every 200 ms → referee.tick plus scripts/train-sim.js trainTick; trainTick writes place.state.train/trainDoors and animates cars, station/platform, lights and gangway/side doors; solo IDs resolve with -s."
+    "referee.js writes s.mvp with winner and timestamp → fps.js update awards the winner emote/XP and hides/restores first-person weapon/arms for 7 seconds; scripts/ui.js renders only MVP name and stats during phase over; normal HUD then resumes."
   ],
   "behaviorFamilies": [
     "scripts/gen/depo-rails.js, depo-shed.js, depo-tower.js, depo-wagon.js and depo-yard.js - procedural rail/depot structures reused in depo and depo-solo; lengths, wagon kinds and yard layout vary.",
@@ -84,12 +84,12 @@
     "world.assets/d7/~2fcdn~2fvalue.a76957ab393c906d326da7e68a7d8a36c7f04712603d40e97fe063299a9f06d8.glb.yaml - uploaded savi-fox-body-light model; no active template, script or placement reference."
   ],
   "migrationNotes": [
-    "scripts/lib/data/maps.yml and modes.yml are runtime/selection sources; train is a line map with spawns at z ±57 and sites at z 10.8/32.4; range routes to range-solo with no online twin; mirage is bombOnly. combat.yml tunes backstab reach and mortar streak/shell behavior.",
+    "scripts/lib/data/maps.yml and modes.yml are runtime/selection sources; train is a line map with spawns at z ±57 and sites at z 10.8/32.4; range routes to range-solo with no online twin; mirage is bombOnly. combat.yml tunes backstab reach and mortar thresholds/shells.",
     "Lobby is shared, not solo; preserve alignment between board anchor, spawn, tracks/door zones, train boarding test and UI guidance. Tir range overlaps station local state but uses its own tirLast/tirBest and place.state.tirRec record board.",
-    "Lobby train IDs, rider-sign child IDs, track directions and board face bounds align with fps.js/sim.js; place.state.trains sequences turns and board is rider data; bench reservations are shared occupancy.",
+    "Lobby train IDs, rider-sign child IDs, track directions and board face bounds align with fps.js/sim.js; place.state.trains sequences turns and board is rider data; bench reservations are shared occupancy. lobby-board face is inset to z -0.092906386; keep its placement aligned with board interaction/anchor.",
     "scripts/lib/match.js seat(map, team, i) uses map.line for train: three abreast at 0.75 m spacing, rows at 1.4 m along Z toward middle cars; keep train spawn positions and car/aisle geometry aligned.",
     "scripts/train-sim.js runs beside the referee at 200 ms; state is place.state.train and trainDoors. Shared IDs gain -s in train-solo; preserve train/platform/door/cell IDs and keep the station platform's hidden position at y -60 consistent.",
-    "Weekly scores are grouped by weekOf(world.date) and user_id in SQL; fps.js batches deltas up to every 20 s, test accounts are excluded from top ten, and lobby sim refreshes place.state.top while occupied. Explosive xbarrels and trophy labels depend on extras.js/referee/UI state contracts."
+    "Weekly scores are grouped by weekOf(world.date) and user_id in SQL; fps.js batches deltas up to every 20 s, test accounts are excluded from top ten, and lobby sim refreshes place.state.top while occupied. Explosive xbarrels and trophy labels depend on shared state/IDs."
   ],
-  "basedOnManifest": "fc6d906e3b1e27a33b290b77ae1cf3c62301e0e2a6ce1f4f457f0ae2b109a1bf"
+  "basedOnManifest": "0e82b987591d6671f5324957201b5d8c9c718a0ae2391c4e965cbd7c61f851f2"
 }
