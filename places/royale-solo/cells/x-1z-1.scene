@@ -1,0 +1,42 @@
+# spawn-scene v2 yaml x-1z-1
+mr-out-tower-0:
+  feetPosition: {x: -70, y: 2.0935649822233353, z: -145.4}
+  id: mr-out-tower-0
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: tower, seed: 3}, script: scripts/gen/royale-mr-out.js}
+  rotation: {yaw: 0}
+  tags: [mr-out]
+  visibleRange: {max: 220}
+mr-out-wall-0-0:
+  feetPosition: {x: -129.5, y: 3.3915329520368607, z: -148}
+  id: mr-out-wall-0-0
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {gaps: [], kind: wall, len: 37, seed: 1, ys: [3.29, 0.22, 0.33, -0.08, -0.2, 0, 2.48, 5.01, 5.52, 5.17, 5.07]}, script: scripts/gen/royale-mr-out.js}
+  rotation: {yaw: 180}
+  tags: [mr-out, cover-hard]
+mr-out-wall-0-1:
+  feetPosition: {x: -92.5, y: 3.4262423110706246, z: -148}
+  id: mr-out-wall-0-1
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {gaps: [], kind: wall, len: 37, seed: 2, ys: [-0.34, -0.42, -0.32, -0.06, 0.92, 0, -0.08, 2.58, 4.15, 4.52, 3.26]}, script: scripts/gen/royale-mr-out.js}
+  rotation: {yaw: 180}
+  tags: [mr-out, cover-hard]
+mr-out-wall-2-0:
+  feetPosition: {x: -148, y: 3.0711292632484315, z: -129.5}
+  id: mr-out-wall-2-0
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {gaps: [], kind: wall, len: 37, seed: 17, ys: [5.39, 3.09, 1.1, -0.02, 0.09, 0, 0.29, 0.73, 1.03, 1.7, 1.81]}, script: scripts/gen/royale-mr-out.js}
+  rotation: {yaw: -90}
+  tags: [mr-out, cover-hard]
+mr-out-wall-2-1:
+  feetPosition: {x: -148, y: 8.770741998859984, z: -92.5}
+  id: mr-out-wall-2-1
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {gaps: [], kind: wall, len: 37, seed: 18, ys: [-3.89, -3.5, -2.71, -1.24, -0.62, 0, 1.4, 1.56, 2.16, 2.06, -0.3]}, script: scripts/gen/royale-mr-out.js}
+  rotation: {yaw: -90}
+  tags: [mr-out, cover-hard]
