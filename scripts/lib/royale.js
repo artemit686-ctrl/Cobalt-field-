@@ -169,6 +169,7 @@ export function mrTick(ctx, now, h) {
   m.going = null;
   const raid = s.raid;
   if (!raid) { if (!m.kicked) { m.kicked = true; h.goHub(); } return; } // no ticket in: back to the bunker
+  if (!raid.kit) raid.kit = {};
   if (!raid.at) { // first frame in the zone: an insertion point, the loadout on your body
     const ins = R.map.inserts[Math.floor(ctx.random() * R.map.inserts.length)];
     const y = (ctx.place.terrain.heightAt(ins.x, ins.z) ?? 0) + 0.4;
