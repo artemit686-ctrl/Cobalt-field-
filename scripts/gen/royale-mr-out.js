@@ -2,7 +2,7 @@
 // insertion camps, wrecks, dead trees, power line. One script, params.kind picks the piece; geometry and collider are
 // built by the same code through an emitter: s() is solid (drawn + collides), d() is drawn only, h() collides only.
 // Randomness is a hash of params.seed so the collider and every LOD agree.
-import { box } from "./shapes.js";
+import { box, blob } from "./shapes.js";
 const TC = "cdn/texture-weathered-concrete-wall.png", TR = "cdn/texture-rusted-metal-sheet.png", TW = "cdn/texture-weathered-wood-planks.png";
 const hash = (a, b = 0) => { const v = Math.sin(a * 127.1 + b * 311.7 + 7.13) * 43758.5453; return v - Math.floor(v); };
 const D = Math.PI / 180;
@@ -16,7 +16,7 @@ function rot(v, yaw = 0, pitch = 0, roll = 0) { // roll (z), pitch (x), yaw (y),
 function E(ctx, col) {
   const g = !col;
   const e = {
-    g, ox: 0, oy: 0, oz: 0, lod: g ? ctx.lod : 1, fine: g ? ctx.lod <= 1 : false,
+    g, ctx, ox: 0, oy: 0, oz: 0, lod: g ? ctx.lod : 1, fine: g ? ctx.lod <= 1 : false,
     c: (v) => { if (g) ctx.color(v); },
     tex: (t) => { if (g) ctx.albedo(t && ctx.lod <= 1 && ctx.quality !== "low" && ctx.device?.quality !== "low" ? t : null); },
     mat: (r, m = 0) => { if (g) { ctx.roughness(r); ctx.metalness(m); } },
@@ -270,3 +270,202 @@ function powerline(e, p) {
     }
   }
 }
+// a horseshoe sandbag nest open to +z
+function nest(e, x, z, seed) {
+  if (e.g) {
+    const ctx = e.ctx; ctx.albedo(ctx.lod <= 1 && ctx.quality !== "low" ? "cdn/texture-burlap-sandbag-coarse-weave.png" : null); ctx.roughness(1); ctx.metalness(0);
+    if (ctx.lod <= 2) { ctx.smooth(); for (let r = 0; r < 4; r++) for (let a = 190 + (r % 2) * 9; a <= 350; a += 18) { const t = a * D; ctx.color(`oklch(${0.86 + hash(seed, r * 40 + a) * 0.1} 0.03 72)`); blob(ctx, x + Math.cos(t) * 1.6, 0.1 + r * 0.19, z + Math.sin(t) * 1.6, 0.3, 0.11, 0.3, 6, 4); } ctx.flat(); }
+    else { ctx.color("#9a8462"); box(ctx, x - 1.7, 0, z - 1.8, x + 1.7, 0.76, z - 1.2); }
+  }
+  e.h(x - 1.8, 0, z - 1.85, x + 1.8, 0.8, z - 1.15); e.h(x - 1.9, 0, z - 1.2, x - 1.3, 0.8, z + 0.4); e.h(x + 1.3, 0, z - 1.2, x + 1.9, 0.8, z + 0.4);
+  if (e.g && e.lod <= 2) { e.tex(null); e.c("#26282a"); e.mat(0.5, 0.7); pipe(e, [x, 0.8, z - 1.4], [x, 0.8, z - 2.4], 0.03, 5); e.d(x - 0.1, 0.75, z - 1.3, x + 0.1, 0.95, z - 0.8); }
+}
+// ───────────────────────── the checkpoint yard, around (0, −100): gate, booms, fence wings, chicane, nests, a sign board
+function checkpoint(e, p) {
+  e.tex(TC); e.mat(0.95); e.c(CONC(-0.1));
+  for (const sx of [-1, 1]) { e.s(sx * 4.3 - 0.35, 0, -8.35, sx * 4.3 + 0.35, 2.8, -7.65); e.s(sx * 4.3 - 0.5, 2.8, -8.5, sx * 4.3 + 0.5, 3.0, -7.5); }
+  e.tex(null); e.mat(0.6, 0.5);
+  const boom = (px, dir, ang) => { // a striped arm from a pivot, ang degrees up
+    const L = 4.1, n = 8, ca = Math.cos(ang * D), sa = Math.sin(ang * D);
+    for (let i = 0; i < n; i++) { e.c(i % 2 ? "oklch(0.9 0.01 90)" : "oklch(0.52 0.16 28)"); pipe(e, [px + dir * ca * L * i / n, 1.05 + sa * L * i / n, -8.6], [px + dir * ca * L * (i + 1) / n, 1.05 + sa * L * (i + 1) / n, -8.6], 0.06, 6); }
+    e.c("#3a3c3a"); e.d(px - 0.25, 0, -8.9, px + 0.25, 1.1, -8.4);
+  };
+  boom(-4.3, 1, 0); boom(4.3, -1, 72);
+  e.h(-4.3, 0.85, -8.75, -0.2, 1.25, -8.45); e.h(-4.3, 0, -8.75, -0.2, 0.85, -8.45);
+  if (e.g) { e.c("#3a3c3a"); e.d(-0.4, 0, -8.8, -0.1, 1.05, -8.5); }
+  // chain-link wings with wire, z = −6, x ±5.5..±30
+  for (const sx of [-1, 1]) {
+    const a0 = 5.5, a1 = 30, n = 8;
+    e.tex(null); e.mat(0.5, 0.8); e.c("oklch(0.48 0.02 70)");
+    for (let i = 0; i <= n; i++) { const x = sx * (a0 + (a1 - a0) * i / n); pipe(e, [x, -0.3, -6], [x, 2.5, -6], 0.04, 5); pipe(e, [x, 2.5, -6], [x, 2.9, -6.4], 0.025, 3); }
+    e.h(Math.min(sx * a0, sx * a1), 0, -6.1, Math.max(sx * a0, sx * a1), 3.2, -5.9);
+    if (e.g) {
+      e.c("oklch(0.55 0.01 90 / 0.45)");
+      const xa = sx * a0, xb = sx * a1, sag = (i) => (i === 3 ? 0.6 : 0);
+      for (let i = 0; i < n; i++) { const u0 = xa + (xb - xa) * i / n, u1 = xa + (xb - xa) * (i + 1) / n; e.q([u0, 0.05 + sag(i), -6], [u0, 2.4, -6], [u1, 2.4, -6], [u1, 0.05, -6]); }
+      e.c("#3b3631"); for (const [y, dz] of [[2.6, -0.13], [2.75, -0.26], [2.9, -0.4]]) pipe(e, [xa, y, -6 + dz], [xb, y, -6 + dz], 0.008, 3);
+    }
+  }
+  blocks(e, { items: [[-1.6, -17, 0, 0], [2.0, -23, 0, 0], [-2.2, -29, 0, 0], [-6.5, -12, 30, 1], [6.5, -30, -20, 1], [-4.5, -20, 0, 2], [5.4, -16, 0, 2]] });
+  nest(e, -6.5, -15.5, 4); nest(e, 7.5, -24, 9);
+  // a sign board by the gate
+  e.tex(null); e.c("oklch(0.4 0.02 60)"); e.mat(0.6, 0.6);
+  pipe(e, [-8.5, -0.3, -9], [-8.5, 2.6, -9], 0.05, 5); pipe(e, [-6.1, -0.3, -9], [-6.1, 2.6, -9], 0.05, 5); e.h(-8.6, 0, -9.1, -6.0, 2.6, -8.9);
+  e.c("oklch(0.85 0.02 90)"); e.d(-8.7, 1.4, -9.06, -5.9, 2.6, -8.98);
+  // crates of spent stuff, barrels, a cable drum by the trucks
+  e.tex(TR); e.mat(0.7, 0.5);
+  for (const [x, z, c] of [[-11, -22, "oklch(0.5 0.06 140)"], [-10.3, -21.2, "oklch(0.55 0.08 45)"], [13, -3, "oklch(0.5 0.06 140)"]]) { e.c(c); pipe(e, [x, 0, z], [x, 0.9, z], 0.3, 8); e.h(x - 0.3, 0, z - 0.3, x + 0.3, 0.9, z + 0.3); }
+}
+// ───────────────────────── the two-storey guard post: 5.5 × 6, door −z, stairs inside up to the roof
+function guardpost(e, p) {
+  const X = 2.75, Z = 3, T = 0.25, F2 = 3.2, RF = 6.2;
+  e.tex(TC); e.mat(0.95); e.c(CONC(0.2));
+  e.s(-X - 0.1, -0.6, -Z - 0.1, X + 0.1, 0.15, Z + 0.1);
+  const win = (a0, a1, y0, y1) => ({ a0, a1, y0, y1 });
+  const fr = [win(-1.6, -0.4, -1, 2.25), win(0.5, 1.3, 1.0, 2.0), win(-2.0, 2.0, 4.0, 5.1)];
+  const bk = [win(-1.0, 0.2, 1.0, 2.0), win(-0.8, 0.8, 4.1, 5.1)];
+  const sd = [win(-0.6, 0.6, 1.0, 2.0), win(-1.2, 0.0, 4.1, 5.1)];
+  wall(e, "x", -Z + T / 2, -X, X, -0.5, 6.0, T, fr);
+  wall(e, "x", Z - T / 2, -X, X, -0.5, 6.0, T, bk);
+  wall(e, "z", -X + T / 2, -Z + T, Z - T, -0.5, 6.0, T, sd);
+  wall(e, "z", X - T / 2, -Z + T, Z - T, -0.5, 6.0, T, sd);
+  e.c(CONC(-0.1));
+  e.s(-X + T, 3.0, -Z + T, 1.45, F2, Z - T); e.s(1.45, 3.0, -Z + T, X - T, F2, -1.8);
+  e.s(-1.45, 6.0, -Z - 0.1, X + 0.1, RF, Z + 0.1); e.s(-X - 0.1, 6.0, -Z - 0.1, -1.45, RF, -1.8); e.s(-X - 0.1, 6.0, Z - 0.15, -1.45, RF, Z + 0.1);
+  e.s(-X - 0.1, 6.0, -1.8, -X + 0.15, RF, Z); // roof rim over the hatch
+  // parapet round the roof, a sandbagged corner
+  e.c(CONC(-0.25));
+  e.s(-X - 0.1, RF, -Z - 0.1, X + 0.1, RF + 0.9, -Z + 0.15); e.s(-X - 0.1, RF, Z - 0.15, X + 0.1, RF + 0.9, Z + 0.1);
+  e.s(-X - 0.1, RF, -Z + 0.15, -X + 0.15, RF + 0.9, Z - 0.15); e.s(X - 0.15, RF, -Z + 0.15, X + 0.1, RF + 0.9, Z - 0.15);
+  // stairs: ground → first floor along +x, first floor → roof along −x, both climbing toward −z
+  e.c(CONC(0.0)); stairs(e, 1.45, X - T, Z - T, -1.8, 0.15, F2, 0);
+  stairs(e, -X + T, -1.45, Z - T, -1.8, F2, RF, F2);
+  // rails round both stair wells
+  e.tex(null); e.mat(0.6, 0.7); e.c("oklch(0.4 0.03 60)");
+  for (const [x, y] of [[1.4, F2], [-1.4, RF]]) { pipe(e, [x, y + 1.0, -1.8], [x, y + 1.0, Z - T], 0.03, 4); for (const z of [-1.8, 0.4, Z - T]) pipe(e, [x, y, z], [x, y + 1.0, z], 0.025, 4); e.h(x - 0.05, y, -1.8, x + 0.05, y + 1.0, Z - T); }
+  // soot over the openings, paint bands, the КПП plate
+  if (e.lod <= 2) {
+    e.c("oklch(0.25 0.01 60 / 0.6)"); for (const [a, b, y] of [[-2.0, 2.0, 5.1], [0.5, 1.3, 2.0]]) e.q([a - 0.2, y, -Z - 0.002], [a, y + 0.9, -Z - 0.002], [b, y + 0.9, -Z - 0.002], [b + 0.2, y, -Z - 0.002]);
+    e.c("oklch(0.6 0.05 150)"); e.q([-X + T, 0.15, -Z + T + 0.002], [-X + T, 1.3, -Z + T + 0.002], [X - T, 1.3, -Z + T + 0.002], [X - T, 0.15, -Z + T + 0.002]);
+    e.c("oklch(0.6 0.05 150)"); e.q([-X + T, F2, Z - T - 0.002], [X - T, F2, Z - T - 0.002], [X - T, F2 + 1.1, Z - T - 0.002], [-X + T, F2 + 1.1, Z - T - 0.002]);
+  }
+  // furniture: a desk and stool downstairs, a cot upstairs, the roof searchlight
+  e.tex(TW); e.mat(0.9); e.c("oklch(0.75 0.04 60)");
+  e.s(-2.45, 0.15, -1.0, -1.55, 0.9, 0.4); e.d(-1.3, 0.15, -0.5, -0.9, 0.6, -0.1);
+  e.c("oklch(0.55 0.05 140)"); e.s(0.1, F2, 1.2, 2.35, F2 + 0.45, Z - T); // cot against the stair rail side
+  e.tex(null); e.c("#2b2d2a"); e.mat(0.5, 0.7);
+  pipe(e, [1.6, RF, -Z + 0.5], [1.6, RF + 1.2, -Z + 0.5], 0.05, 5);
+  e.c("#3a3c38"); pipe(e, [1.6, RF + 1.35, -Z + 0.85], [1.6, RF + 1.25, -Z + 0.1], 0.28, 10, 0.33);
+  e.c("#e8e2c0"); pipe(e, [1.6, RF + 1.25, -Z + 0.09], [1.6, RF + 1.25, -Z + 0.08], 0.31, 10, 0.01);
+}
+// ───────────────────────── a 20-ft container turned office: door −z, floor at 0.2
+function container(e, p) {
+  const X = 3.03, Z = 1.22, H = 2.6, T = 0.08;
+  e.tex(TR); e.mat(0.75, 0.5); e.c(p.color ?? "oklch(0.62 0.06 150)");
+  e.s(-X, 0, -Z, X, 0.2, Z);
+  wall(e, "x", -Z + T / 2, -X, X, 0.2, H, T, [{ a0: -0.5, a1: 0.5, y0: 0, y1: 2.15 }, { a0: 1.4, a1: 2.4, y0: 1.0, y1: 1.8 }, { a0: -2.4, a1: -1.4, y0: 1.0, y1: 1.8 }]);
+  wall(e, "x", Z - T / 2, -X, X, 0.2, H, T, [{ a0: 0.5, a1: 1.5, y0: 1.0, y1: 1.8 }]);
+  wall(e, "z", -X + T / 2, -Z + T, Z - T, 0.2, H, T); wall(e, "z", X - T / 2, -Z + T, Z - T, 0.2, H, T);
+  e.s(-X, H, -Z, X, H + 0.08, Z);
+  if (e.lod <= 2) { e.c("oklch(0.5 0.05 150)"); for (let x = -X + 0.15; x < X; x += 0.3) { e.d(x, 0.25, -Z - 0.04, x + 0.12, H - 0.05, -Z); e.d(x, 0.25, Z, x + 0.12, H - 0.05, Z + 0.04); } }
+  e.c("oklch(0.55 0.09 45)"); e.d(-X - 0.01, 0.2, -Z - 0.05, -X + 0.6, 1.3, Z + 0.05); e.d(1.6, 0.2, -Z - 0.05, 2.8, 0.7, -Z - 0.04);
+  e.tex(null); e.c("#3b2e22"); e.d(-0.5, 0.2, -Z - 0.6, 0.5, 0.21, -Z); // a pallet step
+  e.tex(TW); e.mat(0.9); e.c("oklch(0.72 0.04 60)");
+  e.s(-0.9, 0.2, 0.45, 0.9, 0.95, Z - T); e.d(-0.3, 0.2, -0.1, 0.1, 0.65, 0.3);
+  e.tex(null); e.c("#e8e2c0"); e.d(-0.2, 0.95, 0.6, 0.3, 0.96, 0.9);
+}
+// ───────────────────────── a burnt army truck (ZIL): −z front, 2.5 × 7
+function truck(e, p) {
+  const soot = "oklch(0.3 0.01 50)", rust = "oklch(0.45 0.06 45)", k = p.seed ?? 1;
+  e.tex(TR); e.mat(0.85, 0.5);
+  e.c(rust); e.s(-1.0, 0.55, -3.5, 1.0, 1.5, -2.2); // bonnet
+  e.c(soot); e.s(-1.2, 0.6, -2.2, 1.2, 2.5, -0.8); // cab
+  e.tex(null); e.c("#121212"); e.d(-1.0, 1.6, -2.21, 1.0, 2.3, -2.2); for (const s of [-1, 1]) e.d(s * 1.2 - 0.005, 1.6, -2.0, s * 1.2 + 0.005, 2.3, -1.1);
+  e.tex(TR); e.c("oklch(0.4 0.04 60)"); e.s(-1.0, 0.7, -0.7, 1.0, 1.0, 3.4); // chassis
+  e.c(rust); e.s(-1.25, 1.0, -0.7, 1.25, 1.1, 3.4);
+  for (const s of [-1, 1]) { e.c(soot); e.s(s * 1.25 - 0.05, 1.1, -0.7, s * 1.25 + 0.05, 1.7, 3.4); }
+  e.s(-1.25, 1.1, 3.35, 1.25, 1.7, 3.45);
+  e.tex(null); e.c("#262626"); e.mat(0.5, 0.8);
+  if (e.lod <= 2) for (let z = -0.3; z < 3.4; z += 1.2) pipe(e, [-1.2, 1.7, z], [-1.2, 2.9, z], 0.03, 3), pipe(e, [-1.2, 2.9, z], [1.2, 2.9, z], 0.03, 3), pipe(e, [1.2, 2.9, z], [1.2, 1.7 + hash(k, z) * 0.6, z + hash(k, z + 1) * 0.4], 0.03, 3);
+  for (const [z, fl] of [[-2.8, 0], [1.6, 1], [2.9, 0]]) for (const s of [-1, 1]) { const r = fl && s > 0 ? 0.32 : 0.48; pipe(e, [s * 1.0, 0.5, z], [s * 1.3, 0.5, z], r, 10); }
+}
+// ───────────────────────── helipad: 14 m cracked slab, yellow ring and H, windsock; lamps are a glowing child
+function helipad(e, p) {
+  e.tex(TC); e.mat(0.95); e.c(CONC(-0.25));
+  e.s(-7, -0.4, -7, 7, 0.12, 7);
+  if (!e.g) { e.h(9.2, 0, 4.8, 9.6, 6, 5.2); return; }
+  e.tex(null); const y = 0.125;
+  e.c("oklch(0.78 0.14 88)");
+  const R0 = 4.6, R1 = 5.2, n = 40;
+  for (let i = 0; i < n; i++) { if (i % 9 === 4) continue; const a = (i / n) * 6.283, b = ((i + 1) / n) * 6.283; e.q([Math.cos(a) * R0, y, Math.sin(a) * R0], [Math.cos(a) * R1, y, Math.sin(a) * R1], [Math.cos(b) * R1, y, Math.sin(b) * R1], [Math.cos(b) * R0, y, Math.sin(b) * R0]); }
+  const H = (x0, z0, x1, z1) => e.q([x0, y, z0], [x0, y, z1], [x1, y, z1], [x1, y, z0]);
+  H(-1.7, -2.2, -1.0, 2.2); H(1.0, -2.2, 1.7, 2.2); H(-1.0, -0.35, 1.0, 0.35);
+  e.c("oklch(0.88 0.01 90)"); for (let i = 0; i < 28; i++) { const t = i / 28; if (i % 2) continue; H(-6.8 + t * 13.6, -6.8, -6.8 + (t + 1 / 28) * 13.6, -6.6); H(-6.8 + t * 13.6, 6.6, -6.8 + (t + 1 / 28) * 13.6, 6.8); }
+  e.c("oklch(0.28 0.01 60)"); // cracks wander across the paint
+  for (let c = 0; c < 7; c++) { let x = (hash(c, 1) - 0.5) * 12, z = (hash(c, 2) - 0.5) * 12, a = hash(c, 3) * 6.283; for (let s = 0; s < 8; s++) { const l = 0.5 + hash(c, s + 9) * 0.8, nx = x + Math.cos(a) * l, nz = z + Math.sin(a) * l; if (Math.abs(nx) > 6.9 || Math.abs(nz) > 6.9) break; const w = 0.025; e.q([x - Math.sin(a) * w, y + 0.002, z + Math.cos(a) * w], [x + Math.sin(a) * w, y + 0.002, z - Math.cos(a) * w], [nx + Math.sin(a) * w, y + 0.002, nz - Math.cos(a) * w], [nx - Math.sin(a) * w, y + 0.002, nz + Math.cos(a) * w]); x = nx; z = nz; a += (hash(c, s + 30) - 0.5) * 1.4; } }
+  e.c("oklch(0.5 0.07 120)"); for (let i = 0; i < 14; i++) { const x = (hash(i, 60) - 0.5) * 13, z = (hash(i, 61) - 0.5) * 13; for (let b = 0; b < 4; b++) { const a = b * 1.6 + i; pipe(e, [x, 0.1, z], [x + Math.cos(a) * 0.15, 0.45, z + Math.sin(a) * 0.15], 0.02, 3, 0.004); } }
+  // edge lamp housings at the corners and mid-sides
+  e.c("#2f3130"); e.mat(0.5, 0.7); for (const [x, z] of [[-7, -7], [0, -7], [7, -7], [7, 0], [7, 7], [0, 7], [-7, 7], [-7, 0]]) e.d(x - 0.12, 0.12, z - 0.12, x + 0.12, 0.3, z + 0.12);
+  // windsock on its mast
+  e.c("oklch(0.55 0.02 60)"); pipe(e, [9.4, -0.3, 5], [9.4, 5.6, 5], 0.06, 6);
+  for (let i = 0; i < 5; i++) { e.c(i % 2 ? "oklch(0.9 0.01 90)" : "oklch(0.65 0.18 45)"); const r0 = 0.35 - i * 0.05, r1 = r0 - 0.05, droop = (i * i) * 0.06; pipe(e, [9.4 + i * 0.4, 5.4 - droop, 5 + i * 0.25], [9.4 + (i + 1) * 0.4, 5.4 - (i + 1) * (i + 1) * 0.06, 5 + (i + 1) * 0.25], r0, 8, r1); }
+  // the flare canister at the centre
+  e.c("oklch(0.4 0.1 145)"); pipe(e, [0, 0.12, 0], [0.1, 0.22, 0.25], 0.05, 6);
+}
+// ───────────────────────── metro portal: podium steps up 2 m, the stairwell down 2 m to a tunnel mouth and grate
+function metro(e, p) {
+  e.tex(TC); e.mat(0.95);
+  // front steps up to the podium (z −6 → −3)
+  e.c(CONC(0.05)); stairs(e, -3.2, 3.2, -6, -3, 0, 2.0, -0.5, 0.2);
+  e.c(CONC(-0.1));
+  e.s(-3.4, -0.5, -3, 3.4, 2.0, -1.4); // podium front landing
+  e.s(-3.4, -0.5, -1.4, -1.85, 2.0, 7.0); e.s(1.85, -0.5, -1.4, 3.4, 2.0, 7.0); // podium flanks
+  e.c(CONC(0.0)); stairs(e, -1.85, 1.85, -1.4, 2.4, 2.0, 0.1, -0.5, 0.19); // down into the well
+  e.c(CONC(-0.2)); e.s(-1.85, -0.5, 2.4, 1.85, 0.1, 6.8); // landing and mouth floor
+  e.c(CONC(-0.15)); e.s(-3.4, 2.6, 2.4, 3.4, 3.0, 7.0); // lid over the mouth
+  e.s(-3.4, -0.5, 6.6, 3.4, 2.6, 7.0); // back wall behind the grate
+  e.s(-1.85, 2.0, 2.4, -1.6, 2.6, 6.6); e.s(1.6, 2.0, 2.4, 1.85, 2.6, 6.6);
+  // parapets round the well
+  e.c(CONC(-0.3)); e.s(-1.85, 2.0, -1.4, -1.6, 2.95, 2.4); e.s(1.6, 2.0, -1.4, 1.85, 2.95, 2.4);
+  e.s(-3.4, 3.0, 2.4, 3.4, 3.4, 2.65);
+  // arch reveal round the mouth, tiles inside, the grate
+  if (e.g) {
+    e.c(CONC(-0.35)); const ar = (i) => { const a = Math.PI * i / 10; return [Math.cos(a) * 1.6, 1.4 + Math.sin(a) * 1.1]; };
+    for (let i = 0; i < 10; i++) { const [x0, y0] = ar(i), [x1, y1] = ar(i + 1); e.q([x0, y0, 4.6], [x1, y1, 4.6], [x1, 2.6, 4.6], [x0, 2.6, 4.6]); }
+    e.tex(null); e.c("oklch(0.85 0.03 200)"); e.mat(0.4);
+    for (const s of [-1, 1]) e.q([s * 1.59, 0.1, 2.4], [s * 1.59, 0.1, 6.6], [s * 1.59, 1.6, 6.6], [s * 1.59, 1.6, 2.4]);
+    e.c("oklch(0.4 0.02 60)"); for (const s of [-1, 1]) e.q([s * 1.585, 1.6, 2.4], [s * 1.585, 1.6, 6.6], [s * 1.585, 1.7, 6.6], [s * 1.585, 1.7, 2.4]);
+    e.c("#26282a"); e.mat(0.5, 0.8); for (let x = -1.45; x <= 1.46; x += 0.18) pipe(e, [x, 0.1, 6.3], [x, 2.55, 6.3], 0.022, 4);
+    for (const y of [0.3, 1.3, 2.3]) e.d(-1.55, y, 6.27, 1.55, y + 0.06, 6.33);
+    e.c("#0b0b0c"); e.q([-1.55, 0.1, 6.59], [-1.55, 2.6, 6.59], [1.55, 2.6, 6.59], [1.55, 0.1, 6.59]);
+  }
+  e.h(-1.6, 0.1, 6.2, 1.6, 2.6, 6.4);
+  // the canopy over the top landing, on four columns
+  e.tex(TC); e.c(CONC(0.1));
+  for (const x of [-2.9, 2.9]) for (const z of [-2.7, 1.9]) e.s(x - 0.18, 2.0, z - 0.18, x + 0.18, 5.0, z + 0.18);
+  e.s(-3.6, 5.0, -3.3, 3.6, 5.3, 2.6); e.c(CONC(-0.3)); e.s(-3.6, 5.3, -3.3, 3.6, 6.1, -3.0);
+  // the earth mound heaped on sides and back
+  if (e.g) {
+    e.tex(null); e.c("oklch(0.4 0.03 80)"); e.mat(1);
+    const top = 2.6, M = (a, b, c, d) => e.q(a, b, c, d);
+    M([-3.4, top, -1.4], [-3.4, top, 7], [-8, -0.2, 9], [-8, -0.2, -3]);
+    M([3.4, top, 7], [3.4, top, -1.4], [8, -0.2, -3], [8, -0.2, 9]);
+    M([-3.4, top, 7], [3.4, top, 7], [8, -0.2, 9], [-8, -0.2, 9]);
+    e.t([-3.4, 2.0, -3], [-3.4, top, -1.4], [-8, -0.2, -3]); e.t([3.4, top, -1.4], [3.4, 2.0, -3], [8, -0.2, -3]);
+    e.c("oklch(0.5 0.06 110)"); for (let i = 0; i < 16; i++) { const s = i % 2 ? 1 : -1, t = hash(i, 5); const x = s * (4 + t * 3.5), z = -2 + hash(i, 6) * 10; for (let b = 0; b < 3; b++) pipe(e, [x, 2.4 - t * 2.4, z], [x + (b - 1) * 0.15, 2.9 - t * 2.4, z + 0.1], 0.02, 3, 0.004); }
+  }
+  for (let i = 0; i < 4; i++) { const w = 3.4 + i * 1.15, y = 2.6 - i * 0.7; e.h(-w - 1.15, -0.5, -1.4, -w, y, 7 + i * 0.5); e.h(w, -0.5, -1.4, w + 1.15, y, 7 + i * 0.5); e.h(-w, -0.5, 7 + i * 0.5, w, y, 7.5 + i * 0.5); }
+}
+// ───────────────────────── an insertion camp: v picks car / fence / fire
+function camp(e, p) {
+  const v = p.v ?? 0;
+  if (v !== 1) { lada(e, { seed: v + 3 }, -2.5, 0.5, 70 + v * 20); ladaHit(e, -2.5, 0.5, 70 + v * 20); }
+  if (v !== 2) campfire(e, 2.2, -1.5, v + 1);
+  if (v !== 0) fallenFence(e, 1, 4, 10 + v * 25, v);
+  if (v === 3 && e.g) { e.tex(null); e.c("oklch(0.45 0.05 130)"); e.mat(1); e.q([0, 0, -3.2], [0.8, 1.5, -2.6], [4.0, 1.5, -2.6], [4.4, 0, -3.2]); pipe(e, [0.8, 0, -2.6], [0.8, 1.5, -2.6], 0.04, 4); pipe(e, [4.0, 0, -2.6], [4.0, 1.5, -2.6], 0.04, 4); }
+}
+// small glowing globes (a child wearing an emissive material): params.pts [[x, y, z, r]]
+function glow(e, p) { if (!e.g) return; e.c("#ffffff"); for (const [x, y, z, r] of p.pts ?? []) pipe(e, [x, y - r, z], [x, y + r, z], r, 6); }
+const K = { wall: wallSeg, tower, breach, deadwood, blocks, powerline, checkpoint, guardpost, container, truck, helipad, metro, camp, glow, car: (e, p) => { lada(e, p); ladaHit(e, 0, 0, 0); } };
+export function geometry(ctx) { const p = ctx.params ?? {}; ctx.flat(); K[p.kind]?.(E(ctx, null), p); }
+export function collider(ctx) { const p = ctx.params ?? {}, col = []; K[p.kind]?.(E(ctx, col), p); return col; }
