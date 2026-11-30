@@ -52,7 +52,7 @@ export function update(ctx, dt) {
     const yr = yaw * Math.PI / 180, sgn = p.move === "right" ? 1 : -1;
     x += Math.cos(yr) * p.speed * sgn * dt; z += -Math.sin(yr) * p.speed * sgn * dt;
   }
-  const g = ctx.place.terrain?.heightAt?.(x, z) ?? 0;
+  const g = s.groundY ?? ctx.place.terrain?.heightAt?.(x, z) ?? 0;
   let y = g;
   if (p.move === "jump") { const t = (now - m.start) / (p.s * 1000); y = g + Math.max(0, 4 * 0.55 * t * (1 - t)); } // a 55 cm hop
   ctx.self.feetPosition = { x, y, z };
