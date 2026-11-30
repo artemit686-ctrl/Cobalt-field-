@@ -29,7 +29,7 @@ import SHOP from "./lib/data/shop.yml";
 import { hurt } from "./lib/armor.js";
 import { mrInput, mrRaidInput, mrTick, isRaid, isHub, HUB_PLACE, ROYALE, mrGift } from "./lib/royale.js"; // CONFLICT ZONE
 const SP_TWIST = 0; // creator 2026-11-30 «тогда так радовался новым анимациям»: no bone twist at all, the pack clips play clean as in the raid before 18:35
-const SP_SQUARE = { idle: [45, 45, -20], walk: [45, 45, -15], run: [0, 20, 0], left: [30, 35, 0], right: [45, 45, 0], walkBack: [45, 40, 0], runBack: [45, 40, 0] }; // per pack clip: [hips turn left, both arms back toward the crosshair, chest]; degrees, measured 2026-11-30 from above and behind: chest square to the camera, barrel on the crosshair
+const SP_SQUARE = {}; // 2026-11-30: per-clip squaring measured on the heavy CT model bent the spetsnaz in the raid; off until measured on the spetsnaz rig
 const SP_FACE = 0; // creator 2026-11-30 «почему я опять боком»: the pack's aiming idle blades him ~35° right of the look; standing, the body turns that much left so chest and barrel face the crosshair (her pick, eased; walking keeps the plain heading)
 export const ears = { mrGift: (ctx, g) => mrGift(ctx, g) }; // ТРЕЙД: a squadmate's cash arrives here
 import { skinned } from "./lib/skins.js";
