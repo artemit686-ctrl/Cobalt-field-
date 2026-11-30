@@ -1,6 +1,6 @@
 # METRO ROYALE: the mode's main menu (creator 2026-11-30: «отдельный режим, телепортирует в главное меню этого режима»).
-# A bunker of your own: your soldier on his mark, the menu round him. A copy per player.
-instance: solo
+# A bunker of your own: your soldier on his mark, the menu round him. A copy per Spawn party (creator 2026-11-30: отряд до 4), solo when alone.
+instance: party
 persistence: ephemeral
 mode: 3d
 terrain: { kind: "off" }

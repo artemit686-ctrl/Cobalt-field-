@@ -159,7 +159,7 @@ export function mrRaidHud(ctx, s, now, me) {
 
 // ── the bunker: the mode's own main menu (creator 2026-11-30, after PUBG's Metro Royale screens) ──
 // left: your kit and НАЧАТЬ; the middle stays open for your soldier; right: the zones, the black market or the stash
-export function mrHub(s) {
+export function mrHub(s, team = []) {
   const mr = s.mr ?? { cash: R.startCash, inv: {}, loot: {}, kit: {} }, tab = s.mrMenu ?? "play";
   const L = mr.last;
   if (L?.ok && L.items?.length && !L.seen) return got(L); // «ТЫ ВЫНЕС»: what came out of the zone, before anything else
@@ -167,6 +167,11 @@ export function mrHub(s) {
   // the soldier's ground: a drag here turns him (her pick: the middle third of the screen, under the panels)
   h += `<div data-interactive onpointerdown="spinDown(event)" onpointermove="spinMove(event)" onpointerup="spinUp()" onpointercancel="spinUp()" style="pointer-events:auto;touch-action:none;position:absolute;left:32%;right:32%;top:12%;bottom:6%;cursor:grab"></div>
     <div style="position:absolute;left:50%;bottom:10px;transform:translateX(-50%);font-size:11px;letter-spacing:2px;color:${DIM};pointer-events:none">⟲ ПРОВЕДИ, ЧТОБЫ ПОВЕРНУТЬ ⟳</div>`;
+  // ОТРЯД: who stands on the plinth with you (Spawn's party, up to 4); invite opens Spawn's own
+  h += `<div data-interactive style="pointer-events:auto;position:absolute;left:50%;top:min(52px,9vh);transform:translateX(-50%);display:flex;gap:5px;align-items:center;background:#0d0c0ad0;border:1px solid ${LINE};border-radius:3px;padding:4px 6px"><div style="font-size:9px;letter-spacing:3px;color:${DIM};margin-right:3px">ОТРЯД ${team.length}/4</div>`;
+  for (const p of team) h += `<div style="display:flex;align-items:center;gap:4px;background:${PANEL};border:1px solid ${p.party?.leader ? ACC : LINE};border-radius:3px;padding:2px 6px 2px 2px">${p.portraitUrl ? `<img src="${esc(p.portraitUrl)}" style="width:22px;height:22px;border-radius:2px;object-fit:cover">` : ""}<span style="font-size:11px;font-weight:800;max-width:90px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${p.party?.leader ? "★ " : ""}${esc(p.displayName)}</span></div>`;
+  if (team.length < 4) h += btn(act({ op: "invite" }), "＋ ПРИГЛАСИТЬ", "", `background:#2a241acc;border:1px solid ${ACC};color:${ACC};padding:5px 9px;font-size:11px;border-radius:3px`);
+  h += `</div>`;
   // top strip
   h += `<div data-interactive style="pointer-events:auto;position:absolute;left:0;right:0;top:0;display:flex;align-items:center;gap:6px;padding:7px 14px;background:linear-gradient(#000d,#0000)">
     <div style="font-size:min(22px,4vh);font-weight:900;letter-spacing:4px;color:${ACC};margin-right:10px">METRO ROYALE</div>`;
