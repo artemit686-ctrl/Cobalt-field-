@@ -44,7 +44,24 @@ const POSE = {
   sniper:  { Hips: { yaw: -28 }, Spine2: { yaw: 24, pitch: 4 }, LeftUpLeg: { roll: -4 }, RightUpLeg: { roll: 4 } },              // bladed, cheek down on the stock
   shotgun: { Hips: { yaw: -18 }, Spine2: { yaw: 14, pitch: 9 }, LeftUpLeg: { roll: -5, pitch: -8 }, RightUpLeg: { roll: 5, pitch: 4 } }, // weight forward, ready for the kick
 };
-export const stanceFor = (weapon) => { const P = POSE[KIND[weapon]]; if (!P) return STANCE; const o = { ...STANCE }; for (const pre of ["", "mixamorig:"]) for (const [b, v] of Object.entries(P)) o[pre + b] = { ...(STANCE[pre + b] ?? {}), ...v }; return o; };
+// СВОЯ СТОЙКА ПОД КАЖДЫЙ СТВОЛ (creator 2026-11-30: «к каждому оружию своя стойка»): each gun's own row over its class (her picks, degrees)
+const WPOSE = {
+  m4:     { Hips: { yaw: -14 }, Spine2: { yaw: 12, pitch: 2 }, LeftUpLeg: { roll: -4 }, RightUpLeg: { roll: 4 } },                 // modern rifle: squared, compact
+  ak74:   { Hips: { yaw: -18 }, Spine2: { yaw: 15, pitch: 4 }, LeftUpLeg: { roll: -5, pitch: -4 }, RightUpLeg: { roll: 5, pitch: 3 } }, // bladed a touch more, leaning in
+  val:    { Hips: { yaw: -10 }, Spine2: { yaw: 9, pitch: 6 }, LeftUpLeg: { roll: -3, pitch: -5 }, RightUpLeg: { roll: 3, pitch: 4 } },   // quiet gun: low, hunched forward
+  mp5:    { Hips: { yaw: -8 }, Spine2: { yaw: 6, pitch: 5 }, LeftUpLeg: { roll: -3 }, RightUpLeg: { roll: 3 } },                     // smg: square, close-quarters
+  bizon:  { Hips: { yaw: -12 }, Spine2: { yaw: 10, pitch: 3 }, LeftUpLeg: { roll: -4, pitch: -3 }, RightUpLeg: { roll: 4, pitch: 2 } },
+  pkm:    { Hips: { yaw: -24 }, Spine2: { yaw: 19, pitch: -9 }, LeftUpLeg: { roll: -9, pitch: -7 }, RightUpLeg: { roll: 9, pitch: 7 } },  // heavy: wide, leaning back
+  svd:    { Hips: { yaw: -24 }, Spine2: { yaw: 21, pitch: 3 }, LeftUpLeg: { roll: -4 }, RightUpLeg: { roll: 4 } },
+  sniper: { Hips: { yaw: -28 }, Spine2: { yaw: 24, pitch: 4 }, LeftUpLeg: { roll: -4 }, RightUpLeg: { roll: 4, pitch: 3 } },
+  ksvk:   { Hips: { yaw: -32 }, Spine2: { yaw: 26, pitch: -3 }, LeftUpLeg: { roll: -7, pitch: -5 }, RightUpLeg: { roll: 7, pitch: 5 } }, // 12.7 mm: braced wide
+  saiga:  { Hips: { yaw: -18 }, Spine2: { yaw: 14, pitch: 9 }, LeftUpLeg: { roll: -5, pitch: -8 }, RightUpLeg: { roll: 5, pitch: 4 } },
+  obrez:  { Hips: { yaw: -8 }, Spine2: { yaw: 6, pitch: 7 }, LeftUpLeg: { roll: -4, pitch: -6 }, RightUpLeg: { roll: 4, pitch: 3 } },  // sawn-off: square, weight forward
+  pm:     { Hips: { yaw: 0 }, Spine2: { yaw: 0, pitch: 4 }, LeftUpLeg: { roll: -2 }, RightUpLeg: { roll: 2 } },
+  glock:  { Hips: { yaw: -4 }, Spine2: { yaw: 3, pitch: 3 }, LeftUpLeg: { roll: -3 }, RightUpLeg: { roll: 3, pitch: 2 } },
+  aps:    { Hips: { yaw: -6 }, Spine2: { yaw: 5, pitch: 2 }, LeftUpLeg: { roll: -3, pitch: -3 }, RightUpLeg: { roll: 3, pitch: 2 } },
+};
+export const stanceFor = (weapon) => { const P = WPOSE[weapon] ?? POSE[KIND[weapon]]; if (!P) return STANCE; const o = { ...STANCE }; for (const pre of ["", "mixamorig:"]) for (const [b, v] of Object.entries(P)) o[pre + b] = { ...(STANCE[pre + b] ?? {}), ...v }; return o; };
 // НЕЙТРАЛЬНАЯ СТОЙКА (creator 2026-11-30: «персонажа в нейтральную стойку»): the bunker's stand, square, feet at shoulder width
 const NEUTRAL = {}; for (const pre of ["", "mixamorig:"]) { NEUTRAL[pre + "Hips"] = { yaw: 0 }; NEUTRAL[pre + "Spine2"] = { yaw: 0 }; NEUTRAL[pre + "LeftUpLeg"] = { roll: -4 }; NEUTRAL[pre + "RightUpLeg"] = { roll: 4 }; }
 export function holdBones(id, extra = {}, weapon, neutral) {
