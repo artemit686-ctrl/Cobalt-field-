@@ -41,8 +41,8 @@ export const HANDS = {
 };
 export const handsFor = (weapon) => HANDS[weapon] ?? HANDS.m4;
 export const handReach = (id, side, off, lp) => side === "R"
-  ? { reach: { to: { object: id + "/gun", offset: off }, pole: { object: id, offset: { x: 0.7, y: 0.6, z: 0.3 } } } } // on the pistol grip
-  : { reach: { to: { object: id + "/gun", offset: off }, pole: { object: id, offset: lp ?? { x: -0.6, y: 0.2, z: -0.1 } } } }; // palm up under the handguard
+  ? { reach: { to: { object: id + "/gun", offset: off }, pole: { object: id, offset: { x: 0.4, y: -0.2, z: 0.15 } } } } // on the pistol grip; the elbow down and a little out (creator 2026-11-30 screenshot: at x .7 y .6 it stuck out sideways)
+  : { reach: { to: { object: id + "/gun", offset: off }, pole: { object: id, offset: lp ?? { x: -0.35, y: -0.3, z: -0.35 } } } }; // elbow under the handguard, not swung back (creator 2026-11-30 screenshot); palm up under the handguard
 // СТОЙКА ПОД КАЖДЫЙ СТВОЛ (creator 2026-11-30: «к каждому оружию своя стойка»): her picks, degrees on top of the base stance
 const KIND = { pm: "pistol", glock: "pistol", aps: "pistol", pkm: "mg", sniper: "sniper", ksvk: "sniper", svd: "sniper", saiga: "shotgun", obrez: "shotgun" };
 const POSE = {
