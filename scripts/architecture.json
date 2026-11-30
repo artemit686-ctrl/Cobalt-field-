@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "basedOnSpecVersion": 1184,
-  "updatedAt": "2026-11-30T19:13:12.967Z",
+  "basedOnSpecVersion": 1187,
+  "updatedAt": "2026-11-30T19:18:49.773Z",
   "summary": "Cobalt Field is a first-person team shooter built around a shared metro lobby, shared combat maps, ephemeral solo bot arenas and a firing range. scripts/fps.js owns player combat, movement and travel; scripts/referee.js and scripts/bots.js run matches, while CONFLICT ZONE links a party-shared bunker and raid to each player's market account and squad cash transfers.",
   "scriptPaths": [],
   "places": [
@@ -42,7 +42,7 @@
     "scripts/terrain-royale.js - exports heightAt, materialAt; scripts/gen/royale-c.js, royale-mr-out.js and royale-mr-d.js - export geometry, collider.",
     "templates/mr-loot.js - exports crate, cabinet, medbox, weaponbox and safe searchable-loot templates tagged mr-loot.",
     "scripts/lib/anims.js - exports WALK, WALK_BACK, RUN_BACK, RUN, SPRINT, CROUCH_WALK, TURN_STEP, IDLE_RIFLE, IDLE_UPPER, PRONE, PRONE_CRAWL, JUMP; scripts/lib/hold.js exports weapon stance/model helpers.",
-    "scripts/lib/match.js - exports MAPS, MODES, mapKey, mapOf, modeOf, isSolo, seat; scripts/humanoid-locomotion.js - exports sit, onInput, update."
+    "scripts/humanoid-locomotion.js - exports sit, onInput, update; scripts/twin-demo.js - exports onSpawn, update."
   ],
   "ownership": [
     "scripts/fps.js - player combat, weapons/ammo, movement/actions, travel and progression; owns player.state.prone constraints and /backgun; updates local self.model by place unless s.benchModel is set.",
@@ -52,7 +52,7 @@
     "scripts/bots.js - bot tactical memory and decisions; spawns match bots using bodyFor(ctx), with Royale raiders retaining spetsnaz in CONFLICT ZONE.",
     "scripts/lib/armor.js - damage calculation; reads standard armor plus mrArmor/mrHelmet, consumes durability and applies Royale soak.",
     "scripts/camera.js and scripts/humanoid-locomotion.js - camera self.state eye/recoil/zoom/lean and player body movement/facing/animation/crouch/prone pose.",
-    "scripts/ui.js and scripts/lib/royale-ui.js - render HUD and market/raid/hub/trade screens from player state; UI sends operations but owns no economy state."
+    "scripts/twin-demo.js - test twin's persistent home point and session loop/angle/timing; writes its spBase animation, feet position and yaw, and emits shot FX/sounds. scripts/ui.js and scripts/lib/royale-ui.js render screens from player state without owning economy state."
   ],
   "flows": [
     "world.config.yaml defaultPlace lobby and templates/player.js → fps.js onSpawn/update: players arrive in metro; fps routes lobby, hub and arenas; arrival.js handles place arrival/leave.",
@@ -66,19 +66,20 @@
     "royale.js searches tagged mr-loot objects or dead tagged bots; first open rolls object.state.items from containersSolo in solo raids or regular containers otherwise; mrRaidInput transfers loot to kit/backpack.",
     "CONFLICT ZONE trade UI → fps.js onInput → royale.js amt/give deducts sender player.state.mr.cash and emits targeted mrGift; fps.js ears.mrGift → royale.js mrGift credits the recipient's own player.state.mr.cash.",
     "fps.js and bots.js call bodyFor(ctx) for spawned combat/dummy bodies; fps.js update replaces the local player's model by place unless benchModel is active; range-solo sim uses HEAVY for targets.",
-    "fps.js combat damage → scripts/lib/armor.js hurt → target hp plus armor durability; scripts/ui.js fighter marker reads displayName from ctx.place.players; lobby/train sim own train records and scripts/db.js supplies weekly scores."
+    "scripts/twin-demo.js onSpawn initializes home and update cycles PLAN through spBase clips, scripted movement/jumps and muzzle FX/sounds; fps.js combat damage → armor.js hurt updates hp/durability, while UI reads fighter displayName and lobby/train sims own train records."
   ],
   "behaviorFamilies": [
     "scripts/lib/anims.js - authored idle, walk/back, run/back, sprint, crouch-walk and turn-step clips; humanoid-locomotion selects by fighter speed, movement direction, crouch and turn.",
-    "scripts/lib/anims.js and scripts/humanoid-locomotion.js - authored full-body PRONE and alternating-leg PRONE_CRAWL override clips; locomotion selects crawl from velocity and clears the channel on stand.",
-    "scripts/lib/anims.js JUMP and scripts/humanoid-locomotion.js - fighter-only airborne clip tucks legs while leaving arms/rifle pose intact; fall channel changes only on takeoff/landing.",
+    "scripts/lib/anims.js and scripts/humanoid-locomotion.js - authored full-body PRONE and alternating-leg PRONE_CRAWL overrides; locomotion selects crawl from velocity and clears the channel on stand; JUMP is a fighter-only airborne clip preserving the rifle pose.",
     "scripts/humanoid-locomotion.js and scripts/fps.js - shared fighter gait/facing and crouch/prone poses; locomotion returns for tpose and hold outside lobby/hub, but leaves gait running for hold in lobby/hub.",
     "scripts/humanoid-locomotion.js - camera-steered turns ease body rotation with speed dependent caps and reduced Spine/Spine1 yaw; idle turn-step activation ignores small twists.",
     "scripts/fps.js - Basic Shooter Pack and added SP2 clips drive combat stance; crouch/prone idle/movement, kneel↔prone transitions, hurt reactions and crouch/prone fire use state-specific clips, while forward prone crawl reuses PRONE_CRAWL.",
-    "scripts/fps.js - combat stance chooses clips by velocity, prone/crouch and airborne state; SP_SQUARE is empty, stance removes Hips/Spine2 yaw, and non-prone rifle attachment is reset to RightHand with authored hand reaches removed so pack arms pose freely.",
+    "scripts/fps.js - combat stance chooses clips by velocity, prone/crouch and airborne state; SP_SQUARE is empty, stance removes Hips/Spine2 yaw, and non-prone rifle attachment is reset to RightHand with authored hand reaches removed so pack clips do not double-pose the weapon.",
+    "scripts/twin-demo.js - scripted test-twin show loop reuses SP/SP2 player fighter clips with a timed PLAN: circle-run, strafes, repeated hops, crouch, crouch-walk/fire, standing fire and prone/fire; movement speed is in m/s and shots emit local FX/sound.",
     "scripts/gen/royale-c.js, royale-mr-out.js and royale-mr-d.js - procedural Old Blockade town, outskirts/perimeter and raid districts/inserts; scene params.kind selects geometry/collider."
   ],
   "probableOrphans": [
+    "scripts/twin-demo.js - no template, place config, sim or placed entity reference found; its demo callbacks are present but it is not connected in the tree.",
     "scripts/gen/rifle.js - procedural third-person rifle geometry has no active caller; player/bot children use authored weapon models.",
     "world.assets/1a/~2fcdn~2fvalue.e479adcb9865259209476cb3c7c312b434ab4dd1df9e57ddb5e522f4ec9c1cac.glb.yaml - uploaded savi-fox-body model; no active template, script or placement reference.",
     "world.assets/d7/~2fcdn~2fvalue.a76957ab393c906d326da7e68a7d8a36c7f04712603d40e97fe063299a9f06d8.glb.yaml - uploaded savi-fox-body-light model; no active template, script or placement reference.",
@@ -89,8 +90,8 @@
     "templates/player.js still initially declares spetsnaz; fps.js performs local model replacement during update and skips it when s.benchModel is set. Bots and range targets call the shared selector/model constant instead.",
     "CONFLICT ZONE profile is player.state.mr; active run is player.state.raid and temporary session state is player.session.mr. Keep market account separate from place.state referee match state; gifts use targeted mrGift ears.",
     "Both Royale places use party instances (solo when alone), up to four; bunker squad ordering/slots and the raidGo follow stamp connect invitation, hub and raid transitions; trade targets another player currently in the bunker.",
-    "scripts/lib/anims.js gait pace is metres per second; humanoid-locomotion selects clips and owns crouch offsets. PRONE/PRONE_CRAWL are weight-8 full-body overrides on anim.prone; fps.js clears that channel while its SP combat stance runs.",
-    "templates/player.js chest gun transform and scripts/lib/hold.js GUN_BONE stay aligned (Spine2, yaw 171.6°, pitch 1.5°); fps.js keeps SP_SQUARE empty and strips Hips/Spine2 yaw so pack stance is not compounded. In non-prone SP stance it retargets the rifle to RightHand with feetPosition {x:-0.056,y:0.28,z:-0.094} and rotation {x:-0.615,y:-0.178,z:0.2,w:-0.742}, and removes RightHand/LeftHand reach overrides."
+    "scripts/lib/anims.js gait pace is metres per second; humanoid-locomotion selects clips and owns crouch offsets. PRONE/PRONE_CRAWL are weight-8 full-body overrides on anim.prone; fps.js clears that channel while its SP combat stance runs. twin-demo movement speeds likewise use m/s and it directly sets spBase.",
+    "templates/player.js chest gun transform and scripts/lib/hold.js GUN_BONE stay aligned (Spine2, yaw 171.6°, pitch 1.5°); fps.js keeps SP_SQUARE empty and strips Hips/Spine2 yaw so pack stance is not compounded. In non-prone SP stance it ret…"
   ],
-  "basedOnManifest": "4003117faf226d92fc0050a4ab1e88c609c84a7cd393c2ff4dc8f658e0141091"
+  "basedOnManifest": "4d1665b21a15972fae8cc23a498dda546a3f15f51391ffd278c8e0459855daf8"
 }
