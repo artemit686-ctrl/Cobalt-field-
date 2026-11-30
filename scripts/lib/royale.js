@@ -39,7 +39,8 @@ export function mrInput(ctx, d, h) {
   if (op === "hub") { if (!isHub(ctx)) h.goHub(); return; } // the metro window: into the mode
   if (op === "leave") { s.mrMenu = null; s.hub = false; h.goLobby(); return; } // В МЕТРО
   if (op === "menu") { s.mrMenu = d.tab ?? (d.open === false ? null : "play"); if (d.cat) s.mrCat = d.cat; if (d.open === false) s.mrMenu = null; if (s.mrMenu) { s.emote = null; ctx.self.anim.emote = null; } return; }
-  if (op === "cat") { s.mrCat = d.cat; return; }
+  if (op === "cat") { s.mrCat = d.cat; s.mrSel = null; return; }
+  if (op === "sel") { s.mrSel = { g: d.g, v: d.v }; return; } // ЧЁРНЫЙ РЫНОК: the card on the left
   if (op === "seen") { mr.last = mr.last ? { ...mr.last, seen: true, items: [] } : null; s.mr = mr; return; }
   if (op === "buy") { // ЧЁРНЫЙ РЫНОК
     const g = d.g, v = d.v, pr = priceOf(g, v);
@@ -155,7 +156,8 @@ export function mrTick(ctx, now, h) {
     if (s.turnTo !== "none") s.turnTo = "none"; if (!m.faced) { m.faced = true; ctx.self.rotation = { yaw: 180, pitch: 0, roll: 0 }; } // he faces the camera
     return;
   }
-  if (s.hub) s.hub = false;
+  if (s.hub) { s.hub = false; if (s.turnTo === "none") s.turnTo = "camera"; m.faced = false; } // out of the bunker: the body turns with the camera again (creator 2026-11-30)
+  if (isRaid(ctx) && s.turnTo === "none" && !s.emote) s.turnTo = "camera";
   if (!isRaid(ctx)) { if (s.raid && now - (m.going ?? -1e9) > 20000) abandon(ctx, "ушёл из рейда"); return; }
   m.going = null;
   const raid = s.raid;
