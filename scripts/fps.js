@@ -1315,6 +1315,8 @@ export function update(ctx, dt) {
       const shooting = now < (m.nextShotAt ?? 0) + 800 || !!s.reloading && false;
       const back = (m.mvZ ?? 0) < -0.05; // creator 2026-11-30: «поворот только на 180 градусов, ... ниже ... идти задом»
       const want = tpv && !shooting && !back ? "movement" : "camera";
+      const rev = !!(tpv && back); // legs step backwards while backing up, not a moonwalk
+      if (rev !== !!m.revOn) { m.revOn = rev; for (const ch of ["walk", "run", "sprint"]) if (ctx.self.anim[ch]) ctx.self.anim[ch] = { speed: rev ? -1 : 1 }; }
       if (s.turnTo !== want && (s.turnTo === "camera" || s.turnTo === "movement" || s.turnTo == null)) s.turnTo = want;
     }
     if (tpv !== !!m.tpvOn || (tpv && now >= (m.tpvAt ?? 0))) { m.tpvOn = tpv; m.tpvAt = now + 500;
