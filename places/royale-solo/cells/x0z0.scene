@@ -57,7 +57,7 @@ mr-c-block-ne:
   castShadow: true
   feetPosition: {x: 16, y: 0, z: -27}
   id: mr-c-block-ne
-  material: {pbr: true}
+  material: {pbr: true, repeat: [0.3, 0.3], wrap: repeat}
   physics: static
   primitive: {kind: scripted, params: {kind: block, tint: oklch(0.8 0.035 140)}, script: scripts/gen/royale-c.js}
   receiveShadow: true
@@ -66,7 +66,7 @@ mr-c-block-nw:
   castShadow: true
   feetPosition: {x: -30, y: 0, z: -16}
   id: mr-c-block-nw
-  material: {pbr: true}
+  material: {pbr: true, repeat: [0.3, 0.3], wrap: repeat}
   physics: static
   primitive: {kind: scripted, params: {kind: block, tint: oklch(0.8 0.012 80)}, script: scripts/gen/royale-c.js}
   receiveShadow: true
@@ -75,7 +75,7 @@ mr-c-block-se:
   castShadow: true
   feetPosition: {x: 30, y: 0, z: 16}
   id: mr-c-block-se
-  material: {pbr: true}
+  material: {pbr: true, repeat: [0.3, 0.3], wrap: repeat}
   physics: static
   primitive: {kind: scripted, params: {kind: block, ruin: true, tint: oklch(0.8 0.05 80)}, script: scripts/gen/royale-c.js}
   receiveShadow: true
@@ -84,7 +84,7 @@ mr-c-block-sw:
   castShadow: true
   feetPosition: {x: -16, y: 0, z: 30}
   id: mr-c-block-sw
-  material: {pbr: true}
+  material: {pbr: true, repeat: [0.3, 0.3], wrap: repeat}
   physics: static
   primitive: {kind: scripted, params: {kind: block, tint: oklch(0.78 0.03 240)}, script: scripts/gen/royale-c.js}
   receiveShadow: true
@@ -212,7 +212,7 @@ mr-c-pharmacy:
   castShadow: true
   feetPosition: {x: 34, y: 0, z: -12}
   id: mr-c-pharmacy
-  material: {pbr: true}
+  material: {pbr: true, repeat: [0.3, 0.3], wrap: repeat}
   physics: static
   primitive: {kind: scripted, params: {kind: pharmacy}, script: scripts/gen/royale-c.js}
   receiveShadow: true
@@ -221,7 +221,7 @@ mr-c-site:
   castShadow: false
   feetPosition: {x: 0, y: 0, z: 0}
   id: mr-c-site
-  material: {pbr: true}
+  material: {pbr: true, repeat: [0.3, 0.3], wrap: repeat}
   physics: static
   primitive: {kind: scripted, params: {kind: square}, script: scripts/gen/royale-c.js}
   receiveShadow: true
