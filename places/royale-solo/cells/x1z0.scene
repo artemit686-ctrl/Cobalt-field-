@@ -1,0 +1,8 @@
+# spawn-scene v2 yaml x1z0
+mr-d-east:
+  feetPosition: {x: 95, y: 0, z: 0}
+  id: mr-d-east
+  material: {kind: scripted, script: engine/blueprint}
+  physics: none
+  primitive: {depth: 70, height: 16, kind: box, width: 70}
+  tags: [blueprint]
