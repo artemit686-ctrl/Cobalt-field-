@@ -30,6 +30,7 @@ import { hurt } from "./lib/armor.js";
 import { mrInput, mrRaidInput, mrTick, isRaid, isHub, HUB_PLACE, ROYALE } from "./lib/royale.js"; // CONFLICT ZONE
 import { skinned } from "./lib/skins.js";
 import { bodyFor } from "./lib/body.js";
+import { PRONE_CRAWL } from "./lib/anims.js";
 import { MAPS, MODES, mapOf, mapKey, modeOf, isSolo } from "./lib/match.js";
 import { MUZZLE, TRACER, DUST, STRIKE, SND, GUN_SND, GUN_VOL, GUN_PITCH, GUN_TAIL } from "./lib/fx.js";
 import { weekOf, dropWeapon, DROP_REACH, dailyFor, bumpDaily, DAILY_XP, hitCover, KNIFE, KNIFE_SND, KNIFE_HIT } from "./lib/extras.js";
@@ -1335,7 +1336,7 @@ export function update(ctx, dt) {
     if (pr !== !!m.spProne) { const was = m.spProne != null; m.spProne = pr; if (was) { m.spTransUntil = now + 1100; ctx.self.anim.spTrans = { clip: pr ? SP.toProne : SP.fromProne, loop: "once", weight: 9, blend: "override", blendIn: 0.15, speed: 1.8, clampWhenFinished: true }; } } // lie down / get up: the pack's kneel↔prone, played at 1.8× so the press answers fast (her pick)
     if (m.spTransUntil && now >= m.spTransUntil) { m.spTransUntil = null; ctx.self.anim.spTrans = null; }
     const crawl = pr && sp > 0.3;
-    if (!!ctx.self.anim.prone !== crawl) ctx.self.anim.prone = crawl ? { clip: "cdn/clip-sp2-prone-idle-e8fa7f76-loop.glb", weight: 0 } && null : null; // locomotion's own prone channel stays off under the pack
+    if (ctx.self.anim.prone) ctx.self.anim.prone = null; // locomotion's own prone channel stays off under the pack
     const base = pr ? (crawl ? "crawl" : "prone") : cr ? (sp < 0.4 ? "crouch" : fwd >= 0 || Math.abs(side) > Math.abs(fwd) ? "crouchWalk" : "crouchBack")
       : air ? "jump" : sp < 0.4 ? "idle" : Math.abs(side) > Math.abs(fwd) * 1.2 ? (side > 0 ? "right" : "left") : fwd >= 0 ? (sp > 3.2 ? "run" : "walk") : (sp > 3.2 ? "runBack" : "walkBack"); // her picks: 3.2 m/s splits walk from run
     if (base !== m.spBase) { m.spBase = base; ctx.self.anim.spBase = base === "crawl" ? { clip: PRONE_CRAWL.clip, loop: "loop", weight: 1, blendIn: 0.25 } : { clip: SP[base], loop: base === "jump" ? "once" : "loop", weight: 1, blendIn: 0.2, clampWhenFinished: base === "jump" }; } // the pack has no forward crawl: the authored crawl carries it
