@@ -184,7 +184,7 @@ mr-c-light-a:
   id: mr-c-light-a
   light: {color: "#ffc98a", distance: 9, intensity: 2.2, kind: point, shadow: {enabled: false}}
 mr-c-light-b:
-  feetPosition: {x: 28, y: 5.2, z: 16}
+  feetPosition: {x: 32, y: 5.2, z: 16}
   id: mr-c-light-b
   light: {color: "#ffc98a", distance: 9, intensity: 2.2, kind: point, shadow: {enabled: false}}
 mr-c-light-c:
@@ -192,7 +192,7 @@ mr-c-light-c:
   id: mr-c-light-c
   light: {color: "#ffc98a", distance: 9, intensity: 2.2, kind: point, shadow: {enabled: false}}
 mr-c-light-d:
-  feetPosition: {x: -28, y: 8.2, z: -16}
+  feetPosition: {x: -32, y: 8.2, z: -16}
   id: mr-c-light-d
   light: {color: "#ffc98a", distance: 9, intensity: 2.2, kind: point, shadow: {enabled: false}}
 mr-c-light-p:
@@ -232,13 +232,13 @@ mr-loot-c-1:
   template: templates/mr-loot.js#safe
 mr-loot-c-10:
   overrides:
-    feetPosition: {x: 30.4, y: 0.03, z: -7.999999999999999}
-    rotation: {pitch: 0, roll: 0, yaw: -90}
+    feetPosition: {x: 37.6, y: 0.03, z: -16}
+    rotation: {pitch: 0, roll: 0, yaw: 90}
   template: templates/mr-loot.js#medbox
 mr-loot-c-11:
   overrides:
-    feetPosition: {x: 30.4, y: 3.2, z: -7.999999999999999}
-    rotation: {pitch: 0, roll: 0, yaw: -90}
+    feetPosition: {x: 37.6, y: 3.2, z: -16}
+    rotation: {pitch: 0, roll: 0, yaw: 90}
   template: templates/mr-loot.js#medbox
 mr-loot-c-12:
   overrides:
@@ -272,8 +272,8 @@ mr-loot-c-2:
   template: templates/mr-loot.js#cabinet
 mr-loot-c-3:
   overrides:
-    feetPosition: {x: 25.43, y: 0.03, z: 6.500000000000002}
-    rotation: {pitch: 0, roll: 0, yaw: -90}
+    feetPosition: {x: 34.57, y: 0.03, z: 25.5}
+    rotation: {pitch: 0, roll: 0, yaw: 90}
   template: templates/mr-loot.js#cabinet
 mr-loot-c-4:
   overrides:
@@ -282,18 +282,18 @@ mr-loot-c-4:
   template: templates/mr-loot.js#cabinet
 mr-loot-c-5:
   overrides:
-    feetPosition: {x: -25.43, y: 6, z: -25.5}
-    rotation: {pitch: 0, roll: 0, yaw: 90}
+    feetPosition: {x: -34.57, y: 6, z: -6.5}
+    rotation: {pitch: 0, roll: 0, yaw: -90}
   template: templates/mr-loot.js#cabinet
 mr-loot-c-6:
   overrides:
-    feetPosition: {x: -25.43, y: 0.03, z: -13}
-    rotation: {pitch: 0, roll: 0, yaw: 90}
+    feetPosition: {x: -34.57, y: 0.03, z: -19}
+    rotation: {pitch: 0, roll: 0, yaw: -90}
   template: templates/mr-loot.js#cabinet
 mr-loot-c-7:
   overrides:
-    feetPosition: {x: 30.455, y: 3, z: 6.5}
-    rotation: {pitch: 0, roll: 0, yaw: -90}
+    feetPosition: {x: 29.544999999999998, y: 3, z: 25.5}
+    rotation: {pitch: 0, roll: 0, yaw: 90}
   template: templates/mr-loot.js#crate
 mr-loot-c-8:
   overrides:
@@ -302,6 +302,6 @@ mr-loot-c-8:
   template: templates/mr-loot.js#crate
 mr-loot-c-9:
   overrides:
-    feetPosition: {x: -30.455000000000002, y: 3, z: -6.5}
-    rotation: {pitch: 0, roll: 0, yaw: 90}
+    feetPosition: {x: -29.545, y: 3, z: -25.5}
+    rotation: {pitch: 0, roll: 0, yaw: -90}
   template: templates/mr-loot.js#crate
