@@ -1324,7 +1324,7 @@ export function update(ctx, dt) {
           const b = ctx.self.bones; if (b) { const st = stanceFor(s.weapon); for (const k of ["Hips", "Spine2"]) if (b[k]) b[k] = { ...b[k], yaw: hold === "run" ? 0 : (st[k]?.yaw ?? 0) }; } }
       }
       const rev = !!(tpv && back); // legs step backwards while backing up, not a moonwalk
-      if (rev !== !!m.revOn) { m.revOn = rev; for (const ch of ["walk", "run", "sprint"]) if (ctx.self.anim[ch]) ctx.self.anim[ch] = { speed: rev ? -1 : 1 }; }
+      void rev; // the reversed-legs write left the walk clip at full weight while standing: removed
       if (s.turnTo !== want && (s.turnTo === "camera" || s.turnTo === "movement" || s.turnTo == null)) s.turnTo = want;
     }
     if (tpv !== !!m.tpvOn || (tpv && now >= (m.tpvAt ?? 0))) { m.tpvOn = tpv; m.tpvAt = now + 500;
