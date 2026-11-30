@@ -1320,7 +1320,7 @@ export function update(ctx, dt) {
       { // ХВАТ В ДВИЖЕНИИ: walking, shouldered and ready; running, the rifle hugged across the chest, body square to the run
         const v = ctx.self.velocity ?? { x: 0, z: 0 }, sp = Math.hypot(v.x ?? 0, v.z ?? 0);
         const hold = tpv && !shooting && !back && !m.tpAnim && !s.reloading && sp > 2.6 ? "run" : "ready";
-        if (hold !== m.gunHold && !m.tpAnim) { m.gunHold = hold; const tg = ctx.getObject(ctx.self.id + "/gun"), G = hold === "run" ? RUN_GUN : GUN_BONE;
+        if (hold !== m.gunHold && !m.tpAnim && !isHub(ctx)) { m.gunHold = hold; const tg = ctx.getObject(ctx.self.id + "/gun"), G = hold === "run" ? RUN_GUN : GUN_BONE;
           if (tg) { tg.feetPosition = G.feetPosition; tg.rotation = G.rotation; }
           const b = ctx.self.bones; if (b && !tpv) { const st = stanceFor(s.weapon); for (const k of ["Hips", "Spine2"]) if (b[k]) b[k] = { ...b[k], yaw: hold === "run" ? 0 : (st[k]?.yaw ?? 0) }; } }
       }
@@ -1366,7 +1366,7 @@ export function update(ctx, dt) {
     if (ctx.self.ragdoll) { ctx.self.ragdoll = null; m.hubArmed = false; } // back from a lost raid: on his feet, not lying on the mark
     // СТОЙКА В БУНКЕРЕ (creator 2026-11-30: «нормальную стойку, оружие в руках, как на скриншотах»): the rifle at low ready across his chest
     const tg = ctx.getObject(ctx.self.id + "/gun");
-    if (tg && (!m.hubArmed || !tg.attachment || m.hubGunV !== 8)) { m.hubGunV = 8; m.hubArmed = true; /* a session armed before the chest-bone hold re-arms once */ const w = s.mr?.kit?.gun && !["pm", "glock"].includes(s.mr.kit.gun) ? s.mr.kit.gun : "m4";
+    if (tg && (!m.hubArmed || !tg.attachment || m.hubGunV !== 9)) { m.hubGunV = 9; m.gunHold = null; m.hubArmed = true; /* a session armed before the chest-bone hold re-arms once */ const w = s.mr?.kit?.gun && !["pm", "glock"].includes(s.mr.kit.gun) ? s.mr.kit.gun : "m4";
       showWeapon(ctx, ctx.self.id, w, null); tg.attachment = HUB_GUN.attachment; tg.feetPosition = HUB_GUN.feetPosition; tg.rotation = HUB_GUN.rotation; tg.visible = true; // rides the chest bone: sways with him (creator 2026-11-30)
       ctx.self.bones = holdBones(ctx.self.id, {}, w, true); ctx.self.anim.emote = null; m.tpWeapon = null; }
     { const yw = 180 + (s.hubYaw ?? 0); if (m.hubYawShown !== yw) { m.hubYawShown = yw; ctx.self.rotation = { yaw: yw }; } } // ⟲ the drag in the bunker turns him
