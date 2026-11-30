@@ -73,6 +73,26 @@ export function update(ctx, dt) {
   }
   if (c.dc) { c.dc = null; c.eye = goal }
   const pos = target.feetPosition
+  // METRO ROYALE (creator 2026-11-30: «геймплей режима только от третьего лица»): over the right shoulder in the raid;
+  // aiming pulls in close, a scope still looks through the glass. Her picks: 2.6 m back, 0.6 m right, 1.25 m when aiming.
+  if (st.raid?.at && !st.scoped) {
+    const v = ctx.self.view, yaw = v?.yaw ?? 0, pitch = Math.max(-1.1, Math.min(0.9, v?.pitch ?? 0))
+    c.sh = (c.sh ?? 0) + ((st.ads ? 1 : 0) - (c.sh ?? 0)) * Math.min(1, dt * 10)
+    const head = { x: pos.x, y: pos.y + (st.crouch ? 1.15 : 1.6), z: pos.z }
+    const back = { x: Math.sin(yaw) * Math.cos(pitch), y: -Math.sin(pitch) * 0.8, z: Math.cos(yaw) * Math.cos(pitch) }, right = { x: Math.cos(yaw), z: -Math.sin(yaw) }
+    const side = 0.6 - 0.15 * c.sh, want = 2.6 - 1.35 * c.sh
+    const pivot = { x: head.x + right.x * side, y: head.y, z: head.z + right.z * side }
+    if (!(now0(c) < (c.shAt ?? 0))) { c.shAt = now0(c) + 0.06; c.shFar = want; try { const hit = raycast(ctx, pivot, back, { distance: want + 0.3, ignoreEntities: [target.id], physicsOnly: true }); if (hit) c.shFar = Math.max(0.5, hit.distance - 0.25) } catch (err) {} }
+    const d = Math.min(want, c.shFar ?? want)
+    c.shD = (c.shD ?? d) + (d - (c.shD ?? d)) * Math.min(1, dt * (d < (c.shD ?? d) ? 20 : 5))
+    ctx.self.feetPosition = { x: pivot.x + back.x * c.shD, y: pivot.y + back.y * c.shD, z: pivot.z + back.z * c.shD }
+    c.fov = (c.fov ?? 70) + ((st.ads ? 55 : 72) - (c.fov ?? 70)) * Math.min(1, dt * 10); ctx.self.fov = c.fov
+    ctx.self.sensitivity = st.ads ? 1.9 : 3
+    const fps = ctx.player?.session?.fps
+    if (v && fps && (fps.climb || fps.climbX)) { c.pitch = v.pitch + fps.climb; c.yaw = v.yaw + (fps.climbX ?? 0); fps.climb = 0; fps.climbX = 0 }
+    if (v) ctx.self.rotation = { yaw: yaw * RAD, pitch: v.pitch * RAD }
+    return
+  }
   // ЭМОЦИИ (creator's ask, 2026-11-29): an emote pulls the eye back behind your soldier, looking at him; it ends and the eye glides home
   c.tp = Math.max(0, Math.min(1, (c.tp ?? 0) + (st.emote ? dt / 0.45 : -dt / 0.3)))
   if (c.tp > 0) {
@@ -122,6 +142,7 @@ export function update(ctx, dt) {
   if (view) ctx.self.rotation = c.ln ? { yaw: (view.yaw + c.ry) * RAD, pitch: (view.pitch + c.rp) * RAD, roll: -c.ln * 11 } : { yaw: (view.yaw + c.ry) * RAD, pitch: (view.pitch + c.rp) * RAD }
 }
 
+const now0 = (c) => (c.clock ?? 0)
 function director(ctx, dt, c) {
   ctx.self.hideLocalPlayer = true
   const seen = new Map()
