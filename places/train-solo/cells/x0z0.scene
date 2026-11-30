@@ -1,0 +1,16 @@
+# spawn-scene v2 yaml x0z0
+tunnel:
+  feetPosition: {x: 0, y: 0, z: 0}
+  id: tunnel
+  physics: static
+  primitive: {kind: scripted, params: {kind: tunnel}, script: scripts/gen/train-kit.js}
+  receiveShadow: true
+tunnel-rig:
+  children: [{feetPosition: {x: 0, y: 0, z: 0}, id: ribs-w, primitive: {kind: scripted, params: {kind: ribs, side: -1}, script: scripts/gen/train-kit.js}}, {feetPosition: {x: 0, y: 0, z: 0}, id: ribs-e, primitive: {kind: scripted, params: {kind: ribs, side: 1}, script: scripts/gen/train-kit.js}}]
+  feetPosition: {x: 0, y: 0, z: 0}
+  id: tunnel-rig
+tunnel-wall-e:
+  feetPosition: {x: 0, y: 0, z: 0}
+  id: tunnel-wall-e
+  physics: kinematic
+  primitive: {kind: scripted, params: {kind: wallE}, script: scripts/gen/train-kit.js}
