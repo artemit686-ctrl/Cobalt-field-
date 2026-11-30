@@ -8,6 +8,7 @@ import { POSES, POSE_WORDS } from "./console-bot.js";
 // hitscan from the eye, health, regen, death and a respawn inside a second at your team's safe ground.
 import { getInputRay, raycast } from "builtin/physics";
 import EMOTES from "./lib/data/emotes.yml";
+import QC from "./lib/data/quickchat.yml";
 import C from "./lib/data/combat.yml";
 import SHOP from "./lib/data/shop.yml";
 import { hurt } from "./lib/armor.js";
@@ -883,6 +884,8 @@ export function onInput(ctx, input) {
     return;
   } // the lobby: hands empty, nothing fires
   // USE (E / the on-screen button): held to plant or defuse the bomb
+  if (input.pressed.qchat) quickChat(ctx, input.actionData?.qchat);
+  if (input.pressed.mark && !s.dead) placeMark(ctx, input);
   if (input.pressed.use && s.nearDrop && !s.dead) pickDrop(ctx);
   if (input.pressed.use && !s.use) s.use = true;
   if (input.released.use && s.use) s.use = false;
@@ -970,6 +973,37 @@ export function onInput(ctx, input) {
     let d = { x: d0.x + rx.x * a + uy.x * b, y: d0.y + rx.y * a + uy.y * b, z: d0.z + rx.z * a + uy.z * b }; const l = Math.hypot(d.x, d.y, d.z); d = { x: d.x / l, y: d.y / l, z: d.z / l };
     strike(ctx, s, m, W, ray, d, ign, sniper, now, false);
   }
+}
+// МЕТКИ (creator's ask, 2026-11-30): a press marks where you aim: a pillar of light only your side sees, red on a foe, gold on a place
+const MARK_FX = `fx
+pop beam n=1 life=6 at=<0,1.6,0> size=3.2 col=%col|<1,.8,.2>*3 a=(0>.06:1>.85:1>0)*(.75+.25*flick(3,.5)) asp=.06 r=sprite(soft-disc,add,none)
+pop ring rate=2 life=1.1 size=.3 col=%col|<1,.8,.2>*2 a=1>0 sz=$size*(1>5) r=sprite(ring,add,none)
+pop dot n=1 life=6 at=<0,3.4,0> size=.38 col=%col|<1,.8,.2>*4 a=1>.85:1>0 r=sprite(soft-disc,add)`;
+const MARK_SND = "cdn/moodboard-realistic-gritty/sfx-tactical-ping-marker-short-radio-beep.mp3";
+const QC_SND = "cdn/moodboard-realistic-gritty/sfx-short-radio-squelch-click-on-off.mp3";
+function placeMark(ctx, input) {
+  const s = ctx.self.state, m = g(ctx), now = ctx.now();
+  if (now < (m.markAt ?? 0)) return; m.markAt = now + 700;
+  const ray = getInputRay(ctx, input); if (!ray) return;
+  const hit = raycast(ctx, ray.origin, ray.direction, { distance: 250, ignoreEntities: [ctx.self.id, ...(m.gunId ? [m.gunId] : [])] });
+  if (!hit) return;
+  const t = hit.id ? ctx.getObject(hit.id) : null, foe = !!(t && (t.tags?.includes("bot") || t.tags?.includes("player")) && t.state?.team && t.state.team !== s.team);
+  const at = foe ? { x: t.feetPosition.x, y: t.feetPosition.y, z: t.feetPosition.z } : hit.position;
+  const col = foe ? "<1,.15,.1>" : "<1,.75,.2>";
+  const mates = ctx.place.players.filter((p) => p.id === ctx.self.id || (s.team && p.state?.team === s.team));
+  for (const p of mates) {
+    ctx.emit("fx", { position: at, script: MARK_FX.replaceAll("%col|<1,.8,.2>", col) }, { audience: { player: p.id } });
+    ctx.emit("playSound", { clip: MARK_SND, position: p.id === ctx.self.id ? ctx.self.feetPosition : at, volume: 0.7, pitch: foe ? 1.2 : 1, refDistance: 30, maxDistance: 400 }, { audience: { player: p.id } });
+  }
+  const d = Math.round(Math.hypot(at.x - ctx.self.feetPosition.x, at.z - ctx.self.feetPosition.z));
+  s.mark = { at: now, foe, d, x: Math.round(at.x), z: Math.round(at.z) };
+}
+function quickChat(ctx, d) {
+  const s = ctx.self.state, now = ctx.now(), m = g(ctx);
+  if (d?.k == null) { s.qcOpen = !s.qcOpen; return; }
+  const i = Number(d.k); if (!(i >= 0 && i < QC.lines.length) || now < (m.qcAt ?? 0)) return;
+  m.qcAt = now + 1200; s.qcOpen = false; s.qc = { k: i, at: now };
+  for (const p of ctx.place.players) if (p.id === ctx.self.id || (s.team && p.state?.team === s.team)) ctx.emit("playSound", { clip: QC_SND, position: ctx.self.feetPosition, volume: 0.5, spatial: false }, { audience: { player: p.id } });
 }
 // ПРОБИТИЕ (creator's pick #20): how thick a wall each round goes through, m (her picks); the round keeps part of its punch
 const PEN = { pm: 0.08, glock: 0.08, aps: 0.1, mp5: 0.1, bizon: 0.1, obrez: 0.05, saiga: 0.06, val: 0.18, m4: 0.22, ak74: 0.25, pkm: 0.35, svd: 0.35, sniper: 0.45, ksvk: 0.6 };

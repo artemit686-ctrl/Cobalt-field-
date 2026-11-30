@@ -135,6 +135,16 @@ inputs:
         - x
       touch:
         button: false
+    mark:
+      keys:
+        - m
+      touch:
+        button: false
+    qchat:
+      keys:
+        - "y"
+      touch:
+        button: false
     nadesel:
       keys:
         - "4"

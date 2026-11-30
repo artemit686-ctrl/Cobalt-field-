@@ -1,6 +1,7 @@
 import { MAPS, MODES } from "./lib/match.js";
 import { WNAME } from "./lib/extras.js";
 import EMOTES from "./lib/data/emotes.yml";
+import QC from "./lib/data/quickchat.yml";
 import SHOP from "./lib/data/shop.yml";
 import { SKINS, SKIN_ORDER } from "./lib/skins.js";
 import { RANKS, rankOf, skinRank } from "./lib/ranks.js";
@@ -16,6 +17,8 @@ const PAD = {
   crouch: { icon: "/cdn/value.877c665dc90986786f79093d669c76dd1f3ae8c1f767ba5ca48bb64ac91fb0b4.png", label: "ПРИСЕД", x: 55, y: 89, d: 62 },
   sprint: { icon: "/cdn/value.04ddff2d4c060e43dede257f77de89312915180e9115a183c1fef05266bd55a1.png", label: "БЕГ", x: 67, y: 62, d: 60 },
   swap: { icon: "/cdn/value.95ee94c19548508a760f9ccfc3a8742edb63dbed1de8a0364351f1f6cc394fee.png", label: "СМЕНА", x: 91, y: 62, d: 58 },
+  mark: { label: "◆ МЕТКА", x: 67, y: 41, d: 54, txt: true }, // МЕТКИ: a press marks where you aim
+  qchat: { label: "💬 ЧАТ", x: 55, y: 44, d: 50, txt: true, tap: true }, // БЫСТРЫЙ ЧАТ: a tap opens the phrases
   leanL: { label: "◀ ВЫГЛ", x: 8, y: 40, d: 56, txt: true }, // ВЫГЛЯДЫВАНИЕ (creator's pick #25): tap leans, tap again stands straight
   leanR: { label: "ВЫГЛ ▶", x: 19, y: 40, d: 56, txt: true },
   nade: { icon: "/cdn/value.ffb8cdd7350a21f6fb3b61b904015353464575cda54a589083a9a83e529d939d.png", label: "ГРАНАТА", x: 55, y: 66, d: 60, bomb: true }, // hold: the arc; let go: the throw
@@ -39,12 +42,18 @@ function touchPad(s, bomb) {
   for (const [k, b] of Object.entries(PAD)) {
     if (b.bomb && !bomb) continue;
     const at = grab?.k === k ? grab : L[k] ?? b, d = Math.round(b.d * size);
-    const on = k === "leanL" ? s.lean === -1 : k === "leanR" ? s.lean === 1 : k === "aim" ? s.ads : k === "crouch" ? s.crouch : k === "sprint" ? s.sprint : k === "fly" ? s.flying : false;
+    const on = k === "qchat" ? s.qcOpen : k === "leanL" ? s.lean === -1 : k === "leanR" ? s.lean === 1 : k === "aim" ? s.ads : k === "crouch" ? s.crouch : k === "sprint" ? s.sprint : k === "fly" ? s.flying : false;
     const bg = b.hot ? `oklch(0.45 0.16 30 / ${alpha})` : on ? `oklch(0.62 0.1 75 / ${alpha})` : `oklch(0.22 0.02 80 / ${alpha * 0.8})`;
     const ev = edit
       ? `onpointerdown="padGrab(event,'${k}')" onpointermove="padMove(event)" onpointerup="padDrop()" onpointercancel="padDrop()"`
       : `onpointerdown="padDown(event,'${k}')" onpointerup="padUp(event,'${k}')" onpointercancel="padUp(event,'${k}')" onpointerleave="padUp(event,'${k}')"`;
-    h += `<button id="pad-${k}" data-interactive ${ev} style="pointer-events:auto;touch-action:none;position:absolute;left:${at.x}%;top:${at.y}%;width:${d}px;height:${d}px;transform:translate(-50%,-50%);border-radius:50%;background:${bg};border:2px ${edit ? "dashed oklch(0.9 0.15 85)" : `solid oklch(0.85 0.1 75 / ${Math.min(1, alpha + 0.15)})`};color:oklch(0.96 0.03 85 / ${Math.min(1, alpha + 0.25)});font-family:inherit;font-weight:800;font-size:${Math.round(Math.max(10, d * 0.17))}px;letter-spacing:.03em;user-select:none;-webkit-user-select:none;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0;gap:1px"><img src="${b.icon}" alt="" draggable="false" style="width:${Math.round(d * 0.5)}px;height:${Math.round(d * 0.5)}px;object-fit:contain;pointer-events:none;filter:drop-shadow(0 1px 2px #000a)"><span style="font-size:${Math.round(Math.max(7, d * 0.11))}px;line-height:1;opacity:.85;pointer-events:none">${b.label}</span></button>`;
+    h += `<button id="pad-${k}" data-interactive ${ev} style="pointer-events:auto;touch-action:none;position:absolute;left:${at.x}%;top:${at.y}%;width:${d}px;height:${d}px;transform:translate(-50%,-50%);border-radius:50%;background:${bg};border:2px ${edit ? "dashed oklch(0.9 0.15 85)" : `solid oklch(0.85 0.1 75 / ${Math.min(1, alpha + 0.15)})`};color:oklch(0.96 0.03 85 / ${Math.min(1, alpha + 0.25)});font-family:inherit;font-weight:800;font-size:${Math.round(Math.max(10, d * 0.17))}px;letter-spacing:.03em;user-select:none;-webkit-user-select:none;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0;gap:1px">${b.icon ? `<img src="${b.icon}" alt="" draggable="false" style="width:${Math.round(d * 0.5)}px;height:${Math.round(d * 0.5)}px;object-fit:contain;pointer-events:none;filter:drop-shadow(0 1px 2px #000a)">` : ""}<span style="font-size:${Math.round(Math.max(b.txt ? 10 : 7, d * (b.txt ? 0.2 : 0.11)))}px;line-height:1.05;opacity:${b.txt ? 1 : 0.85};pointer-events:none;text-align:center">${b.label}</span></button>`;
+  }
+  if (s.qcOpen && !edit) { // БЫСТРЫЙ ЧАТ: a little window above its button; scroll, tap a line
+    const at = grab?.k === "qchat" ? grab : L.qchat ?? PAD.qchat;
+    h += `<div data-interactive style="pointer-events:auto;touch-action:pan-y;position:absolute;left:${Math.min(80, Math.max(20, at.x))}%;top:${at.y}%;transform:translate(-50%,calc(-100% - 34px));width:min(230px,36vw);max-height:min(260px,46vh);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;background:#15120cee;border:1px solid #c8b08a99;border-radius:10px;padding:5px;display:flex;flex-direction:column;gap:4px">
+      <div style="font-size:10px;letter-spacing:3px;color:#c8b08a;padding:2px 4px">БЫСТРЫЙ ЧАТ · своим</div>
+      ${QC.lines.map((t, i) => `<button onclick="sendAction('qchat', { k: ${i} })" style="pointer-events:auto;touch-action:pan-y;text-align:left;background:#241e14;border:1px solid #c8b08a44;border-radius:7px;color:#f3ead8;font-family:inherit;font-size:13px;font-weight:700;padding:8px 9px">${t}</button>`).join("")}</div>`;
   }
   if (edit) {
     h += `<div data-interactive style="pointer-events:auto;position:absolute;left:50%;top:14px;transform:translateX(-50%);background:#1a160fee;border:2px solid #c8b08a;padding:10px 14px;display:flex;flex-direction:column;gap:8px;min-width:280px;font-size:13px">
