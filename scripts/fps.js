@@ -500,12 +500,16 @@ function swapWeapon(ctx) {
   ctx.emit("playSound", { clip: SND.swap, position: ctx.self.feetPosition, volume: 0.5, pitch: 0.85 }, { audience: { player: ctx.self.id } });
 }
 // her picks: 0.8 s a swap, the guns trade at 0.36 s with the hand at the shoulder
-const SWAP_MS = 800, SWAP_MID = 360;
+const SWAP_MS = 900, SWAP_MID = 420;
+const GUN_FIT = 3; // raise when a gun's fit in the hand or on the back changes
+// creator 2026-11-30 «сделать заметнее взмах руки»: a big over-the-shoulder reach, the chest turning into it
 const REACH = { duration: SWAP_MS / 1000, tracks: {
-  RightShoulder: { roll: [[0, 0], [0.36, -18], [0.8, 0]] },
-  RightArm: { roll: [[0, 0], [0.36, -65], [0.8, 0]], pitch: [[0, 0], [0.36, -30], [0.8, 0]] },
-  RightForeArm: { yaw: [[0, 0], [0.36, 75], [0.8, 0]] },
-  Spine2: { yaw: [[0, 0], [0.36, -10], [0.8, 0]] } } };
+  RightShoulder: { roll: [[0, 0], [0.42, -35], [0.9, 0]] },
+  RightArm: { roll: [[0, 0], [0.42, -115], [0.9, 0]], pitch: [[0, 0], [0.42, -55], [0.9, 0]] },
+  RightForeArm: { yaw: [[0, 0], [0.42, 125], [0.9, 0]] },
+  RightHand: { pitch: [[0, 0], [0.42, -30], [0.9, 0]] },
+  Spine2: { yaw: [[0, 0], [0.42, -22], [0.9, 0]] }, Spine1: { yaw: [[0, 0], [0.42, -10], [0.9, 0]] },
+  Head: { yaw: [[0, 0], [0.42, 15], [0.9, 0]] } } };
 function reachAnim(ctx, now) { ctx.self.anim.swapReach = { clip: REACH, loop: "once", weight: 1, blend: "additive", blendIn: 0.05 }; g(ctx).reachUntil = now + SWAP_MS; }
 function carried(ctx) { const s = ctx.self.state; return isRaid(ctx) ? [s.raid?.kit?.gun || "pm", s.raid?.kit?.gun2].filter(Boolean) : ladder(ctx) ? [s.weapon] : kit(ctx) ? ORDER.filter((w) => s.owned.includes(w)) : ORDER; }
 // УБРАТЬ ОРУЖИЕ (creator 2026-11-30 «убирать оружие с рук в матче»): the gun goes onto the back, the hands hang free; fire, aim or reload draws it again
@@ -1563,14 +1567,14 @@ export function update(ctx, dt) {
     return;
   } else if (m.lobbyHands) { if (m.knifeId && ctx.getObject(m.knifeId)) ctx.destroy(m.knifeId); m.knifeId = null; m.lobbyHands = false; ctx.self.bones = holdBones(ctx.self.id, { Spine1: { visibleInFirstPerson: false }, "mixamorig:Spine1": { visibleInFirstPerson: false }, Spine01: { visibleInFirstPerson: false } }, ctx.self.state.weapon); const tp = ctx.getObject(ctx.self.id + "/gun"); if (tp) tp.visible = true; }
   // the rifle others see on my body follows the weapon in my hands
-  const skin = s.skins?.[s.weapon] ?? null, tpKey = s.weapon + "|" + skin;
+  const skin = s.skins?.[s.weapon] ?? null, tpKey = s.weapon + "|" + skin + "|" + GUN_FIT; // GUN_FIT: a new fit re-dresses a body already carrying the gun
   if (m.tpWeapon !== tpKey && ctx.getObject(ctx.self.id + "/gun")) { m.tpWeapon = tpKey; showWeapon(ctx, ctx.self.id, s.weapon, skin); }
   // ЗА СПИНОЙ (creator 2026-11-30, PUBG reference): the next long gun you would swap to rides slung across the back, muzzle down to the right
   { const list = ladder(ctx) ? [] : carried(ctx);
     const nx = s.dead || inLobby(ctx) || isHub(ctx) ? null : s.holstered ? s.weapon : list.length > 1 ? list[(list.indexOf(s.weapon) + 1) % list.length] : null;
     { const hg = ctx.getObject(ctx.self.id + "/gun"), want = !s.holstered && s.tpose !== true; if (hg && hg.visible !== want && !inLobby(ctx)) hg.visible = want; } // УБРАНО: the hands are empty
     const bk = nx && (s.holstered || nx !== s.weapon) && !PISTOL_TP[nx] && nx !== "aps" ? nx : null;
-    if (m.backW !== bk) { m.backW = bk; const id = ctx.self.id + "/backgun", o = ctx.getObject(id);
+    if (m.backW !== bk + "|" + GUN_FIT) { m.backW = bk + "|" + GUN_FIT; const id = ctx.self.id + "/backgun", o = ctx.getObject(id);
       const model = bk ? (bk === "sniper" ? SNIPER_TP : bk === "ak74" ? AK_TP : LONG_TP[bk] ?? M4_MODEL) : null;
       if (!bk) { if (o) o.visible = false; }
       else if (o) { o.model = model; o.visible = true; o.rotation = backRot(ctx); }
