@@ -95,7 +95,7 @@ function pages(ctx, s) {
   if (sel.page === "load") { // ЗАГРУЗКА (creator's ask): warm guns or a map ahead on this device, so they arrive sharp
     const L = s.loaded ?? {}, it = (k, t, sub, bg) => card(`onclick="sendAction('preload', { k: '${k}' })"`, (L[k] ? "✅ " : "⬇ ") + t, L[k] ? "загружено на это устройство" : sub, bg, !!L[k]);
     return back(null) + head("ЛОББИ", "ЗАГРУЗКА") + wrap(it("all", "ВСЁ СРАЗУ", "все стволы и все карты", "#1c3a2a") + it("guns", "ОРУЖИЕ", "руки, стволы и скины", "#3a3326") +
-      [["main", "КОМПАУНД"], ["depo", "ДЕПО"], ["port", "ПОРТ"], ["village", "ДЕРЕВНЯ"], ["mirage", "МИРАЖ"], ["train", "ПОЕЗД"], ["range-solo", "СТРЕЛЬБИЩЕ"]].map(([k, n]) => it(k, n, "текстуры и модели карты", "#2a3a5a")).join("")) +
+      [["main", "КОМПАУНД"], ["depo", "ДЕПО"], ["port", "ПОРТ"], ["village", "ДЕРЕВНЯ"], ["mirage", "МИРАЖ"], ["range-solo", "СТРЕЛЬБИЩЕ"]].map(([k, n]) => it(k, n, "текстуры и модели карты", "#2a3a5a")).join("")) +
       `<div style="font-size:11px;opacity:.65;margin-top:1.2vh">грузится в фоне, можно сразу идти дальше</div>`;
   }
   if (sel.page === "type") return back(null) + head("ШАГ 1 ИЗ 3", "КАК ИГРАЕМ") + wrap(
