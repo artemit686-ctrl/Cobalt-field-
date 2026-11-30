@@ -38,9 +38,9 @@ const TIER = ["#8a8a8a", "#9ab07a", "#5a9ad8", "#a06ad8", "#d8a03a", "#e0503a"];
 const tierCol = (l) => TIER[Math.max(0, Math.min(5, (l ?? 1) - 1))];
 const pic = (src, alt, size) => (src ? `<img src="${src}" style="width:${size}px;height:${size}px;object-fit:contain;filter:drop-shadow(0 2px 3px #000)">` : `<div style="width:${size}px;height:${size}px;display:flex;align-items:center;justify-content:center;font-size:${Math.round(size * 0.55)}px">${alt}</div>`);
 const gearPic = (g, size) => (g === "armor" ? pic(ART.vest, "🦺", size) : g === "helmet" ? pic(ART.helmet, "⛑", size) : g === "bag" ? pic(ART.bag, "🎒", size) : `<div style="width:${size}px;height:${size}px;display:flex;align-items:center;justify-content:center;font-size:${Math.round(size * 0.22)}px;font-weight:900;letter-spacing:1px;color:${INK}">🔫</div>`);
-const GN = { armor: "БРОНЯ", helmet: "ШЛЕМ", bag: "РЮКЗАК", gun: "ОРУЖИЕ" };
+const GN = { armor: "БРОНЯ", helmet: "ШЛЕМ", bag: "РЮКЗАК", gun: "ОРУЖИЕ", gun2: "ВТОРОЕ ОРУЖИЕ" };
 const supPic = (v, size) => `<div style="width:${size}px;height:${size}px;display:flex;align-items:center;justify-content:center;font-size:${Math.round(size * 0.62)}px">${R.supplies?.[v]?.icon ?? "?"}</div>`;
-const label = (g, v) => (g === "sup" ? R.supplies?.[v]?.name ?? v : g === "gun" ? WNAME[v] ?? String(v).toUpperCase() : `${GN[g]} ${v} УР.`);
+const label = (g, v) => (g === "sup" ? R.supplies?.[v]?.name ?? v : (g === "gun" || g === "gun2") ? WNAME[v] ?? String(v).toUpperCase() : `${GN[g]} ${v} УР.`);
 const btn = (on, txt, extra = "", style = "") => `<button ${on} ${extra} style="pointer-events:auto;touch-action:manipulation;font-family:inherit;font-weight:800;letter-spacing:1px;cursor:pointer;${style}">${txt}</button>`;
 
 // the window in the metro: walk up to it and a button says what it is
@@ -73,7 +73,7 @@ function lastRaid(L) {
 }
 function slot(mr, g) {
   const v = mr.kit?.[g];
-  return `<div style="flex:1 1 120px;min-width:110px;background:${PANEL};border:1px solid ${v ? tierCol(g === "gun" ? 3 : v) : LINE};border-radius:3px;padding:6px;display:flex;flex-direction:column;align-items:center;gap:3px">
+  return `<div style="flex:1 1 120px;min-width:110px;background:${PANEL};border:1px solid ${v ? tierCol((g === "gun" || g === "gun2") ? 3 : v) : LINE};border-radius:3px;padding:6px;display:flex;flex-direction:column;align-items:center;gap:3px">
     <div style="font-size:10px;letter-spacing:3px;color:${DIM}">${GN[g]}</div>${gearPic(g, 54)}
     <div style="font-size:12px;font-weight:800;color:${v ? INK : DIM};text-align:center">${v ? label(g, v) : g === "gun" ? "ПМ (выдадут)" : "пусто"}</div>
     ${v ? btn(act({ op: "off", g }), "СНЯТЬ", "", `background:transparent;border:1px solid ${LINE};color:${DIM};padding:2px 8px;font-size:10px`) : ""}</div>`;
@@ -85,7 +85,7 @@ function play(mr) {
     h += `<div style="flex:1 1 180px;min-height:min(120px,20vh);position:relative;border:2px solid ${M.open ? ACC : LINE};border-radius:3px;overflow:hidden;background:#222 ${art ? `url(${art}) center/cover` : ""};${M.open ? "" : "filter:grayscale(1) brightness(.5)"}">
       <div style="position:absolute;inset:auto 0 0 0;padding:6px 8px;background:linear-gradient(transparent,#000d)"><div style="font-size:min(15px,2.8vh);font-weight:900;letter-spacing:1px">${M.name}</div><div style="font-size:11px;color:${M.open ? ACC : DIM}">${M.open ? M.sub : "🔒 " + M.sub}</div></div></div>`;
   }
-  h += `</div><div style="font-size:11px;letter-spacing:4px;color:${DIM};margin-bottom:6px">СНАРЯЖЕНИЕ НА РЕЙД</div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">${["gun", "armor", "helmet", "bag"].map((g) => slot(mr, g)).join("")}</div>`;
+  h += `</div><div style="font-size:11px;letter-spacing:4px;color:${DIM};margin-bottom:6px">СНАРЯЖЕНИЕ НА РЕЙД</div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">${["gun", "gun2", "armor", "helmet", "bag"].map((g) => slot(mr, g)).join("")}</div>`;
   h += `<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
     ${btn(act({ op: "go" }), "В РЕЙД ▸", "", `background:${ACC};color:#14110b;border:none;padding:min(14px,2.4vh) 40px;font-size:min(22px,4vh);letter-spacing:4px;border-radius:3px;box-shadow:0 0 20px #e8a23a55`)}
     <div style="flex:1;min-width:200px;font-size:12px;color:${DIM};line-height:1.45">15 минут. обыскивай ящики, шкафы, сейфы и рейдеров. через 2 минуты открываются выходы: постой в зоне выхода ${R.exitSec} с. погибнешь — всё, что взял с собой и нашёл, останется в зоне. рейдов ${mr.raids ?? 0} · выходов ${mr.outs ?? 0}</div></div>`;
@@ -113,7 +113,7 @@ function stash(mr) {
   let h = `<div style="display:flex;align-items:center;gap:10px;margin-bottom:6px"><div style="font-size:11px;letter-spacing:4px;color:${DIM}">ДОБЫЧА ИЗ ЗОНЫ</div><div style="flex:1"></div>${total ? btn(act({ op: "sellAll" }), `ПРОДАТЬ ВСЁ · ${MC}${money(total)}`, "", `background:#2e3a1e;border:1px solid ${CASH};color:${CASH};padding:5px 12px;font-size:12px;border-radius:3px`) : ""}</div>`;
   h += loot.length ? `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:6px;margin-bottom:14px">${loot.map(([k, n]) => { const I = R.items[k]; return `<div style="background:${PANEL};border:1px solid ${LINE};border-top:3px solid ${tierCol(I.tier + 1)};padding:6px;border-radius:3px;display:flex;gap:6px;align-items:center"><div style="font-size:26px">${I.icon}</div><div style="flex:1;min-width:0"><div style="font-size:12px;font-weight:800">${I.name}${n > 1 ? ` ×${n}` : ""}</div>${btn(act({ op: "sell", k }), `${MC}${money(I.value)}`, "", `margin-top:3px;background:transparent;border:1px solid ${CASH}88;color:${CASH};padding:2px 8px;font-size:11px`)}</div></div>`; }).join("")}</div>` : `<div style="font-size:13px;color:${DIM};margin-bottom:14px">пока пусто. вынеси что-нибудь из зоны</div>`;
   h += `<div style="font-size:11px;letter-spacing:4px;color:${DIM};margin-bottom:6px">СНАРЯЖЕНИЕ НА СКЛАДЕ</div>`;
-  h += gear.length ? `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px">${gear.map(([key, n]) => { const [g, v0] = key.split(":"), v = g === "gun" ? v0 : +v0; return `<div style="background:${PANEL};border:1px solid ${LINE};border-top:3px solid ${tierCol(g === "gun" ? 3 : v)};padding:6px;border-radius:3px;display:flex;gap:6px;align-items:center">${gearPic(g, 40)}<div style="flex:1;min-width:0"><div style="font-size:12px;font-weight:800">${label(g, v)}${n > 1 ? ` ×${n}` : ""}</div><div style="display:flex;gap:4px;margin-top:3px">${btn(act({ op: "wear", g, v }), "НАДЕТЬ", "", `background:transparent;border:1px solid ${ACC};color:${ACC};padding:2px 6px;font-size:10px`)}${btn(act({ op: "sell", g, v }), "ПРОДАТЬ", "", `background:transparent;border:1px solid ${LINE};color:${DIM};padding:2px 6px;font-size:10px`)}</div></div></div>`; }).join("")}</div>` : `<div style="font-size:13px;color:${DIM}">пусто: купи на чёрном рынке или найди в зоне</div>`;
+  h += gear.length ? `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px">${gear.map(([key, n]) => { const [g, v0] = key.split(":"), v = (g === "gun" || g === "gun2") ? v0 : +v0; return `<div style="background:${PANEL};border:1px solid ${LINE};border-top:3px solid ${tierCol((g === "gun" || g === "gun2") ? 3 : v)};padding:6px;border-radius:3px;display:flex;gap:6px;align-items:center">${gearPic(g, 40)}<div style="flex:1;min-width:0"><div style="font-size:12px;font-weight:800">${label(g, v)}${n > 1 ? ` ×${n}` : ""}</div><div style="display:flex;gap:4px;margin-top:3px">${btn(act({ op: "wear", g, v }), "НАДЕТЬ", "", `background:transparent;border:1px solid ${ACC};color:${ACC};padding:2px 6px;font-size:10px`)}${btn(act({ op: "sell", g, v }), "ПРОДАТЬ", "", `background:transparent;border:1px solid ${LINE};color:${DIM};padding:2px 6px;font-size:10px`)}</div></div></div>`; }).join("")}</div>` : `<div style="font-size:13px;color:${DIM}">пусто: купи на чёрном рынке или найди в зоне</div>`;
   return h;
 }
 
@@ -192,7 +192,7 @@ export function mrHub(s, team = [], metro = []) {
   const kitBox = !(tab === "market" && s.mrSel);
   if (!kitBox) h += card(s.mrSel, mr);
   else h += `<div style="background:#0d0c0ad0;border:1px solid ${LINE};border-radius:3px;padding:7px"><div style="font-size:10px;letter-spacing:3px;color:${DIM};margin-bottom:5px">СНАРЯЖЕНИЕ НА РЕЙД</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:5px">`;
-  if (kitBox) for (const g of ["gun", "armor", "helmet", "bag"]) { const v = mr.kit?.[g]; h += `<div style="background:${PANEL};border:1px solid ${v ? tierCol(g === "gun" ? 4 : v) : LINE};border-radius:3px;padding:4px;display:flex;align-items:center;gap:4px">${gearPic(g, 34)}<div style="min-width:0"><div style="font-size:9px;letter-spacing:2px;color:${DIM}">${GN[g]}</div><div style="font-size:11px;font-weight:800;color:${v ? INK : DIM};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${v ? label(g, v) : g === "gun" ? "ПМ (выдадут)" : "пусто"}</div></div></div>`; }
+  if (kitBox) for (const g of ["gun", "gun2", "armor", "helmet", "bag"]) { const v = mr.kit?.[g]; h += `<div style="background:${PANEL};border:1px solid ${v ? tierCol((g === "gun" || g === "gun2") ? 4 : v) : LINE};border-radius:3px;padding:4px;display:flex;align-items:center;gap:4px">${gearPic(g, 34)}<div style="min-width:0"><div style="font-size:9px;letter-spacing:2px;color:${DIM}">${GN[g]}</div><div style="font-size:11px;font-weight:800;color:${v ? INK : DIM};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${v ? label(g, v) : g === "gun" ? "ПМ (выдадут)" : "пусто"}</div></div></div>`; }
   if (kitBox) { const S = mr.sup ?? {}; // what goes with you: the supplies line under the kit
     h += `<div style="grid-column:1/3;display:flex;gap:8px;align-items:center;font-size:12px;font-weight:800;padding:3px 2px">${S.ammo ? `<span>🔸 ${S.ammo}</span>` : `<span style="color:#e0503a">🔸 без патронов</span>`}<span style="color:${S.meds ? INK : DIM}">🩹 ${S.meds ?? 0}</span><span style="color:${S.he ? INK : DIM}">💣 ${S.he ?? 0}</span></div>`; }
   h += kitBox ? `</div></div><div style="flex:1"></div>` : `<div style="flex:1"></div>`;
@@ -221,13 +221,13 @@ function got(L) { // after an exit: what you carried out, tap to go on (PUBG's �
 
 // the picked item's card (PUBG's black market card on the left, our own): picture, tier, what it does, the price and КУПИТЬ
 function card(sel, mr) {
-  const { g, v } = sel, row = g === "sup" ? R.supplies?.[v] : g === "gun" ? R.guns[v] : R[g]?.[v]; if (!row) return "";
-  const lvl = g === "sup" ? 2 : g === "gun" ? (row.price > 40000 ? 6 : row.price > 20000 ? 5 : row.price > 9000 ? 4 : row.price > 3000 ? 3 : 2) : +v, col = tierCol(lvl), poor = mr.cash < row.price;
+  const { g, v } = sel, row = g === "sup" ? R.supplies?.[v] : (g === "gun" || g === "gun2") ? R.guns[v] : R[g]?.[v]; if (!row) return "";
+  const lvl = g === "sup" ? 2 : (g === "gun" || g === "gun2") ? (row.price > 40000 ? 6 : row.price > 20000 ? 5 : row.price > 9000 ? 4 : row.price > 3000 ? 3 : 2) : +v, col = tierCol(lvl), poor = mr.cash < row.price;
   const have = g === "sup" ? mr.sup?.[v] ?? 0 : (mr.inv?.[`${g}:${v}`] ?? 0) + (mr.kit?.[g] === v ? 1 : 0);
   const bar = (t, x) => `<div style="display:flex;align-items:center;gap:6px;font-size:10px;color:${DIM}"><div style="width:70px">${t}</div><div style="flex:1;height:5px;background:#2a261e"><div style="width:${Math.round(Math.min(1, x) * 100)}%;height:100%;background:${col}"></div></div></div>`;
   const stats = g === "sup" ? `<div style="font-size:11px;color:${DIM}">${row.note}</div>` : g === "armor" || g === "helmet" ? bar("защита", row.soak / 0.7) + bar("прочность", row.dur / 350) : g === "bag" ? bar("вместимость", row.slots / 20) : bar("цена", row.price / 60000);
   return `<div style="background:#0d0c0ae8;border:1px solid ${col};border-top:4px solid ${col};border-radius:3px;padding:8px;display:flex;flex-direction:column;gap:5px">
-    <div style="font-size:10px;letter-spacing:3px;color:${col}">${g === "sup" ? "РАСХОДНИК" : g === "gun" ? "ОРУЖИЕ" : "УРОВЕНЬ " + lvl}</div>
+    <div style="font-size:10px;letter-spacing:3px;color:${col}">${g === "sup" ? "РАСХОДНИК" : (g === "gun" || g === "gun2") ? "ОРУЖИЕ" : "УРОВЕНЬ " + lvl}</div>
     <div style="display:flex;justify-content:center;background:radial-gradient(${col}33,transparent 70%)">${g === "sup" ? supPic(v, 84) : gearPic(g, 84)}</div>
     <div style="font-size:15px;font-weight:900">${label(g, v)}</div>${stats}
     ${have ? `<div style="font-size:10px;color:${CASH}">у тебя: ${have}</div>` : ""}
