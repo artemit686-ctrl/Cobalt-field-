@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "basedOnSpecVersion": 1221,
-  "updatedAt": "2026-11-30T20:13:59.480Z",
+  "basedOnSpecVersion": 1225,
+  "updatedAt": "2026-11-30T20:22:43.298Z",
   "summary": "Cobalt Field is a first-person team shooter built around a shared metro lobby, shared combat maps, ephemeral solo bot arenas and a firing range. scripts/fps.js owns player combat, weapon presentation, travel and progression; scripts/referee.js and scripts/bots.js run matches, while CONFLICT ZONE connects a party-shared bunker/raid to each player's market account and loadout.",
   "scriptPaths": [],
   "places": [
@@ -66,7 +66,7 @@
     "royale.js searches tagged mr-loot objects or dead tagged bots; first open rolls object.state.items from containersSolo in solo raids or regular containers otherwise; mrRaidInput transfers loot to kit/backpack.",
     "CONFLICT ZONE UI → fps.js onInput → royale.js buy/wear/off manages kit/inventory including gun2; raid search wear equips a second gun or swaps carried slots, and raid kit feeds fps.js carried weapon selection.",
     "CONFLICT ZONE trade UI → fps.js onInput → royale.js amt/give deducts sender player.state.mr.cash and emits targeted mrGift; fps.js ears.mrGift → royale.js mrGift credits recipient player.state.mr.cash.",
-    "fps.js swap/holster controls write player.state.weapon/holstered and render held/back guns; fire, aim or reload draws a holstered gun; scripts/ui.js touch holster button reflects state.holstered."
+    "fps.js owns player.state.ads and sets player.state.tpv from raid/scope/weapon state; camera.js reads tpv for shoulder vs first-person framing, while ui.js uses ads/tpv for aim crosshair visibility and size."
   ],
   "behaviorFamilies": [
     "scripts/lib/anims.js - authored idle, walk/back, run/back, sprint, crouch-walk and turn-step clips; humanoid-locomotion selects by fighter speed, movement direction, crouch and turn.",
@@ -75,7 +75,7 @@
     "scripts/humanoid-locomotion.js - camera-steered turns ease body rotation with speed dependent caps and reduced Spine/Spine1 yaw; idle turn-step activation ignores small twists.",
     "scripts/fps.js - Basic Shooter Pack and added SP2 clips drive combat stance; crouch/prone idle/movement, kneel↔prone transitions, hurt reactions and crouch/prone fire use state-specific clips, with forward prone crawl reusing PRONE_CRAWL.",
     "scripts/fps.js and scripts/lib/hold.js - one weapon-id family maps standard and CONFLICT ZONE guns to first-person rigs, third-person hand/back placements and skins; M4A4 and AWP use new static models without embedded animations.",
-    "scripts/fps.js - swap reach animation trades carried guns at its shoulder-reach midpoint; holster puts gun on back and relaxes arms, while firing/aim/reload draws it; local FP arms/gun hide with holstered state; backgun placement varies for SPETSNAZ.",
+    "scripts/fps.js - swap reach animation trades carried guns at its shoulder-reach midpoint; holster puts gun on back and relaxes arms, while firing/aim/reload draws it; local FP arms/gun hide with holstered state; backgun placement varies by body.",
     "scripts/twin-demo.js and scripts/lib/icons.js - twin show loop reuses SP/SP2 clips for timed movement/combat; icon helper maps emoji to atlas cells in text nodes while preserving tags and SVG contents."
   ],
   "probableOrphans": [
@@ -90,9 +90,9 @@
     "scripts/lib/body.js selects by ctx.place.mintedFrom ?? ctx.place.id: only lobby, royale-hub and royale-solo retain SPETSNAZ; every other place gets HEAVY. Keep those exact place ids aligned with solo-instance metadata.",
     "templates/player.js chest attachment, scripts/lib/hold.js GUN_BONE/GUN_AT, fps.js hand fitting and /backgun placement all depend on the soldier skeleton and weapon model offsets; keep the attachment bones and per-body placements in sync.",
     "Weapon ids stay m4 and ksvk despite displayed names M4A4 and АВП; shop.yml, extras.js WNAME, HUD labels, model tables in fps.js and hold.js must agree. The two newly uploaded static GLBs are active M4A4/AWP model sources.",
-    "The CS2 AWP third-person LONG_TP entry in scripts/lib/hold.js has a fitted +18 cm back offset, retaining the right-hand grip; fps.js uses GUN_FIT = 8. For SPETSNAZ, the back gun is separately placed at z -0.58 and yaw 90/pitch -40; other bodies use BACK_GUN defaults.",
-    "CONFLICT ZONE profile is player.state.mr; active run is player.state.raid and temporary session state is player.session.mr. gun2 occupies the second raid slot but shares stash key gun:<weapon>; keep market account separate from referee player state.",
+    "The CS2 AWP third-person LONG_TP entry in scripts/lib/hold.js has a fitted +18 cm back offset, retaining the right-hand grip; fps.js uses GUN_FIT = 8. For SPETSNAZ, the back gun is separately placed at z -0.58 and yaw 90/pitch -40; other body placement is distinct.",
+    "CONFLICT ZONE profile is player.state.mr; active run is player.state.raid and temporary session state is player.session.mr. gun2 occupies the second raid slot but shares stash key gun:<weapon>; keep market account separate from referee player state. In raid, fps.js sets tpv false for scoped-sniper ADS; camera.js and ui.js consume tpv for framing and crosshair, so preserve that state contract.",
     "scripts/lib/anims.js gait pace is metres per second; humanoid-locomotion selects clips and owns crouch offsets. PRONE/PRONE_CRAWL are weight-8 full-body overrides on anim.prone; fps.js clears that channel while its SP combat stance runs."
   ],
-  "basedOnManifest": "6544181062b2befc908b399d08be18cc74ea4fa1544cd9d9a577851d321ef125"
+  "basedOnManifest": "faa1f245a188c61cb6952448417cbea8588fa566c8ce399aac451241f0c6ff55"
 }
