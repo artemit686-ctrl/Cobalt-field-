@@ -1,11 +1,72 @@
 # spawn-scene v2 yaml x1z0
 mr-d-east:
+  children: [{castShadow: true, feetPosition: {x: -12, y: 0, z: -20}, id: whA, material: {pbr: true}, physics: static, primitive: {kind: scripted, params: {d: 16, h: 7, kind: wh, mezz: true, tint: oklch(0.78 0.05 38), w: 28}, script: scripts/gen/royale-mr-d.js}, receiveShadow: true, rotation: {pitch: 0, roll: 0, yaw: 180}}, {castShadow: true, feetPosition: {x: -17, y: 0, z: 19}, id: whB, material: {pbr: true}, physics: static, primitive: {kind: scripted, params: {collapsed: true, d: 14, h: 6.5, kind: wh, machines: [[-6, -2, 3], [3, 3, 3.5]], tint: oklch(0.72 0.04 45), w: 24}, script: scripts/gen/royale-mr-d.js}, receiveShadow: true, rotation: {pitch: 0, roll: 0, yaw: 0}}, {castShadow: true, feetPosition: {x: 14, y: 0, z: -20}, id: admin, material: {pbr: true}, physics: static, primitive: {kind: scripted, params: {kind: admin}, script: scripts/gen/royale-mr-d.js}, receiveShadow: true, rotation: {pitch: 0, roll: 0, yaw: 180}}, {castShadow: true, feetPosition: {x: 20, y: 0, z: 16}, id: gantry, material: {pbr: true}, physics: static, primitive: {kind: scripted, params: {h: 9, kind: gantry, len: 22, span: 16, trolley: -2}, script: scripts/gen/royale-mr-d.js}, receiveShadow: true, rotation: {pitch: 0, roll: 0, yaw: 0}, visibleRange: {max: 200}}, {castShadow: true, feetPosition: {x: 20, y: 0, z: 16}, id: conts, material: {pbr: true}, physics: static, primitive: {kind: scripted, params: {kind: conts, list: [[-4, -4, 0, 0, 0, true], [-4, 3, 0, 0, 1, false], [-4, 3, 1, 0, 2, false], [0.5, -2, 0, 0, 3, false], [0.5, -2, 1, 0, 4, false], [4.5, 4, 0, 0, 2, true], [6, -6, 0, 1, 1, false]]}, script: scripts/gen/royale-mr-d.js}, receiveShadow: true, rotation: {pitch: 0, roll: 0, yaw: 0}, visibleRange: {max: 160}}, {castShadow: true, feetPosition: {x: 30, y: 0, z: -12}, id: chimney, material: {pbr: true}, physics: static, primitive: {kind: scripted, params: {h: 32, kind: chimney}, script: scripts/gen/royale-mr-d.js}, receiveShadow: true, rotation: {pitch: 0, roll: 0, yaw: 0}, visibleRange: {max: 400}}, {castShadow: true, feetPosition: {x: -31, y: 0, z: -7}, id: tanks, material: {pbr: true}, physics: static, primitive: {kind: scripted, params: {kind: tanks}, script: scripts/gen/royale-mr-d.js}, receiveShadow: true, rotation: {pitch: 0, roll: 0, yaw: 0}, visibleRange: {max: 150}}, {castShadow: true, feetPosition: {x: -1, y: 0, z: -8.5}, id: dock, material: {pbr: true}, physics: static, primitive: {kind: scripted, params: {d: 3.5, kind: dock, l: 5.5}, script: scripts/gen/royale-mr-d.js}, receiveShadow: true, rotation: {pitch: 0, roll: 0, yaw: 180}, visibleRange: {max: 90}}, {feetPosition: {x: -12, y: 3, z: -22}, id: lA, light: {color: "#ffd9a8", distance: 11, intensity: 2.2, kind: point, shadow: {enabled: false}}}, {feetPosition: {x: -14, y: 3, z: 18}, id: lB, light: {color: "#c8d2ff", distance: 11, intensity: 1.6, kind: point, shadow: {enabled: false}}}, {feetPosition: {x: 16, y: 8.8, z: -21}, id: lAdm, light: {color: "#ffd09a", distance: 8, intensity: 1.8, kind: point, shadow: {enabled: false}}}, {feetPosition: {x: -37.2, y: 1.6, z: 6}, id: sgn1, rotation: {pitch: 0, roll: 0, yaw: 90}, vector: "<svg viewBox='0 0 300 70' width='3m'><rect x='3' y='3' width='294' height='64' fill='#d9d2bd' stroke='#8a1f17' stroke-width='6'/><rect x='3' y='50' width='120' height='17' fill='#6b5a45' opacity='0.35'/><text x='150' y='47' font-family='sans-serif' font-size='26' font-weight='bold' fill='#8a1f17' text-anchor='middle'>ЗАПРЕТНАЯ ЗОНА</text></svg>", visibleRange: {max: 80}}]
   feetPosition: {x: 95, y: 0, z: 0}
   id: mr-d-east
-  material: {kind: scripted, script: engine/blueprint}
-  physics: none
-  primitive: {depth: 70, height: 16, kind: box, width: 70}
-  tags: [blueprint]
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: yardE}, script: scripts/gen/royale-mr-d.js}
+  receiveShadow: true
+mr-loot-mr-d-1:
+  overrides:
+    feetPosition: {x: 114.4, y: 6.7, z: -23.5}
+    rotation: {pitch: 0, roll: 0, yaw: 90}
+  template: templates/mr-loot.js#safe
+mr-loot-mr-d-10:
+  overrides:
+    feetPosition: {x: 89.5, y: 0.08, z: 23}
+    rotation: {pitch: 0, roll: 0, yaw: 90}
+  template: templates/mr-loot.js#cabinet
+mr-loot-mr-d-11:
+  overrides:
+    feetPosition: {x: 119.5, y: 0.15, z: 21.5}
+    rotation: {pitch: 0, roll: 0, yaw: 0}
+  template: templates/mr-loot.js#medbox
+mr-loot-mr-d-2:
+  overrides:
+    feetPosition: {x: 91, y: 4, z: -26.3}
+    rotation: {pitch: 0, roll: 0, yaw: 180}
+  template: templates/mr-loot.js#weaponbox
+mr-loot-mr-d-3:
+  overrides:
+    feetPosition: {x: 69, y: 0.08, z: 25.4}
+    rotation: {pitch: 0, roll: 0, yaw: 0}
+  template: templates/mr-loot.js#weaponbox
+mr-loot-mr-d-31:
+  overrides:
+    feetPosition: {x: 114.6, y: 3.4, z: -21.5}
+    rotation: {pitch: 0, roll: 0, yaw: 90}
+  template: templates/mr-loot.js#medbox
+mr-loot-mr-d-4:
+  overrides:
+    feetPosition: {x: 75, y: 0.08, z: -16}
+    rotation: {pitch: 0, roll: 0, yaw: 180}
+  template: templates/mr-loot.js#crate
+mr-loot-mr-d-5:
+  overrides:
+    feetPosition: {x: 93, y: 0.08, z: -22}
+    rotation: {pitch: 0, roll: 0, yaw: 180}
+  template: templates/mr-loot.js#crate
+mr-loot-mr-d-6:
+  overrides:
+    feetPosition: {x: 111, y: 0.15, z: 14.5}
+    rotation: {pitch: 0, roll: 0, yaw: 0}
+  template: templates/mr-loot.js#crate
+mr-loot-mr-d-7:
+  overrides:
+    feetPosition: {x: 95, y: 1.2, z: -11.5}
+    rotation: {pitch: 0, roll: 0, yaw: 180}
+  template: templates/mr-loot.js#crate
+mr-loot-mr-d-8:
+  overrides:
+    feetPosition: {x: 114.65, y: 0.1, z: -21}
+    rotation: {pitch: 0, roll: 0, yaw: 90}
+  template: templates/mr-loot.js#cabinet
+mr-loot-mr-d-9:
+  overrides:
+    feetPosition: {x: 96.5, y: 0.08, z: -18}
+    rotation: {pitch: 0, roll: 0, yaw: 90}
+  template: templates/mr-loot.js#cabinet
 mr-out-car-9:
   feetPosition: {x: 99, y: -0.05, z: -16}
   id: mr-out-car-9
