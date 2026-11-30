@@ -940,10 +940,10 @@ export function onInput(ctx, input) {
   // creator 2026-11-30 «стою криво»: взгляд под ноги горбил солдата; предел 70→45°, корпус 0.55→0.4
   // взгляд вверх-вниз (creator 2026-11-30): корпус с оружием и голова тянутся за камерой; + pitch на кости = наклон вперёд
   { const cp = ctx.self.camera?.rotation?.pitch, look = s.dead || s.menu !== false ? 0 : Math.max(-45, Math.min(45, typeof cp === "number" ? cp : pitch * 57.3));
-    const q = Math.round(look / 3) * 3, ln = s.dead ? 0 : (s.lean ?? 0), key = q + ln * 1000 + (s.tpv ? 7 : 0); // ВЫГЛЯДЫВАНИЕ на теле (creator 2026-11-30 «анимации нет что я в наклоне»): корпус клонится в сторону выглядывания, все видят
+    const q = Math.round(look / 3) * 3, ln = s.dead ? 0 : (s.lean ?? 0), key = q + ln * 1000 + (s.tpv ? 7 : 0) + "|" + (ctx.self.bones?.Spine2?.yaw ?? 0); // ВЫГЛЯДЫВАНИЕ на теле (creator 2026-11-30 «анимации нет что я в наклоне»): корпус клонится в сторону выглядывания, все видят
     if (key !== m.lookShown && ctx.self.bones) { m.lookShown = key; const B = ctx.self.bones, LEAN = 20; // her pick: 20° корпусом, ещё 6° головой
       B.Spine = { ...(B.Spine || {}), roll: ln * LEAN * 0.45 }; B.Spine1 = { ...(B.Spine1 || {}), pitch: -q * 0.4, roll: ln * LEAN * 0.55 }; B.Neck = { ...(B.Neck || {}), pitch: -q * 0.1 }; B.Head = { ...(B.Head || {}), pitch: -q * 0.05, roll: ln * 6 };
-      B.Hips = { ...(B.Hips || {}), yaw: s.tpv ? TPV_SQUARE : -15 }; } } // РЕЙД (creator 2026-11-30: «смотрел прямо»): over the shoulder the aiming stance is turned square to the camera; lean sign fixed (creator 2026-11-30: «выглядываю вправо, а персонаж влево»)
+      B.Hips = { ...(B.Hips || {}), yaw: s.tpv ? TPV_SQUARE - (B.Spine2?.yaw ?? 15) : -15 }; } } // РЕЙД (creator 2026-11-30: «смотрел прямо»): over the shoulder the aiming stance is turned square to the camera; lean sign fixed (creator 2026-11-30: «выглядываю вправо, а персонаж влево»)
   if (input.pressed.console) { s.con = !s.con; if (s.con && !s.conLog?.length) conSay(s, "консоль. введи команду"); }
   if (input.pressed.cmd) { const d = input.actionData?.cmd ?? {}; if (d.close) s.con = false; else runCmd(ctx, d.line); }
   if (isHub(ctx)) { if (input.pressed.mr) mrInput(ctx, input.actionData?.mr ?? {}, mrHelp(ctx)); return; } // METRO ROYALE bunker: only its menu answers
@@ -1640,7 +1640,7 @@ export function update(ctx, dt) {
 // ПЕРЕЗАРЯДКА И ОСМОТР ОТ ТРЕТЬЕГО ЛИЦА (creator 2026-11-30): the body's gun rides Spine2 and the hands reach for it, so moving
 // the gun moves the arms. Reload: the gun cants, the left hand drops to the magazine, it falls away and a fresh one goes in.
 // Inspect: the gun lifts and turns over to show its side. Written at ~12 Hz; the engine smooths between. Her picks for the angles.
-const TPV_SQUARE = 38; // her pick: degrees the hips turn back so the bladed aiming clip faces the shoulder camera
+const TPV_SQUARE = -9; // creator 2026-11-30 «почему криво держу оружие»: hips + chest twist summed to +59°, the rifle pointed ~70° off the camera; hips now cancel the chest (Spine2) yaw and the clip's own ~9°, so the barrel runs down the crosshair
 const ease = (x) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
 function tpGunAnim(ctx, s, m, now) {
   if (m.hubArmed || isHub(ctx) || s.dead) { m.tpAnim = null; return; }
