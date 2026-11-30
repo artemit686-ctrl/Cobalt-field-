@@ -278,6 +278,7 @@ def thigh():
     lathe(m, tube_prof(-.06, .5, .15, .118, 1 / 6, 3, .013, 2, .006), 14, "FAB", 0, .01, 1, 1, .75, pillow(6, .009))
     for y in (.09, .29): band(m, y, .026, .146 - y * .07, .113 - y * .07, 14, 0, .01)
     buckle(m, .103, .14, .01); buckle(m, .303, .126, .01)
+    sq(m, (0, .47, .045), .125, .1, .115, .75, .75, 12, 8, "FAB")                                  # knee sleeve: closes the bend over the soldier's knee pad
     return m
 def shin():
     m = M()
