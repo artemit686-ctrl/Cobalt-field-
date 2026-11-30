@@ -489,6 +489,7 @@ function renderHud(ctx, player) {
       const q = ctx.worldToScreen({ x: o.feetPosition.x, y: o.feetPosition.y + 2.15, z: o.feetPosition.z }); if (!q?.onScreen) continue;
       const pct = Math.max(0, Math.min(100, f.hp)), col = pct > 60 ? "#5fe07a" : pct > 30 ? "#f0c84a" : "#ff4a3a";
       h += `<div style="position:absolute;left:${q.x}px;top:${q.y}px;transform:translate(-50%,-100%);pointer-events:none;text-align:center;font-weight:900;text-shadow:0 1px 2px #000">
+        ${(() => { const nm = (ctx.place.players ?? []).find((p) => p.id === f.id)?.displayName; return nm ? `<div style="font-size:12px;color:#f3ead8">${String(nm).replace(/[<>&]/g, "")}</div>` : ""; })()}
         <div style="font-size:10px;letter-spacing:1px;color:#ffd0c8">🔫 ${WN3[f.w] ?? (f.w || "").toUpperCase()}</div>
         <div style="width:56px;height:6px;margin:2px auto 0;background:#000a;border:1px solid #ff6a5a"><div style="width:${pct}%;height:100%;background:${col}"></div></div>
         <div style="font-size:10px;color:${col}">${f.hp} HP</div></div>`;
