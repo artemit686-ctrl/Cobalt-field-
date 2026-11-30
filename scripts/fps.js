@@ -1315,7 +1315,8 @@ export function update(ctx, dt) {
       // faces its walk; a shot (or ~0.8 s after one) turns it to the crosshair. Elsewhere it keeps facing the camera
       const shooting = now < (m.nextShotAt ?? 0) + 800 || !!s.reloading && false;
       const back = (m.mvZ ?? 0) < -0.05; // creator 2026-11-30: «поворот только на 180 градусов, ... ниже ... идти задом»
-      const want = tpv && !shooting && !back ? "movement" : "camera";
+      const vv = ctx.self.velocity ?? { x: 0, z: 0 }, walking = Math.hypot(vv.x ?? 0, vv.z ?? 0) > 0.6; // creator 2026-11-30: «всё ище смотрит в бок»: standing, he faces the camera, not his last walk
+      const want = tpv && walking && !shooting && !back ? "movement" : "camera";
       { // ХВАТ В ДВИЖЕНИИ: walking, shouldered and ready; running, the rifle hugged across the chest, body square to the run
         const v = ctx.self.velocity ?? { x: 0, z: 0 }, sp = Math.hypot(v.x ?? 0, v.z ?? 0);
         const hold = tpv && !shooting && !back && !m.tpAnim && !s.reloading && sp > 2.6 ? "run" : "ready";
