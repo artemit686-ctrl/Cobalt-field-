@@ -45,9 +45,11 @@ const POSE = {
   shotgun: { Hips: { yaw: -18 }, Spine2: { yaw: 14, pitch: 9 }, LeftUpLeg: { roll: -5, pitch: -8 }, RightUpLeg: { roll: 5, pitch: 4 } }, // weight forward, ready for the kick
 };
 export const stanceFor = (weapon) => { const P = POSE[KIND[weapon]]; if (!P) return STANCE; const o = { ...STANCE }; for (const pre of ["", "mixamorig:"]) for (const [b, v] of Object.entries(P)) o[pre + b] = { ...(STANCE[pre + b] ?? {}), ...v }; return o; };
-export function holdBones(id, extra = {}, weapon) {
+// НЕЙТРАЛЬНАЯ СТОЙКА (creator 2026-11-30: «персонажа в нейтральную стойку»): the bunker's stand, square, feet at shoulder width
+const NEUTRAL = {}; for (const pre of ["", "mixamorig:"]) { NEUTRAL[pre + "Hips"] = { yaw: 0 }; NEUTRAL[pre + "Spine2"] = { yaw: 0 }; NEUTRAL[pre + "LeftUpLeg"] = { roll: -4 }; NEUTRAL[pre + "RightUpLeg"] = { roll: 4 }; }
+export function holdBones(id, extra = {}, weapon, neutral) {
   const h = handsFor(weapon);
-  return { ...CURL, ...stanceFor(weapon), ...extra, RightHand: handReach(id, "R", h.R), LeftHand: handReach(id, "L", h.L, h.LP) };
+  return { ...CURL, ...(neutral ? NEUTRAL : stanceFor(weapon)), ...extra, RightHand: handReach(id, "R", h.R), LeftHand: handReach(id, "L", h.L, h.LP) };
 }
 // the same rifles the first-person eye holds (creator's ask): the M4 (origin at the grip) and the sniper, its stock wrist moved onto the grip
 export const M4_MODEL = "/cdn/value.818edfb3581bf350108ed92c160e810affc930258d876d49f0a90eb923dce168.glb";
