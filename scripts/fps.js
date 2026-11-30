@@ -27,7 +27,8 @@ import QC from "./lib/data/quickchat.yml";
 import C from "./lib/data/combat.yml";
 import SHOP from "./lib/data/shop.yml";
 import { hurt } from "./lib/armor.js";
-import { mrInput, mrRaidInput, mrTick, isRaid, isHub, HUB_PLACE, ROYALE } from "./lib/royale.js"; // CONFLICT ZONE
+import { mrInput, mrRaidInput, mrTick, isRaid, isHub, HUB_PLACE, ROYALE, mrGift } from "./lib/royale.js"; // CONFLICT ZONE
+export const ears = { mrGift: (ctx, g) => mrGift(ctx, g) }; // ТРЕЙД: a squadmate's cash arrives here
 import { skinned } from "./lib/skins.js";
 import { bodyFor } from "./lib/body.js";
 import { PRONE_CRAWL } from "./lib/anims.js";

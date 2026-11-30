@@ -183,7 +183,7 @@ export function mrHub(s, team = [], metro = []) {
   // top strip
   h += `<div data-interactive style="pointer-events:auto;position:absolute;left:0;right:0;top:0;display:flex;align-items:center;gap:6px;padding:7px 14px;background:linear-gradient(#000d,#0000)">
     <div style="font-size:min(22px,4vh);font-weight:900;letter-spacing:4px;color:${ACC};margin-right:10px">CONFLICT ZONE</div>`;
-  for (const [k, t] of [["play", "ЗОНЫ"], ["market", "ЧЁРНЫЙ РЫНОК"], ["stash", "СКЛАД"]]) h += btn(act({ op: "menu", tab: k }), t, "", `background:${tab === k ? ACC : "#0008"};color:${tab === k ? "#14110b" : INK};border:1px solid ${tab === k ? ACC : LINE};padding:6px 12px;font-size:12px;border-radius:3px;text-shadow:none`);
+  for (const [k, t] of [["play", "ЗОНЫ"], ["market", "ЧЁРНЫЙ РЫНОК"], ["stash", "СКЛАД"], ["trade", "ТРЕЙД"]]) h += btn(act({ op: "menu", tab: k }), t, "", `background:${tab === k ? ACC : "#0008"};color:${tab === k ? "#14110b" : INK};border:1px solid ${tab === k ? ACC : LINE};padding:6px 12px;font-size:12px;border-radius:3px;text-shadow:none`);
   h += `<div style="flex:1"></div><div style="font-size:min(20px,3.6vh);font-weight:900;color:${CASH};text-align:right;line-height:1"><div style="font-size:9px;letter-spacing:3px;color:${DIM};font-weight:700">МЕТРОВАЛЮТА</div>${MC}${money(mr.cash)}</div>`;
   h += btn(act({ op: "leave" }), "⟵ В МЕТРО", "", `margin-left:10px;margin-right:46px;background:#2a241acc;border:1px solid ${LINE};color:${INK};padding:6px 12px;font-size:12px;border-radius:3px`) + `</div>`;
   // left column: the result of the last raid, the kit, НАЧАТЬ
@@ -203,6 +203,7 @@ export function mrHub(s, team = [], metro = []) {
   h += `<div data-interactive style="pointer-events:auto;position:absolute;right:58px;top:min(56px,10vh);bottom:12px;width:min(500px,44vw);overflow:auto;background:#0d0c0ad8;border:1px solid ${LINE};border-radius:3px;padding:8px">`;
   if (tab === "market") h += market(s, mr);
   else if (tab === "stash") h += stash(mr);
+  else if (tab === "trade") h += trade(s, mr, team);
   else { h += `<div style="font-size:10px;letter-spacing:3px;color:${DIM};margin-bottom:6px">ВЫБОР ЗОНЫ</div><div style="display:flex;flex-direction:column;gap:6px">`;
     for (const M of MAPS) h += `<div style="height:min(74px,13vh);position:relative;border:2px solid ${M.open ? ACC : LINE};border-radius:3px;overflow:hidden;background:#222 url(${ART.maps[M.k]}) center/cover;${M.open ? "" : "filter:grayscale(1) brightness(.5)"}"><div style="position:absolute;inset:auto 0 0 0;padding:4px 8px;background:linear-gradient(transparent,#000d)"><div style="font-size:14px;font-weight:900">${M.name}</div><div style="font-size:10px;color:${M.open ? ACC : DIM}">${M.open ? "✔ выбрана · " + M.sub : "🔒 " + M.sub}</div></div></div>`;
     h += `</div><div style="font-size:11px;color:${DIM};line-height:1.45;margin-top:8px">обыскивай ящики, шкафы, сейфы и рейдеров. выходы открываются через 2 минуты: постой в зоне ${R.exitSec} с. погибнешь — всё, что взял с собой и нашёл, останется в зоне.</div>`; }
@@ -231,4 +232,19 @@ function card(sel, mr) {
     <div style="font-size:15px;font-weight:900">${label(g, v)}</div>${stats}
     ${have ? `<div style="font-size:10px;color:${CASH}">у тебя: ${have}</div>` : ""}
     ${btn(act({ op: "buy", g, v }), `КУПИТЬ · ${MC}${money(row.price)}`, poor ? "disabled" : "", `background:${poor ? "#221d16" : ACC};color:${poor ? "#7a5a4a" : "#14110b"};border:none;padding:8px;font-size:14px;font-weight:900;border-radius:3px;text-shadow:none`)}</div>`;
+}
+
+// ТРЕЙД (creator 2026-11-30): hand metro-cash to a soldier standing in this bunker
+function trade(s, mr, team) {
+  const give = Math.min(s.mrGive ?? 0, mr.cash), mates = team.filter((p) => !p.isLocal);
+  const chip = (n, t) => btn(act({ op: "amt", n }), t, "", `background:${PANEL};border:1px solid ${LINE};color:${INK};padding:6px 8px;font-size:12px;border-radius:3px`);
+  let h = `<div style="font-size:10px;letter-spacing:3px;color:${DIM};margin-bottom:6px">ТРЕЙД · ПЕРЕДАТЬ МЕТРОВАЛЮТУ</div>`;
+  const G = s.mrGot, S = s.mrSent;
+  if (G) h += `<div style="background:#1a2614e8;border:1px solid ${CASH};border-radius:3px;padding:5px 8px;font-size:12px;margin-bottom:6px">получено ${MC}${money(G.n)} от <b>${esc(G.from)}</b></div>`;
+  if (S) h += `<div style="background:#14130fe0;border:1px solid ${LINE};border-radius:3px;padding:5px 8px;font-size:12px;margin-bottom:6px;color:${DIM}">отправлено ${MC}${money(S.n)} → <b style="color:${INK}">${esc(S.to)}</b></div>`;
+  h += `<div style="background:${PANEL};border:1px solid ${ACC};border-radius:3px;padding:8px;text-align:center;margin-bottom:6px"><div style="font-size:9px;letter-spacing:3px;color:${DIM}">СУММА</div><div style="font-size:26px;font-weight:900;color:${CASH}">${MC}${money(give)}</div><div style="font-size:10px;color:${DIM}">на счету ${money(mr.cash)}</div></div>`;
+  h += `<div style="display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin-bottom:8px">${chip(1000, "+1 000")}${chip(10000, "+10 000")}${chip(50000, "+50 000")}${chip(100000, "+100 000")}${btn(act({ op: "amt", all: true }), "ВСЁ", "", `background:${PANEL};border:1px solid ${ACC};color:${ACC};padding:6px 8px;font-size:12px;border-radius:3px`)}${chip(0, "СБРОС")}</div>`;
+  if (!mates.length) return h + `<div style="font-size:12px;color:${DIM};padding:8px 2px;line-height:1.4">в бункере больше никого. позови бойца в отряд сверху, и он появится здесь</div>`;
+  for (const p of mates) h += `<div style="display:flex;align-items:center;gap:6px;padding:5px 0;border-top:1px solid ${LINE}">${p.portraitUrl ? `<img src="${esc(p.portraitUrl)}" style="width:30px;height:30px;border-radius:2px;object-fit:cover">` : `<div style="width:30px;height:30px;background:${PANEL}"></div>`}<span style="flex:1;font-size:13px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(p.displayName)}</span>${btn(act({ op: "give", id: p.id }), give > 0 ? "ПЕРЕДАТЬ " + money(give) : "ПЕРЕДАТЬ", give > 0 ? "" : "disabled", `background:${give > 0 ? ACC : "#2a261e"};color:${give > 0 ? "#14110b" : DIM};border:none;padding:6px 10px;font-size:12px;border-radius:3px;text-shadow:none`)}</div>`;
+  return h;
 }

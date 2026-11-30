@@ -72,6 +72,22 @@ export function mrInput(ctx, d, h) {
   if (op === "call" && d.id) { ctx.emit("partyAdd", { player: d.id }); s.mrAsked = { ...(s.mrAsked ?? {}), [d.id]: ctx.now() }; me(ctx, SND.wear, 0.4); return; } // Spawn's own party ask; a yes brings them to the bunker
   if (op === "invite") { ctx.emit("openInvite", {}, { audience: { player: ctx.self.id } }); return; } // Spawn's own invite: friends join the party, the bunker fills
   if (op === "go") return goRaid(ctx, mr, h);
+  if (op === "amt") { s.mrGive = Math.max(0, Math.min(mr.cash, (s.mrGive ?? 0) + (+d.n || 0))); if (d.n === 0) s.mrGive = 0; if (d.all) s.mrGive = mr.cash; return; } // ТРЕЙД: the sum you're about to hand over
+  if (op === "give") { // ТРЕЙД (creator 2026-11-30): metro-cash to a soldier in this bunker
+    const n = Math.floor(+s.mrGive || 0), to = (ctx.place.players ?? []).find((p) => p.id === d.id && p.id !== ctx.self.id);
+    if (!to || n <= 0 || mr.cash < n) { me(ctx, SND.deny, 0.6); return; }
+    mr.cash -= n; s.mr = mr; s.mrGive = 0;
+    s.mrSent = { to: to.displayName, n, at: ctx.now() };
+    ctx.emit("mrGift", { n, from: ctx.self.displayName ?? "боец", id: ctx.self.id }, { to: to.id });
+    me(ctx, SND.sell, 0.9); return;
+  }
+}
+// ТРЕЙД: the cash lands on the receiver's own machine, in their own account
+export function mrGift(ctx, g) {
+  const s = ctx.self.state, n = Math.floor(+g?.n || 0); if (n <= 0 || n > 10000000) return;
+  const mr = { ...mrState(s) }; mr.cash += n; s.mr = mr;
+  s.mrGot = { from: String(g.from ?? "боец"), n, at: ctx.now() };
+  me(ctx, SND.sell, 1);
 }
 
 const SQUAD_X = [0, -1.6, 1.6, -3.2]; // the bunker plinth: leader in the middle, mates beside (her pick)
