@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "basedOnSpecVersion": 1136,
-  "updatedAt": "2026-11-30T16:10:19.293Z",
+  "basedOnSpecVersion": 1143,
+  "updatedAt": "2026-11-30T16:30:05.273Z",
   "summary": "Cobalt Field is a first-person team shooter built around a shared metro lobby, shared combat maps, ephemeral solo bot arenas and a firing range. scripts/fps.js owns player combat, movement and travel; scripts/referee.js and scripts/bots.js run matches, while Metro Royale links a party-shared bunker and raid to each player's market account.",
   "scriptPaths": [],
   "places": [
@@ -21,7 +21,8 @@
     "places/<map>/config.yaml and cells/* - map terrain/material/spawn/atmosphere configuration and placed scenes; paired solo copies are separate places.",
     "places/<map>/sim.js adapters - combat maps run scripts/referee.js; train adapters also run scripts/train-sim.js; lobby and range-solo have specialized sims.",
     "scripts/ui.js and scripts/lib/royale-ui.js - HUD/menu presentation for metro board, lobby actions, Royale booth, party bunker, market/stash and raid.",
-    "art/fp-arms-rig/ and scripts/fps.js FP table - authored weapon-specific first-person rigs selected and posed at runtime; fps.js also attaches the alternate long gun on the soldier's back."
+    "art/fp-arms-rig/ and scripts/fps.js FP table - authored weapon-specific first-person rigs selected and posed at runtime; lobby hides first-person arms and body guns, except an active tir round.",
+    "scripts/fps.js SP animation set - Basic Shooter Pack body clips run for combat stance in fights; metro and Royale hub keep their separate unarmed/menu poses."
   ],
   "shared": [
     "scripts/lib/data/maps.yml, modes.yml, shop.yml and combat.yml - map/mode selection, standard shop/economy and weapon/bot tuning.",
@@ -44,12 +45,12 @@
     "scripts/lib/match.js - exports MAPS, MODES, mapKey, mapOf, modeOf, isSolo, seat; scripts/humanoid-locomotion.js - exports sit, onInput, update."
   ],
   "ownership": [
-    "scripts/fps.js - player combat, weapons/ammo, movement/actions, travel and progression; owns player.state.prone constraints and /backgun; state.tpose=true uses bind pose, while tpose='hold' uses the custom FBX gun stance.",
+    "scripts/fps.js - player combat, weapons/ammo, movement/actions, travel and progression; owns player.state.prone constraints and /backgun; state.tpose='hold' drives the pack combat pose/animations only outside lobby and Royale hub.",
     "scripts/lib/royale.js - player.state.mr account and player.state.raid run/loadout/backpack/exit progress; coordinates hub/raid transitions, party follow stamp raidGo, squad slots, searches and raid completion/abandonment.",
     "scripts/referee.js - place.state match/round phase, teams, bot seats, bomb, feed and match flow; in Royale mode solo red seats are raiders.",
     "scripts/bots.js - bot tactical memory and decisions; Royale raiders use royale.yml aim settings and hold assigned post/seat while engaging.",
     "scripts/lib/armor.js - damage calculation; reads standard armor plus mrArmor/mrHelmet, consumes durability and applies Royale soak.",
-    "scripts/camera.js and scripts/humanoid-locomotion.js - camera self.state eye/recoil/zoom/lean (eye lowers for prone) and player body movement/facing/animation/crouch/prone pose; locomotion suspends gait clips for tpose; fps.js owns TPV aim pose.",
+    "scripts/camera.js and scripts/humanoid-locomotion.js - camera self.state eye/recoil/zoom/lean (eye lowers for prone) and player body movement/facing/animation/crouch/prone pose; locomotion suspends gait clips for tpose except hold in lobby/hub.",
     "scripts/ui.js and scripts/lib/royale-ui.js - render HUD and market/raid/hub screens from player state; UI sends combat/pose and Royale operations but owns no economy state.",
     "places/lobby/sim.js and scripts/train-sim.js - lobby trains/board/top/tir records and train cycle/door state respectively; scripts/db.js owns weekly score table schema."
   ],
@@ -64,18 +65,18 @@
     "accepted partyAdd → royale.js mrTick sees the lobby player share a party with a player at royale-hub, then h.goHub brings them into the bunker; bunker invite emits openInvite to the current player.",
     "royale.js goRaid writes player.state.raidGo and moves bought supplies into raid.sup; hub peers observe the stamp for six seconds and follow into party-shared royale-solo; raid entry equips kit and starts clocks.",
     "royale.js searches tagged mr-loot objects or dead tagged bots within lootReach; first open rolls object.state.items from containersSolo in solo raids or regular containers otherwise; mrRaidInput transfers loot to kit/backpack.",
-    "fps.js firing updates m.nextShotAt; its update uses that timestamp to start/stop the custom tpose='hold' rifle-fire animation, while damage paths → armor.js hurt → target hp and armor durability; royale-solo sim → referee.js → bots.js runs solo raiders.",
-    "combat damage paths → scripts/lib/armor.js hurt → target hp plus mrArmor/mrHelmet durability; fps.js, bots and referee share hit/death flow."
+    "fps.js tpose='hold' selects movement clip from velocity/direction and overlays pack reload/fire clips from reload state and m.nextShotAt; firing/damage paths → armor.js hurt → target hp and armor durability; Royale sim → referee.js → bots.js runs raid combat.",
+    "combat damage paths → scripts/lib/armor.js hurt → target hp plus mrArmor/mrHelmet durability; fps.js, bots and referee share hit/death flow; scripts/lib/royale-ui.js mrSplash fades out 500 ms after raid.at."
   ],
   "behaviorFamilies": [
     "scripts/lib/anims.js - authored idle, walk/back, run/back, sprint, crouch-walk and turn-step clips; humanoid-locomotion selects by fighter speed, movement direction, crouch and turn; walk/run/sprint use compact steps.",
     "scripts/lib/anims.js and scripts/humanoid-locomotion.js - authored full-body PRONE and alternating-leg PRONE_CRAWL override clips; locomotion selects crawl from velocity and scales clip speed to crawl pace, then clears the channel on stand.",
     "scripts/lib/anims.js JUMP and scripts/humanoid-locomotion.js - fighter-only airborne clip tucks legs while leaving arms/rifle pose intact; fall channel changes only on takeoff/landing.",
-    "scripts/humanoid-locomotion.js and scripts/fps.js - shared fighter gait/facing and crouch/prone poses; fps.js preserves pose-owned bone pitch during gun stance resets, applies level-forward PRONE_GUN while prone, and supports tpose modes.",
+    "scripts/humanoid-locomotion.js and scripts/fps.js - shared fighter gait/facing and crouch/prone poses; locomotion returns for tpose=true and hold outside lobby/hub, but leaves gait running for hold in lobby/hub.",
     "scripts/humanoid-locomotion.js - camera-steered turns ease body rotation with speed dependent caps and reduced Spine/Spine1 yaw; idle turn-step activation ignores small twists to avoid flicker.",
+    "scripts/fps.js - Basic Shooter Pack GLBs (idle, forward/back walk/run, left/right strafe, jump, reload, fire) drive held-weapon combat stance; movement picks at 3.2 m/s, reload/fire overlay from Spine, body turns toward camera; clips are the uploaded world.assets/ clip-sp assets.",
     "scripts/gen/royale-c.js, royale-mr-out.js and royale-mr-d.js - procedural Old Blockade town, outskirts/perimeter and raid districts/inserts; scene params.kind selects geometry/collider.",
-    "scripts/terrain-royale.js and scripts/lib/data/royale.yml - shared terrain districts/berm and raid inserts/exits/posts; keep terrain locations aligned with the raid data map.",
-    "scripts/lib/hold.js and scripts/fps.js - per-weapon third-person stance/hand alignment and back-slung gun selection; tpose='hold' instead uses FBX_IDLE (clip-rifle-aiming-idle-0c6537e9-loop.glb) with rifle attached to RightHand, then FBX_FIRE (clip-firing-rifle-5846b3f0.glb) around shots."
+    "scripts/terrain-royale.js and scripts/lib/data/royale.yml - shared terrain districts/berm and raid inserts/exits/posts; keep terrain locations aligned with the raid data map; scripts/lib/hold.js still aligns third-person stances and back-slung guns per weapon."
   ],
   "probableOrphans": [
     "scripts/gen/rifle.js - procedural third-person rifle geometry has no active caller; player/bot children use authored weapon models.",
@@ -88,8 +89,8 @@
     "Both Royale places use party instances (solo when alone), up to four; bunker squad ordering/slots and the six-second raidGo follow stamp connect invitation, hub and raid transitions.",
     "royale.yml coordinates raid positions, posts, loot/gear/supplies, timers and lootReach; solo containers use containersSolo while non-solo uses containers. terrain-royale.js keeps districts/exits at y=0 with berm under perimeter.",
     "scripts/lib/anims.js gait pace is metres per second; humanoid-locomotion selects clips and owns crouch offsets. PRONE/PRONE_CRAWL are weight-8 full-body overrides on anim.prone; clear the channel (null), not near-zero weight, to release it.",
-    "For owned fighter animations, locomotion switches JUMP fall clip only on air-state edges; its legs-only tracks let fps.js retain rifle/arm stance. PRONE_GUN counters the prone chest tilt by about 58°. tpose='hold' is separate: fps.js clears bone/anim overrides, attaches gun to RightHand, and restores the usual GUN_BONE attachment and visibility on exit.",
-    "templates/player.js chest gun transform and scripts/lib/hold.js GUN_BONE must stay aligned (Spine2, yaw 171.6°, pitch 1.5°); gunPos adds weapon offsets, with KSVK x=-0.28 and z=+0.16. KSVK hold has torso yaw 13°/pitch 24° with Neck/Head compensation."
+    "fps.js pack stance is state.tpose='hold' in combat only (lobby/hub instead retain gait/menu pose); pack base animation is velocity-selected, while reload/fire are Spine overlays. Do not restore the old FBX_IDLE/FBX_FIRE pair; pack GLB ids are under world.assets/.",
+    "templates/player.js chest gun transform and scripts/lib/hold.js GUN_BONE must stay aligned (Spine2, yaw 171.6°, pitch 1.5°); gunPos adds weapon offsets, with KSVK x=-0.28 and z=+0.16. KSVK hold has torso yaw 13°/pitch 24° with Neck/Head counter-rotation."
   ],
-  "basedOnManifest": "ea4abb15b6160e6b852ff91c2ed6750b1caf47dd311b50f5b008369e22908732"
+  "basedOnManifest": "b571e908f0e3c551910f3eac7f5e6b4b388a811ec0920f91c578f72f84e3e649"
 }
