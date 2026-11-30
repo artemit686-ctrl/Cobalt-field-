@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "basedOnSpecVersion": 863,
-  "updatedAt": "2026-11-30T08:16:56.487Z",
+  "basedOnSpecVersion": 873,
+  "updatedAt": "2026-11-30T08:21:15.178Z",
   "summary": "Cobalt Field is a multiplayer first-person team shooter with a shared metro lobby, shared combat maps, ephemeral solo bot arenas and a firing range. scripts/fps.js owns player combat, travel and progression; scripts/referee.js and scripts/bots.js coordinate matches and bots, while UI and camera scripts handle lobby services and match presentation.",
   "scriptPaths": [],
   "places": [
     "places/main/ and places/main-solo/ (КОМПАУНД) - stormy walled compound; solo is ephemeral; terrain, layout and perimeter span both places' cells/*.",
     "places/depo/ and places/depo-solo/ (ДЕПО) - snowy rail depot with tracks, shed, wagons, tower and yard; solo is ephemeral; layout spans both places' cells/*.",
-    "places/port/ and places/port-solo/ (ПОРТ) - night container port; solo is ephemeral; layout spans both places' cells/*; each now places eight tagged explosive xbarrels in matching positions.",
+    "places/port/ and places/port-solo/ (ПОРТ) - night container port; solo is ephemeral; layout spans both places' cells/*; each places eight tagged explosive xbarrels in matching positions.",
     "places/village/ and places/village-solo/ (ДЕРЕВНЯ) - autumn village with street, palisade, houses, barn and church; breakable doors/panes; solo is ephemeral.",
     "places/mirage/ and places/mirage-solo/ (МИРАЖ) - dusty-town bomb-mode map; solo is ephemeral; terrain uses scripts/terrain-mirage.js.",
     "places/range-solo/ (СТРЕЛЬБИЩЕ) - firing range with target lines, dynamic props and local duel scoreboard; terrain uses scripts/terrain-range.js; no online twin.",
@@ -39,24 +39,24 @@
     "places/lobby/sim.js - exports cadence, tick, onTop; tick handles trains, station tir record and refreshes weekly top ten.",
     "scripts/db.js - exports migrate; scripts/console-bot.js - exports POSES, POSE_WORDS, onSpawn, update; places/range-solo/sim.js exports cadence, tick.",
     "scripts/lib/extras.js - exports WNAME, statsOf, DROP_REACH, dropWeapon, DAILY_XP, dailyFor, bumpDaily, ROW_HP, PROP_HP, hitProp, XBARREL, hitCover.",
-    "scripts/footsteps.js - exports update; scripts/trophy-shelf.js - exports geometry, collider, update.",
+    "scripts/footsteps.js - exports update; scripts/trophy-shelf.js - exports geometry, collider, updateSchedule, update.",
     "scripts/grenade.js - exports onSpawn, onCollide, update, pop; scripts/lib/armor.js exports hurt; scripts/lib/skins.js exports SKINS, SKIN_ORDER, skinned.",
     "scripts/lib/match.js - exports MAPS, MODES, mapKey, mapOf, modeOf, isSolo, seat; scripts/lib/ragdoll.js exports pushOf, knock, standUp.",
     "scripts/lib/fx.js - exports MUZZLE, BOT_MUZZLE, TRACER, DUST, STRIKE, GUN_SND_NEW, GUN_SND, GUN_PITCH, GUN_VOL, GUN_TAIL, SND."
   ],
   "ownership": [
-    "scripts/fps.js - owns player weapons/ammo/recoil/reload/fire, bomb money/shop/armor/nades/attachments, hitscan, respawn/travel, XP/ranks/tasks, weekly kill/win accumulation, quick-chat/mark state, downed/revive and lobby tir; update also drives many proximity/context states.",
+    "scripts/fps.js - owns player weapons/ammo/recoil/reload/fire, bomb money/shop/armor/nades/attachments, hitscan, respawn/travel, XP/ranks/tasks, weekly kill/win accumulation, quick-chat/mark state, downed/revive and lobby tir.",
     "scripts/referee.js - owns match/round phase, teams, bot seats, bomb, kill feed and flow; s.lastDeath de-duplicates player/object death streams; s.mvp captures top fighter and last-kill replay timing/data.",
     "scripts/bots.js - owns bot tactical memory/decisions: target/last-seen hunt, routes, cover/crouch, strafing, bursts, aim and hit attribution; combat.yml supplies tuning.",
     "scripts/console-bot.js - owns target pose/crouch animation, gun visibility/hand bones and dummy hp/dead/upAt with 3-second stand-up reset; targets do not shoot.",
     "scripts/camera.js - owns camera self.state eye/recoil/zoom/lean and third-person transition; film/director modes and match MVP/spectator framing.",
     "scripts/ui.js - owns HUD rendering and player-facing board/menu; displays team quick-chat, revive progress, station weekly/tir records and referee match presentation state.",
     "places/lobby/sim.js - owns place.state.trains, board, top and tirRec; it reads weekly aggregates, while scripts/db.js owns weekly table schema and fps.js records contributions.",
-    "scripts/trophy-shelf.js - owns cabinet and label name/stat fields, periodically derived from place.state.top and tirRec; scripts/lib/extras.js owns brokenProps and destructible prop damage, including explosive barrel damage/effects."
+    "scripts/trophy-shelf.js - owns cabinet and label name/stat fields, refreshed every 5 seconds only when values differ, derived from place.state.top and tirRec; scripts/lib/extras.js owns brokenProps and destructible prop damage/effects."
   ],
   "flows": [
     "world.config.yaml defaultPlace lobby and templates/player.js → fps.js onSpawn/update: visits start in metro and fps routes players there when needed; engine behaviors call arrival.js onArrive/onLeave.",
-    "world.config.yaml player → templates/player.js → humanoid-locomotion.js, player.js, fps.js and footsteps.js; configured actions/axes drive movement, combat, console, touch, menu and bench; player.js writes crouch/pad input state and accepts ui.js pad events.",
+    "world.config.yaml player → templates/player.js → humanoid-locomotion.js, player.js, fps.js and footsteps.js; configured actions/axes drive movement, combat, console, touch, menu and bench; player.js writes crouch/pad input state and accepted actions feed behavior scripts.",
     "ctx.self.camera.rotation.pitch → scripts/fps.js update → ctx.self.bones Spine1/Neck/Head pitch: rounded to 3° and clamped to ±45°, with reduced torso bend; neutralized while dead or menu active.",
     "places/lobby/sim.js reads maps.yml/modes.yml and selects a ready map/mode on train arrival; place.state.trains stores phase/route/turn, place.state.board captures riders; fps.js/UI read it and route riders to solo/shared arenas.",
     "scripts/ui.js board/menu actions write player.state.sel; go → scripts/fps.js goFight chooses map/mode, routes range to range-solo and opens arena; lobby face buttons dispatch skins, touch editing/settings and range.",
@@ -64,9 +64,9 @@
     "scripts/ui.js Arina panel → fps.js npc action; fps.js checks lobby proximity, updates player.state.npcLog and starts per-player llm:chat job; callback fps.js npcReply emits npc:act for scripts/npc-duty.js.",
     "UI lobby emote grid → emote action → fps.js validates emotes.yml, sets player.state.emote and character animation; camera.js reads state for third-person emote view.",
     "Combat sim adapters → scripts/referee.js and scripts/bots.js; referee spawns squad brain, manages rounds and de-duplicates player/object deaths into ticket/feed/round state; bots.js reads combat.yml, hunts opponents and emits shots/hit state.",
-    "scripts/fps.js hitscan → scripts/lib/armor.js for fighters and scripts/lib/extras.js hitCover/hitProp for tagged cover, doors, panes and xbarrels; xbarrel blasts damage nearby fighters/bots, chain-trigger barrels and break nearby cover; referee restores broken cover at round setup.",
+    "scripts/fps.js hitscan → scripts/lib/armor.js for fighters and scripts/lib/extras.js hitCover/hitProp for tagged cover, doors, panes and xbarrels; xbarrel blasts damage nearby fighters/bots, chain-trigger barrels and break nearby cover; round restore uses place.state.brokenProps.",
     "templates/player.js and scripts/bots.js spawned bot behavior → scripts/footsteps.js update → surface raycast/material lookup and spatial playSound; steps vary by surface and speed, are audible nearby through walls, and crouch-walking is silent.",
-    "fps.js accumulates weekly kills/wins → ctx.sql upsert into week (keyed by week/user); scripts/db.js migrate creates table/index; places/lobby/sim.js onTop queries top ten into place.state.top; scripts/trophy-shelf.js copies top three and tirRec to its cabinet/label states."
+    "fps.js accumulates weekly kills/wins → ctx.sql upsert into week (keyed by week/user); scripts/db.js migrate creates table/index; places/lobby/sim.js onTop queries top ten into place.state.top; scripts/trophy-shelf.js updateSchedule/update reads top and tirRec every 5 s and writes cabinet/label state only on change."
   ],
   "behaviorFamilies": [
     "scripts/gen/depo-rails.js, depo-shed.js, depo-tower.js, depo-wagon.js and depo-yard.js - procedural rail/depot structures reused in depo and depo-solo; lengths, wagon kinds and yard layout vary.",
@@ -84,12 +84,12 @@
     "world.assets/d7/~2fcdn~2fvalue.a76957ab393c906d326da7e68a7d8a36c7f04712603d40e97fe063299a9f06d8.glb.yaml - uploaded savi-fox-body-light model; no active template, script or placement reference."
   ],
   "migrationNotes": [
-    "scripts/lib/data/maps.yml and modes.yml are runtime/selection sources; mirage is bombOnly, range is hidden from random/map selection and routes to range-solo with no online twin; range minimap queries dummy targets defensively and skips null/absent targets.",
-    "Lobby is shared, not solo; preserve alignment between board anchor, spawn, tracks/door zones, train boarding test and UI guidance. Tir range overlaps station local state but uses its own tirLast/tirBest and place.state.tirRec record board; trophy cabinet reads the shared top/tirRec values.",
+    "scripts/lib/data/maps.yml and modes.yml are runtime/selection sources; mirage is bombOnly, range is hidden from random/map selection and routes to range-solo with no online twin; range minimap queries dummy targets defensively and skips nulls.",
+    "Lobby is shared, not solo; preserve alignment between board anchor, spawn, tracks/door zones, train boarding test and UI guidance. Tir range overlaps station local state but uses its own tirLast/tirBest and place.state.tirRec record board.",
     "Lobby train IDs, rider-sign child IDs, track directions and board face bounds align with fps.js/sim.js; place.state.trains sequences turns and board is rider data; bench reservations are shared occupancy.",
     "Weekly scores are grouped by weekOf(world.date) and user_id in SQL; fps.js batches deltas up to every 20 s, test accounts are excluded from top ten, and lobby sim refreshes place.state.top every 30 s while occupied.",
     "Explosive xbarrels are tagged cover and xbarrel in both port twins; extras matches sticker child hits back to the parent. Blast radii are 5 m damage, 4 m chain trigger and 3.5 m cover break; round restoration depends on place.state.brokenProps.",
-    "Third-person gun children attach to Spine2 using GUN_BONE; hold.js hand offsets are gun-local (-z toward muzzle), crouch locomotion adds an M4-tuned nudge relative to each weapon's left-hand reach, and FP offsets are per weapon. Look pitch is clamped and quantized by fps.js."
+    "Trophy labels are a scene child with state fields n1–n3, s1–s3, rn and rs; keep the plaque/label plane forward of the cabinet glass. scripts/trophy-shelf.js uses updateSchedule every 5 seconds (not ctx.sleep) and writes only changed fields; third-person gun children attach to Spine2 and FP/hand offsets remain weapon-specific."
   ],
-  "basedOnManifest": "abd644510d6a19666e85af697a652cc226159f59990e605b251351759ee0c03c"
+  "basedOnManifest": "be5d4ec4b0e4d12ce560314504eb71f688ed924d22fb1b71d1dd1964db50346d"
 }
