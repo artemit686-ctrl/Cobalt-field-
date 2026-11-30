@@ -1,32 +1,32 @@
 {
   "schemaVersion": 1,
-  "basedOnSpecVersion": 946,
-  "updatedAt": "2026-11-30T09:29:46.623Z",
-  "summary": "Cobalt Field is a first-person team shooter centered on a shared metro lobby, shared combat maps, ephemeral solo bot arenas and a firing range. scripts/fps.js owns player combat and travel; scripts/referee.js and scripts/bots.js run matches, while the Metro Royale market and raid are a player-local flow layered onto the same combat/referee systems.",
+  "basedOnSpecVersion": 970,
+  "updatedAt": "2026-11-30T09:43:04.977Z",
+  "summary": "Cobalt Field is a first-person team shooter built around a shared metro lobby, shared combat maps, ephemeral solo bot arenas and a firing range. scripts/fps.js owns player combat and travel, while scripts/referee.js and scripts/bots.js run matches; Metro Royale now has a separate player-local bunker hub which links its persistent market/stash to solo raids.",
   "scriptPaths": [],
   "places": [
     "places/main/ and places/main-solo/ (КОМПАУНД) - stormy walled compound with buildings, cover and perimeter across both places' cells/*; solo is ephemeral.",
-    "places/depo/ and places/depo-solo/ (ДЕПО) - snowy rail depot, tracks, shed, wagons, tower and yard across cells/*; solo is ephemeral.",
-    "places/port/ and places/port-solo/ (ПОРТ) - night container port with warehouses, quay and explosive barrels across cells/*; solo is ephemeral.",
+    "places/depo/ and places/depo-solo/ (ДЕПО) - snowy rail depot with tracks, shed, wagons, tower and yard; places/port/ and places/port-solo/ (ПОРТ) - night container port with warehouses, quay and explosive barrels; each spans cells/* and solo copies are ephemeral.",
     "places/village/ and places/village-solo/ (ДЕРЕВНЯ), plus places/mirage/ and places/mirage-solo/ (МИРАЖ) - autumn village with breakable doors/panes and dusty-town bomb map; solo copies are ephemeral.",
     "places/train/ and places/train-solo/ (ПОЕЗД) - six-car 81-717 train, platform and tunnel across cells/*; solo is ephemeral and train sim runs alongside referee.",
     "places/range-solo/ (СТРЕЛЬБИЩЕ) - firing range with target lines, dynamic props and local duel scoreboard; terrain uses scripts/terrain-range.js.",
     "places/lobby/ - shared Cobalt metro; platforms, trains, board, benches, tir and Metro Royale booth/decorations span cells/*; sim.js owns trains, boarding and weekly/tir records.",
-    "places/royale-solo/ (СТАРАЯ ЗОНА БЛОКАДЫ) - ephemeral solo raid on a 3×3-cell outskirts/town/checkpoint map; terrain-royale.js shapes districts and perimeter, loot templates populate searchable sites, and sim.js delegates to the shared referee."
+    "places/royale-hub/ - ephemeral solo Metro Royale bunker/menu, with soldier mark, dark enclosed staging scene and menu camera; cells/x0z0.scene holds the hub set dressing.",
+    "places/royale-solo/ (СТАРАЯ ЗОНА БЛОКАДЫ) - ephemeral solo raid across 3×3 cells: outskirts roads/perimeter, east factory, west garages and south quarantine camp; terrain-royale.js shapes districts and sim.js delegates to the shared referee."
   ],
   "roots": [
     "world.config.yaml - multiplayer entry at lobby, camera/player templates, arrival behavior, UI theme and configured actions/axes.",
     "templates/player.js#player - soldier entry running locomotion, player input, fps combat and footsteps; third-person authored gun attaches to the soldier.",
-    "templates/camera.js#camera - first-person camera entry using scripts/camera.js; handles eye, recoil, lean, death/spectator and raid shoulder view.",
+    "templates/camera.js#camera - camera entry using scripts/camera.js for first-person eye, recoil, lean, death/spectator, raid shoulder and hub-menu framing.",
     "places/<map>/config.yaml and cells/* - map terrain/material/spawn/atmosphere configuration and placed scene; solo copies are independent places.",
     "places/<map>/sim.js adapters - combat places run scripts/referee.js; train adapters also run scripts/train-sim.js; lobby and range-solo have specialized sims.",
-    "scripts/ui.js - HUD and player-facing menus, metro board, contextual lobby actions, combat HUD and Metro Royale launch/menu/raid displays.",
-    "scripts/lib/royale-ui.js - Metro Royale booth button, market/stash/menu and raid HUD presentation, consumed by scripts/ui.js.",
-    "art/fp-arms-rig/ and scripts/fps.js FP table - authored weapon-specific first-person rigs selected and posed at runtime; raid third-person hides FP arms and exposes the soldier's own gun."
+    "scripts/ui.js and scripts/lib/royale-ui.js - HUD/menu presentation roots for the metro board, contextual lobby actions, combat, Royale booth, bunker hub, market/stash and raid HUD.",
+    "art/fp-arms-rig/ and scripts/fps.js FP table - authored weapon-specific first-person rigs selected and posed at runtime; raid third-person hides FP arms and exposes the soldier's own gun.",
+    "places/royale-hub/config.yaml - solo 3D, terrain-off bunker entry with a fixed spawn, dark sky/fog and scripts/look-ultra.js grading."
   ],
   "shared": [
     "scripts/lib/data/maps.yml, modes.yml, shop.yml and combat.yml - map/mode selection, standard shop/economy and weapon/bot tuning; modes.yml also declares royale mode and raid seats.",
-    "scripts/lib/data/royale.yml - Metro Royale economy, gear durability/soak, backpack slots, loot tables, raid timing, insertions, exits and raider posts; used by royale.js, armor.js and the raid map systems.",
+    "scripts/lib/data/royale.yml - Metro Royale economy, gear durability/soak, backpack slots, loot tables, raid timing, insertions, exits and raider posts; used by royale.js, armor.js and raid map systems.",
     "scripts/lib/match.js - map/mode lookup, online-versus-solo normalization and team spawn seats used by fps.js, bots.js, referee.js and train-sim.js.",
     "scripts/lib/extras.js - weapon names/stats/drop helpers, daily tasks, destructible cover/props and lobby knife tuning used across combat and UI.",
     "scripts/lib/hold.js, ragdoll.js and armor.js - weapon alignment, death impulse/reset and damage; armor.js adds Metro Royale vest/helmet durability mitigation for all hit paths.",
@@ -36,47 +36,47 @@
   ],
   "notableExports": [
     "scripts/fps.js - exports npcReply, onSpawn, onInput, update; scripts/bots.js - exports decided, update; scripts/referee.js - exports cadence, tick.",
-    "scripts/lib/royale.js - exports ROYALE, RAID_PLACE, isRaid, gearName, priceOf, mrState, mrInput, raidValue, mrRaidInput, mrTick.",
-    "scripts/lib/royale-ui.js - exports ART, mrSplash, mrBooth, mrMenu, mrRaidHud; scripts/lib/armor.js - exports hurt.",
+    "scripts/lib/royale.js - exports ROYALE, RAID_PLACE, HUB_PLACE, isHub, isRaid, gearName, priceOf, mrState, mrInput, raidValue, mrRaidInput, mrTick.",
+    "scripts/lib/royale-ui.js - exports ART, mrSplash, mrBooth, mrMenu, mrRaidHud, mrHub; scripts/lib/armor.js - exports hurt.",
     "places/lobby/sim.js - exports cadence, tick, onTop; places/royale-solo/sim.js - re-exports cadence, tick from scripts/referee.js.",
-    "scripts/terrain-royale.js - exports heightAt, materialAt; scripts/gen/royale-c.js and scripts/gen/royale-mr-out.js - export geometry, collider.",
+    "scripts/terrain-royale.js - exports heightAt, materialAt; scripts/gen/royale-c.js, royale-mr-out.js and royale-mr-d.js - export geometry, collider.",
     "templates/mr-loot.js - exports crate, cabinet, medbox, weaponbox, safe searchable loot templates tagged mr-loot.",
     "places/train/sim.js and places/train-solo/sim.js - export cadence, tick; scripts/train-sim.js exports trainTick; scripts/gen/train-kit.js exports geometry, collider.",
     "scripts/lib/match.js - exports MAPS, MODES, mapKey, mapOf, modeOf, isSolo, seat; scripts/db.js - exports migrate."
   ],
   "ownership": [
-    "scripts/fps.js - player combat, weapons/ammo, movement/combat actions, travel and progression; in raid it dispatches market/loot inputs, ticks mrTick, arms the raid kit and sets player.state.tpv for camera/visibility.",
-    "scripts/lib/royale.js - player.state.mr market account (cash, inventory, loot, kit and raid history), player.state.raid run/loadout/backpack/exit progress, and raid completion/abandonment; container state.items owns its rolled contents.",
+    "scripts/fps.js - player combat, weapons/ammo, movement/combat actions, travel and progression; dispatches Royale input/tick, equips raid kit, sets player.state.tpv and suppresses combat/first-person rigs in the hub.",
+    "scripts/lib/royale.js - player.state.mr market account (cash, inventory, loot, kit and raid history), player.state.raid run/loadout/backpack/exit progress and hub mode flag; owns raid completion/abandonment; container state.items owns rolled contents.",
     "scripts/referee.js - place.state match/round phase, teams, bot seats, bomb, feed and match flow; in royale mode solo red seats are raiders and are referee-managed bots.",
     "scripts/bots.js - bot tactical memory and decisions; raidGoal keeps unengaged raiders near configured posts and switches to combat pursuit when targets appear.",
     "scripts/lib/armor.js - damage calculation; reads standard armor plus player/object state.mrArmor and mrHelmet, subtracting raid gear durability and applying royale.yml soak.",
-    "scripts/camera.js - camera self.state eye/recoil/zoom/lean and third-person transition; reads player.state.tpv for raid shoulder camera and local-body visibility.",
-    "scripts/ui.js and scripts/lib/royale-ui.js - render HUD and market/raid screens from player state; scripts/ui.js owns no raid economy state.",
+    "scripts/camera.js - camera self.state eye/recoil/zoom/lean and third-person transition; reads player.state.tpv for raid shoulder camera and player.state.hub for the bunker still frame.",
+    "scripts/ui.js and scripts/lib/royale-ui.js - render HUD and market/raid/hub screens from player state; scripts/ui.js owns no raid economy state.",
     "places/lobby/sim.js and scripts/train-sim.js - lobby trains/board/top/tir records and train cycle/door state respectively; scripts/db.js owns weekly score table schema."
   ],
   "flows": [
-    "world.config.yaml defaultPlace lobby and templates/player.js → fps.js onSpawn/update: players arrive in the metro and fps routes them between lobby and arenas; arrival.js handles place arrival/leave.",
+    "world.config.yaml defaultPlace lobby and templates/player.js → fps.js onSpawn/update: players arrive in the metro and fps routes them between lobby, hub and arenas; arrival.js handles place arrival/leave.",
     "world.config.yaml actions/axes → player template scripts and scripts/ui.js → fps.js onInput: movement, combat, menus, touch, bench and contextual actions share player input/state.",
     "places/lobby/sim.js reads maps.yml/modes.yml and boards riders on trains; place.state.trains and board → fps.js/UI choose and route riders to solo/shared arena places.",
     "scripts/ui.js metro board actions write player.state.sel; go → fps.js goFight resolves map/mode and crosses to arena; range is routed to range-solo.",
-    "lobby booth proximity → fps.js sets player.state.nearMR; UI renders mrBooth, booth action dispatches input mr → fps.js → royale.js mrInput; mrMenu covers the metro.",
-    "royale.js goRaid writes player.state.mr/raid and crosses to +royale-solo; first raid tick in fps.js mrTick inserts the player, equips the carried kit and starts raid/exit clocks.",
+    "lobby booth proximity → fps.js sets player.state.nearMR; UI renders mrBooth and sends op hub → fps.js mrInput → royale.js crosses to royale-hub; mrTick keeps the bunker menu active.",
+    "royale-hub scripts/ui.js renders mrHub and sends op go/menu/leave/seen → fps.js onInput → royale.js mrInput; goRaid crosses to royale-solo, leave returns to lobby.",
+    "royale.js goRaid writes player.state.mr/raid and crosses to +royale-solo; first raid tick in fps.js mrTick inserts the player, equips carried kit and starts raid/exit clocks.",
     "royale.js searches tagged mr-loot objects or dead tagged bots within lootReach; first open rolls into object.state.items, and mrRaidInput moves gear/items between container contents, raid kit and backpack.",
     "combat damage paths → scripts/lib/armor.js hurt → target state hp plus mrArmor/mrHelmet durability; fps.js, bots and referee share the hit/death flow.",
     "places/royale-solo/sim.js → scripts/referee.js → scripts/bots.js: solo royale creates red raider seats; raiders hold posts, perceive combat and act through shared combat logic.",
-    "player movement and player.state.tpv → scripts/camera.js shoulder camera; fps.js toggles local first-person arms/gun visibility and authored soldier gun visibility in the raid.",
-    "royale.js mrTick exit/raid deadline or death → finish: exit transfers bag and carried kit into player.state.mr and opens market screen; death/abandonment forfeits run gear, records last result and clears raid state.",
-    "scripts/ui.js Arina, emote, bench, tir and combat HUD → fps.js handlers; lobby sim records weekly leaderboard/tir state and reads weekly SQL aggregates from scripts/db.js."
+    "player.state.tpv → scripts/camera.js raid shoulder camera and fps.js body/weapon visibility; player.state.hub → camera.js hub still framing while fps.js removes first-person rigs.",
+    "royale.js mrTick exit/deadline or death → finish updates player.state.mr.last and clears player.state.raid, then crosses to hub; mrHub shows evac loot/seen result, while death/abandonment forfeits run gear."
   ],
   "behaviorFamilies": [
-    "scripts/gen/royale-c.js and scripts/gen/royale-mr-out.js - procedural Old Blockade town-center apartment/building pieces and outskirts wall, towers, breach, checkpoint, camps, wrecks and exits; scene params.kind selects geometry/collider.",
+    "scripts/gen/royale-c.js, royale-mr-out.js and royale-mr-d.js - procedural Old Blockade town, outskirts/perimeter and east factory, west gas-station garages, south quarantine camp; scene params.kind selects geometry/collider.",
     "scripts/terrain-royale.js and scripts/lib/data/royale.yml - shared terrain districts/berm and raid inserts/exits/posts; keep terrain locations aligned with the raid data map.",
     "templates/mr-loot.js - five searchable crate/cabinet/medbox/weaponbox/safe types reused across raid and lobby decoration; kind tags select royale.yml container roll tables.",
     "scripts/gen/depo-rails.js, depo-shed.js, depo-tower.js, depo-wagon.js and depo-yard.js - procedural depot structures reused in depo/depo-solo; dimensions and layout vary.",
     "scripts/gen/port-kit.js - parameterized warehouse, crane, lights, vehicles, cargo, quay, containers and markings reused in port/port-solo.",
     "scripts/gen/village-izba.js, village-barn.js, village-church.js and village-props.js - village buildings/props varied by dimensions, damage, openings and placement; doors/panes are separate breakables.",
     "scripts/gen/building.js, sandbags.js, props.js and scripts/gen/mirage-kit.js - compound battlefield structures and dusty-town architecture reused by online/solo map placements.",
-    "scripts/gen/metro-kit.js, scripts/gen/train-kit.js, scripts/train-sim.js and scripts/footsteps.js - shared metro/train geometry and cycle logic plus surface/speed step sounds; authored train pieces and weapon-specific FP rigs vary by placement/gun."
+    "scripts/gen/metro-kit.js, scripts/gen/train-kit.js, scripts/train-sim.js and scripts/footsteps.js - shared metro/train geometry and cycle logic plus surface/speed step sounds; authored train pieces and weapon-specific FP rigs vary by place."
   ],
   "probableOrphans": [
     "scripts/gen/rifle.js - procedural third-person rifle geometry has no active caller; player/bot children use authored weapon models.",
@@ -85,11 +85,11 @@
   ],
   "migrationNotes": [
     "Metro Royale profile is player.state.mr; an active run is player.state.raid and temporary session state is player.session.mr. Keep market ownership separate from place.state referee match state.",
-    "royale-solo is ephemeral and one-player-per-raid; places/royale-solo/sim.js uses the shared referee for raiders while scripts/lib/royale.js runs the player's raid locally.",
-    "scripts/lib/data/royale.yml coordinates all numeric raid data: district/exit/insertion positions, raider posts, loot/gear, timers and `lootReach`; terrain-royale.js must keep each district and exit at y=0 with the berm under the perimeter.",
-    "Raid equipment state mrArmor/mrHelmet is distinct from standard shop armor/helmet; hurt() consumes durability by absorbed damage, and scoped sniper pierce modifies soak.",
-    "Lobby MR booth lives at x 27.6–32, z≈0; keep its fps proximity bounds, mr-booth placement and nearby crates/decor aligned. The metro menu opens only while at the booth unless mrStay keeps it open.",
-    "Offline copies use -solo place IDs; match.js normalizes them. Royale is the exception in flow: the market crosses to the single royale-solo place with one player copy, and raid exits return to the lobby."
+    "royale-hub is a separate solo place for the market/menu; royale-solo is ephemeral one-player-per-raid and uses shared referee for raiders while scripts/lib/royale.js runs the player's raid locally.",
+    "scripts/lib/data/royale.yml coordinates raid positions, posts, loot/gear, timers and lootReach; terrain-royale.js must keep districts/exits at y=0 with the berm under the perimeter.",
+    "Raid equipment mrArmor/mrHelmet is distinct from standard shop armor/helmet; hurt() consumes durability by absorbed damage, and scoped sniper pierce modifies soak.",
+    "Lobby MR booth lives at x 27.6–32, z≈0; keep fps proximity bounds, mr-booth placement and nearby crates/decor aligned. It sends players to royale-hub; hub menu is kept by player.state.hub and its menu-camera path.",
+    "Hub mrTick pins the soldier at (0, 0.05, 0) facing yaw 180 for camera framing; keep that mark aligned with royale-hub scene/config. Raid exits return to the hub; the hub leave action returns to lobby."
   ],
-  "basedOnManifest": "df96a32373f05ba35218370f48cf34239b841bcbd1963561bee62315681b51dd"
+  "basedOnManifest": "642b3fb7093273a344d4babe49c43947e01c760b55a38ebb0b8ee7e433196825"
 }
