@@ -10,7 +10,10 @@ import { findPath } from "builtin/nav";
 import C from "./lib/data/combat.yml";
 import { mapOf, modeOf, seat } from "./lib/match.js";
 import { BOT_MUZZLE as MUZZLE, TRACER, DUST, STRIKE, SND, GUN_SND } from "./lib/fx.js";
-const B = C.bot;
+const B0 = C.bot;
+let B = B0; // METRO ROYALE swaps in its easier raider numbers (royale.yml raiderAim) while a raid's bots think
+import ROYALE_D from "./lib/data/royale.yml";
+const B_RAID = { ...B0, ...(ROYALE_D.raiderAim ?? {}) };
 const MUFFLED = "cdn/moodboard-realistic-gritty/sfx-gunshot-heard-through-concrete-wall-muffled-low-thump.mp3";
 const NAMES = { blue: ["Гром", "Сокол", "Витязь", "Тень", "Медведь", "Барс", "Кедр", "Рысь", "Буран", "Беркут"], red: ["Шакал", "Кобра", "Ворон", "Скорпион", "Волк", "Гюрза", "Варан", "Койот", "Гиена", "Фаланга"] };
 const nameOf = (team, i) => NAMES[team][i % 10] + (i >= 10 ? "-" + (Math.floor(i / 10) + 1) : "");
@@ -102,11 +105,11 @@ function pickGoal(ctx, bot, m, plan, target) {
   return best ?? { x: me.x, z: me.z };
 }
 // METRO ROYALE: a raider keeps to his post and wanders a little round it; seen or heard a fight, he plays it like any soldier
+// (creator 2026-11-30: «далеко по карте в своих точках, стояли бы на месте, при виде игрока стреляли, сложными не делай»):
+// he stands on his post and never walks off it; seeing you, he turns and shoots from where he stands
 function raidGoal(ctx, bot, m, target, now) {
-  if (target) return pickGoal(ctx, bot, m, m.plan === "advance" ? "cover" : m.plan, target);
-  if (m.lastSeen && now - (m.lastSeenAt ?? 0) < 20000) return { ...m.lastSeen };
   const post = seat(mapOf(ctx), bot.state.team, bot.state.slot ?? 0);
-  return { x: post.x + (ctx.random() - 0.5) * 10, z: post.z + (ctx.random() - 0.5) * 10 };
+  return { x: post.x, z: post.z };
 }
 function all0(ctx) { return ctx.query({ tags: ["bot"], center: { x: 0, y: 0, z: 0 }, radius: 600, select: "ids" }).length; }
 // the bomb round: red carries it to the site and plants, the rest escort; blue holds both sites, then runs to the bomb
@@ -154,6 +157,7 @@ function respawnBot(ctx, b) {
   mem[b.id] = { mag: B.mag, plan: "advance" };
 }
 export function update(ctx, dt) {
+  B = mapOf(ctx)?.raid ? B_RAID : B0;
   const P = ctx.place.state, now = ctx.now();
   if (!ctx.place.players.length) { ctx.sleep(1); return; }
   if (!P._covers) P._covers = coverPoints(ctx);

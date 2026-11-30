@@ -7,6 +7,8 @@ exitSec: 8              # stand in an exit this long
 exitOpenSec: 120        # exits open two minutes into the raid
 raiders: 12             # bots in the solo raid
 raiderHp: 120
+# raiders are a nuisance, not a wall (creator 2026-11-30: «ботов сложными не делай, чтобы разве что мешало»); her picks, over combat.yml bot:
+raiderAim: { acc: 0.32, range: 70, reactionMs: 1100, pauseMinMs: 900, pauseMaxMs: 1600, burstMin: 2, burstMax: 4, dmg: 9, headChance: 0.08, strafe: 0 }
 lootReach: 2.2          # m: the ОБЫСКАТЬ button
 searchMs: 900           # a container's lid, then its list
 cashBack: 0.55          # what the black market pays for gear you sell it back (of its price)
