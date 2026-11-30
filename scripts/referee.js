@@ -62,8 +62,8 @@ const d2 = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 // everyone fighting here: people and bots, with where they stand and whether they hold USE
 function fighters(ctx) {
   const out = [];
-  for (const p of ctx.place.players) if (p.state.team && !p.state.observer && p.state.menu === false) out.push({ id: p.id, team: p.state.team, dead: !!p.state.dead, pos: p.feetPosition, use: !!p.state.use, bot: false, name: p.displayName });
-  for (const o of ctx.query({ tags: ["player"], center: { x: 0, y: 0, z: 0 }, radius: 600 })) if (o.state?.team && o.state.menu === false && !out.some((f) => f.id === o.id)) out.push({ id: o.id, team: o.state.team, dead: !!o.state.dead, pos: o.feetPosition, use: !!o.state.use, bot: false, name: o.displayName ?? "Сави" });
+  for (const p of ctx.place.players) if (p.state.team && !p.state.observer && p.state.menu === false) out.push({ id: p.id, team: p.state.team, dead: !!p.state.dead, pos: p.feetPosition, use: !!p.state.use, kit: !!p.state.kit, bot: false, name: p.displayName });
+  for (const o of ctx.query({ tags: ["player"], center: { x: 0, y: 0, z: 0 }, radius: 600 })) if (o.state?.team && o.state.menu === false && !out.some((f) => f.id === o.id)) out.push({ id: o.id, team: o.state.team, dead: !!o.state.dead, pos: o.feetPosition, use: !!o.state.use, kit: !!o.state.kit, bot: false, name: o.displayName ?? "Сави" });
   for (const b of ctx.query({ tags: ["bot"], center: { x: 0, y: 0, z: 0 }, radius: 600 })) out.push({ id: b.id, team: b.state.team, dead: !!b.state.dead || (b.state.hp ?? 1) <= 0, pos: b.feetPosition, use: true, bot: true, name: b.state.name });
   return out;
 }
@@ -99,7 +99,7 @@ function bombTick(ctx, now) {
   } else if (b.state === "planted") {
     const def = alive.blue.find((f) => d2(f.pos, b.at) < 1.9 && f.use);
     if (def) {
-      set("defuser", def.name); set("dprog", Math.round(Math.min(1, (b.dprog ?? 0) + dt / M.defuseSec) * 100) / 100);
+      set("defuser", def.name); set("dprog", Math.round(Math.min(1, (b.dprog ?? 0) + dt / (M.defuseSec * (def.kit ? 0.5 : 1))) * 100) / 100);
       if (b.dprog >= 1) { set("state", "defused"); ctx.emit("playSound", { clip: DEFUSED, volume: 0.9 }, { audience: "all" }); radio(ctx, "defused"); s.bomb = b; endRound(ctx, "blue", "бомба обезврежена"); return; }
     } else if (b.dprog) set("dprog", 0);
     // the beep quickens as the fuse runs out

@@ -399,7 +399,7 @@ function swapWeapon(ctx) {
 const kit = (ctx) => ctx.place.state?.mode === "bomb" && Array.isArray(ctx.self.state.owned);
 const BUY_SND = "cdn/moodboard-realistic-gritty/sfx-gun-shop-purchase-cash-click-and-gear-rattle.mp3";
 const NADES = ["he", "flash", "smoke", "molly"];
-function freshKit(s) { s.owned = [SHOP.pistol[s.team] ?? "pm"]; s.armor = 0; s.helmet = false; s.nades = {}; s.nadeSel = null; }
+function freshKit(s) { s.owned = [SHOP.pistol[s.team] ?? "pm"]; s.armor = 0; s.helmet = false; s.kit = false; s.nades = {}; s.nadeSel = null; }
 function gainXp(ctx, n, why) { // ЗВАНИЯ: experience, and the rank-up moment when it crosses a line
   const s = ctx.self.state, before = rankOf(s.xp ?? 0);
   s.xp = (s.xp ?? 0) + n;
@@ -432,7 +432,7 @@ function buy(ctx, k) {
   const nades = s.nades ?? {}, total = Object.values(nades).reduce((a, b) => a + b, 0);
   let price = it.price;
   if (k === "helmet" && (s.armor ?? 0) >= 100 && !s.helmet) price = it.price - SHOP.items.vest.price; // the vest you wear counts
-  const no = (s.money ?? 0) < price || (it.kind === "weapon" && s.owned.includes(k)) || (k === "vest" && (s.armor ?? 0) >= 100) || (k === "helmet" && s.helmet && (s.armor ?? 0) >= 100) || (it.kind === "nade" && ((nades[k] ?? 0) >= it.max || total >= 4));
+  const no = (s.money ?? 0) < price || (it.kind === "weapon" && s.owned.includes(k)) || (k === "vest" && (s.armor ?? 0) >= 100) || (k === "helmet" && s.helmet && (s.armor ?? 0) >= 100) || (it.kind === "nade" && ((nades[k] ?? 0) >= it.max || total >= 4)) || (it.kind === "gear" && (s.kit || (it.side && it.side !== s.team)));
   if (no) { ctx.emit("playSound", { clip: SND.dry, position: ctx.self.feetPosition, volume: 0.5 }, { audience: { player: ctx.self.id } }); return; }
   pay(s, -price);
   if (it.kind === "weapon") {
@@ -443,6 +443,7 @@ function buy(ctx, k) {
     s.ammo = { ...s.ammo, [k]: { mag: W.mag, reserve: W.reserve } };
     s.weapon = k; s.mag = W.mag; s.reserve = W.reserve; s.reloading = false; g(ctx).swapAt = ctx.now(); g(ctx).nextShotAt = ctx.now() + 450;
   } else if (it.kind === "armor") { s.armor = 100; if (k === "helmet") s.helmet = true; }
+  else if (it.kind === "gear") s.kit = true;
   else { s.nades = { ...nades, [k]: (nades[k] ?? 0) + 1 }; if (!s.nadeSel || !(s.nades[s.nadeSel] > 0)) s.nadeSel = k; }
   ctx.emit("playSound", { clip: BUY_SND, position: ctx.self.feetPosition, volume: 0.7 }, { audience: { player: ctx.self.id } });
 }
