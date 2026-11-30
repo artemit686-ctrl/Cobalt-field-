@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "basedOnSpecVersion": 1067,
-  "updatedAt": "2026-11-30T11:26:57.570Z",
+  "basedOnSpecVersion": 1074,
+  "updatedAt": "2026-11-30T11:39:48.565Z",
   "summary": "Cobalt Field is a first-person team shooter built around a shared metro lobby, shared combat maps, ephemeral solo bot arenas and a firing range. scripts/fps.js owns player combat and travel; scripts/referee.js and scripts/bots.js run matches, while Metro Royale links a party-shared bunker and raid to each player's persistent market account.",
   "scriptPaths": [],
   "places": [
@@ -29,7 +29,7 @@
     "scripts/lib/data/royale.yml - Metro Royale economy, armor/backpack, supplies, loot tables, raid timing, inserts/exits and raider posts/aim tuning; used by Royale raid systems.",
     "scripts/lib/match.js - map/mode lookup, online-versus-solo normalization and team spawn seats used by fps.js, bots.js, referee.js and train-sim.js.",
     "scripts/lib/extras.js - weapon names/stats/drop helpers, daily tasks, destructible cover/props and lobby knife tuning shared by combat and UI.",
-    "scripts/lib/hold.js, ragdoll.js and armor.js - weapon alignment/hand reach/stances, death impulse/reset and standard plus Royale damage mitigation.",
+    "scripts/lib/hold.js, ragdoll.js and armor.js - weapon alignment/hand reach/stances, death impulse/reset and standard plus Royale damage mitigation; hold.js tunes third-person chest gun and hands per weapon.",
     "scripts/lib/fx.js, skins.js and ranks.js - combat effects/sounds, weapon skin transforms and XP/rank helpers shared by fps.js and UI.",
     "scripts/db.js - weekly aggregate table migration; fps.js records scores and places/lobby/sim.js queries the leaderboard.",
     "scripts/look-ultra.js and scripts/gen/* - quality-gated grading/vignette and parameterized procedural geometry reused by scene placements."
@@ -60,12 +60,12 @@
     "places/lobby/sim.js reads maps.yml/modes.yml and boards riders on trains; place.state.trains and board → fps.js/UI choose and route riders to solo/shared arena places.",
     "scripts/ui.js metro board actions write player.state.sel; go → fps.js goFight resolves map/mode and crosses to arena; range routes to range-solo.",
     "lobby booth proximity → fps.js sets player.state.nearMR; UI renders mrBooth and sends hub op → fps.js mrInput → royale.js crosses party to royale-hub.",
-    "royale-hub scripts/ui.js renders mrHub(s, squad) and sends go/menu/leave/seen/invite → fps.js onInput → royale.js; invite emits openInvite to the current player.",
-    "royale.js squad reads ctx.place.players/party leader and sorts up to four; royale-ui displays roster/invite control, while Royale hub tick positions each player on their plinth slot.",
+    "royale-hub scripts/ui.js renders mrHub(s, squad) and sends go/menu/leave/seen/invite → fps.js onInput → royale.js; squad reads ctx.place.players/party leader, UI shows up to four and the hub tick positions them on plinth slots.",
+    "royale-hub mrHub receives lobby entries from scripts/ui.js via ctx.world.players filtered to place lobby; metro toggle reveals this roster and call → royale.js emits partyAdd for the chosen player and records mrAsked.",
+    "accepted partyAdd → royale.js mrTick sees the lobby player share a party with a player at royale-hub, then h.goHub brings them into the bunker; the bunker invite operation emits openInvite to the current player.",
     "royale.js goRaid writes player.state.raidGo and moves bought supplies into raid.sup; hub peers observe the stamp for six seconds and follow into party-shared royale-solo; raid entry equips kit and starts clocks.",
     "royale.js searches tagged mr-loot objects or dead tagged bots within lootReach; first open rolls object.state.items from containersSolo in solo raids or regular containers otherwise; mrRaidInput transfers loot to kit/backpack.",
-    "combat damage paths → scripts/lib/armor.js hurt → target hp plus mrArmor/mrHelmet durability; fps.js, bots and referee share hit/death flow.",
-    "places/royale-solo/sim.js → scripts/referee.js → scripts/bots.js: solo Royale creates red raider seats; bots hold posts and engage through shared combat logic.",
+    "combat damage paths → scripts/lib/armor.js hurt → target hp plus mrArmor/mrHelmet durability; fps.js, bots and referee share hit/death flow; places/royale-solo/sim.js → referee.js → bots.js runs solo Royale raiders.",
     "humanoid-locomotion.js → lib/anims.js authored gait data for fighter body; fps.js → hold.js weapon stance and TPV aiming adjusts Hips/Spine02/Spine01 and gun toward shoulder-camera aim."
   ],
   "behaviorFamilies": [
@@ -76,7 +76,7 @@
     "scripts/gen/depo-rails.js, depo-shed.js, depo-tower.js, depo-wagon.js and depo-yard.js - procedural depot structures reused in depo/depo-solo; dimensions and layout vary.",
     "scripts/gen/port-kit.js - parameterized warehouse, crane, lights, vehicles, cargo, quay, containers and markings reused in port/port-solo.",
     "scripts/gen/village-izba.js, village-barn.js, village-church.js and village-props.js - village buildings/props varied by dimensions, damage, openings and placement; doors/panes are separate breakables.",
-    "scripts/gen/building.js, sandbags.js, props.js, scripts/gen/mirage-kit.js, metro-kit.js and train-kit.js - shared battlefield, town, metro and train geometry reused across map variants."
+    "scripts/gen/building.js, sandbags.js, props.js, scripts/gen/mirage-kit.js, metro-kit.js and train-kit.js - shared battlefield, town, metro and train geometry reused by scene placements; scripts/lib/hold.js varies third-person hand reach and firearm chest pose by weapon."
   ],
   "probableOrphans": [
     "scripts/gen/rifle.js - procedural third-person rifle geometry has no active caller; player/bot children use authored weapon models.",
@@ -89,8 +89,8 @@
     "Both Royale places use party instances (solo when alone), up to four; bunker squad ordering/slots and the six-second raidGo follow stamp connect invitation, hub and raid transitions.",
     "royale.yml coordinates raid positions, posts, loot/gear/supplies, timers and lootReach; solo containers use containersSolo while non-solo uses containers. terrain-royale.js keeps districts/exits at y=0 with berm under perimeter.",
     "scripts/lib/anims.js clips are authored keyframe data, selected only outside lobby and royale-hub; gait pace is metres per second, and arms remain controlled by hold.js weapon stance/hand reach.",
-    "TPV aiming uses this rig's Hips/Spine02/Spine01 bones; moving gait clears weapon-stance splay from legs/hips, while standing restores stance. The level-6 suit and helmet are separate cosmetic attachments; removed a6p plate children must not be toggled.",
-    "Bought supplies are one-run stock: mr.sup moves into raid.sup at launch; ammo packs each provide one full carried-gun magazine, meds are consumed before backpack meds, and HE is exposed through raid grenade controls."
+    "TPV aiming uses this rig's Hips/Spine02/Spine01 bones; moving gait clears weapon-stance splay from legs/hips, while standing restores stance. The level-6 suit and helmet are separate cosmetic attachments; removed a6p plate children must not be reintroduced.",
+    "Bought supplies are one-run stock: mr.sup moves into raid.sup at launch; ammo packs each provide one full carried-gun magazine, meds are consumed before backpack meds, and HE is exposed through raid grenade controls. HUB_GUN is separate from the moving/run pose: fps.js excludes hub from the run/ready re-pose; GUN_BONE and templates/player.js gun transform must stay aligned, and hold.js hand reach is weapon-specific (notably svd/ksvk/pkm)."
   ],
-  "basedOnManifest": "fdfd95ad4301b347c3b123c8460edc6a844a20ad78154ac5bd51f42f8be4441a"
+  "basedOnManifest": "3417cbcd90e1d08fed985ecccf50e7685d856a256814364b47366646e889acbd"
 }
