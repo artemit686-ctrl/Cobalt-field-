@@ -17,7 +17,7 @@ export const GUN_FWD = { ksvk: { x: -0.28, z: 0.16 } }; // x: Spine2's +x is his
 // СТВОЛ РОВНО ВПЕРЁД (creator 2026-11-30 «ствол подними, ровно вперёд, но чтобы шевелилась вместе с персонажем»): the gun stays on the chest bone
 // (it breathes and steps with him); this counters the weapon stance's own chest lean/turn so the barrel reads level and straight.
 // +pitch = barrel up, +yaw = to his left (measured on GUN_BONE). ksvk: chest pitch 14 → +10 back, +4 lift (her pick); hips −16 + chest 13 → +3
-export const GUN_ROT = { ksvk: { yaw: 3, pitch: 14 } };
+export const GUN_ROT = { ksvk: { yaw: 3, pitch: 24 } }; // chest lean 24: +20 back, +4 lift
 export const gunRot = (w, r = GUN_BONE.rotation) => { const f = GUN_ROT[w]; return f ? { yaw: r.yaw + (f.yaw ?? 0), pitch: r.pitch + (f.pitch ?? 0), roll: r.roll + (f.roll ?? 0) } : r; };
 export const gunPos = (w, p = GUN_BONE.feetPosition) => { const f = GUN_FWD[w]; return f ? { x: p.x + (f.x ?? 0), y: p.y + (f.y ?? 0), z: p.z + (f.z ?? 0) } : p; };
 export const GUN_BONE = { attachment: { bone: "Spine2" }, feetPosition: { x: 0.08, y: 0, z: 0.36 }, rotation: { yaw: 171.6, pitch: 1.5, roll: 0 } }; // creator 2026-11-30 «криво»: pitch 7.4 drew the barrel ~20° up on a range dummy, -1 a touch down: 1.5 is level // measured on the creator 2026-11-30: 213.6 drew the barrel 42° left of the camera («смотрит в бок»)
@@ -68,7 +68,7 @@ const WPOSE = { // creator 2026-11-30 PUBG reference: +6° forward lean on every
   pkm:    { Hips: { yaw: -16 }, Spine2: { yaw: 13, pitch: -4 }, LeftUpLeg: { roll: 0, pitch: 0 }, RightUpLeg: { roll: 0, pitch: 0 } },  // heavy: wide, leaning back
   svd:    { Hips: { yaw: -16 }, Spine2: { yaw: 13, pitch: 9 }, LeftUpLeg: { roll: 0, pitch: 0 }, RightUpLeg: { roll: 0, pitch: 0 } },
   sniper: { Hips: { yaw: -16 }, Spine2: { yaw: 13, pitch: 3 }, LeftUpLeg: { roll: 0, pitch: 0 }, RightUpLeg: { roll: 0, pitch: 0 } },
-  ksvk:   { Hips: { yaw: -16 }, Spine2: { yaw: 13, pitch: 14 }, LeftUpLeg: { roll: 0, pitch: 0 }, RightUpLeg: { roll: 0, pitch: 0 } }, // 12.7 mm: braced wide; creator 2026-11-30 «наклони ... вперёд, не в бока»: chest leans forward, pitch 4 → 14, the turn stays 13
+  ksvk:   { Hips: { yaw: -16 }, Spine2: { yaw: 13, pitch: 24 }, /* «сильнее наклони вперёд»: 14 → 24 */ LeftUpLeg: { roll: 0, pitch: 0 }, RightUpLeg: { roll: 0, pitch: 0 } }, // 12.7 mm: braced wide; creator 2026-11-30 «наклони ... вперёд, не в бока»: chest leans forward, pitch 4 → 14, the turn stays 13
   saiga:  { Hips: { yaw: -18 }, Spine2: { yaw: 14, pitch: 9 }, LeftUpLeg: { roll: 0, pitch: 0 }, RightUpLeg: { roll: 0, pitch: 0 } },
   obrez:  { Hips: { yaw: -8 }, Spine2: { yaw: 6, pitch: 7 }, LeftUpLeg: { roll: 0, pitch: 0 }, RightUpLeg: { roll: 0, pitch: 0 } },  // sawn-off: square, weight forward
   pm:     { Hips: { yaw: 0 }, Spine2: { yaw: 0, pitch: 4 }, LeftUpLeg: { roll: 0, pitch: 0 }, RightUpLeg: { roll: 0, pitch: 0 } },
