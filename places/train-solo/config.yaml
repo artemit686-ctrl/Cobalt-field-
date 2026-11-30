@@ -1,0 +1,43 @@
+instance: solo        # ПОЛИГОН С БОТАМИ: a copy per player, you and the bots alone
+persistence: ephemeral
+# ПОЕЗД: бой в вагонах метро на ходу, тёмный тоннель, станции по 5 секунд.
+atmosphere:
+  clouds:
+    enabled: false
+  fog:
+    kind: linear
+    near: 15
+    far: 90
+    color: oklch(0.16 0.015 250)
+  ambient:
+    light: {color: oklch(0.7 0.03 250), intensity: 0.35}
+  hemisphere: {skyColor: oklch(0.3 0.02 250), groundColor: oklch(0.18 0.01 60), intensity: 0.35}
+  look:
+    script: scripts/look-ultra.js
+    params:
+      bloomStrength: 0 # no glow pass: the tablet's GPU keeps the time
+  moon:
+    intensity: 0
+  sky:
+    kind: gradient
+    horizon: oklch(0.1 0.01 250)
+    zenith: oklch(0.05 0.005 250)
+  stars:
+    enabled: false
+  timeOfDay: 0
+  rain: 0
+  wet: 0
+defaultSpawnPoint:
+  x: 0
+  y: 0.1
+  z: 56
+defaultSpawnRotation: 180
+gravity:
+  x: 0
+  y: -24
+  z: 0
+mode: 3d
+terrain:
+  kind: "off"
+worldBounds:
+  bottom: -10

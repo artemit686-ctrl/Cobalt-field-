@@ -39,3 +39,10 @@ mirage:
   blurb: пыльный городок на ближнем востоке, полдень
   spawns: { blue: { x: 0, z: 62 }, red: { x: 0, z: -66 } }
   sites: { A: { x: -30, z: 26, r: 5 }, B: { x: 32, z: 22, r: 5 } }
+train:
+  name: ПОЕЗД
+  ready: true
+  line: true       # a line map: the squads sit in rows down the end cars (match.js seat)
+  blurb: бой в вагонах метро на ходу, станции по 5 секунд
+  spawns: { blue: { x: 0, z: 57 }, red: { x: 0, z: -57 } }
+  sites: { A: { x: 0, z: 10.8, r: 3 }, B: { x: 0, z: 32.4, r: 3 } }
