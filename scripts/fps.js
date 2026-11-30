@@ -1332,6 +1332,7 @@ export function update(ctx, dt) {
     if (rel !== m.spRel) { m.spRel = rel; ctx.self.anim.spReload = rel ? { clip: SP.reload, loop: "once", weight: 6, blendIn: 0.15, speed: 3.3 / ((m.reloadMs ?? C.reloadMs) / 1000), mask: { from: "Spine" } } : null; }
     const firing = !rel && now < (m.nextShotAt ?? 0) + 250;
     if (firing !== !!m.fbxFiring) { m.fbxFiring = firing; ctx.self.anim.spFire = firing ? { clip: SP.fire, loop: "loop", weight: 4, blendIn: 0.05, mask: { from: "Spine" } } : null; }
+    mrTick(ctx, now, mrHelp(ctx)); // the raid's clock, insertion and exits run under the pack stance too (its early return had skipped them: the splash never lifted)
     return; }
   if (m.holdPosed) { m.holdPosed = null; m.fbxFiring = false; m.gunHold = null; m.gunHoldW = null; ctx.self.anim.spBase = null; ctx.self.anim.spFire = null; ctx.self.anim.spReload = null; m.spBase = null; m.spRel = false; const tg = ctx.getObject(ctx.self.id + "/gun"); if (tg) tg.attachment = { ...GUN_BONE.attachment }; m.backW = undefined; m.tpWeapon = null; const calm = inLobby(ctx); for (const k of ["gun", "backgun"]) { const o = ctx.getObject(ctx.self.id + "/" + k); if (o) o.visible = !calm; } }
   // ТРЕЙЛЕР: while Savi's film camera flies (state.film, set only on her tester), the first-person gun and arms hide
