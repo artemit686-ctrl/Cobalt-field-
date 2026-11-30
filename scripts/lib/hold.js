@@ -63,7 +63,7 @@ const WPOSE = { // creator 2026-11-30 PUBG reference: +6° forward lean on every
   pkm:    { Hips: { yaw: -16 }, Spine2: { yaw: 13, pitch: -4 }, LeftUpLeg: { roll: 0, pitch: 0 }, RightUpLeg: { roll: 0, pitch: 0 } },  // heavy: wide, leaning back
   svd:    { Hips: { yaw: -16 }, Spine2: { yaw: 13, pitch: 9 }, LeftUpLeg: { roll: 0, pitch: 0 }, RightUpLeg: { roll: 0, pitch: 0 } },
   sniper: { Hips: { yaw: -16 }, Spine2: { yaw: 13, pitch: 3 }, LeftUpLeg: { roll: 0, pitch: 0 }, RightUpLeg: { roll: 0, pitch: 0 } },
-  ksvk:   { Hips: { yaw: -16 }, Spine2: { yaw: -7, pitch: 4 }, /* creator 2026-11-30 «левое плечо вперёд, наклони», «ище наклони»: 13 → 3 → -7 */ LeftUpLeg: { roll: 0, pitch: 0 }, RightUpLeg: { roll: 0, pitch: 0 } }, // 12.7 mm: braced wide
+  ksvk:   { Hips: { yaw: -16 }, Spine2: { yaw: 13, pitch: 14 }, LeftUpLeg: { roll: 0, pitch: 0 }, RightUpLeg: { roll: 0, pitch: 0 } }, // 12.7 mm: braced wide; creator 2026-11-30 «наклони ... вперёд, не в бока»: chest leans forward, pitch 4 → 14, the turn stays 13
   saiga:  { Hips: { yaw: -18 }, Spine2: { yaw: 14, pitch: 9 }, LeftUpLeg: { roll: 0, pitch: 0 }, RightUpLeg: { roll: 0, pitch: 0 } },
   obrez:  { Hips: { yaw: -8 }, Spine2: { yaw: 6, pitch: 7 }, LeftUpLeg: { roll: 0, pitch: 0 }, RightUpLeg: { roll: 0, pitch: 0 } },  // sawn-off: square, weight forward
   pm:     { Hips: { yaw: 0 }, Spine2: { yaw: 0, pitch: 4 }, LeftUpLeg: { roll: 0, pitch: 0 }, RightUpLeg: { roll: 0, pitch: 0 } },
