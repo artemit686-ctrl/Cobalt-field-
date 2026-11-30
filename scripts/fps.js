@@ -1330,7 +1330,7 @@ export function update(ctx, dt) {
     if (tpv !== !!m.tpvOn || (tpv && now >= (m.tpvAt ?? 0))) { m.tpvOn = tpv; m.tpvAt = now + 500;
       for (const id of [m.gunId, m.armT, m.handId, m.magId, m.rArmId]) { const o = id && ctx.getObject(id); if (o && o.visible !== !tpv) o.visible = !tpv; }
       { const vmIds = [m.gunId, m.armT, m.handId, m.magId, m.rArmId, m.knifeId].filter(Boolean), base = (ctx.self.hidden ?? []).filter((h) => !(m.tpvIds ?? []).includes(h));
-        const me = ctx.self.id, suitIds = ["Spine2", "Hips", "LeftArm", "RightArm", "LeftForeArm", "RightForeArm", "LeftUpLeg", "RightUpLeg", "LeftLeg", "RightLeg"].map((k) => me + "/a6-" + k).concat([me + "/a6h", me + "/bag"]);
+        const me = ctx.self.id, suitIds = ["Spine2", "Hips", "LeftArm", "RightArm", "LeftForeArm", "RightForeArm", "LeftUpLeg", "RightUpLeg", "LeftLeg", "RightLeg"].map((k) => me + "/a6-" + k).concat([me + "/a6h", me + "/bag"], ["Left", "Right"].flatMap((S) => ["Sh", "ShB", "Fa", "FaS", "Th", "ThS", "Kn", "Sn", "SnS"].map((k) => me + "/a6p-" + S + k)));
         m.tpvIds = tpv ? vmIds : isRaid(ctx) ? suitIds : []; ctx.self.hidden = [...base, ...m.tpvIds]; } // ПРИЦЕЛ СВД (creator 2026-11-30): down the sights your own helmet, suit and pack leave your eye // this screen alone: no first-person rifle or hands over the shoulder view
       const tg = ctx.getObject(ctx.self.id + "/gun"); if (tg && tg.visibleInFirstPerson !== tpv) tg.visibleInFirstPerson = tpv;
       const tm = ctx.getObject(ctx.self.id + "/gun/mag"); if (tm && tm.visibleInFirstPerson !== tpv) tm.visibleInFirstPerson = tpv; }
@@ -1344,8 +1344,8 @@ export function update(ctx, dt) {
   { // ТЯЖЁЛЫЙ КОМПЛЕКТ ур.6: the sand bomb suit and blast helmet on the soldier while they are worn (bunker: the kit; raid: what you wear)
     const hub = isHub(ctx), raid = isRaid(ctx);
     const suit = hub ? s.mr?.kit?.armor === 6 : raid ? s.mrArmor?.lvl === 6 : false, helm = hub ? s.mr?.kit?.helmet === 6 : raid ? s.mrHelmet?.lvl === 6 : false;
-    if (suit !== m.a6 || helm !== m.a6h) { m.a6 = suit; m.a6h = helm;
-      for (const b of ["Spine2", "Hips", "LeftArm", "RightArm", "LeftForeArm", "RightForeArm", "LeftUpLeg", "RightUpLeg", "LeftLeg", "RightLeg"]) { const o = ctx.getObject(ctx.self.id + "/a6-" + b); if (o) o.visible = suit; }
+    if (suit !== m.a6 || helm !== m.a6h || m.a6pV !== 1) { m.a6pV = 1; m.a6 = suit; m.a6h = helm;
+      for (const b of ["Spine2", "Hips", "LeftArm", "RightArm", "LeftForeArm", "RightForeArm", "LeftUpLeg", "RightUpLeg", "LeftLeg", "RightLeg"]) { const o = ctx.getObject(ctx.self.id + "/a6-" + b); if (o) o.visible = suit; } for (const S of ["Left", "Right"]) for (const k of ["Sh", "ShB", "Fa", "FaS", "Th", "ThS", "Kn", "Sn", "SnS"]) { const o = ctx.getObject(ctx.self.id + "/a6p-" + S + k); if (o) o.visible = suit; }
       const h6 = ctx.getObject(ctx.self.id + "/a6h"); if (h6) h6.visible = helm; }
     const bag = hub ? (s.mr?.kit?.bag ?? 0) > 0 : raid ? (s.raid?.kit?.bag ?? 0) > 0 : false; // РЮКЗАК (creator 2026-11-30: «вот такой рюкзак»): on the back while one is worn
     if (bag !== m.bagOn) { m.bagOn = bag; const bo = ctx.getObject(ctx.self.id + "/bag"); if (bo) bo.visible = bag; }
