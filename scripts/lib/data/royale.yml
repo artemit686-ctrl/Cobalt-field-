@@ -37,7 +37,7 @@ bag:
   6: { name: Рюкзак ур.6, slots: 32, price: 120000 }
 pockets: 4
 # ВЕС (creator 2026-11-30: «при тяжёлой броне и полном рюкзаке скорость понижается»): her picks, share of speed lost
-weight: { armorPerLvl: 0.025, helmetPerLvl: 0.008, bagFull: 0.15, min: 0.7 }   # ур.6 броня+шлем ≈ −20%, полный рюкзак ещё −15%
+weight: { armorPerLvl: 0.04, helmetPerLvl: 0.015, bagFull: 0.25, min: 0.55 }   # creator «сильнее»: ур.6 броня+шлем ≈ −33%, полный рюкзак ещё −25%, не медленнее 55%
 # РАСХОДНИКИ (creator 2026-11-30: «докупать расходники, аптечки, патроны, гранаты; без патронов в бой — их и не будет»); her prices
 supplies:
   ammo: { name: Магазин патронов,   icon: "🔸", price: 400,  note: "полный магазин к твоему оружию" }
