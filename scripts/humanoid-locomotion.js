@@ -450,6 +450,17 @@ export function update(ctx, dt) {
       if (gun && !gun.attachment) gun.feetPosition = bend ? { x: 0.12, y: 1.16 - bend.drop, z: -0.34 } : { x: 0.13, y: 1.16, z: -0.4 }
       else if (gun && gun.attachment?.bone === 'Spine2') gun.feetPosition = { x: -0.07, y: 0, z: bend ? 0.36 : 0.49 } // creator 2026-11-29: «почти к концу цевья»: crouched, the rifle comes 13 cm in to the chest so the reaching left hand lands near the handguard's end
     }
+    // ЛЁЖА (creator 2026-11-30, PUBG reference): flat on the belly, chest up on the elbows, head up to the sight, legs straight behind (her picks, measured on a range dummy)
+    const prone = !!ctx.self.state?.prone && !ctx.self.state?.dead
+    if (ctx.self.bones && prone !== !!gait.proneShown) {
+      const b = ctx.self.bones
+      b.Hips = { ...(b.Hips || {}), pitch: prone ? 80 : 0, y: prone ? -0.75 : 0 }
+      b.Spine2 = { ...(b.Spine2 || {}), pitch: prone ? -35 : 0 }
+      b.Neck = { ...(b.Neck || {}), pitch: prone ? -25 : 0 }
+      b.Head = { ...(b.Head || {}), pitch: prone ? -20 : 0 }
+      for (const side of ['Left', 'Right']) { b[side + 'UpLeg'] = { ...(b[side + 'UpLeg'] || {}), pitch: 0 }; b[side + 'Leg'] = { ...(b[side + 'Leg'] || {}), pitch: 0 } }
+      gait.proneShown = prone
+    }
     for (const k of ['crouch', 'crouchWalk', 'crouchAim']) if (ctx.self.anim[k]) ctx.self.anim[k] = null
     // the walk swings the arms off the rifle: in a crouch the chest and arms keep the aiming pose while the legs step under it
     if (crouch || ctx.self.anim.crouchArms) ctx.self.anim.crouchArms = { clip: own ? IDLE_UPPER.clip : clips.idle || 'cdn/clip-rifle-aiming-idle-loop.glb', loop: 'loop', weight: crouch ? 3 : 0.001, mask: { from: 'Spine' }, blend: 'override', blendIn: 0.15 }

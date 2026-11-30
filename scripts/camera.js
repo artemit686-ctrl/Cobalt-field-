@@ -41,7 +41,7 @@ export function update(ctx, dt) {
     ctx.self.rotation = { yaw: Math.atan2(-dx, -dz) * RAD, pitch: Math.atan2(dy, Math.hypot(dx, dz)) * RAD }
     return
   }
-  const goal = st.dead ? 0.45 : st.downed ? 0.5 : st.crouch ? 1.05 : CAMERA.eyeHeight ?? 1.6
+  const goal = st.dead ? 0.45 : st.downed ? 0.5 : st.prone ? 0.55 : st.crouch ? 1.05 : CAMERA.eyeHeight ?? 1.6
   c.eye = (c.eye ?? goal) + (goal - (c.eye ?? goal)) * Math.min(1, dt * 10)
   // КАМЕРА СМЕРТИ (creator's ask, 2026-11-29): the look freezes where you last looked; the eye drifts back and up
   // behind the thrown body (its hips bone, wherever the ragdoll carries it), still facing that frozen way
@@ -85,7 +85,7 @@ export function update(ctx, dt) {
   if (raidTp) {
     const v = ctx.self.view, yaw = v?.yaw ?? 0, pitch = Math.max(-1.1, Math.min(0.9, v?.pitch ?? 0))
     c.sh = (c.sh ?? 0) + ((st.ads ? 1 : 0) - (c.sh ?? 0)) * Math.min(1, dt * 10)
-    const head = { x: pos.x, y: pos.y + (st.crouch ? 1.15 : 1.6), z: pos.z }
+    const head = { x: pos.x, y: pos.y + (st.prone ? 0.6 : st.crouch ? 1.15 : 1.6), z: pos.z }
     const back = { x: Math.sin(yaw) * Math.cos(pitch), y: -Math.sin(pitch) * 0.8, z: Math.cos(yaw) * Math.cos(pitch) }, right = { x: Math.cos(yaw), z: -Math.sin(yaw) }
     c.ln = (c.ln ?? 0) + ((st.dead ? 0 : st.lean ?? 0) - (c.ln ?? 0)) * Math.min(1, dt * 9) // ВЫГЛЯДЫВАНИЕ: the shoulder camera slides out the same side
     const side = 0.6 - 0.15 * c.sh + c.ln * 0.55, want = 2.6 - 1.35 * c.sh

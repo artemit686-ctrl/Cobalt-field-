@@ -694,7 +694,7 @@ function respawn(ctx) {
   ctx.self.feetPosition = spawnPoint(ctx, s.team);
   ctx.self.velocity = { x: 0, y: 0, z: 0 };
   standUp(ctx.self);
-  s.hp = C.hp; s.dead = false; fullAmmo(s); s.reloading = false; s.crouch = false;
+  s.hp = C.hp; s.dead = false; fullAmmo(s); s.reloading = false; s.crouch = false; s.prone = false;
   if (kit(ctx) && !s.owned.includes(s.weapon)) s.weapon = ORDER.find((w) => s.owned.includes(w));
   if (kit(ctx)) { const a = s.ammo[s.weapon]; if (a) { s.mag = a.mag; s.reserve = a.reserve; } }
   ggArm(ctx);
@@ -1031,8 +1031,10 @@ export function onInput(ctx, input) {
     if (s.sprint || input.pressed.jump || s.reloading && false) ln = 0;
     if ((s.lean ?? 0) !== ln) s.lean = ln;
   }
-  if (input.pressed.crouch && !s.flying && !s.downed) s.crouch = !s.crouch;
+  if (input.pressed.crouch && !s.flying && !s.downed) { s.crouch = !s.crouch; if (s.prone) s.prone = false; }
+  if (input.pressed.prone && !s.flying && !s.downed && !s.dead && !inLobby(ctx)) { s.prone = !s.prone; if (s.prone) { s.crouch = false; s.sprint = false; } } // ЛЁЖА (creator 2026-11-30)
   if (input.pressed.jump && s.crouch && !s.downed) s.crouch = false;
+  if (input.pressed.jump && s.prone) s.prone = false;
   if (input.pressed.inspect && !s.reloading && !m.adsOn && !s.scoped) { m.inspectAt = now; m.inspectW = s.weapon; ctx.emit("playSound", { clip: SND.swap, position: ctx.self.feetPosition, volume: 0.35, pitch: 1.15 }, { audience: { player: ctx.self.id } }); }
   if (m.inspectAt && (input.pressed.fire || input.pressed.reload || input.held.aim || input.pressed.swap || input.held.nade || s.reloading || m.inspectW !== s.weapon)) m.inspectAt = null; // anything you do ends the look
   if (input.pressed.reload) startReload(ctx);
@@ -1330,7 +1332,7 @@ export function update(ctx, dt) {
         const gm = tpv && walking, b = ctx.self.bones;
         if (b && gm !== !!m.gaitLegs) { m.gaitLegs = gm; const st = stanceFor(s.weapon);
           for (const k of ["LeftUpLeg", "RightUpLeg", "Hips", "Spine2"]) { const q = b[k] ?? b["mixamorig:" + k] ? (b[k] ? k : "mixamorig:" + k) : null; if (!q) continue;
-            const keepPitch = s.crouch && /UpLeg|Spine2/.test(k); /* the crouch owns the thighs' and chest's pitch (creator 2026-11-30 «кривит»: knees at 100° under upright thighs) */ b[q] = gm ? { ...b[q], roll: 0, pitch: keepPitch ? b[q].pitch : 0, yaw: 0 } : { ...b[q], roll: st[k]?.roll ?? 0, pitch: keepPitch ? b[q].pitch : (st[k]?.pitch ?? (b[q].pitch ?? 0)), yaw: st[k]?.yaw ?? 0 }; } }
+            const keepPitch = (s.crouch && /UpLeg|Spine2/.test(k)) || (s.prone && /Hips|UpLeg|Spine2/.test(k)); /* the crouch owns the thighs' and chest's pitch (creator 2026-11-30 «кривит»: knees at 100° under upright thighs) */ b[q] = gm ? { ...b[q], roll: 0, pitch: keepPitch ? b[q].pitch : 0, yaw: 0 } : { ...b[q], roll: st[k]?.roll ?? 0, pitch: keepPitch ? b[q].pitch : (st[k]?.pitch ?? (b[q].pitch ?? 0)), yaw: st[k]?.yaw ?? 0 }; } }
       }
       const rev = !!(tpv && back); // legs step backwards while backing up, not a moonwalk
       void rev; // the reversed-legs write left the walk clip at full weight while standing: removed
@@ -1530,6 +1532,7 @@ export function update(ctx, dt) {
     else { if (!s.crouch) s.crouch = true; const v = ctx.self.velocity; ctx.self.velocity = { x: v.x * 0.35, y: v.y, z: v.z * 0.35 }; if (s.hp > 1) s.hp = 1; }
   }
   if (s.dead && s.downed) s.downed = null;
+  if (s.prone && !s.dead) { if (s.downed || s.flying) s.prone = false; else { const v = ctx.self.velocity; ctx.self.velocity = { x: v.x * 0.28, y: Math.min(v.y, 0), z: v.z * 0.28 }; if (s.sprint) s.sprint = false; } } // ЛЁЖА: a crawl, about 0.9 m/s (her pick), no jump
   if (!s.dead && !s.downed && s.raid?.kit && isRaid(ctx)) { // ВЕС: armour and a full pack slow him (royale.yml weight)
     const W = ROYALE.weight ?? {}, k = s.raid.kit, fill = Math.min(1, (s.raid.bag?.length ?? 0) / Math.max(1, s.raid.slots ?? 1));
     const mul = Math.max(W.min ?? 0.7, 1 - (k.armor ?? 0) * (W.armorPerLvl ?? 0) - (k.helmet ?? 0) * (W.helmetPerLvl ?? 0) - fill * (W.bagFull ?? 0));

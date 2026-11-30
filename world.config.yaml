@@ -27,6 +27,11 @@ inputs:
     crouch:
       keys:
         - c
+    prone:
+      keys:
+        - z
+      touch:
+        button: false
     sprint:
       keys:
         - shift
