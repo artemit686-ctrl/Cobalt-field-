@@ -50,7 +50,7 @@ hub-front:
   material: {color: "#4c4a44", repeat: [4, 2], roughness: 0.95, texture: cdn/texture-cracked-stained-concrete-floor.png, wrap: repeat}
   primitive: {depth: 0.4, height: 4.2, kind: box, width: 14}
 hub-key:
-  feetPosition: {x: 1.8184270050214482, y: {terrain: 2.6}, z: 3.3574467500701295}
+  feetPosition: {x: 0.9881043991117096, y: {terrain: 2.6}, z: -11.956137752340668}
   id: hub-key
   light: {aimTarget: {x: 0, y: 1, z: 0}, angle: 40.656738366650636, color: 13161727, distance: 9, intensity: 3, kind: spot, penumbra: 0.6}
   rotation: {w: 0.7071067690849304, x: 0, y: 0.7071067690849304, z: 0}
