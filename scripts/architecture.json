@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "basedOnSpecVersion": 1153,
   "updatedAt": "2026-11-30T17:01:29.599Z",
-  "summary": "Cobalt Field is a first-person team shooter built around a shared metro lobby, shared combat maps, ephemeral solo bot arenas and a firing range. scripts/fps.js owns player combat, movement and travel; scripts/referee.js and scripts/bots.js run matches, while Metro Royale links a party-shared bunker and raid to each player's market account.",
+  "summary": "Cobalt Field is a first-person team shooter built around a shared metro lobby, shared combat maps, ephemeral solo bot arenas and a firing range. scripts/fps.js owns player combat, movement and travel; scripts/referee.js and scripts/bots.js run matches, while CONFLICT ZONE links a party-shared bunker and raid to each player's market account.",
   "scriptPaths": [],
   "places": [
     "places/main/ and places/main-solo/ (КОМПАУНД) - stormy walled compound with buildings and cover across cells/*; solo is ephemeral.",
@@ -26,7 +26,7 @@
   ],
   "shared": [
     "scripts/lib/data/maps.yml, modes.yml, shop.yml and combat.yml - map/mode selection, standard shop/economy and weapon/bot tuning.",
-    "scripts/lib/data/royale.yml - Metro Royale economy, armor/backpack, supplies, loot tables, raid timing, inserts/exits/posts and weight tuning; used by Royale raid systems and fps.js.",
+    "scripts/lib/data/royale.yml - CONFLICT ZONE economy, armor/backpack, supplies, loot tables, raid timing, inserts/exits/posts and weight tuning; used by Royale raid systems and fps.js.",
     "scripts/lib/match.js - map/mode lookup, online-versus-solo normalization and team spawn seats used by fps.js, bots.js, referee.js and train-sim.js.",
     "scripts/lib/extras.js - weapon names/stats/drop helpers, daily tasks, destructible cover/props and lobby knife tuning shared by combat and UI.",
     "scripts/lib/hold.js, ragdoll.js and armor.js - weapon alignment/hand reach/stances, death impulse/reset and standard plus Royale damage mitigation; hold.js tunes third-person hands and chest gun per weapon.",
@@ -85,7 +85,7 @@
     "world.assets/04/~2fcdn~2fvalue.c42ebfbf1aebe5d11a76f58b843ba2a2fe6c33045bc6e0e9828f1f99cfc21c7f.glb.yaml - older a6-bag upload is not the active player bag model."
   ],
   "migrationNotes": [
-    "Metro Royale profile is player.state.mr; active run is player.state.raid and temporary session state is player.session.mr. Keep market account separate from place.state referee match state.",
+    "CONFLICT ZONE profile is player.state.mr; active run is player.state.raid and temporary session state is player.session.mr. Keep market account separate from place.state referee match state.",
     "Both Royale places use party instances (solo when alone), up to four; bunker squad ordering/slots and the six-second raidGo follow stamp connect invitation, hub and raid transitions.",
     "royale.yml coordinates raid positions, posts, loot/gear/supplies, timers and lootReach; solo containers use containersSolo while non-solo uses containers. terrain-royale.js keeps districts/exits at y=0 with berm under perimeter.",
     "scripts/lib/anims.js gait pace is metres per second; humanoid-locomotion selects clips and owns crouch offsets. PRONE/PRONE_CRAWL are weight-8 full-body overrides on anim.prone; clear the channel (null), not near-zero weight, to release it.",

@@ -23,7 +23,7 @@ import QC from "./lib/data/quickchat.yml";
 import C from "./lib/data/combat.yml";
 import SHOP from "./lib/data/shop.yml";
 import { hurt } from "./lib/armor.js";
-import { mrInput, mrRaidInput, mrTick, isRaid, isHub, HUB_PLACE, ROYALE } from "./lib/royale.js"; // METRO ROYALE
+import { mrInput, mrRaidInput, mrTick, isRaid, isHub, HUB_PLACE, ROYALE } from "./lib/royale.js"; // CONFLICT ZONE
 import { skinned } from "./lib/skins.js";
 import { MAPS, MODES, mapOf, mapKey, modeOf, isSolo } from "./lib/match.js";
 import { MUZZLE, TRACER, DUST, STRIKE, SND, GUN_SND, GUN_VOL, GUN_PITCH, GUN_TAIL } from "./lib/fx.js";
@@ -480,7 +480,7 @@ function swapWeapon(ctx) {
   if (ladder(ctx)) return; // ГОНКА: one gun at a time, the ladder picks it
   if (!s.ammo) fullAmmo(s);
   stashAmmo(s);
-  // METRO ROYALE (creator 2026-11-30: «пока я их не найду, или куплю»): in a raid only the gun you carry, nothing to switch to
+  // CONFLICT ZONE (creator 2026-11-30: «пока я их не найду, или куплю»): in a raid only the gun you carry, nothing to switch to
   const list = isRaid(ctx) ? [s.raid?.kit?.gun || "pm"] : kit(ctx) ? ORDER.filter((w) => s.owned.includes(w)) : ORDER; // ЗАКЛАДКА: only what you carry
   if (list.length < 2 && list[0] === s.weapon) return;
   s.weapon = list[(list.indexOf(s.weapon ?? "m4") + 1) % list.length] ?? list[0];
@@ -955,7 +955,7 @@ export function onInput(ctx, input) {
       if (!s.tpv && s.tpose !== "hold") B.Hips = { ...(B.Hips || {}), yaw: -15 }; } } // over the shoulder tpvAim owns Hips/Spine02/Spine01 (this rig has no Spine1/Spine2 bones) // РЕЙД (creator 2026-11-30: «смотрел прямо»): over the shoulder the aiming stance is turned square to the camera; lean sign fixed (creator 2026-11-30: «выглядываю вправо, а персонаж влево»)
   if (input.pressed.console) { s.con = !s.con; if (s.con && !s.conLog?.length) conSay(s, "консоль. введи команду"); }
   if (input.pressed.cmd) { const d = input.actionData?.cmd ?? {}; if (d.close) s.con = false; else runCmd(ctx, d.line); }
-  if (isHub(ctx)) { if (input.pressed.mr) mrInput(ctx, input.actionData?.mr ?? {}, mrHelp(ctx)); return; } // METRO ROYALE bunker: only its menu answers
+  if (isHub(ctx)) { if (input.pressed.mr) mrInput(ctx, input.actionData?.mr ?? {}, mrHelp(ctx)); return; } // CONFLICT ZONE bunker: only its menu answers
   // the main menu: nothing but ИГРАТЬ (Enter) answers until it closes
   if (s.menu !== false) {
     // the menu's pages: ИГРАТЬ → полигон или мультиплеер → режим → карта → В БОЙ (creator's ask)
@@ -986,7 +986,7 @@ export function onInput(ctx, input) {
     if (input.pressed.preload) { const k = input.actionData?.preload?.k; const refs = k === "all" ? [...new Set(Object.values(PRELOAD).flat())] : PRELOAD[k]; if (refs?.length) { ctx.emit("preload", { refs }); s.loaded = { ...(s.loaded ?? {}), ...(k === "all" ? Object.fromEntries(Object.keys(PRELOAD).map((x) => [x, 1])) : { [k]: 1 }) }; ctx.emit("playSound", { clip: "cdn/moodboard-realistic-gritty/sfx-metal-panel-button-press-click.mp3", position: ctx.self.feetPosition, volume: 0.6 }, { audience: { player: ctx.self.id } }); } }
     if (input.pressed.skin) { const d = input.actionData?.skin ?? {}; if (d.w && rankOf(s.xp ?? 0) >= skinRank(RANK_SKINS, d.k)) s.skins = { ...(s.skins ?? {}), [d.w]: d.k ?? null }; }
     if (input.pressed.go && s.sel?.map === "range") goFight(ctx);
-    if (input.pressed.mr) { mrInput(ctx, input.actionData?.mr ?? {}, mrHelp(ctx)); return; } // METRO ROYALE: the window's menu
+    if (input.pressed.mr) { mrInput(ctx, input.actionData?.mr ?? {}, mrHelp(ctx)); return; } // CONFLICT ZONE: the window's menu
     if (s.mrMenu) return; // the menu covers the screen: nothing else answers
     if (input.pressed.holster) { s.knifeOff = !s.knifeOff; ctx.emit("playSound", { clip: KNIFE_SND.swing, position: ctx.self.feetPosition, volume: 0.35, pitch: s.knifeOff ? 0.7 : 1.3 }, { audience: { player: ctx.self.id } }); } // УБРАТЬ / ДОСТАТЬ НОЖ (creator's ask)
     if (input.pressed.tir && s.nearTir && !s.tir) { s.tir = { until: now + TIR.ms, n: 0 }; s.emote = null; ctx.self.anim.emote = null; ctx.emit("playSound", { clip: "cdn/moodboard-realistic-gritty/sfx-metal-panel-button-press-click.mp3", position: ctx.self.feetPosition, volume: 0.7 }, { audience: { player: ctx.self.id } }); }
@@ -995,7 +995,7 @@ export function onInput(ctx, input) {
     return;
   } // the lobby: hands empty, nothing fires
   // USE (E / the on-screen button): held to plant or defuse the bomb
-  if (input.pressed.mr && isRaid(ctx)) { mrRaidInput(ctx, input.actionData?.mr ?? {}, mrHelp(ctx)); return; } // METRO ROYALE: search, take, wear, heal
+  if (input.pressed.mr && isRaid(ctx)) { mrRaidInput(ctx, input.actionData?.mr ?? {}, mrHelp(ctx)); return; } // CONFLICT ZONE: search, take, wear, heal
   if (input.pressed.qchat) quickChat(ctx, input.actionData?.qchat);
   if (input.pressed.mark && !s.dead) placeMark(ctx, input);
   if (input.pressed.use && s.stabTarget && !s.dead && !s.downed && backstab(ctx)) return; // НОЖ СЗАДИ
@@ -1124,7 +1124,7 @@ function quickChat(ctx, d) {
   for (const p of ctx.place.players) if (p.id === ctx.self.id || (s.team && p.state?.team === s.team)) ctx.emit("playSound", { clip: QC_SND, position: ctx.self.feetPosition, volume: 0.5, spatial: false }, { audience: { player: p.id } });
 }
 // ТИР В МЕТРО (creator's pick #2): a toy air rifle at the platform's end; it knocks down targets and nothing else (the lobby stays harmless)
-// METRO ROYALE: the window at the far end of the hall, opposite the tir (creator's ask, 2026-11-30); her picks: the floor box before it
+// CONFLICT ZONE: the window at the far end of the hall, opposite the tir (creator's ask, 2026-11-30); her picks: the floor box before it
 const MR_BOOTH = { x0: 27.6, x1: 32, z: 0, half: 2.2 };
 function goHub(ctx) { const s = ctx.self.state; s.emote = null; ctx.self.anim.emote = null; s.team = null; s.use = false; const r = ctx.cross(ctx.self, "+" + HUB_PLACE); if (!r?.crossed) ctx.log("cross refused", HUB_PLACE, r?.verdict); }
 function mrHelp(ctx) { const s = ctx.self.state, m = g(ctx); return { maxHp: C.hp, goLobby: () => goLobby(ctx), goHub: () => goHub(ctx),
@@ -1343,7 +1343,7 @@ export function update(ctx, dt) {
     m.filmHid = filming;
     if (filming) return;
   }
-  { // METRO ROYALE: third person in the raid: the eye's rifle and arms go, the soldier's own rifle shows in his hands
+  { // CONFLICT ZONE: third person in the raid: the eye's rifle and arms go, the soldier's own rifle shows in his hands
     const tpv = !!(s.raid?.at && !s.scoped && !s.ads && !s.dead && isRaid(ctx)); // ПРИЦЕЛ: first person down the sights (creator 2026-11-30)
     if (!!s.tpv !== tpv) s.tpv = tpv; // camera.js reads it: the eye over the shoulder
     { // ХОДЬБА ЛИЦОМ ВПЕРЁД (creator 2026-11-30: «бежал туда куда ведёт джойстик, а то ... ходит и бегает боком»): over the shoulder the body
@@ -1384,7 +1384,7 @@ export function update(ctx, dt) {
   if (ctx.self.anim.knife && now - (m.knifeSwing ?? 0) > 650) ctx.self.anim.knife = null;
   mortarTick(ctx, s, m, now);
   if (s.tpose !== "hold") { tpGunAnim(ctx, s, m, now); tpvAim(ctx, s, m, now); } // the pack's own reload and fire clips own the arms under the pack stance // the gun's reload and inspect as others (and the shoulder camera) see them
-  mrTick(ctx, now, mrHelp(ctx)); // METRO ROYALE: the raid's clock, loot near you, the exits
+  mrTick(ctx, now, mrHelp(ctx)); // CONFLICT ZONE: the raid's clock, loot near you, the exits
   { // ТЯЖЁЛЫЙ КОМПЛЕКТ ур.6: the sand bomb suit and blast helmet on the soldier while they are worn (bunker: the kit; raid: what you wear)
     const hub = isHub(ctx), raid = isRaid(ctx);
     const suit = hub ? s.mr?.kit?.armor === 6 : raid ? s.mrArmor?.lvl === 6 : false, helm = hub ? s.mr?.kit?.helmet === 6 : raid ? s.mrHelmet?.lvl === 6 : false;
@@ -1458,7 +1458,7 @@ export function update(ctx, dt) {
     // ПАТРОНЫ КОНЧИЛИСЬ (creator, 2026-11-30): a gun with nothing left in mag or pouch hands over to the next one by itself
     if (!inLobby(ctx) && !s.dead && s.weapon && (s.mag ?? 1) <= 0 && (s.reserve ?? 1) <= 0 && !s.reloading) swapWeapon(ctx);
     // the show is the camera's alone: the rifle in my eye and its arms step off screen for those 7 s (creator, 2026-11-30)
-    const show = !!(mv && now - mv.at < 7000) || !!s.tpv; // METRO ROYALE: third person hides them the same way
+    const show = !!(mv && now - mv.at < 7000) || !!s.tpv; // CONFLICT ZONE: third person hides them the same way
     const vmIds = show ? [m.gunId, m.armT, m.handId, m.rArmId, m.magId, m.knifeId].filter(Boolean) : [], vmKey = vmIds.join(",");
     if (show) { for (const id of vmIds) { const o = ctx.getObject(id); if (o && o.visible !== false) o.visible = false; } m.mvpHid = vmKey; } // every frame while it runs: nothing re-shows it
     else if (m.mvpHid) { for (const id of m.mvpHid.split(",")) { const o = ctx.getObject(id); if (o) o.visible = true; } m.mvpHid = null; }

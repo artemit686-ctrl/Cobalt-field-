@@ -1,4 +1,4 @@
-// СТАРАЯ ЗОНА БЛОКАДЫ (Metro Royale, 2026-11-30): ground at y 0 inside every district and exit, rolling waste between,
+// СТАРАЯ ЗОНА БЛОКАДЫ (CONFLICT ZONE, 2026-11-30): ground at y 0 inside every district and exit, rolling waste between,
 // a raised berm under the perimeter wall. Her picks: districts and radii mirror scripts/lib/data/royale.yml map.
 const c01 = (v) => Math.min(1, Math.max(0, v));
 const FLAT = [[0, 0, 48], [0, -100, 32], [95, 0, 40], [-95, 10, 32], [0, 95, 38], [115, -115, 20], [-115, 115, 20], [120, 115, 20], [-130, -60, 12], [130, 40, 12], [-40, 135, 12], [40, -135, 12]];

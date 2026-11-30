@@ -1,4 +1,4 @@
-// METRO ROYALE (creator's ask, 2026-11-30): the black market, the stash, the raid. Runs on the player's own machine
+// CONFLICT ZONE (creator's ask, 2026-11-30): the black market, the stash, the raid. Runs on the player's own machine
 // from scripts/fps.js (onInput → mrInput, update → mrTick). Persistent: player.state.mr. In a raid: player.state.raid.
 // mr = { cash, inv: { "armor:3": 1, "helmet:2": 1, "bag:1": 1, "gun:m4": 1 }, loot: { goldbar: 2 }, kit: { armor, helmet, bag, gun }, raids, outs, last }
 // raid = { at, slots, bag: [{ k } | { g: "armor"|"helmet"|"bag"|"gun", lvl?, w? }], kit, open: id|null }

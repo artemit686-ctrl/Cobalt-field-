@@ -1,4 +1,4 @@
-// METRO ROYALE: what you search in the zone (creator's ask, 2026-11-30). Tag mr-loot + state.kind; scripts/lib/royale.js
+// CONFLICT ZONE: what you search in the zone (creator's ask, 2026-11-30). Tag mr-loot + state.kind; scripts/lib/royale.js
 // rolls its contents the first time someone opens it (royale.yml containers). The map's lanes place these by template.
 const P = (w, h, d) => ({ kind: "box", width: w, height: h, depth: d });
 const wood = { color: "#6b5236", roughness: 0.9, texture: "cdn/texture-weathered-wood-planks.png" };

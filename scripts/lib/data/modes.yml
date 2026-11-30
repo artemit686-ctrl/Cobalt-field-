@@ -8,5 +8,5 @@ tdm1:  { name: 1 НА 1, short: 1×1, teamSize: 1, respawn: true, tickets: 10, r
 tdm20: { name: 20 НА 20, short: 20×20, teamSize: 20, respawn: true, tickets: 80, roundsToWin: 2 }
 # ГОНКА ВООРУЖЕНИЙ (creator 2026-11-29): each kill hands you the next gun on the ladder; the first to score a kill with the last one wins it for the team (her picks: order pistols → heavy)
 gungame: { name: ГОНКА ВООРУЖЕНИЙ, short: ГОНКА, teamSize: 5, respawn: true, tickets: 9999, roundsToWin: 1, ladder: [pm, aps, glock, obrez, mp5, bizon, saiga, val, ak74, m4, pkm, svd, sniper, ksvk] }
-# METRO ROYALE (creator 2026-11-30): one life, a 15-minute raid; raiders are the red side, posted round the map (royale.yml)
-royale: { name: METRO ROYALE, short: РЕЙД, teamSize: 12, respawn: false, tickets: 9999, roundsToWin: 1, raid: true }
+# CONFLICT ZONE (creator 2026-11-30): one life, a 15-minute raid; raiders are the red side, posted round the map (royale.yml)
+royale: { name: CONFLICT ZONE, short: РЕЙД, teamSize: 12, respawn: false, tickets: 9999, roundsToWin: 1, raid: true }

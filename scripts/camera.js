@@ -11,7 +11,7 @@ export function update(ctx, dt) {
   // ТУРНИРНАЯ КАМЕРА (creator's ask, 2026-11-29): on Savi's filming page (state.director) a director cuts between
   // behind fighter A at B, behind B at A, high over the map, and from the side of the duel: a shot each ~6 s
   if (st.director) { director(ctx, dt, c); return }
-  // METRO ROYALE bunker: a still shot of your soldier on his mark, a little off to the side, the menu round him
+  // CONFLICT ZONE bunker: a still shot of your soldier on his mark, a little off to the side, the menu round him
   if (st.hub) { const f = target.feetPosition, eye = { x: f.x + 1.1, y: f.y + 1.35, z: f.z + 3.4 }, aim = { x: f.x + 0.35, y: f.y + 1.0, z: f.z }
     const dx = aim.x - eye.x, dy = aim.y - eye.y, dz = aim.z - eye.z
     ctx.self.feetPosition = eye; ctx.self.fov = c.fov = 50; ctx.self.hideLocalPlayer = false
@@ -79,7 +79,7 @@ export function update(ctx, dt) {
   }
   if (c.dc) { c.dc = null; c.eye = goal }
   const pos = target.feetPosition
-  // METRO ROYALE (creator 2026-11-30: «геймплей режима только от третьего лица»): over the right shoulder in the raid;
+  // CONFLICT ZONE (creator 2026-11-30: «геймплей режима только от третьего лица»): over the right shoulder in the raid;
   // aiming pulls in close, a scope still looks through the glass. Her picks: 2.6 m back, 0.6 m right, 1.25 m when aiming.
   const raidTp = !!st.tpv
   if (raidTp) {

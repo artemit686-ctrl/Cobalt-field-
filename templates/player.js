@@ -6,7 +6,7 @@ export const player = {
   model: "cdn/model-humanoid-spetsnaz-soldier-gas-mask-helmet-tactical-vest.glb", // spetsnaz in a gas mask (creator's ask), rigged with the library clips
   tags: ["player", "soldier"],
   children: [
-    // ТЯЖЁЛЫЙ КОМПЛЕКТ ур.6 (Metro Royale): fps.js shows these when the level-6 vest / helmet is worn
+    // ТЯЖЁЛЫЙ КОМПЛЕКТ ур.6 (CONFLICT ZONE): fps.js shows these when the level-6 vest / helmet is worn
     // a sand bomb suit, one Blender model per bone (art/armor6/build.py); offset re-seats each in its bone's frame
     { id: "a6h", interpolation: null, tags: ["a6h"], visible: false, visibleInFirstPerson: false, castShadow: true, visibleRange: { max: 60 }, attachment: { bone: "Head" }, model: { id: "/cdn/value.075ee7934e3f50aac28fdc4103b0eeb0690b3f8ebc3e7e4c9c8a210f3ac591e8.glb", offset: [0.0, -0.13, 0.0692] } }, // helmet
     { id: "a6-Spine2", tags: ["a6"], visible: false, visibleInFirstPerson: false, castShadow: true, visibleRange: { max: 60 }, attachment: { bone: "Spine2" }, model: { id: "/cdn/value.3341fa49f96c9fa16e111f40a7916c35338215adb8e984d9c8fe78cc24ebc6e4.glb", offset: [0.0, -0.44, 0.0571] } }, // chest

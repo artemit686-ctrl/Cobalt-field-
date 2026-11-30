@@ -11,7 +11,7 @@ import C from "./lib/data/combat.yml";
 import { mapOf, modeOf, seat } from "./lib/match.js";
 import { BOT_MUZZLE as MUZZLE, TRACER, DUST, STRIKE, SND, GUN_SND } from "./lib/fx.js";
 const B0 = C.bot;
-let B = B0; // METRO ROYALE swaps in its easier raider numbers (royale.yml raiderAim) while a raid's bots think
+let B = B0; // CONFLICT ZONE swaps in its easier raider numbers (royale.yml raiderAim) while a raid's bots think
 import ROYALE_D from "./lib/data/royale.yml";
 const B_RAID = { ...B0, ...(ROYALE_D.raiderAim ?? {}) };
 const MUFFLED = "cdn/moodboard-realistic-gritty/sfx-gunshot-heard-through-concrete-wall-muffled-low-thump.mp3";
@@ -104,7 +104,7 @@ function pickGoal(ctx, bot, m, plan, target) {
   if (!best && plan === "advance") best = { x: threat.x * 0.5 + me.x * 0.5, z: threat.z * 0.5 + me.z * 0.5 };
   return best ?? { x: me.x, z: me.z };
 }
-// METRO ROYALE: a raider keeps to his post and wanders a little round it; seen or heard a fight, he plays it like any soldier
+// CONFLICT ZONE: a raider keeps to his post and wanders a little round it; seen or heard a fight, he plays it like any soldier
 // (creator 2026-11-30: «далеко по карте в своих точках, стояли бы на месте, при виде игрока стреляли, сложными не делай»):
 // he stands on his post and never walks off it; seeing you, he turns and shoots from where he stands
 function raidGoal(ctx, bot, m, target, now) {

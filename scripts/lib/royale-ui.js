@@ -1,4 +1,4 @@
-// METRO ROYALE: its screens (creator's ask, 2026-11-30): the window's button in the metro, the mode's main menu
+// CONFLICT ZONE: its screens (creator's ask, 2026-11-30): the window's button in the metro, the mode's main menu
 // (ИГРАТЬ · ЧЁРНЫЙ РЫНОК · СКЛАД), and the raid's HUD (clock, exits, armor, backpack, the search window).
 import R from "./data/royale.yml";
 import { WNAME } from "./extras.js";
@@ -7,7 +7,7 @@ export const ART = { vest: "/cdn/value.a3035644d883572ccdd72f4b0987cdafaca11051f
   maps: { blockade: "/cdn/value.63bfb59d3bc51528a1cdca99c229cec9316e76103d1c291ce5f27377c5b41708.png", arctic: "/cdn/value.fb57154b6a6a56c98fb5a74850150e467d6123a2d8c3edaeeb38a8efdfe73514.png", fogport: "/cdn/value.993c4e63421f3aea6897223f7e901e175a7ea11134d5487f033e9a701b545122.png", sealtown: "/cdn/value.e8a1a54afc13993aafdc83096a7a5dc50f5da1649b0b1026338861a7ba1de08e.png" } };
 const EMBLEM = "/cdn/value.ef071f652a481f08cdedd06d777cce597d677750724ad0f05450ffa0e9f72ff5.png";
 // ЗАСТАВКА (creator 2026-11-30: «сделай такую же загрузку в режим, только своё»): the ride from the metro into the zone,
-// and its first half-second there: dark navy, our emblem, the mode's name, «Запуск Metro Royale…». Only on the way into a raid.
+// and its first half-second there: dark navy, our emblem, the mode's name, «Запуск CONFLICT ZONE…». Only on the way into a raid.
 export function mrSplash(s, now) {
   const r = s.raid; if (!r) return "";
   const t = r.at ? now - r.at : 0; if (r.at && t > 500) return ""; // creator 2026-11-30: «загрузка в рейд такая долгая»: it lifts the moment you stand, no 3 s hold
@@ -18,7 +18,7 @@ export function mrSplash(s, now) {
       <div style="width:2px;height:min(110px,20vh);background:linear-gradient(transparent,#c8a24a,transparent)"></div>
       <div style="text-align:left"><div style="font-size:min(46px,8vh);font-weight:900;letter-spacing:6px;color:#e8a23a;line-height:1">METRO</div><div style="font-size:min(46px,8vh);font-weight:900;letter-spacing:6px;color:#efe6d2;line-height:1">ROYALE</div><div style="font-size:min(12px,2.2vh);letter-spacing:5px;color:#8a93a8;margin-top:6px">COBALT FIELD</div></div>
     </div>
-    <div style="position:absolute;bottom:18vh;font-size:min(15px,2.8vh);color:#9aa3b8;letter-spacing:1px">Запуск Metro Royale<span style="animation:mrdots 1.2s steps(4) infinite;display:inline-block;width:1.2em;overflow:hidden;vertical-align:bottom;white-space:nowrap">...</span></div>
+    <div style="position:absolute;bottom:18vh;font-size:min(15px,2.8vh);color:#9aa3b8;letter-spacing:1px">Запуск CONFLICT ZONE<span style="animation:mrdots 1.2s steps(4) infinite;display:inline-block;width:1.2em;overflow:hidden;vertical-align:bottom;white-space:nowrap">...</span></div>
     <div style="position:absolute;bottom:7vh;text-align:center;font-size:min(10px,1.9vh);color:#4a5268;line-height:1.6">© 2026 COBALT FIELD · tenebris_1. ВСЕ ПРАВА ЗАЩИЩЕНЫ<br>СТАРАЯ ЗОНА БЛОКАДЫ · ${R.raidSec / 60} МИНУТ · ${R.map.exits.length} ВЫХОДА</div>
     <style>@keyframes mrdots{from{width:0}to{width:1.2em}}</style></div>`;
 }
@@ -46,7 +46,7 @@ const btn = (on, txt, extra = "", style = "") => `<button ${on} ${extra} style="
 // the window in the metro: walk up to it and a button says what it is
 export function mrBooth(s) {
   if (!s.nearMR || s.mrMenu) return "";
-  return btn(act({ op: "hub" }), `<div style="font-size:11px;letter-spacing:4px;color:${DIM}">ОКНО</div><div style="font-size:19px;letter-spacing:3px;color:${ACC}">☢ METRO ROYALE</div>`, "", `position:absolute;left:50%;top:64%;transform:translateX(-50%);background:#16130ee8;border:2px solid ${ACC};color:${INK};padding:8px 22px;border-radius:4px;box-shadow:0 0 18px #e8a23a44`);
+  return btn(act({ op: "hub" }), `<div style="font-size:11px;letter-spacing:4px;color:${DIM}">ОКНО</div><div style="font-size:19px;letter-spacing:3px;color:${ACC}">☢ CONFLICT ZONE</div>`, "", `position:absolute;left:50%;top:64%;transform:translateX(-50%);background:#16130ee8;border:2px solid ${ACC};color:${INK};padding:8px 22px;border-radius:4px;box-shadow:0 0 18px #e8a23a44`);
 }
 
 // the mode's main menu: a full screen over the metro
@@ -55,7 +55,7 @@ export function mrMenu(s) {
   let h = `<div data-interactive style="pointer-events:auto;position:fixed;inset:0;z-index:20;background:${BG};color:${INK};font-family:inherit;display:flex;flex-direction:column;overflow:hidden">`;
   // the strip on top: name, tabs, cash, close
   h += `<div style="display:flex;align-items:center;gap:6px;padding:8px 14px;border-bottom:2px solid ${LINE};background:#0d0c0a;flex-wrap:wrap">
-    <div style="font-size:min(22px,4vh);font-weight:900;letter-spacing:4px;color:${ACC};margin-right:12px">METRO ROYALE</div>`;
+    <div style="font-size:min(22px,4vh);font-weight:900;letter-spacing:4px;color:${ACC};margin-right:12px">CONFLICT ZONE</div>`;
   for (const [k, t] of [["play", "ИГРАТЬ"], ["market", "ЧЁРНЫЙ РЫНОК"], ["stash", "СКЛАД"]]) h += btn(act({ op: "menu", tab: k }), t, "", `background:${tab === k ? ACC : "transparent"};color:${tab === k ? "#14110b" : INK};border:1px solid ${tab === k ? ACC : LINE};padding:6px 12px;font-size:13px;border-radius:3px`);
   h += `<div style="flex:1"></div><div style="font-size:min(20px,3.6vh);font-weight:900;color:${CASH};letter-spacing:1px">${MC}${money(mr.cash)}</div>`;
   h += btn(act({ op: "menu", open: false }), "✕", "", `margin-left:10px;background:#2a241a;border:1px solid ${LINE};color:${INK};padding:5px 12px;font-size:16px;border-radius:3px`) + `</div>`;
@@ -182,7 +182,7 @@ export function mrHub(s, team = [], metro = []) {
   }
   // top strip
   h += `<div data-interactive style="pointer-events:auto;position:absolute;left:0;right:0;top:0;display:flex;align-items:center;gap:6px;padding:7px 14px;background:linear-gradient(#000d,#0000)">
-    <div style="font-size:min(22px,4vh);font-weight:900;letter-spacing:4px;color:${ACC};margin-right:10px">METRO ROYALE</div>`;
+    <div style="font-size:min(22px,4vh);font-weight:900;letter-spacing:4px;color:${ACC};margin-right:10px">CONFLICT ZONE</div>`;
   for (const [k, t] of [["play", "ЗОНЫ"], ["market", "ЧЁРНЫЙ РЫНОК"], ["stash", "СКЛАД"]]) h += btn(act({ op: "menu", tab: k }), t, "", `background:${tab === k ? ACC : "#0008"};color:${tab === k ? "#14110b" : INK};border:1px solid ${tab === k ? ACC : LINE};padding:6px 12px;font-size:12px;border-radius:3px;text-shadow:none`);
   h += `<div style="flex:1"></div><div style="font-size:min(20px,3.6vh);font-weight:900;color:${CASH};text-align:right;line-height:1"><div style="font-size:9px;letter-spacing:3px;color:${DIM};font-weight:700">МЕТРОВАЛЮТА</div>${MC}${money(mr.cash)}</div>`;
   h += btn(act({ op: "leave" }), "⟵ В МЕТРО", "", `margin-left:10px;margin-right:46px;background:#2a241acc;border:1px solid ${LINE};color:${INK};padding:6px 12px;font-size:12px;border-radius:3px`) + `</div>`;

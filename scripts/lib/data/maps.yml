@@ -49,7 +49,7 @@ train:
 royale:
   name: СТАРАЯ ЗОНА БЛОКАДЫ
   ready: true
-  hidden: true     # Metro Royale's raid: opened from the METRO ROYALE window in the metro, never the board
+  hidden: true     # CONFLICT ZONE's raid: opened from the CONFLICT ZONE window in the metro, never the board
   raid: true
   blurb: заброшенный городок за стеной блокады, пасмурный вечер
   spawns: { blue: { x: -130, z: -60 }, red: { x: 0, z: 0 } }
