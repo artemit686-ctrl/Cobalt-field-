@@ -1446,7 +1446,7 @@ export function update(ctx, dt) {
   }
   // death and the quick way back
   if (!s.dead && (s.hp ?? C.hp) <= 0) {
-    s.streak = 0; s.stabTarget = null; s.use = false; s.dead = true; s.deaths = (s.deaths ?? 0) + 1; s.killedBy = s.lastBy ?? null; s.deadAt = now; s.ads = false; s.reloading = false;
+    s.streak = 0; s.mortar = false; s.stabTarget = null; s.use = false; s.dead = true; s.deaths = (s.deaths ?? 0) + 1; s.killedBy = s.lastBy ?? null; s.deadAt = now; s.ads = false; s.reloading = false;
     m.adsOn = false;
     if (!ladder(ctx) && !String(ctx.place.mintedFrom ?? ctx.place.id ?? "").startsWith("range")) dropWeapon(ctx, ctx.self.feetPosition, s.weapon, s.mag, s.reserve); // ДРОП: the gun falls where you fall
     // ПОВТОР УБИЙСТВА: after the fall, the last seconds again over the killer's shoulder, looking at you
