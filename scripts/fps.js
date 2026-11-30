@@ -2,7 +2,7 @@ import PRELOAD from "./lib/data/preload.yml"; // ЗАГРУЗКА: what the lobb
 import { XP, RANKS, rankOf, skinRank } from "./lib/ranks.js";
 import { SKIN_ORDER as RANK_SKINS } from "./lib/skins.js";
 import { knock, standUp, pushOf } from "./lib/ragdoll.js";
-import { holdBones, showWeapon, GUN_AT, GUN_BONE, M4_MODEL, M4_MAG, gunChild, handReach, handsFor } from "./lib/hold.js";
+import { holdBones, showWeapon, GUN_AT, GUN_BONE, HUB_GUN, M4_MODEL, M4_MAG, gunChild, handReach, handsFor } from "./lib/hold.js";
 import { POSES, POSE_WORDS } from "./console-bot.js";
 // The soldier you are: the rifle on your eye (hip, red-dot ADS, recoil spring, sway, bob, reload dip),
 // hitscan from the eye, health, regen, death and a respawn inside a second at your team's safe ground.
@@ -1338,8 +1338,8 @@ export function update(ctx, dt) {
     if (ctx.self.ragdoll) { ctx.self.ragdoll = null; m.hubArmed = false; } // back from a lost raid: on his feet, not lying on the mark
     // СТОЙКА В БУНКЕРЕ (creator 2026-11-30: «нормальную стойку, оружие в руках, как на скриншотах»): the rifle at low ready across his chest
     const tg = ctx.getObject(ctx.self.id + "/gun");
-    if (tg && (!m.hubArmed || !tg.attachment)) { m.hubArmed = true; /* a session armed before the chest-bone hold re-arms once */ const w = s.mr?.kit?.gun && !["pm", "glock"].includes(s.mr.kit.gun) ? s.mr.kit.gun : "m4";
-      showWeapon(ctx, ctx.self.id, w, null); tg.attachment = GUN_BONE.attachment; tg.feetPosition = GUN_BONE.feetPosition; tg.rotation = GUN_BONE.rotation; tg.visible = true; // rides the chest bone: sways with him (creator 2026-11-30)
+    if (tg && (!m.hubArmed || !tg.attachment || m.hubGunV !== 2)) { m.hubGunV = 2; m.hubArmed = true; /* a session armed before the chest-bone hold re-arms once */ const w = s.mr?.kit?.gun && !["pm", "glock"].includes(s.mr.kit.gun) ? s.mr.kit.gun : "m4";
+      showWeapon(ctx, ctx.self.id, w, null); tg.attachment = HUB_GUN.attachment; tg.feetPosition = HUB_GUN.feetPosition; tg.rotation = HUB_GUN.rotation; tg.visible = true; // rides the chest bone: sways with him (creator 2026-11-30)
       ctx.self.bones = holdBones(ctx.self.id, {}, w); ctx.self.anim.emote = null; m.tpWeapon = null; }
     { const yw = 180 + (s.hubYaw ?? 0); if (m.hubYawShown !== yw) { m.hubYawShown = yw; ctx.self.rotation = { yaw: yw }; } } // ⟲ the drag in the bunker turns him
     if (!ctx.self.anim.hubPose) ctx.self.anim.hubPose = { clip: "cdn/clip-idle-loop.glb", loop: "loop", weight: 6, blendIn: 0.3 }; // a calm stand over the aiming idle: square to the camera, not bladed
