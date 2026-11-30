@@ -1324,6 +1324,14 @@ export function update(ctx, dt) {
           if (tg) { tg.feetPosition = G.feetPosition; tg.rotation = G.rotation; }
           const b = ctx.self.bones; if (b && !tpv) { const st = stanceFor(s.weapon); for (const k of ["Hips", "Spine2"]) if (b[k]) b[k] = { ...b[k], yaw: hold === "run" ? 0 : (st[k]?.yaw ?? 0) }; } }
       }
+      { // НОГИ ПОД СОБОЙ (creator 2026-11-30: «кривые, ноги в стороны»): on the move the authored gait owns the legs: the weapon stance's
+        // splayed thighs (UpLeg roll ±3..8) and bladed hips (yaw −10..−28) go to zero so feet track under the hips, knees along the travel;
+        // standing still, each gun's own stance comes back
+        const gm = tpv && walking, b = ctx.self.bones;
+        if (b && gm !== !!m.gaitLegs) { m.gaitLegs = gm; const st = stanceFor(s.weapon);
+          for (const k of ["LeftUpLeg", "RightUpLeg", "Hips", "Spine2"]) { const q = b[k] ?? b["mixamorig:" + k] ? (b[k] ? k : "mixamorig:" + k) : null; if (!q) continue;
+            b[q] = gm ? { ...b[q], roll: 0, pitch: 0, yaw: 0 } : { ...b[q], roll: st[k]?.roll ?? 0, pitch: st[k]?.pitch ?? (b[q].pitch ?? 0), yaw: st[k]?.yaw ?? 0 }; } }
+      }
       const rev = !!(tpv && back); // legs step backwards while backing up, not a moonwalk
       void rev; // the reversed-legs write left the walk clip at full weight while standing: removed
       if (s.turnTo !== want && (s.turnTo === "camera" || s.turnTo === "movement" || s.turnTo == null)) s.turnTo = want;
