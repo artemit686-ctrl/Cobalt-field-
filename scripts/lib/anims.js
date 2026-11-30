@@ -94,3 +94,19 @@ export const PRONE = { pace: 0, clip: { duration: PR, tracks: {
   LeftLeg: { pitch: keys(PR, PN, () => 6) }, RightLeg: { pitch: keys(PR, PN, () => 6) },
   LeftFoot: { pitch: keys(PR, PN, () => 50) }, RightFoot: { pitch: keys(PR, PN, () => 50) },
 } } };
+
+// ПОЛЗАНИЕ (creator 2026-11-30 «анимацию ползания сделай»): the PRONE body with the legs working: one knee at a time swings out
+// to the side and draws up toward the chest, the other pushes straight; the pelvis rolls onto the pushing side (her picks)
+const CR = 1.3, CN = 16;
+const pull = (p) => bump(p, 0.25, 0.3);
+export const PRONE_CRAWL = { pace: 0.9, clip: { duration: CR, tracks: {
+  Hips: { pitch: keys(CR, CN, () => 86), y: keys(CR, CN, (p) => -82 + 0.8 * Math.abs(Math.sin(TAU * p))), roll: keys(CR, CN, (p) => 6 * Math.sin(TAU * p)), yaw: keys(CR, CN, (p) => 4 * Math.sin(TAU * p)) },
+  Spine: { pitch: keys(CR, CN, () => -10), yaw: keys(CR, CN, (p) => -3 * Math.sin(TAU * p)) },
+  Spine01: { pitch: keys(CR, CN, () => -14), yaw: keys(CR, CN, (p) => -2 * Math.sin(TAU * p)) },
+  Spine02: { pitch: keys(CR, CN, () => -10) },
+  Head: { pitch: keys(CR, CN, () => -28) },
+  LeftUpLeg: { pitch: keys(CR, CN, (p) => 2 - 22 * pull(p)), roll: keys(CR, CN, (p) => -7 - 30 * pull(p)) },
+  RightUpLeg: { pitch: keys(CR, CN, (p) => 2 - 22 * pull((p + 0.5) % 1)), roll: keys(CR, CN, (p) => 7 + 30 * pull((p + 0.5) % 1)) },
+  LeftLeg: { pitch: keys(CR, CN, (p) => 6 + 70 * pull(p)) }, RightLeg: { pitch: keys(CR, CN, (p) => 6 + 70 * pull((p + 0.5) % 1)) },
+  LeftFoot: { pitch: keys(CR, CN, (p) => 50 - 25 * pull(p)) }, RightFoot: { pitch: keys(CR, CN, (p) => 50 - 25 * pull((p + 0.5) % 1)) },
+} } };
