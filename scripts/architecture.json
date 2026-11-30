@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "basedOnSpecVersion": 1146,
-  "updatedAt": "2026-11-30T16:38:51.634Z",
+  "basedOnSpecVersion": 1153,
+  "updatedAt": "2026-11-30T17:01:29.599Z",
   "summary": "Cobalt Field is a first-person team shooter built around a shared metro lobby, shared combat maps, ephemeral solo bot arenas and a firing range. scripts/fps.js owns player combat, movement and travel; scripts/referee.js and scripts/bots.js run matches, while Metro Royale links a party-shared bunker and raid to each player's market account.",
   "scriptPaths": [],
   "places": [
@@ -12,7 +12,7 @@
     "places/train/ and places/train-solo/ (ПОЕЗД) - six-car train, platform and tunnel across cells/*; train sim runs alongside referee.",
     "places/range-solo/ (СТРЕЛЬБИЩЕ) - firing range with target lines, dynamic props and local duel scoreboard; terrain uses scripts/terrain-range.js.",
     "places/lobby/ - shared Cobalt metro; platforms, trains, board, benches, tir and Royale booth span cells/*; sim.js owns trains, boarding and weekly/tir records.",
-    "places/royale-hub/ and places/royale-solo/ (СТАРАЯ ЗОНА БЛОКАДЫ) - party instances, bunker menu/plinth and ephemeral raid with districts, loot, raiders and exits across cells/*; terrain spans raid cells."
+    "places/royale-hub/ and places/royale-solo/ (СТАРАЯ ЗОНА БЛОКАДЫ) - party instances (solo when alone), bunker menu/plinth and raid with districts, loot, raiders and exits across cells/*; terrain spans raid cells."
   ],
   "roots": [
     "world.config.yaml - multiplayer entry at lobby, camera/player templates, arrival behavior, UI theme and configured actions/axes, including prone on z.",
@@ -65,8 +65,8 @@
     "accepted partyAdd → royale.js mrTick sees the lobby player share a party with a player at royale-hub, then h.goHub brings them into the bunker; bunker invite emits openInvite to the current player.",
     "royale.js goRaid writes player.state.raidGo and moves bought supplies into raid.sup; hub peers observe the stamp for six seconds and follow into party-shared royale-solo; raid entry equips kit and starts clocks.",
     "royale.js searches tagged mr-loot objects or dead tagged bots within lootReach; first open rolls object.state.items from containersSolo in solo raids or regular containers otherwise; mrRaidInput transfers loot to kit/backpack.",
-    "fps.js tpose='hold' selects the pack combat pose; when active, pack reload/fire clips own the arms and fps.js skips competing tpGunAnim/tpvAim plus gun-hold/gait bone posing; firing/damage → armor.js hurt → target hp/armor durability.",
-    "combat damage paths → scripts/lib/armor.js hurt → target hp plus mrArmor/mrHelmet durability; fps.js, bots and referee share hit/death flow; scripts/lib/royale-ui.js mrSplash fades out 500 ms after raid.at."
+    "fps.js tpose='hold' selects the pack combat pose; active pack reload/fire clips own the arms and fps.js suppresses competing tpGunAnim/tpvAim plus legacy gun-hold/gait bone posing; firing/damage → armor.js hurt → target hp/armor durability.",
+    "combat damage paths → scripts/lib/armor.js hurt → target hp plus mrArmor/mrHelmet durability; scripts/ui.js WH fighter marker reads displayName from ctx.place.players and shows it above the fighter; scripts/lib/royale-ui.js mrSplash fades out 500 ms after raid.at."
   ],
   "behaviorFamilies": [
     "scripts/lib/anims.js - authored idle, walk/back, run/back, sprint, crouch-walk and turn-step clips; humanoid-locomotion selects by fighter speed, movement direction, crouch and turn; walk/run/sprint use compact steps.",
@@ -74,9 +74,9 @@
     "scripts/lib/anims.js JUMP and scripts/humanoid-locomotion.js - fighter-only airborne clip tucks legs while leaving arms/rifle pose intact; fall channel changes only on takeoff/landing.",
     "scripts/humanoid-locomotion.js and scripts/fps.js - shared fighter gait/facing and crouch/prone poses; locomotion returns for tpose=true and hold outside lobby/hub, but leaves gait running for hold in lobby/hub.",
     "scripts/humanoid-locomotion.js - camera-steered turns ease body rotation with speed dependent caps and reduced Spine/Spine1 yaw; idle turn-step activation ignores small twists to avoid flicker.",
-    "scripts/fps.js - Basic Shooter Pack GLBs (idle, forward/back walk/run, left/right strafe, jump, reload, fire) drive held-weapon combat stance; pack reload/fire own arms during tpose='hold', while fps.js suppresses competing third-person gun animation/aim and hold-bone posing.",
+    "scripts/fps.js - Basic Shooter Pack GLBs (idle, forward/back walk/run, left/right strafe, jump, reload, fire) drive held-weapon combat stance; on entering hold, clears legacy body-bone stance leftovers and avoids the old hip-yaw and hand-restoration writers so the pack pose faces forward.",
     "scripts/gen/royale-c.js, royale-mr-out.js and royale-mr-d.js - procedural Old Blockade town, outskirts/perimeter and raid districts/inserts; scene params.kind selects geometry/collider.",
-    "scripts/terrain-royale.js and scripts/lib/data/royale.yml - shared terrain districts/berm and raid inserts/exits/posts; keep terrain locations aligned with the raid data map; scripts/lib/hold.js aligns third-person stances and back-slung weapon."
+    "scripts/terrain-royale.js and scripts/lib/data/royale.yml - shared terrain districts/berm and raid inserts/exits/posts; keep terrain locations aligned with the raid data map; scripts/lib/hold.js aligns third-person stances and back-slung weapon models."
   ],
   "probableOrphans": [
     "scripts/gen/rifle.js - procedural third-person rifle geometry has no active caller; player/bot children use authored weapon models.",
@@ -89,8 +89,8 @@
     "Both Royale places use party instances (solo when alone), up to four; bunker squad ordering/slots and the six-second raidGo follow stamp connect invitation, hub and raid transitions.",
     "royale.yml coordinates raid positions, posts, loot/gear/supplies, timers and lootReach; solo containers use containersSolo while non-solo uses containers. terrain-royale.js keeps districts/exits at y=0 with berm under perimeter.",
     "scripts/lib/anims.js gait pace is metres per second; humanoid-locomotion selects clips and owns crouch offsets. PRONE/PRONE_CRAWL are weight-8 full-body overrides on anim.prone; clear the channel (null), not near-zero weight, to release it.",
-    "fps.js tpose='hold' selects the pack combat animation. Under it, skip tpGunAnim/tpvAim and the third-person gun-hold/gait bone pose writes; keep the later camera, raid clock, worn suit and bag updates running (they must not be bypassed by an early return).",
-    "templates/player.js chest gun transform and scripts/lib/hold.js GUN_BONE must stay aligned (Spine2, yaw 171.6°, pitch 1.5°); gunPos adds weapon offsets, with KSVK x=-0.28 and z=+0.16. KSVK hold has torso yaw 13°/pitch 24° with Neck/Head counterpose."
+    "fps.js tpose='hold' selects the pack combat animation; entering it clears bones to an empty object and resets lookShown. Keep legacy Hips/look and periodic handChk/holdBones writes gated off during hold, or they overwrite the forward-facing pack stance; later camera, raid clock, worn suit and bag updates still run.",
+    "templates/player.js chest gun transform and scripts/lib/hold.js GUN_BONE must stay aligned (Spine2, yaw 171.6°, pitch 1.5°); gunPos adds weapon offsets, with KSVK x=-0.28 and z=+0.16. KSVK hold has torso yaw 13°/pitch 24° with Neck/Head compensation."
   ],
-  "basedOnManifest": "d37d84653ad5fd2777a3a83174bee9b271299a59f573a311e171100b1e7441a0"
+  "basedOnManifest": "d12eb9a6c5607316f2d224bb8cb4e75f9ad106d96c0757373b05ea1278940179"
 }
