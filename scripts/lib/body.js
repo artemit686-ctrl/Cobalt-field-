@@ -4,3 +4,9 @@ export const SPETSNAZ = "cdn/model-humanoid-spetsnaz-soldier-gas-mask-helmet-tac
 export const HEAVY = "/cdn/model-humanoid-heavy-ct-agent-green-armor-zxiesuwz.glb";
 const KEEP = new Set(["lobby", "royale-hub", "royale-solo"]);
 export const bodyFor = (ctx) => KEEP.has(String(ctx.place.mintedFrom ?? ctx.place.id ?? "")) ? SPETSNAZ : HEAVY;
+// БОЕЦ ЗОНЫ КОНФЛИКТА (creator 2026-11-30: «в этом режиме удали эту модель, сделай мужика в штанах, куртке, перчатках, балаклаве и очках»):
+// players in the bunker and the raid wear art/cz-soldier/build.py; raiders (bots) keep the spetsnaz
+export const CZ = "/cdn/value.787bb2935cd82fddb237e0b5f2c59a8615e71b85ea6f3263b9dcf621e73053fc.glb";
+const CZ_PLACES = new Set(["royale-hub", "royale-solo"]);
+export const isCZ = (ctx) => CZ_PLACES.has(String(ctx.place.mintedFrom ?? ctx.place.id ?? ""));
+export const playerBody = (ctx) => (isCZ(ctx) ? { id: CZ, forward: "+z" } : bodyFor(ctx));

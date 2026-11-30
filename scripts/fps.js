@@ -33,7 +33,7 @@ const SP_SQUARE = {}; // 2026-11-30: per-clip squaring measured on the heavy CT 
 const SP_FACE = 0; // creator 2026-11-30 «почему я опять боком»: the pack's aiming idle blades him ~35° right of the look; standing, the body turns that much left so chest and barrel face the crosshair (her pick, eased; walking keeps the plain heading)
 export const ears = { mrGift: (ctx, g) => mrGift(ctx, g) }; // ТРЕЙД: a squadmate's cash arrives here
 import { skinned } from "./lib/skins.js";
-import { bodyFor, SPETSNAZ } from "./lib/body.js";
+import { bodyFor, SPETSNAZ, playerBody, isCZ } from "./lib/body.js";
 import { PRONE_CRAWL } from "./lib/anims.js";
 import { MAPS, MODES, mapOf, mapKey, modeOf, isSolo } from "./lib/match.js";
 import { MUZZLE, TRACER, DUST, STRIKE, SND, GUN_SND, GUN_VOL, GUN_PITCH, GUN_TAIL } from "./lib/fx.js";
@@ -797,8 +797,8 @@ const VM_KICK = { m4: { push: 1, flip: 1, snap: 1 }, ak74: { push: 1.2, flip: 1.
   pkm: { push: 1.3, flip: 0.9, snap: 0.85 }, obrez: { push: 2.4, flip: 2.2, snap: 0.6 }, ksvk: { push: 1.6, flip: 1.4, snap: 0.6 }, val: { push: 0.8, flip: 0.85, snap: 1.2 }, aps: { push: 0.7, flip: 1.8, snap: 1.3 }, bizon: { push: 0.6, flip: 0.65, snap: 1.4 }, svd: { push: 1.4, flip: 1.3, snap: 0.7 } };
 const BACK_GUN = { feetPosition: { x: 0, y: -0.05, z: -0.24 }, rotation: { yaw: 90, pitch: -55, roll: 0 } }; // her pick, tuned on a range dummy
 // the spetsnaz (CONFLICT ZONE) wears it at a flatter slant, stock over the right shoulder, muzzle down to the left hip (creator 2026-11-30 «и на спине тоже»; fitted on her body in the raid)
-const backRot = (ctx) => (bodyFor(ctx) === SPETSNAZ ? { yaw: 90, pitch: -40, roll: 0 } : BACK_GUN.rotation);
-const backPos = (ctx) => (bodyFor(ctx) === SPETSNAZ ? { x: 0, y: 0, z: -0.58 } : BACK_GUN.feetPosition); // creator 2026-11-30 «на спине тоже»: out over the backpack, muzzle above the shoulder (her pick, tried on the twin)
+const backRot = (ctx) => (bodyFor(ctx) === SPETSNAZ || isCZ(ctx) ? { yaw: 90, pitch: -40, roll: 0 } : BACK_GUN.rotation);
+const backPos = (ctx) => (bodyFor(ctx) === SPETSNAZ || isCZ(ctx) ? { x: 0, y: 0, z: -0.58 } : BACK_GUN.feetPosition); // creator 2026-11-30 «на спине тоже»: out over the backpack, muzzle above the shoulder (her pick, tried on the twin)
 const ORDER = ["m4", "ak74", "val", "bizon", "svd", "aps", "mp5", "saiga", "pm", "glock", "sniper", "pkm", "obrez", "ksvk"];
 const SCOPED = (w) => w === "sniper" || w === "ksvk"; // the guns that look through glass (КСВК: creator's new guns, 2026-11-29)
 const REST = { gx: 0, gy: 0, gz: 0, yaw: 0, pitch: 0, roll: 0, hx: 0, hy: 0, hz: 0, mx: 0, my: 0, mz: 0, mr: 0, mp: 0, mv: true };
@@ -1357,7 +1357,7 @@ function strike(ctx, s, m, W, ray, dir, ign, sniper, now, first, pass = null) {
 export function update(ctx, dt) {
   const s = ctx.self.state, m = g(ctx), now = ctx.now(), P = ctx.place.state;
   if (!ctx.self.isLocal) return;
-  { const want = bodyFor(ctx), mdl = ctx.self.model, cur = typeof mdl === "string" ? mdl : mdl?.id; if (cur !== want && !s.benchModel) ctx.self.model = want; } // ТЕЛО: heavy agent in fights, spetsnaz in metro + CONFLICT ZONE
+  { const want = playerBody(ctx), wid = typeof want === "string" ? want : want.id, mdl = ctx.self.model, cur = typeof mdl === "string" ? mdl : mdl?.id; if (cur !== wid && !s.benchModel) ctx.self.model = want; } // CONFLICT ZONE: the balaclava soldier (lib/body.js) // ТЕЛО: heavy agent in fights, spetsnaz in metro + CONFLICT ZONE
   // T-ПОЗА (creator 2026-11-30 «убери с рук и спины оружие, и поставь персонажа в Т образную форму»): state.tpose holds the bind pose, no guns, until cleared
   if (s.tpose === true) { if (!m.tposed) { m.tposed = true; for (const k of ["gun", "backgun"]) { const o = ctx.getObject(ctx.self.id + "/" + k); if (o) o.visible = false; } for (const k of Object.keys(ctx.self.anim ?? {})) ctx.self.anim[k] = null; for (const k of Object.keys(ctx.self.bones ?? {})) ctx.self.bones[k] = { pitch: 0, yaw: 0, roll: 0 }; } return; }
   if (m.tposed) { m.tposed = false; m.gunHold = null; m.gunHoldW = null; for (const k of ["gun", "backgun"]) { const o = ctx.getObject(ctx.self.id + "/" + k); if (o) o.visible = true; } }
