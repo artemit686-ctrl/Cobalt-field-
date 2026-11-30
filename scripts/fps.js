@@ -5,6 +5,7 @@ import { knock, standUp, pushOf } from "./lib/ragdoll.js";
 import { stanceFor, RUN_GUN, RUN_AIM, TPV_BLADE, AIM } from "./lib/hold.js";
 // ЛЁЖА: the chest lies tilted ~58° forward, so the rifle is pitched back up by that much to lie level ahead, hands on it, not stabbed into the ground (creator 2026-11-30 screenshot)
 const PRONE_GUN = { feetPosition: { x: 0.08, y: 0.06, z: 0.3 }, rotation: { yaw: 171.6, pitch: 1.5 + 58, roll: 0 } };
+const FBX_IDLE = "cdn/clip-rifle-aiming-idle-0c6537e9-loop.glb", FBX_FIRE = "cdn/clip-firing-rifle-5846b3f0.glb"; // the creator's own Mixamo takes
 import { holdBones, showWeapon, GUN_AT, GUN_BONE, HUB_GUN, M4_MODEL, M4_MAG, gunChild, handReach, handsFor, SNIPER_TP, AK_TP, LONG_TP, PISTOL_TP, gunPos, gunRot } from "./lib/hold.js";
 import { POSES, POSE_WORDS } from "./console-bot.js";
 // The soldier you are: the rifle on your eye (hip, red-dot ADS, recoil spring, sway, bob, reload dip),
@@ -1308,14 +1309,17 @@ export function update(ctx, dt) {
   if (s.tpose === true) { if (!m.tposed) { m.tposed = true; for (const k of ["gun", "backgun"]) { const o = ctx.getObject(ctx.self.id + "/" + k); if (o) o.visible = false; } for (const k of Object.keys(ctx.self.anim ?? {})) ctx.self.anim[k] = null; for (const k of Object.keys(ctx.self.bones ?? {})) ctx.self.bones[k] = { pitch: 0, yaw: 0, roll: 0 }; } return; }
   if (m.tposed) { m.tposed = false; m.gunHold = null; m.gunHoldW = null; for (const k of ["gun", "backgun"]) { const o = ctx.getObject(ctx.self.id + "/" + k); if (o) o.visible = true; } }
   // «сделай руки так, будто он держит оружие»: state.tpose = "hold" keeps the full gun stance, the guns hidden
-  if (s.tpose === "hold") { if (m.holdPosed !== s.weapon) { m.holdPosed = s.weapon; // «главное прямо и ровно»: torso square and upright, hands on the hidden gun's grips, gun level on the chest
-      for (const k of ["gun", "backgun"]) { const o = ctx.getObject(ctx.self.id + "/" + k); if (o) o.visible = false; }
-      const tg = ctx.getObject(ctx.self.id + "/gun"); if (tg) tg.rotation = { ...GUN_BONE.rotation };
+  if (s.tpose === "hold") { // БОЕВАЯ СТОЙКА ИЗ FBX (creator 2026-11-30: «первый файл, боевая стойка, второй файл стрельба»): his own Mixamo takes, the rifle in the right hand
+    const tg = ctx.getObject(ctx.self.id + "/gun");
+    if (m.holdPosed !== "fbx") { m.holdPosed = "fbx"; ctx.self.bones = null;
       for (const k of Object.keys(ctx.self.anim ?? {})) ctx.self.anim[k] = null;
-      const Z = { pitch: 0, yaw: 0, roll: 0 }, straight = {}; for (const pre of ["", "mixamorig:"]) for (const b of ["Hips", "Spine", "Spine1", "Spine2", "Neck", "Head", "LeftUpLeg", "RightUpLeg", "LeftLeg", "RightLeg"]) straight[pre + b] = { ...Z };
-      ctx.self.bones = holdBones(ctx.self.id, straight, s.weapon); }
+      const bg = ctx.getObject(ctx.self.id + "/backgun"); if (bg) bg.visible = false;
+      if (tg) { tg.attachment = { bone: "RightHand" }; tg.feetPosition = { x: 0, y: 0.08, z: 0.03 }; tg.rotation = { yaw: 0, pitch: 90, roll: 0 }; tg.visible = true; }
+      ctx.self.anim.fbxIdle = { clip: FBX_IDLE, loop: "loop", weight: 1, blendIn: 0.2 }; }
+    const firing = ctx.now() < (m.nextShotAt ?? 0) + 250;
+    if (firing !== !!m.fbxFiring) { m.fbxFiring = firing; ctx.self.anim.fbxFire = firing ? { clip: FBX_FIRE, loop: "loop", weight: 4, blendIn: 0.05 } : null; }
     return; }
-  if (m.holdPosed) { m.holdPosed = null; m.gunHold = null; m.gunHoldW = null; for (const k of ["gun", "backgun"]) { const o = ctx.getObject(ctx.self.id + "/" + k); if (o) o.visible = true; } }
+  if (m.holdPosed) { m.holdPosed = null; m.fbxFiring = false; m.gunHold = null; m.gunHoldW = null; ctx.self.anim.fbxIdle = null; ctx.self.anim.fbxFire = null; const tg = ctx.getObject(ctx.self.id + "/gun"); if (tg) tg.attachment = { ...GUN_BONE.attachment }; for (const k of ["gun", "backgun"]) { const o = ctx.getObject(ctx.self.id + "/" + k); if (o) o.visible = true; } }
   // ТРЕЙЛЕР: while Savi's film camera flies (state.film, set only on her tester), the first-person gun and arms hide
   // ТУРНИРНАЯ КАМЕРА (creator's ask, 2026-11-29): a director page (state.director, set only on Savi's filming page) hides its gun the same way
   const filming = !!(s.film || s.director);
