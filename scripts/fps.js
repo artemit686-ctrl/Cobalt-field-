@@ -1319,7 +1319,7 @@ export function update(ctx, dt) {
     if (m.holdPosed !== "sp") { m.holdPosed = "sp"; ctx.self.bones = null; m.spBase = null; m.fbxFiring = false; m.spRel = false;
       for (const k of Object.keys(ctx.self.anim ?? {})) ctx.self.anim[k] = null;
       const bg = ctx.getObject(ctx.self.id + "/backgun"); if (bg) bg.visible = false;
-      if (tg) { tg.attachment = { bone: "RightHand" }; tg.feetPosition = { x: 0, y: 0.08, z: 0.03 }; tg.rotation = { yaw: 0, pitch: 90, roll: 0 }; tg.visible = true; } }
+      if (tg) { tg.attachment = { bone: "RightHand" }; tg.feetPosition = { x: -0.056, y: 0.28, z: -0.094 }; tg.rotation = { x: -0.615, y: -0.178, z: 0.2, w: -0.742 }; tg.visible = true; } } // measured on a test fighter in the pack idle: barrel level ahead, stock at the right shoulder
     { const cy = ctx.self.camera?.rotation?.yaw; if (cy != null) { const by = ctx.self.rotation?.yaw ?? cy, d = wrapD(cy - by); if (Math.abs(d) > 0.5) ctx.self.rotation = { yaw: by + d * Math.min(1, dt * 12) }; } }
     const v = ctx.self.velocity ?? { x: 0, z: 0 }, yr = (ctx.self.rotation?.yaw ?? 0) * Math.PI / 180;
     const fwd = -(v.x ?? 0) * Math.sin(yr) - (v.z ?? 0) * Math.cos(yr), side = (v.x ?? 0) * Math.cos(yr) - (v.z ?? 0) * Math.sin(yr), sp = Math.hypot(v.x ?? 0, v.z ?? 0);
