@@ -1,208 +1,208 @@
 # spawn-scene v2 yaml x0z0
-train-car-1:
+train-car-1-s:
   audio: {clip: cdn/moodboard-realistic-gritty/sfx-metro-train-interior-rumble-loop.mp3, gain: 0.15, loop: true, maxDistance: 25, spatial: true}
   children: [{feetPosition: {x: 0, y: 2.3, z: 0}, id: lamp, light: {color: oklch(0.93 0.04 85), distance: 14, intensity: 1.6, kind: point}}]
   feetPosition: {x: 0, y: 0, z: -54}
-  id: train-car-1
+  id: train-car-1-s
   physics: static
   primitive: {kind: scripted, params: {cab: -1, kind: car}, script: scripts/gen/train-kit.js}
   tags: [train]
-train-car-2:
+train-car-2-s:
   audio: {clip: cdn/moodboard-realistic-gritty/sfx-metro-train-interior-rumble-loop.mp3, gain: 0.15, loop: true, maxDistance: 25, spatial: true}
   children: [{feetPosition: {x: 0, y: 2.3, z: 0}, id: lamp, light: {color: oklch(0.93 0.04 85), distance: 14, intensity: 1.6, kind: point}}]
   feetPosition: {x: 0, y: 0, z: -32.4}
-  id: train-car-2
+  id: train-car-2-s
   physics: static
   primitive: {kind: scripted, params: {cab: 0, kind: car}, script: scripts/gen/train-kit.js}
   tags: [train]
-train-car-3:
+train-car-3-s:
   audio: {clip: cdn/moodboard-realistic-gritty/sfx-metro-train-interior-rumble-loop.mp3, gain: 0.15, loop: true, maxDistance: 25, spatial: true}
   children: [{feetPosition: {x: 0, y: 2.3, z: 0}, id: lamp, light: {color: oklch(0.93 0.04 85), distance: 14, intensity: 1.6, kind: point}}]
   feetPosition: {x: 0, y: 0, z: -10.8}
-  id: train-car-3
+  id: train-car-3-s
   physics: static
   primitive: {kind: scripted, params: {cab: 0, kind: car}, script: scripts/gen/train-kit.js}
   tags: [train]
-train-car-4:
+train-car-4-s:
   audio: {clip: cdn/moodboard-realistic-gritty/sfx-metro-train-interior-rumble-loop.mp3, gain: 0.15, loop: true, maxDistance: 25, spatial: true}
   children: [{feetPosition: {x: 0, y: 2.3, z: 0}, id: lamp, light: {color: oklch(0.93 0.04 85), distance: 14, intensity: 1.6, kind: point}}]
   feetPosition: {x: 0, y: 0, z: 10.8}
-  id: train-car-4
+  id: train-car-4-s
   physics: static
   primitive: {kind: scripted, params: {cab: 0, kind: car}, script: scripts/gen/train-kit.js}
   tags: [train]
-train-car-5:
+train-car-5-s:
   audio: {clip: cdn/moodboard-realistic-gritty/sfx-metro-train-interior-rumble-loop.mp3, gain: 0.15, loop: true, maxDistance: 25, spatial: true}
   children: [{feetPosition: {x: 0, y: 2.3, z: 0}, id: lamp, light: {color: oklch(0.93 0.04 85), distance: 14, intensity: 1.6, kind: point}}]
   feetPosition: {x: 0, y: 0, z: 32.4}
-  id: train-car-5
+  id: train-car-5-s
   physics: static
   primitive: {kind: scripted, params: {cab: 0, kind: car}, script: scripts/gen/train-kit.js}
   tags: [train]
-train-car-6:
+train-car-6-s:
   audio: {clip: cdn/moodboard-realistic-gritty/sfx-metro-train-interior-rumble-loop.mp3, gain: 0.15, loop: true, maxDistance: 25, spatial: true}
   children: [{feetPosition: {x: 0, y: 2.3, z: 0}, id: lamp, light: {color: oklch(0.93 0.04 85), distance: 14, intensity: 1.6, kind: point}}]
   feetPosition: {x: 0, y: 0, z: 54}
-  id: train-car-6
+  id: train-car-6-s
   physics: static
   primitive: {kind: scripted, params: {cab: 1, kind: car}, script: scripts/gen/train-kit.js}
   tags: [train]
-train-door-1:
+train-door-1-s:
   feetPosition: {x: 0, y: 0, z: -43.2}
-  id: train-door-1
+  id: train-door-1-s
   physics: kinematic
   primitive: {kind: scripted, params: {kind: door}, script: scripts/gen/train-kit.js}
   tags: [door, train]
-train-door-2:
+train-door-2-s:
   feetPosition: {x: 0, y: 0, z: -21.6}
-  id: train-door-2
+  id: train-door-2-s
   physics: kinematic
   primitive: {kind: scripted, params: {kind: door}, script: scripts/gen/train-kit.js}
   tags: [door, train]
-train-door-3:
+train-door-3-s:
   feetPosition: {x: 0, y: 0, z: 0}
-  id: train-door-3
+  id: train-door-3-s
   physics: kinematic
   primitive: {kind: scripted, params: {kind: door}, script: scripts/gen/train-kit.js}
   tags: [door, train]
-train-door-4:
+train-door-4-s:
   feetPosition: {x: 0, y: 0, z: 21.6}
-  id: train-door-4
+  id: train-door-4-s
   physics: kinematic
   primitive: {kind: scripted, params: {kind: door}, script: scripts/gen/train-kit.js}
   tags: [door, train]
-train-door-5:
+train-door-5-s:
   feetPosition: {x: 0, y: 0, z: 43.2}
-  id: train-door-5
+  id: train-door-5-s
   physics: kinematic
   primitive: {kind: scripted, params: {kind: door}, script: scripts/gen/train-kit.js}
   tags: [door, train]
-train-gang-1:
+train-gang-1-s:
   feetPosition: {x: 0, y: 0, z: -43.2}
-  id: train-gang-1
+  id: train-gang-1-s
   physics: static
   primitive: {kind: scripted, params: {kind: gang}, script: scripts/gen/train-kit.js}
   tags: [train]
-train-gang-2:
+train-gang-2-s:
   feetPosition: {x: 0, y: 0, z: -21.6}
-  id: train-gang-2
+  id: train-gang-2-s
   physics: static
   primitive: {kind: scripted, params: {kind: gang}, script: scripts/gen/train-kit.js}
   tags: [train]
-train-gang-3:
+train-gang-3-s:
   feetPosition: {x: 0, y: 0, z: 0}
-  id: train-gang-3
+  id: train-gang-3-s
   physics: static
   primitive: {kind: scripted, params: {kind: gang}, script: scripts/gen/train-kit.js}
   tags: [train]
-train-gang-4:
+train-gang-4-s:
   feetPosition: {x: 0, y: 0, z: 21.6}
-  id: train-gang-4
+  id: train-gang-4-s
   physics: static
   primitive: {kind: scripted, params: {kind: gang}, script: scripts/gen/train-kit.js}
   tags: [train]
-train-gang-5:
+train-gang-5-s:
   feetPosition: {x: 0, y: 0, z: 43.2}
-  id: train-gang-5
+  id: train-gang-5-s
   physics: static
   primitive: {kind: scripted, params: {kind: gang}, script: scripts/gen/train-kit.js}
   tags: [train]
-train-side-1-a:
+train-side-1-a-s:
   feetPosition: {x: 1.675, y: 0, z: -59}
-  id: train-side-1-a
+  id: train-side-1-a-s
   physics: kinematic
   primitive: {kind: scripted, params: {kind: side}, script: scripts/gen/train-kit.js}
   state: {dir: -1, z0: -59}
   tags: [train]
-train-side-1-b:
+train-side-1-b-s:
   feetPosition: {x: 1.675, y: 0, z: -49}
-  id: train-side-1-b
+  id: train-side-1-b-s
   physics: kinematic
   primitive: {kind: scripted, params: {kind: side}, script: scripts/gen/train-kit.js}
   state: {dir: 1, z0: -49}
   tags: [train]
-train-side-2-a:
+train-side-2-a-s:
   feetPosition: {x: 1.675, y: 0, z: -37.4}
-  id: train-side-2-a
+  id: train-side-2-a-s
   physics: kinematic
   primitive: {kind: scripted, params: {kind: side}, script: scripts/gen/train-kit.js}
   state: {dir: -1, z0: -37.4}
   tags: [train]
-train-side-2-b:
+train-side-2-b-s:
   feetPosition: {x: 1.675, y: 0, z: -27.4}
-  id: train-side-2-b
+  id: train-side-2-b-s
   physics: kinematic
   primitive: {kind: scripted, params: {kind: side}, script: scripts/gen/train-kit.js}
   state: {dir: 1, z0: -27.4}
   tags: [train]
-train-side-3-a:
+train-side-3-a-s:
   feetPosition: {x: 1.675, y: 0, z: -15.8}
-  id: train-side-3-a
+  id: train-side-3-a-s
   physics: kinematic
   primitive: {kind: scripted, params: {kind: side}, script: scripts/gen/train-kit.js}
   state: {dir: -1, z0: -15.8}
   tags: [train]
-train-side-3-b:
+train-side-3-b-s:
   feetPosition: {x: 1.675, y: 0, z: -5.800000000000001}
-  id: train-side-3-b
+  id: train-side-3-b-s
   physics: kinematic
   primitive: {kind: scripted, params: {kind: side}, script: scripts/gen/train-kit.js}
   state: {dir: 1, z0: -5.800000000000001}
   tags: [train]
-train-side-4-a:
+train-side-4-a-s:
   feetPosition: {x: 1.675, y: 0, z: 5.800000000000001}
-  id: train-side-4-a
+  id: train-side-4-a-s
   physics: kinematic
   primitive: {kind: scripted, params: {kind: side}, script: scripts/gen/train-kit.js}
   state: {dir: -1, z0: 5.800000000000001}
   tags: [train]
-train-side-4-b:
+train-side-4-b-s:
   feetPosition: {x: 1.675, y: 0, z: 15.8}
-  id: train-side-4-b
+  id: train-side-4-b-s
   physics: kinematic
   primitive: {kind: scripted, params: {kind: side}, script: scripts/gen/train-kit.js}
   state: {dir: 1, z0: 15.8}
   tags: [train]
-train-side-5-a:
+train-side-5-a-s:
   feetPosition: {x: 1.675, y: 0, z: 27.4}
-  id: train-side-5-a
+  id: train-side-5-a-s
   physics: kinematic
   primitive: {kind: scripted, params: {kind: side}, script: scripts/gen/train-kit.js}
   state: {dir: -1, z0: 27.4}
   tags: [train]
-train-side-5-b:
+train-side-5-b-s:
   feetPosition: {x: 1.675, y: 0, z: 37.4}
-  id: train-side-5-b
+  id: train-side-5-b-s
   physics: kinematic
   primitive: {kind: scripted, params: {kind: side}, script: scripts/gen/train-kit.js}
   state: {dir: 1, z0: 37.4}
   tags: [train]
-train-side-6-a:
+train-side-6-a-s:
   feetPosition: {x: 1.675, y: 0, z: 49}
-  id: train-side-6-a
+  id: train-side-6-a-s
   physics: kinematic
   primitive: {kind: scripted, params: {kind: side}, script: scripts/gen/train-kit.js}
   state: {dir: -1, z0: 49}
   tags: [train]
-train-side-6-b:
+train-side-6-b-s:
   feetPosition: {x: 1.675, y: 0, z: 59}
-  id: train-side-6-b
+  id: train-side-6-b-s
   physics: kinematic
   primitive: {kind: scripted, params: {kind: side}, script: scripts/gen/train-kit.js}
   state: {dir: 1, z0: 59}
   tags: [train]
-tunnel:
+tunnel-rig-s:
+  children: [{feetPosition: {x: 0, y: 0, z: 0}, id: ribs-w, primitive: {kind: scripted, params: {kind: ribs, side: -1}, script: scripts/gen/train-kit.js}}, {feetPosition: {x: 0, y: 0, z: 0}, id: ribs-e, primitive: {kind: scripted, params: {kind: ribs, side: 1}, script: scripts/gen/train-kit.js}}]
   feetPosition: {x: 0, y: 0, z: 0}
-  id: tunnel
+  id: tunnel-rig-s
+tunnel-s:
+  feetPosition: {x: 0, y: 0, z: 0}
+  id: tunnel-s
   physics: static
   primitive: {kind: scripted, params: {kind: tunnel}, script: scripts/gen/train-kit.js}
   receiveShadow: true
-tunnel-rig:
-  children: [{feetPosition: {x: 0, y: 0, z: 0}, id: ribs-w, primitive: {kind: scripted, params: {kind: ribs, side: -1}, script: scripts/gen/train-kit.js}}, {feetPosition: {x: 0, y: 0, z: 0}, id: ribs-e, primitive: {kind: scripted, params: {kind: ribs, side: 1}, script: scripts/gen/train-kit.js}}]
+tunnel-wall-e-s:
   feetPosition: {x: 0, y: 0, z: 0}
-  id: tunnel-rig
-tunnel-wall-e:
-  feetPosition: {x: 0, y: 0, z: 0}
-  id: tunnel-wall-e
+  id: tunnel-wall-e-s
   physics: kinematic
   primitive: {kind: scripted, params: {kind: wallE}, script: scripts/gen/train-kit.js}

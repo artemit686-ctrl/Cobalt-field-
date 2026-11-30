@@ -1,0 +1,8 @@
+# spawn-scene v2 yaml x0y-1z0
+train-platform:
+  children: [{feetPosition: {x: 7.27, y: 3.2, z: -36}, id: sign-1, rotation: {yaw: -90}, state: {name: "ПРОСПЕКТ"}, vector: "<svg viewBox='0 0 400 60' width='6m'><text x='200' y='46' text-anchor='middle' font-family='display' font-size='44' fill='#e8d9a8'>{{ state.name }}</text></svg>"}, {feetPosition: {x: 7.27, y: 3.2, z: 0}, id: sign-2, rotation: {yaw: -90}, state: {name: "ПРОСПЕКТ"}, vector: "<svg viewBox='0 0 400 60' width='6m'><text x='200' y='46' text-anchor='middle' font-family='display' font-size='44' fill='#e8d9a8'>{{ state.name }}</text></svg>"}, {feetPosition: {x: 7.27, y: 3.2, z: 36}, id: sign-3, rotation: {yaw: -90}, state: {name: "ПРОСПЕКТ"}, vector: "<svg viewBox='0 0 400 60' width='6m'><text x='200' y='46' text-anchor='middle' font-family='display' font-size='44' fill='#e8d9a8'>{{ state.name }}</text></svg>"}, {feetPosition: {x: 4.5, y: 4.4, z: -24}, id: lamp-1, light: {color: oklch(0.88 0.08 75), distance: 30, intensity: 0, kind: point}}, {feetPosition: {x: 4.5, y: 4.4, z: 24}, id: lamp-2, light: {color: oklch(0.88 0.08 75), distance: 30, intensity: 0, kind: point}}]
+  feetPosition: {x: 0, y: -60, z: 0}
+  id: train-platform
+  physics: kinematic
+  primitive: {kind: scripted, params: {kind: platform}, script: scripts/gen/train-kit.js}
+  visible: false
