@@ -4,7 +4,7 @@ import CAMERA from './lib/data/camera.yml'
 import { raycast } from 'builtin/physics'
 const RAD = 180 / Math.PI
 export function update(ctx, dt) {
-  ctx.self.hideLocalPlayer = !ctx.player?.state?.dead && !(ctx.self.state.tp > 0.05) // dead: the death cam watches your own thrown body; your own soldier body never draws from your eye (creator, 2026-11-28: "убери ноги от первого лица"); others still see it
+  ctx.self.hideLocalPlayer = !ctx.player?.state?.dead && !(ctx.self.state.tp > 0.05) && !(ctx.player?.state?.raid?.at && !ctx.player?.state?.scoped) // dead: the death cam watches your own thrown body; your own soldier body never draws from your eye (creator, 2026-11-28: "убери ноги от первого лица"); others still see it
   const target = ctx.self.target
   if (!target) return
   const st = ctx.player?.state ?? {}, c = ctx.self.state
@@ -82,7 +82,7 @@ export function update(ctx, dt) {
     const back = { x: Math.sin(yaw) * Math.cos(pitch), y: -Math.sin(pitch) * 0.8, z: Math.cos(yaw) * Math.cos(pitch) }, right = { x: Math.cos(yaw), z: -Math.sin(yaw) }
     const side = 0.6 - 0.15 * c.sh, want = 2.6 - 1.35 * c.sh
     const pivot = { x: head.x + right.x * side, y: head.y, z: head.z + right.z * side }
-    if (!(now0(c) < (c.shAt ?? 0))) { c.shAt = now0(c) + 0.06; c.shFar = want; try { const hit = raycast(ctx, pivot, back, { distance: want + 0.3, ignoreEntities: [target.id], physicsOnly: true }); if (hit) c.shFar = Math.max(0.5, hit.distance - 0.25) } catch (err) {} }
+    { c.shFar = want; try { const hit = raycast(ctx, pivot, back, { distance: want + 0.3, ignoreEntities: [target.id], physicsOnly: true }); if (hit) c.shFar = Math.max(0.5, hit.distance - 0.25) } catch (err) {} }
     const d = Math.min(want, c.shFar ?? want)
     c.shD = (c.shD ?? d) + (d - (c.shD ?? d)) * Math.min(1, dt * (d < (c.shD ?? d) ? 20 : 5))
     ctx.self.feetPosition = { x: pivot.x + back.x * c.shD, y: pivot.y + back.y * c.shD, z: pivot.z + back.z * c.shD }
@@ -142,7 +142,6 @@ export function update(ctx, dt) {
   if (view) ctx.self.rotation = c.ln ? { yaw: (view.yaw + c.ry) * RAD, pitch: (view.pitch + c.rp) * RAD, roll: -c.ln * 11 } : { yaw: (view.yaw + c.ry) * RAD, pitch: (view.pitch + c.rp) * RAD }
 }
 
-const now0 = (c) => (c.clock ?? 0)
 function director(ctx, dt, c) {
   ctx.self.hideLocalPlayer = true
   const seen = new Map()

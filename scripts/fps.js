@@ -1301,6 +1301,13 @@ export function update(ctx, dt) {
     m.filmHid = filming;
     if (filming) return;
   }
+  { // METRO ROYALE: third person in the raid: the eye's rifle and arms go, the soldier's own rifle shows in his hands
+    const tpv = !!(s.raid?.at && !s.scoped && !s.dead && isRaid(ctx));
+    if (tpv !== !!m.tpvOn || (tpv && now >= (m.tpvAt ?? 0))) { m.tpvOn = tpv; m.tpvAt = now + 500;
+      for (const id of [m.gunId, m.armT, m.handId, m.magId, m.rArmId]) { const o = id && ctx.getObject(id); if (o && o.visible !== !tpv) o.visible = !tpv; }
+      const tg = ctx.getObject(ctx.self.id + "/gun"); if (tg && tg.visibleInFirstPerson !== tpv) tg.visibleInFirstPerson = tpv;
+      const tm = ctx.getObject(ctx.self.id + "/gun/mag"); if (tm && tm.visibleInFirstPerson !== tpv) tm.visibleInFirstPerson = tpv; }
+  }
   { const day = ctx.world.date; if (day && s.daily?.date !== day) s.daily = dailyFor(day); } // ЕЖЕДНЕВНЫЕ: a fresh three each UTC day
   // a knife swing is a one-shot: it ends and the arms drop, never held up before the face (creator's note, 2026-11-29)
   if (ctx.self.anim.knife && now - (m.knifeSwing ?? 0) > 650) ctx.self.anim.knife = null;
