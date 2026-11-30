@@ -976,8 +976,8 @@ export function onInput(ctx, input) {
 }
 // МЕТКИ (creator's ask, 2026-11-30): a press marks where you aim: a pillar of light only your side sees, red on a foe, gold on a place
 const MARK_FX = `fx
-pop beam n=1 life=6 at=<0,1.6,0> size=3.2 col=%col|<1,.8,.2>*3 a=(0>.06:1>.85:1>0)*(.75+.25*flick(3,.5)) asp=.06 r=sprite(soft-disc,add,none)
-pop ring rate=2 life=1.1 size=.3 col=%col|<1,.8,.2>*2 a=1>0 sz=$size*(1>5) r=sprite(ring,add,none)
+pop beam n=1 life=6 at=<0,1.6,0> size=3.2 col=%col|<1,.8,.2>*3 a=(0>.06:1>.85:1>0)*(.75+.25*flick(3,.5)) asp=.06 r=sprite(soft-disc,add,axis)
+pop ring rate=2 life=1.1 size=.3 col=%col|<1,.8,.2>*2 a=1>0 sz=$size*(1>5) r=sprite(soft-disc,add,ground)
 pop dot n=1 life=6 at=<0,3.4,0> size=.38 col=%col|<1,.8,.2>*4 a=1>.85:1>0 r=sprite(soft-disc,add)`;
 const MARK_SND = "cdn/moodboard-realistic-gritty/sfx-tactical-ping-marker-short-radio-beep.mp3";
 const QC_SND = "cdn/moodboard-realistic-gritty/sfx-short-radio-squelch-click-on-off.mp3";
