@@ -29,7 +29,7 @@ import PLAYER from './lib/data/player.yml'
 import { stepAngle } from 'builtin/math'
 // ПРИСЯД (creator 2026-11-29: «сделай нормальный присяд»): degrees each leg bone turns over the clip, the chest's forward lean, metres the body sinks; her picks
 import { handsFor } from './lib/hold.js'
-import { JUMP, PRONE, PRONE_CRAWL, IDLE_RIFLE, IDLE_UPPER, WALK, WALK_BACK, RUN_BACK, RUN, SPRINT, CROUCH_WALK, TURN_STEP } from './lib/anims.js'
+import { JUMP, proneFor, IDLE_RIFLE, IDLE_UPPER, WALK, WALK_BACK, RUN_BACK, RUN, SPRINT, CROUCH_WALK, TURN_STEP } from './lib/anims.js'
 import { rotate } from 'builtin/vec3'
 // АВТОРСКИЕ (creator 2026-11-30: «не бери готовые анимации из библиотеки»): a player's body in a fight wears lib/anims.js; the lobby and the bunker menu keep theirs.
 // Gait switches for those clips, m/s: walking from a creep, the run where fps.js hugs the rifle to the chest (2.6), the sprint past the full-stick run.
@@ -463,13 +463,13 @@ export function update(ctx, dt) {
       b.Neck = { ...(b.Neck || {}), pitch: prone ? -12 : 0 }
       b.Head = { ...(b.Head || {}), pitch: 0 }
       for (const side of ['Left', 'Right']) { b[side + 'UpLeg'] = { ...(b[side + 'UpLeg'] || {}), pitch: 0 }; b[side + 'Leg'] = { ...(b[side + 'Leg'] || {}), pitch: 0 } }
-      ctx.self.anim.prone = prone ? { clip: PRONE.clip, loop: 'loop', weight: 8, blend: 'override', blendIn: 0.3 } : null // creator 2026-11-30 «застряла в положении лёжа»: a 0.001 override still held the pose, so standing up drops the channel whole
+      ctx.self.anim.prone = prone ? { clip: proneFor(ctx.self.model).PRONE.clip, loop: 'loop', weight: 8, blend: 'override', blendIn: 0.3 } : null // creator 2026-11-30 «застряла в положении лёжа»: a 0.001 override still held the pose, so standing up drops the channel whole
       gait.proneShown = prone
     }
     if (prone) { // ПОЛЗАНИЕ: the legs work while the stick moves him; the clip's rate follows his crawl speed so the knees never skate
       const v = ctx.self.velocity ?? { x: 0, z: 0 }, sp = Math.hypot(v.x ?? 0, v.z ?? 0), crawl = sp > 0.25
-      const rate = crawl ? Math.round(Math.min(1.6, Math.max(0.5, sp / PRONE_CRAWL.pace)) * 10) / 10 : 1
-      if (crawl !== !!gait.crawlShown || (crawl && rate !== gait.crawlRate)) { ctx.self.anim.prone = { clip: crawl ? PRONE_CRAWL.clip : PRONE.clip, loop: 'loop', weight: 8, blend: 'override', blendIn: 0.25, speed: rate }; gait.crawlShown = crawl; gait.crawlRate = rate }
+      const rate = crawl ? Math.round(Math.min(1.6, Math.max(0.5, sp / proneFor(ctx.self.model).PRONE_CRAWL.pace)) * 10) / 10 : 1
+      if (crawl !== !!gait.crawlShown || (crawl && rate !== gait.crawlRate)) { ctx.self.anim.prone = { clip: crawl ? proneFor(ctx.self.model).PRONE_CRAWL.clip : proneFor(ctx.self.model).PRONE.clip, loop: 'loop', weight: 8, blend: 'override', blendIn: 0.25, speed: rate }; gait.crawlShown = crawl; gait.crawlRate = rate }
     } else if (gait.crawlShown) gait.crawlShown = false
     for (const k of ['crouch', 'crouchWalk', 'crouchAim']) if (ctx.self.anim[k]) ctx.self.anim[k] = null
     // the walk swings the arms off the rifle: in a crouch the chest and arms keep the aiming pose while the legs step under it

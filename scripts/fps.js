@@ -34,7 +34,7 @@ const SP_FACE = 0; // creator 2026-11-30 «почему я опять боком
 export const ears = { mrGift: (ctx, g) => mrGift(ctx, g) }; // ТРЕЙД: a squadmate's cash arrives here
 import { skinned } from "./lib/skins.js";
 import { bodyFor, SPETSNAZ, playerBody, isCZ } from "./lib/body.js";
-import { PRONE_CRAWL } from "./lib/anims.js";
+import { proneFor } from "./lib/anims.js";
 import { MAPS, MODES, mapOf, mapKey, modeOf, isSolo } from "./lib/match.js";
 import { MUZZLE, TRACER, DUST, STRIKE, SND, GUN_SND, GUN_VOL, GUN_PITCH, GUN_TAIL } from "./lib/fx.js";
 import { weekOf, dropWeapon, DROP_REACH, dailyFor, bumpDaily, DAILY_XP, hitCover, KNIFE, KNIFE_SND, KNIFE_HIT } from "./lib/extras.js";
@@ -1384,7 +1384,7 @@ export function update(ctx, dt) {
     if (ctx.self.anim.prone) ctx.self.anim.prone = null; // locomotion's own prone channel stays off under the pack
     const base = pr ? (crawl ? "crawl" : "prone") : cr ? (sp < 0.4 ? "crouch" : fwd >= 0 || Math.abs(side) > Math.abs(fwd) ? "crouchWalk" : "crouchBack")
       : air ? "jump" : sp < 0.4 ? "idle" : Math.abs(side) > Math.abs(fwd) * 1.2 ? (side > 0 ? "right" : "left") : fwd >= 0 ? (sp > 3.2 ? "run" : "walk") : (sp > 3.2 ? "runBack" : "walkBack"); // her picks: 3.2 m/s splits walk from run
-    if (base !== m.spBase) { m.spBase = base; ctx.self.anim.spBase = base === "crawl" ? { clip: PRONE_CRAWL.clip, loop: "loop", weight: 1, blendIn: 0.25 } : { clip: SP[base], loop: base === "jump" ? "once" : "loop", weight: 1, blendIn: 0.2, clampWhenFinished: base === "jump" }; } // the pack has no forward crawl: the authored crawl carries it
+    if (base !== m.spBase) { m.spBase = base; ctx.self.anim.spBase = base === "crawl" ? { clip: proneFor(ctx.self.model).PRONE_CRAWL.clip, loop: "loop", weight: 1, blendIn: 0.25 } : { clip: SP[base], loop: base === "jump" ? "once" : "loop", weight: 1, blendIn: 0.2, clampWhenFinished: base === "jump" }; } // the pack has no forward crawl: the authored crawl carries it
     if (tg && !pr && tg.attachment?.bone !== "RightHand") { tg.attachment = { bone: "RightHand" }; tg.feetPosition = { x: -0.056, y: 0.28, z: -0.094 }; tg.rotation = { x: -0.615, y: -0.178, z: 0.2, w: -0.742 }; } // creator 2026-11-30 «оружие криво»: leaving the bunker put the rifle back on the chest bone after the pack stance had taken it; it rides the right hand while the pack plays
     { const B0 = ctx.self.bones; if (B0 && (B0.RightHand?.reach || B0.LeftHand?.reach)) { const B = { ...B0 }; delete B.RightHand; delete B.LeftHand; ctx.self.bones = B; } } // the old hand-to-gun reach fought the pack's own arms
     { const B0 = ctx.self.bones; if (B0 && ["Hips", "Spine2", "mixamorig:Hips", "mixamorig:Spine2"].some((k) => B0[k]?.yaw)) { const B = { ...B0 }; for (const k of ["Hips", "Spine2", "mixamorig:Hips", "mixamorig:Spine2"]) if (B[k]?.yaw) { const { yaw, ...rest } = B[k]; B[k] = rest; } ctx.self.bones = B; } } // creator 2026-11-30 «все боком, кроме лёжа»: the pack clips carry their own stance; the old per-weapon hip/chest yaw (hold.js STANCE, mixamorig: on the spetsnaz) tipped him sideways on top of them

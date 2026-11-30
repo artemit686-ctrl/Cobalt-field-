@@ -84,8 +84,8 @@ export const IDLE_UPPER = { pace: 0, clip: { duration: I, tracks: { Spine01: IDL
 // Flat on the belly: the pelvis pitched forward to the ground and dropped 82 cm (rig cm), the chest lifted onto the elbows,
 // legs straight back and a touch apart, toes dug in, a slow breath in the back (her picks)
 const PR = 3.0, PN = 6;
-export const PRONE = { pace: 0, clip: { duration: PR, tracks: {
-  Hips: { pitch: keys(PR, PN, () => 86), y: keys(PR, PN, (p) => -82 + 0.4 * Math.sin(TAU * p)) },
+const mkProne = (DROP) => ({ pace: 0, clip: { duration: PR, tracks: {
+  Hips: { pitch: keys(PR, PN, () => 86), y: keys(PR, PN, (p) => -DROP * (1 - 0.005 * Math.sin(TAU * p))) },
   Spine: { pitch: keys(PR, PN, (p) => -10 - 0.8 * Math.sin(TAU * p)) },
   Spine01: { pitch: keys(PR, PN, () => -14) },
   Spine02: { pitch: keys(PR, PN, () => -10) },
@@ -93,14 +93,14 @@ export const PRONE = { pace: 0, clip: { duration: PR, tracks: {
   LeftUpLeg: { pitch: keys(PR, PN, () => 2), roll: keys(PR, PN, () => -7) }, RightUpLeg: { pitch: keys(PR, PN, () => 2), roll: keys(PR, PN, () => 7) },
   LeftLeg: { pitch: keys(PR, PN, () => 6) }, RightLeg: { pitch: keys(PR, PN, () => 6) },
   LeftFoot: { pitch: keys(PR, PN, () => 50) }, RightFoot: { pitch: keys(PR, PN, () => 50) },
-} } };
+} } });
 
 // ПОЛЗАНИЕ (creator 2026-11-30 «анимацию ползания сделай»): the PRONE body with the legs working: one knee at a time swings out
 // to the side and draws up toward the chest, the other pushes straight; the pelvis rolls onto the pushing side (her picks)
 const CR = 1.3, CN = 16;
 const pull = (p) => bump(p, 0.25, 0.3);
-export const PRONE_CRAWL = { pace: 0.9, clip: { duration: CR, tracks: {
-  Hips: { pitch: keys(CR, CN, () => 86), y: keys(CR, CN, (p) => -82 + 0.8 * Math.abs(Math.sin(TAU * p))), roll: keys(CR, CN, (p) => 6 * Math.sin(TAU * p)), yaw: keys(CR, CN, (p) => 4 * Math.sin(TAU * p)) },
+const mkCrawl = (DROP) => ({ pace: 0.9, clip: { duration: CR, tracks: {
+  Hips: { pitch: keys(CR, CN, () => 86), y: keys(CR, CN, (p) => -DROP * (1 - 0.01 * Math.abs(Math.sin(TAU * p)))), roll: keys(CR, CN, (p) => 6 * Math.sin(TAU * p)), yaw: keys(CR, CN, (p) => 4 * Math.sin(TAU * p)) },
   Spine: { pitch: keys(CR, CN, () => -10), yaw: keys(CR, CN, (p) => -3 * Math.sin(TAU * p)) },
   Spine01: { pitch: keys(CR, CN, () => -14), yaw: keys(CR, CN, (p) => -2 * Math.sin(TAU * p)) },
   Spine02: { pitch: keys(CR, CN, () => -10) },
@@ -109,7 +109,14 @@ export const PRONE_CRAWL = { pace: 0.9, clip: { duration: CR, tracks: {
   RightUpLeg: { pitch: keys(CR, CN, (p) => 2 - 22 * pull((p + 0.5) % 1)), roll: keys(CR, CN, (p) => 7 + 30 * pull((p + 0.5) % 1)) },
   LeftLeg: { pitch: keys(CR, CN, (p) => 6 + 70 * pull(p)) }, RightLeg: { pitch: keys(CR, CN, (p) => 6 + 70 * pull((p + 0.5) % 1)) },
   LeftFoot: { pitch: keys(CR, CN, (p) => 50 - 25 * pull(p)) }, RightFoot: { pitch: keys(CR, CN, (p) => 50 - 25 * pull((p + 0.5) % 1)) },
-} } };
+} } });
+// the hips drop is in each rig's own units (creator's bodies differ): spetsnaz cm 82, heavy CT agent inches 32.3, the CONFLICT ZONE balaclava soldier metres 0.82
+const DROPS = { cm: 82, in: 82 / 2.54, m: 0.82 }, PRONE_CACHE = {};
+export const proneFor = (model) => {
+  const id = String(typeof model === "string" ? model : model?.id ?? ""), u = id.includes("heavy-ct") ? "in" : id.includes("787bb2935cd82fddb237e0b5f2c59a8615e71b85ea6f3263b9dcf621e73053fc") ? "m" : "cm";
+  return PRONE_CACHE[u] ??= { PRONE: mkProne(DROPS[u]), PRONE_CRAWL: mkCrawl(DROPS[u]) };
+};
+export const { PRONE, PRONE_CRAWL } = proneFor("");
 
 // ПРЫЖОК (creator 2026-11-30 «анимацию прыжка нормально сделай»): legs and hips only, so the arms keep the rifle at the chest.
 // A held airborne pose that breathes: knees drawn up, one leg a touch ahead, toes down, the chest leaning into the jump (her picks)
