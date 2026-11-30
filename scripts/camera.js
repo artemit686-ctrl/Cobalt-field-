@@ -4,7 +4,7 @@ import CAMERA from './lib/data/camera.yml'
 import { raycast } from 'builtin/physics'
 const RAD = 180 / Math.PI
 export function update(ctx, dt) {
-  ctx.self.hideLocalPlayer = !ctx.player?.state?.dead && !(ctx.self.state.tp > 0.05) && !ctx.player?.session?.fps?.tpv && !(ctx.player?.state?.raid?.at && !ctx.player?.state?.scoped) // dead: the death cam watches your own thrown body; your own soldier body never draws from your eye (creator, 2026-11-28: "убери ноги от первого лица"); others still see it
+  ctx.self.hideLocalPlayer = !ctx.player?.state?.dead && !(ctx.self.state.tp > 0.05) && !ctx.player?.state?.tpv // dead: the death cam watches your own thrown body; your own soldier body never draws from your eye (creator, 2026-11-28: "убери ноги от первого лица"); others still see it
   const target = ctx.self.target
   if (!target) return
   const st = ctx.player?.state ?? {}, c = ctx.self.state
@@ -75,7 +75,7 @@ export function update(ctx, dt) {
   const pos = target.feetPosition
   // METRO ROYALE (creator 2026-11-30: «геймплей режима только от третьего лица»): over the right shoulder in the raid;
   // aiming pulls in close, a scope still looks through the glass. Her picks: 2.6 m back, 0.6 m right, 1.25 m when aiming.
-  const raidTp = !!ctx.player?.session?.fps?.tpv || !!(st.raid?.at && !st.scoped)
+  const raidTp = !!st.tpv
   if (raidTp) {
     const v = ctx.self.view, yaw = v?.yaw ?? 0, pitch = Math.max(-1.1, Math.min(0.9, v?.pitch ?? 0))
     c.sh = (c.sh ?? 0) + ((st.ads ? 1 : 0) - (c.sh ?? 0)) * Math.min(1, dt * 10)
