@@ -278,7 +278,7 @@ function fpsPanel(ctx, at) {
 function renderHud(ctx, player) {
   const P = ctx.place.state ?? {}, s = player.state ?? {}, now = ctx.now();
   if (s.director) return directorHud(ctx, P, now);
-  if (String(ctx.place.mintedFrom ?? player.place ?? "") === "royale-hub") return mrHub(s, [...(ctx.place.players ?? [])].sort((a, b) => (b.party?.leader ? 1 : 0) - (a.party?.leader ? 1 : 0) || String(a.id).localeCompare(String(b.id))).slice(0, 4), (ctx.world.players ?? []).filter((p) => String(p.place ?? "") === "lobby").slice(0, 8)); // METRO ROYALE: the bunker is the menu
+  if (String(ctx.place.mintedFrom ?? player.place ?? "") === "royale-hub") return mrHub(s, [...(ctx.place.players ?? [])].sort((a, b) => (b.party?.leader ? 1 : 0) - (a.party?.leader ? 1 : 0) || String(a.id).localeCompare(String(b.id))).slice(0, 4), (ctx.world.players ?? []).filter((p) => p && String(p.place ?? "") === "lobby").slice(0, 8)); // METRO ROYALE: the bunker is the menu
   if (s.menu !== false) return mainMenu(ctx, P, ctx.place.players?.length ?? 1, s) + `<div style="position:fixed;inset:0;pointer-events:none;z-index:5">${rankBadge(s, "bottom:12px;left:14px")}</div>`;
   if (String(ctx.place.mintedFrom ?? player.place ?? "") === "lobby") { // ЛОББИ: the metro, no fight HUD
     const n = ctx.place.players?.length ?? 1;
