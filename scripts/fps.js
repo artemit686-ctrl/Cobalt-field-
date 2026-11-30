@@ -5,7 +5,12 @@ import { knock, standUp, pushOf } from "./lib/ragdoll.js";
 import { stanceFor, RUN_GUN, RUN_AIM, TPV_BLADE, AIM } from "./lib/hold.js";
 // ЛЁЖА: the chest lies tilted ~58° forward, so the rifle is pitched back up by that much to lie level ahead, hands on it, not stabbed into the ground (creator 2026-11-30 screenshot)
 const PRONE_GUN = { feetPosition: { x: 0.08, y: 0.06, z: 0.3 }, rotation: { yaw: 171.6, pitch: 1.5 + 58, roll: 0 } };
-const FBX_IDLE = "cdn/clip-rifle-aiming-idle-0c6537e9-loop.glb", FBX_FIRE = "cdn/clip-firing-rifle-5846b3f0.glb"; // the creator's own Mixamo takes
+// ПАК АНИМАЦИЙ (creator 2026-11-30: «удаляй те анимации которые я скидывал, вот целый пак»): Basic Shooter Pack, every take on the soldier
+const SP = { idle: "cdn/clip-sp-rifle-aiming-idle-332c914d-loop.glb", walk: "cdn/clip-sp-walking-537f7981-loop.glb", run: "cdn/clip-sp-rifle-run-03f43fd2-loop.glb",
+  walkBack: "cdn/clip-sp-walking-backwards-435863f2-loop.glb", runBack: "cdn/clip-sp-run-backwards-209b0108-loop.glb",
+  left: "cdn/clip-sp-strafe-left-817d76ba-loop.glb", right: "cdn/clip-sp-strafe-right-badf6bb9-loop.glb",
+  fire: "cdn/clip-sp-firing-rifle-80616c4f.glb", reload: "cdn/clip-sp-reloading-7b69b30a.glb", jump: "cdn/clip-sp-rifle-jump-3be9d6ac.glb",
+  hit: "cdn/clip-sp-hit-reaction-59eef6b1.glb", grenade: "cdn/clip-sp-toss-grenade-db0a6219.glb" };
 import { holdBones, showWeapon, GUN_AT, GUN_BONE, HUB_GUN, M4_MODEL, M4_MAG, gunChild, handReach, handsFor, SNIPER_TP, AK_TP, LONG_TP, PISTOL_TP, gunPos, gunRot } from "./lib/hold.js";
 import { POSES, POSE_WORDS } from "./console-bot.js";
 // The soldier you are: the rifle on your eye (hip, red-dot ADS, recoil spring, sway, bob, reload dip),
@@ -1309,17 +1314,26 @@ export function update(ctx, dt) {
   if (s.tpose === true) { if (!m.tposed) { m.tposed = true; for (const k of ["gun", "backgun"]) { const o = ctx.getObject(ctx.self.id + "/" + k); if (o) o.visible = false; } for (const k of Object.keys(ctx.self.anim ?? {})) ctx.self.anim[k] = null; for (const k of Object.keys(ctx.self.bones ?? {})) ctx.self.bones[k] = { pitch: 0, yaw: 0, roll: 0 }; } return; }
   if (m.tposed) { m.tposed = false; m.gunHold = null; m.gunHoldW = null; for (const k of ["gun", "backgun"]) { const o = ctx.getObject(ctx.self.id + "/" + k); if (o) o.visible = true; } }
   // «сделай руки так, будто он держит оружие»: state.tpose = "hold" keeps the full gun stance, the guns hidden
-  if (s.tpose === "hold") { // БОЕВАЯ СТОЙКА ИЗ FBX (creator 2026-11-30: «первый файл, боевая стойка, второй файл стрельба»): his own Mixamo takes, the rifle in the right hand
+  if (s.tpose === "hold") { // БОЕВАЯ СТОЙКА ИЗ ПАКА: idle, walk, run, back, strafes, jump, reload and fire from the creator's pack; body faces the camera
     const tg = ctx.getObject(ctx.self.id + "/gun");
-    if (m.holdPosed !== "fbx") { m.holdPosed = "fbx"; ctx.self.bones = null;
+    if (m.holdPosed !== "sp") { m.holdPosed = "sp"; ctx.self.bones = null; m.spBase = null; m.fbxFiring = false; m.spRel = false;
       for (const k of Object.keys(ctx.self.anim ?? {})) ctx.self.anim[k] = null;
       const bg = ctx.getObject(ctx.self.id + "/backgun"); if (bg) bg.visible = false;
-      if (tg) { tg.attachment = { bone: "RightHand" }; tg.feetPosition = { x: 0, y: 0.08, z: 0.03 }; tg.rotation = { yaw: 0, pitch: 90, roll: 0 }; tg.visible = true; }
-      ctx.self.anim.fbxIdle = { clip: FBX_IDLE, loop: "loop", weight: 1, blendIn: 0.2 }; }
-    const firing = ctx.now() < (m.nextShotAt ?? 0) + 250;
-    if (firing !== !!m.fbxFiring) { m.fbxFiring = firing; ctx.self.anim.fbxFire = firing ? { clip: FBX_FIRE, loop: "loop", weight: 4, blendIn: 0.05 } : null; }
+      if (tg) { tg.attachment = { bone: "RightHand" }; tg.feetPosition = { x: 0, y: 0.08, z: 0.03 }; tg.rotation = { yaw: 0, pitch: 90, roll: 0 }; tg.visible = true; } }
+    { const cy = ctx.self.camera?.rotation?.yaw; if (cy != null) { const by = ctx.self.rotation?.yaw ?? cy, d = wrapD(cy - by); if (Math.abs(d) > 0.5) ctx.self.rotation = { yaw: by + d * Math.min(1, dt * 12) }; } }
+    const v = ctx.self.velocity ?? { x: 0, z: 0 }, yr = (ctx.self.rotation?.yaw ?? 0) * Math.PI / 180;
+    const fwd = -(v.x ?? 0) * Math.sin(yr) - (v.z ?? 0) * Math.cos(yr), side = (v.x ?? 0) * Math.cos(yr) - (v.z ?? 0) * Math.sin(yr), sp = Math.hypot(v.x ?? 0, v.z ?? 0);
+    if (ctx.self.grounded) m.spAirAt = null; else m.spAirAt ??= now;
+    const air = m.spAirAt != null && now - m.spAirAt > 120;
+    const base = air ? "jump" : sp < 0.4 ? "idle" : Math.abs(side) > Math.abs(fwd) * 1.2 ? (side > 0 ? "right" : "left") : fwd >= 0 ? (sp > 3.2 ? "run" : "walk") : (sp > 3.2 ? "runBack" : "walkBack"); // her picks: 3.2 m/s splits walk from run
+    if (base !== m.spBase) { m.spBase = base; ctx.self.anim.spBase = { clip: SP[base], loop: base === "jump" ? "once" : "loop", weight: 1, blendIn: 0.2, clampWhenFinished: base === "jump" }; }
+    if (s.reloading && now >= (m.reloadUntil ?? 0)) { const need = stats(s).mag - s.mag, take = Math.min(need, s.reserve); s.mag += take; s.reserve -= take; s.reloading = false; }
+    const rel = !!s.reloading;
+    if (rel !== m.spRel) { m.spRel = rel; ctx.self.anim.spReload = rel ? { clip: SP.reload, loop: "once", weight: 6, blendIn: 0.15, speed: 3.3 / ((m.reloadMs ?? C.reloadMs) / 1000), mask: { from: "Spine" } } : null; }
+    const firing = !rel && now < (m.nextShotAt ?? 0) + 250;
+    if (firing !== !!m.fbxFiring) { m.fbxFiring = firing; ctx.self.anim.spFire = firing ? { clip: SP.fire, loop: "loop", weight: 4, blendIn: 0.05, mask: { from: "Spine" } } : null; }
     return; }
-  if (m.holdPosed) { m.holdPosed = null; m.fbxFiring = false; m.gunHold = null; m.gunHoldW = null; ctx.self.anim.fbxIdle = null; ctx.self.anim.fbxFire = null; const tg = ctx.getObject(ctx.self.id + "/gun"); if (tg) tg.attachment = { ...GUN_BONE.attachment }; for (const k of ["gun", "backgun"]) { const o = ctx.getObject(ctx.self.id + "/" + k); if (o) o.visible = true; } }
+  if (m.holdPosed) { m.holdPosed = null; m.fbxFiring = false; m.gunHold = null; m.gunHoldW = null; ctx.self.anim.spBase = null; ctx.self.anim.spFire = null; ctx.self.anim.spReload = null; m.spBase = null; m.spRel = false; const tg = ctx.getObject(ctx.self.id + "/gun"); if (tg) tg.attachment = { ...GUN_BONE.attachment }; for (const k of ["gun", "backgun"]) { const o = ctx.getObject(ctx.self.id + "/" + k); if (o) o.visible = true; } }
   // ТРЕЙЛЕР: while Savi's film camera flies (state.film, set only on her tester), the first-person gun and arms hide
   // ТУРНИРНАЯ КАМЕРА (creator's ask, 2026-11-29): a director page (state.director, set only on Savi's filming page) hides its gun the same way
   const filming = !!(s.film || s.director);
