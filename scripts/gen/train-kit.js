@@ -11,7 +11,7 @@ const pic = (ctx, p, n = 2) => (ctx.lod <= n && ctx.quality !== "low" ? p : null
 
 const W = 1.75, I = 1.6, CEIL = 2.6, ROOF = 2.9, EAVE = 2.75;
 const BLUE = "oklch(0.44 0.13 255)", BLUE_D = "oklch(0.32 0.1 255)", STRIPE = "oklch(0.86 0.01 250)";
-const CREAM = "oklch(0.88 0.04 90)", WOOD = "oklch(0.58 0.06 62)", FLOOR = "oklch(0.33 0.02 50)";
+const CREAM = "oklch(0.88 0.04 90)", WOOD = "oklch(0.58 0.06 62)", FLOOR = "oklch(0.46 0.025 50)";
 const ROOFC = "oklch(0.55 0.012 250)", RUBBER = "oklch(0.13 0.005 250)", STEEL = "oklch(0.82 0.01 250)", STEEL_D = "oklch(0.2 0.01 250)";
 const SEAT = "oklch(0.42 0.1 32)", GLASS = "oklch(0.3 0.03 230)";
 
