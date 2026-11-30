@@ -23,7 +23,7 @@ const SND = {
 const SLOTS = ["armor", "helmet", "bag", "gun"];
 const key = (g, v) => `${g}:${v}`;
 export const gearName = (g, v) => (g === "gun" ? null : R[g]?.[v]?.name) ?? String(v);
-export const priceOf = (g, v) => (g === "gun" ? R.guns[v]?.price : R[g]?.[v]?.price) ?? 0;
+export const priceOf = (g, v) => (g === "sup" ? R.supplies?.[v]?.price : g === "gun" ? R.guns[v]?.price : R[g]?.[v]?.price) ?? 0;
 const me = (ctx, clip, vol = 0.8, pitch = 1) => ctx.emit("playSound", { clip, position: ctx.self.feetPosition, volume: vol, pitch }, { audience: { player: ctx.self.id } });
 
 export function mrState(s) { // a fresh player's black-market account
@@ -44,6 +44,10 @@ export function mrInput(ctx, d, h) {
   if (op === "seen") { mr.last = mr.last ? { ...mr.last, seen: true, items: [] } : null; s.mr = mr; return; }
   if (op === "buy") { // ЧЁРНЫЙ РЫНОК
     const g = d.g, v = d.v, pr = priceOf(g, v);
+    if (g === "sup") { // РАСХОДНИКИ: they wait in the stash and all go with you into the next raid
+      if (!pr || !R.supplies?.[v]) return; if (mr.cash < pr) { me(ctx, SND.deny, 0.6); return; }
+      mr.cash -= pr; mr.sup = { ...(mr.sup ?? {}), [v]: (mr.sup?.[v] ?? 0) + 1 }; s.mr = mr; me(ctx, SND.buy, 0.6); return;
+    }
     if (!pr || !(g === "gun" ? R.guns[v] : R[g]?.[v])) return;
     if (mr.cash < pr) { me(ctx, SND.deny, 0.6); return; }
     mr.cash -= pr; put(mr.inv, key(g, v));
@@ -69,15 +73,16 @@ export function mrInput(ctx, d, h) {
 function goRaid(ctx, mr, h) { // В РЕЙД: the loadout goes on you; it comes back only through an exit
   const s = ctx.self.state, lent = !mr.kit.gun, kit = { ...mr.kit, gun: mr.kit.gun || "pm" }; // no gun bought: the market lends a ПМ
   ctx.self.session.mr = { going: ctx.now() };
+  const sup = { ...(mr.sup ?? {}) }; mr.sup = {}; // the supplies go in with you, used or lost there
   mr.kit = { armor: 0, helmet: 0, bag: 0, gun: null }; mr.raids = (mr.raids ?? 0) + 1; mr.last = null;
   s.mr = mr;
-  s.raid = { at: null, kit, slots: kit.bag ? R.bag[kit.bag].slots : R.pockets, bag: [], open: null, lent };
+  s.raid = { at: null, kit, sup, slots: kit.bag ? R.bag[kit.bag].slots : R.pockets, bag: [], open: null, lent };
   s.mrMenu = null; s.emote = null; ctx.self.anim.emote = null;
   s.pick = { map: "royale", mode: "royale", online: false, at: ctx.now() };
   s.menu = false; s.use = false; s.team = null;
   const r = ctx.cross(ctx.self, "+" + RAID_PLACE);
   if (!r?.crossed) { // refused: everything back in the stash
-    const back = { ...mrState(s) }; back.kit = { ...s.raid.kit }; if (s.raid.lent) back.kit.gun = null; s.mr = back; s.raid = null; ctx.log("raid cross refused", r?.verdict);
+    const back = { ...mrState(s) }; back.kit = { ...s.raid.kit }; back.sup = { ...(s.raid.sup ?? {}) }; if (s.raid.lent) back.kit.gun = null; s.mr = back; s.raid = null; ctx.log("raid cross refused", r?.verdict);
   }
 }
 
@@ -141,8 +146,9 @@ export function mrRaidInput(ctx, d, h) {
   }
   if (op === "drop") { rd.bag.splice(d.i, 1); s.raid = rd; return; }
   if (op === "heal") {
-    const i = rd.bag.findIndex((t) => t.k === "meds"); if (i < 0 || s.hp >= h.maxHp) return;
-    rd.bag.splice(i, 1); s.hp = Math.min(h.maxHp, s.hp + (R.items.meds.heal ?? 60)); s.raid = rd; me(ctx, SND.heal, 0.8); return;
+    if (s.hp >= h.maxHp) return;
+    if ((rd.meds ?? 0) > 0) rd.meds -= 1; // the bought ones first
+    else { const i = rd.bag.findIndex((t) => t.k === "meds"); if (i < 0) return; rd.bag.splice(i, 1); } s.hp = Math.min(h.maxHp, s.hp + (R.items.meds.heal ?? 60)); s.raid = rd; me(ctx, SND.heal, 0.8); return;
   }
 }
 
@@ -169,8 +175,13 @@ export function mrTick(ctx, now, h) {
     s.mrArmor = raid.kit.armor ? { lvl: raid.kit.armor, dur: R.armor[raid.kit.armor].dur } : null;
     s.mrHelmet = raid.kit.helmet ? { lvl: raid.kit.helmet, dur: R.helmet[raid.kit.helmet].dur } : null;
     s.armor = 0; s.helmet = false;
-    s.raid = { ...raid, at: now, ends: now + R.raidSec * 1000, opens: now + R.exitOpenSec * 1000 };
+    const sup = raid.sup ?? {};
+    s.raid = { ...raid, at: now, ends: now + R.raidSec * 1000, opens: now + R.exitOpenSec * 1000, meds: sup.meds ?? 0 };
     h.arm(raid.kit.gun || "pm");
+    { // only the rounds you bought: each pack is one full magazine of the gun you carry; none bought, an empty gun
+      const w = s.weapon, full = s.mag ?? 0, rounds = (sup.ammo ?? 0) * full;
+      s.mag = Math.min(full, rounds); s.reserve = Math.max(0, rounds - full); s.ammo = { ...(s.ammo ?? {}), [w]: { mag: s.mag, reserve: s.reserve } };
+      s.nades = sup.he ? { he: sup.he } : {}; s.nadeSel = sup.he ? "he" : null; }
     s.hp = h.maxHp; s.dead = false;
     ctx.emit("playSound", { clip: `/cdn/voice-gruff-russian-male-military-commander-on-a-crackling-radio-saying-${encodeURIComponent("Ты в зоне. Собирай всё ценное и выходи живым.")}.mp3`, volume: 1 }, { audience: { player: ctx.self.id } });
     return;
@@ -208,7 +219,7 @@ function finish(ctx, ok, why, h) { // the end of a raid: an exit keeps it all, a
     me(ctx, SND.exit, 1);
   }
   mr.last = { ok, why, value, n: raid.bag.length, at: ctx.world.date, items: ok ? raid.bag.slice(0, 24) : [] };
-  s.mr = mr; s.raid = null; s.mrArmor = null; s.mrHelmet = null; s.nearLoot = null; s.mrBag = false;
+  s.mr = mr; s.raid = null; s.mrArmor = null; s.mrHelmet = null; s.nearLoot = null; s.nades = {}; s.nadeSel = null; s.mrBag = false;
   s.mrMenu = "play";
   ctx.self.session.mr = {};
   h.goHub(); // back to the bunker: the result banner waits there
@@ -216,5 +227,5 @@ function finish(ctx, ok, why, h) { // the end of a raid: an exit keeps it all, a
 function abandon(ctx, why) { // left the zone some other way (☰, a reload): the gear stays in the zone
   const s = ctx.self.state, mr = { ...mrState(s) };
   mr.last = { ok: false, why, value: raidValue(s.raid?.bag), n: s.raid?.bag?.length ?? 0 };
-  s.mr = mr; s.raid = null; s.mrArmor = null; s.mrHelmet = null; s.nearLoot = null;
+  s.mr = mr; s.raid = null; s.mrArmor = null; s.mrHelmet = null; s.nearLoot = null; s.nades = {}; s.nadeSel = null;
 }

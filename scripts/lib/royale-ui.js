@@ -39,7 +39,8 @@ const tierCol = (l) => TIER[Math.max(0, Math.min(5, (l ?? 1) - 1))];
 const pic = (src, alt, size) => (src ? `<img src="${src}" style="width:${size}px;height:${size}px;object-fit:contain;filter:drop-shadow(0 2px 3px #000)">` : `<div style="width:${size}px;height:${size}px;display:flex;align-items:center;justify-content:center;font-size:${Math.round(size * 0.55)}px">${alt}</div>`);
 const gearPic = (g, size) => (g === "armor" ? pic(ART.vest, "🦺", size) : g === "helmet" ? pic(ART.helmet, "⛑", size) : g === "bag" ? pic(ART.bag, "🎒", size) : `<div style="width:${size}px;height:${size}px;display:flex;align-items:center;justify-content:center;font-size:${Math.round(size * 0.22)}px;font-weight:900;letter-spacing:1px;color:${INK}">🔫</div>`);
 const GN = { armor: "БРОНЯ", helmet: "ШЛЕМ", bag: "РЮКЗАК", gun: "ОРУЖИЕ" };
-const label = (g, v) => (g === "gun" ? WNAME[v] ?? String(v).toUpperCase() : `${GN[g]} ${v} УР.`);
+const supPic = (v, size) => `<div style="width:${size}px;height:${size}px;display:flex;align-items:center;justify-content:center;font-size:${Math.round(size * 0.62)}px">${R.supplies?.[v]?.icon ?? "?"}</div>`;
+const label = (g, v) => (g === "sup" ? R.supplies?.[v]?.name ?? v : g === "gun" ? WNAME[v] ?? String(v).toUpperCase() : `${GN[g]} ${v} УР.`);
 const btn = (on, txt, extra = "", style = "") => `<button ${on} ${extra} style="pointer-events:auto;touch-action:manipulation;font-family:inherit;font-weight:800;letter-spacing:1px;cursor:pointer;${style}">${txt}</button>`;
 
 // the window in the metro: walk up to it and a button says what it is
@@ -91,16 +92,16 @@ function play(mr) {
   return h;
 }
 function market(s, mr) {
-  const cat = s.mrCat ?? "armor", cats = [["armor", "БРОНЯ"], ["helmet", "ШЛЕМЫ"], ["bag", "РЮКЗАКИ"], ["gun", "ОРУЖИЕ"]];
+  const cat = s.mrCat ?? "armor", cats = [["armor", "БРОНЯ"], ["helmet", "ШЛЕМЫ"], ["bag", "РЮКЗАКИ"], ["sup", "РАСХОДНИКИ"], ["gun", "ОРУЖИЕ"]];
   let h = `<div style="display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap">${cats.map(([k, t]) => btn(act({ op: "cat", cat: k }), t, "", `background:${cat === k ? "#3a2f1c" : "transparent"};border:1px solid ${cat === k ? ACC : LINE};color:${cat === k ? ACC : INK};padding:5px 14px;font-size:12px;border-radius:3px`)).join("")}</div>`;
   h += `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px">`;
-  const rows = cat === "gun" ? Object.entries(R.guns).map(([w, v]) => ({ v: w, price: v.price, lvl: v.price > 40000 ? 6 : v.price > 20000 ? 5 : v.price > 9000 ? 4 : v.price > 3000 ? 3 : 2 })) : Object.entries(R[cat]).map(([l, v]) => ({ v: +l, price: v.price, lvl: +l, row: v }));
+  const rows = cat === "sup" ? Object.entries(R.supplies ?? {}).map(([k, v]) => ({ v: k, price: v.price, lvl: 2, row: v })) : cat === "gun" ? Object.entries(R.guns).map(([w, v]) => ({ v: w, price: v.price, lvl: v.price > 40000 ? 6 : v.price > 20000 ? 5 : v.price > 9000 ? 4 : v.price > 3000 ? 3 : 2 })) : Object.entries(R[cat]).map(([l, v]) => ({ v: +l, price: v.price, lvl: +l, row: v }));
   for (const r of rows) {
-    const poor = mr.cash < r.price, have = (mr.inv?.[`${cat}:${r.v}`] ?? 0) + (mr.kit?.[cat] === r.v ? 1 : 0);
-    const stat = cat === "armor" || cat === "helmet" ? `−${Math.round(r.row.soak * 100)}% урона · прочность ${r.row.dur}` : cat === "bag" ? `${r.row.slots} мест` : `${WNAME[r.v] ? "" : ""}с патронами`;
+    const poor = mr.cash < r.price, have = cat === "sup" ? mr.sup?.[r.v] ?? 0 : (mr.inv?.[`${cat}:${r.v}`] ?? 0) + (mr.kit?.[cat] === r.v ? 1 : 0);
+    const stat = cat === "sup" ? r.row.note : cat === "armor" || cat === "helmet" ? `−${Math.round(r.row.soak * 100)}% урона · прочность ${r.row.dur}` : cat === "bag" ? `${r.row.slots} мест` : `${WNAME[r.v] ? "" : ""}с патронами`;
     const on = s.mrSel?.g === cat && s.mrSel?.v === r.v;
     h += `<div ${act({ op: "sel", g: cat, v: r.v })} style="cursor:pointer;background:${PANEL};border:${on ? 2 : 1}px solid ${on ? ACC : LINE};border-top:3px solid ${tierCol(r.lvl)};border-radius:3px;padding:7px;display:flex;flex-direction:column;align-items:center;gap:3px">
-      ${gearPic(cat, 58)}<div style="font-size:13px;font-weight:900;text-align:center">${label(cat, r.v)}</div>
+      ${cat === "sup" ? supPic(r.v, 58) : gearPic(cat, 58)}<div style="font-size:13px;font-weight:900;text-align:center">${label(cat, r.v)}</div>
       <div style="font-size:10px;color:${DIM};text-align:center;min-height:13px">${stat}${have ? ` · у тебя ${have}` : ""}</div>
       ${btn(act({ op: "buy", g: cat, v: r.v }), `${MC}${money(r.price)}`, poor ? "disabled" : "", `width:100%;margin-top:2px;background:${poor ? "#221d16" : "#2e3a1e"};border:1px solid ${poor ? LINE : CASH};color:${poor ? "#7a5a4a" : CASH};padding:5px;font-size:13px;border-radius:3px`)}</div>`;
   }
@@ -130,7 +131,7 @@ export function mrRaidHud(ctx, s, now, me) {
     ${R.map.exits.map((e) => `<div style="display:flex;justify-content:space-between;gap:10px;color:${r.exitAt === e.id ? CASH : INK}"><span>${e.name}</span><span style="color:${DIM}">${Math.round(Math.hypot(f.x - e.x, f.z - e.z))} м</span></div>`).join("")}</div>`;
   // armor, helmet, backpack: bars under the clock's corner
   const bar = (lbl, g, L) => (g ? `<div style="display:flex;align-items:center;gap:5px"><span style="width:52px;color:${tierCol(g.lvl)}">${lbl} ${g.lvl}</span><div style="width:70px;height:5px;background:#000a"><div style="height:100%;width:${Math.round((g.dur / L[g.lvl].dur) * 100)}%;background:${g.dur > 0 ? tierCol(g.lvl) : "#555"}"></div></div></div>` : "");
-  const meds = r.bag.filter((t) => t.k === "meds").length;
+  const meds = r.bag.filter((t) => t.k === "meds").length + (r.meds ?? 0);
   h += `<div style="position:absolute;left:14px;top:56px;background:#0d0c0acc;border:1px solid ${LINE};padding:5px 8px;border-radius:3px;font-size:11px;font-weight:800;display:flex;flex-direction:column;gap:3px;pointer-events:auto">
     ${bar("БРОНЯ", s.mrArmor, R.armor)}${bar("ШЛЕМ", s.mrHelmet, R.helmet)}
     <div style="display:flex;gap:5px;align-items:center">${btn(act({ op: "bag" }), `🎒 ${r.bag.length}/${r.slots}`, "", `background:${s.mrBag ? "#3a2f1c" : "transparent"};border:1px solid ${r.bag.length >= r.slots ? "#e0503a" : ACC};color:${INK};padding:3px 8px;font-size:12px;border-radius:3px`)}
@@ -176,6 +177,8 @@ export function mrHub(s) {
   if (!kitBox) h += card(s.mrSel, mr);
   else h += `<div style="background:#0d0c0ad0;border:1px solid ${LINE};border-radius:3px;padding:7px"><div style="font-size:10px;letter-spacing:3px;color:${DIM};margin-bottom:5px">СНАРЯЖЕНИЕ НА РЕЙД</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:5px">`;
   if (kitBox) for (const g of ["gun", "armor", "helmet", "bag"]) { const v = mr.kit?.[g]; h += `<div style="background:${PANEL};border:1px solid ${v ? tierCol(g === "gun" ? 4 : v) : LINE};border-radius:3px;padding:4px;display:flex;align-items:center;gap:4px">${gearPic(g, 34)}<div style="min-width:0"><div style="font-size:9px;letter-spacing:2px;color:${DIM}">${GN[g]}</div><div style="font-size:11px;font-weight:800;color:${v ? INK : DIM};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${v ? label(g, v) : g === "gun" ? "ПМ (выдадут)" : "пусто"}</div></div></div>`; }
+  if (kitBox) { const S = mr.sup ?? {}; // what goes with you: the supplies line under the kit
+    h += `<div style="grid-column:1/3;display:flex;gap:8px;align-items:center;font-size:12px;font-weight:800;padding:3px 2px">${S.ammo ? `<span>🔸 ${S.ammo}</span>` : `<span style="color:#e0503a">🔸 без патронов</span>`}<span style="color:${S.meds ? INK : DIM}">🩹 ${S.meds ?? 0}</span><span style="color:${S.he ? INK : DIM}">💣 ${S.he ?? 0}</span></div>`; }
   h += kitBox ? `</div></div><div style="flex:1"></div>` : `<div style="flex:1"></div>`;
   if (kitBox) h += `<div style="background:#0d0c0ad0;border:1px solid ${ACC};border-radius:3px;overflow:hidden"><div style="height:min(70px,11vh);background:url(${ART.maps.blockade}) center/cover"></div><div style="padding:5px 8px;font-size:12px;font-weight:900;letter-spacing:1px">${R.map.name}<div style="font-size:10px;font-weight:400;color:${DIM}">${R.raidSec / 60} мин · рейдеры · ${R.map.exits.length} выхода · рейдов ${mr.raids ?? 0}, выходов ${mr.outs ?? 0}</div></div></div>`;
   h += btn(act({ op: "go" }), "НАЧАТЬ", "", `background:${ACC};color:#14110b;border:none;padding:min(14px,2.6vh) 0;font-size:min(24px,4.4vh);letter-spacing:6px;border-radius:3px;box-shadow:0 0 22px #e8a23a55;text-shadow:none`);
@@ -201,14 +204,14 @@ function got(L) { // after an exit: what you carried out, tap to go on (PUBG's �
 
 // the picked item's card (PUBG's black market card on the left, our own): picture, tier, what it does, the price and КУПИТЬ
 function card(sel, mr) {
-  const { g, v } = sel, row = g === "gun" ? R.guns[v] : R[g]?.[v]; if (!row) return "";
-  const lvl = g === "gun" ? (row.price > 40000 ? 6 : row.price > 20000 ? 5 : row.price > 9000 ? 4 : row.price > 3000 ? 3 : 2) : +v, col = tierCol(lvl), poor = mr.cash < row.price;
-  const have = (mr.inv?.[`${g}:${v}`] ?? 0) + (mr.kit?.[g] === v ? 1 : 0);
+  const { g, v } = sel, row = g === "sup" ? R.supplies?.[v] : g === "gun" ? R.guns[v] : R[g]?.[v]; if (!row) return "";
+  const lvl = g === "sup" ? 2 : g === "gun" ? (row.price > 40000 ? 6 : row.price > 20000 ? 5 : row.price > 9000 ? 4 : row.price > 3000 ? 3 : 2) : +v, col = tierCol(lvl), poor = mr.cash < row.price;
+  const have = g === "sup" ? mr.sup?.[v] ?? 0 : (mr.inv?.[`${g}:${v}`] ?? 0) + (mr.kit?.[g] === v ? 1 : 0);
   const bar = (t, x) => `<div style="display:flex;align-items:center;gap:6px;font-size:10px;color:${DIM}"><div style="width:70px">${t}</div><div style="flex:1;height:5px;background:#2a261e"><div style="width:${Math.round(Math.min(1, x) * 100)}%;height:100%;background:${col}"></div></div></div>`;
-  const stats = g === "armor" || g === "helmet" ? bar("защита", row.soak / 0.7) + bar("прочность", row.dur / 350) : g === "bag" ? bar("вместимость", row.slots / 20) : bar("цена", row.price / 60000);
+  const stats = g === "sup" ? `<div style="font-size:11px;color:${DIM}">${row.note}</div>` : g === "armor" || g === "helmet" ? bar("защита", row.soak / 0.7) + bar("прочность", row.dur / 350) : g === "bag" ? bar("вместимость", row.slots / 20) : bar("цена", row.price / 60000);
   return `<div style="background:#0d0c0ae8;border:1px solid ${col};border-top:4px solid ${col};border-radius:3px;padding:8px;display:flex;flex-direction:column;gap:5px">
-    <div style="font-size:10px;letter-spacing:3px;color:${col}">${g === "gun" ? "ОРУЖИЕ" : "УРОВЕНЬ " + lvl}</div>
-    <div style="display:flex;justify-content:center;background:radial-gradient(${col}33,transparent 70%)">${gearPic(g, 84)}</div>
+    <div style="font-size:10px;letter-spacing:3px;color:${col}">${g === "sup" ? "РАСХОДНИК" : g === "gun" ? "ОРУЖИЕ" : "УРОВЕНЬ " + lvl}</div>
+    <div style="display:flex;justify-content:center;background:radial-gradient(${col}33,transparent 70%)">${g === "sup" ? supPic(v, 84) : gearPic(g, 84)}</div>
     <div style="font-size:15px;font-weight:900">${label(g, v)}</div>${stats}
     ${have ? `<div style="font-size:10px;color:${CASH}">у тебя: ${have}</div>` : ""}
     ${btn(act({ op: "buy", g, v }), `КУПИТЬ · ${MC}${money(row.price)}`, poor ? "disabled" : "", `background:${poor ? "#221d16" : ACC};color:${poor ? "#7a5a4a" : "#14110b"};border:none;padding:8px;font-size:14px;font-weight:900;border-radius:3px;text-shadow:none`)}</div>`;

@@ -40,7 +40,7 @@ function touchPad(s, bomb) {
   const L = s.pad ?? {}, size = L.size ?? 1, alpha = L.alpha ?? 0.75, edit = !!s.padEdit;
   let h = `<div class="tpad" style="position:absolute;inset:0">`;
   for (const [k, b] of Object.entries(PAD)) {
-    if (b.bomb && !bomb) continue;
+    if (b.bomb && !bomb && !(k === "nade" && s.raid?.at && s.nades?.he > 0)) continue; // METRO ROYALE: ГРАНАТА while you carry one
     const at = grab?.k === k ? grab : L[k] ?? b, d = Math.round(b.d * size);
     const on = k === "qchat" ? s.qcOpen : k === "leanL" ? s.lean === -1 : k === "leanR" ? s.lean === 1 : k === "aim" ? s.ads : k === "crouch" ? s.crouch : k === "sprint" ? s.sprint : k === "fly" ? s.flying : false;
     const bg = b.hot ? `oklch(0.45 0.16 30 / ${alpha})` : on ? `oklch(0.62 0.1 75 / ${alpha})` : `oklch(0.22 0.02 80 / ${alpha * 0.8})`;

@@ -1003,7 +1003,7 @@ export function onInput(ctx, input) {
   // ГРАНАТА: a tap opens the little picker, a hold (past 0.25 s) shows where it lands, let go to throw
   if (input.pressed.nade) m.nadeDownAt = now;
   if (input.released.nade && !m.nadeHeld && now - (m.nadeDownAt ?? 0) < 250 && kit(ctx)) s.nadePick = !s.nadePick && NADES.some((n) => s.nades?.[n] > 0);
-  if (input.held.nade && now - (m.nadeDownAt ?? 0) >= 250 && s.nadeSel && s.nades?.[s.nadeSel] > 0 && P.phase === "live" && now >= (P.freezeUntil ?? 0)) {
+  if (input.held.nade && now - (m.nadeDownAt ?? 0) >= 250 && s.nadeSel && s.nades?.[s.nadeSel] > 0 && (isRaid(ctx) || P.phase === "live" && now >= (P.freezeUntil ?? 0))) {
     if (!m.nadeHeld) { s.nadePick = false; m.cockAt = now; m.cockKind = s.nadeSel; }
     const ray = getInputRay(ctx, input);
     if (ray && now >= (m.arcAt ?? 0)) { m.arcAt = now + 60; m.arcHidden = false; const o = { x: ray.origin.x + ray.direction.x * 0.5, y: ray.origin.y + ray.direction.y * 0.5, z: ray.origin.z + ray.direction.z * 0.5 }; showArc(ctx, m, arc(ctx, o, throwVel(ray, s), [ctx.self.id, ...(m.gunId ? [m.gunId] : [])])); }
