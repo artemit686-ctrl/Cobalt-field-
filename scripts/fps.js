@@ -2,6 +2,7 @@ import PRELOAD from "./lib/data/preload.yml"; // ЗАГРУЗКА: what the lobb
 import { XP, RANKS, rankOf, skinRank } from "./lib/ranks.js";
 import { SKIN_ORDER as RANK_SKINS } from "./lib/skins.js";
 import { knock, standUp, pushOf } from "./lib/ragdoll.js";
+import { stanceFor, RUN_GUN } from "./lib/hold.js";
 import { holdBones, showWeapon, GUN_AT, GUN_BONE, HUB_GUN, M4_MODEL, M4_MAG, gunChild, handReach, handsFor } from "./lib/hold.js";
 import { POSES, POSE_WORDS } from "./console-bot.js";
 // The soldier you are: the rifle on your eye (hip, red-dot ADS, recoil spring, sway, bob, reload dip),
@@ -1315,6 +1316,13 @@ export function update(ctx, dt) {
       const shooting = now < (m.nextShotAt ?? 0) + 800 || !!s.reloading && false;
       const back = (m.mvZ ?? 0) < -0.05; // creator 2026-11-30: «поворот только на 180 градусов, ... ниже ... идти задом»
       const want = tpv && !shooting && !back ? "movement" : "camera";
+      { // ХВАТ В ДВИЖЕНИИ: walking, shouldered and ready; running, the rifle hugged across the chest, body square to the run
+        const v = ctx.self.velocity ?? { x: 0, z: 0 }, sp = Math.hypot(v.x ?? 0, v.z ?? 0);
+        const hold = tpv && !shooting && !back && !m.tpAnim && !s.reloading && sp > 2.6 ? "run" : "ready";
+        if (hold !== m.gunHold && !m.tpAnim) { m.gunHold = hold; const tg = ctx.getObject(ctx.self.id + "/gun"), G = hold === "run" ? RUN_GUN : GUN_BONE;
+          if (tg) { tg.feetPosition = G.feetPosition; tg.rotation = G.rotation; }
+          const b = ctx.self.bones; if (b) { const st = stanceFor(s.weapon); for (const k of ["Hips", "Spine2"]) if (b[k]) b[k] = { ...b[k], yaw: hold === "run" ? 0 : (st[k]?.yaw ?? 0) }; } }
+      }
       const rev = !!(tpv && back); // legs step backwards while backing up, not a moonwalk
       if (rev !== !!m.revOn) { m.revOn = rev; for (const ch of ["walk", "run", "sprint"]) if (ctx.self.anim[ch]) ctx.self.anim[ch] = { speed: rev ? -1 : 1 }; }
       if (s.turnTo !== want && (s.turnTo === "camera" || s.turnTo === "movement" || s.turnTo == null)) s.turnTo = want;
@@ -1641,7 +1649,7 @@ function tpGunAnim(ctx, s, m, now) {
   const g = ctx.getObject(ctx.self.id + "/gun"); if (!g) return;
   const B = GUN_BONE.feetPosition, R = GUN_BONE.rotation, mag = ctx.getObject(ctx.self.id + "/gun/mag");
   if (!kind) { // done: everything back where it rides
-    m.tpAnim = null; g.feetPosition = B; g.rotation = R;
+    m.tpAnim = null; g.feetPosition = B; g.rotation = R; m.gunHold = null;
     if (mag) mag.feetPosition = { x: 0, y: 0, z: 0 };
     if (m.tpLeft) { m.tpLeft = false; const b = ctx.self.bones; if (b?.LeftHand?.reach && !s.crouch) b.LeftHand = handReach(ctx.self.id, "L", handsFor(s.weapon).L); }
     return;

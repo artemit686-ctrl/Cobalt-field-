@@ -6,6 +6,8 @@ export const GUN_AT = { x: 0.13, y: 1.16, z: -0.4 }; // shouldered (creator 2026
 // measured on the spetsnaz rig: this offset in Spine2's frame puts the grip at GUN_AT, level, barrel ahead
 // В БУНКЕРЕ (creator 2026-11-30: «оружие и руки к груди, не направлять ствол в камеру»): low ready across the chest, muzzle down to his left
 export const HUB_GUN = { attachment: { bone: "Spine2" }, feetPosition: { x: -0.04, y: -0.22, z: 0.47 }, rotation: { yaw: 252, pitch: -32, roll: 0 } };
+// НА БЕГУ (creator 2026-11-30: «если я бегу то он прижимает оружие к себе»): port arms, across the chest, muzzle up to his left (her pick)
+export const RUN_GUN = { attachment: { bone: "Spine2" }, feetPosition: { x: 0.0, y: -0.12, z: 0.42 }, rotation: { yaw: 250, pitch: 35, roll: 0 } };
 export const GUN_BONE = { attachment: { bone: "Spine2" }, feetPosition: { x: -0.07, y: 0, z: 0.49 }, rotation: { yaw: 188.6, pitch: 7.4, roll: 0 } };
 // the fingers close round the grip and the handguard (the spetsnaz rig: <Side>Hand<Finger>1..3, curled by pitch: the bone runs along +Y)
 const CURL = {};
