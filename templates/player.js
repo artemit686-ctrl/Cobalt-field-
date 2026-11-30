@@ -1,6 +1,6 @@
 // spawn6 native template "player": every player and bot wears the spetsnaz gas-mask soldier
 export const player = {
-  behavior: ["scripts/humanoid-locomotion.js", "scripts/player.js", "scripts/fps.js"],
+  behavior: ["scripts/humanoid-locomotion.js", "scripts/player.js", "scripts/fps.js", "scripts/footsteps.js"],
   feetPosition: { x: 0, y: 2, z: 58 },
   physics: { body: "character" },
   model: "cdn/model-humanoid-spetsnaz-soldier-gas-mask-helmet-tactical-vest.glb", // spetsnaz in a gas mask (creator's ask), rigged with the library clips

@@ -44,7 +44,7 @@ export function update(ctx, dt) {
   const v = b.velocity; if (!v) return;
   const speed = Math.hypot(v.x, v.z);
   if (speed < MIN_SPEED) { ss.stepT = 0; return; }
-  const run = !!s.sprint || speed > 5.2;
+  const run = !!s.sprint || speed > 6.6; // walk is 5.2 m/s, sprint 8.4 (player.yml)
   ss.stepT = (ss.stepT ?? 0) + dt;
   const every = run ? STEP.run : STEP.walk;
   if (ss.stepT < every) return;
