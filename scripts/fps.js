@@ -2,7 +2,7 @@ import PRELOAD from "./lib/data/preload.yml"; // ЗАГРУЗКА: what the lobb
 import { XP, RANKS, rankOf, skinRank } from "./lib/ranks.js";
 import { SKIN_ORDER as RANK_SKINS } from "./lib/skins.js";
 import { knock, standUp, pushOf } from "./lib/ragdoll.js";
-import { stanceFor, RUN_GUN } from "./lib/hold.js";
+import { stanceFor, RUN_GUN, RUN_AIM, TPV_BLADE, AIM } from "./lib/hold.js";
 import { holdBones, showWeapon, GUN_AT, GUN_BONE, HUB_GUN, M4_MODEL, M4_MAG, gunChild, handReach, handsFor } from "./lib/hold.js";
 import { POSES, POSE_WORDS } from "./console-bot.js";
 // The soldier you are: the rifle on your eye (hip, red-dot ADS, recoil spring, sway, bob, reload dip),
@@ -943,7 +943,7 @@ export function onInput(ctx, input) {
     const q = Math.round(look / 3) * 3, ln = s.dead ? 0 : (s.lean ?? 0), key = q + ln * 1000 + (s.tpv ? 7 : 0) + "|" + (ctx.self.bones?.Spine2?.yaw ?? 0); // ВЫГЛЯДЫВАНИЕ на теле (creator 2026-11-30 «анимации нет что я в наклоне»): корпус клонится в сторону выглядывания, все видят
     if (key !== m.lookShown && ctx.self.bones) { m.lookShown = key; const B = ctx.self.bones, LEAN = 20; // her pick: 20° корпусом, ещё 6° головой
       B.Spine = { ...(B.Spine || {}), roll: ln * LEAN * 0.45 }; B.Spine1 = { ...(B.Spine1 || {}), pitch: -q * 0.4, roll: ln * LEAN * 0.55 }; B.Neck = { ...(B.Neck || {}), pitch: -q * 0.1 }; B.Head = { ...(B.Head || {}), pitch: -q * 0.05, roll: ln * 6 };
-      B.Hips = { ...(B.Hips || {}), yaw: s.tpv ? TPV_SQUARE - (B.Spine2?.yaw ?? 15) : -15 }; } } // РЕЙД (creator 2026-11-30: «смотрел прямо»): over the shoulder the aiming stance is turned square to the camera; lean sign fixed (creator 2026-11-30: «выглядываю вправо, а персонаж влево»)
+      if (!s.tpv) B.Hips = { ...(B.Hips || {}), yaw: -15 }; } } // over the shoulder tpvAim owns Hips/Spine02/Spine01 (this rig has no Spine1/Spine2 bones) // РЕЙД (creator 2026-11-30: «смотрел прямо»): over the shoulder the aiming stance is turned square to the camera; lean sign fixed (creator 2026-11-30: «выглядываю вправо, а персонаж влево»)
   if (input.pressed.console) { s.con = !s.con; if (s.con && !s.conLog?.length) conSay(s, "консоль. введи команду"); }
   if (input.pressed.cmd) { const d = input.actionData?.cmd ?? {}; if (d.close) s.con = false; else runCmd(ctx, d.line); }
   if (isHub(ctx)) { if (input.pressed.mr) mrInput(ctx, input.actionData?.mr ?? {}, mrHelp(ctx)); return; } // METRO ROYALE bunker: only its menu answers
@@ -1322,7 +1322,7 @@ export function update(ctx, dt) {
         const hold = tpv && !shooting && !back && !m.tpAnim && !s.reloading && sp > 2.6 ? "run" : "ready";
         if (hold !== m.gunHold && !m.tpAnim) { m.gunHold = hold; const tg = ctx.getObject(ctx.self.id + "/gun"), G = hold === "run" ? RUN_GUN : GUN_BONE;
           if (tg) { tg.feetPosition = G.feetPosition; tg.rotation = G.rotation; }
-          const b = ctx.self.bones; if (b) { const st = stanceFor(s.weapon); for (const k of ["Hips", "Spine2"]) if (b[k]) b[k] = { ...b[k], yaw: hold === "run" ? 0 : (st[k]?.yaw ?? 0) }; } }
+          const b = ctx.self.bones; if (b && !tpv) { const st = stanceFor(s.weapon); for (const k of ["Hips", "Spine2"]) if (b[k]) b[k] = { ...b[k], yaw: hold === "run" ? 0 : (st[k]?.yaw ?? 0) }; } }
       }
       const rev = !!(tpv && back); // legs step backwards while backing up, not a moonwalk
       void rev; // the reversed-legs write left the walk clip at full weight while standing: removed
@@ -1340,7 +1340,7 @@ export function update(ctx, dt) {
   // a knife swing is a one-shot: it ends and the arms drop, never held up before the face (creator's note, 2026-11-29)
   if (ctx.self.anim.knife && now - (m.knifeSwing ?? 0) > 650) ctx.self.anim.knife = null;
   mortarTick(ctx, s, m, now);
-  tpGunAnim(ctx, s, m, now); // the gun's reload and inspect as others (and the shoulder camera) see them
+  tpGunAnim(ctx, s, m, now); tpvAim(ctx, s, m, now); // the gun's reload and inspect as others (and the shoulder camera) see them
   mrTick(ctx, now, mrHelp(ctx)); // METRO ROYALE: the raid's clock, loot near you, the exits
   { // ТЯЖЁЛЫЙ КОМПЛЕКТ ур.6: the sand bomb suit and blast helmet on the soldier while they are worn (bunker: the kit; raid: what you wear)
     const hub = isHub(ctx), raid = isRaid(ctx);
@@ -1640,7 +1640,32 @@ export function update(ctx, dt) {
 // ПЕРЕЗАРЯДКА И ОСМОТР ОТ ТРЕТЬЕГО ЛИЦА (creator 2026-11-30): the body's gun rides Spine2 and the hands reach for it, so moving
 // the gun moves the arms. Reload: the gun cants, the left hand drops to the magazine, it falls away and a fresh one goes in.
 // Inspect: the gun lifts and turns over to show its side. Written at ~12 Hz; the engine smooths between. Her picks for the angles.
-const TPV_SQUARE = -9; // creator 2026-11-30 «почему криво держу оружие»: hips + chest twist summed to +59°, the rifle pointed ~70° off the camera; hips now cancel the chest (Spine2) yaw and the clip's own ~9°, so the barrel runs down the crosshair
+// ХВАТ ПО ПРИЦЕЛУ (creator 2026-11-30 «почему криво держу оружие», «смотрит вбок»): over the shoulder the rifle's barrel is held
+// on the crosshair whatever clip plays: a few times a second the drawn barrel is read and the torso turned onto the aim, the chest
+// (Spine02) first and the hips the rest («сначала торс, потом ноги»); Spine01 pitch follows the camera's pitch. Running, the same
+// loop holds port arms (RUN_AIM) square to the run. Measured on this rig: Hips/Spine02/Spine01 are its bones; Spine1/Spine2 do nothing.
+const qrot = (q, v) => { const { x, y, z, w } = q, ix = w * v.x + y * v.z - z * v.y, iy = w * v.y + z * v.x - x * v.z, iz = w * v.z + x * v.y - y * v.x, iw = -x * v.x - y * v.y - z * v.z;
+  return { x: ix * w - iw * x - iy * z + iz * y, y: iy * w - iw * y - iz * x + ix * z, z: iz * w - iw * z - ix * y + iy * x }; };
+const wrapD = (a) => ((((a + 180) % 360) + 360) % 360) - 180;
+function tpvAim(ctx, s, m, now) {
+  const Bn = ctx.self.bones;
+  if (!s.tpv || !Bn || !isRaid(ctx) || s.dead || m.tpAnim === "i") return;
+  if (now < (m.aimAt ?? 0)) return; m.aimAt = now + AIM.everyMs;
+  const gq = ctx.getObject(ctx.self.id + "/gun")?.worldRotation; if (!gq || gq.w == null) return;
+  const f = qrot(gq, { x: 0, y: 0, z: -1 }), gy = Math.atan2(-f.x, -f.z) * 57.2958, gp = Math.asin(Math.max(-1, Math.min(1, f.y))) * 57.2958;
+  const body = ctx.self.worldRotation?.yaw ?? 0, cam = ctx.self.camera?.rotation ?? {}, run = m.gunHold === "run", faceCam = s.turnTo !== "movement";
+  const ty = run ? body + RUN_AIM.yaw : faceCam ? (cam.yaw ?? body) : body;
+  const tp = run ? RUN_AIM.pitch : faceCam ? Math.max(-AIM.pitchMax, Math.min(AIM.pitchMax, cam.pitch ?? 0)) : 0;
+  const ey = wrapD(ty - gy), ep = tp - gp;
+  if (Math.abs(wrapD(body - (cam.yaw ?? body))) > 100 && faceCam && !run) return; // mid-turn: the body's own turn catches up first
+  if (Math.abs(ey) > AIM.dead) m.aimT = Math.max(-AIM.yawMax, Math.min(AIM.yawMax, (m.aimT ?? 0) + ey * AIM.gain));
+  if (Math.abs(ep) > AIM.dead && !run) m.aimP = Math.max(-AIM.pitchMax, Math.min(AIM.pitchMax, (m.aimP ?? 0) - ep * AIM.gain));
+  if (run) m.aimP = 0;
+  const T = m.aimT ?? 0, blade = run ? 0 : (TPV_BLADE[s.weapon] ?? 0), chest = Math.round(Math.max(-AIM.chestMax, Math.min(AIM.chestMax, T * 0.5 - blade))), hips = Math.round(T - chest), P = Math.round(m.aimP ?? 0);
+  if (Bn.Hips?.yaw !== hips) Bn.Hips = { ...(Bn.Hips || {}), yaw: hips };
+  if (Bn.Spine02?.yaw !== chest) Bn.Spine02 = { ...(Bn.Spine02 || {}), yaw: chest };
+  if (Bn.Spine01?.pitch !== P) Bn.Spine01 = { ...(Bn.Spine01 || {}), pitch: P };
+}
 const ease = (x) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
 function tpGunAnim(ctx, s, m, now) {
   if (m.hubArmed || isHub(ctx) || s.dead) { m.tpAnim = null; return; }
