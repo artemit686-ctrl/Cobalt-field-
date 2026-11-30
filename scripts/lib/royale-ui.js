@@ -131,7 +131,7 @@ export function mrRaidHud(ctx, s, now, me) {
     ${R.map.exits.map((e) => `<div style="display:flex;justify-content:space-between;gap:10px;color:${r.exitAt === e.id ? CASH : INK}"><span>${e.name}</span><span style="color:${DIM}">${Math.round(Math.hypot(f.x - e.x, f.z - e.z))} м</span></div>`).join("")}</div>`;
   // armor, helmet, backpack: bars under the clock's corner
   const bar = (lbl, g, L) => (g ? `<div style="display:flex;align-items:center;gap:5px"><span style="width:52px;color:${tierCol(g.lvl)}">${lbl} ${g.lvl}</span><div style="width:70px;height:5px;background:#000a"><div style="height:100%;width:${Math.round((g.dur / L[g.lvl].dur) * 100)}%;background:${g.dur > 0 ? tierCol(g.lvl) : "#555"}"></div></div></div>` : "");
-  const meds = r.bag.filter((t) => t.k === "meds").length + (r.meds ?? 0);
+  const meds = (r.bag ?? []).filter((t) => t.k === "meds").length + (r.meds ?? 0);
   h += `<div style="position:absolute;left:14px;top:56px;background:#0d0c0acc;border:1px solid ${LINE};padding:5px 8px;border-radius:3px;font-size:11px;font-weight:800;display:flex;flex-direction:column;gap:3px;pointer-events:auto">
     ${bar("БРОНЯ", s.mrArmor, R.armor)}${bar("ШЛЕМ", s.mrHelmet, R.helmet)}
     <div style="display:flex;gap:5px;align-items:center">${btn(act({ op: "bag" }), `🎒 ${r.bag.length}/${r.slots}`, "", `background:${s.mrBag ? "#3a2f1c" : "transparent"};border:1px solid ${r.bag.length >= r.slots ? "#e0503a" : ACC};color:${INK};padding:3px 8px;font-size:12px;border-radius:3px`)}
