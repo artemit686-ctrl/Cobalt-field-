@@ -2,6 +2,7 @@
 # Reuses armor6's atlas painter and mesh helpers, repainted per set. Bone frames as armor6:
 # Head: shell centre (0,.13,.05); Spine2: torso y -.44..+.2, front +Z; packs sit behind z -.25.
 import math
+from mathutils import Vector
 SRC = open("/workspace/world/art/armor6/build.py").read()
 HELP = SRC.split("# ---------------- the pieces")[0]
 PIECES = SRC.split("# ---------------- the pieces ----------------")[1].split("# ---------------- material")[0]
@@ -129,11 +130,27 @@ def bag5():
 SETS = {"4": [("a4_helmet", helmet4), ("a4_vest", vest4), ("a4_bag", bag4)],
         "5": [("a5_helmet", helmet5), ("a5_vest", vest5), ("a5_pad_L", pad5), ("a5_pad_R", pad5)],
         "b5": [("a5_bag", bag5)]}
-for key, items in SETS.items():
-    src = HELP.replace('OUT = "/workspace/armor6"', 'OUT = "/workspace/armor45/s%s"' % key)
-    for a, b in PAL[key].items(): src = src.replace('"%s"' % a, '"%s"' % b)
-    src = src.replace('save("suit_', 'save("s%s_' % key)
-    g = dict(globals()); exec(src, g); exec(PIECES, g); exec(MATS, g)
-    for fn in (dome, ring, mask, helmet4, helmet5, vest_shell, straps, vest4, vest5, pad5, bag4, bag5): fn.__globals__.update({k: v for k, v in g.items() if k not in ("SETS", "PAL")})
-    for name, fn in items:
-        g["build"](name, fn(), mirror=name.endswith("_R"))
+import sys
+key = sys.argv[sys.argv.index("--") + 1]   # one set per blender run: 4 | 5 | b5
+src = HELP.replace('OUT = "/workspace/armor6"', 'OUT = "/workspace/armor45/s%s"' % key)
+for a_, b_ in PAL[key].items(): src = src.replace('"%s"' % a_, '"%s"' % b_)
+src = src.replace('save("suit_', 'save("s%s_' % key)
+exec(src, globals()); exec(PIECES, globals()); exec(MATS, globals())
+for name, fn in SETS[key]: build(name, fn(), mirror=name.endswith("_R"))
+# proof: the set re-imported, laid out roughly as worn (helmet above the vest, pads at the shoulders), front-3/4 and back
+bpy.ops.wm.read_factory_settings(use_empty=True)
+sc = bpy.context.scene; sc.render.engine = "CYCLES"; sc.cycles.samples = 16; sc.render.resolution_x = 700; sc.render.resolution_y = 700
+LAY = {"helmet": (0, 0, .55, 0), "pad_L": (.3, 0, .12, 180), "pad_R": (-.3, 0, .12, 180)}
+for name, fn in SETS[key]:
+    bpy.ops.import_scene.gltf(filepath=f"{OUT}/{name}.glb")
+    o = bpy.context.selected_objects[0]
+    for k_, (x, y, z, r) in LAY.items():
+        if name.endswith(k_): o.location = (x, y, z); o.rotation_mode = "XYZ"; o.rotation_euler = (0, math.radians(r), 0)
+w = bpy.data.worlds.new("w"); sc.world = w; w.use_nodes = True; w.node_tree.nodes["Background"].inputs[1].default_value = .6
+for loc, e in (((2, -3, 3), 900), ((-2, 3, 2), 600), ((0, -2, -1), 200)):
+    bpy.ops.object.light_add(type="AREA", location=loc); L = bpy.context.object; L.data.energy = e; L.data.size = 2
+    L.rotation_euler = (Vector((0, 0, .2)) - Vector(loc)).to_track_quat("-Z", "Y").to_euler()
+for tag, loc in (("front", (1.0, -1.7, .55)), ("back", (-.9, 1.7, .5))):
+    bpy.ops.object.camera_add(location=loc); c = bpy.context.object; c.data.lens = 50
+    c.rotation_euler = (Vector((0, 0, .15)) - Vector(loc)).to_track_quat("-Z", "Y").to_euler(); sc.camera = c
+    sc.render.filepath = f"{OUT}/proof_{tag}.png"; bpy.ops.render.render(write_still=True)
