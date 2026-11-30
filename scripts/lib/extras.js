@@ -61,6 +61,7 @@ pop plank burst=22..30 life=1.2..2 v=sdir()*(3..6)+up(3..5) size=.12..0.3 spin=-
 pop chip burst=30..40 life=.8..1.4 v=sdir()*(2..5)+up(2) size=.03..0.07 acc=grav()+drag(.6) col=<.5,.38,.24> a=1>.8:1>0 sz=$size floor=stick r=sprite(soft-disc,alpha)
 pop dust burst=8..12 life=1.4..2.4 v=sdir()*1.2+up(.6) size=.6..1.1 acc=buoy(.25)+drag(1.2) col=<.48,.42,.35> a=0>.3:.4>.7:.2>0 sz=$size*(.6>2) rot=spin(.15) r=sprite(smoke-puff,alpha)`;
 export function hitProp(ctx, t, dmg, pos, n) {
+  if (/xbarrel[^/]*\//.test(t?.id ?? "")) t = ctx.getObject(t.id.split("/")[0]) ?? t; // a hit on the drum's hazard sticker is a hit on the drum
   const k = propKind(t.id); if (!k || t.state?.broken) return false;
   t.state.pdmg = (t.state.pdmg ?? 0) + dmg;
   const metal = k === "barrel" || k === "drum" || k === "xbarrel", glass = k === "pane";
@@ -104,7 +105,7 @@ function boom(ctx, t, c) {
   for (const p of ctx.place.players) { if (p.state.dead || !p.feetPosition) continue; const r = d(p.feetPosition); if (r < X.hurtR) { const dmg = Math.round(X.hurt * (1 - r / X.hurtR)); p.state.hp = (p.state.hp ?? 100) - dmg; p.state.lastBy = by; p.state.hitAt = ctx.now(); p.state.hitDmg = dmg; p.state.hitFrom = { x: at.x, z: at.z }; } }
   for (const q of ctx.query({ tags: ["bot"], center: at, radius: X.hurtR + 1 })) { if (q.state.dead) continue; const r = d(q.feetPosition); if (r < X.hurtR) { const b = ctx.getObject(q.id); if (!b) continue; b.state.hp = (b.state.hp ?? 100) - Math.round(X.hurt * (1 - r / X.hurtR)); b.state.lastBy = by; b.state.hitAt = ctx.now(); } }
   for (const q of ctx.query({ center: at, radius: X.chainR + 0.5 })) { // the blast takes the next drum and the cover beside it
-    if (q.id === t.id || q.state?.broken) continue; const o = ctx.getObject(q.id); if (!o) continue;
+    if (q.id === t.id || q.id.includes("/") || q.state?.broken) continue; const o = ctx.getObject(q.id); if (!o) continue;
     const r = Math.hypot(q.feetPosition.x - at.x, q.feetPosition.z - at.z), mid = { x: q.feetPosition.x, y: q.feetPosition.y + 0.5, z: q.feetPosition.z };
     if (/xbarrel/.test(q.id)) { if (r < X.chainR) hitProp(ctx, o, X.chainDmg, mid); }
     else if (r < X.coverR) hitCover(ctx, o, 999, mid);
