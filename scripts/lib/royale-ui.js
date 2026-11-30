@@ -1,0 +1,136 @@
+// METRO ROYALE: its screens (creator's ask, 2026-11-30): the window's button in the metro, the mode's main menu
+// (ИГРАТЬ · ЧЁРНЫЙ РЫНОК · СКЛАД), and the raid's HUD (clock, exits, armor, backpack, the search window).
+import R from "./data/royale.yml";
+import { WNAME } from "./extras.js";
+
+export const ART = { vest: "", helmet: "", bag: "", maps: { blockade: "", arctic: "", fogport: "", sealtown: "" } };
+const MAPS = [
+  { k: "blockade", name: "СТАРАЯ ЗОНА БЛОКАДЫ", open: true, sub: "городок за стеной · рейдеры · 3 выхода" },
+  { k: "arctic", name: "АРКТИЧЕСКАЯ БАЗА", sub: "скоро" },
+  { k: "fogport", name: "ТУМАННЫЙ ПОРТ", sub: "скоро" },
+  { k: "sealtown", name: "ГОРОД ТЮЛЕНЕЙ", sub: "скоро" },
+];
+const ACC = "#e8a23a", INK = "#efe6d2", DIM = "#9a907c", BG = "#12110ef4", PANEL = "#1d1b16", LINE = "#3b3529", CASH = "#9be07a";
+const esc = (v) => String(v ?? "").replace(/[<>&"]/g, "");
+const money = (n) => Math.round(n ?? 0).toLocaleString("ru-RU").replace(/,/g, " ");
+const act = (o) => `onclick="sendAction('mr', ${JSON.stringify(o).replace(/"/g, "&quot;")})"`;
+const TIER = ["#8a8a8a", "#9ab07a", "#5a9ad8", "#a06ad8", "#d8a03a", "#e0503a"];
+const tierCol = (l) => TIER[Math.max(0, Math.min(5, (l ?? 1) - 1))];
+const pic = (src, alt, size) => (src ? `<img src="${src}" style="width:${size}px;height:${size}px;object-fit:contain;filter:drop-shadow(0 2px 3px #000)">` : `<div style="width:${size}px;height:${size}px;display:flex;align-items:center;justify-content:center;font-size:${Math.round(size * 0.55)}px">${alt}</div>`);
+const gearPic = (g, size) => (g === "armor" ? pic(ART.vest, "🦺", size) : g === "helmet" ? pic(ART.helmet, "⛑", size) : g === "bag" ? pic(ART.bag, "🎒", size) : `<div style="width:${size}px;height:${size}px;display:flex;align-items:center;justify-content:center;font-size:${Math.round(size * 0.22)}px;font-weight:900;letter-spacing:1px;color:${INK}">🔫</div>`);
+const GN = { armor: "БРОНЯ", helmet: "ШЛЕМ", bag: "РЮКЗАК", gun: "ОРУЖИЕ" };
+const label = (g, v) => (g === "gun" ? WNAME[v] ?? String(v).toUpperCase() : `${GN[g]} ${v} УР.`);
+const btn = (on, txt, extra = "", style = "") => `<button ${on} ${extra} style="pointer-events:auto;touch-action:manipulation;font-family:inherit;font-weight:800;letter-spacing:1px;cursor:pointer;${style}">${txt}</button>`;
+
+// the window in the metro: walk up to it and a button says what it is
+export function mrBooth(s) {
+  if (!s.nearMR || s.mrMenu) return "";
+  return btn(act({ op: "menu", open: true }), `<div style="font-size:11px;letter-spacing:4px;color:${DIM}">ОКНО</div><div style="font-size:19px;letter-spacing:3px;color:${ACC}">☢ METRO ROYALE</div>`, "", `position:absolute;left:50%;top:64%;transform:translateX(-50%);background:#16130ee8;border:2px solid ${ACC};color:${INK};padding:8px 22px;border-radius:4px;box-shadow:0 0 18px #e8a23a44`);
+}
+
+// the mode's main menu: a full screen over the metro
+export function mrMenu(s) {
+  const mr = s.mr ?? { cash: R.startCash, inv: {}, loot: {}, kit: {} }, tab = s.mrMenu ?? "play";
+  let h = `<div data-interactive style="pointer-events:auto;position:fixed;inset:0;z-index:20;background:${BG};color:${INK};font-family:inherit;display:flex;flex-direction:column;overflow:hidden">`;
+  // the strip on top: name, tabs, cash, close
+  h += `<div style="display:flex;align-items:center;gap:6px;padding:8px 14px;border-bottom:2px solid ${LINE};background:#0d0c0a;flex-wrap:wrap">
+    <div style="font-size:min(22px,4vh);font-weight:900;letter-spacing:4px;color:${ACC};margin-right:12px">METRO ROYALE</div>`;
+  for (const [k, t] of [["play", "ИГРАТЬ"], ["market", "ЧЁРНЫЙ РЫНОК"], ["stash", "СКЛАД"]]) h += btn(act({ op: "menu", tab: k }), t, "", `background:${tab === k ? ACC : "transparent"};color:${tab === k ? "#14110b" : INK};border:1px solid ${tab === k ? ACC : LINE};padding:6px 12px;font-size:13px;border-radius:3px`);
+  h += `<div style="flex:1"></div><div style="font-size:min(20px,3.6vh);font-weight:900;color:${CASH};letter-spacing:1px">₽ ${money(mr.cash)}</div>`;
+  h += btn(act({ op: "menu", open: false }), "✕", "", `margin-left:10px;background:#2a241a;border:1px solid ${LINE};color:${INK};padding:5px 12px;font-size:16px;border-radius:3px`) + `</div>`;
+  h += `<div style="flex:1;overflow:auto;padding:min(14px,2vh) 14px">`;
+  if (mr.last) h += lastRaid(mr.last);
+  h += tab === "market" ? market(s, mr) : tab === "stash" ? stash(mr) : play(mr);
+  return h + `</div></div>`;
+}
+function lastRaid(L) {
+  const col = L.ok ? CASH : "#e0503a";
+  return `<div style="display:flex;align-items:center;gap:12px;border:2px solid ${col};background:${L.ok ? "#1a2614" : "#2a1410"};padding:8px 12px;margin-bottom:10px;border-radius:3px">
+    <div style="font-size:min(20px,3.6vh);font-weight:900;letter-spacing:2px;color:${col}">${L.ok ? "ЭВАКУИРОВАН" : "РЕЙД ПРОВАЛЕН"}</div>
+    <div style="flex:1;font-size:13px;color:${INK}">${esc(L.why)} · ${L.ok ? `вынес ${L.n} предм. на ₽ ${money(L.value)}` : L.n ? `потеряно ${L.n} предм. на ₽ ${money(L.value)} и всё снаряжение` : "снаряжение осталось в зоне"}</div>
+    ${btn(act({ op: "seen" }), "ОК", "", `background:transparent;border:1px solid ${col};color:${col};padding:4px 12px;font-size:12px`)}</div>`;
+}
+function slot(mr, g) {
+  const v = mr.kit?.[g];
+  return `<div style="flex:1 1 120px;min-width:110px;background:${PANEL};border:1px solid ${v ? tierCol(g === "gun" ? 3 : v) : LINE};border-radius:3px;padding:6px;display:flex;flex-direction:column;align-items:center;gap:3px">
+    <div style="font-size:10px;letter-spacing:3px;color:${DIM}">${GN[g]}</div>${gearPic(g, 54)}
+    <div style="font-size:12px;font-weight:800;color:${v ? INK : DIM};text-align:center">${v ? label(g, v) : g === "gun" ? "ПМ (выдадут)" : "пусто"}</div>
+    ${v ? btn(act({ op: "off", g }), "СНЯТЬ", "", `background:transparent;border:1px solid ${LINE};color:${DIM};padding:2px 8px;font-size:10px`) : ""}</div>`;
+}
+function play(mr) {
+  let h = `<div style="font-size:11px;letter-spacing:4px;color:${DIM};margin-bottom:6px">КАРТА</div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">`;
+  for (const M of MAPS) {
+    const art = ART.maps[M.k];
+    h += `<div style="flex:1 1 180px;min-height:min(120px,20vh);position:relative;border:2px solid ${M.open ? ACC : LINE};border-radius:3px;overflow:hidden;background:#222 ${art ? `url(${art}) center/cover` : ""};${M.open ? "" : "filter:grayscale(1) brightness(.5)"}">
+      <div style="position:absolute;inset:auto 0 0 0;padding:6px 8px;background:linear-gradient(transparent,#000d)"><div style="font-size:min(15px,2.8vh);font-weight:900;letter-spacing:1px">${M.name}</div><div style="font-size:11px;color:${M.open ? ACC : DIM}">${M.open ? M.sub : "🔒 " + M.sub}</div></div></div>`;
+  }
+  h += `</div><div style="font-size:11px;letter-spacing:4px;color:${DIM};margin-bottom:6px">СНАРЯЖЕНИЕ НА РЕЙД</div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">${["gun", "armor", "helmet", "bag"].map((g) => slot(mr, g)).join("")}</div>`;
+  h += `<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+    ${btn(act({ op: "go" }), "В РЕЙД ▸", "", `background:${ACC};color:#14110b;border:none;padding:min(14px,2.4vh) 40px;font-size:min(22px,4vh);letter-spacing:4px;border-radius:3px;box-shadow:0 0 20px #e8a23a55`)}
+    <div style="flex:1;min-width:200px;font-size:12px;color:${DIM};line-height:1.45">15 минут. обыскивай ящики, шкафы, сейфы и рейдеров. через 2 минуты открываются выходы: постой в зоне выхода ${R.exitSec} с. погибнешь — всё, что взял с собой и нашёл, останется в зоне. рейдов ${mr.raids ?? 0} · выходов ${mr.outs ?? 0}</div></div>`;
+  return h;
+}
+function market(s, mr) {
+  const cat = s.mrCat ?? "armor", cats = [["armor", "БРОНЯ"], ["helmet", "ШЛЕМЫ"], ["bag", "РЮКЗАКИ"], ["gun", "ОРУЖИЕ"]];
+  let h = `<div style="display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap">${cats.map(([k, t]) => btn(act({ op: "cat", cat: k }), t, "", `background:${cat === k ? "#3a2f1c" : "transparent"};border:1px solid ${cat === k ? ACC : LINE};color:${cat === k ? ACC : INK};padding:5px 14px;font-size:12px;border-radius:3px`)).join("")}</div>`;
+  h += `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px">`;
+  const rows = cat === "gun" ? Object.entries(R.guns).map(([w, v]) => ({ v: w, price: v.price, lvl: v.price > 40000 ? 6 : v.price > 20000 ? 5 : v.price > 9000 ? 4 : v.price > 3000 ? 3 : 2 })) : Object.entries(R[cat]).map(([l, v]) => ({ v: +l, price: v.price, lvl: +l, row: v }));
+  for (const r of rows) {
+    const poor = mr.cash < r.price, have = (mr.inv?.[`${cat}:${r.v}`] ?? 0) + (mr.kit?.[cat] === r.v ? 1 : 0);
+    const stat = cat === "armor" || cat === "helmet" ? `−${Math.round(r.row.soak * 100)}% урона · прочность ${r.row.dur}` : cat === "bag" ? `${r.row.slots} мест` : `${WNAME[r.v] ? "" : ""}с патронами`;
+    h += `<div style="background:${PANEL};border:1px solid ${LINE};border-top:3px solid ${tierCol(r.lvl)};border-radius:3px;padding:7px;display:flex;flex-direction:column;align-items:center;gap:3px">
+      ${gearPic(cat, 58)}<div style="font-size:13px;font-weight:900;text-align:center">${label(cat, r.v)}</div>
+      <div style="font-size:10px;color:${DIM};text-align:center;min-height:13px">${stat}${have ? ` · у тебя ${have}` : ""}</div>
+      ${btn(act({ op: "buy", g: cat, v: r.v }), `₽ ${money(r.price)}`, poor ? "disabled" : "", `width:100%;margin-top:2px;background:${poor ? "#221d16" : "#2e3a1e"};border:1px solid ${poor ? LINE : CASH};color:${poor ? "#7a5a4a" : CASH};padding:5px;font-size:13px;border-radius:3px`)}</div>`;
+  }
+  return h + `</div><div style="font-size:11px;color:${DIM};margin-top:8px">купленное сразу надевается в пустой слот, остальное ложится на склад</div>`;
+}
+function stash(mr) {
+  const gear = Object.entries(mr.inv ?? {}).filter(([, n]) => n > 0), loot = Object.entries(mr.loot ?? {}).filter(([k, n]) => n > 0 && R.items[k]);
+  let total = 0; for (const [k, n] of loot) total += R.items[k].value * n;
+  let h = `<div style="display:flex;align-items:center;gap:10px;margin-bottom:6px"><div style="font-size:11px;letter-spacing:4px;color:${DIM}">ДОБЫЧА ИЗ ЗОНЫ</div><div style="flex:1"></div>${total ? btn(act({ op: "sellAll" }), `ПРОДАТЬ ВСЁ · ₽ ${money(total)}`, "", `background:#2e3a1e;border:1px solid ${CASH};color:${CASH};padding:5px 12px;font-size:12px;border-radius:3px`) : ""}</div>`;
+  h += loot.length ? `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:6px;margin-bottom:14px">${loot.map(([k, n]) => { const I = R.items[k]; return `<div style="background:${PANEL};border:1px solid ${LINE};border-top:3px solid ${tierCol(I.tier + 1)};padding:6px;border-radius:3px;display:flex;gap:6px;align-items:center"><div style="font-size:26px">${I.icon}</div><div style="flex:1;min-width:0"><div style="font-size:12px;font-weight:800">${I.name}${n > 1 ? ` ×${n}` : ""}</div>${btn(act({ op: "sell", k }), `₽ ${money(I.value)}`, "", `margin-top:3px;background:transparent;border:1px solid ${CASH}88;color:${CASH};padding:2px 8px;font-size:11px`)}</div></div>`; }).join("")}</div>` : `<div style="font-size:13px;color:${DIM};margin-bottom:14px">пока пусто. вынеси что-нибудь из зоны</div>`;
+  h += `<div style="font-size:11px;letter-spacing:4px;color:${DIM};margin-bottom:6px">СНАРЯЖЕНИЕ НА СКЛАДЕ</div>`;
+  h += gear.length ? `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px">${gear.map(([key, n]) => { const [g, v0] = key.split(":"), v = g === "gun" ? v0 : +v0; return `<div style="background:${PANEL};border:1px solid ${LINE};border-top:3px solid ${tierCol(g === "gun" ? 3 : v)};padding:6px;border-radius:3px;display:flex;gap:6px;align-items:center">${gearPic(g, 40)}<div style="flex:1;min-width:0"><div style="font-size:12px;font-weight:800">${label(g, v)}${n > 1 ? ` ×${n}` : ""}</div><div style="display:flex;gap:4px;margin-top:3px">${btn(act({ op: "wear", g, v }), "НАДЕТЬ", "", `background:transparent;border:1px solid ${ACC};color:${ACC};padding:2px 6px;font-size:10px`)}${btn(act({ op: "sell", g, v }), "ПРОДАТЬ", "", `background:transparent;border:1px solid ${LINE};color:${DIM};padding:2px 6px;font-size:10px`)}</div></div></div>`; }).join("")}</div>` : `<div style="font-size:13px;color:${DIM}">пусто: купи на чёрном рынке или найди в зоне</div>`;
+  return h;
+}
+
+// ── the raid's HUD ──
+const thing = (t) => (t.k ? { icon: R.items[t.k]?.icon ?? "?", name: R.items[t.k]?.name ?? t.k, val: R.items[t.k]?.value ?? 0, tier: (R.items[t.k]?.tier ?? 1) + 1 } : { icon: t.g === "armor" ? "🦺" : t.g === "helmet" ? "⛑" : t.g === "bag" ? "🎒" : "🔫", name: label(t.g, t.g === "gun" ? t.w : t.lvl), val: t.g === "gun" ? R.guns[t.w]?.price ?? 0 : R[t.g]?.[t.lvl]?.price ?? 0, tier: t.g === "gun" ? 4 : t.lvl });
+export function mrRaidHud(ctx, s, now, me) {
+  const r = s.raid; if (!r?.at) return "";
+  const left = Math.max(0, Math.ceil((r.ends - now) / 1000)), open = now >= r.opens, mm = String(Math.floor(left / 60)).padStart(2, "0"), ss = String(left % 60).padStart(2, "0");
+  let h = `<div style="position:absolute;top:8px;left:50%;transform:translateX(-50%);text-align:center;pointer-events:none;background:#0d0c0acc;border:1px solid ${LINE};padding:3px 14px;border-radius:3px">
+    <div style="font-size:10px;letter-spacing:4px;color:${DIM}">СТАРАЯ ЗОНА БЛОКАДЫ</div><div style="font-size:22px;font-weight:900;letter-spacing:2px;color:${left < 120 ? "#e0503a" : INK}">${mm}:${ss}</div></div>`;
+  // exits: name, how far, open or not
+  const f = me ?? { x: 0, z: 0 };
+  h += `<div style="position:absolute;top:62px;right:14px;pointer-events:none;background:#0d0c0acc;border:1px solid ${LINE};padding:5px 9px;border-radius:3px;font-size:11px;min-width:170px">
+    <div style="letter-spacing:3px;color:${open ? CASH : DIM};margin-bottom:2px">${open ? "ВЫХОДЫ ОТКРЫТЫ" : `ВЫХОДЫ ЧЕРЕЗ ${Math.ceil((r.opens - now) / 1000)} с`}</div>
+    ${R.map.exits.map((e) => `<div style="display:flex;justify-content:space-between;gap:10px;color:${r.exitAt === e.id ? CASH : INK}"><span>${e.name}</span><span style="color:${DIM}">${Math.round(Math.hypot(f.x - e.x, f.z - e.z))} м</span></div>`).join("")}</div>`;
+  // armor, helmet, backpack: bars under the clock's corner
+  const bar = (lbl, g, L) => (g ? `<div style="display:flex;align-items:center;gap:5px"><span style="width:52px;color:${tierCol(g.lvl)}">${lbl} ${g.lvl}</span><div style="width:70px;height:5px;background:#000a"><div style="height:100%;width:${Math.round((g.dur / L[g.lvl].dur) * 100)}%;background:${g.dur > 0 ? tierCol(g.lvl) : "#555"}"></div></div></div>` : "");
+  const meds = r.bag.filter((t) => t.k === "meds").length;
+  h += `<div style="position:absolute;left:14px;top:56px;background:#0d0c0acc;border:1px solid ${LINE};padding:5px 8px;border-radius:3px;font-size:11px;font-weight:800;display:flex;flex-direction:column;gap:3px;pointer-events:auto">
+    ${bar("БРОНЯ", s.mrArmor, R.armor)}${bar("ШЛЕМ", s.mrHelmet, R.helmet)}
+    <div style="display:flex;gap:5px;align-items:center">${btn(act({ op: "bag" }), `🎒 ${r.bag.length}/${r.slots}`, "", `background:${s.mrBag ? "#3a2f1c" : "transparent"};border:1px solid ${r.bag.length >= r.slots ? "#e0503a" : ACC};color:${INK};padding:3px 8px;font-size:12px;border-radius:3px`)}
+    ${meds ? btn(act({ op: "heal" }), `🩹 ${meds}`, "", `background:transparent;border:1px solid ${CASH};color:${CASH};padding:3px 8px;font-size:12px;border-radius:3px`) : ""}
+    <span style="color:${CASH}">₽ ${money(r.bag.reduce((a, t) => a + thing(t).val, 0))}</span></div></div>`;
+  if (s.mrBag) h += `<div data-interactive style="pointer-events:auto;position:absolute;left:14px;top:138px;width:min(300px,60vw);max-height:50vh;overflow:auto;background:${BG};border:1px solid ${ACC};border-radius:3px;padding:6px">
+    <div style="font-size:10px;letter-spacing:3px;color:${DIM};margin-bottom:4px">РЮКЗАК · ${r.bag.length}/${r.slots}</div>
+    ${r.bag.length ? r.bag.map((t, i) => { const T = thing(t); return `<div style="display:flex;align-items:center;gap:6px;padding:3px 0;border-bottom:1px solid ${LINE}"><span style="font-size:18px">${T.icon}</span><span style="flex:1;font-size:12px;color:${tierCol(T.tier)}">${T.name}</span><span style="font-size:11px;color:${CASH}">₽${money(T.val)}</span>${btn(act({ op: "drop", i }), "✕", "", `background:transparent;border:1px solid ${LINE};color:${DIM};padding:1px 6px;font-size:11px`)}</div>`; }).join("") : `<div style="font-size:12px;color:${DIM}">пусто</div>`}</div>`;
+  // the search window, or the button that opens it
+  const box = r.open ? ctx.place.objects?.[r.open] : null;
+  if (box && Array.isArray(box.state?.items)) {
+    const items = box.state.items, full = r.bag.length >= r.slots;
+    h += `<div data-interactive style="pointer-events:auto;position:absolute;right:max(14px,9vw);top:50%;transform:translateY(-50%);width:min(340px,62vw);max-height:70vh;overflow:auto;background:${BG};border:2px solid ${ACC};border-radius:3px;padding:8px">
+      <div style="display:flex;align-items:center;margin-bottom:6px"><div style="font-size:14px;font-weight:900;letter-spacing:2px;color:${ACC};flex:1">${esc(s.nearLoot?.name ?? "ЯЩИК").toUpperCase()}</div>${btn(act({ op: "close" }), "✕", "", `background:transparent;border:1px solid ${LINE};color:${INK};padding:2px 9px;font-size:14px`)}</div>
+      ${items.length ? items.map((t, i) => { const T = thing(t), better = t.g && t.g !== "gun" && t.lvl > (t.g === "armor" ? s.mrArmor?.lvl ?? 0 : t.g === "helmet" ? s.mrHelmet?.lvl ?? 0 : r.kit.bag ?? 0); return `<div style="display:flex;align-items:center;gap:6px;padding:4px 0;border-bottom:1px solid ${LINE}"><span style="font-size:22px">${T.icon}</span><div style="flex:1;min-width:0"><div style="font-size:12px;font-weight:800;color:${tierCol(T.tier)}">${T.name}</div><div style="font-size:10px;color:${CASH}">₽ ${money(T.val)}</div></div>
+        ${t.g ? btn(act({ op: "wear", i }), t.g === "gun" ? "В РУКИ" : "НАДЕТЬ", "", `background:${better || t.g === "gun" ? "#3a2f1c" : "transparent"};border:1px solid ${ACC};color:${ACC};padding:4px 8px;font-size:11px`) : ""}
+        ${btn(act({ op: "take", i }), "ВЗЯТЬ", full ? "disabled" : "", `background:${full ? "#221d16" : "#2e3a1e"};border:1px solid ${full ? LINE : CASH};color:${full ? DIM : CASH};padding:4px 8px;font-size:11px`)}</div>`; }).join("") : `<div style="font-size:12px;color:${DIM}">пусто</div>`}
+      ${full ? `<div style="font-size:11px;color:#e0503a;margin-top:5px">рюкзак полон: выброси что-нибудь подешевле</div>` : ""}</div>`;
+  } else if (s.nearLoot && !s.dead) h += btn(act({ op: "open" }), `🔍 ОБЫСКАТЬ · ${esc(s.nearLoot.name).toUpperCase()}`, "", `position:absolute;left:50%;top:62%;transform:translateX(-50%);background:#16130ee8;border:2px solid ${ACC};color:${ACC};padding:9px 18px;font-size:15px;border-radius:4px`);
+  // the exit's countdown
+  if (r.exitP > 0) { const ex = R.map.exits.find((e) => e.id === r.exitAt); h += `<div style="position:absolute;left:50%;top:30%;transform:translateX(-50%);text-align:center;pointer-events:none"><div style="font-size:12px;letter-spacing:4px;color:${CASH}">ЭВАКУАЦИЯ · ${esc(ex?.name)}</div><div style="font-size:40px;font-weight:900;color:${INK}">${Math.max(0, Math.ceil(R.exitSec * (1 - r.exitP)))}</div><div style="width:220px;height:6px;background:#000a;margin:0 auto"><div style="height:100%;width:${Math.round(r.exitP * 100)}%;background:${CASH}"></div></div></div>`; }
+  if (s.dead) h += `<div style="position:absolute;left:50%;top:22%;transform:translateX(-50%);text-align:center;pointer-events:none"><div style="font-size:30px;font-weight:900;letter-spacing:4px;color:#e0503a">ТЫ ПОГИБ В ЗОНЕ</div><div style="font-size:13px;color:${INK}">всё снаряжение и добыча остаются здесь</div></div>`;
+  return h;
+}
