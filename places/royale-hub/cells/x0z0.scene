@@ -1,0 +1,156 @@
+# spawn-scene v2 yaml x0z0
+hub-back:
+  feetPosition: {x: 0, y: 0, z: -4}
+  id: hub-back
+  material: {color: "#4c4a44", repeat: [4, 2], roughness: 0.95, texture: cdn/texture-cracked-stained-concrete-floor.png, wrap: repeat}
+  physics: {body: static, collider: box}
+  primitive: {depth: 0.4, height: 4.2, kind: box, width: 14}
+hub-case:
+  overrides:
+    feetPosition: {x: 3.4, y: 0, z: -3.2}
+    tags: [hub-deco]
+  template: templates/mr-loot.js#weaponbox
+hub-ceil:
+  feetPosition: {x: 0, y: 4.2, z: 0.7}
+  id: hub-ceil
+  material: {color: "#2e2c28", roughness: 1}
+  primitive: {depth: 9.8, height: 0.3, kind: box, width: 14}
+hub-crate-1:
+  overrides:
+    feetPosition: {x: 4.6, y: 0, z: -2.8}
+    rotation: 12
+    tags: [hub-deco]
+  template: templates/mr-loot.js#crate
+hub-crate-2:
+  overrides:
+    feetPosition: {x: 4.7, y: 0.75, z: -2.75}
+    rotation: -6
+    scale: 0.85
+    tags: [hub-deco]
+  template: templates/mr-loot.js#crate
+hub-drum-0:
+  feetPosition: {x: 5.6, y: 0, z: -1}
+  id: hub-drum-0
+  material: {color: "#3d4a2e", metalness: 0.4, roughness: 0.8}
+  primitive: {height: 0.9, kind: cylinder, radiusBottom: 0.3, radiusTop: 0.3}
+hub-drum-1:
+  feetPosition: {x: 5.6, y: 0, z: -0.25}
+  id: hub-drum-1
+  material: {color: "#5a3a1e", metalness: 0.4, roughness: 0.8}
+  primitive: {height: 0.9, kind: cylinder, radiusBottom: 0.3, radiusTop: 0.3}
+hub-floor:
+  feetPosition: {x: 0, y: -0.3, z: 0}
+  id: hub-floor
+  material: {color: "#5a5750", repeat: [3, 3], roughness: 0.95, texture: cdn/texture-cracked-stained-concrete-floor.png, wrap: repeat}
+  physics: {body: static, collider: box}
+  primitive: {depth: 11, height: 0.3, kind: box, width: 14}
+hub-front:
+  feetPosition: {x: 0, y: 0, z: 5.4}
+  id: hub-front
+  material: {color: "#4c4a44", repeat: [4, 2], roughness: 0.95, texture: cdn/texture-cracked-stained-concrete-floor.png, wrap: repeat}
+  primitive: {depth: 0.4, height: 4.2, kind: box, width: 14}
+hub-key:
+  feetPosition: {x: 1.8, y: 2.6, z: 3.4}
+  id: hub-key
+  light: {aim: {x: 0, y: 1, z: 0}, angle: 35, color: "#c8d4ff", distance: 9, intensity: 3, kind: spot, penumbra: 0.6}
+hub-lamp-0:
+  children: [{feetPosition: {x: 0, y: -0.05, z: 0}, light: {color: "#ffb45a", distance: 8, intensity: 2.6, kind: point}, material: {color: "#ffd9a0", emissive: "#ffb24a", emissiveIntensity: 5}, primitive: {kind: sphere, radius: 0.07}}, {feetPosition: {x: 0, y: 0.22, z: 0}, material: {color: "#111"}, primitive: {height: 0.8, kind: cylinder, radiusBottom: 0.008, radiusTop: 0.008}}]
+  feetPosition: {x: -1.6, y: 3.1, z: 0.6}
+  id: hub-lamp-0
+  material: {color: "#2a2a24", metalness: 0.5, roughness: 0.6}
+  primitive: {height: 0.22, kind: cone, radius: 0.28}
+hub-lamp-1:
+  children: [{feetPosition: {x: 0, y: -0.05, z: 0}, light: {color: "#ffb45a", distance: 8, intensity: 2.6, kind: point}, material: {color: "#ffd9a0", emissive: "#ffb24a", emissiveIntensity: 5}, primitive: {kind: sphere, radius: 0.07}}, {feetPosition: {x: 0, y: 0.22, z: 0}, material: {color: "#111"}, primitive: {height: 0.8, kind: cylinder, radiusBottom: 0.008, radiusTop: 0.008}}]
+  feetPosition: {x: 1.8, y: 3.1, z: 0.6}
+  id: hub-lamp-1
+  material: {color: "#2a2a24", metalness: 0.5, roughness: 0.6}
+  primitive: {height: 0.22, kind: cone, radius: 0.28}
+hub-left:
+  feetPosition: {x: -6.8, y: 0, z: 0.7}
+  id: hub-left
+  material: {color: "#4c4a44", repeat: [4, 2], roughness: 0.95, texture: cdn/texture-cracked-stained-concrete-floor.png, wrap: repeat}
+  physics: {body: static, collider: box}
+  primitive: {depth: 9.8, height: 4.2, kind: box, width: 0.4}
+hub-map:
+  feetPosition: {x: 0.6, y: 1.1, z: -3.78}
+  id: hub-map
+  material: {color: "#c8c0b0", roughness: 0.9, texture: /cdn/value.63bfb59d3bc51528a1cdca99c229cec9316e76103d1c291ce5f27377c5b41708.png}
+  primitive: {height: 1.9, kind: plane, width: 3.4}
+hub-map-frame:
+  feetPosition: {x: 0.6, y: 1, z: -3.8}
+  id: hub-map-frame
+  material: {color: "#6b5236", roughness: 0.9, texture: cdn/texture-weathered-wood-planks.png}
+  primitive: {depth: 0.03, height: 2.1, kind: box, width: 3.6}
+hub-mark:
+  feetPosition: {x: 0, y: 0, z: 0}
+  id: hub-mark
+  material: {color: "#2b2d2b", metalness: 0.7, roughness: 0.45}
+  primitive: {height: 0.05, kind: cylinder, radiusBottom: 0.9, radiusTop: 0.85}
+hub-mark-ring:
+  feetPosition: {x: 0, y: 0.052, z: 0}
+  id: hub-mark-ring
+  material: {color: "#e8a23a", emissive: "#e8a23a", emissiveIntensity: 0.6}
+  primitive: {innerRadius: 0.7, kind: ring, outerRadius: 0.78}
+  rotation: {pitch: -90, roll: 0, yaw: 0}
+hub-rib-0:
+  feetPosition: {x: -5, y: 3.7, z: 0.7}
+  id: hub-rib-0
+  material: {color: "#3a3833", roughness: 1}
+  primitive: {depth: 9.8, height: 0.5, kind: box, width: 0.35}
+hub-rib-1:
+  feetPosition: {x: -2.5, y: 3.7, z: 0.7}
+  id: hub-rib-1
+  material: {color: "#3a3833", roughness: 1}
+  primitive: {depth: 9.8, height: 0.5, kind: box, width: 0.35}
+hub-rib-2:
+  feetPosition: {x: 0, y: 3.7, z: 0.7}
+  id: hub-rib-2
+  material: {color: "#3a3833", roughness: 1}
+  primitive: {depth: 9.8, height: 0.5, kind: box, width: 0.35}
+hub-rib-3:
+  feetPosition: {x: 2.5, y: 3.7, z: 0.7}
+  id: hub-rib-3
+  material: {color: "#3a3833", roughness: 1}
+  primitive: {depth: 9.8, height: 0.5, kind: box, width: 0.35}
+hub-rib-4:
+  feetPosition: {x: 5, y: 3.7, z: 0.7}
+  id: hub-rib-4
+  material: {color: "#3a3833", roughness: 1}
+  primitive: {depth: 9.8, height: 0.5, kind: box, width: 0.35}
+hub-right:
+  feetPosition: {x: 6.8, y: 0, z: 0.7}
+  id: hub-right
+  material: {color: "#4c4a44", repeat: [4, 2], roughness: 0.95, texture: cdn/texture-cracked-stained-concrete-floor.png, wrap: repeat}
+  physics: {body: static, collider: box}
+  primitive: {depth: 9.8, height: 4.2, kind: box, width: 0.4}
+hub-safe:
+  overrides:
+    feetPosition: {x: -3.2, y: 0, z: -3.4}
+    tags: [hub-deco]
+  template: templates/mr-loot.js#safe
+hub-shelf-0:
+  children: [{children: [{feetPosition: {x: 0, y: 0.04, z: -0.5}, material: {color: "#4a5233", roughness: 0.8}, primitive: {depth: 0.5, height: 0.3, kind: box, width: 0.4}}], feetPosition: {x: 0.05, y: 0.5, z: 0}, material: {color: "#6b5236", roughness: 0.9, texture: cdn/texture-weathered-wood-planks.png}, primitive: {depth: 2, height: 0.04, kind: box, width: 0.62}}, {children: [{feetPosition: {x: 0, y: 0.04, z: -0.2}, material: {color: "#56604c", roughness: 0.8}, primitive: {depth: 0.5, height: 0.3, kind: box, width: 0.4}}], feetPosition: {x: 0.05, y: 1.1, z: 0}, material: {color: "#6b5236", roughness: 0.9, texture: cdn/texture-weathered-wood-planks.png}, primitive: {depth: 2, height: 0.04, kind: box, width: 0.62}}, {children: [{feetPosition: {x: 0, y: 0.04, z: 0.09999999999999998}, material: {color: "#3d4a2e", roughness: 0.8}, primitive: {depth: 0.5, height: 0.3, kind: box, width: 0.4}}], feetPosition: {x: 0.05, y: 1.7, z: 0}, material: {color: "#6b5236", roughness: 0.9, texture: cdn/texture-weathered-wood-planks.png}, primitive: {depth: 2, height: 0.04, kind: box, width: 0.62}}]
+  feetPosition: {x: -5.9, y: 0, z: -2.2}
+  id: hub-shelf-0
+  material: {color: "#3a3d3a", metalness: 0.6, roughness: 0.5}
+  primitive: {depth: 2, height: 2.2, kind: box, width: 0.6}
+hub-shelf-1:
+  children: [{children: [{feetPosition: {x: 0, y: 0.04, z: -0.5}, material: {color: "#4a5233", roughness: 0.8}, primitive: {depth: 0.5, height: 0.3, kind: box, width: 0.4}}], feetPosition: {x: 0.05, y: 0.5, z: 0}, material: {color: "#6b5236", roughness: 0.9, texture: cdn/texture-weathered-wood-planks.png}, primitive: {depth: 2, height: 0.04, kind: box, width: 0.62}}, {children: [{feetPosition: {x: 0, y: 0.04, z: -0.2}, material: {color: "#56604c", roughness: 0.8}, primitive: {depth: 0.5, height: 0.3, kind: box, width: 0.4}}], feetPosition: {x: 0.05, y: 1.1, z: 0}, material: {color: "#6b5236", roughness: 0.9, texture: cdn/texture-weathered-wood-planks.png}, primitive: {depth: 2, height: 0.04, kind: box, width: 0.62}}, {children: [{feetPosition: {x: 0, y: 0.04, z: 0.09999999999999998}, material: {color: "#3d4a2e", roughness: 0.8}, primitive: {depth: 0.5, height: 0.3, kind: box, width: 0.4}}], feetPosition: {x: 0.05, y: 1.7, z: 0}, material: {color: "#6b5236", roughness: 0.9, texture: cdn/texture-weathered-wood-planks.png}, primitive: {depth: 2, height: 0.04, kind: box, width: 0.62}}]
+  feetPosition: {x: -5.9, y: 0, z: 0.19999999999999973}
+  id: hub-shelf-1
+  material: {color: "#3a3d3a", metalness: 0.6, roughness: 0.5}
+  primitive: {depth: 2, height: 2.2, kind: box, width: 0.6}
+hub-sound:
+  audio: {clip: cdn/moodboard-realistic-gritty/sfx-underground-bunker-room-tone-ventilation-hum-distant-dripping-loop.mp3, gain: 0.18, loop: true, spatial: false}
+  feetPosition: {x: 0, y: 2, z: 0}
+  id: hub-sound
+hub-stencil:
+  feetPosition: {x: -4.2, y: 2.2, z: -3.78}
+  id: hub-stencil
+  vector: "<svg viewBox='0 0 200 90' width='3m'><text x='100' y='40' text-anchor='middle' font-family='display' font-size='34' font-weight='900' fill='#b89a5a' opacity='0.75'>УБЕЖИЩЕ</text><text x='100' y='75' text-anchor='middle' font-family='display' font-size='26' font-weight='900' fill='#b89a5a' opacity='0.6'>№ 7</text></svg>"
+hub-table:
+  children: [{feetPosition: {x: -0.4, y: 0.8, z: 0}, material: {color: "#2a2d28", metalness: 0.5, roughness: 0.6}, primitive: {depth: 0.3, height: 0.25, kind: box, width: 0.45}}, {feetPosition: {x: 0.4, y: 0.8, z: 0.1}, material: {color: "#d8d0a8", roughness: 1}, primitive: {depth: 0.35, height: 0.02, kind: box, width: 0.5}}]
+  feetPosition: {x: 3.4, y: 0, z: -0.6}
+  id: hub-table
+  material: {color: "#6b5236", roughness: 0.9, texture: cdn/texture-weathered-wood-planks.png}
+  primitive: {depth: 0.9, height: 0.8, kind: box, width: 1.6}
