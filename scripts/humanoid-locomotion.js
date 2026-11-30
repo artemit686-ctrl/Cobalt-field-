@@ -452,6 +452,7 @@ export function update(ctx, dt) {
     }
     // ЛЁЖА (creator 2026-11-30, PUBG reference): flat on the belly, chest up on the elbows, head up to the sight, legs straight behind (her picks, measured on a range dummy)
     const prone = !!ctx.self.state?.prone && !ctx.self.state?.dead
+    if (!prone && ctx.self.anim.prone) ctx.self.anim.prone = null
     if (ctx.self.bones && prone !== !!gait.proneShown) {
       const b = ctx.self.bones
       // the pose itself is the PRONE clip below (anims.js); the bones only clear what the stand and crouch left
@@ -460,9 +461,9 @@ export function update(ctx, dt) {
       b.Neck = { ...(b.Neck || {}), pitch: prone ? -12 : 0 }
       b.Head = { ...(b.Head || {}), pitch: 0 }
       for (const side of ['Left', 'Right']) { b[side + 'UpLeg'] = { ...(b[side + 'UpLeg'] || {}), pitch: 0 }; b[side + 'Leg'] = { ...(b[side + 'Leg'] || {}), pitch: 0 } }
+      ctx.self.anim.prone = prone ? { clip: PRONE.clip, loop: 'loop', weight: 8, blend: 'override', blendIn: 0.3 } : null // creator 2026-11-30 «застряла в положении лёжа»: a 0.001 override still held the pose, so standing up drops the channel whole
       gait.proneShown = prone
     }
-    if (prone || ctx.self.anim.prone) ctx.self.anim.prone = { clip: PRONE.clip, loop: 'loop', weight: prone ? 8 : 0.001, blend: 'override', blendIn: 0.3 }
     for (const k of ['crouch', 'crouchWalk', 'crouchAim']) if (ctx.self.anim[k]) ctx.self.anim[k] = null
     // the walk swings the arms off the rifle: in a crouch the chest and arms keep the aiming pose while the legs step under it
     if (crouch || ctx.self.anim.crouchArms) ctx.self.anim.crouchArms = { clip: own ? IDLE_UPPER.clip : clips.idle || 'cdn/clip-rifle-aiming-idle-loop.glb', loop: 'loop', weight: crouch ? 3 : 0.001, mask: { from: 'Spine' }, blend: 'override', blendIn: 0.15 }
