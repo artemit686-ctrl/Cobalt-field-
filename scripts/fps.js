@@ -1358,6 +1358,7 @@ export function update(ctx, dt) {
   if (m.swapPend && now >= m.swapPend.at) applySwap(ctx);
   if (m.reachUntil && now >= m.reachUntil) { m.reachUntil = null; ctx.self.anim.swapReach = null; }
   if (s.holstered && (s.dead || inLobby(ctx) || isHub(ctx))) s.holstered = false;
+  { const want = !!s.holstered && !s.dead && !s.prone; if (want !== !!m.holsterArms) { m.holsterArms = want; ctx.self.anim.holsterArms = want ? { clip: "cdn/clip-idle-loop.glb", loop: "loop", weight: 3, blendIn: 0.25, mask: { from: "Spine" } } : null; } } // УБРАНО: arms hang at the sides, the bunker's calm stand above the gait
   if (s.tpose === "hold" && !s.holstered && !inLobby(ctx) && !isHub(ctx)) { // БОЕВАЯ СТОЙКА ИЗ ПАКА (only in a fight: the metro stays unarmed, the bunker keeps its menu stance): idle, walk, run, back, strafes, jump, reload and fire from the creator's pack; body faces the camera
     const tg = ctx.getObject(ctx.self.id + "/gun");
     if (m.holdPosed !== "sp3") { m.holdPosed = "sp3"; ctx.self.bones = {}; m.lookShown = null; /* the old stance's leftovers (Hips −14°, Spine2 +12°, hands pulled to the gun) turned him sideways on top of the pack clip: cleared (creator 2026-11-30 «боком не стоял») */ m.spBase = null; m.fbxFiring = false; m.spRel = false;
