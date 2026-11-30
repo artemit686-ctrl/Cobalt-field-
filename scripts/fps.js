@@ -1308,7 +1308,14 @@ export function update(ctx, dt) {
   if (s.tpose === true) { if (!m.tposed) { m.tposed = true; for (const k of ["gun", "backgun"]) { const o = ctx.getObject(ctx.self.id + "/" + k); if (o) o.visible = false; } for (const k of Object.keys(ctx.self.anim ?? {})) ctx.self.anim[k] = null; for (const k of Object.keys(ctx.self.bones ?? {})) ctx.self.bones[k] = { pitch: 0, yaw: 0, roll: 0 }; } return; }
   if (m.tposed) { m.tposed = false; m.gunHold = null; m.gunHoldW = null; for (const k of ["gun", "backgun"]) { const o = ctx.getObject(ctx.self.id + "/" + k); if (o) o.visible = true; } }
   // «сделай руки так, будто он держит оружие»: state.tpose = "hold" keeps the full gun stance, the guns hidden
-  if (s.tpose === "hold") for (const k of ["gun", "backgun"]) { const o = ctx.getObject(ctx.self.id + "/" + k); if (o && o.visible !== false) o.visible = false; }
+  if (s.tpose === "hold") { if (m.holdPosed !== s.weapon) { m.holdPosed = s.weapon; // «главное прямо и ровно»: torso square and upright, hands on the hidden gun's grips, gun level on the chest
+      for (const k of ["gun", "backgun"]) { const o = ctx.getObject(ctx.self.id + "/" + k); if (o) o.visible = false; }
+      const tg = ctx.getObject(ctx.self.id + "/gun"); if (tg) tg.rotation = { ...GUN_BONE.rotation };
+      for (const k of Object.keys(ctx.self.anim ?? {})) ctx.self.anim[k] = null;
+      const Z = { pitch: 0, yaw: 0, roll: 0 }, straight = {}; for (const pre of ["", "mixamorig:"]) for (const b of ["Hips", "Spine", "Spine1", "Spine2", "Neck", "Head", "LeftUpLeg", "RightUpLeg", "LeftLeg", "RightLeg"]) straight[pre + b] = { ...Z };
+      ctx.self.bones = holdBones(ctx.self.id, straight, s.weapon); }
+    return; }
+  if (m.holdPosed) { m.holdPosed = null; m.gunHold = null; m.gunHoldW = null; for (const k of ["gun", "backgun"]) { const o = ctx.getObject(ctx.self.id + "/" + k); if (o) o.visible = true; } }
   // ТРЕЙЛЕР: while Savi's film camera flies (state.film, set only on her tester), the first-person gun and arms hide
   // ТУРНИРНАЯ КАМЕРА (creator's ask, 2026-11-29): a director page (state.director, set only on Savi's filming page) hides its gun the same way
   const filming = !!(s.film || s.director);
