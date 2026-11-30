@@ -159,7 +159,12 @@ export function tick(ctx) {
   if (s.lonely !== lonely) s.lonely = lonely;
   if (lonely) { if (s.phase !== "waiting") s.phase = "waiting"; return; }
   if (s.phase === "waiting") { if (players.some((p) => p.state.menu === false)) startRound(ctx, true); return; }
-  if (s.phase === "over") { if (now >= (s.waitSince ?? 0) + 8000) startRound(ctx, true); return; }
+  if (s.phase === "over") {
+    // ПОВТОР (creator's pick #24): after the best fighter's lap of honour, his last kill again, slowed, over his shoulder, for everyone
+    const mv = s.mvp;
+    if (mv?.last && !s.replayed && now >= (s.waitSince ?? 0) + 7000) { s.replayed = true; if (ctx.place.objects[mv.id] || ctx.place.players.some((p) => p.id === mv.id)) ctx.emit("replay", { from: mv.last - 2500, to: mv.last + 900, scale: 0.6, camera: { parent: mv.id, eye: { x: 0.45, y: 1.85, z: 1.5 }, aim: mv.vid ?? mv.id, fov: 50 } }, { audience: "all" }); }
+    if (now >= (s.waitSince ?? 0) + (mv?.last ? 14000 : 8000)) startRound(ctx, true); return;
+  }
   // deaths, from people and bots alike
   const deaths = [...ctx.changed("place.players.*.state.deaths"), ...ctx.changed("place.objects.*.state.deaths")];
   const once = new Set(); s.lastDeath ??= {};
@@ -173,7 +178,7 @@ export function tick(ctx) {
     once.add(id); s.lastDeath = { ...s.lastDeath, [id]: c.value };
     const vt = v.state.team, k = v.state.killedBy ?? v.state.lastBy;
     if (s.phase === "live" && vt && M.respawn !== false) s.tickets = { ...s.tickets, [vt]: Math.max(0, s.tickets[vt] - 1) };
-    if (k?.id && k.id !== id && k.team !== vt) { const sc = s.score?.[k.id] ?? { n: k.name ?? "?", t: k.team, k: 0, h: 0 }; s.score = { ...(s.score ?? {}), [k.id]: { ...sc, k: sc.k + 1, h: sc.h + (k.head ? 1 : 0) } }; } // ЛУЧШИЙ ИГРОК: this match's kills
+    if (k?.id && k.id !== id && k.team !== vt) { const sc = s.score?.[k.id] ?? { n: k.name ?? "?", t: k.team, k: 0, h: 0 }; s.score = { ...(s.score ?? {}), [k.id]: { ...sc, k: sc.k + 1, h: sc.h + (k.head ? 1 : 0), last: now, vid: id } }; } // ЛУЧШИЙ ИГРОК: this match's kills
     s.feed = [...s.feed.slice(-4), { at: now, k: k?.name ?? "—", kt: k?.team ?? other(vt), v: v.displayName ?? v.state.name ?? "?", vt, head: !!k?.head, w: k?.w ?? null, ns: !!k?.ns, air: !!k?.air }];
   }
   if (s.phase === "live") {
@@ -186,7 +191,7 @@ export function tick(ctx) {
     }
     else { const loser = s.tickets.blue <= 0 ? "blue" : s.tickets.red <= 0 ? "red" : null; if (loser) endRound(ctx, other(loser), "у противника кончились жизни"); }
   } else if (s.phase === "ending" && now >= s.endAt) {
-    if (s.wins[s.winner] >= M.roundsToWin || (M.maxRounds && s.wins.blue + s.wins.red >= M.maxRounds)) { s.phase = "over"; s.waitSince = now; const best = Object.entries(s.score ?? {}).sort((a, b) => b[1].k - a[1].k || b[1].h - a[1].h)[0]; s.mvp = best && best[1].k > 0 ? { id: best[0], name: best[1].n, team: best[1].t, k: best[1].k, h: best[1].h, at: now } : null; } // creator: bomb mode is 12 rounds at most; 7 wins it, 6:6 is a draw
+    if (s.wins[s.winner] >= M.roundsToWin || (M.maxRounds && s.wins.blue + s.wins.red >= M.maxRounds)) { s.phase = "over"; s.waitSince = now; const best = Object.entries(s.score ?? {}).sort((a, b) => b[1].k - a[1].k || b[1].h - a[1].h)[0]; s.mvp = best && best[1].k > 0 ? { id: best[0], name: best[1].n, team: best[1].t, k: best[1].k, h: best[1].h, at: now, last: best[1].last, vid: best[1].vid } : null; s.replayed = false; } // creator: bomb mode is 12 rounds at most; 7 wins it, 6:6 is a draw
     else startRound(ctx, false);
   }
 }
