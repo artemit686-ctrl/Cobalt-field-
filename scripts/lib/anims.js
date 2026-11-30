@@ -49,13 +49,13 @@ function gait(g) {
 const BASE = { thighBias: 0, kneeBase: 0, lag: 0, load: 8, swingAt: 0.73, swingW: 0.2, strike: -10, toeOff: 28, toeAt: 0.55, swingFoot: -6, footFollow: 1, toeBend: 25, drop: 0, bobLag: 0, sway: 1.2, hipRoll: 3, hipPitch: 0, lean: 0, leanBob: 0 };
 
 // ХОДЬБА: a soldier's walk, 1.0 s a cycle, ~1.45 m a cycle (thigh ±25 on a 0.86 m leg)
-export const WALK = { pace: 1.45, clip: gait({ ...BASE, duration: 1.0, thigh: 25, knee: 45, bob: 1.2, drop: -1, hipYaw: 6, lean: 3, leanBob: 0.6 }) };
+export const WALK = { pace: 1.45, clip: gait({ ...BASE, duration: 1.0, thigh: 23, knee: 42, kneeBase: 10, bob: 0.8, drop: -4, hipYaw: 3, hipRoll: 1, sway: 0.5, lean: 6, leanBob: 0.4 }) }; // creator 2026-11-30 «как в PUBG MOBILE»: low ready, soft knees, quiet hips
 // НАЗАД: the walk run backwards, a shorter step, the toe lands first and rolls onto the heel; leaning a touch back over the gun
 export const WALK_BACK = { pace: 0.95, clip: gait({ ...BASE, duration: 1.1, thigh: 18, knee: 38, bob: 0.9, drop: -1.5, hipYaw: 4, lean: 1, strike: 6, toeOff: -8, swingFoot: 8, toeBend: 12, reverse: true }) };
 // НАЗАД БЕГОМ: the full-stick backpedal (5 m/s): a quick backward jog, short and low, so the feet keep up with the body
 export const RUN_BACK = { pace: 2.6, clip: gait({ ...BASE, duration: 0.72, thigh: 30, knee: 70, load: 15, bob: 1.8, drop: -3, hipYaw: 5, hipRoll: 2, lean: 2, strike: 10, toeOff: -6, swingFoot: 10, toeBend: 10, sway: 0.8, reverse: true }) };
 // БЕГ: 0.7 s a cycle, flight between the steps: thigh reaches −50, drives back to +32, the knee folds to ~95 on the swing, chest 8° in
-export const RUN = { pace: 4.2, clip: gait({ ...BASE, duration: 0.7, thigh: 41, thighBias: -9, knee: 95, kneeBase: 6, load: 22, swingAt: 0.68, swingW: 0.24, toeAt: 0.42, toeOff: 32, strike: -6, swingFoot: -12, bob: 2, drop: -2, bobLag: 0.2, hipYaw: 8, hipRoll: 2.5, sway: 0.8, lean: 8, leanBob: 1.2 }) };
+export const RUN = { pace: 4.2, clip: gait({ ...BASE, duration: 0.7, thigh: 41, thighBias: -9, knee: 95, kneeBase: 6, load: 22, swingAt: 0.68, swingW: 0.24, toeAt: 0.42, toeOff: 32, strike: -6, swingFoot: -12, bob: 1.5, drop: -4, bobLag: 0.2, hipYaw: 5, hipRoll: 1.5, sway: 0.5, lean: 11, leanBob: 0.8 }) }; // PUBG-like: forward, low, steady chest
 // СПРИНТ: 0.6 s, longer reach and a deeper fold, 14° lean
 export const SPRINT = { pace: 6.0, clip: gait({ ...BASE, duration: 0.6, thigh: 50, thighBias: -12, knee: 115, kneeBase: 8, load: 24, swingAt: 0.66, swingW: 0.25, toeAt: 0.4, toeOff: 36, strike: -4, swingFoot: -15, bob: 2.4, drop: -3, bobLag: 0.2, hipYaw: 10, hipRoll: 2, sway: 0.6, lean: 14, leanBob: 1.5 }) };
 // ПРИСЕД ШАГОМ: over the crouch's bent legs (bone offsets in humanoid-locomotion.js): small low steps, no bob
