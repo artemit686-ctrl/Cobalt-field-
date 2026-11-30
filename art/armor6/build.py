@@ -205,84 +205,106 @@ def sweep(m, pts, w, h, reg, nseg, nside, up, e=1.):
 # ---------------- the pieces ----------------
 def helmet():
     m = M()
-    sq(m, (0, .13, .04), .153, .168, .168, .85, .75, 28, 18, "PLAS")                          # the blast shell
-    lathe(m, [(.98, .05, .05, False), (1.04, 0., .3, False), (1.13, -.045, .6, False), (1.24, -.08, .95, False),
-              (1.2, -.093, 1, False), (1.1, -.085, 1, False), (.98, -.04, .5, False), (.9, .04, .1, False), (.98, .05, .05, False)],
-          28, "FABD", 0, .03, .156, .156)                                                     # flared padded neck guard
+    sq(m, (0, .13, .04), .158, .172, .17, .85, .75, 22, 14, "PLAS")                          # the blast shell
+    lathe(m, [(.98, .05, .05, False), (1.04, 0., .3, False), (1.13, -.045, .6, False), (1.26, -.085, .95, False),
+              (1.22, -.098, 1, False), (1.1, -.09, 1, False), (.98, -.04, .5, False), (.9, .04, .1, False), (.98, .05, .05, False)],
+          22, "FABD", 0, .03, .16, .16)                                                       # flared padded neck guard
     K = 1.6
-    rbox(m, (0, .13, .205), (.104, .078, .018), "VIS", (8, 6, 1), .01, K)                     # smoked visor
-    for y in (.214, .046): rbox(m, (0, y, .207), (.118, .013, .022), "PLAS", (8, 1, 1), .008, K)
-    for x in (-.113, .113): rbox(m, (x, .13, .203), (.013, .092, .024), "PLAS", (1, 6, 1), .008, K)
-    rbox(m, (0, .13, .227), (.007, .078, .006), "MET", (1, 4, 1), .003, K)                     # vertical grill bar
-    for y in (.09, .12, .15, .18): rbox(m, (0, y, .226), (.101, .004, .006), "MET", (6, 1, 1), .003, K)  # slats
+    rbox(m, (0, .13, .208), (.104, .078, .018), "VIS", (5, 4, 1), .01, K)                     # smoked visor
+    for y in (.214, .046): rbox(m, (0, y, .21), (.118, .013, .022), "PLAS", (5, 1, 1), .008, K)
+    for x in (-.113, .113): rbox(m, (x, .13, .206), (.013, .092, .024), "PLAS", (1, 4, 1), .008, K)
+    rbox(m, (0, .13, .23), (.007, .078, .006), "MET", (1, 3, 1), .003, K)                      # vertical grill bar
+    for y in (.09, .12, .15, .18): rbox(m, (0, y, .229), (.101, .004, .006), "MET", (4, 1, 1), .003, K)  # slats
     ridge = []
     for ph in (50, 72, 94, 116, 138, 160):
-        r = math.radians(ph); ridge.append((0, .13 + .171 * math.sin(r), .04 + .171 * math.cos(r)))
-    sweep(m, ridge, .02, .014, "PLAS", 14, 8, lambda p: V3(p) - V3((0, .13, .04)), .6)        # raised crown ridge
-    for x in (-.155, .155): rbox(m, (x, .12, .03), (.009, .036, .036), "MET", (1, 2, 2), .006)  # side bolts
+        r = math.radians(ph); ridge.append((0, .13 + .175 * math.sin(r), .04 + .175 * math.cos(r)))
+    sweep(m, ridge, .02, .014, "PLAS", 10, 6, lambda p: V3(p) - V3((0, .13, .04)), .6)        # raised crown ridge
+    for x in (-.16, .16): rbox(m, (x, .12, .03), (.009, .036, .036), "MET", (1, 1, 1), .006)    # side bolts
     return m
+EX, EZ = .258, .208
 def chest():
-    m = M(); q = pillow(8, .055)
+    m = M(); q = pillow(8, .05)
     prof = []
-    for k in range(13):
-        f = k / 12; prof.append((.95 + .05 * math.sin(math.pi * (f * .8 + .1)), -.33 + .45 * f, 1 / 6 + 4 / 6 * f, True))
-    prof += [(.94, .165, .86, False), (.82, .196, .9, False), (.7, .207, .93, False), (.62, .19, .95, False),
-             (.84, -.32, .97, False), (.9, -.362, .12, False), prof[0]]
-    lathe(m, prof, 32, "FAB", 0, .02, .24, .19, 1, q)                                         # quilted jacket shell
-    cp = [(1.0, .185, 0, True), (1.03, .23, 1 / 18, True), (1.07, .27, 2 / 18, True), (1.1, .31, 3 / 18, True),
-          (1.06, .337, .19, False), (.92, .337, .2, False), (.86, .31, .2, False), (.86, .2, .02, False), (.95, .175, .01, False), None]
+    for k in range(11):
+        f = k / 10; prof.append((.95 + .05 * math.sin(math.pi * (f * .8 + .1)), -.37 + .49 * f, 1 / 6 + 4 / 6 * f, True))
+    prof += [(.94, .165, .86, False), (.82, .198, .9, False), (.7, .21, .93, False), (.6, .19, .95, False),
+             (.84, -.36, .97, False), (.9, -.385, .12, False), prof[0]]
+    lathe(m, prof, 26, "FAB", 0, .02, EX, EZ, 1, q)                                           # quilted jacket shell
+    cp = [(1.0, .18, 0, True), (1.04, .23, 1 / 18, True), (1.08, .27, 2 / 18, True), (1.1, .31, 3 / 18, True),
+          (1.06, .337, .19, False), (.92, .337, .2, False), (.86, .31, .2, False), (.86, .2, .02, False), (.95, .17, .01, False), None]
     cp[-1] = cp[0]
-    lathe(m, cp, 32, "FAB", 0, 0, .15, .14, 1, pillow(8, .05))                               # stand-up padded collar
-    rbox(m, (0, -.11, .2), (.17, .19, .022), "MOLLE", (8, 8, 1), .012, 1.7, .008)            # front ballistic plate
-    rbox(m, (0, -.1, -.2), (.18, .17, .02), "FABP", (6, 6, 1), .012, -2.9)                    # back plate
+    lathe(m, cp, 22, "FAB", 0, 0, .162, .152, 1, pillow(8, .05))                             # stand-up padded collar
+    rbox(m, (0, -.11, .218), (.17, .19, .022), "MOLLE", (5, 5, 1), .012, 1.7, .008)          # front ballistic plate
+    rbox(m, (0, -.1, -.215), (.18, .17, .02), "FABP", (4, 4, 1), .012, -2.9)                  # back plate
     for sx in (-1, 1):
-        sweep(m, [(sx * .14, .06, .215), (sx * .145, .15, .178), (sx * .15, .207, .07), (sx * .15, .214, -.02), (sx * .145, .19, -.11), (sx * .14, .1, -.18), (sx * .14, .04, -.215)],
-              .022, .006, "STRT", 16, 4, lambda p: V3((0, p[1] + .1, p[2] * 1.3)), .5)      # shoulder straps
-        sweep(m, [(sx * .05, .31, .13), (sx * .07, .24, .19), (sx * .09, .15, .215), (sx * .11, .05, .215), (sx * .13, -.05, .208),
-                  (sx * .16, -.15, .192), (sx * .19, -.22, .158), (sx * .21, -.26, .125)], .012, .012, "RUB", 26, 6, (0, 0, 1))  # breathing hoses
+        sweep(m, [(sx * .14, .06, .232), (sx * .145, .15, .19), (sx * .155, .21, .07), (sx * .155, .218, -.02), (sx * .15, .19, -.12), (sx * .14, .1, -.19), (sx * .14, .04, -.23)],
+              .022, .006, "STRT", 12, 4, lambda p: V3((0, p[1] + .1, p[2] * 1.3)), .5)      # shoulder straps
+        sweep(m, [(sx * .05, .31, .14), (sx * .07, .24, .205), (sx * .09, .15, .232), (sx * .11, .05, .232), (sx * .13, -.05, .226),
+                  (sx * .16, -.15, .21), (sx * .19, -.22, .176), (sx * .22, -.26, .14)], .012, .012, "RUB", 18, 5, (0, 0, 1))  # breathing hoses
     return m
 def apron():
     m = M()
     lathe(m, [(1.0, -.005, 0, False), (1.01, .035, .5, False), (1.0, .075, 1, False), (.92, .075, 1, False), (.92, -.005, 0, False), (1.0, -.005, 0, False)],
-          28, "STRD", 0, .01, .212, .172)                                                     # belt
-    rbox(m, (0, .035, .19), (.032, .026, .008), "MET", (2, 2, 1), .004, 1.0)                  # buckle
-    rbox(m, (0, -.03, .19), (.14, .07, .016), "MOLLE", (6, 4, 1), .01, 2.0, .006)             # apron: three shingled plates
-    rbox(m, (0, -.14, .184), (.12, .055, .014), "FABP", (6, 3, 1), .01, 2.0, .006)
-    rbox(m, (0, -.228, .178), (.088, .045, .013), "FABP", (4, 3, 1), .01, 2.0, .006)
+          22, "STRD", 0, .01, .236, .196)                                                     # belt
+    lathe(m, [(.97, .0, 1 / 6, True), (1.0, -.04, 2 / 6, True), (1.04, -.09, 3 / 6, True), (1.08, -.14, 4 / 6, True),
+              (1.04, -.15, .7, False), (.9, -.13, .72, False), (.9, .0, .15, False), (.97, .0, 1 / 6, True)],
+          22, "FAB", 0, .01, .232, .19, 1, pillow(8, .03))                                    # padded hip skirt under the belt
+    rbox(m, (0, .035, .21), (.032, .026, .008), "MET", (1, 1, 1), .004, 1.0)                  # buckle
+    rbox(m, (0, -.03, .212), (.14, .07, .016), "MOLLE", (4, 3, 1), .01, 2.0, .006)            # apron: three shingled plates
+    rbox(m, (0, -.14, .206), (.12, .055, .014), "FABP", (4, 2, 1), .01, 2.0, .006)
+    rbox(m, (0, -.228, .2), (.088, .045, .013), "FABP", (3, 2, 1), .01, 2.0, .006)
     return m
 def buckle(m, y, r, cz=0): rbox(m, (r + .004, y, cz), (.006, .015, .017), "MET", (1, 1, 1), .003)
 def pad():
     m = M(); q = pillow(6, .008); t0 = 1 / 6
-    cap = [(0, -.072, t0, False), (.05, -.063, t0 + 1 / 18, True), (.083, -.04, t0 + 2 / 18, True), (.1, -.01, t0 + 3 / 18, True),
-           (.107, .02, t0 + 4 / 18, True), (.105, .05, t0 + 5 / 18, True), (.099, .078, t0 + 6 / 18, True),
-           (.09, .088, .55, False), (.08, .072, .56, False), (.07, -.03, .4, False), (0, -.057, .2, False), None]
+    cap = [(0, -.075, t0, False), (.053, -.066, t0 + 1 / 18, True), (.088, -.042, t0 + 2 / 18, True), (.106, -.01, t0 + 3 / 18, True),
+           (.113, .02, t0 + 4 / 18, True), (.111, .05, t0 + 5 / 18, True), (.105, .08, t0 + 6 / 18, True),
+           (.096, .09, .55, False), (.086, .074, .56, False), (.075, -.03, .4, False), (0, -.06, .2, False), None]
     cap[-1] = cap[0]
-    lathe(m, cap, 18, "FAB", 0, 0, 1, 1, .75, q)                                              # big padded shoulder cap
-    lathe(m, tube_prof(.06, .27, .088, .082, t0, 2, .012), 18, "FAB", 0, 0, 1, 1, .75, q)      # upper-arm tube
-    for y in (.13, .225): band(m, y, .022, .096, .078, 18)
-    buckle(m, .14, .096)
+    lathe(m, cap, 14, "FAB", 0, 0, 1, 1, .75, q)                                              # big padded shoulder cap
+    lathe(m, tube_prof(.06, .28, .096, .089, t0, 2, .012), 14, "FAB", 0, 0, 1, 1, .75, q)      # upper-arm tube
+    for y in (.13, .225): band(m, y, .022, .104, .086, 14)
+    buckle(m, .14, .104)
     return m
 def fore():
     m = M()
-    lathe(m, tube_prof(.03, .22, .079, .066, 1 / 6, 2, .011), 18, "FAB", 0, 0, 1, 1, .75, pillow(6, .007))
-    band(m, .13, .02, .083, .066, 18); buckle(m, .14, .082)
+    lathe(m, tube_prof(.025, .225, .087, .074, 1 / 6, 2, .011), 14, "FAB", 0, 0, 1, 1, .75, pillow(6, .007))
+    band(m, .13, .02, .091, .074, 14); buckle(m, .14, .09)
     return m
 def thigh():
     m = M()
-    lathe(m, tube_prof(.03, .38, .124, .1, 1 / 6, 3, .013, 3, .006), 18, "FAB", 0, .01, 1, 1, .75, pillow(6, .009))
-    for y in (.09, .29): band(m, y, .026, .133 - y * .07, .1 - y * .07, 18, 0, .01)
-    buckle(m, .103, .127, .01); buckle(m, .303, .113, .01)
+    lathe(m, tube_prof(.02, .39, .137, .111, 1 / 6, 3, .013, 2, .006), 14, "FAB", 0, .01, 1, 1, .75, pillow(6, .009))
+    for y in (.09, .29): band(m, y, .026, .146 - y * .07, .113 - y * .07, 14, 0, .01)
+    buckle(m, .103, .14, .01); buckle(m, .303, .126, .01)
     return m
 def shin():
     m = M()
-    sq(m, (0, 0., .055), .088, .085, .068, .75, .75, 16, 10, "PLAS")                          # hard knee cup
-    ys = [.065, .13, .2, .27, .34, .4]; rs = [.086, .083, .079, .079, .083, .091]
+    sq(m, (0, 0., .06), .096, .09, .074, .75, .75, 12, 8, "PLAS")                             # hard knee cup
+    ys = [.06, .13, .2, .27, .34, .41]; rs = [.094, .091, .087, .087, .091, .099]
     prof = [(r, y, k / 5 * .9, False) for k, (r, y) in enumerate(zip(rs, ys))]
-    prof += [(.087, .412, .95, False), (.079, .402, 1, False), (.07, .07, .02, False), (.079, .056, .01, False), prof[0]]
-    lathe(m, prof, 18, "PLAS", 0, .02, 1, 1.06)                                               # tall shin guard
-    ridge = [(0, y, .02 + 1.06 * np.interp(y, ys, rs) + .003) for y in (.085, .17, .26, .35, .39)]
-    sweep(m, ridge, .014, .009, "PLAS", 12, 6, (0, 0, 1), .6)                                 # raised centre ridge
-    band(m, .23, .024, .087, .07, 18, 0, .02); buckle(m, .242, .086, .02)
+    prof += [(.095, .422, .95, False), (.087, .412, 1, False), (.078, .065, .02, False), (.087, .051, .01, False), prof[0]]
+    lathe(m, prof, 14, "PLAS", 0, .02, 1, 1.06)                                               # tall shin guard
+    ridge = [(0, y, .02 + 1.06 * np.interp(y, ys, rs) + .003) for y in (.085, .17, .26, .35, .4)]
+    sweep(m, ridge, .014, .009, "PLAS", 8, 5, (0, 0, 1), .6)                                  # raised centre ridge
+    band(m, .23, .024, .095, .078, 14, 0, .02); buckle(m, .242, .094, .02)
+    return m
+def bag():   # raid pack on Spine2, behind the back: front z -.25, back ~-.5, y -.36..+.4
+    m = M()
+    rbox(m, (0, -.03, -.375), (.21, .29, .115), "FAB", (4, 6, 2), .04, 0, 0)                  # main bag
+    rbox(m, (0, .275, -.375), (.195, .05, .118), "FABP", (3, 1, 2), .03)                      # top lid pocket
+    sweep(m, [(-.2, .375, -.37), (0, .38, -.37), (.2, .375, -.37)], .052, .052, "FABD", 4, 10, (0, 1, 0))  # rolled mat on top
+    for x in (-.13, .13): rbox(m, (x, .372, -.37), (.012, .056, .058), "STRD", (1, 1, 1), .006)        # its two ties
+    rbox(m, (0, -.1, -.505), (.15, .16, .03), "MOLLE", (3, 3, 1), .015, 0, 0)                 # front stuff pocket with MOLLE
+    for sx in (-1, 1):
+        rbox(m, (sx * .235, -.12, -.38), (.035, .1, .075), "FABP", (1, 2, 1), .015)           # side pouches
+        sweep(m, [(sx * .1, .32, -.49), (sx * .105, .1, -.495), (sx * .105, -.1, -.54), (sx * .1, -.3, -.49)], .016, .004, "STRD", 8, 4, (0, 0, -1))  # back compression straps
+        sweep(m, [(sx * .213, .2, -.32), (sx * .216, -.02, -.33), (sx * .213, -.25, -.32)], .004, .016, "STRD", 4, 4, (1, 0, 0))  # side compression straps
+        sweep(m, [(sx * .2, -.4, -.265), (sx * .2, .0, -.262), (sx * .2, .4, -.265)], .011, .011, "MET", 4, 6, (0, 0, 1))  # external frame rails
+        sweep(m, [(sx * .1, .3, -.255), (sx * .16, .335, -.15), (sx * .19, .31, -.02), (sx * .2, .24, .1), (sx * .2, .13, .2)], .028, .007, "STRD", 10, 4,
+              lambda p: V3((p[0] * .3, p[1] - .05, p[2])), .5)                                  # dark shoulder straps
+        sweep(m, [(sx * .1, -.37, -.27), (sx * .23, -.38, -.2), (sx * .285, -.39, -.06), (sx * .27, -.39, .09)], .006, .03, "STRD", 8, 4, (0, 1, 0))  # hip belt
+        rbox(m, (sx * .265, -.39, .1), (.01, .02, .022), "MET", (1, 1, 1), .004)               # belt buckle
+    for y in (-.38, .39): sweep(m, [(-.2, y, -.265), (.2, y, -.265)], .01, .01, "MET", 2, 6, (0, 0, 1))  # frame cross bars
     return m
 
 # ---------------- material, meshes, export ----------------
@@ -295,7 +317,8 @@ tn = nt.nodes.new("ShaderNodeTexImage"); tn.image = img(pN, True); nm = nt.nodes
 nt.links.new(tn.outputs["Color"], nm.inputs["Color"]); nt.links.new(nm.outputs["Normal"], bs.inputs["Normal"])
 to = nt.nodes.new("ShaderNodeTexImage"); to.image = img(pO, True); sp = nt.nodes.new("ShaderNodeSeparateColor")
 nt.links.new(to.outputs["Color"], sp.inputs["Color"]); nt.links.new(sp.outputs["Green"], bs.inputs["Roughness"]); nt.links.new(sp.outputs["Blue"], bs.inputs["Metallic"])
-def build(name, m, mirror=False):
+bagmat = mat.copy(); bagmat.name = "bag"
+def build(name, m, mirror=False, mt=None):
     bm = bmesh.new(); sx = -1 if mirror else 1
     vs = [bm.verts.new((sx * p[0], -p[2], p[1])) for p in m.v]; uvl = bm.loops.layers.uv.new("UVMap")
     for idx, uvs in m.f:
@@ -309,14 +332,14 @@ def build(name, m, mirror=False):
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     for f in bm.faces: f.smooth = True
     me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free()
-    ob = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(ob); me.materials.append(mat)
+    ob = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(ob); me.materials.append(mt or mat)
     for o in bpy.context.scene.objects: o.select_set(False)
     ob.select_set(True); bpy.context.view_layer.objects.active = ob
     bpy.ops.export_scene.gltf(filepath=f"{OUT}/{name}.glb", use_selection=True, export_format="GLB", export_apply=True, export_yup=True, export_image_format="JPEG", export_jpeg_quality=88)
-    tris = sum(len(p.vertices) - 2 for p in me.polygons); print("PIECE", name, tris); bpy.data.objects.remove(ob)
+    tris = sum(len(p.vertices) - 2 for p in me.polygons); vv = [(v.co.x, v.co.z, -v.co.y) for v in me.vertices]; print("PIECE", name, tris, "BB", [round(min(c[i] for c in vv), 4) for i in range(3)], [round(max(c[i] for c in vv), 4) for i in range(3)]); bpy.data.objects.remove(ob)
     return tris
 tot = 0
 tot += build("a6_helmet", helmet()); tot += build("a6_chest", chest()); tot += build("a6_apron", apron())
 for nm_, fn in (("pad", pad), ("fore", fore), ("thigh", thigh), ("shin", shin)):
     tot += build(f"a6_{nm_}_L", fn()); tot += build(f"a6_{nm_}_R", fn(), True)
-print("TOTAL", tot)
+print("TOTAL", tot); print("BAG", build("a6_bag", bag(), mt=bagmat))
