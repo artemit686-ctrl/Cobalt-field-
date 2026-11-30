@@ -46,3 +46,11 @@ train:
   blurb: бой в вагонах метро на ходу, станции по 5 секунд
   spawns: { blue: { x: 0, z: 57 }, red: { x: 0, z: -57 } }
   sites: { A: { x: 0, z: 10.8, r: 3 }, B: { x: 0, z: 32.4, r: 3 } }
+royale:
+  name: СТАРАЯ ЗОНА БЛОКАДЫ
+  ready: true
+  hidden: true     # Metro Royale's raid: opened from the METRO ROYALE window in the metro, never the board
+  raid: true
+  blurb: заброшенный городок за стеной блокады, пасмурный вечер
+  spawns: { blue: { x: -130, z: -60 }, red: { x: 0, z: 0 } }
+  sites: {}

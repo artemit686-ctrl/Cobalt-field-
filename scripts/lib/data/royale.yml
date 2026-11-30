@@ -1,0 +1,101 @@
+# METRO ROYALE (creator's ask, 2026-11-30: «как можно больше скопировать из того режима»). Every number here is her pick.
+# The loop: buy gear at the black market → go into the raid with it → loot → reach an exit and wait out its timer → keep
+# everything in the backpack. Die in the raid → what you carried in and what you found stays there.
+startCash: 30000        # МЕТРО-КЭШ a new player begins with
+raidSec: 900            # 15 minutes, then the zone closes on whoever is left
+exitSec: 8              # stand in an exit this long
+exitOpenSec: 120        # exits open two minutes into the raid
+raiders: 12             # bots in the solo raid
+raiderHp: 120
+lootReach: 2.2          # m: the ОБЫСКАТЬ button
+searchMs: 900           # a container's lid, then its list
+cashBack: 0.55          # what the black market pays for gear you sell it back (of its price)
+
+# броня, шлем: soak = share of a hit taken off, dur = how much it can soak before it's broken
+armor:
+  1: { name: Бронежилет ур.1, soak: 0.20, dur: 80,  price: 2500 }
+  2: { name: Бронежилет ур.2, soak: 0.30, dur: 120, price: 7000 }
+  3: { name: Бронежилет ур.3, soak: 0.40, dur: 170, price: 16000 }
+  4: { name: Бронежилет ур.4, soak: 0.50, dur: 220, price: 38000 }
+  5: { name: Бронежилет ур.5, soak: 0.58, dur: 280, price: 80000 }
+  6: { name: Бронежилет ур.6, soak: 0.66, dur: 350, price: 160000 }
+helmet:
+  1: { name: Шлем ур.1, soak: 0.25, dur: 50,  price: 1800 }
+  2: { name: Шлем ур.2, soak: 0.35, dur: 80,  price: 5500 }
+  3: { name: Шлем ур.3, soak: 0.45, dur: 110, price: 13000 }
+  4: { name: Шлем ур.4, soak: 0.55, dur: 150, price: 30000 }
+  5: { name: Шлем ур.5, soak: 0.62, dur: 190, price: 65000 }
+  6: { name: Шлем ур.6, soak: 0.70, dur: 240, price: 130000 }
+bag:
+  1: { name: Рюкзак ур.1, slots: 8,  price: 1500 }
+  2: { name: Рюкзак ур.2, slots: 12, price: 5000 }
+  3: { name: Рюкзак ур.3, slots: 16, price: 12000 }
+  4: { name: Рюкзак ур.4, slots: 20, price: 28000 }
+  5: { name: Рюкзак ур.5, slots: 26, price: 60000 }
+  6: { name: Рюкзак ур.6, slots: 32, price: 120000 }
+pockets: 4              # slots with no backpack at all
+
+# оружие с чёрного рынка: what it costs to take one into a raid (ammo comes with it)
+guns:
+  pm:     { price: 800 }
+  glock:  { price: 1500 }
+  aps:    { price: 3500 }
+  obrez:  { price: 2500 }
+  mp5:    { price: 9000 }
+  bizon:  { price: 11000 }
+  saiga:  { price: 14000 }
+  ak74:   { price: 22000 }
+  m4:     { price: 26000 }
+  val:    { price: 34000 }
+  svd:    { price: 42000 }
+  pkm:    { price: 55000 }
+  sniper: { price: 30000 }
+  ksvk:   { price: 95000 }
+
+# what lies in the zone: one slot each, value = what the black market pays for it after an exit
+items:
+  scrap:    { name: Металлолом,          icon: "🔩", value: 400,   tier: 1 }
+  wires:    { name: Провода,             icon: "🧵", value: 650,   tier: 1 }
+  canned:   { name: Тушёнка,             icon: "🥫", value: 500,   tier: 1 }
+  meds:     { name: Аптечка,             icon: "🩹", value: 1200,  tier: 1, heal: 60 }
+  vodka:    { name: Водка,               icon: "🍾", value: 1500,  tier: 1 }
+  radio:    { name: Рация,               icon: "📻", value: 3200,  tier: 2 }
+  battery:  { name: Аккумулятор,         icon: "🔋", value: 4200,  tier: 2 }
+  docs:     { name: Секретные документы, icon: "📁", value: 7500,  tier: 2 }
+  gpu:      { name: Видеокарта,          icon: "💾", value: 12000, tier: 3 }
+  watch:    { name: Золотые часы,        icon: "⌚", value: 16000, tier: 3 }
+  laptop:   { name: Военный ноутбук,     icon: "💻", value: 22000, tier: 3 }
+  goldbar:  { name: Слиток золота,       icon: "🥇", value: 45000, tier: 4 }
+  diamond:  { name: Алмаз,               icon: "💎", value: 80000, tier: 4 }
+  keycard:  { name: Ключ-карта «Кобальт», icon: "🗝", value: 120000, tier: 4 }
+
+# containers the map lays (tag mr-loot, state.kind): how many rolls, and the chance of each tier per roll
+containers:
+  crate:     { name: Ящик,             rolls: 3, tiers: [0.70, 0.25, 0.05, 0.00], gear: 0.10 }
+  cabinet:   { name: Шкаф,             rolls: 2, tiers: [0.55, 0.35, 0.10, 0.00], gear: 0.05 }
+  medbox:    { name: Медицинский ящик, rolls: 2, tiers: [0.90, 0.10, 0.00, 0.00], gear: 0.00, meds: true }
+  weaponbox: { name: Оружейный ящик,   rolls: 2, tiers: [0.40, 0.40, 0.20, 0.00], gear: 0.60, gun: 0.7 }
+  safe:      { name: Сейф,             rolls: 3, tiers: [0.00, 0.30, 0.50, 0.20], gear: 0.00 }
+  raider:    { name: Рейдер,           rolls: 2, tiers: [0.60, 0.30, 0.10, 0.00], gear: 0.35, gun: 1.0 }
+
+# the map (scripts/terrain-royale.js keeps every district at y 0): exits, insertions, raider posts
+map:
+  name: СТАРАЯ ЗОНА БЛОКАДЫ
+  inserts: [{ x: -130, z: -60 }, { x: 130, z: 40 }, { x: -40, z: 135 }, { x: 40, z: -135 }]
+  exits:
+    - { id: heli,   name: ВЕРТОЛЁТНАЯ ПЛОЩАДКА, x: 115,  z: -115, r: 7 }
+    - { id: tunnel, name: ТОННЕЛЬ МЕТРО,        x: -115, z: 115,  r: 6 }
+    - { id: breach, name: ПРОЛОМ В СТЕНЕ,        x: 120,  z: 115,  r: 6 }
+  raiders:
+    - { x: 6, z: -8 }
+    - { x: -20, z: 14 }
+    - { x: 22, z: 20 }
+    - { x: -4, z: -102 }
+    - { x: 12, z: -94 }
+    - { x: 88, z: -10 }
+    - { x: 104, z: 14 }
+    - { x: 92, z: 24 }
+    - { x: -92, z: 4 }
+    - { x: -100, z: 22 }
+    - { x: -8, z: 92 }
+    - { x: 14, z: 104 }
