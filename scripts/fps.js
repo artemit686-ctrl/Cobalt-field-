@@ -1320,6 +1320,13 @@ export function update(ctx, dt) {
   if (ctx.self.anim.knife && now - (m.knifeSwing ?? 0) > 650) ctx.self.anim.knife = null;
   mortarTick(ctx, s, m, now);
   mrTick(ctx, now, mrHelp(ctx)); // METRO ROYALE: the raid's clock, loot near you, the exits
+  { // ТЯЖЁЛЫЙ КОМПЛЕКТ ур.6: the sand bomb suit and blast helmet on the soldier while they are worn (bunker: the kit; raid: what you wear)
+    const hub = isHub(ctx), raid = isRaid(ctx);
+    const suit = hub ? s.mr?.kit?.armor === 6 : raid ? s.mrArmor?.lvl === 6 : false, helm = hub ? s.mr?.kit?.helmet === 6 : raid ? s.mrHelmet?.lvl === 6 : false;
+    if (suit !== m.a6 || helm !== m.a6h) { m.a6 = suit; m.a6h = helm;
+      for (const b of ["Spine2", "Hips", "LeftArm", "RightArm", "LeftForeArm", "RightForeArm", "LeftUpLeg", "RightUpLeg", "LeftLeg", "RightLeg"]) { const o = ctx.getObject(ctx.self.id + "/a6-" + b); if (o) o.visible = suit; }
+      const h6 = ctx.getObject(ctx.self.id + "/a6h"); if (h6) h6.visible = helm; }
+  }
   if (isHub(ctx)) { // the bunker menu: no gun in the eye, nothing of the fight runs
     for (const id of [m.gunId, m.armT, m.handId, m.magId, m.rArmId, m.knifeId]) if (id && ctx.getObject(id)) ctx.destroy(id);
     m.gunId = m.armT = m.handId = m.magId = m.rArmId = m.knifeId = null;
