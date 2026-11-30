@@ -2,7 +2,7 @@ import PRELOAD from "./lib/data/preload.yml"; // ЗАГРУЗКА: what the lobb
 import { XP, RANKS, rankOf, skinRank } from "./lib/ranks.js";
 import { SKIN_ORDER as RANK_SKINS } from "./lib/skins.js";
 import { knock, standUp, pushOf } from "./lib/ragdoll.js";
-import { holdBones, showWeapon, GUN_AT, M4_MODEL, M4_MAG, gunChild } from "./lib/hold.js";
+import { holdBones, showWeapon, GUN_AT, GUN_BONE, M4_MODEL, M4_MAG, gunChild } from "./lib/hold.js";
 import { POSES, POSE_WORDS } from "./console-bot.js";
 // The soldier you are: the rifle on your eye (hip, red-dot ADS, recoil spring, sway, bob, reload dip),
 // hitscan from the eye, health, regen, death and a respawn inside a second at your team's safe ground.
@@ -1322,8 +1322,15 @@ export function update(ctx, dt) {
     for (const id of [m.gunId, m.armT, m.handId, m.magId, m.rArmId, m.knifeId]) if (id && ctx.getObject(id)) ctx.destroy(id);
     m.gunId = m.armT = m.handId = m.magId = m.rArmId = m.knifeId = null;
     if (s.dead) { s.dead = false; s.hp = C.hp; }
+    // СТОЙКА В БУНКЕРЕ (creator 2026-11-30: «нормальную стойку, оружие в руках, как на скриншотах»): the rifle at low ready across his chest
+    const tg = ctx.getObject(ctx.self.id + "/gun");
+    if (tg && !m.hubArmed) { m.hubArmed = true; const w = s.mr?.kit?.gun && !["pm", "glock"].includes(s.mr.kit.gun) ? s.mr.kit.gun : "m4";
+      showWeapon(ctx, ctx.self.id, w, null); tg.attachment = null; tg.feetPosition = MENU_GUN.at; tg.rotation = MENU_GUN.rot; tg.visible = true;
+      ctx.self.bones = holdBones(ctx.self.id, {}, w); ctx.self.anim.emote = null; m.tpWeapon = null; }
     return;
   }
+  if (m.hubArmed) { m.hubArmed = false; const tg = ctx.getObject(ctx.self.id + "/gun"); // out of the bunker: the rifle goes back on the chest bone
+    if (tg) { tg.attachment = GUN_BONE.attachment; tg.feetPosition = GUN_BONE.feetPosition; tg.rotation = GUN_BONE.rotation; } ctx.self.bones = null; m.tirArmed = false; m.tpWeapon = null; }
   if (inLobby(ctx) && now >= (m.mrAt ?? 0)) { m.mrAt = now + 300; const f = ctx.self.feetPosition, near = f.x > MR_BOOTH.x0 && f.x < MR_BOOTH.x1 && Math.abs(f.z - MR_BOOTH.z) < MR_BOOTH.half; if (!!s.nearMR !== near) s.nearMR = near; if (!near && s.mrMenu && !s.mrStay) s.mrMenu = null; }
   if (!inLobby(ctx) && s.menu === false) {
     if (now >= (m.stabChk ?? 0)) { m.stabChk = now + 200; const t = !s.dead && !s.downed ? behindOf(ctx, s) : null; if ((s.stabTarget ?? null) !== (t?.id ?? null)) s.stabTarget = t?.id ?? null; }
