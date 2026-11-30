@@ -952,7 +952,7 @@ export function onInput(ctx, input) {
     const q = Math.round(look / 3) * 3, ln = s.dead ? 0 : (s.lean ?? 0), key = q + ln * 1000 + (s.tpv ? 7 : 0) + "|" + (ctx.self.bones?.Spine2?.yaw ?? 0); // ВЫГЛЯДЫВАНИЕ на теле (creator 2026-11-30 «анимации нет что я в наклоне»): корпус клонится в сторону выглядывания, все видят
     if (key !== m.lookShown && ctx.self.bones) { m.lookShown = key; const B = ctx.self.bones, LEAN = 20; // her pick: 20° корпусом, ещё 6° головой
       B.Spine = { ...(B.Spine || {}), roll: ln * LEAN * 0.45 }; B.Spine1 = { ...(B.Spine1 || {}), pitch: -q * 0.4, roll: ln * LEAN * 0.55 }; B.Neck = { ...(B.Neck || {}), pitch: -q * 0.1 }; B.Head = { ...(B.Head || {}), pitch: -q * 0.05, roll: ln * 6 };
-      if (!s.tpv) B.Hips = { ...(B.Hips || {}), yaw: -15 }; } } // over the shoulder tpvAim owns Hips/Spine02/Spine01 (this rig has no Spine1/Spine2 bones) // РЕЙД (creator 2026-11-30: «смотрел прямо»): over the shoulder the aiming stance is turned square to the camera; lean sign fixed (creator 2026-11-30: «выглядываю вправо, а персонаж влево»)
+      if (!s.tpv && s.tpose !== "hold") B.Hips = { ...(B.Hips || {}), yaw: -15 }; } } // over the shoulder tpvAim owns Hips/Spine02/Spine01 (this rig has no Spine1/Spine2 bones) // РЕЙД (creator 2026-11-30: «смотрел прямо»): over the shoulder the aiming stance is turned square to the camera; lean sign fixed (creator 2026-11-30: «выглядываю вправо, а персонаж влево»)
   if (input.pressed.console) { s.con = !s.con; if (s.con && !s.conLog?.length) conSay(s, "консоль. введи команду"); }
   if (input.pressed.cmd) { const d = input.actionData?.cmd ?? {}; if (d.close) s.con = false; else runCmd(ctx, d.line); }
   if (isHub(ctx)) { if (input.pressed.mr) mrInput(ctx, input.actionData?.mr ?? {}, mrHelp(ctx)); return; } // METRO ROYALE bunker: only its menu answers
@@ -1316,7 +1316,7 @@ export function update(ctx, dt) {
   // «сделай руки так, будто он держит оружие»: state.tpose = "hold" keeps the full gun stance, the guns hidden
   if (s.tpose === "hold" && !inLobby(ctx) && !isHub(ctx)) { // БОЕВАЯ СТОЙКА ИЗ ПАКА (only in a fight: the metro stays unarmed, the bunker keeps its menu stance): idle, walk, run, back, strafes, jump, reload and fire from the creator's pack; body faces the camera
     const tg = ctx.getObject(ctx.self.id + "/gun");
-    if (m.holdPosed !== "sp") { m.holdPosed = "sp"; ctx.self.bones = null; m.spBase = null; m.fbxFiring = false; m.spRel = false;
+    if (m.holdPosed !== "sp2") { m.holdPosed = "sp2"; ctx.self.bones = {}; m.lookShown = null; // the old stance's leftovers (Hips −14°, Spine2 +12°, hands pulled to the gun) turned him sideways on top of the pack clip: cleared (creator 2026-11-30 «боком не стоял») m.spBase = null; m.fbxFiring = false; m.spRel = false;
       for (const k of Object.keys(ctx.self.anim ?? {})) ctx.self.anim[k] = null;
       const bg = ctx.getObject(ctx.self.id + "/backgun"); if (bg) bg.visible = false;
       if (tg) { tg.attachment = { bone: "RightHand" }; tg.feetPosition = { x: -0.056, y: 0.28, z: -0.094 }; tg.rotation = { x: -0.615, y: -0.178, z: 0.2, w: -0.742 }; tg.visible = true; } } // measured on a test fighter in the pack idle: barrel level ahead, stock at the right shoulder
