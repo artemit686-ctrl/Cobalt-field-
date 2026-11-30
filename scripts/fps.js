@@ -962,21 +962,82 @@ export function onInput(ctx, input) {
     strike(ctx, s, m, W, ray, d, ign, sniper, now, false);
   }
 }
-function strike(ctx, s, m, W, ray, dir, ign, sniper, now, first) {
-  const hit = raycast(ctx, ray.origin, dir, { distance: W.range, ignoreEntities: ign });
-  const end = hit ? hit.position : { x: ray.origin.x + dir.x * W.range, y: ray.origin.y + dir.y * W.range, z: ray.origin.z + dir.z * W.range };
-  const mz = m.gunId ? ctx.getObjectSocket(m.gunId, "muzzle") : null;
-  const from = mz?.position ?? { x: ray.origin.x + dir.x * 0.6, y: ray.origin.y - 0.15, z: ray.origin.z + dir.z * 0.6 };
-  if (first) if (m.gunId && !s.scoped) ctx.emit("fx", { position: from, attachTo: m.gunId, script: MUZZLE, params: { dir } }, { audience: { player: ctx.self.id } });
-  const far = { x: ctx.self.feetPosition.x + dir.x * 0.7, y: ctx.self.feetPosition.y + 1.45, z: ctx.self.feetPosition.z + dir.z * 0.7 };
-  if (first) if ((ctx.place.players?.length ?? 1) > 1) ctx.emit("fx", { position: far, script: MUZZLE, params: { dir } }, { audience: { nearby: far, radius: 150 } }); // others' view of my muzzle: nobody else, no emit
-  const dist = Math.hypot(end.x - from.x, end.y - from.y, end.z - from.z);
-  ctx.emit("fx", { position: from, script: TRACER, params: { dir, life: Math.max(0.02, dist / 420) } });
-  if (first) ctx.emit("cameraPunch", { direction: { x: 0, y: 0.3, z: -1 }, intensity: (m.ads > 0.5 ? 0.12 : 0.22) * (sniper ? 2.2 : 1) }, { audience: { player: ctx.self.id } });
-  if (first) { ctx.emit("playSound", { clip: GUN_SND[s.weapon] ?? SND.shot, position: ray.origin, volume: GUN_VOL[s.weapon] ?? 1, pitch: (GUN_PITCH[s.weapon] ?? 1) * (0.97 + ctx.random() * 0.06), refDistance: 8, maxDistance: sniper ? 500 : 350 });
-    if (now >= (m.tailAt ?? 0)) { m.tailAt = now + 350; ctx.emit("playSound", { clip: SND.far, position: ray.origin, volume: GUN_TAIL[s.weapon] ?? 0.5, pitch: 0.9 + ctx.random() * 0.1, refDistance: 20, maxDistance: 600 }); } } // the echo rolls off the walls, once per burst beat
-  if (first) if (s.mag === 0) startReload(ctx);
+// ПРОБИТИЕ (creator's pick #20): how thick a wall each round goes through, m (her picks); the round keeps part of its punch
+const PEN = { pm: 0.08, glock: 0.08, aps: 0.1, mp5: 0.1, bizon: 0.1, obrez: 0.05, saiga: 0.06, val: 0.18, m4: 0.22, ak74: 0.25, pkm: 0.35, svd: 0.35, sniper: 0.45, ksvk: 0.6 };
+const SPARK = `fx
+pop spark burst=?low:8|16 life=.12..0.3 v=<%normal|0,1,0>*(2..5)+sdir()*3.5 size=.012..0.025 acc=grav()*.8 col=hdr(8,5,1.6)>hdr(3,1.2,.2) a=1>0 floor=bounce(.3) r=sprite(ember,add,velocity,.03)
+pop flash burst=1 life=.05 size=.14 col=hdr(9,7,3) a=1>0 r=sprite(soft-disc,add)`;
+const HELMET_SND = "cdn/moodboard-realistic-gritty/sfx-bullet-ricochet-off-steel-helmet-sharp-metal-ping.mp3";
+const BLOOD = "cdn/decal-dark-red-blood-splatter-spray-on-wall.png";
+const MUFFLED = "cdn/moodboard-realistic-gritty/sfx-gunshot-heard-through-concrete-wall-muffled-low-thump.mp3";
+const ROOM_TAIL = "cdn/moodboard-realistic-gritty/sfx-gunshot-indoor-room-reverb-tail-hard-slap-echo.mp3";
+// СЛЕДЫ ДО КОНЦА РАУНДА (#26): a mark stays until the round ends (2 min where a mode has no round clock)
+const markLife = (ctx) => { const e = ctx.place.state?.roundEndsAt; return e ? Math.max(4, Math.min(240, (e - ctx.now()) / 1000 + 6)) : 120; };
+// ЗВУК СКВОЗЬ СТЕНЫ (#14): who hears my gun through a wall; asked 3× a second, not per shot
+function earsOf(ctx, m, at) {
+  const now = ctx.now();
+  if (m.ears && now < m.ears.until) return m.ears.walled;
+  const walled = {};
+  for (const p of ctx.place.players ?? []) {
+    if (p.id === ctx.self.id || !p.feetPosition) continue;
+    const to = { x: p.feetPosition.x - at.x, y: p.feetPosition.y + 1.5 - at.y, z: p.feetPosition.z - at.z }, d = Math.hypot(to.x, to.y, to.z);
+    if (d < 2 || d > 350) continue;
+    const h = raycast(ctx, at, { x: to.x / d, y: to.y / d, z: to.z / d }, { distance: d - 0.5, ignoreEntities: [ctx.self.id, p.id, ...(m.gunId ? [m.gunId] : [])], physicsOnly: true, bodies: "static" });
+    if (h) walled[p.id] = 1;
+  }
+  m.ears = { until: now + 330, walled };
+  return walled;
+}
+// ЭХО (#27): a roof over the shooter makes a room; looked up twice a second
+function indoors(ctx, m, at) {
+  const now = ctx.now();
+  if (m.roofAt && now < m.roofAt) return m.roof;
+  m.roofAt = now + 500; m.roof = !!raycast(ctx, at, { x: 0, y: 1, z: 0 }, { distance: 9, ignoreEntities: [ctx.self.id], physicsOnly: true, bodies: "static" });
+  return m.roof;
+}
+function gunSound(ctx, s, m, at, sniper) {
+  const clip = GUN_SND[s.weapon] ?? SND.shot, vol = GUN_VOL[s.weapon] ?? 1, pitch = (GUN_PITCH[s.weapon] ?? 1) * (0.97 + ctx.random() * 0.06), maxD = sniper ? 500 : 350;
+  const many = (ctx.place.players?.length ?? 1) > 1;
+  if (!many) ctx.emit("playSound", { clip, position: at, volume: vol, pitch, refDistance: 8, maxDistance: maxD });
+  else {
+    const walled = earsOf(ctx, m, at);
+    ctx.emit("playSound", { clip, position: at, volume: vol, pitch, refDistance: 8, maxDistance: maxD }, { audience: { player: ctx.self.id } });
+    for (const p of ctx.place.players) if (p.id !== ctx.self.id) ctx.emit("playSound", walled[p.id] ? { clip: MUFFLED, position: at, volume: vol * 0.75, pitch: pitch * 0.9, refDistance: 6, maxDistance: maxD * 0.6 } : { clip, position: at, volume: vol, pitch, refDistance: 8, maxDistance: maxD }, { audience: { player: p.id } });
+  }
+  if (now() >= (m.tailAt ?? 0)) { m.tailAt = now() + 350; const room = indoors(ctx, m, at);
+    ctx.emit("playSound", room ? { clip: ROOM_TAIL, position: at, volume: Math.min(1, (GUN_TAIL[s.weapon] ?? 0.5) + 0.25), pitch: 0.95 + ctx.random() * 0.1, refDistance: 6, maxDistance: 120 } : { clip: SND.far, position: at, volume: GUN_TAIL[s.weapon] ?? 0.5, pitch: 0.9 + ctx.random() * 0.1, refDistance: 20, maxDistance: 600 }); }
+  function now() { return ctx.now(); }
+}
+// ШЛЕМ (#16): the first head hit of a life rings off the helmet in sparks and knocks a shell flying
+function helmetHit(ctx, t, at, dir) {
+  ctx.emit("fx", { position: at, script: SPARK, params: { normal: { x: -dir.x, y: 0.4, z: -dir.z } } });
+  ctx.emit("playSound", { clip: HELMET_SND, position: at, volume: 0.9, pitch: 0.95 + ctx.random() * 0.1, refDistance: 6, maxDistance: 80 });
+  const life = t.state.deaths ?? 0;
+  if (t.state.lid === life) return;
+  t.state.lid = life; if (t.state.helmet) t.state.helmet = false;
+  const team = t.state.team === "red" ? "red" : "blue";
+  const id = ctx.spawn({ feetPosition: { x: at.x, y: at.y + 0.05, z: at.z }, rotation: { yaw: ctx.random() * 360, pitch: 0, roll: 0 }, lifetime: 15, tags: ["lid"],
+    primitive: { kind: "scripted", script: "scripts/gen/soldier.js", params: { part: "helmet", team } }, physics: { body: "dynamic", collider: "sphere", mass: 1.2, friction: 0.6, restitution: 0.35 } });
+  ctx.emit("impulse", { target: id, impulse: { x: dir.x * 4, y: 3.2, z: dir.z * 4 }, angularImpulse: { x: (ctx.random() - 0.5) * 0.6, y: (ctx.random() - 0.5) * 0.6, z: (ctx.random() - 0.5) * 0.6 } });
+}
+function strike(ctx, s, m, W, ray, dir, ign, sniper, now, first, pass = null) {
+  const org = pass?.from ?? ray.origin, reach = W.range - (pass?.gone ?? 0);
+  const hit = raycast(ctx, org, dir, { distance: reach, ignoreEntities: ign });
+  const end = hit ? hit.position : { x: org.x + dir.x * reach, y: org.y + dir.y * reach, z: org.z + dir.z * reach };
+  if (!pass) {
+    const mz = m.gunId ? ctx.getObjectSocket(m.gunId, "muzzle") : null;
+    const from = mz?.position ?? { x: ray.origin.x + dir.x * 0.6, y: ray.origin.y - 0.15, z: ray.origin.z + dir.z * 0.6 };
+    if (first) if (m.gunId && !s.scoped) ctx.emit("fx", { position: from, attachTo: m.gunId, script: MUZZLE, params: { dir } }, { audience: { player: ctx.self.id } });
+    const far = { x: ctx.self.feetPosition.x + dir.x * 0.7, y: ctx.self.feetPosition.y + 1.45, z: ctx.self.feetPosition.z + dir.z * 0.7 };
+    if (first) if ((ctx.place.players?.length ?? 1) > 1) ctx.emit("fx", { position: far, script: MUZZLE, params: { dir } }, { audience: { nearby: far, radius: 150 } }); // others' view of my muzzle: nobody else, no emit
+    const dist = Math.hypot(end.x - from.x, end.y - from.y, end.z - from.z);
+    ctx.emit("fx", { position: from, script: TRACER, params: { dir, life: Math.max(0.02, dist / 420) } });
+    if (first) ctx.emit("cameraPunch", { direction: { x: 0, y: 0.3, z: -1 }, intensity: (m.ads > 0.5 ? 0.12 : 0.22) * (sniper ? 2.2 : 1) }, { audience: { player: ctx.self.id } });
+    if (first) gunSound(ctx, s, m, ray.origin, sniper);
+    if (first) if (s.mag === 0) startReload(ctx);
+  }
   if (!hit) return;
+  const mul = pass?.mul ?? 1;
   const t = hit.id ? ctx.getObject(hit.id) : null;
   const soldier = t && (t.tags?.includes("bot") || t.tags?.includes("player") || t.tags?.includes("cbot")) && !t.state.dead;
   if (soldier) {
@@ -984,26 +1045,42 @@ function strike(ctx, s, m, W, ray, dir, ign, sniper, now, first) {
     const rel = hit.position.y - t.feetPosition.y;
     if (t.state.crouch && rel > 1.25) { ctx.emit("fx", { position: hit.position, script: DUST, params: { normal: hit.normal ?? { x: 0, y: 1, z: 0 } } }); return; }
     if (t.state.team === s.team) return; // no friendly fire
-    const head = rel > 1.5, dmg = head ? W.headDmg : W.dmg;
+    const head = rel > 1.5, dmg = Math.round((head ? W.headDmg : W.dmg) * mul);
+    if (head) helmetHit(ctx, t, hit.position, dir);
     const was = t.state.hp ?? 100; t.state.hp = was; hurt(t, dmg, head, sniper ? 0.35 : 0);
     const kill = t.state.hp <= 0;
     if (kill && kit(ctx)) pay(s, SHOP.killReward);
     t.state.hitAt = now; t.state.hitDmg = Math.max(0, Math.round(was - Math.max(0, t.state.hp))); // the bar flinches by this much on their screen
     t.state.hitFrom = { x: ctx.self.feetPosition.x, z: ctx.self.feetPosition.z }; t.state.hitPow = pushOf(dmg);
-    t.state.lastBy = { id: ctx.self.id, name: ctx.self.displayName ?? "Игрок", team: s.team, head, w: s.weapon ?? "m4", ns: sniper && !s.scoped, air: !ctx.self.grounded }; // air: the shooter was mid-jump (wings in the feed) // килфид: what killed and how (noscope = the sniper fired without the scope)
+    t.state.lastBy = { id: ctx.self.id, name: ctx.self.displayName ?? "Игрок", team: s.team, head, w: s.weapon ?? "m4", ns: sniper && !s.scoped, air: !ctx.self.grounded, wall: !!pass }; // air: the shooter was mid-jump (wings in the feed) // wall: through a wall // килфид: what killed and how (noscope = the sniper fired without the scope)
     s.hm = now; if (kill) { s.km = now; s.kills = (s.kills ?? 0) + 1; s.streak = (s.streak ?? 0) + 1; if (s.streak % DRONE.streak === 0) launchDrone(ctx, now); ggUp(ctx); gainXp(ctx, XP.kill + (head ? XP.head : 0), head ? "в голову" : "убийство"); daily(ctx, "kill"); if (head) daily(ctx, "head"); if (!ctx.self.grounded) daily(ctx, "air"); if (s.weapon === "pm" || s.weapon === "glock") daily(ctx, "pistol"); if (sniper) daily(ctx, "sniper"); }
     ctx.emit("fx", { position: hit.position, script: STRIKE, params: { normal: { x: -dir.x, y: -dir.y, z: -dir.z } } });
     ctx.emit("squash", { target: t.id, axis: "y", intensity: 0.06, duration: 0.12 });
     ctx.emit("playSound", { clip: SND.tick, position: ray.origin, volume: kill ? 0.9 : 0.55, pitch: head || kill ? 1.25 : 1 }, { audience: { player: ctx.self.id } });
     ctx.emit("playSound", { clip: SND.flesh, position: hit.position, volume: 0.6 });
     ctx.emit("hitstop", { duration: kill ? 0.05 : 0.02 }, { audience: { player: ctx.self.id } });
+    // КРОВЬ НА СТЕНЕ (#26): what's behind the body within 2.5 m takes the spray, until the round ends
+    if (first && (head || kill || ctx.random() < 0.5)) { const wall = raycast(ctx, hit.position, dir, { distance: 2.5, ignoreEntities: [...ign, t.id], physicsOnly: true, bodies: "static" }); if (wall) ctx.emit("decal", { position: wall.position, normal: wall.normal ?? { x: -dir.x, y: 0, z: -dir.z }, texture: BLOOD, size: head ? 0.75 : 0.5, lifetime: markLife(ctx) }); }
   } else {
     const n = hit.normal ?? { x: 0, y: 1, z: 0 };
-    if (t && hitCover(ctx, t, W.dmg, hit.position, n)) { ctx.emit("playSound", { clip: SND.impact, position: hit.position, volume: 0.4, pitch: 0.7 }); return; } // РАЗРУШАЕМЫЕ МЕШКИ
-    if (t && t.physics?.body === "dynamic") { const k = pushOf(W.dmg) * 0.25; ctx.emit("impulse", { target: t.id, impulse: { x: dir.x * k, y: dir.y * k + k * 0.15, z: dir.z * k }, position: hit.position }); } // her pick: a quarter of a body's push
-    m.holes = (m.holes ?? 0) + 1; const ultra = (ctx.device?.quality ?? ctx.quality) === "ultra"; if (ultra || m.holes % 2) ctx.emit("decal", { position: hit.position, normal: n, texture: "cdn/decal-bullet-hole-concrete.png", size: 0.11, lifetime: ultra ? 10 : 4 }); // ultra: every hole, 10 s (creator: ultra untouched by optimization); else every other, 4 s
+    if (t && hitCover(ctx, t, W.dmg * mul, hit.position, n)) { ctx.emit("playSound", { clip: SND.impact, position: hit.position, volume: 0.4, pitch: 0.7 }); return; } // РАЗРУШАЕМЫЕ МЕШКИ
+    if (t && t.physics?.body === "dynamic") { const k = pushOf(W.dmg * mul) * 0.25; ctx.emit("impulse", { target: t.id, impulse: { x: dir.x * k, y: dir.y * k + k * 0.15, z: dir.z * k }, position: hit.position }); } // her pick: a quarter of a body's push
+    m.holes = (m.holes ?? 0) + 1; const ultra = (ctx.device?.quality ?? ctx.quality) === "ultra"; if (ultra || m.holes % 2 || pass) ctx.emit("decal", { position: hit.position, normal: n, texture: "cdn/decal-bullet-hole-concrete.png", size: 0.11, lifetime: markLife(ctx) }); // marks stay till the round ends (creator #26); ultra: every hole, else every other
     ctx.emit("fx", { position: hit.position, script: DUST, params: { normal: n } });
     ctx.emit("playSound", { clip: SND.impact, position: hit.position, volume: 0.45, pitch: 0.9 + ctx.random() * 0.2 });
+    // ПРОБИТИЕ: a thin wall lets the round through, weaker; one wall (the КСВК: two)
+    const lim = PEN[s.weapon] ?? 0.15, n0 = pass?.n ?? 0;
+    if (t && t.physics && n0 < (s.weapon === "ksvk" ? 2 : 1)) {
+      const L = lim + 0.02, back = raycast(ctx, { x: hit.position.x + dir.x * L, y: hit.position.y + dir.y * L, z: hit.position.z + dir.z * L }, { x: -dir.x, y: -dir.y, z: -dir.z }, { distance: L, ignoreEntities: ign, physicsOnly: true });
+      const thick = back ? L - back.distance : Infinity;
+      if (back && back.distance > 0.004 && thick <= lim) {
+        const out = back.position;
+        ctx.emit("fx", { position: out, script: DUST, params: { normal: dir } });
+        ctx.emit("decal", { position: out, normal: back.normal ?? dir, texture: "cdn/decal-bullet-hole-concrete.png", size: 0.13, lifetime: markLife(ctx) });
+        const go = { x: out.x + dir.x * 0.01, y: out.y + dir.y * 0.01, z: out.z + dir.z * 0.01 };
+        strike(ctx, s, m, W, ray, dir, ign, sniper, now, false, { from: go, mul: mul * Math.max(0.3, 0.75 - (thick / lim) * 0.35), n: n0 + 1, gone: (pass?.gone ?? 0) + Math.hypot(go.x - org.x, go.y - org.y, go.z - org.z) });
+      }
+    }
   }
 }
 export function update(ctx, dt) {
