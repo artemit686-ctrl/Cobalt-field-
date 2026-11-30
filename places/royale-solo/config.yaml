@@ -1,0 +1,24 @@
+# СТАРАЯ ЗОНА БЛОКАДЫ: Metro Royale's raid (creator's ask, 2026-11-30). A copy per player: you, the loot, the raiders.
+instance: solo
+persistence: ephemeral
+mode: 3d
+gravity: { x: 0, y: -24, z: 0 }
+defaultSpawnPoint: { x: -130, y: { terrain: 0.3 }, z: -60 }
+worldBounds: { bottom: -30 }
+terrain:
+  kind: heightmap
+  generator: scripts/terrain-royale.js
+  material: { kind: scripted, script: scripts/ground-material.js }
+  materials:
+    - { albedo: cdn/texture-terrain-dry-dead-grass-realistic-albedo.png, id: grass, textureScale: 3, tint: oklch(0.62 0.05 110) }
+    - { albedo: cdn/texture-terrain-gravel-realistic-albedo.png, id: gravel, textureScale: 2, tint: oklch(0.62 0.02 80) }
+    - { albedo: cdn/texture-terrain-wet-mud-realistic-albedo.png, id: mud, textureScale: 3, tint: oklch(0.45 0.03 70) }
+atmosphere:
+  timeOfDay: 16.5
+  sky: { kind: realistic, model: hosek }
+  clouds: { enabled: true, density: 0.75, speed: 2, color: "#7d838a" }
+  fog: { kind: linear, near: 40, far: 240, color: oklch(0.66 0.02 120) }
+  wind: { direction: 230, speed: 5 }
+  look:
+    script: scripts/look-ultra.js
+    params: { bloomStrength: 0, vignette: 0.3 }
