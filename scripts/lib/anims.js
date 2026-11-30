@@ -79,3 +79,18 @@ export const IDLE_RIFLE = { pace: 0, clip: { duration: I, tracks: {
 } } };
 // the stance's upper body alone (Spine and up), for the crouch's arms channel
 export const IDLE_UPPER = { pace: 0, clip: { duration: I, tracks: { Spine01: IDLE_RIFLE.clip.tracks.Spine01, Spine: IDLE_RIFLE.clip.tracks.Spine, Head: IDLE_RIFLE.clip.tracks.Head } } };
+
+// ЛЁЖА (creator 2026-11-30, PUBG reference; bones over the walk left him hovering on his arms): its own full-body pose, played as an override.
+// Flat on the belly: the pelvis pitched forward to the ground and dropped 82 cm (rig cm), the chest lifted onto the elbows,
+// legs straight back and a touch apart, toes dug in, a slow breath in the back (her picks)
+const PR = 3.0, PN = 6;
+export const PRONE = { pace: 0, clip: { duration: PR, tracks: {
+  Hips: { pitch: keys(PR, PN, () => 86), y: keys(PR, PN, (p) => -82 + 0.4 * Math.sin(TAU * p)) },
+  Spine: { pitch: keys(PR, PN, (p) => -10 - 0.8 * Math.sin(TAU * p)) },
+  Spine01: { pitch: keys(PR, PN, () => -14) },
+  Spine02: { pitch: keys(PR, PN, () => -10) },
+  Head: { pitch: keys(PR, PN, () => -28) },
+  LeftUpLeg: { pitch: keys(PR, PN, () => 2), roll: keys(PR, PN, () => -7) }, RightUpLeg: { pitch: keys(PR, PN, () => 2), roll: keys(PR, PN, () => 7) },
+  LeftLeg: { pitch: keys(PR, PN, () => 6) }, RightLeg: { pitch: keys(PR, PN, () => 6) },
+  LeftFoot: { pitch: keys(PR, PN, () => 50) }, RightFoot: { pitch: keys(PR, PN, () => 50) },
+} } };

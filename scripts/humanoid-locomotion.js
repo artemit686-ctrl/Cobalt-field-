@@ -29,7 +29,7 @@ import PLAYER from './lib/data/player.yml'
 import { stepAngle } from 'builtin/math'
 // ПРИСЯД (creator 2026-11-29: «сделай нормальный присяд»): degrees each leg bone turns over the clip, the chest's forward lean, metres the body sinks; her picks
 import { handsFor } from './lib/hold.js'
-import { IDLE_RIFLE, IDLE_UPPER, WALK, WALK_BACK, RUN_BACK, RUN, SPRINT, CROUCH_WALK, TURN_STEP } from './lib/anims.js'
+import { PRONE, IDLE_RIFLE, IDLE_UPPER, WALK, WALK_BACK, RUN_BACK, RUN, SPRINT, CROUCH_WALK, TURN_STEP } from './lib/anims.js'
 import { rotate } from 'builtin/vec3'
 // АВТОРСКИЕ (creator 2026-11-30: «не бери готовые анимации из библиотеки»): a player's body in a fight wears lib/anims.js; the lobby and the bunker menu keep theirs.
 // Gait switches for those clips, m/s: walking from a creep, the run where fps.js hugs the rifle to the chest (2.6), the sprint past the full-stick run.
@@ -454,14 +454,15 @@ export function update(ctx, dt) {
     const prone = !!ctx.self.state?.prone && !ctx.self.state?.dead
     if (ctx.self.bones && prone !== !!gait.proneShown) {
       const b = ctx.self.bones
-      // creator 2026-11-30 screenshot: 80° + -0.75 m left him hovering on his arms over the sand, knees up: flatter and lower now, shins straightened against the clip's bend
-      b.Hips = { ...(b.Hips || {}), pitch: prone ? 88 : 0, y: prone ? -0.9 : 0 }
-      b.Spine2 = { ...(b.Spine2 || {}), pitch: prone ? -30 : 0 }
-      b.Neck = { ...(b.Neck || {}), pitch: prone ? -30 : 0 }
-      b.Head = { ...(b.Head || {}), pitch: prone ? -25 : 0 }
-      for (const side of ['Left', 'Right']) { b[side + 'UpLeg'] = { ...(b[side + 'UpLeg'] || {}), pitch: prone ? 4 : 0 }; b[side + 'Leg'] = { ...(b[side + 'Leg'] || {}), pitch: prone ? -30 : 0 } }
+      // the pose itself is the PRONE clip below (anims.js); the bones only clear what the stand and crouch left
+      b.Hips = { ...(b.Hips || {}), pitch: 0, y: 0 }
+      b.Spine2 = { ...(b.Spine2 || {}), pitch: 0 }
+      b.Neck = { ...(b.Neck || {}), pitch: prone ? -12 : 0 }
+      b.Head = { ...(b.Head || {}), pitch: 0 }
+      for (const side of ['Left', 'Right']) { b[side + 'UpLeg'] = { ...(b[side + 'UpLeg'] || {}), pitch: 0 }; b[side + 'Leg'] = { ...(b[side + 'Leg'] || {}), pitch: 0 } }
       gait.proneShown = prone
     }
+    if (prone || ctx.self.anim.prone) ctx.self.anim.prone = { clip: PRONE.clip, loop: 'loop', weight: prone ? 8 : 0.001, blend: 'override', blendIn: 0.3 }
     for (const k of ['crouch', 'crouchWalk', 'crouchAim']) if (ctx.self.anim[k]) ctx.self.anim[k] = null
     // the walk swings the arms off the rifle: in a crouch the chest and arms keep the aiming pose while the legs step under it
     if (crouch || ctx.self.anim.crouchArms) ctx.self.anim.crouchArms = { clip: own ? IDLE_UPPER.clip : clips.idle || 'cdn/clip-rifle-aiming-idle-loop.glb', loop: 'loop', weight: crouch ? 3 : 0.001, mask: { from: 'Spine' }, blend: 'override', blendIn: 0.15 }
