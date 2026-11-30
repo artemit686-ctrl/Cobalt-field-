@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "basedOnSpecVersion": 1088,
-  "updatedAt": "2026-11-30T11:57:47.099Z",
+  "basedOnSpecVersion": 1091,
+  "updatedAt": "2026-11-30T12:04:17.589Z",
   "summary": "Cobalt Field is a first-person team shooter built around a shared metro lobby, shared combat maps, ephemeral solo bot arenas and a firing range. scripts/fps.js owns player combat and travel; scripts/referee.js and scripts/bots.js run matches, while Metro Royale links a party-shared bunker and raid to each player's persistent market account.",
   "scriptPaths": [],
   "places": [
@@ -76,7 +76,7 @@
     "templates/mr-loot.js - five searchable crate/cabinet/medbox/weaponbox/safe types reused across raid and lobby decoration; kind tags select loot tables.",
     "scripts/gen/depo-rails.js, depo-shed.js, depo-tower.js, depo-wagon.js and depo-yard.js - procedural depot structures reused in depo/depo-solo; dimensions and layout vary.",
     "scripts/gen/port-kit.js - parameterized warehouse, crane, lights, vehicles, cargo, quay, containers and markings reused in port/port-solo.",
-    "scripts/gen/village-izba.js, village-barn.js, village-church.js, village-props.js, building.js, sandbags.js, props.js, mirage-kit.js, metro-kit.js and train-kit.js - procedural structures and props reused across paired/shared maps and varied by scene parameters."
+    "scripts/gen/village-izba.js, village-barn.js, village-church.js, village-props.js, building.js, sandbags.js, props.js, mirage-kit.js, metro-kit.js and train-kit.js - procedural structures and props reused across paired/shared maps and varying placements."
   ],
   "probableOrphans": [
     "scripts/gen/rifle.js - procedural third-person rifle geometry has no active caller; player/bot children use authored weapon models.",
@@ -89,8 +89,8 @@
     "Both Royale places use party instances (solo when alone), up to four; bunker squad ordering/slots and the six-second raidGo follow stamp connect invitation, hub and raid transitions.",
     "royale.yml coordinates raid positions, posts, loot/gear/supplies, timers and lootReach; solo containers use containersSolo while non-solo uses containers. terrain-royale.js keeps districts/exits at y=0 with berm under perimeter.",
     "scripts/lib/anims.js gait pace is metres per second; humanoid-locomotion chooses clips and owns crouch offsets, while fps.js clears stance pitch on moving bones but preserves crouched thigh/Spine2 pitch.",
-    "TPV aiming uses Hips/Spine02/Spine01; hold.js keeps weapon-specific hands and a square-legged stance. After hub pose is cleared, fps.js restores holdBones and periodically repairs missing RightHand reach; do not null the body bones in raid.",
-    "Royale movement weight reads royale.yml weight and multiplies horizontal velocity from kit armor/helmet and bag fill (minimum clamp); suit/helmet/bag attachments use interpolation:null so they follow their bones without lag."
+    "TPV aiming uses Hips/Spine02/Spine01; hold.js keeps weapon-specific hands and a square-legged stance. GUN_BONE's Spine2 yaw is now 171.6° (the prior 213.6° put the barrel 42° left of camera); hub pose clearing restores holdBones and repairs RightHand reach.",
+    "Royale movement weight reads royale.yml armorPerLvl 0.04, helmetPerLvl 0.015, bagFull 0.25 and min 0.55; fps.js scales horizontal velocity from kit levels/fill and clamps at the minimum. Suit/helmet/bag attachments use interpolation:null to follow bones without lag."
   ],
-  "basedOnManifest": "171efcadbc741ea9e7ced180eeabdcfdcb869be8f699c608e5d03977b81c7b8c"
+  "basedOnManifest": "15dcecc20375e3ea1eca601e873f30add54373aae6897f462e19809f42af024f"
 }
