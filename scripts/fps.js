@@ -854,9 +854,9 @@ export function onInput(ctx, input) {
   // creator 2026-11-30 «стою криво»: взгляд под ноги горбил солдата; предел 70→45°, корпус 0.55→0.4
   // взгляд вверх-вниз (creator 2026-11-30): корпус с оружием и голова тянутся за камерой; + pitch на кости = наклон вперёд
   { const cp = ctx.self.camera?.rotation?.pitch, look = s.dead || s.menu !== false ? 0 : Math.max(-45, Math.min(45, typeof cp === "number" ? cp : pitch * 57.3));
-    const q = Math.round(look / 3) * 3;
-    if (q !== m.lookShown && ctx.self.bones) { m.lookShown = q; const B = ctx.self.bones;
-      B.Spine1 = { ...(B.Spine1 || {}), pitch: -q * 0.4 }; B.Neck = { ...(B.Neck || {}), pitch: -q * 0.1 }; B.Head = { ...(B.Head || {}), pitch: -q * 0.05 }; } }
+    const q = Math.round(look / 3) * 3, ln = s.dead ? 0 : (s.lean ?? 0), key = q + ln * 1000; // ВЫГЛЯДЫВАНИЕ на теле (creator 2026-11-30 «анимации нет что я в наклоне»): корпус клонится в сторону выглядывания, все видят
+    if (key !== m.lookShown && ctx.self.bones) { m.lookShown = key; const B = ctx.self.bones, LEAN = 20; // her pick: 20° корпусом, ещё 6° головой
+      B.Spine = { ...(B.Spine || {}), roll: -ln * LEAN * 0.45 }; B.Spine1 = { ...(B.Spine1 || {}), pitch: -q * 0.4, roll: -ln * LEAN * 0.55 }; B.Neck = { ...(B.Neck || {}), pitch: -q * 0.1 }; B.Head = { ...(B.Head || {}), pitch: -q * 0.05, roll: -ln * 6 }; } }
   if (input.pressed.console) { s.con = !s.con; if (s.con && !s.conLog?.length) conSay(s, "консоль. введи команду"); }
   if (input.pressed.cmd) { const d = input.actionData?.cmd ?? {}; if (d.close) s.con = false; else runCmd(ctx, d.line); }
   // the main menu: nothing but ИГРАТЬ (Enter) answers until it closes
