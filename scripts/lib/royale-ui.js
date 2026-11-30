@@ -3,7 +3,25 @@
 import R from "./data/royale.yml";
 import { WNAME } from "./extras.js";
 
-export const ART = { vest: "", helmet: "", bag: "", maps: { blockade: "", arctic: "", fogport: "", sealtown: "" } };
+export const ART = { vest: "/cdn/value.a3035644d883572ccdd72f4b0987cdafaca11051f398a9ed8b5ef8f645434194.png", helmet: "/cdn/value.c27c8c9977d974479c64ea038ca33e26110cc91aa1d078b80fe2c7111730688b.png", bag: "/cdn/value.172108293c138671ae83c81e7ec8c49f5632a97bac3150d61ed6d280b85604e7.png",
+  maps: { blockade: "/cdn/value.63bfb59d3bc51528a1cdca99c229cec9316e76103d1c291ce5f27377c5b41708.png", arctic: "/cdn/value.fb57154b6a6a56c98fb5a74850150e467d6123a2d8c3edaeeb38a8efdfe73514.png", fogport: "/cdn/value.993c4e63421f3aea6897223f7e901e175a7ea11134d5487f033e9a701b545122.png", sealtown: "/cdn/value.e8a1a54afc13993aafdc83096a7a5dc50f5da1649b0b1026338861a7ba1de08e.png" } };
+const EMBLEM = "/cdn/value.ef071f652a481f08cdedd06d777cce597d677750724ad0f05450ffa0e9f72ff5.png";
+// ЗАСТАВКА (creator 2026-11-30: «сделай такую же загрузку в режим, только своё»): the ride from the metro into the zone,
+// and its first 3 s there: dark navy, our emblem, the mode's name, «Запуск Metro Royale…». Only on the way into a raid.
+export function mrSplash(s, now) {
+  const r = s.raid; if (!r) return "";
+  const t = r.at ? now - r.at : 0; if (r.at && t > 3200) return "";
+  const fade = r.at ? Math.max(0, Math.min(1, (3200 - t) / 700)) : 1;
+  return `<div style="position:fixed;inset:0;z-index:40;background:#090d18;opacity:${fade};pointer-events:${fade > 0.5 ? "auto" : "none"};display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:inherit;color:#c9cfdc">
+    <div style="display:flex;align-items:center;gap:min(80px,8vw)">
+      <img src="${EMBLEM}" style="height:min(130px,24vh);filter:drop-shadow(0 0 12px #3a5aa066)">
+      <div style="width:2px;height:min(110px,20vh);background:linear-gradient(transparent,#c8a24a,transparent)"></div>
+      <div style="text-align:left"><div style="font-size:min(46px,8vh);font-weight:900;letter-spacing:6px;color:#e8a23a;line-height:1">METRO</div><div style="font-size:min(46px,8vh);font-weight:900;letter-spacing:6px;color:#efe6d2;line-height:1">ROYALE</div><div style="font-size:min(12px,2.2vh);letter-spacing:5px;color:#8a93a8;margin-top:6px">COBALT FIELD</div></div>
+    </div>
+    <div style="position:absolute;bottom:18vh;font-size:min(15px,2.8vh);color:#9aa3b8;letter-spacing:1px">Запуск Metro Royale<span style="animation:mrdots 1.2s steps(4) infinite;display:inline-block;width:1.2em;overflow:hidden;vertical-align:bottom;white-space:nowrap">...</span></div>
+    <div style="position:absolute;bottom:7vh;text-align:center;font-size:min(10px,1.9vh);color:#4a5268;line-height:1.6">© 2026 COBALT FIELD · tenebris_1. ВСЕ ПРАВА ЗАЩИЩЕНЫ<br>СТАРАЯ ЗОНА БЛОКАДЫ · ${R.raidSec / 60} МИНУТ · ${R.map.exits.length} ВЫХОДА</div>
+    <style>@keyframes mrdots{from{width:0}to{width:1.2em}}</style></div>`;
+}
 const MAPS = [
   { k: "blockade", name: "СТАРАЯ ЗОНА БЛОКАДЫ", open: true, sub: "городок за стеной · рейдеры · 3 выхода" },
   { k: "arctic", name: "АРКТИЧЕСКАЯ БАЗА", sub: "скоро" },
