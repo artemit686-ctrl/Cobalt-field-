@@ -1328,6 +1328,8 @@ export function update(ctx, dt) {
     if (suit !== m.a6 || helm !== m.a6h) { m.a6 = suit; m.a6h = helm;
       for (const b of ["Spine2", "Hips", "LeftArm", "RightArm", "LeftForeArm", "RightForeArm", "LeftUpLeg", "RightUpLeg", "LeftLeg", "RightLeg"]) { const o = ctx.getObject(ctx.self.id + "/a6-" + b); if (o) o.visible = suit; }
       const h6 = ctx.getObject(ctx.self.id + "/a6h"); if (h6) h6.visible = helm; }
+    const bag = hub ? (s.mr?.kit?.bag ?? 0) > 0 : raid ? (s.raid?.kit?.bag ?? 0) > 0 : false; // РЮКЗАК (creator 2026-11-30: «вот такой рюкзак»): on the back while one is worn
+    if (bag !== m.bagOn) { m.bagOn = bag; const bo = ctx.getObject(ctx.self.id + "/bag"); if (bo) bo.visible = bag; }
   }
   if (isHub(ctx)) { // the bunker menu: no gun in the eye, nothing of the fight runs
     for (const id of [m.gunId, m.armT, m.handId, m.magId, m.rArmId, m.knifeId]) if (id && ctx.getObject(id)) ctx.destroy(id);
