@@ -20,8 +20,8 @@ const SND = {
   heal: "cdn/moodboard-realistic-gritty/sfx-bandage-wrap-and-medkit-zip.mp3",
   deny: "cdn/moodboard-realistic-gritty/sfx-ui-error-buzz-short-low.mp3",
 };
-const SLOTS = ["armor", "helmet", "bag", "gun"];
-const key = (g, v) => `${g}:${v}`;
+const SLOTS = ["armor", "helmet", "bag", "gun", "gun2"];
+const key = (g, v) => `${g === "gun2" ? "gun" : g}:${v}`; // the second gun (creator 2026-11-30: «брать два оружия») keeps its stash key "gun:<w>"
 export const gearName = (g, v) => (g === "gun" ? null : R[g]?.[v]?.name) ?? String(v);
 export const priceOf = (g, v) => (g === "sup" ? R.supplies?.[v]?.price : g === "gun" ? R.guns[v]?.price : R[g]?.[v]?.price) ?? 0;
 const me = (ctx, clip, vol = 0.8, pitch = 1) => ctx.emit("playSound", { clip, position: ctx.self.feetPosition, volume: vol, pitch }, { audience: { player: ctx.self.id } });
@@ -52,15 +52,17 @@ export function mrInput(ctx, d, h) {
     if (!pr || !(g === "gun" ? R.guns[v] : R[g]?.[v])) return;
     if (mr.cash < pr) { me(ctx, SND.deny, 0.6); return; }
     mr.cash -= pr; put(mr.inv, key(g, v));
-    if (!mr.kit[g]) { mr.kit[g] = v; put(mr.inv, key(g, v), -1); } // an empty slot takes it on at once
+    if (g === "gun" && mr.kit.gun && !mr.kit.gun2) { mr.kit.gun2 = v; put(mr.inv, key(g, v), -1); } // the second gun slot
+    else if (!mr.kit[g]) { mr.kit[g] = v; put(mr.inv, key(g, v), -1); } // an empty slot takes it on at once
     s.mr = mr; me(ctx, SND.buy, 0.8); return;
   }
   if (op === "wear") { // from the stash into the loadout; what was there goes back
-    const g = d.g, v = d.v; if (!SLOTS.includes(g) || !(mr.inv[key(g, v)] > 0)) return;
+    let g = d.g; const v = d.v; if (!SLOTS.includes(g) || !(mr.inv[key(g, v)] > 0)) return;
+    if (g === "gun" && mr.kit.gun && !mr.kit.gun2) g = "gun2"; // a second gun fills the free slot
     if (mr.kit[g]) put(mr.inv, key(g, mr.kit[g]));
     put(mr.inv, key(g, v), -1); mr.kit[g] = v; s.mr = mr; me(ctx, SND.wear, 0.6); return;
   }
-  if (op === "off") { const g = d.g; if (!mr.kit[g]) return; put(mr.inv, key(g, mr.kit[g])); mr.kit[g] = g === "gun" ? null : 0; s.mr = mr; return; }
+  if (op === "off") { const g = d.g; if (!mr.kit[g]) return; put(mr.inv, key(g, mr.kit[g])); mr.kit[g] = g === "gun" || g === "gun2" ? null : 0; s.mr = mr; return; }
   if (op === "sell") { // a found thing, or a piece of gear, for cash
     if (d.k && mr.loot[d.k] > 0 && R.items[d.k]) { mr.cash += R.items[d.k].value; put(mr.loot, d.k, -1); }
     else if (d.g && mr.inv[key(d.g, d.v)] > 0) { mr.cash += Math.round(priceOf(d.g, d.v) * R.cashBack); put(mr.inv, key(d.g, d.v), -1); }
@@ -96,7 +98,7 @@ function goRaid(ctx, mr, h) { // В РЕЙД: the loadout goes on you; it comes 
   const s = ctx.self.state, lent = !mr.kit.gun, kit = { ...mr.kit, gun: mr.kit.gun || "pm" }; // no gun bought: the market lends a ПМ
   ctx.self.session.mr = { going: ctx.now() }; s.raidGo = ctx.now(); // mates in the bunker follow this stamp
   const sup = { ...(mr.sup ?? {}) }; mr.sup = {}; // the supplies go in with you, used or lost there
-  mr.kit = { armor: 0, helmet: 0, bag: 0, gun: null }; mr.raids = (mr.raids ?? 0) + 1; mr.last = null;
+  mr.kit = { armor: 0, helmet: 0, bag: 0, gun: null, gun2: null }; mr.raids = (mr.raids ?? 0) + 1; mr.last = null;
   s.mr = mr;
   s.raid = { at: null, kit, sup, slots: kit.bag ? R.bag[kit.bag].slots : R.pockets, bag: [], open: null, lent };
   s.mrMenu = null; s.emote = null; ctx.self.anim.emote = null;
@@ -159,9 +161,11 @@ export function mrRaidInput(ctx, d, h) {
       if (t.g === "bag") rd.slots = R.bag[t.lvl].slots;
       o.state.items = items; s.raid = rd; me(ctx, SND.wear, 0.7); return;
     }
-    if (op === "wear" && t.g === "gun") { // В РУКИ: the gun in your hands goes into the box
-      items.splice(d.i, 1); if (rd.kit.gun && !rd.lent) items.push({ g: "gun", w: rd.kit.gun });
-      rd.kit = { ...rd.kit, gun: t.w }; rd.lent = false; o.state.items = items; s.raid = rd; h.arm(t.w); return;
+    if (op === "wear" && t.g === "gun") { // В РУКИ: a free second slot takes it; else the gun in your hands goes into the box
+      items.splice(d.i, 1);
+      const sl = !rd.kit.gun2 && !rd.lent ? "gun2" : s.weapon === rd.kit.gun2 ? "gun2" : "gun";
+      if (rd.kit[sl] && !(sl === "gun" && rd.lent)) items.push({ g: "gun", w: rd.kit[sl] });
+      rd.kit = { ...rd.kit, [sl]: t.w }; if (sl === "gun") rd.lent = false; o.state.items = items; s.raid = rd; h.arm(t.w); return;
     }
     if (rd.bag.length >= rd.slots) { me(ctx, SND.deny, 0.6); s.mrFull = ctx.now(); return; }
     items.splice(d.i, 1); rd.bag.push(t); o.state.items = items; s.raid = rd; me(ctx, SND.take, 0.7, 0.95 + ctx.random() * 0.1); return;
