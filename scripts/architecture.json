@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "basedOnSpecVersion": 1102,
-  "updatedAt": "2026-11-30T12:45:18.796Z",
+  "basedOnSpecVersion": 1111,
+  "updatedAt": "2026-11-30T13:32:16.771Z",
   "summary": "Cobalt Field is a first-person team shooter built around a shared metro lobby, shared combat maps, ephemeral solo bot arenas and a firing range. scripts/fps.js owns player combat, movement and travel; scripts/referee.js and scripts/bots.js run matches, while Metro Royale links a party-shared bunker and raid to each player's market account.",
   "scriptPaths": [],
   "places": [
@@ -16,7 +16,7 @@
   ],
   "roots": [
     "world.config.yaml - multiplayer entry at lobby, camera/player templates, arrival behavior, UI theme and configured actions/axes, including prone on z.",
-    "templates/player.js#player - soldier entry running locomotion, player input, fps combat and footsteps; carries weapon and level-6 suit, helmet and raid-bag attachments with body-follow interpolation disabled where needed.",
+    "templates/player.js#player - soldier entry running locomotion, player input, fps combat and footsteps; carries weapon and level-6 suit, helmet and raid-bag attachments.",
     "templates/camera.js#camera - camera entry using scripts/camera.js for first-person eye, recoil, lean, death/spectator, raid shoulder and hub-menu framing.",
     "places/<map>/config.yaml and cells/* - map terrain/material/spawn/atmosphere configuration and placed scenes; paired solo copies are separate places.",
     "places/<map>/sim.js adapters - combat maps run scripts/referee.js; train adapters also run scripts/train-sim.js; lobby and range-solo have specialized sims.",
@@ -40,7 +40,7 @@
     "places/lobby/sim.js - exports cadence, tick, onTop; places/royale-solo/sim.js - re-exports cadence, tick from scripts/referee.js.",
     "scripts/terrain-royale.js - exports heightAt, materialAt; scripts/gen/royale-c.js, royale-mr-out.js and royale-mr-d.js - export geometry, collider.",
     "templates/mr-loot.js - exports crate, cabinet, medbox, weaponbox and safe searchable-loot templates tagged mr-loot.",
-    "scripts/lib/anims.js - exports WALK, WALK_BACK, RUN_BACK, RUN, SPRINT, CROUCH_WALK, TURN_STEP, IDLE_RIFLE, IDLE_UPPER; scripts/lib/hold.js exports weapon stance/hand helpers and aim constants.",
+    "scripts/lib/anims.js - exports WALK, WALK_BACK, RUN_BACK, RUN, SPRINT, CROUCH_WALK, TURN_STEP, IDLE_RIFLE, IDLE_UPPER, PRONE, PRONE_CRAWL, JUMP; scripts/lib/hold.js exports weapon stance/hand helpers and aim constants.",
     "scripts/lib/match.js - exports MAPS, MODES, mapKey, mapOf, modeOf, isSolo, seat; scripts/humanoid-locomotion.js - exports sit, onInput, update."
   ],
   "ownership": [
@@ -69,12 +69,12 @@
   ],
   "behaviorFamilies": [
     "scripts/lib/anims.js - authored idle, walk/back, run/back, sprint, crouch-walk and turn-step clips; humanoid-locomotion selects by fighter speed, movement direction, crouch and turn; walk/run/sprint use compact steps.",
-    "scripts/humanoid-locomotion.js and scripts/fps.js - shared fighter gait/facing and crouch/prone poses; prone sets Hips/Spine2/Neck/Head and straight legs while fps.js preserves pose-owned bone pitch during gun stance resets.",
+    "scripts/lib/anims.js and scripts/humanoid-locomotion.js - authored full-body PRONE and alternating-leg PRONE_CRAWL override clips; locomotion selects crawl from velocity and scales clip speed to crawl pace, then clears the channel on stand-up.",
+    "scripts/lib/anims.js JUMP and scripts/humanoid-locomotion.js - fighter-only airborne clip tucks legs while leaving arms/rifle pose intact; fall channel changes only on takeoff/landing.",
+    "scripts/humanoid-locomotion.js and scripts/fps.js - shared fighter gait/facing and crouch/prone poses; fps.js preserves pose-owned bone pitch during gun stance resets and applies a level-forward PRONE_GUN while prone.",
     "scripts/humanoid-locomotion.js - camera-steered turns ease body rotation with speed dependent caps and reduced Spine/Spine1 yaw; idle turn-step activation ignores small twists to avoid flicker.",
     "scripts/gen/royale-c.js, royale-mr-out.js and royale-mr-d.js - procedural Old Blockade town, outskirts/perimeter and raid districts/inserts; scene params.kind selects geometry/collider.",
     "scripts/terrain-royale.js and scripts/lib/data/royale.yml - shared terrain districts/berm and raid inserts/exits/posts; keep terrain locations aligned with the raid data map.",
-    "templates/mr-loot.js - five searchable crate/cabinet/medbox/weaponbox/safe types reused across raid and lobby decoration; kind tags select loot tables.",
-    "scripts/gen/depo-rails.js, depo-shed.js, depo-tower.js, depo-wagon.js and depo-yard.js - procedural depot structures reused in depo/depo-solo; dimensions and layout vary.",
     "scripts/lib/hold.js and scripts/fps.js - per-weapon third-person stance/hand alignment and back-slung gun selection; weapon rows and TP model tables vary by weapon."
   ],
   "probableOrphans": [
@@ -87,9 +87,9 @@
     "Metro Royale profile is player.state.mr; active run is player.state.raid and temporary session state is player.session.mr. Keep market account separate from place.state referee match state.",
     "Both Royale places use party instances (solo when alone), up to four; bunker squad ordering/slots and the six-second raidGo follow stamp connect invitation, hub and raid transitions.",
     "royale.yml coordinates raid positions, posts, loot/gear/supplies, timers and lootReach; solo containers use containersSolo while non-solo uses containers. terrain-royale.js keeps districts/exits at y=0 with berm under perimeter.",
-    "scripts/lib/anims.js gait pace is metres per second; humanoid-locomotion selects clips and owns crouch offsets, while fps.js clears stance pitch on moving bones but preserves crouch/prone-owned pitch.",
-    "Camera-steered locomotion uses eased stepAngle turns, scales torso twist to 0.3 and only enables idle turn steps above 12°; keep these coupled thresholds when tuning turn smoothness.",
-    "templates/player.js chest gun transform and scripts/lib/hold.js GUN_BONE must stay aligned (Spine2, yaw 171.6°, pitch 1.5°); fps.js dynamically attaches backgun on Spine2, hides it in first person and omits it for raid/ladder or pistol next-weapons."
+    "scripts/lib/anims.js gait pace is metres per second; humanoid-locomotion selects clips and owns crouch offsets. PRONE/PRONE_CRAWL are weight-8 full-body overrides on anim.prone; clear the channel (null), not a near-zero weight, to release prone on standing.",
+    "For owned fighter animations, locomotion switches JUMP fall clip only on air-state edges; its legs-only tracks let fps.js retain the rifle/arm stance. PRONE_GUN counters the prone chest tilt by about 58°.",
+    "templates/player.js chest gun transform and scripts/lib/hold.js GUN_BONE must stay aligned (Spine2, yaw 171.6°, pitch 1.5°); hold.js handsFor/handReach provide per-weapon offsets, with KSVK left hand moved to the forward handguard."
   ],
-  "basedOnManifest": "534cae7feb8b65776e07e67157d3a0f7a7f60b88758e5b6773bfc31a230b79fc"
+  "basedOnManifest": "721a2fbf06243e6c3358ebd0d56e6a1aae885a6300723157c95f44a392437c14"
 }
