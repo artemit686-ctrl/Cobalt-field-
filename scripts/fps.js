@@ -15,7 +15,7 @@ import QC from "./lib/data/quickchat.yml";
 import C from "./lib/data/combat.yml";
 import SHOP from "./lib/data/shop.yml";
 import { hurt } from "./lib/armor.js";
-import { mrInput, mrRaidInput, mrTick, isRaid, isHub, HUB_PLACE } from "./lib/royale.js"; // METRO ROYALE
+import { mrInput, mrRaidInput, mrTick, isRaid, isHub, HUB_PLACE, ROYALE } from "./lib/royale.js"; // METRO ROYALE
 import { skinned } from "./lib/skins.js";
 import { MAPS, MODES, mapOf, mapKey, modeOf, isSolo } from "./lib/match.js";
 import { MUZZLE, TRACER, DUST, STRIKE, SND, GUN_SND, GUN_VOL, GUN_PITCH, GUN_TAIL } from "./lib/fx.js";
@@ -1529,6 +1529,10 @@ export function update(ctx, dt) {
     else { if (!s.crouch) s.crouch = true; const v = ctx.self.velocity; ctx.self.velocity = { x: v.x * 0.35, y: v.y, z: v.z * 0.35 }; if (s.hp > 1) s.hp = 1; }
   }
   if (s.dead && s.downed) s.downed = null;
+  if (!s.dead && !s.downed && s.raid?.kit && isRaid(ctx)) { // ВЕС: armour and a full pack slow him (royale.yml weight)
+    const W = ROYALE.weight ?? {}, k = s.raid.kit, fill = Math.min(1, (s.raid.bag?.length ?? 0) / Math.max(1, s.raid.slots ?? 1));
+    const mul = Math.max(W.min ?? 0.7, 1 - (k.armor ?? 0) * (W.armorPerLvl ?? 0) - (k.helmet ?? 0) * (W.helmetPerLvl ?? 0) - fill * (W.bagFull ?? 0));
+    m.weightMul = mul; if (mul < 0.999) { const v = ctx.self.velocity; ctx.self.velocity = { x: v.x * mul, y: v.y, z: v.z * mul }; } }
   // ПОДНЯТЬ: a downed teammate within reach shows the button; held, my machine fills his bar 4× a second
   if (!s.dead && !s.downed && now >= (m.revAt ?? 0)) {
     m.revAt = now + 250; const f = ctx.self.feetPosition;
