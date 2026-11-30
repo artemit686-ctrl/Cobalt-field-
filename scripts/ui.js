@@ -1,4 +1,5 @@
 import { MAPS, MODES } from "./lib/match.js";
+import { deemoji } from "./lib/icons.js"; // painted 2D icons in place of every emoji
 import { WNAME } from "./lib/extras.js";
 import EMOTES from "./lib/data/emotes.yml";
 import QC from "./lib/data/quickchat.yml";
@@ -266,7 +267,7 @@ function directorHud(ctx, P, now) {
   if (P.phase === "ending" || P.phase === "over") h += `<div style="position:absolute;left:0;right:0;top:34%;text-align:center"><div style="display:inline-block;background:#0b0d10e6;border-top:3px solid ${P.winner === "red" ? RD : BL};border-bottom:3px solid ${P.winner === "red" ? RD : BL};padding:14px 46px;font-size:36px;font-weight:900;letter-spacing:3px">${P.phase === "over" ? "МАТЧ" : "РАУНД"} · ${nm(P.winner ?? (w.blue >= w.red ? "blue" : "red"))}</div></div>`;
   return h + `</div>`;
 }
-export default function render(ctx, player) { return SKIN + renderHud(ctx, player) + mrSplash(player.state ?? {}, ctx.now()); } // CONFLICT ZONE: the launch screen rides over everything
+export default function render(ctx, player) { return deemoji(SKIN + renderHud(ctx, player) + mrSplash(player.state ?? {}, ctx.now())); } // CONFLICT ZONE: the launch screen rides over everything
 // the creator's diagnostic panel: FPS, frame, draws, triangles, objects, script time
 function fpsPanel(ctx, at) {
   const V = ctx.view ?? {}, f = Math.round(V.fps ?? 0), col = f >= 50 ? "#7ee08a" : f >= 30 ? "#f0d36a" : "#ff7a6a"; // the creator's diagnostic panel (2026-11-29): this screen's own numbers, read once a second by the engine
