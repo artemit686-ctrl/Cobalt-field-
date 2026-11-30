@@ -1309,6 +1309,12 @@ export function update(ctx, dt) {
   { // METRO ROYALE: third person in the raid: the eye's rifle and arms go, the soldier's own rifle shows in his hands
     const tpv = !!(s.raid?.at && !s.scoped && !s.ads && !s.dead && isRaid(ctx)); // ПРИЦЕЛ: first person down the sights (creator 2026-11-30)
     if (!!s.tpv !== tpv) s.tpv = tpv; // camera.js reads it: the eye over the shoulder
+    { // ХОДЬБА ЛИЦОМ ВПЕРЁД (creator 2026-11-30: «бежал туда куда ведёт джойстик, а то ... ходит и бегает боком»): over the shoulder the body
+      // faces its walk; a shot (or ~0.8 s after one) turns it to the crosshair. Elsewhere it keeps facing the camera
+      const shooting = now < (m.nextShotAt ?? 0) + 800 || !!s.reloading && false;
+      const want = tpv && !shooting ? "movement" : "camera";
+      if (s.turnTo !== want && (s.turnTo === "camera" || s.turnTo === "movement" || s.turnTo == null)) s.turnTo = want;
+    }
     if (tpv !== !!m.tpvOn || (tpv && now >= (m.tpvAt ?? 0))) { m.tpvOn = tpv; m.tpvAt = now + 500;
       for (const id of [m.gunId, m.armT, m.handId, m.magId, m.rArmId]) { const o = id && ctx.getObject(id); if (o && o.visible !== !tpv) o.visible = !tpv; }
       { const vmIds = [m.gunId, m.armT, m.handId, m.magId, m.rArmId, m.knifeId].filter(Boolean), base = (ctx.self.hidden ?? []).filter((h) => !(m.tpvIds ?? []).includes(h));
