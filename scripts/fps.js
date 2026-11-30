@@ -915,6 +915,13 @@ export function onInput(ctx, input) {
   if (touch) { if (input.pressed.aim) m.adsOn = !m.adsOn; } else m.adsOn = !!input.held.aim;
   if (s.reloading || now < (m.cycleUntil ?? 0)) m.adsOn = SCOPED(s.weapon) && !s.reloading ? m.adsOn : false;
   if (!!s.ads !== m.adsOn) { s.ads = m.adsOn; if (m.adsOn) { const r = getInputRay(ctx, input), to = assistTarget(ctx, r, s, true, 200); if (to) pullLook(m, r.direction, to, s.aimAssist === "max" ? 1 : AA.snap); } }
+  { // ВЫГЛЯДЫВАНИЕ (#25): a tap on the screen toggles a side, a key leans while held; running or jumping stands you straight
+    let ln = s.lean ?? 0;
+    if (touch) { if (input.pressed.leanL) ln = ln === -1 ? 0 : -1; if (input.pressed.leanR) ln = ln === 1 ? 0 : 1; }
+    else ln = input.held.leanL ? -1 : input.held.leanR ? 1 : 0;
+    if (s.sprint || input.pressed.jump || s.reloading && false) ln = 0;
+    if ((s.lean ?? 0) !== ln) s.lean = ln;
+  }
   if (input.pressed.crouch && !s.flying) s.crouch = !s.crouch;
   if (input.pressed.jump && s.crouch) s.crouch = false;
   if (input.pressed.inspect && !s.reloading && !m.adsOn && !s.scoped) { m.inspectAt = now; m.inspectW = s.weapon; ctx.emit("playSound", { clip: SND.swap, position: ctx.self.feetPosition, volume: 0.35, pitch: 1.15 }, { audience: { player: ctx.self.id } }); }

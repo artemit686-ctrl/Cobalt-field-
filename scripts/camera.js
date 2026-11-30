@@ -59,7 +59,18 @@ export function update(ctx, dt) {
     if (v) ctx.self.rotation = { yaw: yaw * RAD, pitch: (v.pitch - 0.12 * e) * RAD }
     return
   }
-  ctx.self.feetPosition = { x: pos.x, y: pos.y + c.eye, z: pos.z }
+  // ВЫГЛЯДЫВАНИЕ (#25): the eye slides 0.38 m to a side and tips 11°, stopped short of any wall
+  c.ln = (c.ln ?? 0) + ((st.dead ? 0 : st.lean ?? 0) - (c.ln ?? 0)) * Math.min(1, dt * 9)
+  if (Math.abs(c.ln) < 0.002) c.ln = 0
+  let lx = 0, lz = 0
+  if (c.ln) {
+    const yw = ctx.self.view?.yaw ?? 0, rx = Math.cos(yw) * Math.sign(c.ln), rz = -Math.sin(yw) * Math.sign(c.ln)
+    let reach = 0.38
+    if (Math.abs(c.ln) > 0.05) { try { const hit = raycast(ctx, { x: pos.x, y: pos.y + c.eye, z: pos.z }, { x: rx, y: 0, z: rz }, { distance: 0.6, ignoreEntities: [target.id], physicsOnly: true }); c.lreach = hit ? Math.max(0, hit.distance - 0.22) : 0.38 } catch (err) {} }
+    reach = Math.min(reach, c.lreach ?? 0.38)
+    lx = rx * reach * Math.abs(c.ln); lz = rz * reach * Math.abs(c.ln)
+  }
+  ctx.self.feetPosition = { x: pos.x + lx, y: pos.y + c.eye - Math.abs(c.ln) * 0.06, z: pos.z + lz }
   const fovGoal = st.scoped ? 14 : st.ads ? 50 : 70
   c.fov = st.scoped && c.fov > 30 ? fovGoal : (c.fov ?? 70) + (fovGoal - (c.fov ?? 70)) * Math.min(1, dt * 12)
   ctx.self.fov = c.fov
@@ -79,7 +90,7 @@ export function update(ctx, dt) {
   c.ryV += (-K * c.ry - D * c.ryV) * h; c.ry += c.ryV * h
   if (Math.abs(c.rp) < 1e-5 && Math.abs(c.rpV) < 1e-4) { c.rp = 0; c.rpV = 0 }
   if (Math.abs(c.ry) < 1e-5 && Math.abs(c.ryV) < 1e-4) { c.ry = 0; c.ryV = 0 }
-  if (view) ctx.self.rotation = { yaw: (view.yaw + c.ry) * RAD, pitch: (view.pitch + c.rp) * RAD }
+  if (view) ctx.self.rotation = c.ln ? { yaw: (view.yaw + c.ry) * RAD, pitch: (view.pitch + c.rp) * RAD, roll: -c.ln * 11 } : { yaw: (view.yaw + c.ry) * RAD, pitch: (view.pitch + c.rp) * RAD }
 }
 
 function director(ctx, dt, c) {

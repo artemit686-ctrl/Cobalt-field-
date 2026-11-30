@@ -125,6 +125,16 @@ inputs:
         - t
       touch:
         button: false
+    leanL:
+      keys:
+        - z
+      touch:
+        button: false
+    leanR:
+      keys:
+        - x
+      touch:
+        button: false
     nadesel:
       keys:
         - "4"

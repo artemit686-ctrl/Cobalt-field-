@@ -16,6 +16,8 @@ const PAD = {
   crouch: { icon: "/cdn/value.877c665dc90986786f79093d669c76dd1f3ae8c1f767ba5ca48bb64ac91fb0b4.png", label: "ПРИСЕД", x: 55, y: 89, d: 62 },
   sprint: { icon: "/cdn/value.04ddff2d4c060e43dede257f77de89312915180e9115a183c1fef05266bd55a1.png", label: "БЕГ", x: 67, y: 62, d: 60 },
   swap: { icon: "/cdn/value.95ee94c19548508a760f9ccfc3a8742edb63dbed1de8a0364351f1f6cc394fee.png", label: "СМЕНА", x: 91, y: 62, d: 58 },
+  leanL: { label: "◀ ВЫГЛ", x: 8, y: 40, d: 56, txt: true }, // ВЫГЛЯДЫВАНИЕ (creator's pick #25): tap leans, tap again stands straight
+  leanR: { label: "ВЫГЛ ▶", x: 19, y: 40, d: 56, txt: true },
   nade: { icon: "/cdn/value.ffb8cdd7350a21f6fb3b61b904015353464575cda54a589083a9a83e529d939d.png", label: "ГРАНАТА", x: 55, y: 66, d: 60, bomb: true }, // hold: the arc; let go: the throw
   inspect: { icon: "/cdn/value.7fa15b7d6bc2cbe539c03691309817e6da17a8d40907b3dee9450e411c8ecb28.png", label: "ОСМОТР", x: 44, y: 89, d: 52 },
   shop: { icon: "/cdn/value.7f75326d662d21dcaf50d20e730eadad5272f966bf0b7fa2e2efcf4ca58c0eaf.png", label: "ЗАКУП", x: 91, y: 38, d: 54, bomb: true },
@@ -37,7 +39,7 @@ function touchPad(s, bomb) {
   for (const [k, b] of Object.entries(PAD)) {
     if (b.bomb && !bomb) continue;
     const at = grab?.k === k ? grab : L[k] ?? b, d = Math.round(b.d * size);
-    const on = k === "aim" ? s.ads : k === "crouch" ? s.crouch : k === "sprint" ? s.sprint : k === "fly" ? s.flying : false;
+    const on = k === "leanL" ? s.lean === -1 : k === "leanR" ? s.lean === 1 : k === "aim" ? s.ads : k === "crouch" ? s.crouch : k === "sprint" ? s.sprint : k === "fly" ? s.flying : false;
     const bg = b.hot ? `oklch(0.45 0.16 30 / ${alpha})` : on ? `oklch(0.62 0.1 75 / ${alpha})` : `oklch(0.22 0.02 80 / ${alpha * 0.8})`;
     const ev = edit
       ? `onpointerdown="padGrab(event,'${k}')" onpointermove="padMove(event)" onpointerup="padDrop()" onpointercancel="padDrop()"`
