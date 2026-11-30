@@ -1047,3 +1047,83 @@ port-wreck-1:
   primitive: {kind: scripted, params: {kind: wreck}, script: scripts/gen/props.js}
   rotation: -30
   tags: [cover-hard]
+port-xbarrel-1:
+  children: [{feetPosition: {x: 0, y: 0.45, z: 0.306}, id: dec-a, vector: "<svg viewBox='0 0 100 100' width='0.24m'><path d='M50 4 L96 50 L50 96 L4 50 Z' fill='#f2c418' stroke='#1a1a1a' stroke-width='5'/><path d='M50 24 C63 42 66 52 60 65 C56 74 44 74 40 65 C35 54 45 46 50 24 Z' fill='#1a1a1a'/><path d='M50 50 C55 57 55 62 52 66 C50 68 47 67 46 64 C45 60 48 57 50 50 Z' fill='#f2c418'/></svg>", visibleRange: {max: 30}}, {feetPosition: {x: 0, y: 0.45, z: -0.306}, id: dec-b, rotation: {yaw: 180}, vector: "<svg viewBox='0 0 100 100' width='0.24m'><path d='M50 4 L96 50 L50 96 L4 50 Z' fill='#f2c418' stroke='#1a1a1a' stroke-width='5'/><path d='M50 24 C63 42 66 52 60 65 C56 74 44 74 40 65 C35 54 45 46 50 24 Z' fill='#1a1a1a'/><path d='M50 50 C55 57 55 62 52 66 C50 68 47 67 46 64 C45 60 48 57 50 50 Z' fill='#f2c418'/></svg>", visibleRange: {max: 30}}]
+  feetPosition: {x: -15, y: {terrain: 0.05}, z: 8.2}
+  id: port-xbarrel-1
+  physics: static
+  primitive: {kind: scripted, params: {kind: barrel, tint: oklch(0.56 0.2 28)}, script: scripts/gen/props.js}
+  rotation: -90
+  state: {axis: x, len: 1.4}
+  tags: [cover, xbarrel]
+  visibleRange: {max: 70}
+port-xbarrel-2:
+  children: [{feetPosition: {x: 0, y: 0.45, z: 0.306}, id: dec-a, vector: "<svg viewBox='0 0 100 100' width='0.24m'><path d='M50 4 L96 50 L50 96 L4 50 Z' fill='#f2c418' stroke='#1a1a1a' stroke-width='5'/><path d='M50 24 C63 42 66 52 60 65 C56 74 44 74 40 65 C35 54 45 46 50 24 Z' fill='#1a1a1a'/><path d='M50 50 C55 57 55 62 52 66 C50 68 47 67 46 64 C45 60 48 57 50 50 Z' fill='#f2c418'/></svg>", visibleRange: {max: 30}}, {feetPosition: {x: 0, y: 0.45, z: -0.306}, id: dec-b, rotation: {yaw: 180}, vector: "<svg viewBox='0 0 100 100' width='0.24m'><path d='M50 4 L96 50 L50 96 L4 50 Z' fill='#f2c418' stroke='#1a1a1a' stroke-width='5'/><path d='M50 24 C63 42 66 52 60 65 C56 74 44 74 40 65 C35 54 45 46 50 24 Z' fill='#1a1a1a'/><path d='M50 50 C55 57 55 62 52 66 C50 68 47 67 46 64 C45 60 48 57 50 50 Z' fill='#f2c418'/></svg>", visibleRange: {max: 30}}]
+  feetPosition: {x: -15.5, y: {terrain: 0.05}, z: 7.5}
+  id: port-xbarrel-2
+  physics: static
+  primitive: {kind: scripted, params: {kind: barrel, tint: oklch(0.56 0.2 28)}, script: scripts/gen/props.js}
+  rotation: -120
+  state: {axis: x, len: 1.4}
+  tags: [cover, xbarrel]
+  visibleRange: {max: 70}
+port-xbarrel-3:
+  children: [{feetPosition: {x: 0, y: 0.45, z: 0.306}, id: dec-a, vector: "<svg viewBox='0 0 100 100' width='0.24m'><path d='M50 4 L96 50 L50 96 L4 50 Z' fill='#f2c418' stroke='#1a1a1a' stroke-width='5'/><path d='M50 24 C63 42 66 52 60 65 C56 74 44 74 40 65 C35 54 45 46 50 24 Z' fill='#1a1a1a'/><path d='M50 50 C55 57 55 62 52 66 C50 68 47 67 46 64 C45 60 48 57 50 50 Z' fill='#f2c418'/></svg>", visibleRange: {max: 30}}, {feetPosition: {x: 0, y: 0.45, z: -0.306}, id: dec-b, rotation: {yaw: 180}, vector: "<svg viewBox='0 0 100 100' width='0.24m'><path d='M50 4 L96 50 L50 96 L4 50 Z' fill='#f2c418' stroke='#1a1a1a' stroke-width='5'/><path d='M50 24 C63 42 66 52 60 65 C56 74 44 74 40 65 C35 54 45 46 50 24 Z' fill='#1a1a1a'/><path d='M50 50 C55 57 55 62 52 66 C50 68 47 67 46 64 C45 60 48 57 50 50 Z' fill='#f2c418'/></svg>", visibleRange: {max: 30}}]
+  feetPosition: {x: 20.8, y: {terrain: 0}, z: 23.1}
+  id: port-xbarrel-3
+  physics: static
+  primitive: {kind: scripted, params: {kind: barrel, tint: oklch(0.56 0.2 28)}, script: scripts/gen/props.js}
+  rotation: 150
+  state: {axis: x, len: 1.4}
+  tags: [cover, xbarrel]
+  visibleRange: {max: 70}
+port-xbarrel-4:
+  children: [{feetPosition: {x: 0, y: 0.45, z: 0.306}, id: dec-a, vector: "<svg viewBox='0 0 100 100' width='0.24m'><path d='M50 4 L96 50 L50 96 L4 50 Z' fill='#f2c418' stroke='#1a1a1a' stroke-width='5'/><path d='M50 24 C63 42 66 52 60 65 C56 74 44 74 40 65 C35 54 45 46 50 24 Z' fill='#1a1a1a'/><path d='M50 50 C55 57 55 62 52 66 C50 68 47 67 46 64 C45 60 48 57 50 50 Z' fill='#f2c418'/></svg>", visibleRange: {max: 30}}, {feetPosition: {x: 0, y: 0.45, z: -0.306}, id: dec-b, rotation: {yaw: 180}, vector: "<svg viewBox='0 0 100 100' width='0.24m'><path d='M50 4 L96 50 L50 96 L4 50 Z' fill='#f2c418' stroke='#1a1a1a' stroke-width='5'/><path d='M50 24 C63 42 66 52 60 65 C56 74 44 74 40 65 C35 54 45 46 50 24 Z' fill='#1a1a1a'/><path d='M50 50 C55 57 55 62 52 66 C50 68 47 67 46 64 C45 60 48 57 50 50 Z' fill='#f2c418'/></svg>", visibleRange: {max: 30}}]
+  feetPosition: {x: 21.6, y: {terrain: 0}, z: 22.8}
+  id: port-xbarrel-4
+  physics: static
+  primitive: {kind: scripted, params: {kind: barrel, tint: oklch(0.56 0.2 28)}, script: scripts/gen/props.js}
+  rotation: 200
+  state: {axis: x, len: 1.4}
+  tags: [cover, xbarrel]
+  visibleRange: {max: 70}
+port-xbarrel-5:
+  children: [{feetPosition: {x: 0, y: 0.45, z: 0.306}, id: dec-a, vector: "<svg viewBox='0 0 100 100' width='0.24m'><path d='M50 4 L96 50 L50 96 L4 50 Z' fill='#f2c418' stroke='#1a1a1a' stroke-width='5'/><path d='M50 24 C63 42 66 52 60 65 C56 74 44 74 40 65 C35 54 45 46 50 24 Z' fill='#1a1a1a'/><path d='M50 50 C55 57 55 62 52 66 C50 68 47 67 46 64 C45 60 48 57 50 50 Z' fill='#f2c418'/></svg>", visibleRange: {max: 30}}, {feetPosition: {x: 0, y: 0.45, z: -0.306}, id: dec-b, rotation: {yaw: 180}, vector: "<svg viewBox='0 0 100 100' width='0.24m'><path d='M50 4 L96 50 L50 96 L4 50 Z' fill='#f2c418' stroke='#1a1a1a' stroke-width='5'/><path d='M50 24 C63 42 66 52 60 65 C56 74 44 74 40 65 C35 54 45 46 50 24 Z' fill='#1a1a1a'/><path d='M50 50 C55 57 55 62 52 66 C50 68 47 67 46 64 C45 60 48 57 50 50 Z' fill='#f2c418'/></svg>", visibleRange: {max: 30}}]
+  feetPosition: {x: -11.1, y: {terrain: 0}, z: -7.6}
+  id: port-xbarrel-5
+  physics: static
+  primitive: {kind: scripted, params: {kind: barrel, tint: oklch(0.56 0.2 28)}, script: scripts/gen/props.js}
+  rotation: -60
+  state: {axis: x, len: 1.4}
+  tags: [cover, xbarrel]
+  visibleRange: {max: 70}
+port-xbarrel-6:
+  children: [{feetPosition: {x: 0, y: 0.45, z: 0.306}, id: dec-a, vector: "<svg viewBox='0 0 100 100' width='0.24m'><path d='M50 4 L96 50 L50 96 L4 50 Z' fill='#f2c418' stroke='#1a1a1a' stroke-width='5'/><path d='M50 24 C63 42 66 52 60 65 C56 74 44 74 40 65 C35 54 45 46 50 24 Z' fill='#1a1a1a'/><path d='M50 50 C55 57 55 62 52 66 C50 68 47 67 46 64 C45 60 48 57 50 50 Z' fill='#f2c418'/></svg>", visibleRange: {max: 30}}, {feetPosition: {x: 0, y: 0.45, z: -0.306}, id: dec-b, rotation: {yaw: 180}, vector: "<svg viewBox='0 0 100 100' width='0.24m'><path d='M50 4 L96 50 L50 96 L4 50 Z' fill='#f2c418' stroke='#1a1a1a' stroke-width='5'/><path d='M50 24 C63 42 66 52 60 65 C56 74 44 74 40 65 C35 54 45 46 50 24 Z' fill='#1a1a1a'/><path d='M50 50 C55 57 55 62 52 66 C50 68 47 67 46 64 C45 60 48 57 50 50 Z' fill='#f2c418'/></svg>", visibleRange: {max: 30}}]
+  feetPosition: {x: -11, y: {terrain: 0}, z: -8.4}
+  id: port-xbarrel-6
+  physics: static
+  primitive: {kind: scripted, params: {kind: barrel, tint: oklch(0.56 0.2 28)}, script: scripts/gen/props.js}
+  rotation: -100
+  state: {axis: x, len: 1.4}
+  tags: [cover, xbarrel]
+  visibleRange: {max: 70}
+port-xbarrel-7:
+  children: [{feetPosition: {x: 0, y: 0.45, z: 0.306}, id: dec-a, vector: "<svg viewBox='0 0 100 100' width='0.24m'><path d='M50 4 L96 50 L50 96 L4 50 Z' fill='#f2c418' stroke='#1a1a1a' stroke-width='5'/><path d='M50 24 C63 42 66 52 60 65 C56 74 44 74 40 65 C35 54 45 46 50 24 Z' fill='#1a1a1a'/><path d='M50 50 C55 57 55 62 52 66 C50 68 47 67 46 64 C45 60 48 57 50 50 Z' fill='#f2c418'/></svg>", visibleRange: {max: 30}}, {feetPosition: {x: 0, y: 0.45, z: -0.306}, id: dec-b, rotation: {yaw: 180}, vector: "<svg viewBox='0 0 100 100' width='0.24m'><path d='M50 4 L96 50 L50 96 L4 50 Z' fill='#f2c418' stroke='#1a1a1a' stroke-width='5'/><path d='M50 24 C63 42 66 52 60 65 C56 74 44 74 40 65 C35 54 45 46 50 24 Z' fill='#1a1a1a'/><path d='M50 50 C55 57 55 62 52 66 C50 68 47 67 46 64 C45 60 48 57 50 50 Z' fill='#f2c418'/></svg>", visibleRange: {max: 30}}]
+  feetPosition: {x: 14.9, y: {terrain: 0}, z: -6.5}
+  id: port-xbarrel-7
+  physics: static
+  primitive: {kind: scripted, params: {kind: barrel, tint: oklch(0.56 0.2 28)}, script: scripts/gen/props.js}
+  rotation: -20
+  state: {axis: x, len: 1.4}
+  tags: [cover, xbarrel]
+  visibleRange: {max: 70}
+port-xbarrel-8:
+  children: [{feetPosition: {x: 0, y: 0.45, z: 0.306}, id: dec-a, vector: "<svg viewBox='0 0 100 100' width='0.24m'><path d='M50 4 L96 50 L50 96 L4 50 Z' fill='#f2c418' stroke='#1a1a1a' stroke-width='5'/><path d='M50 24 C63 42 66 52 60 65 C56 74 44 74 40 65 C35 54 45 46 50 24 Z' fill='#1a1a1a'/><path d='M50 50 C55 57 55 62 52 66 C50 68 47 67 46 64 C45 60 48 57 50 50 Z' fill='#f2c418'/></svg>", visibleRange: {max: 30}}, {feetPosition: {x: 0, y: 0.45, z: -0.306}, id: dec-b, rotation: {yaw: 180}, vector: "<svg viewBox='0 0 100 100' width='0.24m'><path d='M50 4 L96 50 L50 96 L4 50 Z' fill='#f2c418' stroke='#1a1a1a' stroke-width='5'/><path d='M50 24 C63 42 66 52 60 65 C56 74 44 74 40 65 C35 54 45 46 50 24 Z' fill='#1a1a1a'/><path d='M50 50 C55 57 55 62 52 66 C50 68 47 67 46 64 C45 60 48 57 50 50 Z' fill='#f2c418'/></svg>", visibleRange: {max: 30}}]
+  feetPosition: {x: 15.4, y: {terrain: 0}, z: -7.2}
+  id: port-xbarrel-8
+  physics: static
+  primitive: {kind: scripted, params: {kind: barrel, tint: oklch(0.56 0.2 28)}, script: scripts/gen/props.js}
+  rotation: 40
+  state: {axis: x, len: 1.4}
+  tags: [cover, xbarrel]
+  visibleRange: {max: 70}
