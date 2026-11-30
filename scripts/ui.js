@@ -359,7 +359,7 @@ function renderHud(ctx, player) {
     <div style="font-size:11px;color:${EN}">${side(them)} · ОНИ</div>
     <div style="font-size:18px;font-weight:800;min-width:52px;text-align:center;color:${P.bomb?.state === "planted" ? "#ff5a3a" : "#f3ead8"}">${P.bomb?.state === "planted" ? "💣 " : ""}${clock}</div></div>
     <div style="position:absolute;top:58px;left:50%;transform:translateX(-50%);font-size:11px;opacity:.75;text-align:center">РАУНД ${Math.min(M.maxRounds ?? 99, (wins[me] ?? 0) + (wins[them] ?? 0) + (phase === "ending" || phase === "over" ? 0 : 1))} / ${M.maxRounds ?? "∞"} · ДО ${M.roundsToWin} ПОБЕД · ЗАКЛАДКА БОМБЫ</div>`;
-  else h += `<div style="position:absolute;top:10px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;background:#1a160fcc;padding:6px 12px;border:1px solid #c8b08a55">
+  else if (!s.raid) h += `<div style="position:absolute;top:10px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;background:#1a160fcc;padding:6px 12px;border:1px solid #c8b08a55">
     <div style="text-align:right"><div style="font-size:11px;color:${AL}">АЛЬФА · ${tk[me]}</div>${bar(tk[me], AL, true)}</div>
     <div style="font-size:22px;font-weight:800;letter-spacing:2px">${wins[me]}<span style="opacity:.5"> : </span>${wins[them]}</div>
     <div><div style="font-size:11px;color:${EN}">${tk[them]} · ПРОТИВНИК</div>${bar(tk[them], EN)}</div></div>
