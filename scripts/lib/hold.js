@@ -35,7 +35,7 @@ export const HANDS = {
   pkm:    { R: { x: 0, y: 0.03, z: 0.2 },  L: { x: -0.02, y: 0.04, z: -0.19 } },
   obrez:  { R: { x: 0, y: 0.03, z: 0.08 }, L: { x: -0.01, y: 0.04, z: -0.14 } },
   sniper: { R: { x: 0, y: 0.0, z: 0.16 },  L: { x: -0.01, y: 0.0, z: -0.36 } },
-  ksvk:   { R: { x: 0, y: 0.0, z: 0.0 },   L: { x: -0.01, y: -0.03, z: -0.46 }, LP: { x: -0.4, y: -0.45, z: -0.3 } }, // creator 2026-11-30 «руки всё ещё не исправлены»: at -0.19 the left hand cupped the receiver under the chin; now out on the handguard, elbow under it
+  ksvk:   { R: { x: 0.03, y: 0.0, z: 0.11 },   L: { x: -0.01, y: -0.03, z: -0.46 }, LP: { x: -0.4, y: -0.45, z: -0.3 } }, // creator 2026-11-30 «руки всё ещё не исправлены»: at -0.19 the left hand cupped the receiver under the chin; now out on the handguard, elbow under it
   pm:     { R: { x: 0, y: 0.03, z: -0.07 }, L: { x: -0.035, y: 0.02, z: -0.08 } }, // two hands on the grip, the left cupping the right
   glock:  { R: { x: 0, y: 0.03, z: -0.07 }, L: { x: -0.035, y: 0.02, z: -0.08 } },
 };
