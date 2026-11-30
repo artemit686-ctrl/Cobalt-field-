@@ -1044,10 +1044,8 @@ function tirKit(ctx, m) {
 function tirRecoil(ctx, m, dt, now) {
   const gun = m.gunId && ctx.getObject(m.gunId); if (!gun) return;
   const RF = RIFLES.m4, H = RF.HIP; dt = Math.min(dt ?? 0.016, 0.05);
-  m.tirKick ??= 0; m.tirKickV ??= 0;
-  m.tirKickV += (-260 * m.tirKick - 22 * m.tirKickV) * dt; m.tirKick += m.tirKickV * dt;
-  const k = m.tirKick, br = Math.sin(now / 900) * 0.004, side = m.tirSide ?? 0;
-  if (Math.abs(k) > 0.05 && now - (m.tirLog ?? 0) > 50) { m.tirLog = now; ctx.log("tirkick", k.toFixed(3), dt.toFixed(3)); }
+  const t = (now - (m.tirShotAt ?? -1e9)) / 70; // a shot's kick by its age, the same at any frame rate: up in 70 ms, settled by ~0.4 s
+  const k = t >= 0 && t < 6 ? 0.75 * t * Math.exp(1 - t) : 0, br = Math.sin(now / 900) * 0.004, side = m.tirSide ?? 0;
   gun.feetPosition = { attach: "camera", x: H.x + k * side * 0.01, y: H.y + k * 0.03 + br, depth: Math.max(0.065, H.depth - k * 0.22), fov: 52 };
   gun.rotation = { yaw: HIP_ROT.yaw - k * side * 6, pitch: HIP_ROT.pitch + k * 9 + br * 60, roll: HIP_ROT.roll - k * side * 5 };
 }
@@ -1059,7 +1057,7 @@ function tirShot(ctx, input) {
   const s = ctx.self.state, now = ctx.now(), m = g(ctx);
   if (now < (m.tirNext ?? 0)) return; m.tirNext = now + 260;
   ctx.emit("playSound", { clip: GUN_SND.m4 ?? TIR_POP, position: ctx.self.feetPosition, volume: (GUN_VOL.m4 ?? 1) * 0.6, pitch: (GUN_PITCH.m4 ?? 1) * (0.97 + ctx.random() * 0.06), maxDistance: 60 });
-  m.tirKickV = (m.tirKickV ?? 0) + 9; m.tirSide = ctx.random() * 2 - 1;
+  m.tirShotAt = now; m.tirSide = ctx.random() * 2 - 1;
   if (m.gunId) ctx.emit("fx", { position: ctx.self.feetPosition, attachTo: m.gunId, script: MUZZLE, params: { dir: { x: 0, y: 0, z: -1 } } }, { audience: { player: ctx.self.id } });
   ctx.emit("cameraPunch", { direction: { x: 0, y: 0.2, z: -1 }, intensity: 0.08 }, { audience: { player: ctx.self.id } });
   const ray = getInputRay(ctx, input); if (!ray) return;
