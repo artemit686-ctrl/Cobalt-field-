@@ -1562,7 +1562,7 @@ export function update(ctx, dt) {
     // the creator's camo arms (art/fp-arms/build.py): the right on the grip, the left on the handguard, moving for the reload
     if (!rig) m.rArmId = ctx.spawn({ parent: m.gunId, audience: "local", scope: "session", interpolation: null, castShadow: false, feetPosition: RF.R, rotation: R_ARM.rot, model: R_ARM.model });
     if (!rig) m.handId = ctx.spawn({ parent: m.gunId, audience: "local", scope: "session", interpolation: null, castShadow: false, feetPosition: RF.L, rotation: L_ARM.rot, model: L_ARM.model });
-    if (!rig) m.magId = ctx.spawn({ parent: m.gunId, audience: "local", scope: "session", interpolation: null, castShadow: false, feetPosition: { x: 0, y: 0, z: 0 }, model: RF.mag });
+    if (!rig && !RF.magHidden) m.magId = ctx.spawn({ parent: m.gunId, audience: "local", scope: "session", interpolation: null, castShadow: false, feetPosition: { x: 0, y: 0, z: 0 }, model: RF.mag });
   }
   // team placement and round resets
   if (s.team && m.placedTeam !== s.team) { m.placedTeam = s.team; m.round = P.roundId; econ(ctx); respawn(ctx); }
