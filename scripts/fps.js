@@ -1047,6 +1047,7 @@ function tirRecoil(ctx, m, dt, now) {
   m.tirKick ??= 0; m.tirKickV ??= 0;
   m.tirKickV += (-260 * m.tirKick - 22 * m.tirKickV) * dt; m.tirKick += m.tirKickV * dt;
   const k = m.tirKick, br = Math.sin(now / 900) * 0.004, side = m.tirSide ?? 0;
+  if (Math.abs(k) > 0.05 && now - (m.tirLog ?? 0) > 50) { m.tirLog = now; ctx.log("tirkick", k.toFixed(3), dt.toFixed(3)); }
   gun.feetPosition = { attach: "camera", x: H.x + k * side * 0.01, y: H.y + k * 0.03 + br, depth: Math.max(0.065, H.depth - k * 0.22), fov: 52 };
   gun.rotation = { yaw: HIP_ROT.yaw - k * side * 6, pitch: HIP_ROT.pitch + k * 9 + br * 60, roll: HIP_ROT.roll - k * side * 5 };
 }
