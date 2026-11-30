@@ -156,7 +156,7 @@ function read(ctx) {
 }
 export const updateSchedule = { every: { seconds: EVERY } }; // one read every 5 s, nothing per tick
 export function update(ctx) {
-  const next = read(ctx), cur = ctx.self.state ?? {};
+  const next = read(ctx), cur = ctx.self.state ?? {}; ctx.log("shelf tick", next.n1);
   if (Object.keys(next).some((k) => cur[k] !== next[k])) { // on change only
     ctx.self.state = { ...cur, ...next };
     const lab = ctx.place.objects["trophy-cabinet/labels"];
