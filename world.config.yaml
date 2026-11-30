@@ -145,6 +145,11 @@ inputs:
         - "y"
       touch:
         button: false
+    tir:
+      keys:
+        - "u"
+      touch:
+        button: false
     nadesel:
       keys:
         - "4"

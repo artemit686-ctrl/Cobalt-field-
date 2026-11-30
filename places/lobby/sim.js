@@ -79,6 +79,10 @@ function signs(ctx, T) {
   }
 }
 export function tick(ctx) {
+  { // ТИР: a round that beats the station's record takes the board
+    const rec = ctx.place.state.tirRec;
+    for (const p of ctx.place.players ?? []) { const L = p.state?.tirLast; if (L && L.n > (rec?.n ?? 0) && L.at !== rec?.at) { ctx.place.state.tirRec = { n: L.n, name: p.displayName ?? "Игрок", at: L.at }; const b = ctx.place.objects["tir-board"]; if (b) b.state = { ...(b.state ?? {}), rec: L.n, who: p.displayName ?? "Игрок" }; break; } }
+  }
   if (ctx.now() >= topAt && (ctx.place.players?.length ?? 0) > 0) { topAt = ctx.now() + 30000; onTop(ctx); }
   const now = ctx.now();
   for (const T of TRAINS) { run(ctx, T, now); signs(ctx, T); }

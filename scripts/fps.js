@@ -7,6 +7,7 @@ import { POSES, POSE_WORDS } from "./console-bot.js";
 // The soldier you are: the rifle on your eye (hip, red-dot ADS, recoil spring, sway, bob, reload dip),
 // hitscan from the eye, health, regen, death and a respawn inside a second at your team's safe ground.
 import { getInputRay, raycast } from "builtin/physics";
+import { animate } from "builtin/tween";
 import EMOTES from "./lib/data/emotes.yml";
 import QC from "./lib/data/quickchat.yml";
 import C from "./lib/data/combat.yml";
@@ -882,6 +883,8 @@ export function onInput(ctx, input) {
     if (input.pressed.skin) { const d = input.actionData?.skin ?? {}; if (d.w && rankOf(s.xp ?? 0) >= skinRank(RANK_SKINS, d.k)) s.skins = { ...(s.skins ?? {}), [d.w]: d.k ?? null }; }
     if (input.pressed.go && s.sel?.map === "range") goFight(ctx);
     if (input.pressed.holster) { s.knifeOff = !s.knifeOff; ctx.emit("playSound", { clip: KNIFE_SND.swing, position: ctx.self.feetPosition, volume: 0.35, pitch: s.knifeOff ? 0.7 : 1.3 }, { audience: { player: ctx.self.id } }); } // УБРАТЬ / ДОСТАТЬ НОЖ (creator's ask)
+    if (input.pressed.tir && s.nearTir && !s.tir) { s.tir = { until: now + TIR.ms, n: 0 }; s.emote = null; ctx.self.anim.emote = null; ctx.emit("playSound", { clip: "cdn/moodboard-realistic-gritty/sfx-metal-panel-button-press-click.mp3", position: ctx.self.feetPosition, volume: 0.7 }, { audience: { player: ctx.self.id } }); }
+    if (s.tir) { if (input.pressed.fire) tirShot(ctx, input); return; } // ТИР: the air rifle in your hands, the knife put by
     if (input.pressed.fire && !s.knifeOff) knifeSwing(ctx, input);
     return;
   } // the lobby: hands empty, nothing fires
@@ -1008,6 +1011,23 @@ function quickChat(ctx, d) {
   const i = Number(d.k); if (!(i >= 0 && i < QC.lines.length) || now < (m.qcAt ?? 0)) return;
   m.qcAt = now + 1200; s.qcOpen = false; s.qc = { k: i, at: now };
   for (const p of ctx.place.players) if (p.id === ctx.self.id || (s.team && p.state?.team === s.team)) ctx.emit("playSound", { clip: QC_SND, position: ctx.self.feetPosition, volume: 0.5, spatial: false }, { audience: { player: p.id } });
+}
+// ТИР В МЕТРО (creator's pick #2): a toy air rifle at the platform's end; it knocks down targets and nothing else (the lobby stays harmless)
+const TIR = { x0: -24.5, x1: -20.5, z: 1.9, ms: 30000 }; // her picks: the booth's floor box, one round's length
+const TIR_POP = "cdn/moodboard-realistic-gritty/sfx-rifle-dry-fire-click.mp3";
+function tirShot(ctx, input) {
+  const s = ctx.self.state, now = ctx.now(), m = g(ctx);
+  if (now < (m.tirNext ?? 0)) return; m.tirNext = now + 260;
+  ctx.emit("playSound", { clip: TIR_POP, position: ctx.self.feetPosition, volume: 0.8, pitch: 1.7 + ctx.random() * 0.1 });
+  ctx.emit("cameraPunch", { direction: { x: 0, y: 0.2, z: -1 }, intensity: 0.08 }, { audience: { player: ctx.self.id } });
+  const ray = getInputRay(ctx, input); if (!ray) return;
+  const hit = raycast(ctx, ray.origin, ray.direction, { distance: 20, ignoreEntities: [ctx.self.id], tags: ["tir-target"] });
+  if (!hit) return;
+  const t = ctx.getObject(hit.id); if (!t || now < (t.state.upAt ?? 0)) return;
+  t.state.upAt = now + 1600; s.tir = { ...s.tir, n: (s.tir.n ?? 0) + 1 };
+  animate(ctx, t, { "rotation.roll": [0, 85, 85, 85, 0] }, { duration: 1.6, easing: "easeOutQuad" });
+  ctx.emit("playSound", { clip: SND.tick, position: hit.position, volume: 0.9, pitch: 1.3 }, { audience: { player: ctx.self.id } });
+  ctx.emit("playSound", { clip: SND.impact, position: hit.position, volume: 0.35, pitch: 1.6 });
 }
 // ПРОБИТИЕ (creator's pick #20): how thick a wall each round goes through, m (her picks); the round keeps part of its punch
 const PEN = { pm: 0.08, glock: 0.08, aps: 0.1, mp5: 0.1, bizon: 0.1, obrez: 0.05, saiga: 0.06, val: 0.18, m4: 0.22, ak74: 0.25, pkm: 0.35, svd: 0.35, sniper: 0.45, ksvk: 0.6 };
@@ -1190,7 +1210,7 @@ export function update(ctx, dt) {
     const tp = ctx.getObject(ctx.self.id + "/gun"); if (tp && tp.visible !== false) tp.visible = false;
     if (!m.lobbyHands) { m.lobbyHands = true; ctx.self.bones = null; } m.tpWeapon = null;
     if (s.dead) { s.dead = false; s.hp = C.hp; standUp(ctx.self); }
-    if (!s.knifeOff && !s.emote) knifeView(ctx, m, now); else if (m.knifeId) { if (ctx.getObject(m.knifeId)) ctx.destroy(m.knifeId); m.knifeId = null; } // the knife put away: hands empty
+    if (!s.knifeOff && !s.emote && !s.tir) knifeView(ctx, m, now); else if (m.knifeId) { if (ctx.getObject(m.knifeId)) ctx.destroy(m.knifeId); m.knifeId = null; } // the knife put away: hands empty
     // НОЖ: someone's swing found me: shoved back and up, a little shake, no harm
     if (s.stab && s.stab.at !== m.stabSeen && now - s.stab.at < 1500) {
       m.stabSeen = s.stab.at; const f = ctx.self.feetPosition, dx = f.x - s.stab.from.x, dz = f.z - s.stab.from.z, l = Math.hypot(dx, dz) || 1;
@@ -1198,6 +1218,8 @@ export function update(ctx, dt) {
       s.stabbed = (s.stabbed ?? 0) + 1;
       ctx.emit("screenShake", { intensity: 0.25, duration: 0.2 }, { audience: { player: ctx.self.id } });
     }
+    if (now >= (m.tirAt ?? 0)) { m.tirAt = now + 300; const f = ctx.self.feetPosition, near = f.x > TIR.x0 && f.x < TIR.x1 && Math.abs(f.z) < TIR.z; if (!!s.nearTir !== near) s.nearTir = near; if (s.tir && !near) s.tir = { ...s.tir, until: Math.min(s.tir.until, now) }; }
+    if (s.tir && now >= s.tir.until) { const n = s.tir.n ?? 0; s.tirLast = { n, at: now }; if (n > (s.tirBest ?? 0)) s.tirBest = n; s.tir = null; ctx.emit("playSound", { clip: "cdn/moodboard-realistic-gritty/sfx-metro-door-closing-two-tone-chime.mp3", position: ctx.self.feetPosition, volume: 0.5 }, { audience: { player: ctx.self.id } }); }
     // ПОСАДКА: the doors closed with me at them: the train takes me into the fight (its map, 3 на 3; together online, alone vs bots)
     const B = ctx.place.state?.board;
     if (B && B.at !== m.boarded && ctx.now() - B.at < 4000 && B.riders?.includes(ctx.self.id)) {
