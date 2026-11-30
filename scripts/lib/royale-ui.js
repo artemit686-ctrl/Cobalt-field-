@@ -159,7 +159,7 @@ export function mrRaidHud(ctx, s, now, me) {
 
 // ── the bunker: the mode's own main menu (creator 2026-11-30, after PUBG's Metro Royale screens) ──
 // left: your kit and НАЧАТЬ; the middle stays open for your soldier; right: the zones, the black market or the stash
-export function mrHub(s, team = []) {
+export function mrHub(s, team = [], metro = []) {
   const mr = s.mr ?? { cash: R.startCash, inv: {}, loot: {}, kit: {} }, tab = s.mrMenu ?? "play";
   const L = mr.last;
   if (L?.ok && L.items?.length && !L.seen) return got(L); // «ТЫ ВЫНЕС»: what came out of the zone, before anything else
@@ -170,8 +170,16 @@ export function mrHub(s, team = []) {
   // ОТРЯД: who stands on the plinth with you (Spawn's party, up to 4); invite opens Spawn's own
   h += `<div data-interactive style="pointer-events:auto;position:absolute;left:50%;top:min(52px,9vh);transform:translateX(-50%);display:flex;gap:5px;align-items:center;background:#0d0c0ad0;border:1px solid ${LINE};border-radius:3px;padding:4px 6px"><div style="font-size:9px;letter-spacing:3px;color:${DIM};margin-right:3px">ОТРЯД ${team.length}/4</div>`;
   for (const p of team) h += `<div style="display:flex;align-items:center;gap:4px;background:${PANEL};border:1px solid ${p.party?.leader ? ACC : LINE};border-radius:3px;padding:2px 6px 2px 2px">${p.portraitUrl ? `<img src="${esc(p.portraitUrl)}" style="width:22px;height:22px;border-radius:2px;object-fit:cover">` : ""}<span style="font-size:11px;font-weight:800;max-width:90px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${p.party?.leader ? "★ " : ""}${esc(p.displayName)}</span></div>`;
-  if (team.length < 4) h += btn(act({ op: "invite" }), "＋ ПРИГЛАСИТЬ", "", `background:#2a241acc;border:1px solid ${ACC};color:${ACC};padding:5px 9px;font-size:11px;border-radius:3px`);
+  if (team.length < 4) h += btn(act({ op: "metro" }), s.mrMetro ? "✕ ЗАКРЫТЬ" : "＋ ПОЗВАТЬ ИЗ МЕТРО", "", `background:#2a241acc;border:1px solid ${ACC};color:${ACC};padding:5px 9px;font-size:11px;border-radius:3px`);
   h += `</div>`;
+  if (s.mrMetro && team.length < 4) { // В МЕТРО СЕЙЧАС: who stands on the platforms of this room; ПОЗВАТЬ sends Spawn's party ask (friends on Spawn)
+    const inTeam = new Set(team.map((p) => p.id)), asked = s.mrAsked ?? {};
+    h += `<div data-interactive style="pointer-events:auto;position:absolute;left:50%;top:min(92px,16vh);transform:translateX(-50%);width:min(300px,34vw);max-height:46vh;overflow:auto;background:#0d0c0ae8;border:1px solid ${ACC};border-radius:3px;padding:6px"><div style="font-size:9px;letter-spacing:3px;color:${DIM};margin-bottom:4px">В МЕТРО СЕЙЧАС</div>`;
+    const rows = metro.filter((p) => !inTeam.has(p.id));
+    if (!rows.length) h += `<div style="font-size:11px;color:${DIM};padding:6px 2px">на станции никого. позови друзей в игру через людей на панели справа</div>`;
+    for (const p of rows) h += `<div style="display:flex;align-items:center;gap:6px;padding:3px 0;border-top:1px solid ${LINE}">${p.portraitUrl ? `<img src="${esc(p.portraitUrl)}" style="width:26px;height:26px;border-radius:2px;object-fit:cover">` : `<div style="width:26px;height:26px;background:${PANEL}"></div>`}<span style="flex:1;font-size:12px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(p.displayName)}</span>${asked[p.id] ? `<span style="font-size:10px;color:${CASH};font-weight:800">ЗОВ ОТПРАВЛЕН</span>` : btn(act({ op: "call", id: p.id }), "ПОЗВАТЬ", "", `background:${ACC};color:#14110b;border:none;padding:4px 9px;font-size:11px;border-radius:3px;text-shadow:none`)}</div>`;
+    h += `<div style="font-size:9px;color:${DIM};margin-top:4px;line-height:1.3">зов уходит как приглашение в пати spawn: дойдёт до друзей. согласился — сам придёт в бункер к тебе</div></div>`;
+  }
   // top strip
   h += `<div data-interactive style="pointer-events:auto;position:absolute;left:0;right:0;top:0;display:flex;align-items:center;gap:6px;padding:7px 14px;background:linear-gradient(#000d,#0000)">
     <div style="font-size:min(22px,4vh);font-weight:900;letter-spacing:4px;color:${ACC};margin-right:10px">METRO ROYALE</div>`;

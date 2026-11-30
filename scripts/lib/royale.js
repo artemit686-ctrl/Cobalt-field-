@@ -68,6 +68,8 @@ export function mrInput(ctx, d, h) {
     s.mr = mr; me(ctx, SND.sell, 0.7); return;
   }
   if (op === "sellAll") { let n = 0; for (const [k, c] of Object.entries(mr.loot)) if (R.items[k]) n += R.items[k].value * c; if (!n) return; mr.cash += n; mr.loot = {}; s.mr = mr; me(ctx, SND.sell, 0.9); return; }
+  if (op === "metro") { s.mrMetro = !s.mrMetro; return; }
+  if (op === "call" && d.id) { ctx.emit("partyAdd", { player: d.id }); s.mrAsked = { ...(s.mrAsked ?? {}), [d.id]: ctx.now() }; me(ctx, SND.wear, 0.4); return; } // Spawn's own party ask; a yes brings them to the bunker
   if (op === "invite") { ctx.emit("openInvite", {}, { audience: { player: ctx.self.id } }); return; } // Spawn's own invite: friends join the party, the bunker fills
   if (op === "go") return goRaid(ctx, mr, h);
 }
@@ -167,6 +169,10 @@ export function mrTick(ctx, now, h) {
     if (!s.raid && !m.going) { const go = mates.find((p) => p.id !== ctx.self.id && now - (p.state?.raidGo ?? -1e9) < 6000); if (go) { const mr = { ...mrState(s) }; mr.kit = { ...mr.kit }; return goRaid(ctx, mr, h); } } // a mate pressed НАЧАТЬ: the squad goes in together
     if (s.turnTo !== "none") s.turnTo = "none"; if (!m.faced) { m.faced = true; ctx.self.rotation = { yaw: 180, pitch: 0, roll: 0 }; } // he faces the camera
     return;
+  }
+  if (!isRaid(ctx) && ctx.self.party?.id && String(ctx.self.place ?? "") === "lobby" && m.joinedParty !== ctx.self.party.id) { // a yes to a squad call: walk down to the mate's bunker
+    const mate = (ctx.world.players ?? []).find((p) => p.id !== ctx.self.id && p.party?.id === ctx.self.party.id && String(p.place ?? "").startsWith("royale-hub"));
+    if (mate) { m.joinedParty = ctx.self.party.id; if (!s.raid) return h.goHub(); }
   }
   if (s.hub) { s.hub = false; if (s.turnTo === "none") s.turnTo = "camera"; m.faced = false; } // out of the bunker: the body turns with the camera again (creator 2026-11-30)
   if (isRaid(ctx) && s.turnTo === "none" && !s.emote) s.turnTo = "camera";
