@@ -850,6 +850,11 @@ export function onInput(ctx, input) {
   const yaw = Math.atan2(a.aimYawSin ?? 0, a.aimYawCos ?? 1), pitch = (a.aimPitchN ?? 0) * 1.2;
   if (m.lastYaw != null) { const dy = Math.atan2(Math.sin(yaw - m.lastYaw), Math.cos(yaw - m.lastYaw)); m.pullX = Math.max(-0.05, Math.min(0.05, m.pullX + dy * 0.9)); m.pullY = Math.max(-0.04, Math.min(0.04, m.pullY - (pitch - m.lastPitch) * 0.7)); }
   m.lastYaw = yaw; m.lastPitch = pitch;
+  // взгляд вверх-вниз (creator 2026-11-30): корпус с оружием и голова тянутся за камерой; + pitch на кости = наклон вперёд
+  { const cp = ctx.self.camera?.rotation?.pitch, look = s.dead || s.menu !== false ? 0 : Math.max(-70, Math.min(70, typeof cp === "number" ? cp : pitch * 57.3));
+    const q = Math.round(look / 3) * 3;
+    if (q !== m.lookShown && ctx.self.bones) { m.lookShown = q; const B = ctx.self.bones;
+      B.Spine1 = { ...(B.Spine1 || {}), pitch: -q * 0.55 }; B.Neck = { ...(B.Neck || {}), pitch: -q * 0.3 }; B.Head = { ...(B.Head || {}), pitch: -q * 0.15 }; } }
   if (input.pressed.console) { s.con = !s.con; if (s.con && !s.conLog?.length) conSay(s, "консоль. введи команду"); }
   if (input.pressed.cmd) { const d = input.actionData?.cmd ?? {}; if (d.close) s.con = false; else runCmd(ctx, d.line); }
   // the main menu: nothing but ИГРАТЬ (Enter) answers until it closes
