@@ -81,3 +81,11 @@ cz-nerpa:
   zone: nerpa
   blurb: рыбацкий посёлок на берегу
   spawns: { blue: { x: -125, z: -110 }, red: { x: 0, z: 0 } }
+cz-chaes:
+  name: ЧАЭС
+  ready: true
+  hidden: true
+  raid: true
+  zone: chaes
+  blurb: станция и Припять, пятна радиации
+  spawns: { blue: { x: -125, z: -110 }, red: { x: 0, z: 0 } }

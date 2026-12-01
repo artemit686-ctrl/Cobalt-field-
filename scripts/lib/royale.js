@@ -7,9 +7,12 @@ import R from "./data/royale.yml";
 import Z_SEVER from "./data/zones/sever.yml";
 import Z_GAVAN from "./data/zones/gavan.yml";
 import Z_NERPA from "./data/zones/nerpa.yml";
+import Z_CHAES from "./data/zones/chaes.yml";
 // ЗОНЫ (creator 2026-12-01: «названия карт на те, которые ты предпочитаешь», «помощники смоделируют остальные карты»): her names
 export const ZONES = { blockade: { ...R.map, name: "ГЛУХОЙ КВАРТАЛ", place: "royale-solo", map: "royale", sub: "городок за стеной · рейдеры · 3 выхода", open: true },
-  sever: { ...Z_SEVER, map: "cz-sever" }, gavan: { ...Z_GAVAN, map: "cz-gavan" }, nerpa: { ...Z_NERPA, map: "cz-nerpa" } };
+  sever: { ...Z_SEVER, map: "cz-sever" }, gavan: { ...Z_GAVAN, map: "cz-gavan" }, nerpa: { ...Z_NERPA, map: "cz-nerpa" }, chaes: { ...Z_CHAES, map: "cz-chaes" } };
+// ЧАЭС (creator 2026-12-01 «доступна будет только в мультиплеере»): mpOnly zones open to a squad of live players (2+ in the bunker or matched)
+export const zoneOk = (ctx, k, mm) => !!ZONES[k]?.open && (!ZONES[k].mpOnly || !!mm || (ctx.place.players ?? []).length > 1);
 const RAID_SET = new Set(Object.values(ZONES).map((z) => z.place));
 export const zoneOf = (k) => ZONES[k] ?? ZONES.blockade;
 
@@ -81,7 +84,7 @@ export function mrInput(ctx, d, h) {
   }
   if (op === "sellAll") { let n = 0; for (const [k, c] of Object.entries(mr.loot)) if (R.items[k]) { n += R.items[k].value * c; if (R.items[k].trophy) { mr.coll = { ...(mr.coll ?? {}) }; put(mr.coll, k, c); s.mrNewTrophy = { k, at: ctx.now() }; } } if (!n) return; mr.cash += n; mr.loot = {}; s.mr = mr; me(ctx, SND.sell, 0.9); return; } // a trophy sold goes into the cabinet (creator 2026-12-01)
   if (op === "metro") { s.mrMetro = !s.mrMetro; return; }
-  if (op === "zone") { if (ZONES[d.k]?.open) s.mrZone = d.k; return; } // ВЫБОР КАРТЫ (creator 2026-12-01): the plate over НАЧАТЬ
+  if (op === "zone") { if (zoneOk(ctx, d.k)) s.mrZone = d.k; else if (ZONES[d.k]?.mpOnly) { s.mrZoneNo = { k: d.k, at: ctx.now() }; me(ctx, SND.deny ?? SND.sell, 0.5); } return; } // ВЫБОР КАРТЫ (creator 2026-12-01): the plate over НАЧАТЬ
   if (op === "zones") { s.mrZones = d.open !== false && !s.mrZones; return; }
   if (op === "auto") { s.mrAuto = !s.mrAuto; return; } // АВТОПОДБОР в отряд: matters in multiplayer (locked till players come)
   if (op === "about") { s.mrAbout = d.open !== false && !s.mrAbout; s.mrVideo = false; return; } // CONFLICT ZONE: the description window
@@ -118,7 +121,7 @@ function goRaid(ctx, mr, h, ins = null, mm = null) { // mm: { place, followers }
   mr.kit = { armor: 0, helmet: 0, bag: 0, gun: null, gun2: null }; mr.raids = (mr.raids ?? 0) + 1; mr.last = null;
   s.mr = mr;
   const mp = squad(ctx).length > 1 || !!mm; // с отрядом живых игроков рейд мультиплеерный: смерть забирает всё
-  const zk = ZONES[s.mrZone]?.open ? s.mrZone : "blockade", Z = zoneOf(zk);
+  const zk = zoneOk(ctx, s.mrZone, mm) ? s.mrZone : "blockade", Z = zoneOf(zk);
   s.raid = { at: null, kit, sup, slots: kit.bag ? R.bag[kit.bag].slots : R.pockets, bag: [], open: null, lent, mp, zone: zk, ins: ins ?? Math.floor(ctx.random() * Z.inserts.length), mm: mm?.followers?.length ? mm.followers : null }; // the squad lands together at one point
   s.mrMenu = null; s.emote = null; ctx.self.anim.emote = null;
   s.pick = { map: Z.map, mode: "royale", online: false, at: ctx.now() };

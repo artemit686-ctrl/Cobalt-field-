@@ -2,12 +2,12 @@
 // CONFLICT ZONE (bunker + raid) and the metro keep the spetsnaz in the gas mask
 export const SPETSNAZ = "cdn/model-humanoid-spetsnaz-soldier-gas-mask-helmet-tactical-vest.glb";
 export const HEAVY = "/cdn/model-humanoid-heavy-ct-agent-green-armor-zxiesuwz.glb";
-const KEEP = new Set(["lobby", "royale-hub", "royale-solo", "cz-sever-solo", "cz-gavan-solo", "cz-nerpa-solo"]);
+const KEEP = new Set(["lobby", "royale-hub", "royale-solo", "cz-sever-solo", "cz-gavan-solo", "cz-nerpa-solo", "cz-chaes-solo"]);
 export const bodyFor = (ctx) => KEEP.has(String(ctx.place.mintedFrom ?? ctx.place.id ?? "")) ? SPETSNAZ : HEAVY;
 // БОЕЦ ЗОНЫ КОНФЛИКТА (creator 2026-11-30: «в этом режиме удали эту модель, сделай мужика в штанах, куртке, перчатках, балаклаве и очках»):
 // players in the bunker and the raid wear art/cz-soldier/build.py; raiders (bots) keep the spetsnaz
 export const CZ = "/cdn/value.787bb2935cd82fddb237e0b5f2c59a8615e71b85ea6f3263b9dcf621e73053fc.glb";
-const CZ_PLACES = new Set(["royale-hub", "royale-solo", "cz-sever-solo", "cz-gavan-solo", "cz-nerpa-solo"]);
+const CZ_PLACES = new Set(["royale-hub", "royale-solo", "cz-sever-solo", "cz-gavan-solo", "cz-nerpa-solo", "cz-chaes-solo"]);
 export const isCZ = (ctx) => CZ_PLACES.has(String(ctx.place.mintedFrom ?? ctx.place.id ?? ""));
 // МЕТРО (creator 2026-12-01: «надень на меня модель штурмовика в метро»): players in the lobby wear the heavy agent; lobby NPCs/bots keep bodyFor
 const inMetro = (ctx) => String(ctx.place.mintedFrom ?? ctx.place.id ?? "") === "lobby";
