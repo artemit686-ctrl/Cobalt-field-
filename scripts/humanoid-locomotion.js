@@ -453,7 +453,7 @@ export function update(ctx, dt) {
       else if (gun && gun.attachment?.bone === 'Spine2') gun.feetPosition = { x: -0.07, y: 0, z: bend ? 0.36 : 0.49 } // creator 2026-11-29: «почти к концу цевья»: crouched, the rifle comes 13 cm in to the chest so the reaching left hand lands near the handguard's end
     }
     // ЛЁЖА (creator 2026-11-30, PUBG reference): flat on the belly, chest up on the elbows, head up to the sight, legs straight behind (her picks, measured on a range dummy)
-    const prone = !!ctx.self.state?.prone && !ctx.self.state?.dead
+    const prone = (!!ctx.self.state?.prone || !!ctx.self.state?.downed) && !ctx.self.state?.dead
     if (!prone && ctx.self.anim.prone) ctx.self.anim.prone = null
     if (ctx.self.bones && prone !== !!gait.proneShown) {
       const b = ctx.self.bones

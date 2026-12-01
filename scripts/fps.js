@@ -1480,7 +1480,7 @@ export function update(ctx, dt) {
     const fwd = -(v.x ?? 0) * Math.sin(yr) - (v.z ?? 0) * Math.cos(yr), side = (v.x ?? 0) * Math.cos(yr) - (v.z ?? 0) * Math.sin(yr), sp = Math.hypot(v.x ?? 0, v.z ?? 0);
     if (ctx.self.grounded) m.spAirAt = null; else m.spAirAt ??= now;
     const air = m.spAirAt != null && now - m.spAirAt > 120;
-    const pr = !!s.prone && !s.dead, cr = !pr && !!s.crouch && !s.dead;
+    const pr = (!!s.prone || !!s.downed) && !s.dead, cr = !pr && !!s.crouch && !s.dead;
     if (pr !== !!m.spProne) { const was = m.spProne != null; m.spProne = pr; if (was) { m.spTransUntil = now + 1100; ctx.self.anim.spTrans = { clip: pr ? SP.toProne : SP.fromProne, loop: "once", weight: 9, blend: "override", blendIn: 0.15, speed: 1.8, clampWhenFinished: true }; } } // lie down / get up: the pack's kneel↔prone, played at 1.8× so the press answers fast (her pick)
     if (m.spTransUntil && now >= m.spTransUntil) { m.spTransUntil = null; ctx.self.anim.spTrans = null; }
     const crawl = pr && sp > 0.3;
@@ -1755,14 +1755,14 @@ export function update(ctx, dt) {
   // instead: you crawl, can't fire, bleed out in 15 s; a teammate holding ИСПОЛЬЗОВАТЬ beside you for 3 s stands you up at 30
   const DOWN = { bleedMs: 15000, reviveMs: 3000, reach: 1.8, hp: 30 }; // her picks
   if (!s.dead && !s.downed && (s.hp ?? C.hp) <= 0 && !s.lastBy?.head && s.lastBy?.w !== "knife" && now - (s.upAt ?? -1e9) > 4000 && !inLobby(ctx) && s.team && (ctx.place.players ?? []).some((p) => p.id !== ctx.self.id && p.state?.team === s.team && !p.state.dead && !p.state.downed)) {
-    s.downed = { at: now }; s.hp = 1; s.crouch = true; s.ads = false; m.adsOn = false; s.reloading = false; s.rev = 0;
+    s.downed = { at: now }; s.hp = 1; s.crouch = false; s.prone = false; s.sprint = false; s.ads = false; m.adsOn = false; s.reloading = false; s.rev = 0;
     ctx.emit("screenShake", { intensity: 0.35, duration: 0.2 }, { audience: { player: ctx.self.id } });
     ctx.emit("playSound", { clip: SND.flesh, position: ctx.self.feetPosition, volume: 0.8, pitch: 0.8 });
   }
   if (s.downed && !s.dead) {
     if ((s.rev ?? 0) >= 1) { s.downed = null; s.rev = 0; s.hp = DOWN.hp; s.crouch = false; s.upAt = now; s.hitAt = now; }
     else if (now - s.downed.at > DOWN.bleedMs) { s.downed = null; s.hp = 0; }
-    else { if (!s.crouch) s.crouch = true; const v = ctx.self.velocity; ctx.self.velocity = { x: v.x * 0.35, y: v.y, z: v.z * 0.35 }; if (s.hp > 1) s.hp = 1; }
+    else { if (s.crouch) s.crouch = false; const v = ctx.self.velocity; ctx.self.velocity = { x: v.x * 0.3, y: Math.min(v.y, 0), z: v.z * 0.3 }; if (s.hp > 1) s.hp = 1; } // РАНЕН (creator 2026-12-01 «раненый боец ползает»): he lies on the ground and crawls, the pack's prone crawl
   }
   if (s.dead && s.downed) s.downed = null;
   if (s.prone && !s.dead) { if (s.downed || s.flying) s.prone = false; else { const v = ctx.self.velocity; ctx.self.velocity = { x: v.x * 0.28, y: Math.min(v.y, 0), z: v.z * 0.28 }; if (s.sprint) s.sprint = false; } } // ЛЁЖА: a crawl, about 0.9 m/s (her pick), no jump
