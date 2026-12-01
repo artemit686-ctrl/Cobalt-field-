@@ -39,8 +39,8 @@ for w in only:
             p = o.matrix_world @ Vector(c); lo = Vector(map(min, lo, p)); hi = Vector(map(max, hi, p))
     ctr = (lo + hi) / 2; size = hi - lo; L = max(size)
     # the long axis lies horizontal: the camera looks across it from the side the gun's right face shows
-    axis = max(range(3), key=lambda i: size[i])
-    side = Vector((1, 0, 0)) if axis != 0 else Vector((0, -1, 0))
+    axis = 0 if size[0] > size[1] else 1   # the barrel lies in the ground plane; Z is up
+    side = Vector((1, 0, 0)) if axis == 1 else Vector((0, -1, 0)); L = max(size[axis], size[2] * 2.2)
     cam = bpy.data.objects.new("cam", bpy.data.cameras.new("cam")); sc.collection.objects.link(cam); sc.camera = cam
     cam.data.type = "ORTHO"; cam.data.ortho_scale = L * 1.15
     cam.location = ctr + side * (L * 2) + Vector((0, 0, L * 0.25))
@@ -52,9 +52,9 @@ for w in only:
     light("fill", ctr + side * L * 1.6 - side.cross(Vector((0, 0, 1))) * L * 1.2, 70 * L * L, (0.8, 0.85, 1), 1.2)
     light("rim", ctr - side * L * 1.2 + Vector((0, 0, L * 0.9)), 320 * L * L, v["rim"], 0.6)
     light("top", ctr + Vector((0, 0, L * 1.6)), 90 * L * L, (1, 1, 1), 1.5)
-    wd = bpy.data.worlds.new("w"); sc.world = wd; wd.use_nodes = True; wd.node_tree.nodes["Background"].inputs[0].default_value = (0.012, 0.012, 0.014, 1); wd.node_tree.nodes["Background"].inputs[1].default_value = 0.4
+    wd = bpy.data.worlds.new("w"); sc.world = wd; wd.use_nodes = True; wd.node_tree.nodes["Background"].inputs[0].default_value = (0.012, 0.012, 0.014, 1); wd.node_tree.nodes["Background"].inputs[1].default_value = 0.15
     # a dark backdrop that falls off toward the edges
     bpy.ops.mesh.primitive_plane_add(size=L * 8, location=ctr - side * L * 0.8); bd = sc.objects[-1] if False else bpy.context.active_object
     bd.rotation_euler = side.to_track_quat("Z", "Y").to_euler()
-    bm = bpy.data.materials.new("bd"); bm.use_nodes = True; bm.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (0.03, 0.03, 0.035, 1); bm.node_tree.nodes["Principled BSDF"].inputs["Roughness"].default_value = 0.9; bd.data.materials.append(bm)
+    bm = bpy.data.materials.new("bd"); bm.use_nodes = True; bm.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (0.008, 0.008, 0.01, 1); bm.node_tree.nodes["Principled BSDF"].inputs["Roughness"].default_value = 0.9; bd.data.materials.append(bm)
     sc.render.filepath = f"{OUT}/{w}-{vn}.png"; bpy.ops.render.render(write_still=True)
