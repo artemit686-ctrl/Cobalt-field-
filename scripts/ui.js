@@ -99,7 +99,7 @@ function touchPad(s, bomb) {
   }
   if (edit) {
     h += winHandles(s);
-    h += `<div data-interactive style="pointer-events:auto;position:absolute;left:50%;top:14px;transform:translateX(-50%);background:#1a160fee;border:2px solid #c8b08a;padding:10px 14px;display:flex;flex-direction:column;gap:8px;min-width:280px;font-size:13px">
+    h += `<div data-interactive style="pointer-events:auto;position:absolute;left:50%;top:30%;transform:translateX(-50%);background:#1a160fee;border:2px solid #c8b08a;padding:10px 14px;display:flex;flex-direction:column;gap:8px;min-width:280px;font-size:13px">
       <div style="font-weight:800;letter-spacing:2px;color:#ffd9a0">НАСТРОЙКА КНОПОК И ОКОН</div>
       <div style="opacity:.8">тащи кнопку пальцем туда, где удобно. окно тащи за ✥, размер: − и +</div>
       <label style="display:flex;align-items:center;gap:8px">РАЗМЕР <input type="range" min="0.6" max="1.8" step="0.05" value="${size}" onchange="padSet({ size: +this.value })" style="flex:1"></label>
