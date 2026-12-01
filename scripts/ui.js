@@ -624,6 +624,7 @@ function renderHud(ctx, player) {
   }
   h += `<button onpointerdown="padDown(event,'menu')" onpointerup="padUp(event,'menu')" onpointercancel="padUp(event,'menu')" style="pointer-events:auto;touch-action:none;position:absolute;top:10px;left:14px;background:#1a160fcc;border:1px solid #c8b08a88;color:#f3ead8;font-size:12px;font-weight:800;letter-spacing:1px;padding:7px 12px;font-family:inherit">🚇 МЕТРО</button>`;
   if ((s.blindUntil ?? 0) > now) { const f = Math.min(1, ((s.blindUntil - now) / 1000) / Math.max(0.4, (s.blindSec ?? 2) * 0.6)); h += `<div style="position:absolute;inset:0;background:#fff;opacity:${f.toFixed(2)}"></div>`; }
+  if (s.raid) h += mrScreenFx(ctx, s, now);
   if (s.raid) h += win(s, "raid", mrRaidHud(ctx, s, now, player.feetPosition ?? player.position)); if (s.raid) h += mrFindBanner(ctx, ctx.now()); // CONFLICT ZONE: the raid's clock, exits, gear, search
   return h + waitBanner + `</div>`;
 }

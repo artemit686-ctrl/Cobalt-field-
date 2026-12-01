@@ -187,19 +187,26 @@ function stash(mr) {
 
 // ── the raid's HUD ──
 const thing = (t) => (t.k ? { icon: ticon(t.k, 26), name: R.items[t.k]?.name ?? t.k, val: R.items[t.k]?.value ?? 0, tier: (R.items[t.k]?.tier ?? 1) + 1 } : { icon: gearPic(t.g === "gun2" ? "gun" : t.g, 26, t.g === "gun" ? null : t.lvl), name: label(t.g, t.g === "gun" ? t.w : t.lvl), val: t.g === "gun" ? R.guns[t.w]?.price ?? 0 : R[t.g]?.[t.lvl]?.price ?? 0, tier: t.g === "gun" ? 4 : t.lvl });
+// full-screen tints (ВЫБРОС red, радиация green): drawn on the whole screen, never inside the movable raid panel
+export function mrScreenFx(ctx, s, now) {
+  if (!s.raid?.at) return ""; let h = "";
+  if (s.rad && !s.rad.lead) { const l = s.rad.l; h += `<div style="position:fixed;inset:0;pointer-events:none;box-shadow:inset 0 0 ${80 + l * 14}px ${20 + l * 5}px rgba(150,190,20,${Math.min(0.45, 0.12 + l * 0.04)})"></div>`; }
+  const b = ctx.place.state?.blow;
+  if (b && now >= b.warn && now < b.end + 18000) { const warn = now < b.hit, hit = !warn && now < b.end, k = warn ? (now - b.warn) / (b.hit - b.warn) : hit ? 1 : Math.max(0, 1 - (now - b.end) / 18000);
+    h += `<div style="position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 20%,rgba(255,60,20,${(0.08 + k * 0.22).toFixed(3)}),rgba(90,0,0,${(0.12 + k * 0.33).toFixed(3)}));mix-blend-mode:multiply"></div>`;
+    if (hit && s.blowOpen) h += `<div style="position:fixed;inset:0;pointer-events:none;box-shadow:inset 0 0 140px 50px rgba(255,40,10,.55)"></div>`; }
+  return h;
+}
 export function mrRaidHud(ctx, s, now, me) {
   const r = s.raid; if (!r?.at) return "";
   const left = Math.max(0, Math.ceil((r.ends - now) / 1000)), open = now >= r.opens, mm = String(Math.floor(left / 60)).padStart(2, "0"), ss = String(left % 60).padStart(2, "0");
   let h = `<div style="position:absolute;top:8px;left:50%;transform:translateX(-50%);text-align:center;pointer-events:none;background:#0d0c0acc;border:1px solid ${LINE};padding:3px 14px;border-radius:3px">
     <div style="font-size:10px;letter-spacing:4px;color:${DIM}">${(ZONES[r.zone] ?? ZONES.blockade).name}</div><div style="font-size:22px;font-weight:900;letter-spacing:2px;color:${left < 120 ? "#e0503a" : INK}">${mm}:${ss}</div>${weekend().on ? `<div style="font-size:10px;font-weight:900;letter-spacing:1px;color:#4ade80">🍀 ВЫХОДНЫЕ УДАЧИ ×${R.weekend?.mult ?? 2}</div>` : ""}</div>`;
   if (s.rad) { const R2 = s.rad, hot = R2.lead ? "#8fe08a" : R2.l > 5 ? "#ff5a3a" : "#ffd23a"; // ДОЗИМЕТР
-    if (!R2.lead) h += `<div style="position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 ${80 + R2.l * 14}px ${20 + R2.l * 5}px rgba(150,190,20,${Math.min(0.45, 0.12 + R2.l * 0.04)})"></div>`;
     h += `<div style="position:absolute;top:64px;left:50%;transform:translateX(-50%);pointer-events:none;background:#14120bdd;border:2px solid ${hot};color:${hot};padding:3px 12px;border-radius:3px;font-weight:900;font-size:13px;letter-spacing:1px;white-space:nowrap">☢ ${R2.n} · ${R2.lead ? "СВИНЦОВАЯ ПЛАСТИНА ДЕРЖИТ" : `−${R2.l} ЗД/С`}</div>`; }
   { const b = ctx.place.state?.blow; // ВЫБРОС (ЧАЭС): the sky's tint on screen, the countdown, the cover word
     if (b && now >= b.warn - 0 && now < b.end + 18000) {
       const warn = now < b.hit, hit = !warn && now < b.end, k = warn ? (now - b.warn) / (b.hit - b.warn) : hit ? 1 : Math.max(0, 1 - (now - b.end) / 18000);
-      h += `<div style="position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 20%,rgba(255,60,20,${(0.08 + k * 0.22).toFixed(3)}),rgba(90,0,0,${(0.12 + k * 0.33).toFixed(3)}));mix-blend-mode:multiply"></div>`;
-      if (hit && s.blowOpen) h += `<div style="position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 140px 50px rgba(255,40,10,.55)"></div>`;
       if (warn || hit) h += `<div style="position:absolute;top:30%;left:50%;transform:translateX(-50%);pointer-events:none;text-align:center;background:#1a0606e6;border:2px solid #ff3a1a;padding:8px 22px;border-radius:3px"><div style="font-size:11px;letter-spacing:5px;color:#ff8a6a">${warn ? "ПРИБЛИЖАЕТСЯ" : "ИДЁТ"}</div><div style="font-size:26px;font-weight:900;letter-spacing:3px;color:#ffd0c0">ВЫБРОС${warn ? ` · ${Math.ceil((b.hit - now) / 1000)} с` : ""}</div><div style="font-size:12px;font-weight:800;letter-spacing:1px;color:${hit ? (s.blowOpen ? "#ff5a3a" : "#8fe08a") : "#ffb08a"}">${warn ? "ИЩИ УКРЫТИЕ ПОД КРЫШЕЙ" : s.blowOpen ? "ТЫ ПОД ОТКРЫТЫМ НЕБОМ · −12 ЗД/С" : "ТЫ В УКРЫТИИ"}</div></div>`;
     } }
   // exits: name, how far, open or not
