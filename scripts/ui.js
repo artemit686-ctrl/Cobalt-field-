@@ -170,6 +170,7 @@ function pages(ctx, s) {
 const BOARD = { id: "lobby-board", x: -4.5, z: 0 };
 // ДОНАТ (creator 2026-12-01): companions for spoins through Spawn's checkout; owned ones are picked, the size steps from 0.5× to 2×
 import CZ_ICO from "./lib/data/cz-icons.yml";
+import { weekend, span } from "./lib/weekend.js";
 const PET_ICO = CZ_ICO.pets ?? {};
 function compShop(player, s) {
   const mine = s.pet?.k, own = (k) => !!s.purchases?.[petBuyable(k)] || !!player.isEditor;
@@ -385,6 +386,13 @@ function renderHud(ctx, player) {
     let h = `<div style="position:fixed;inset:0;pointer-events:none;font-family:inherit;color:#f3ead8;text-shadow:0 1px 3px #000">`;
     h += lobbyBoard(ctx, player, s);
     h += ashenAd(player);
+    if (!s.topOpen && !s.emoteMenu) { // СОБЫТИЯ CONFLICT ZONE (creator 2026-12-01 «в метро тоже плашку в углу, о событиях»): left column under НЕДЕЛЯ
+      const wk = weekend(), c = wk.on ? "#4ade80" : "#7fb2ff", row = (ic, t, sub) => `<div style="display:flex;gap:6px;align-items:baseline;margin-top:3px"><span style="width:14px">${ic}</span><span style="flex:1"><b style="font-size:11px">${t}</b> <span style="font-size:10px;color:#b8c2d4">${sub}</span></span></div>`;
+      h += `<div style="pointer-events:none;position:absolute;left:14px;top:322px;width:min(230px,42vw);background:#0a1430e6;border:2px solid #c8a24a;border-radius:6px;padding:6px 9px;font-size:11px">
+        <div style="font-size:10px;font-weight:900;letter-spacing:2px;color:#ffd27a">СОБЫТИЯ CONFLICT ZONE</div>
+        <div style="margin-top:4px;padding:3px 5px;border-left:3px solid ${c};background:${c}18"><b style="color:${c};font-size:11px">🍀 ВЫХОДНЫЕ УДАЧИ ×2</b><div style="font-size:10px;color:#dfe6f0">${wk.on ? "идёт · ещё " : "до выходных "}<b>${span(wk.left)}</b></div><div style="font-size:9px;color:#b8c2d4">редкое падает вдвое чаще</div></div>
+        ${row("🦂", "РОБОТ-СКОРПИОН", "СЕВЕР-9 · 1200 hp")}${row("🎫", "ЗОЛОТОЕ ВООРУЖЕНИЕ", "билет со скорпиона")}${row("📦", "АИРДРОП", "в каждом рейде")}</div>`;
+    }
     { // ЭМОЦИИ (creator's ask): the corner button, then a grid of every emote; only here in the metro
       { // ТАБЛИЦА НЕДЕЛИ: the week's top ten by kills, from the station's board
         const T = ctx.place.state?.top, rows = T?.rows ?? [];
