@@ -983,6 +983,21 @@ function runCmd(ctx, raw) {
     default: return conSay(s, "неизвестная команда: " + cmd, TG_HINT());
   }
 }
+// БОЕЦ ЗОНЫ (creator 2026-12-01 «ствол опущен вниз когда смотрю вверх»): the pack's hold carries the rifle in the right hand
+// about 37° low; on each look change the rifle turns about its grip so its barrel (the model's -Z) climbs to the camera's pitch, heading kept
+const HOLD_GUN_ROT = { x: -0.615, y: -0.178, z: 0.2, w: -0.742 };
+const qm = (a, b) => ({ w: a.w*b.w - a.x*b.x - a.y*b.y - a.z*b.z, x: a.w*b.x + a.x*b.w + a.y*b.z - a.z*b.y, y: a.w*b.y - a.x*b.z + a.y*b.w + a.z*b.x, z: a.w*b.z + a.x*b.y - a.y*b.x + a.z*b.w });
+const qi = (a) => ({ x: -a.x, y: -a.y, z: -a.z, w: a.w });
+const qv = (q, v) => { const t = qm(qm(q, { x: v.x, y: v.y, z: v.z, w: 0 }), qi(q)); return { x: t.x, y: t.y, z: t.z }; };
+function czGunPitch(ctx, q) {
+  const tg = ctx.getObject(ctx.self.id + "/gun"); if (!tg || tg.attachment?.bone !== "RightHand") return;
+  const W = tg.worldRotation, r = tg.rotation; if (!W || !r) return;
+  const H = qm(W, qi(r)), W0 = qm(H, HOLD_GUN_ROT), b = qv(W0, { x: 0, y: 0, z: -1 });
+  const h = Math.hypot(b.x, b.z) || 1, p = q * Math.PI / 180, d = { x: b.x / h * Math.cos(p), y: Math.sin(p), z: b.z / h * Math.cos(p) };
+  const c = { x: b.y*d.z - b.z*d.y, y: b.z*d.x - b.x*d.z, z: b.x*d.y - b.y*d.x }, w = 1 + b.x*d.x + b.y*d.y + b.z*d.z, n = Math.hypot(c.x, c.y, c.z, w) || 1;
+  const Qw = { x: c.x / n, y: c.y / n, z: c.z / n, w: w / n };
+  tg.rotation = qm(qi(H), qm(Qw, W0));
+}
 export function onInput(ctx, input) {
   const s = ctx.self.state, m = g(ctx), a = input.axes, now = ctx.now(), P = ctx.place.state;
   m.mvZ = a.moveZ ?? 0; // ХОД ЗАДОМ: the stick's lower half backs up (read by the turn below)
@@ -995,7 +1010,7 @@ export function onInput(ctx, input) {
   { const cp = ctx.self.camera?.rotation?.pitch, look = s.dead || s.menu !== false ? 0 : Math.max(-45, Math.min(45, typeof cp === "number" ? cp : pitch * 57.3));
     const q = Math.round(look / 3) * 3, ln = s.dead ? 0 : (s.lean ?? 0), key = q + ln * 1000 + (s.tpv ? 7 : 0) + "|" + (ctx.self.bones?.Spine2?.yaw ?? 0); // ВЫГЛЯДЫВАНИЕ на теле (creator 2026-11-30 «анимации нет что я в наклоне»): корпус клонится в сторону выглядывания, все видят
     if (key !== m.lookShown && ctx.self.bones) { m.lookShown = key; const B = ctx.self.bones, LEAN = 20; // her pick: 20° корпусом, ещё 6° головой
-      const cz = isCZ(ctx); B.Spine = { ...(B.Spine || {}), roll: ln * LEAN * 0.45, ...(cz ? { pitch: 0 } : {}) }; /* creator 2026-12-01 «слишком согнут, рюкзак растянулся»: the look is spread over Spine and Spine1, ~36% of the camera in all */ /* БОЕЦ ЗОНЫ (creator 2026-12-01 «смотрю в небо, а персонаж куда смотрит?»): his rig is Spine/Spine1/Spine2, so the look bends Spine1 and the neck hard, the gun on Spine2 rides along */ B.Spine1 = { ...(B.Spine1 || {}), pitch: -q * (cz ? 0.06 : 0.4), roll: ln * LEAN * 0.55 }; B.Neck = { ...(B.Neck || {}), pitch: -q * (cz ? 0.2 : 0.1) }; B.Head = { ...(B.Head || {}), pitch: -q * 0.05, roll: ln * 6 }; if (cz) { B.RightShoulder = { ...(B.RightShoulder || {}), yaw: 0 }; B.LeftShoulder = { ...(B.LeftShoulder || {}), yaw: 0 }; const tg = ctx.getObject(ctx.self.id + "/gun"); if (tg && tg.attachment?.bone === "Spine2") { const r0 = gunRot(s.weapon); tg.rotation = { ...r0, pitch: r0.pitch + q * 0.9 }; } } /* creator 2026-12-01 «рюкзак растягивается, ствол опущен когда смотрю вверх»: the body stays straight, the rifle itself pitches with the look on its chest mount and the hands ride it by reach */
+      const cz = isCZ(ctx); B.Spine = { ...(B.Spine || {}), roll: ln * LEAN * 0.45, ...(cz ? { pitch: 0 } : {}) }; /* creator 2026-12-01 «слишком согнут, рюкзак растянулся»: the look is spread over Spine and Spine1, ~36% of the camera in all */ /* БОЕЦ ЗОНЫ (creator 2026-12-01 «смотрю в небо, а персонаж куда смотрит?»): his rig is Spine/Spine1/Spine2, so the look bends Spine1 and the neck hard, the gun on Spine2 rides along */ B.Spine1 = { ...(B.Spine1 || {}), pitch: -q * (cz ? 0.06 : 0.4), roll: ln * LEAN * 0.55 }; B.Neck = { ...(B.Neck || {}), pitch: -q * (cz ? 0.2 : 0.1) }; B.Head = { ...(B.Head || {}), pitch: -q * 0.05, roll: ln * 6 }; if (cz) { B.RightShoulder = { ...(B.RightShoulder || {}), yaw: 0 }; B.LeftShoulder = { ...(B.LeftShoulder || {}), yaw: 0 }; czGunPitch(ctx, q); } /* creator 2026-12-01 «рюкзак растягивается, ствол опущен когда смотрю вверх»: the body stays straight, the rifle itself pitches with the look on its chest mount and the hands ride it by reach */
       if (!s.tpv && s.tpose !== "hold") B.Hips = { ...(B.Hips || {}), yaw: -15 }; } } // over the shoulder tpvAim owns Hips/Spine02/Spine01 (this rig has no Spine1/Spine2 bones) // РЕЙД (creator 2026-11-30: «смотрел прямо»): over the shoulder the aiming stance is turned square to the camera; lean sign fixed (creator 2026-11-30: «выглядываю вправо, а персонаж влево»)
   if (input.pressed.console) { s.con = !s.con; if (s.con && !s.conLog?.length) conSay(s, "консоль. введи команду"); }
   if (input.pressed.cmd) { const d = input.actionData?.cmd ?? {}; if (d.close) s.con = false; else runCmd(ctx, d.line); }
