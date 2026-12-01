@@ -5,7 +5,8 @@ name: ЧАЭС
 place: cz-chaes-solo
 sub: станция · Припять · радиация · 3 выхода
 open: true
-mpOnly: true
+mpOnly: false   # creator 2026-12-02: «открой карту ЧАЭС пока и на одиночный, пока ботов там не будет»
+noBots: true    # creator 2026-12-02: no raiders on ЧАЭС, the mode is built for live players
 inserts: [{ x: -135, z: -130 }, { x: 135, z: -135 }, { x: -135, z: 130 }, { x: 135, z: 130 }]
 exits:
   - { id: heli, name: ВЕРТОЛЁТНАЯ ПЛОЩАДКА, x: 55,   z: 40, r: 7, heli: true }

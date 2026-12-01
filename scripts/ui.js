@@ -629,7 +629,7 @@ function renderHud(ctx, player) {
 }
 // ---- ЗАКЛАДКА: money, armor, grenades and the shop (shop.yml) ----
 const CAT = [["ПИСТОЛЕТЫ", ["pm", "glock"]], ["ОРУЖИЕ", ["obrez", "mp5", "saiga", "ak74", "m4", "pkm", "sniper", "ksvk"]], ["СНАРЯЖЕНИЕ", ["vest", "helmet", "kit"]], ["ОБВЕСЫ · на оружие в руках", ["sup", "grip", "dot"]], ["ГРАНАТЫ", ["flash", "smoke", "he", "molly"]]];
-import { mrBooth, mrMenu, mrHub, setNow, mrRaidHud, mrSplash, mrFindBanner } from "./lib/royale-ui.js"; // CONFLICT ZONE
+import { mrBooth, mrMenu, mrHub, setNow, mrRaidHud, mrSplash, mrFindBanner, mrLegendBanner } from "./lib/royale-ui.js"; // CONFLICT ZONE
 const NADE_ICON = { he: "💣", flash: "💥", smoke: "💨", molly: "🔥" };
 function econHud(ctx, P, s, now) {
   const buyLeft = P.phase === "live" && P.buyUntil ? Math.max(0, Math.ceil((P.buyUntil - now) / 1000)) : 0, money = s.money ?? 0;
