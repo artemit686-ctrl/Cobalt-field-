@@ -1,4 +1,14 @@
 # spawn-scene v2 yaml x-1z-1
+g-loot20:
+  overrides:
+    feetPosition: {x: -90, y: 0.050000002456485504, z: -95.7}
+    rotation: {pitch: 0, roll: 0, yaw: 0}
+  template: templates/mr-loot.js#cabinet
+g-loot21:
+  overrides:
+    feetPosition: {x: -90, y: 3.2000001572150545, z: -95.7}
+    rotation: {pitch: 0, roll: 0, yaw: 0}
+  template: templates/mr-loot.js#crate
 g-pe21:
   castShadow: false
   feetPosition: {x: -70, y: 0, z: -120}

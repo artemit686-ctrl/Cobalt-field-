@@ -15,6 +15,21 @@ g-light5:
   id: g-light5
   light: {color: oklch(0.78 0.16 58), distance: 24, intensity: 3.2, kind: point}
   tags: [gavan]
+g-loot25:
+  overrides:
+    feetPosition: {x: 82.8, y: 0.05000000074505806, z: -99}
+    rotation: {pitch: 0, roll: 0, yaw: 90}
+  template: templates/mr-loot.js#crate
+g-loot26:
+  overrides:
+    feetPosition: {x: 82.8, y: 3.200000047683716, z: -99}
+    rotation: {pitch: 0, roll: 0, yaw: 90}
+  template: templates/mr-loot.js#weaponbox
+g-loot27:
+  overrides:
+    feetPosition: {x: 82.8, y: 6.400000095367432, z: -99}
+    rotation: {pitch: 0, roll: 0, yaw: 90}
+  template: templates/mr-loot.js#crate
 g-pe12:
   castShadow: false
   feetPosition: {x: 75, y: 0, z: -82}

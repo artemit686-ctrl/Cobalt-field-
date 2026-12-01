@@ -43,6 +43,11 @@ g-ct30:
   rotation: {pitch: 0, roll: 0, yaw: 90}
   tags: [gavan]
   visibleRange: {max: 140}
+g-loot44:
+  overrides:
+    feetPosition: {x: 82, y: 0.11999999731779099, z: 92}
+    rotation: {pitch: 0, roll: 0, yaw: 0}
+  template: templates/mr-loot.js#crate
 g-pr15:
   castShadow: true
   feetPosition: {x: 100, y: 0, z: 100}

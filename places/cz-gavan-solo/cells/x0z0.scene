@@ -268,6 +268,106 @@ g-light0:
   id: g-light0
   light: {color: oklch(0.78 0.16 58), distance: 24, intensity: 3.2, kind: point}
   tags: [gavan]
+g-loot0:
+  overrides:
+    feetPosition: {x: -28.2, y: 0.05000000074505784, z: 23}
+    rotation: {pitch: 0, roll: 0, yaw: 90}
+  template: templates/mr-loot.js#cabinet
+g-loot1:
+  overrides:
+    feetPosition: {x: -15.8, y: 0.05000000074505784, z: 23}
+    rotation: {pitch: 0, roll: 0, yaw: -90}
+  template: templates/mr-loot.js#medbox
+g-loot10:
+  overrides:
+    feetPosition: {x: 35.2, y: 0.05000000074505784, z: 43}
+    rotation: {pitch: 0, roll: 0, yaw: 270}
+  template: templates/mr-loot.js#medbox
+g-loot11:
+  overrides:
+    feetPosition: {x: 24.8, y: 0.05000000074505784, z: 43}
+    rotation: {pitch: 0, roll: 0, yaw: 90}
+  template: templates/mr-loot.js#crate
+g-loot12:
+  overrides:
+    feetPosition: {x: 35.2, y: 3.200000047683716, z: 43}
+    rotation: {pitch: 0, roll: 0, yaw: 270}
+  template: templates/mr-loot.js#cabinet
+g-loot13:
+  overrides:
+    feetPosition: {x: 24.8, y: 3.200000047683716, z: 43}
+    rotation: {pitch: 0, roll: 0, yaw: 90}
+  template: templates/mr-loot.js#weaponbox
+g-loot2:
+  overrides:
+    feetPosition: {x: -28.2, y: 3.200000047683716, z: 23}
+    rotation: {pitch: 0, roll: 0, yaw: 90}
+  template: templates/mr-loot.js#weaponbox
+g-loot3:
+  overrides:
+    feetPosition: {x: -15.8, y: 3.200000047683716, z: 23}
+    rotation: {pitch: 0, roll: 0, yaw: -90}
+  template: templates/mr-loot.js#crate
+g-loot4:
+  overrides:
+    feetPosition: {x: -28.2, y: 6.400000095367432, z: 23}
+    rotation: {pitch: 0, roll: 0, yaw: 90}
+  template: templates/mr-loot.js#safe
+g-loot40:
+  overrides:
+    feetPosition: {x: -21, y: 0.11999999731779099, z: -40}
+    rotation: {pitch: 0, roll: 0, yaw: 0}
+  template: templates/mr-loot.js#crate
+g-loot41:
+  overrides:
+    feetPosition: {x: 29, y: 0.11999999731779099, z: -12}
+    rotation: {pitch: 0, roll: 0, yaw: 0}
+  template: templates/mr-loot.js#weaponbox
+g-loot42:
+  overrides:
+    feetPosition: {x: 40, y: 0.11999999731779099, z: 5}
+    rotation: {pitch: 0, roll: 0, yaw: 0}
+  template: templates/mr-loot.js#crate
+g-loot43:
+  overrides:
+    feetPosition: {x: -8, y: 0.11999999731779099, z: 42}
+    rotation: {pitch: 0, roll: 0, yaw: 0}
+  template: templates/mr-loot.js#medbox
+g-loot45:
+  overrides:
+    feetPosition: {x: 8, y: -2.220446049250313e-16, z: -3}
+    rotation: {pitch: 0, roll: 0, yaw: 0}
+  template: templates/mr-loot.js#crate
+g-loot46:
+  overrides:
+    feetPosition: {x: -4, y: -2.220446049250313e-16, z: -24}
+    rotation: {pitch: 0, roll: 0, yaw: 0}
+  template: templates/mr-loot.js#crate
+g-loot5:
+  overrides:
+    feetPosition: {x: -15.8, y: 6.400000095367432, z: 23}
+    rotation: {pitch: 0, roll: 0, yaw: -90}
+  template: templates/mr-loot.js#cabinet
+g-loot6:
+  overrides:
+    feetPosition: {x: 19.8, y: 0.05000000074505806, z: -27}
+    rotation: {pitch: 0, roll: 0, yaw: 90}
+  template: templates/mr-loot.js#crate
+g-loot7:
+  overrides:
+    feetPosition: {x: 28.2, y: 0.05000000074505806, z: -27}
+    rotation: {pitch: 0, roll: 0, yaw: -90}
+  template: templates/mr-loot.js#medbox
+g-loot8:
+  overrides:
+    feetPosition: {x: 19.8, y: 3.200000047683716, z: -27}
+    rotation: {pitch: 0, roll: 0, yaw: 90}
+  template: templates/mr-loot.js#safe
+g-loot9:
+  overrides:
+    feetPosition: {x: 28.2, y: 3.200000047683716, z: -27}
+    rotation: {pitch: 0, roll: 0, yaw: -90}
+  template: templates/mr-loot.js#weaponbox
 g-office:
   castShadow: true
   feetPosition: {x: -22, y: 0, z: 22}

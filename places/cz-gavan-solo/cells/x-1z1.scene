@@ -21,6 +21,21 @@ g-ct29:
   rotation: {pitch: 0, roll: 0, yaw: 90}
   tags: [gavan]
   visibleRange: {max: 140}
+g-loot14:
+  overrides:
+    feetPosition: {x: -64.8, y: 0.05000000074505828, z: 79}
+    rotation: {pitch: 0, roll: 0, yaw: 270}
+  template: templates/mr-loot.js#crate
+g-loot15:
+  overrides:
+    feetPosition: {x: -75.2, y: 0.05000000074505828, z: 79}
+    rotation: {pitch: 0, roll: 0, yaw: 90}
+  template: templates/mr-loot.js#crate
+g-loot16:
+  overrides:
+    feetPosition: {x: -64.8, y: 3.200000047683716, z: 79}
+    rotation: {pitch: 0, roll: 0, yaw: 270}
+  template: templates/mr-loot.js#cabinet
 g-pe3:
   castShadow: true
   feetPosition: {x: -84, y: 0, z: 70}

@@ -21,6 +21,41 @@ g-gate:
   rotation: {pitch: 0, roll: 0, yaw: 0}
   tags: [gavan]
   visibleRange: {max: 200}
+g-loot28:
+  overrides:
+    feetPosition: {x: -25.2, y: 0.05000000074505784, z: -107}
+    rotation: {pitch: 0, roll: 0, yaw: 90}
+  template: templates/mr-loot.js#cabinet
+g-loot29:
+  overrides:
+    feetPosition: {x: -14.8, y: 0.05000000074505784, z: -107}
+    rotation: {pitch: 0, roll: 0, yaw: -90}
+  template: templates/mr-loot.js#crate
+g-loot30:
+  overrides:
+    feetPosition: {x: -25.2, y: 3.200000047683716, z: -107}
+    rotation: {pitch: 0, roll: 0, yaw: 90}
+  template: templates/mr-loot.js#safe
+g-loot31:
+  overrides:
+    feetPosition: {x: -60.7, y: 0.05000000074505806, z: -103}
+    rotation: {pitch: 0, roll: 0, yaw: 90}
+  template: templates/mr-loot.js#crate
+g-loot32:
+  overrides:
+    feetPosition: {x: -51.3, y: 0.05000000074505806, z: -103}
+    rotation: {pitch: 0, roll: 0, yaw: -90}
+  template: templates/mr-loot.js#medbox
+g-loot33:
+  overrides:
+    feetPosition: {x: -60.7, y: 3.200000047683716, z: -103}
+    rotation: {pitch: 0, roll: 0, yaw: 90}
+  template: templates/mr-loot.js#cabinet
+g-loot50:
+  overrides:
+    feetPosition: {x: 10.5, y: 0, z: -122}
+    rotation: {pitch: 0, roll: 0, yaw: 0}
+  template: templates/mr-loot.js#medbox
 g-pe17:
   castShadow: false
   feetPosition: {x: -6, y: 0, z: -125}

@@ -26,6 +26,26 @@ g-light3:
   id: g-light3
   light: {color: oklch(0.78 0.16 58), distance: 24, intensity: 3.2, kind: point}
   tags: [gavan]
+g-loot17:
+  overrides:
+    feetPosition: {x: -90, y: 0.05000000245648528, z: 34.8}
+    rotation: {pitch: 0, roll: 0, yaw: 0}
+  template: templates/mr-loot.js#crate
+g-loot18:
+  overrides:
+    feetPosition: {x: -90, y: 0.05000000245648528, z: 45.2}
+    rotation: {pitch: 0, roll: 0, yaw: -180}
+  template: templates/mr-loot.js#medbox
+g-loot19:
+  overrides:
+    feetPosition: {x: -90, y: 3.200000157215055, z: 34.8}
+    rotation: {pitch: 0, roll: 0, yaw: 0}
+  template: templates/mr-loot.js#weaponbox
+g-loot49:
+  overrides:
+    feetPosition: {x: -100, y: -2.220446049250313e-16, z: -12}
+    rotation: {pitch: 0, roll: 0, yaw: 0}
+  template: templates/mr-loot.js#crate
 g-pe0:
   castShadow: false
   feetPosition: {x: -90, y: 0, z: -10}
