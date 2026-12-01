@@ -120,7 +120,7 @@ def finish(part, thick=None):
     o = bpy.data.objects.new(part.name, me); bpy.context.scene.collection.objects.link(o)
     return o
 def solid(o, t):
-    md = o.modifiers.new("s", "SOLIDIFY"); md.thickness = t; md.offset = 1; md.use_even_offset = True; md.use_rim = True
+    md = o.modifiers.new("s", "SOLIDIFY"); md.thickness = t; md.offset = 1; md.use_even_offset = False; md.use_rim = True
     act(o); bpy.ops.object.modifier_apply(modifier="s")
 def act(o):
     for x in bpy.context.view_layer.objects: x.select_set(False)
@@ -199,7 +199,7 @@ def hdir(a, e): a, e = math.radians(a), math.radians(e); return Vector((math.sin
 def vest(lvl):
     global P_
     pal = {4: dict(web="#6b6646", pouch="#5c5a3e", strap="#3b3a2a", dark="#262620"),
-           5: dict(web="#7d786a", pouch="#6c675a", strap="#4a4740", dark="#2a2926")}[lvl]
+           5: dict(web="#6f6b5e", pouch="#625e52", strap="#4a4740", dark="#2a2926")}[lvl]
     MW = mat(f"a{lvl}_webbing", "web", pal["web"], .9); MP = mat(f"a{lvl}_pouch", "canvas", pal["pouch"], .88)
     MS = mat(f"a{lvl}_strap", "web", pal["strap"], .9, var=.04); MK = mat(f"a{lvl}_kneepad", "shell", "#1c1d1f", .5, var=.04)
     MM = mat("hw_metal", "shell", "#3a3b3d", .45, .8, .03)
@@ -295,7 +295,7 @@ def finish(part, thick=None):
 # ================= HELMET + MASK =================
 def helmet(lvl):
     global P_
-    if lvl == 4: MSH = mat("a4_shell", "shell", "#232a3a", .32, .1, .05)
+    if lvl == 4: MSH = mat("a4_shell", "shell", "#1b2030", .3, .1, .05)
     else: MSH = mat("a5_shell", "shell", "#4f5639", .75, 0, .07)
     MR = mat("hw_rubber", "rubber", "#141414", .7, 0, .05); MM = mat("hw_metal", "shell", "#3a3b3d", .45, .8, .03)
     ML = mat("hw_lens", "shell", "#20272a" if lvl == 5 else "#2c2410", .08, .5, .02); MP = mat(f"a{lvl}_pouch", "canvas", "#5c5a3e" if lvl == 4 else "#6c675a", .88)
