@@ -1503,10 +1503,12 @@ export function update(ctx, dt) {
   { // МУЗЫКА CONFLICT ZONE (creator 2026-12-01 «поставь эту фоновую музыку в этом режиме»): his track, full in the bunker, low under a raid so steps and shots still read (her pick: 0.5 / 0.18)
     // one track only: every copy is tagged, so a lost handle never stacks a second (four were playing at once, 2026-12-01)
     const want = isHub(ctx) ? 0.5 : isRaid(ctx) ? 0.18 : 0;
-    const all = ctx.query({ tags: ["cz-music"], radius: 1e6 }).map((r) => r.id); let cur = m.czMusic && all.includes(m.czMusic) ? m.czMusic : all[0] ?? null;
+    // every copy of the track on this machine, found by its clip (copies from before the tag carry none); swept twice a second
+    if (!m.czAll || ctx.now() - (m.czSweep ?? 0) > 500) { m.czSweep = ctx.now(); const objs = ctx.place.objects ?? {}; m.czAll = Object.keys(objs).filter((id) => objs[id]?.audio?.clip === CZ_MUSIC); }
+    const all = m.czAll.filter((id) => ctx.getObject(id)); let cur = m.czMusic && all.includes(m.czMusic) ? m.czMusic : all[0] ?? null;
     for (const id of all) if (id !== cur || !want) ctx.destroy(id);
     if (!want) { m.czMusic = null; m.czGain = null; }
-    else if (!cur || m.czGain !== want) { if (cur) ctx.destroy(cur); m.czGain = want; m.czMusic = ctx.spawn({ tags: ["cz-music"], audience: "local", scope: "session", audio: { clip: CZ_MUSIC, loop: true, spatial: false, gain: want, bus: "Music" } }); }
+    else if (!cur || m.czGain !== want) { if (cur) ctx.destroy(cur); m.czGain = want; m.czAll = null; m.czMusic = ctx.spawn({ tags: ["cz-music"], audience: "local", scope: "session", audio: { clip: CZ_MUSIC, loop: true, spatial: false, gain: want, bus: "Music" } }); }
     else m.czMusic = cur;
   }
   if (isHub(ctx)) { // the bunker menu: no gun in the eye, nothing of the fight runs
