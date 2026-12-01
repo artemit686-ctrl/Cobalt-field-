@@ -195,3 +195,194 @@ function icebreaker(ctx, solid) {
     q(C(0, 0, 1), C(1, 0, 1), C(1, 1, 1), C(0, 1, 1)); q(C(0, 0, 0), C(0, 1, 0), C(1, 1, 0), C(1, 0, 0)); }
   ctx.flat();
 }
+
+// ---- tank: a vertical fuel tank, params { r, h }: banded shell, cone roof, a caged ladder, a roof rail, a low bund ----
+function tank(ctx, p, solid) {
+  const { tex, col, met } = painter(ctx, solid), mid = ctx.lod <= 2, r = p.r ?? 4, h = p.h ?? 7, n = mid ? 20 : 12;
+  if (solid) { cylY(ctx, 0, 0, r, 0, h + 1.2, 12); return; }
+  tex(CONC); col("oklch(0.62 0.01 240)"); cylY(ctx, 0, 0, r + 0.3, 0, 0.4, n);
+  tex(RUST); met(0.5);
+  const rings = 4; for (let k = 0; k < rings; k++) { const y0 = 0.4 + k * (h - 0.4) / rings, y1 = 0.4 + (k + 1) * (h - 0.4) / rings;
+    for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2, b = (i + 1) / n * Math.PI * 2, g = h01(i * 13 + k);
+      col(g > 0.82 ? "oklch(0.45 0.07 45)" : p.tint ?? `oklch(${0.8 + g * 0.06} 0.01 240)`);
+      ctx.quad(Math.cos(a) * r, y0, Math.sin(a) * r, Math.cos(a) * r, y1, Math.sin(a) * r, Math.cos(b) * r, y1, Math.sin(b) * r, Math.cos(b) * r, y0, Math.sin(b) * r); }
+    if (mid) { col("oklch(0.55 0.02 240)"); for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2, b = (i + 1) / n * Math.PI * 2, R = r + 0.04; ctx.quad(Math.cos(a) * R, y1 - 0.06, Math.sin(a) * R, Math.cos(a) * R, y1 + 0.06, Math.sin(a) * R, Math.cos(b) * R, y1 + 0.06, Math.sin(b) * R, Math.cos(b) * R, y1 - 0.06, Math.sin(b) * R); } } }
+  for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2, b = (i + 1) / n * Math.PI * 2; // the roof cone, snow on it
+    col("oklch(0.6 0.02 240)"); ctx.tri(0, h + 1.0, 0, Math.cos(b) * (r + 0.1), h, Math.sin(b) * (r + 0.1), Math.cos(a) * (r + 0.1), h, Math.sin(a) * (r + 0.1));
+    col(SNOW); ctx.tri(0, h + 1.06, 0, Math.cos(b) * (r - 0.3), h + 0.14, Math.sin(b) * (r - 0.3), Math.cos(a) * (r - 0.3), h + 0.14, Math.sin(a) * (r - 0.3)); }
+  tex(null); col("oklch(0.5 0.16 30)"); { const a0 = -Math.PI / 2 - 0.5, a1 = -Math.PI / 2 + 0.5, y0 = h * 0.45, y1 = h * 0.62, R = r + 0.02; // a stenciled red band facing −Z
+    for (let i = 0; i < 6; i++) { const a = a0 + (a1 - a0) * i / 6, b = a0 + (a1 - a0) * (i + 1) / 6; ctx.quad(Math.cos(a) * R, y0, Math.sin(a) * R, Math.cos(a) * R, y1, Math.sin(a) * R, Math.cos(b) * R, y1, Math.sin(b) * R, Math.cos(b) * R, y0, Math.sin(b) * R); } }
+  if (mid) { col("oklch(0.3 0.03 40)"); met(0.6); const lx = r + 0.25; // ladder with hoops on +x, a roof rail
+    for (const dz of [-0.25, 0.25]) beam(ctx, lx, 0.4, dz, lx, h + 1.1, dz, 0.025);
+    if (ctx.lod <= 1) { for (let y = 0.7; y < h; y += 0.35) box(ctx, lx - 0.015, y, -0.25, lx + 0.015, y + 0.03, 0.25); for (let y = 2.5; y < h + 1; y += 0.9) { for (let i = 0; i < 6; i++) { const a = -Math.PI / 2 + i / 6 * Math.PI, b = -Math.PI / 2 + (i + 1) / 6 * Math.PI; beam(ctx, lx + 0.35 + Math.cos(a) * 0.4 - 0.35, y, Math.sin(a) * 0.4, lx + Math.cos(b) * 0.4, y, Math.sin(b) * 0.4, 0.015); } } }
+    for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2, b = (i + 1) / 10 * Math.PI * 2, R = r - 0.2; beam(ctx, Math.cos(a) * R, h + 0.15 + 1.0, Math.sin(a) * R, Math.cos(b) * R, h + 0.15 + 1.0, Math.sin(b) * R, 0.025); if (i % 2 === 0) beam(ctx, Math.cos(a) * R, h + 0.1, Math.sin(a) * R, Math.cos(a) * R, h + 1.15, Math.sin(a) * R, 0.025); }
+    col("oklch(0.4 0.08 140)"); cylZ(ctx, 0, 0.9, 0.22, -r - 1.2, -r + 0.1, 8); col("oklch(0.5 0.17 28)"); cylY(ctx, 0, -r - 0.9, 0.25, 1.1, 1.25, 10); }
+  met(null);
+}
+// ---- piperack: params.len along x: two lagged pipes on H-frames, flanges, a valve wheel, frost on the lagging ----
+function piperack(ctx, p, solid) {
+  const { tex, col, met } = painter(ctx, solid), mid = ctx.lod <= 2, L = p.len ?? 16, h = p.h ?? 0.9;
+  if (solid) { box(ctx, -L / 2, 0, -0.75, L / 2, h + 0.45, 0.75); return; }
+  tex(RUST); met(0.6); col("oklch(0.4 0.05 50)");
+  for (let x = -L / 2; x <= L / 2 + 0.01; x += 4) { box(ctx, x - 0.08, 0, -0.75, x + 0.08, h + 0.4, -0.6); box(ctx, x - 0.08, 0, 0.6, x + 0.08, h + 0.4, 0.75); box(ctx, x - 0.1, h - 0.3, -0.75, x + 0.1, h - 0.18, 0.75); tex(CONC); col("oklch(0.6 0.01 240)"); box(ctx, x - 0.25, -0.2, -0.9, x + 0.25, 0.12, 0.9); tex(RUST); col("oklch(0.4 0.05 50)"); }
+  const pipe = (z, r, c) => { col(c); for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2, b = (i + 1) / 10 * Math.PI * 2; ctx.quad(-L / 2, h + Math.sin(a) * r, z + Math.cos(a) * r, -L / 2, h + Math.sin(b) * r, z + Math.cos(b) * r, L / 2, h + Math.sin(b) * r, z + Math.cos(b) * r, L / 2, h + Math.sin(a) * r, z + Math.cos(a) * r); } };
+  pipe(-0.33, 0.25, "oklch(0.55 0.04 70)"); tex(null); pipe(0.33, 0.18, "oklch(0.72 0.01 240)");
+  if (mid) { col("oklch(0.3 0.02 40)"); for (let x = -L / 2 + 2; x < L / 2; x += 6) { for (const [z, r] of [[-0.33, 0.33], [0.33, 0.25]]) cylY(xform(ctx, (a, b, c) => [b - 1 + x, h + (a), z + c]), 0, 0, r, 0.94, 1.06, 10); }
+    col("oklch(0.5 0.17 28)"); const wx = p.valve ?? 0; for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2, b = (i + 1) / 8 * Math.PI * 2; beam(ctx, wx + Math.cos(a) * 0.3, h + 0.75, -0.33 + Math.sin(a) * 0.3, wx + Math.cos(b) * 0.3, h + 0.75, -0.33 + Math.sin(b) * 0.3, 0.025); }
+    beam(ctx, wx, h + 0.25, -0.33, wx, h + 0.75, -0.33, 0.04);
+    col(SNOW); box(ctx, -L / 2, h + 0.2, -0.5, L / 2, h + 0.28, -0.18); box(ctx, -L / 2, h + 0.14, 0.2, L / 2, h + 0.2, 0.46); }
+  met(null);
+}
+// ---- mast: a guyed triangular weather mast 18 m, a cup anemometer and vane on top, a work platform ----
+function mast(ctx, p, solid) {
+  const { col, met } = painter(ctx, solid), mid = ctx.lod <= 2, H = p.h ?? 18, r = 0.35;
+  if (solid) { box(ctx, -0.7, 0, -0.7, 0.7, 2.5, 0.7); return; }
+  col("oklch(0.62 0.01 240)"); box(ctx, -0.9, 0, -0.9, 0.9, 0.5, 0.9);
+  met(0.6); const L = [0, 1, 2].map((k) => [Math.cos(k * 2.094) * r, Math.sin(k * 2.094) * r]);
+  for (let s = 0; s < H; s += 3) { const band = Math.floor(s / 3) % 2; col(band ? "oklch(0.55 0.17 30)" : "oklch(0.9 0.01 240)");
+    for (const [x, z] of L) beam(ctx, x, s, z, x, s + 3, z, 0.035);
+    if (mid) for (let k = 0; k < 3; k++) { const a = L[k], b = L[(k + 1) % 3]; beam(ctx, a[0], s, a[1], b[0], s + 1.5, b[1], 0.015); beam(ctx, b[0], s + 1.5, b[1], a[0], s + 3, a[1], 0.015); } }
+  col("oklch(0.35 0.01 240)"); box(ctx, -0.8, H * 0.55, -0.8, 0.8, H * 0.55 + 0.08, 0.8);
+  beam(ctx, 0, H, 0, 0, H + 1.2, 0, 0.03); beam(ctx, -0.9, H + 0.6, 0, 0.9, H + 0.6, 0, 0.02);
+  for (let k = 0; k < 3; k++) { const a = k * 2.094 + 0.3; beam(ctx, 0.9, H + 0.6, 0, 0.9 + Math.cos(a) * 0.3, H + 0.6, Math.sin(a) * 0.3, 0.012); blob(ctx, 0.9 + Math.cos(a) * 0.32, H + 0.6, Math.sin(a) * 0.32, 0.07, 0.06, 0.07, 6, 3); }
+  col("oklch(0.55 0.17 30)"); box(ctx, -1.3, H + 0.5, -0.01, -0.9, H + 0.8, 0.01);
+  if (mid) { col("oklch(0.25 0.01 240)"); for (let k = 0; k < 3; k++) { const a = k * 2.094 + 0.5, R = H * 0.55; for (const y of [H * 0.5, H * 0.95]) beam(ctx, 0, y, 0, Math.cos(a) * R, 0.2, Math.sin(a) * R, 0.008);
+      col("oklch(0.6 0.01 240)"); box(ctx, Math.cos(a) * R - 0.3, 0, Math.sin(a) * R - 0.3, Math.cos(a) * R + 0.3, 0.35, Math.sin(a) * R + 0.3); col("oklch(0.25 0.01 240)"); } }
+  met(null);
+}
+// ---- screens: an instrument plot: two louvred Stevenson screens on legs, a rain gauge, a sunshine ball, a low rail ----
+function screens(ctx, solid) {
+  const { col, tex } = painter(ctx, solid), mid = ctx.lod <= 2, S = [[-2, 0], [1.6, -0.8]];
+  if (solid) { for (const [x, z] of S) box(ctx, x - 0.5, 0, z - 0.4, x + 0.5, 2, z + 0.4); return; }
+  for (const [x, z] of S) { col("oklch(0.92 0.005 240)"); for (const [a, b] of [[-0.4, -0.3], [0.35, -0.3], [-0.4, 0.25], [0.35, 0.25]]) box(ctx, x + a, 0, z + b, x + a + 0.06, 1.3, z + b + 0.06);
+    box(ctx, x - 0.5, 1.3, z - 0.4, x + 0.5, 1.95, z + 0.4); col("oklch(0.75 0.01 240)");
+    if (mid) for (let y = 1.38; y < 1.9; y += 0.08) box(ctx, x - 0.47, y, z - 0.42, x + 0.47, y + 0.03, z - 0.4);
+    col(SNOW); box(ctx, x - 0.55, 1.95, z - 0.45, x + 0.55, 2.08, z + 0.45); }
+  col("oklch(0.5 0.01 240)"); cylY(ctx, -0.2, 1.6, 0.13, 0, 1.0, 10); col("oklch(0.3 0.01 240)"); cylY(ctx, 3.5, 1.2, 0.04, 0, 1.4, 6); blob(ctx, 3.5, 1.5, 1.2, 0.13, 0.13, 0.13, 8, 5);
+  if (mid) { tex(PLANK); col("oklch(0.6 0.03 60)"); for (const [a, b] of [[[-4, -2.5], [4.5, -2.5]], [[4.5, -2.5], [4.5, 2.5]], [[4.5, 2.5], [-4, 2.5]], [[-4, 2.5], [-4, -2.5]]]) { beam(ctx, a[0], 0.9, a[1], b[0], 0.9, b[1], 0.04); beam(ctx, a[0], 0, a[1], a[0], 1.0, a[1], 0.05); } }
+}
+// ---- fence: params.len along x, a wooden snow fence: slats on posts, some missing, drift piled on the windward (−Z) side ----
+function fence(ctx, p, solid) {
+  const { tex, col } = painter(ctx, solid), mid = ctx.lod <= 2, L = p.len ?? 10, h = p.h ?? 1.7;
+  if (solid) { box(ctx, -L / 2, 0, -0.12, L / 2, h, 0.12); return; }
+  tex(PLANK); col("oklch(0.55 0.03 60)");
+  for (let x = -L / 2; x <= L / 2 + 0.01; x += 2.5) box(ctx, x - 0.07, 0, -0.07, x + 0.07, h + 0.15, 0.07);
+  for (const y of [0.35, h - 0.3]) box(ctx, -L / 2, y, 0.07, L / 2, y + 0.1, 0.12);
+  col("oklch(0.62 0.03 65)");
+  if (mid) for (let x = -L / 2 + 0.05, i = 0; x < L / 2 - 0.1; x += 0.24, i++) { const g = h01(i + L * 7 + (p.seed ?? 0)); if (g < 0.1) continue; const tilt = g > 0.93 ? 0.25 : 0; box(ctx, x, 0.1 + tilt, 0.12, x + 0.12, h - tilt * 2, 0.15); }
+  else box(ctx, -L / 2, 0.1, 0.12, L / 2, h, 0.15);
+  tex(null); col(SNOW); ctx.smooth();
+  const n = Math.max(2, Math.round(L / 3)); for (let i = 0; i < n; i++) { const x0 = -L / 2 + i * L / n, x1 = x0 + L / n, hh = 0.5 + h01(i * 3 + L) * 0.7;
+    ctx.quad(x0, 0.02, -2.4, x0, hh, -0.1, x1, hh, -0.1, x1, 0.02, -2.4); ctx.quad(x0, hh, -0.1, x0, 0.02, 0.6, x1, 0.02, 0.6, x1, hh, -0.1); }
+  ctx.flat();
+}
+// ---- truck: a snowed-in Ural six-wheeler, params.body: kung (a box van) | tanker | flat ----
+function truck(ctx, p, solid) {
+  const { tex, col, met } = painter(ctx, solid), mid = ctx.lod <= 2, body = p.body ?? "kung";
+  if (solid) { box(ctx, -1.25, 0, -4, 1.25, 2.6, 4.2); if (body !== "flat") box(ctx, -1.25, 1.2, -1.2, 1.25, 3.4, 4.2); return; }
+  const G = p.tint ?? "oklch(0.42 0.04 130)";
+  col("oklch(0.18 0.01 240)"); met(0.5); box(ctx, -0.5, 0.75, -4.1, 0.5, 1.05, 4.0); // frame
+  col("oklch(0.12 0.01 240)"); met(null);
+  for (const z of [-2.9, 1.4, 2.9]) for (const s of [-1, 1]) { const x = s * 1.0, R = 0.6, w = 0.25, n = mid ? 12 : 8;
+    for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2, b = (i + 1) / n * Math.PI * 2; ctx.quad(x - w, R + Math.cos(a) * R, z + Math.sin(a) * R, x - w, R + Math.cos(b) * R, z + Math.sin(b) * R, x + w, R + Math.cos(b) * R, z + Math.sin(b) * R, x + w, R + Math.cos(a) * R, z + Math.sin(a) * R);
+      ctx.tri(x + s * w, R, z, x + s * w, R + Math.cos(s > 0 ? a : b) * R, z + Math.sin(s > 0 ? a : b) * R, x + s * w, R + Math.cos(s > 0 ? b : a) * R, z + Math.sin(s > 0 ? b : a) * R); } }
+  tex(RUST); col(G); met(0.4);
+  box(ctx, -1.0, 1.05, -4.2, 1.0, 2.0, -2.6); // hood
+  ctx.quad(-1.0, 2.0, -4.2, -1.0, 2.0, -2.6, 1.0, 2.0, -2.6, 1.0, 2.0, -4.2);
+  box(ctx, -1.2, 1.25, -2.6, 1.2, 2.85, -1.2); // cab
+  for (const s of [-1, 1]) box(ctx, s * 1.25 - 0.15, 1.2, -3.6, s * 1.25 + 0.15, 1.4, -2.2); // wings over the front wheels
+  tex(null); col("oklch(0.2 0.02 230)"); box(ctx, -1.05, 2.0, -2.62, 1.05, 2.65, -2.58); for (const s of [-1, 1]) box(ctx, s * 1.2 - 0.02, 2.0, -2.4, s * 1.2 + 0.02, 2.6, -1.6);
+  col("oklch(0.15 0.01 240)"); for (let x = -0.8; x < 0.8; x += 0.2) box(ctx, x, 1.15, -4.22, x + 0.1, 1.9, -4.2);
+  col("oklch(0.85 0.04 90)"); for (const s of [-1, 1]) cylZ(ctx, s * 0.75, 1.6, 0.14, -4.3, -4.2, 8);
+  tex(RUST); col(G);
+  if (body === "kung") { box(ctx, -1.25, 1.2, -1.1, 1.25, 3.4, 4.2); tex(null); col("oklch(0.25 0.01 240)"); box(ctx, -0.4, 1.4, 4.2, 0.4, 3.0, 4.24); col("oklch(0.3 0.02 230)"); box(ctx, -1.27, 2.4, 1.0, -1.25, 2.9, 2.0); }
+  else if (body === "tanker") { col("oklch(0.6 0.02 240)"); for (let i = 0; i < 14; i++) { const a = i / 14 * Math.PI * 2, b = (i + 1) / 14 * Math.PI * 2; ctx.quad(Math.cos(a) * 1.15, 2.25 + Math.sin(a) * 1.0, -1.0, Math.cos(b) * 1.15, 2.25 + Math.sin(b) * 1.0, -1.0, Math.cos(b) * 1.15, 2.25 + Math.sin(b) * 1.0, 4.1, Math.cos(a) * 1.15, 2.25 + Math.sin(a) * 1.0, 4.1); }
+    tex(null); col("oklch(0.5 0.17 30)"); box(ctx, -1.17, 2.0, 0.5, 1.17, 2.3, 2.6); col("oklch(0.55 0.02 240)"); cylY(ctx, 0, 1.5, 0.35, 3.2, 3.4, 10); }
+  else { box(ctx, -1.25, 1.2, -1.1, 1.25, 1.35, 4.2); for (const s of [-1, 1]) box(ctx, s * 1.2 - 0.05, 1.35, -1.1, s * 1.2 + 0.05, 1.9, 4.2); tex(null); col("oklch(0.2 0.02 40)"); box(ctx, -1.0, 1.35, 1.0, 1.0, 1.0 + 0.95, 2.0); }
+  tex(null); met(null); col(SNOW); ctx.smooth();
+  box(ctx, -1.15, 2.85, -2.5, 1.15, 3.0, -1.3); if (body === "kung") box(ctx, -1.2, 3.4, -1.0, 1.2, 3.62, 4.1); box(ctx, -0.95, 2.0, -4.1, 0.95, 2.12, -2.7);
+  blob(ctx, -1.6, 0, 1.5, 1.1, 0.8, 3.4, 8, 3, 1); blob(ctx, 0, 0, -4.2, 1.6, 0.5, 0.9, 8, 3, 1); ctx.flat();
+}
+// ---- pile: cover: a stack of crates, oil drums, a tarp; params.seed varies the heap ----
+function pile(ctx, p, solid) {
+  const { tex, col, met } = painter(ctx, solid), sd = p.seed ?? 1;
+  if (solid) { box(ctx, -1.6, 0, -0.8, 1.6, 1.5, 0.8); return; }
+  tex(PLANK); col("oklch(0.6 0.04 70)");
+  const cr = [[-1.6, 0, -0.8, -0.2, 0.9, 0.7], [-0.15, 0, -0.75, 1.2, 0.8, 0.75], [-1.3, 0.9, -0.6, 0.1, 1.6, 0.6]];
+  for (const c of cr) { box(ctx, ...c); if (ctx.lod <= 1) { tex(null); col("oklch(0.4 0.04 60)"); box(ctx, c[0] - 0.02, c[1] + 0.1, c[2] - 0.02, c[3] + 0.02, c[1] + 0.18, c[5] + 0.02); col(SNOW); box(ctx, c[0] + 0.05, c[4], c[2] + 0.05, c[3] - 0.05, c[4] + 0.08, c[5] - 0.05); tex(PLANK); col("oklch(0.6 0.04 70)"); } }
+  tex(RUST); met(0.5);
+  for (let i = 0; i < 3; i++) { const x = 1.5 + (i % 2) * 0.5, z = -0.5 + i * 0.55; col(h01(sd + i) > 0.5 ? "oklch(0.45 0.12 30)" : "oklch(0.4 0.06 140)"); cylY(ctx, x, z, 0.29, 0, 0.88, 10); }
+  met(null); tex(null); col("oklch(0.35 0.05 140)"); ctx.quad(-1.6, 0.92, 0.72, -0.2, 0.92, 0.72, 0.0, 0.2, 1.1, -1.7, 0.2, 1.1);
+}
+// ---- flarepost: an evac marker: a red-white striped pole, a flare rack, a lamp head, a windsock; params.sign hangs a board ----
+function flarepost(ctx, solid) {
+  const { tex, col, met } = painter(ctx, solid);
+  if (solid) { box(ctx, -0.2, 0, -0.2, 0.2, 4.5, 0.2); box(ctx, 0.5, 0, -0.4, 1.3, 0.8, 0.4); return; }
+  tex(CONC); col("oklch(0.62 0.01 240)"); box(ctx, -0.45, 0, -0.45, 0.45, 0.35, 0.45);
+  tex(null); met(0.4);
+  for (let i = 0; i < 8; i++) { col(i % 2 ? "oklch(0.92 0.01 240)" : "oklch(0.55 0.19 28)"); cylY(ctx, 0, 0, 0.1, 0.35 + i * 0.55, 0.35 + (i + 1) * 0.55, 10); }
+  col("oklch(0.25 0.01 240)"); box(ctx, -0.25, 4.75, -0.25, 0.25, 4.85, 0.25); box(ctx, -0.18, 4.85, -0.18, 0.18, 5.05, 0.18); // the lamp housing
+  col("oklch(0.3 0.02 40)"); beam(ctx, 0, 4.2, 0, 1.0, 4.2, 0, 0.03); col("oklch(0.6 0.19 40)"); // a windsock, limp-full in the wind
+  { const S = [0, 1, 2, 3].map((k) => ({ z: 0, x: 1.0 + k * 0.45, r: 0.22 - k * 0.04, y: 4.2 - k * 0.12 }));
+    for (let k = 0; k < 3; k++) { const A = S[k], B = S[k + 1]; col(k % 2 ? "oklch(0.92 0.01 240)" : "oklch(0.6 0.19 40)"); for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2, b = (i + 1) / 8 * Math.PI * 2;
+      ctx.quad(A.x, A.y + Math.cos(a) * A.r, Math.sin(a) * A.r, A.x, A.y + Math.cos(b) * A.r, Math.sin(b) * A.r, B.x, B.y + Math.cos(b) * B.r, Math.sin(b) * B.r, B.x, B.y + Math.cos(a) * B.r, Math.sin(a) * B.r); } } }
+  tex(PLANK); col("oklch(0.5 0.04 60)"); box(ctx, 0.5, 0, -0.4, 1.3, 0.55, 0.4); tex(null); col("oklch(0.55 0.19 28)"); box(ctx, 0.52, 0.55, -0.38, 1.28, 0.6, 0.38);
+  col("oklch(0.6 0.2 30)"); for (let i = 0; i < 4; i++) cylZ(ctx, 0.62 + i * 0.18, 0.7, 0.05, -0.3, 0.3, 6); // flares in the box
+  col(SNOW); box(ctx, -0.5, 0.35, -0.5, 0.5, 0.42, 0.5);
+  met(null);
+}
+// ---- ventshaft: the head of a mine ventilation shaft: a concrete house, louvred grilles, a rusted fan cowl, a hatch ----
+function ventshaft(ctx, solid) {
+  const { tex, col, met } = painter(ctx, solid), mid = ctx.lod <= 2;
+  if (solid) { box(ctx, -2.5, 0, -2.5, 2.5, 3.4, 2.5); return; }
+  tex(CONC); col("oklch(0.66 0.01 240)"); box(ctx, -2.5, 0, -2.5, 2.5, 3.2, 2.5); col("oklch(0.55 0.01 240)"); box(ctx, -2.7, 3.2, -2.7, 2.7, 3.45, 2.7);
+  tex(null); col("oklch(0.18 0.01 240)");
+  for (const s of [-1, 1]) { box(ctx, -1.2, 0.8, s * 2.5 - 0.03, 1.2, 2.4, s * 2.5 + 0.03); box(ctx, s * 2.5 - 0.03, 0.8, -1.2, s * 2.5 + 0.03, 2.4, 1.2); }
+  tex(RUST); met(0.6); col("oklch(0.45 0.07 45)");
+  if (mid) for (let y = 0.85; y < 2.4; y += 0.16) for (const s of [-1, 1]) { box(ctx, -1.2, y, s * 2.5 - 0.02 + s * 0.04, 1.2, y + 0.05, s * 2.5 + 0.06 * s + 0.02); box(ctx, s * 2.5 - 0.02 + s * 0.04, y, -1.2, s * 2.5 + 0.06 * s + 0.02, y + 0.05, 1.2); }
+  cylY(ctx, 0, 0, 1.4, 3.45, 5.2, 16); col("oklch(0.3 0.03 40)"); cylY(ctx, 0, 0, 1.55, 5.2, 5.4, 16); col("oklch(0.15 0.01 240)"); cylY(ctx, 0, 0, 1.25, 5.4, 5.45, 16);
+  if (mid) { col("oklch(0.35 0.03 40)"); for (let k = 0; k < 6; k++) { const a = k / 6 * Math.PI * 2; beam(ctx, 0, 5.43, 0, Math.cos(a) * 1.25, 5.43, Math.sin(a) * 1.25, 0.06); } }
+  col("oklch(0.4 0.09 40)"); box(ctx, 2.5, 0, -0.8, 3.6, 0.5, 0.8); // the escape hatch
+  tex(null); col("oklch(0.55 0.19 28)"); box(ctx, 2.6, 0.5, -0.7, 3.5, 0.56, 0.7); col(SNOW); box(ctx, -2.6, 3.45, -2.6, 2.6, 3.55, 2.6);
+  met(null);
+}
+// ---- crane: a rusted harbour portal crane on its quay rails, the jib dropped low over the ice (+Z) ----
+function crane(ctx, solid) {
+  const { tex, col, met } = painter(ctx, solid), mid = ctx.lod <= 2;
+  if (solid) { for (const [x, z] of [[-3, -3], [3, -3], [-3, 3], [3, 3]]) box(ctx, x - 0.35, 0, z - 0.35, x + 0.35, 8, z + 0.35); return; }
+  tex(RUST); met(0.5); col("oklch(0.48 0.1 45)");
+  for (const [x, z] of [[-3, -3], [3, -3], [-3, 3], [3, 3]]) { beam(ctx, x, 0.6, z, x * 0.6, 8, z * 0.6, 0.25); box(ctx, x - 0.6, 0, z - 0.4, x + 0.6, 0.6, z + 0.4); }
+  for (const s of [-1, 1]) { beam(ctx, -3, 0.6, s * 3, 3, 0.6, s * 3, 0.15); beam(ctx, -3, 0.6, s * 3, 3 * 0.6, 8, s * 1.8, 0.08); }
+  box(ctx, -2.2, 8, -2.2, 2.2, 8.6, 2.2); col("oklch(0.6 0.08 60)"); box(ctx, -1.6, 8.6, -2.4, 1.6, 11.2, 1.4); // the turret house
+  tex(null); col("oklch(0.2 0.02 230)"); box(ctx, -1.3, 9.8, 1.4, 1.3, 10.8, 1.44); col(SNOW); box(ctx, -1.7, 11.2, -2.5, 1.7, 11.4, 1.5);
+  tex(RUST); col("oklch(0.48 0.1 45)"); const a0 = [0, 9.2, 1.2], a1 = [0, 15, 20];
+  for (const s of [-1, 1]) { beam(ctx, a0[0] + s * 0.6, a0[1], a0[2], a1[0] + s * 0.25, a1[1], a1[2], 0.1); beam(ctx, a0[0] + s * 0.6, a0[1] + 1.2, a0[2], a1[0] + s * 0.25, a1[1] + 0.3, a1[2], 0.08); }
+  if (mid) for (let t = 0.1; t < 1; t += 0.12) { const p = (o) => [a0[0] + (a1[0] - a0[0]) * t, a0[1] + (a1[1] - a0[1]) * t + o, a0[2] + (a1[2] - a0[2]) * t]; const q = p(0), r = p(1.2 - t * 0.9); beam(ctx, q[0] - 0.55, q[1], q[2], q[0] + 0.55, q[1], q[2], 0.04); beam(ctx, q[0], q[1], q[2], r[0], r[1], r[2], 0.04); }
+  col("oklch(0.4 0.02 40)"); beam(ctx, 0, 11.2, -1.5, 0, 14.5, -0.5, 0.15); beam(ctx, 0, 14.5, -0.5, 0, 15.2, 20, 0.02);
+  col("oklch(0.15 0.01 240)"); beam(ctx, 0, 15, 20, 0, 4, 20, 0.02); col("oklch(0.5 0.15 60)"); box(ctx, -0.3, 3.3, 19.7, 0.3, 4.0, 20.3);
+  tex(null); col("oklch(0.3 0.01 240)"); met(0.7); for (const x of [-3, 3]) box(ctx, x - 0.08, 0, -8, x + 0.08, 0.12, 8);
+  met(null);
+}
+// ---- runway: params.len along z: edge marker posts, orange-black, every 25 m both sides, threshold bars ----
+function runway(ctx, p, solid) {
+  if (solid) return;
+  const L = p.len ?? 180, W = p.w ?? 15;
+  for (let z = -L / 2, i = 0; z <= L / 2; z += 25, i++) for (const s of [-1, 1]) { const x = s * W;
+    ctx.color("oklch(0.25 0.01 240)"); box(ctx, x - 0.05, 0, z - 0.05, x + 0.05, 1.0, z + 0.05);
+    ctx.color(i % 2 ? "oklch(0.65 0.18 45)" : "oklch(0.15 0.01 240)"); box(ctx, x - 0.25, 0.6, z - 0.04, x + 0.25, 1.0, z + 0.04); }
+  ctx.color("oklch(0.55 0.15 45)"); for (const e of [-1, 1]) for (let x = -W + 2; x < W - 2; x += 2.4) box(ctx, x, 0, e * L / 2 - 0.3, x + 1.4, 0.04, e * L / 2 + 0.3);
+}
+// ---- dispatch ----
+function build(ctx, solid) {
+  const p = ctx.params ?? {};
+  if (!solid) ctx.roughness(0.85);
+  switch (p.kind) {
+    case "radar": return radar(ctx, solid); case "an2": return an2(ctx, solid); case "icebreaker": return icebreaker(ctx, solid);
+    case "tank": return tank(ctx, p, solid); case "piperack": return piperack(ctx, p, solid); case "mast": return mast(ctx, p, solid);
+    case "screens": return screens(ctx, solid); case "fence": return fence(ctx, p, solid); case "truck": return truck(ctx, p, solid);
+    case "pile": return pile(ctx, p, solid); case "flarepost": return flarepost(ctx, solid); case "ventshaft": return ventshaft(ctx, solid);
+    case "crane": return crane(ctx, solid); case "runway": return runway(ctx, p, solid);
+  }
+}
+export function geometry(ctx) { build(ctx, false); }
+export function collider(ctx) { build(ctx, true); }
