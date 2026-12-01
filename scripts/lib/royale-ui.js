@@ -222,7 +222,7 @@ export function mrHub(s, team = [], metro = []) {
   h += `<div data-interactive style="pointer-events:auto;position:absolute;right:58px;bottom:12px;display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end;max-width:calc(100vw - min(290px,30vw) - 90px)">`;
   for (const [k, t] of TABS) h += btn(k === "board" ? act({ op: "board" }) : act({ op: "menu", tab: tab === k ? "play" : k }), t + (k === "coll" && s.mrNewTrophy && ctx_new(s) ? " ●" : ""), "", `background:${tab === k ? ACC : "#0d0c0ae0"};color:${tab === k ? "#14110b" : INK};border:1px solid ${tab === k ? ACC : LINE};padding:0 12px;height:min(46px,8vh);min-height:36px;font-size:12px;border-radius:3px;text-shadow:none`);
   h += `</div>`;
-  if (s.mrZones) h += zonesView(s, (ctx?.place?.players ?? []).length < 2);
+  if (s.mrZones) h += zonesView(s, (team?.length ?? 1) < 2);
   if (s.mrAbout) h += aboutView(s);
   return h + `</div>`;
 }
