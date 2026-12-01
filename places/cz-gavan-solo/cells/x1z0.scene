@@ -1,4 +1,97 @@
 # spawn-scene v2 yaml x1z0
+g-light2:
+  feetPosition: {x: 71.4, y: 8.6, z: 10}
+  id: g-light2
+  light: {color: oklch(0.78 0.16 58), distance: 24, intensity: 3.2, kind: point}
+  tags: [gavan]
+g-pe10:
+  castShadow: false
+  feetPosition: {x: 92, y: 0, z: -10}
+  id: g-pe10
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: forklift}, script: scripts/gen/gavan-props.js}
+  receiveShadow: true
+  rotation: {pitch: 0, roll: 0, yaw: 10}
+  tags: [gavan]
+  visibleRange: {max: 120}
+g-pe11:
+  castShadow: false
+  feetPosition: {x: 125, y: 0, z: 40}
+  id: g-pe11
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: fence, len: 30, style: mesh}, script: scripts/gen/gavan-props.js}
+  receiveShadow: true
+  rotation: {pitch: 0, roll: 0, yaw: 90}
+  tags: [gavan]
+  visibleRange: {max: 120}
+g-pe26:
+  castShadow: false
+  feetPosition: {x: 70, y: 0, z: 10}
+  id: g-pe26
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {arms: 1, h: 9, kind: lamp}, script: scripts/gen/gavan-props.js}
+  receiveShadow: true
+  rotation: {pitch: 0, roll: 0, yaw: 0}
+  tags: [gavan]
+  visibleRange: {max: 150}
+g-pe36:
+  castShadow: false
+  feetPosition: {x: 70, y: 0, z: 40}
+  id: g-pe36
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {arms: 1, h: 9, kind: lamp}, script: scripts/gen/gavan-props.js}
+  receiveShadow: true
+  rotation: {pitch: 0, roll: 0, yaw: 0}
+  tags: [gavan]
+  visibleRange: {max: 150}
+g-pe39:
+  castShadow: false
+  feetPosition: {x: 105, y: 0, z: -55}
+  id: g-pe39
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {arms: 1, h: 9, kind: lamp}, script: scripts/gen/gavan-props.js}
+  receiveShadow: true
+  rotation: {pitch: 0, roll: 0, yaw: 0}
+  tags: [gavan]
+  visibleRange: {max: 150}
+g-pe7:
+  castShadow: true
+  feetPosition: {x: 70, y: 0, z: -5}
+  id: g-pe7
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: truck, tarp: 1}, script: scripts/gen/gavan-props.js}
+  receiveShadow: true
+  rotation: {pitch: 0, roll: 0, yaw: 175}
+  tags: [gavan]
+  visibleRange: {max: 120}
+g-pe8:
+  castShadow: false
+  feetPosition: {x: 72, y: 0, z: 38}
+  id: g-pe8
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: bags, len: 5, rows: 3, wing: 1.5}, script: scripts/gen/gavan-props.js}
+  receiveShadow: true
+  rotation: {pitch: 0, roll: 0, yaw: 0}
+  tags: [gavan]
+  visibleRange: {max: 120}
+g-pe9:
+  castShadow: false
+  feetPosition: {x: 104, y: 0, z: 30}
+  id: g-pe9
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: junk, variant: 1}, script: scripts/gen/gavan-props.js}
+  receiveShadow: true
+  rotation: {pitch: 0, roll: 0, yaw: 0}
+  tags: [gavan]
+  visibleRange: {max: 120}
 g-warehouse:
   castShadow: true
   feetPosition: {x: 88, y: 0, z: 14}

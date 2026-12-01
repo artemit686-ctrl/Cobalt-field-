@@ -21,6 +21,17 @@ g-ct29:
   rotation: {pitch: 0, roll: 0, yaw: 90}
   tags: [gavan]
   visibleRange: {max: 140}
+g-pe3:
+  castShadow: true
+  feetPosition: {x: -84, y: 0, z: 70}
+  id: g-pe3
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: van}, script: scripts/gen/gavan-props.js}
+  receiveShadow: true
+  rotation: {pitch: 0, roll: 0, yaw: 10}
+  tags: [gavan]
+  visibleRange: {max: 120}
 g-pr13:
   castShadow: false
   feetPosition: {x: -80, y: 0, z: 100}

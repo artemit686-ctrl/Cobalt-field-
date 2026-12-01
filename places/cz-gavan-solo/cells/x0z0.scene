@@ -263,6 +263,11 @@ g-dispatch:
   rotation: {pitch: 0, roll: 0, yaw: 0}
   tags: [gavan]
   visibleRange: {max: 200}
+g-light0:
+  feetPosition: {x: -6.6, y: 8.6, z: 22}
+  id: g-light0
+  light: {color: oklch(0.78 0.16 58), distance: 24, intensity: 3.2, kind: point}
+  tags: [gavan]
 g-office:
   castShadow: true
   feetPosition: {x: -22, y: 0, z: 22}
@@ -274,6 +279,39 @@ g-office:
   rotation: {pitch: 0, roll: 0, yaw: 0}
   tags: [gavan]
   visibleRange: {max: 200}
+g-pe24:
+  castShadow: false
+  feetPosition: {x: -8, y: 0, z: 22}
+  id: g-pe24
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {arms: 1, h: 9, kind: lamp}, script: scripts/gen/gavan-props.js}
+  receiveShadow: true
+  rotation: {pitch: 0, roll: 0, yaw: 0}
+  tags: [gavan]
+  visibleRange: {max: 150}
+g-pe30:
+  castShadow: false
+  feetPosition: {x: 8, y: 0, z: -45}
+  id: g-pe30
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {arms: 1, h: 9, kind: lamp}, script: scripts/gen/gavan-props.js}
+  receiveShadow: true
+  rotation: {pitch: 0, roll: 0, yaw: 0}
+  tags: [gavan]
+  visibleRange: {max: 150}
+g-pe31:
+  castShadow: false
+  feetPosition: {x: -8, y: 0, z: 60}
+  id: g-pe31
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {arms: 1, h: 9, kind: lamp}, script: scripts/gen/gavan-props.js}
+  receiveShadow: true
+  rotation: {pitch: 0, roll: 0, yaw: 0}
+  tags: [gavan]
+  visibleRange: {max: 150}
 g-pr0:
   castShadow: true
   feetPosition: {x: 0, y: 0, z: -20}
@@ -384,3 +422,8 @@ g-pr9:
   rotation: {pitch: 0, roll: 0, yaw: 0}
   tags: [gavan]
   visibleRange: {max: 120}
+g-weather:
+  feetPosition: {x: 0, y: 0, z: 0}
+  fx: {script: "fx follow=camera\npop rain rate=?mobile:70|low:40|180 on=box(<24,0,24>).c(14) life=.9..1.2 v=<.6,-14,.2>*(.9..1.1) size=.012..0.02 col=<.55,.6,.68> a=.35 r=sprite(ember,add,velocity,.05)"}
+  id: g-weather
+  tags: [gavan]

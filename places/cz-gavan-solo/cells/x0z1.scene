@@ -65,6 +65,71 @@ g-ct24:
   rotation: {pitch: 0, roll: 0, yaw: 0}
   tags: [gavan]
   visibleRange: {max: 140}
+g-exit-boat:
+  castShadow: false
+  feetPosition: {x: 3.6, y: 0.25, z: 138}
+  id: g-exit-boat
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: flare}, script: scripts/gen/gavan-props.js}
+  receiveShadow: true
+  rotation: {pitch: 0, roll: 0, yaw: 0}
+  tags: [gavan, mr-exit-post]
+  visibleRange: {max: 220}
+g-light1:
+  feetPosition: {x: -28.6, y: 8.6, z: 95}
+  id: g-light1
+  light: {color: oklch(0.78 0.16 58), distance: 24, intensity: 3.2, kind: point}
+  tags: [gavan]
+g-light4:
+  feetPosition: {x: 5.4, y: 8.6, z: 108}
+  id: g-light4
+  light: {color: oklch(0.78 0.16 58), distance: 24, intensity: 3.2, kind: point}
+  tags: [gavan]
+g-pe25:
+  castShadow: false
+  feetPosition: {x: -30, y: 0, z: 95}
+  id: g-pe25
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {arms: 2, h: 9, kind: lamp}, script: scripts/gen/gavan-props.js}
+  receiveShadow: true
+  rotation: {pitch: 0, roll: 0, yaw: 0}
+  tags: [gavan]
+  visibleRange: {max: 150}
+g-pe28:
+  castShadow: false
+  feetPosition: {x: 4, y: 0, z: 108}
+  id: g-pe28
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {arms: 1, h: 9, kind: lamp}, script: scripts/gen/gavan-props.js}
+  receiveShadow: true
+  rotation: {pitch: 0, roll: 0, yaw: 0}
+  tags: [gavan]
+  visibleRange: {max: 150}
+g-pe32:
+  castShadow: false
+  feetPosition: {x: 10, y: 0, z: 95}
+  id: g-pe32
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {arms: 2, h: 9, kind: lamp}, script: scripts/gen/gavan-props.js}
+  receiveShadow: true
+  rotation: {pitch: 0, roll: 0, yaw: 0}
+  tags: [gavan]
+  visibleRange: {max: 150}
+g-pe33:
+  castShadow: false
+  feetPosition: {x: 60, y: 0, z: 95}
+  id: g-pe33
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {arms: 2, h: 9, kind: lamp}, script: scripts/gen/gavan-props.js}
+  receiveShadow: true
+  rotation: {pitch: 0, roll: 0, yaw: 0}
+  tags: [gavan]
+  visibleRange: {max: 150}
 g-pier:
   castShadow: false
   feetPosition: {x: 0, y: 0, z: 112.4}

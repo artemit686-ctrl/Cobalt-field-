@@ -21,3 +21,80 @@ g-gate:
   rotation: {pitch: 0, roll: 0, yaw: 0}
   tags: [gavan]
   visibleRange: {max: 200}
+g-pe17:
+  castShadow: false
+  feetPosition: {x: -6, y: 0, z: -125}
+  id: g-pe17
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: barrier, len: 6}, script: scripts/gen/gavan-props.js}
+  receiveShadow: true
+  rotation: {pitch: 0, roll: 0, yaw: 0}
+  tags: [gavan]
+  visibleRange: {max: 120}
+g-pe18:
+  castShadow: false
+  feetPosition: {x: 10, y: 0, z: -122}
+  id: g-pe18
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: booth, lit: 1}, script: scripts/gen/gavan-props.js}
+  receiveShadow: true
+  rotation: {pitch: 0, roll: 0, yaw: 0}
+  tags: [gavan]
+  visibleRange: {max: 120}
+g-pe19:
+  castShadow: true
+  feetPosition: {x: -38, y: 0, z: -120}
+  id: g-pe19
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: van}, script: scripts/gen/gavan-props.js}
+  receiveShadow: true
+  rotation: {pitch: 0, roll: 0, yaw: 90}
+  tags: [gavan]
+  visibleRange: {max: 120}
+g-pe20:
+  castShadow: false
+  feetPosition: {x: -38, y: 0, z: -92}
+  id: g-pe20
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: bags, len: 4, rows: 3, wing: 1.2}, script: scripts/gen/gavan-props.js}
+  receiveShadow: true
+  rotation: {pitch: 0, roll: 0, yaw: 0}
+  tags: [gavan]
+  visibleRange: {max: 120}
+g-pe22:
+  castShadow: false
+  feetPosition: {x: -45, y: 0, z: -139}
+  id: g-pe22
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: fence, len: 50, style: panel}, script: scripts/gen/gavan-props.js}
+  receiveShadow: true
+  rotation: {pitch: 0, roll: 0, yaw: 0}
+  tags: [gavan]
+  visibleRange: {max: 140}
+g-pe23:
+  castShadow: false
+  feetPosition: {x: 45, y: 0, z: -139}
+  id: g-pe23
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: fence, len: 50, style: panel}, script: scripts/gen/gavan-props.js}
+  receiveShadow: true
+  rotation: {pitch: 0, roll: 0, yaw: 0}
+  tags: [gavan]
+  visibleRange: {max: 140}
+g-pe38:
+  castShadow: false
+  feetPosition: {x: -30, y: 0, z: -95}
+  id: g-pe38
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {arms: 1, h: 9, kind: lamp}, script: scripts/gen/gavan-props.js}
+  receiveShadow: true
+  rotation: {pitch: 0, roll: 0, yaw: 0}
+  tags: [gavan]
+  visibleRange: {max: 150}
