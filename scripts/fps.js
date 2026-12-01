@@ -280,7 +280,7 @@ function bladeHold(ctx, m, s) {
     const want = k && !s.prone && !m.bladeAnimEnd ? (sp > 1.2 ? "run" : "idle") : null;
     if (want !== (m.bladeStance ?? null)) { m.bladeStance = want;
       ctx.self.anim.bladeStance = want === "run" ? { clip: "cdn/clip-run-with-sword-44cd2dcd.glb", loop: "loop", speed: Math.min(1.3, sp / 4.5), weight: 5, blend: "override", blendIn: 0.15 }
-        : want === "idle" ? { clip: "cdn/clip-sword-guard-stance-f08f30bb-loop.glb", loop: "loop", weight: 5, blend: "override", blendIn: 0.2 } /* her own take: the guard the slash starts from, breathing (art/sword-idle/build.py) */ : null; }
+        : want === "idle" ? { clip: "cdn/clip-sword-guard-upright-f0eefa32-loop.glb", loop: "loop", weight: 5, blend: "override", blendIn: 0.2 } /* her own take: the guard the slash starts from, breathing (art/sword-idle/build.py) */ : null; }
   }
   if (k === (m.bladeK ?? null)) return;
   { const B = ctx.self.bones; if (B && k) { const NB = { ...B }; for (const n of ["Spine", "Spine1", "Spine2", "Neck", "Head", "Hips", "RightHand", "LeftHand"]) delete NB[n]; ctx.self.bones = NB; } m.lookShown = null; } // blade in hand: the gun's look-bend and hand reaches let go, the pack's takes own the body; sheathed, the look-bend comes back
