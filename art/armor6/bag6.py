@@ -40,7 +40,7 @@ B = rig.matrix_world @ rig.data.bones["Spine2"].matrix_local
 C = Matrix(((1, 0, 0, 0), (0, 0, 1, 0), (0, -1, 0, 0), (0, 0, 0, 1)))
 G.data.transform(B @ Matrix.Translation((0, -.30, -.13)) @ C)
 import bmesh as _b0   # the frame's bottom bar and legs hung at his seat: every loose part lying wholly under the pack goes (creator 2026-12-01 «что за хрень у меня на жопе»)
-bb = _b0.new(); bb.from_mesh(G.data); bb.verts.ensure_lookup_table(); zmin = min(v.co.z for v in bb.verts); seen = set(); cut = []
+bb = _b0.new(); bb.from_mesh(G.data); bb.verts.ensure_lookup_table(); zmin = min(v.co.z for v in bb.verts); seen = set(); cut = []; ISL = []
 for v0 in bb.verts:
     if v0 in seen: continue
     isl, st = [], [v0]; seen.add(v0)
@@ -50,6 +50,17 @@ for v0 in bb.verts:
             o = e.other_vert(v)
             if o not in seen: seen.add(o); st.append(o)
     if max(v.co.z for v in isl) < zmin + .2: cut += isl
+    else: ISL.append(isl)
+# then «убери торчащую хрень у меня из жопы»: the frame's poles and plates that hang below the pack body go too
+main = max(ISL, key=len); mz = min(v.co.z for v in main)
+for isl in ISL:
+    if isl is main: continue
+    xs = [v.co.x for v in isl]; ys = [v.co.y for v in isl]; zs = [v.co.z for v in isl]
+    d = sorted((max(xs) - min(xs), max(ys) - min(ys), max(zs) - min(zs)))
+    thin = d[1] < .04 and d[2] > .15          # a pole: thin across, long along
+    low = min(zs) < mz - .03                  # hangs below the pack body
+    if thin or low: cut += isl
+print("ISLANDS", len(ISL), "main bottom", round(mz, 3))
 _b0.ops.delete(bb, geom=cut, context="VERTS"); bb.to_mesh(G.data); bb.free(); print("CUT", len(cut), "verts")
 V = np.array([v.co[:] for v in G.data.vertices]); print("BAG0", V.min(0).round(3), V.max(0).round(3))
 # his back is +Y. find the suit's back surface over the bag's height and width, rest the pack 1 cm behind it
