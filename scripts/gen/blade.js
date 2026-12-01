@@ -39,15 +39,21 @@ export function geometry(ctx) {
     ctx.metalness(1); ctx.roughness(0.25);
     const rows = []; for (let i = 0; i <= 12; i++) { const u = i / 12, a = u * 1.25, y = 0.045 + Math.sin(a) * 0.13, z = -(1 - Math.cos(a)) * 0.11, w = 0.022 * (1 - u * u) + 0.0015; rows.push([y, z + w * 0.3, z - w]); }
     ctx.emissive(0.9, 0.55, 0.08); ctx.color(GOLD); blade(ctx, rows, 0.0045); ctx.emissive(null);
-    ctx.color(SILVER); tube(ctx, [[0, 0.045, 0.004], [0, 0.0, 0.012], [0, -0.05, 0.006], [0, -0.075, -0.005]], [[0.009, 0.016], [0.009, 0.017], [0.009, 0.016], [0.009, 0.013]], 10);
-    ctx.color("oklch(0.3 0.01 250)"); for (let i = 0; i < 3; i++) tube(ctx, [[-0.0095, 0.025 - i * 0.03, 0.01], [0.0095, 0.025 - i * 0.03, 0.01]], [[0.004, 0.004], [0.004, 0.004]], 8);
-    ctx.color(GOLD); const ring = []; for (let i = 0; i <= 18; i++) { const a = i / 18 * Math.PI * 2; ring.push([0, -0.105 + Math.cos(a) * 0.024, Math.sin(a) * 0.024]); } tube(ctx, ring, ring.map(() => [0.006, 0.006]), 8, false, false);
+    ctx.color(GOLD); tube(ctx, [[0, 0.04, 0.006], [0, 0.052, 0.006]], [[0.0105, 0.019], [0.0095, 0.017]], 10); // gold bolster
+    ctx.color(SILVER); tube(ctx, [[0, 0.045, 0.006], [0, 0.015, 0.012], [0, -0.025, 0.012], [0, -0.06, 0.004], [0, -0.082, -0.006]], [[0.009, 0.017], [0.009, 0.019], [0.009, 0.018], [0.009, 0.016], [0.0085, 0.012]], 10);
+    for (let i = 0; i < 3; i++) ball(ctx, [0, 0.022 - i * 0.027, -0.006], [0.0088, 0.009, 0.007], 8); // finger scallop ridges on the edge side
+    ctx.color("oklch(0.28 0.01 250)"); for (let i = 0; i < 3; i++) tube(ctx, [[-0.0096, 0.008 - i * 0.027, 0.014], [0.0096, 0.008 - i * 0.027, 0.014]], [[0.0035, 0.0035], [0.0035, 0.0035]], 8);
+    ctx.color(GOLD); const ring = []; for (let i = 0; i <= 20; i++) { const a = i / 20 * Math.PI * 2; ring.push([0, -0.104 + Math.cos(a) * 0.022, -0.008 + Math.sin(a) * 0.022]); } tube(ctx, ring, ring.map(() => [0.0065, 0.0065]), 8, false, false);
   } else { // ЛЕДЯНОЙ АРБИТР: a frosted crystal blade with a snowflake etch, silver open-frame handles set with blue stones
     ctx.metalness(0.3); ctx.roughness(0.08);
     const rows = []; for (let i = 0; i <= 10; i++) { const u = i / 10, y = 0.03 + u * 0.15, w = 0.019 * (1 - Math.pow(u, 2.4)) + 0.001, z = -u * u * 0.012; rows.push([y, z + 0.006, z - w]); }
     ctx.emissive(0.25, 0.5, 0.9); ctx.color(ICE); blade(ctx, rows, 0.004); ctx.emissive(null);
     ctx.metalness(1); ctx.roughness(0.3); ctx.color(SILVER);
-    for (const sx of [-1, 1]) { tube(ctx, [[sx * 0.005, 0.03, 0.002], [sx * 0.005, -0.04, 0.006], [sx * 0.005, -0.11, 0.0]], [[0.003, 0.011], [0.003, 0.012], [0.003, 0.01]], 8); }
-    ctx.color(ICE2); ctx.emissive(0.2, 0.4, 1.2); for (const y of [0.02, -0.105]) ball(ctx, [0, y, 0.003], [0.008, 0.008, 0.008], 8); ball(ctx, [0, -0.045, 0.004], [0.0085, 0.014, 0.0085], 8); ctx.emissive(null);
+    for (const sx of [-1, 1]) { const x = sx * 0.0055; // two skeletal handles: a top rail, a bottom rail, cross braces, an open frame between
+      tube(ctx, [[x, 0.03, 0.006], [x, -0.03, 0.012], [x, -0.09, 0.012], [x, -0.13, 0.004]], [[0.0028, 0.0035], [0.0028, 0.0035], [0.0028, 0.0035], [0.0028, 0.004]], 6);
+      tube(ctx, [[x, 0.03, -0.01], [x, -0.03, -0.012], [x, -0.09, -0.01], [x, -0.13, -0.004]], [[0.0028, 0.0035], [0.0028, 0.0035], [0.0028, 0.0035], [0.0028, 0.004]], 6);
+      for (const y of [0.025, -0.02, -0.065, -0.125]) tube(ctx, [[x, y, -0.011], [x, y, 0.012]], [[0.0026, 0.003], [0.0026, 0.003]], 6); }
+    ctx.color(ICE2); ctx.emissive(0.2, 0.4, 1.2); for (const y of [0.022, -0.125]) ball(ctx, [0, y, 0.0], [0.0085, 0.007, 0.007], 8); for (const y of [-0.042, -0.088]) ball(ctx, [0, y, 0.0], [0.004, 0.012, 0.008], 8); ctx.emissive(null);
+    ctx.color(SILVER); tube(ctx, [[0, -0.13, 0.004], [0, -0.142, 0.016], [0, -0.138, 0.026]], [[0.003, 0.003], [0.003, 0.003], [0.002, 0.002]], 6); // the latch
   }
 }
