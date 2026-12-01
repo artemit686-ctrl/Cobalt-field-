@@ -1165,7 +1165,7 @@ function placeMark(ctx, input) {
   }
   const d = Math.round(Math.hypot(at.x - ctx.self.feetPosition.x, at.z - ctx.self.feetPosition.z));
   s.mark = { at: now, foe, d, x: Math.round(at.x), z: Math.round(at.z) };
-  if (s.mortar && !m.strike && !inLobby(ctx)) callMortar(ctx, s, m, at); // МИНОМЁТ: this mark is the target
+  // МИНОМЁТ removed (creator 2026-12-01 «убрать миномёт из игры»): a mark is only a mark
 }
 function quickChat(ctx, d) {
   const s = ctx.self.state, now = ctx.now(), m = g(ctx);
@@ -1496,9 +1496,7 @@ export function update(ctx, dt) {
   if (inLobby(ctx) && now >= (m.mrAt ?? 0)) { m.mrAt = now + 300; const f = ctx.self.feetPosition, near = f.x > MR_BOOTH.x0 && f.x < MR_BOOTH.x1 && Math.abs(f.z - MR_BOOTH.z) < MR_BOOTH.half; if (!!s.nearMR !== near) s.nearMR = near; if (!near && s.mrMenu && !s.mrStay) s.mrMenu = null; }
   if (!inLobby(ctx) && s.menu === false) {
     if (now >= (m.stabChk ?? 0)) { m.stabChk = now + 200; const t = !s.dead && !s.downed ? behindOf(ctx, s) : null; if ((s.stabTarget ?? null) !== (t?.id ?? null)) s.stabTarget = t?.id ?? null; }
-    const lvl = Math.floor((s.streak ?? 0) / C.mortar.streak); // every 3 kills without dying arm it once
-    if (lvl > (s.mortarLvl ?? 0)) { s.mortarLvl = lvl; if (!s.mortar) { s.mortar = true; ctx.emit("playSound", { clip: MARK_SND, position: ctx.self.feetPosition, volume: 0.8, pitch: 0.6 }, { audience: { player: ctx.self.id } }); } }
-    else if (lvl < (s.mortarLvl ?? 0)) s.mortarLvl = lvl; // the streak broke on a death
+    if (s.mortar) s.mortar = false; // МИНОМЁТ removed (creator 2026-12-01): a streak arms nothing
     if (now < (m.stabShow ?? 0)) { m.stabHid = true; for (const id of [m.gunId, m.armT]) { const o = id && ctx.getObject(id); if (o && o.visible !== false) o.visible = false; } knifeView(ctx, m, now); }
     else if (m.stabHid) { m.stabHid = false; for (const id of [m.gunId, m.armT]) { const o = id && ctx.getObject(id); if (o) o.visible = true; } if (m.knifeId) { if (ctx.getObject(m.knifeId)) ctx.destroy(m.knifeId); m.knifeId = null; } }
   } else if (s.stabTarget) s.stabTarget = null;
@@ -1703,7 +1701,7 @@ export function update(ctx, dt) {
   // the scope: once the eye is down the tube, the rifle leaves the picture and the HUD draws the glass
   const scoped = SCOPED(s.weapon) && m.adsOn && m.ads > 0.85 && !s.reloading;
   if (!!s.scoped !== scoped) s.scoped = scoped;
-  if (!s.downed && s.hp < C.hp && now - (s.hitAt ?? 0) > C.regenDelayMs && now - (m.regenAt ?? 0) > 250) { m.regenAt = now; s.hp = Math.min(C.hp, s.hp + C.regenPerSec / 4); }
+  // no self-healing (creator 2026-12-01 «убрать самолечение, лечение только аптечками»): health comes back only from a medkit or a respawn
   // hurt: a pulse that rises as you bleed
   const hurt = Math.max(0, (70 - s.hp) / 70) * 0.32 + (now - (s.hitAt ?? -1e9) < 220 ? 0.14 : 0);
   if (Math.abs((m.vig ?? 0) - hurt) > 0.01) { m.vig = hurt; ctx.self.vignette = hurt; }

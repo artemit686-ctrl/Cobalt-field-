@@ -12,8 +12,8 @@ reloadMs: 2200
 killcamMs: 3000   # her pick (2026-11-29): the replay of your death adds 3 s before you stand up
 respawnMs: 3000    # her pick (2026-11-29): 3 s of death cam, the thrown body and the red fading to dark, then back on your feet
 hp: 100
-regenDelayMs: 5000
-regenPerSec: 20
+regenDelayMs: 5000 # unused: self-healing removed 2026-12-01, medkits only
+regenPerSec: 0
 crouchSpeed: 0.45
 adsSpeed: 0.55
 sniper:            # the creator's sniper rifle, a Mosin's bolt (her picks, 2026-11-28)
