@@ -1,0 +1,12 @@
+# spawn-scene v2 yaml x-1z1
+n-contSh:
+  castShadow: true
+  feetPosition: {x: -96, y: 1, z: 74}
+  id: n-contSh
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: container, paint: oklch(0.45 0.08 150)}, script: scripts/gen/nerpa-props.js}
+  receiveShadow: true
+  rotation: {pitch: 0, roll: 0, yaw: 90}
+  tags: [nerpa]
+  visibleRange: {max: 130}

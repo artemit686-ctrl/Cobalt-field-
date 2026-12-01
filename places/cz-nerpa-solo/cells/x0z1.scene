@@ -1,0 +1,121 @@
+# spawn-scene v2 yaml x0z1
+n-boat1:
+  castShadow: false
+  feetPosition: {x: -60, y: 1, z: 74}
+  id: n-boat1
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {L: 6, kind: boat}, script: scripts/gen/nerpa-props.js}
+  receiveShadow: true
+  rotation: {pitch: 0, roll: 0, yaw: 10}
+  tags: [nerpa]
+  visibleRange: {max: 110}
+n-boat3:
+  castShadow: false
+  feetPosition: {x: -24, y: 1, z: 76}
+  id: n-boat3
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {L: 6, kind: boat}, script: scripts/gen/nerpa-props.js}
+  receiveShadow: true
+  rotation: {pitch: 0, roll: 0, yaw: 95}
+  tags: [nerpa]
+  visibleRange: {max: 110}
+n-jetty1:
+  castShadow: false
+  feetPosition: {x: -15, y: 0.1, z: 80}
+  id: n-jetty1
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {L: 30, kind: jetty}, script: scripts/gen/nerpa-plant.js}
+  receiveShadow: true
+  rotation: {pitch: 0, roll: 0, yaw: 0}
+  tags: [nerpa]
+  visibleRange: {max: 160}
+n-jetty2:
+  castShadow: false
+  feetPosition: {x: 48, y: 0.1, z: 80}
+  id: n-jetty2
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {L: 24, kind: jetty}, script: scripts/gen/nerpa-plant.js}
+  receiveShadow: true
+  rotation: {pitch: 0, roll: 0, yaw: -8}
+  tags: [nerpa]
+  visibleRange: {max: 160}
+n-net2:
+  castShadow: false
+  feetPosition: {x: -2, y: 1, z: 70}
+  id: n-net2
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {L: 6, kind: netrack}, script: scripts/gen/nerpa-props.js}
+  receiveShadow: true
+  rotation: {pitch: 0, roll: 0, yaw: 90}
+  tags: [nerpa]
+  visibleRange: {max: 100}
+n-palSh:
+  castShadow: false
+  feetPosition: {x: 16, y: 1, z: 70}
+  id: n-palSh
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: pallets, n: 4}, script: scripts/gen/nerpa-props.js}
+  receiveShadow: true
+  rotation: {pitch: 0, roll: 0, yaw: 0}
+  tags: [nerpa]
+  visibleRange: {max: 90}
+n-sbSh1:
+  castShadow: false
+  feetPosition: {x: -8, y: 1, z: 78}
+  id: n-sbSh1
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {L: 5, kind: sandbags}, script: scripts/gen/nerpa-props.js}
+  receiveShadow: true
+  rotation: {pitch: 0, roll: 0, yaw: 180}
+  tags: [nerpa]
+  visibleRange: {max: 120}
+n-shedA:
+  castShadow: true
+  feetPosition: {x: -40, y: 1, z: 64}
+  id: n-shedA
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: shed, seed: 2}, script: scripts/gen/nerpa-house.js}
+  receiveShadow: true
+  rotation: {pitch: 0, roll: 0, yaw: 180}
+  tags: [nerpa]
+  visibleRange: {max: 180}
+n-shedB:
+  castShadow: true
+  feetPosition: {x: 30, y: 1, z: 64}
+  id: n-shedB
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: shed, seed: 5}, script: scripts/gen/nerpa-house.js}
+  receiveShadow: true
+  rotation: {pitch: 0, roll: 0, yaw: 180}
+  tags: [nerpa]
+  visibleRange: {max: 180}
+n-trawler:
+  castShadow: true
+  feetPosition: {x: 8, y: 0.851017154776888, z: 95}
+  id: n-trawler
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: trawler}, script: scripts/gen/nerpa-plant.js}
+  receiveShadow: true
+  rotation: {pitch: 0, roll: 0, yaw: 15}
+  tags: [nerpa]
+  visibleRange: {max: 240}
+nl-shcrate8:
+  overrides:
+    feetPosition: {x: 7.93, y: 4.05, z: 90.88}
+    rotation: {pitch: 0, roll: 0, yaw: 15}
+  template: templates/mr-loot.js#crate
+nl-shweaponbox7:
+  overrides:
+    feetPosition: {x: 8.91, y: 4.05, z: 98.38}
+    rotation: {pitch: 0, roll: 0, yaw: 105}
+  template: templates/mr-loot.js#weaponbox

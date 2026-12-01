@@ -32,6 +32,17 @@ n-bar3:
   rotation: {pitch: 0, roll: 0, yaw: 0}
   tags: [nerpa]
   visibleRange: {max: 90}
+n-barSh:
+  castShadow: false
+  feetPosition: {x: -56, y: 1, z: 58}
+  id: n-barSh
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: barrels, n: 5}, script: scripts/gen/nerpa-props.js}
+  receiveShadow: true
+  rotation: {pitch: 0, roll: 0, yaw: 0}
+  tags: [nerpa]
+  visibleRange: {max: 90}
 n-barSq:
   castShadow: true
   feetPosition: {x: -54, y: 2, z: 4}
@@ -43,6 +54,17 @@ n-barSq:
   rotation: {pitch: 0, roll: 0, yaw: 0}
   tags: [nerpa]
   visibleRange: {max: 180}
+n-boat2:
+  castShadow: false
+  feetPosition: {x: 8, y: 1, z: 60}
+  id: n-boat2
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {L: 5, kind: boat}, script: scripts/gen/nerpa-props.js}
+  receiveShadow: true
+  rotation: {pitch: 0, roll: 0, yaw: -80}
+  tags: [nerpa]
+  visibleRange: {max: 110}
 n-busS:
   castShadow: false
   feetPosition: {x: -46, y: 2, z: -14}
@@ -142,6 +164,17 @@ n-hall:
   rotation: {pitch: 0, roll: 0, yaw: 0}
   tags: [nerpa]
   visibleRange: {max: 260}
+n-izS:
+  castShadow: true
+  feetPosition: {x: 62, y: 1, z: 60}
+  id: n-izS
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: izba, seed: 6}, script: scripts/gen/nerpa-house.js}
+  receiveShadow: true
+  rotation: {pitch: 0, roll: 0, yaw: 0}
+  tags: [nerpa]
+  visibleRange: {max: 160}
 n-lamp1:
   castShadow: false
   feetPosition: {x: -30, y: 1, z: -6}
@@ -179,6 +212,17 @@ n-lhall:
   feetPosition: {x: 0, y: 7, z: -12}
   id: n-lhall
   light: {color: "#cfd8e6", distance: 22, intensity: 2.2, kind: point, shadow: {enabled: false}}
+n-net1:
+  castShadow: false
+  feetPosition: {x: -22, y: 1, z: 58}
+  id: n-net1
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {L: 9, kind: netrack}, script: scripts/gen/nerpa-props.js}
+  receiveShadow: true
+  rotation: {pitch: 0, roll: 0, yaw: 0}
+  tags: [nerpa]
+  visibleRange: {max: 100}
 n-pal1:
   castShadow: false
   feetPosition: {x: -4, y: 1, z: 16}
@@ -256,6 +300,17 @@ n-sbS2:
   rotation: {pitch: 0, roll: 0, yaw: 90}
   tags: [nerpa]
   visibleRange: {max: 120}
+n-sbSh2:
+  castShadow: false
+  feetPosition: {x: 40, y: 1, z: 52}
+  id: n-sbSh2
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {L: 5, kind: sandbags}, script: scripts/gen/nerpa-props.js}
+  receiveShadow: true
+  rotation: {pitch: 0, roll: 0, yaw: 0}
+  tags: [nerpa]
+  visibleRange: {max: 120}
 n-truck1:
   castShadow: true
   feetPosition: {x: -26, y: 1, z: -22}
@@ -287,6 +342,17 @@ n-uaz1:
   primitive: {kind: scripted, params: {kind: uaz}, script: scripts/gen/nerpa-props.js}
   receiveShadow: true
   rotation: {pitch: 0, roll: 0, yaw: 70}
+  tags: [nerpa]
+  visibleRange: {max: 120}
+n-uazSh:
+  castShadow: true
+  feetPosition: {x: -30, y: 1, z: 52}
+  id: n-uazSh
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: uaz}, script: scripts/gen/nerpa-props.js}
+  receiveShadow: true
+  rotation: {pitch: 0, roll: 0, yaw: 95}
   tags: [nerpa]
   visibleRange: {max: 120}
 n-woodS:
@@ -355,6 +421,31 @@ nl-safe6-0:
     feetPosition: {x: 13, y: 4.6, z: -5}
     rotation: {pitch: 0, roll: 0, yaw: 180}
   template: templates/mr-loot.js#safe
+nl-shcabinet2:
+  overrides:
+    feetPosition: {x: 27, y: 1.15, z: 61.4}
+    rotation: {pitch: 0, roll: 0, yaw: 360}
+  template: templates/mr-loot.js#cabinet
+nl-shcrate0:
+  overrides:
+    feetPosition: {x: -43, y: 1.15, z: 61.5}
+    rotation: {pitch: 0, roll: 0, yaw: 180}
+  template: templates/mr-loot.js#crate
+nl-shcrate1:
+  overrides:
+    feetPosition: {x: -40, y: 3.4, z: 61.2}
+    rotation: {pitch: 0, roll: 0, yaw: 180}
+  template: templates/mr-loot.js#crate
+nl-shcrate3:
+  overrides:
+    feetPosition: {x: 30, y: 3.4, z: 61.2}
+    rotation: {pitch: 0, roll: 0, yaw: 180}
+  template: templates/mr-loot.js#crate
+nl-shcrate6:
+  overrides:
+    feetPosition: {x: 63.5, y: 1.6, z: 60.9}
+    rotation: {pitch: 0, roll: 0, yaw: 0}
+  template: templates/mr-loot.js#crate
 nl-sqcabinet14:
   overrides:
     feetPosition: {x: -58, y: 5.5, z: 6}

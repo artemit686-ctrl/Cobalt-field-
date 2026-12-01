@@ -1,0 +1,97 @@
+# spawn-scene v2 yaml x1z1
+n-boatC:
+  castShadow: false
+  feetPosition: {x: 100, y: 4, z: 96}
+  id: n-boatC
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {L: 5, kind: boat}, script: scripts/gen/nerpa-props.js}
+  receiveShadow: true
+  rotation: {pitch: 0, roll: 0, yaw: 30}
+  tags: [nerpa]
+  visibleRange: {max: 110}
+n-keeper:
+  castShadow: true
+  feetPosition: {x: 110, y: 4, z: 104}
+  id: n-keeper
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {keeper: true, kind: izba, seed: 9}, script: scripts/gen/nerpa-house.js}
+  receiveShadow: true
+  rotation: {pitch: 0, roll: 0, yaw: 180}
+  tags: [nerpa]
+  visibleRange: {max: 160}
+n-light:
+  castShadow: true
+  feetPosition: {x: 132, y: 4, z: 130}
+  id: n-light
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: lighthouse}, script: scripts/gen/nerpa-plant.js}
+  receiveShadow: true
+  rotation: {pitch: 0, roll: 0, yaw: 0}
+  tags: [nerpa]
+  visibleRange: {max: 400}
+n-llantern:
+  feetPosition: {x: 132, y: 17, z: 130}
+  id: n-llantern
+  light: {color: "#ffe2b0", distance: 28, intensity: 6, kind: point, shadow: {enabled: false}}
+n-net3:
+  castShadow: false
+  feetPosition: {x: 70, y: 1, z: 72}
+  id: n-net3
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {L: 9, kind: netrack}, script: scripts/gen/nerpa-props.js}
+  receiveShadow: true
+  rotation: {pitch: 0, roll: 0, yaw: 0}
+  tags: [nerpa]
+  visibleRange: {max: 100}
+n-picC:
+  castShadow: false
+  feetPosition: {x: 102, y: 4, z: 112}
+  id: n-picC
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {L: 14, kind: picket, paint: oklch(0.62 0.1 30)}, script: scripts/gen/nerpa-props.js}
+  receiveShadow: true
+  rotation: {pitch: 0, roll: 0, yaw: 0}
+  tags: [nerpa]
+  visibleRange: {max: 120}
+n-sbC:
+  castShadow: false
+  feetPosition: {x: 124, y: 4, z: 124}
+  id: n-sbC
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {L: 5, kind: sandbags}, script: scripts/gen/nerpa-props.js}
+  receiveShadow: true
+  rotation: {pitch: 0, roll: 0, yaw: 90}
+  tags: [nerpa]
+  visibleRange: {max: 120}
+n-woodC:
+  castShadow: false
+  feetPosition: {x: 117, y: 4, z: 100}
+  id: n-woodC
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {L: 3, kind: woodpile}, script: scripts/gen/nerpa-props.js}
+  receiveShadow: true
+  rotation: {pitch: 0, roll: 0, yaw: 0}
+  tags: [nerpa]
+  visibleRange: {max: 90}
+nl-shcrate11:
+  overrides:
+    feetPosition: {x: 108.5, y: 4.6, z: 103.1}
+    rotation: {pitch: 0, roll: 0, yaw: 180}
+  template: templates/mr-loot.js#crate
+nl-shmedbox9:
+  overrides:
+    feetPosition: {x: 133, y: 4.3, z: 129}
+    rotation: {pitch: 0, roll: 0, yaw: 0}
+  template: templates/mr-loot.js#medbox
+nl-shsafe10:
+  overrides:
+    feetPosition: {x: 132.9, y: 7.4, z: 131.2}
+    rotation: {pitch: 0, roll: 0, yaw: 180}
+  template: templates/mr-loot.js#safe

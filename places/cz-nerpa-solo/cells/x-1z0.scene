@@ -1,4 +1,15 @@
 # spawn-scene v2 yaml x-1z0
+n-barC:
+  castShadow: true
+  feetPosition: {x: -80, y: 1, z: 62}
+  id: n-barC
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: barrack, seed: 8}, script: scripts/gen/nerpa-house.js}
+  receiveShadow: true
+  rotation: {pitch: 0, roll: 0, yaw: 0}
+  tags: [nerpa]
+  visibleRange: {max: 180}
 n-barS:
   castShadow: false
   feetPosition: {x: -95, y: 2, z: -36}
@@ -17,6 +28,17 @@ n-fenS:
   material: {pbr: true}
   physics: static
   primitive: {kind: scripted, params: {L: 28, gap: 20, kind: fence, seed: 11}, script: scripts/gen/nerpa-props.js}
+  receiveShadow: true
+  rotation: {pitch: 0, roll: 0, yaw: 0}
+  tags: [nerpa]
+  visibleRange: {max: 120}
+n-fenSh:
+  castShadow: false
+  feetPosition: {x: -110, y: 1, z: 52}
+  id: n-fenSh
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {L: 22, gap: 9, kind: fence, seed: 13}, script: scripts/gen/nerpa-props.js}
   receiveShadow: true
   rotation: {pitch: 0, roll: 0, yaw: 0}
   tags: [nerpa]
@@ -136,6 +158,16 @@ n-uazS:
   rotation: {pitch: 0, roll: 0, yaw: 15}
   tags: [nerpa]
   visibleRange: {max: 120}
+nl-shcrate4:
+  overrides:
+    feetPosition: {x: -84, y: 1.5, z: 63.5}
+    rotation: {pitch: 0, roll: 0, yaw: 0}
+  template: templates/mr-loot.js#crate
+nl-shmedbox5:
+  overrides:
+    feetPosition: {x: -76, y: 4.5, z: 60}
+    rotation: {pitch: 0, roll: 0, yaw: 0}
+  template: templates/mr-loot.js#medbox
 nl-sqcabinet1:
   overrides:
     feetPosition: {x: -67, y: 2.6, z: -24.7}
