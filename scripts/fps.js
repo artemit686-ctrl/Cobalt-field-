@@ -280,6 +280,15 @@ function bladeHold(ctx, m, s) {
   m.bladeId = null; m.bladeK = k; if (!k) return;
   m.bladeId = ctx.spawn({ parent: ctx.self.id, attachment: { bone: "RightHand" }, feetPosition: { x: -0.04, y: 0.11, z: 0.02 }, rotation: { pitch: -90, yaw: 0, roll: 0 }, scope: "session", primitive: { kind: "scripted", script: "scripts/gen/blade.js", params: { kind: k } } });
 }
+// creator 2026-12-01 «чтобы холодное оружие показывалось сбоку на поясе»: the owned blade hangs on the left hip, grip forward, while it is not in the hand
+const BELT = { x: 0.17, y: 0.02, z: 0.03, pitch: 155, yaw: 0, roll: -8 }; // her pick: Hips bone frame, blade down and back along the thigh
+function beltBlade(ctx, m, s) {
+  const k = (isRaid(ctx) || isHub(ctx)) && !s.dead && !(isRaid(ctx) && s.holstered) && ROYALE.blades?.[s.mr?.blade] ? s.mr.blade : null;
+  if (k === (m.beltK ?? null) && (!k || (m.beltId && ctx.getObject(m.beltId)))) return;
+  if (m.beltId && ctx.getObject(m.beltId)) ctx.destroy(m.beltId);
+  m.beltId = null; m.beltK = k; if (!k) return;
+  m.beltId = ctx.spawn({ parent: ctx.self.id, attachment: { bone: "Hips" }, feetPosition: { x: BELT.x, y: BELT.y, z: BELT.z }, rotation: { pitch: BELT.pitch, yaw: BELT.yaw, roll: BELT.roll }, scope: "session", primitive: { kind: "scripted", script: "scripts/gen/blade.js", params: { kind: k } } });
+}
 function knifeSwing(ctx, input) {
   const s = ctx.self.state, m = g(ctx), now = ctx.now();
   if (now < (m.knifeAt ?? 0)) return;
@@ -1618,6 +1627,7 @@ export function update(ctx, dt) {
     if (filming) return;
   }
   bladeHold(ctx, m, s);
+  beltBlade(ctx, m, s);
   { const hid = !!s.holstered; if (hid || m.holsterHid) { for (const id of [m.gunId, m.armT, m.handId, m.magId, m.rArmId]) { const o = id && ctx.getObject(id); if (o && o.visible === hid) o.visible = !hid; } m.holsterHid = hid; } // УБРАНО: the first-person gun and arms put away too
   }
   { // CONFLICT ZONE: third person in the raid: the eye's rifle and arms go, the soldier's own rifle shows in his hands
