@@ -274,6 +274,13 @@ function bladeHold(ctx, m, s) {
   const k = isRaid(ctx) && s.holstered && s.bladeOut && !s.dead && ROYALE.blades?.[s.mr?.blade] ? s.mr.blade : null; // creator 2026-12-01: only the МЕЧ button draws it
   const now = ctx.now();
   if (m.bladeAnimEnd && now >= m.bladeAnimEnd) { m.bladeAnimEnd = null; ctx.self.anim.blade = null; } // a slash, a draw or a sheathe ends and the hands fall back
+  { // creator 2026-12-01 «нету анимации стойки с мечом»: blade in hand = its own stance; standing, the end of the draw held (sword ready); moving, the pack's run with sword
+    const v = ctx.self.velocity ?? {}, sp = Math.hypot(v.x ?? 0, v.z ?? 0);
+    const want = k && !s.prone && !m.bladeAnimEnd ? (sp > 1.2 ? "run" : "idle") : null;
+    if (want !== (m.bladeStance ?? null)) { m.bladeStance = want;
+      ctx.self.anim.bladeStance = want === "run" ? { clip: "cdn/clip-run-with-sword-44cd2dcd.glb", loop: "loop", speed: Math.min(1.3, sp / 4.5), weight: 5, blend: "override", blendIn: 0.15 }
+        : want === "idle" ? { clip: BLADE_CLIP.draw.clip, loop: "once", time: 1.42, speed: 0, weight: 5, blend: "override", blendIn: 0.15, mask: { from: "Spine" } } : null; }
+  }
   if (k === (m.bladeK ?? null)) return;
   if (!s.dead) { const T = k ? BLADE_CLIP.draw : BLADE_CLIP.sheathe; ctx.self.anim.blade = { clip: T.clip, loop: "once", time: T.from, speed: T.speed, weight: 4, blend: "override", blendIn: 0.08, mask: { from: "Spine" } }; m.bladeAnimEnd = now + T.ms; }
   if (m.bladeId && ctx.getObject(m.bladeId)) ctx.destroy(m.bladeId);
@@ -1587,7 +1594,7 @@ export function update(ctx, dt) {
   if (m.swapPend && now >= m.swapPend.at) applySwap(ctx);
   if (m.reachUntil && now >= m.reachUntil) { m.reachUntil = null; ctx.self.anim.swapReach = null; }
   if (s.holstered && (s.dead || inLobby(ctx) || isHub(ctx))) s.holstered = false;
-  { const want = !!s.holstered && !s.dead && !s.prone; if (want !== !!m.holsterArms) { m.holsterArms = want; ctx.self.anim.holsterArms = want ? { clip: "cdn/clip-idle-loop.glb", loop: "loop", weight: 3, blendIn: 0.25, mask: { from: "Spine" } } : null; } } // УБРАНО: arms hang at the sides, the bunker's calm stand above the gait
+  { const want = !!s.holstered && !s.bladeOut && !s.dead && !s.prone; if (want !== !!m.holsterArms) { m.holsterArms = want; ctx.self.anim.holsterArms = want ? { clip: "cdn/clip-idle-loop.glb", loop: "loop", weight: 3, blendIn: 0.25, mask: { from: "Spine" } } : null; } } // УБРАНО: arms hang at the sides, the bunker's calm stand above the gait
   if (s.tpose === "hold" && !s.holstered && !inLobby(ctx) && !isHub(ctx)) { // БОЕВАЯ СТОЙКА ИЗ ПАКА (only in a fight: the metro stays unarmed, the bunker keeps its menu stance): idle, walk, run, back, strafes, jump, reload and fire from the creator's pack; body faces the camera
     const tg = ctx.getObject(ctx.self.id + "/gun");
     if (m.holdPosed !== "sp3") { m.holdPosed = "sp3"; ctx.self.bones = {}; m.lookShown = null; /* the old stance's leftovers (Hips −14°, Spine2 +12°, hands pulled to the gun) turned him sideways on top of the pack clip: cleared (creator 2026-11-30 «боком не стоял») */ m.spBase = null; m.fbxFiring = false; m.spRel = false;
