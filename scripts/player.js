@@ -26,13 +26,27 @@ function padEdit(ctx, d) {
 export function onInput(ctx, input) {
   const s = ctx.self.state
   if (input.pressed.pad && input.actionData?.pad) padEdit(ctx, input.actionData.pad)
-  if (s.menu !== false) { walkOf(ctx).moveIntent = { x: 0, z: 0 }; return } // the main menu holds the body still
+  if (s.menu !== false) { const w0 = walkOf(ctx); w0.moveIntent = { x: 0, z: 0 }; if (w0.auto || s.autoRun) { w0.auto = false; s.autoRun = false } return } // the main menu holds the body still
   if (s.flying) s.flying = false // flight removed (creator, 2026-11-28)
   const facingSin = input.axes.aimYawSin ?? 0, facingCos = input.axes.aimYawCos ?? 1
-  const moveX = input.axes.moveX ?? 0, moveZ = input.axes.moveZ ?? 0
+  let moveX = input.axes.moveX ?? 0, moveZ = input.axes.moveZ ?? 0
+  const touch = input.axes.touchActive === 1, w = walkOf(ctx)
+  { // АВТОБЕГ (creator 2026-12-01 «если провести дальше пальцем, то джойстик закрепится»): the stick held all the way forward for 0.7 s locks a run;
+    // let go and he keeps running; touch the stick again, aim, fire, crouch, lie down or press the lock to stop. Fights only, not the metro or the bunker
+    const pid = ctx.place.mintedFrom ?? ctx.place.id, ok = touch && !s.dead && !s.ads && pid !== 'lobby' && pid !== 'royale-hub'
+    const m0 = Math.hypot(moveX, moveZ), full = moveZ > 0.9 && Math.abs(moveX) < 0.35, now = ctx.now()
+    if (!w.auto) {
+      if (ok && full) { w.armAt ??= now; if (!s.autoArm) s.autoArm = true; if (now - w.armAt > 700) { w.auto = true; w.autoRel = false; w.armAt = null; s.autoArm = false; s.autoRun = true; ctx.emit('playSound', { clip: 'cdn/moodboard-realistic-gritty/sfx-tactical-gear-buckle-click-short.mp3', position: ctx.self.feetPosition, volume: 0.5 }, { audience: { player: ctx.self.id } }) } }
+      else if (w.armAt != null || s.autoArm) { w.armAt = null; s.autoArm = false }
+    } else {
+      if (m0 < 0.15) w.autoRel = true
+      const stop = !ok || input.pressed.autorun || input.held.fire || input.held.aim || input.pressed.crouch || input.pressed.prone || s.crouch || s.prone || (w.autoRel && m0 > 0.2)
+      if (stop) { w.auto = false; s.autoRun = false }
+      else { moveX = 0; moveZ = 1; w.sprintT = true }
+    }
+  }
   const mag = Math.hypot(moveX, moveZ), nx = mag > 1 ? moveX / mag : moveX, nz = mag > 1 ? moveZ / mag : moveZ
   // sprint: Shift held, the БЕГ button (a toggle) or the stick pushed all the way; forward only, no aim, no fire
-  const touch = input.axes.touchActive === 1, w = walkOf(ctx)
   if (input.pressed.sprint && touch) w.sprintT = !w.sprintT
   const fwd = moveZ > 0.45 && Math.abs(moveX) < 0.8
   if (!fwd || input.held.fire || input.held.aim || s.ads || s.dead) w.sprintT = false

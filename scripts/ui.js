@@ -304,7 +304,14 @@ function directorHud(ctx, P, now) {
   if (P.phase === "ending" || P.phase === "over") h += `<div style="position:absolute;left:0;right:0;top:34%;text-align:center"><div style="display:inline-block;background:#0b0d10e6;border-top:3px solid ${P.winner === "red" ? RD : BL};border-bottom:3px solid ${P.winner === "red" ? RD : BL};padding:14px 46px;font-size:36px;font-weight:900;letter-spacing:3px">${P.phase === "over" ? "МАТЧ" : "РАУНД"} · ${nm(P.winner ?? (w.blue >= w.red ? "blue" : "red"))}</div></div>`;
   return h + `</div>`;
 }
-export default function render(ctx, player) { return deemoji(SKIN + renderHud(ctx, player) + mrSplash(player.state ?? {}, ctx.now())); } // CONFLICT ZONE: the launch screen rides over everything
+function autoRunBadge(s) { // АВТОБЕГ (creator 2026-12-01): over the stick, a lock that fills while the stick is held forward, then locks; a tap on it stops the run
+  if (s.dead || !(s.autoRun || s.autoArm)) return "";
+  const on = !!s.autoRun;
+  return `<style>@keyframes arFill{from{height:0}to{height:100%}}@keyframes arPulse{50%{box-shadow:0 0 14px #ffd27acc}}</style><button ${on ? `data-interactive onclick="sendAction('autorun')"` : ""} style="pointer-events:${on ? "auto" : "none"};touch-action:manipulation;position:absolute;left:min(118px,11vw);bottom:min(300px,46vh);transform:translateX(-50%);width:60px;height:60px;border-radius:50%;border:2px solid ${on ? "#ffd27a" : "#e8dcc4aa"};background:#120f0ad9;color:#f3ead8;font-family:inherit;padding:0;overflow:hidden;${on ? "animation:arPulse 1.4s infinite" : ""}">
+    ${on ? "" : `<div style="position:absolute;left:0;right:0;bottom:0;background:#ffd27a55;animation:arFill .7s linear forwards"></div>`}
+    <div style="position:relative;font-size:20px;line-height:1">${on ? "🔒" : "🔓"}</div><div style="position:relative;font-size:8px;font-weight:900;letter-spacing:1px;margin-top:2px">${on ? "АВТОБЕГ" : "ДЕРЖИ"}</div></button>`;
+}
+export default function render(ctx, player) { return deemoji(SKIN + renderHud(ctx, player) + autoRunBadge(player.state ?? {}) + mrSplash(player.state ?? {}, ctx.now())); } // CONFLICT ZONE: the launch screen rides over everything
 // the creator's diagnostic panel: FPS, frame, draws, triangles, objects, script time
 function fpsPanel(ctx, at) {
   const V = ctx.view ?? {}, f = Math.round(V.fps ?? 0), col = f >= 50 ? "#7ee08a" : f >= 30 ? "#f0d36a" : "#ff7a6a"; // the creator's diagnostic panel (2026-11-29): this screen's own numbers, read once a second by the engine

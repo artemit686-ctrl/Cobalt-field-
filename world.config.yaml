@@ -36,6 +36,9 @@ inputs:
       keys:
         - shift
     pad: {}
+    autorun:
+      touch:
+        button: false
     pet:
       keys:
         - f
