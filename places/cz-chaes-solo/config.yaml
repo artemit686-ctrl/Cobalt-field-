@@ -22,7 +22,7 @@ terrain:
 atmosphere:
   timeOfDay: 16.2
   sky: { kind: realistic, model: hosek }
-  clouds: { enabled: true, density: 0.75, speed: 3, color: "#8f948f" }
+  clouds: { enabled: true, density: 0.9, opacity: 0.9, speed: 3, color: "#9a9d9e", shadow: 1 }
   sun: { light: { color: "#ffd2a0", intensity: 1.5 } }
   ambient: { light: { color: "#a8ae9e", intensity: 1.0 } }
   hemisphere: { skyColor: "#a3aa98", groundColor: "#4d4636", intensity: 1.0 }
