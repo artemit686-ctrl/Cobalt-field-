@@ -300,17 +300,19 @@ def helmet(lvl):
     MR = mat("hw_rubber", "rubber", "#141414", .7, 0, .05); MM = mat("hw_metal", "shell", "#3a3b3d", .45, .8, .03)
     ML = mat("hw_lens", "shell", "#20272a" if lvl == 5 else "#2c2410", .08, .5, .02); MP = mat(f"a{lvl}_pouch", "canvas", "#5c5a3e" if lvl == 4 else "#6c675a", .88)
     parts = []
-    AS = list(np.arange(-180, 180, 9)); ES = list(np.linspace(-62, 88, 26))
-    R = fill([[ray_in(bH, HEADC, hdir(a, e), .4) for a in AS] for e in ES]); R = smooth_up(R, 3)
+    AS = list(np.arange(-180, 180, 6)); NE = 22
     def emin(a):
-        a = abs(a); t = min(1, max(0, (a - 40) / 45))
+        a = abs(((a + 180) % 360) - 180); t = min(1, max(0, (a - 40) / 45)); t = t * t * (3 - 2 * t)
         f, s, b = (8, -50, -48) if lvl == 4 else (16, -4, -16)
-        return f + (s - f) * t if a < 85 else s + (b - s) * min(1, (a - 85) / 60)
+        if a < 85: return f + (s - f) * t
+        u = min(1, (a - 85) / 60); u = u * u * (3 - 2 * u); return s + (b - s) * u
+    EG = [[emin(a) + (88 - emin(a)) * i / (NE - 1) for a in AS] for i in range(NE)]
+    R = fill([[ray_in(bH, HEADC, hdir(a, EG[i][j]), .4) for j, a in enumerate(AS)] for i in range(NE)]); R = smooth_up(R, 3)
     off = .03 if lvl == 4 else .024
-    P_ = Part("shell"); P = [[HEADC + hdir(a, e) * (R[i][j] + off) for j, a in enumerate(AS)] for i, e in enumerate(ES)]
-    # dome cap: rows of the top converge; drop the very top ring's degenerate cells by keeping all (e ≤ 88)
-    grid(P, lambda i, j: ES[i] >= emin(AS[j] + 4.5) - 1e-6, MSH, True)
+    P_ = Part("shell"); P = [[HEADC + hdir(a, EG[i][j]) * (R[i][j] + off) for j, a in enumerate(AS)] for i in range(NE)]
+    grid(P, lambda i, j: True, MSH, True)
     o = finish(P_); outward_fix(o, lambda c: HEADC); solid(o, .012 if lvl == 4 else .01); parts.append(o)
+    ES = [88]
     P_ = Part("cap")                                             # closes the crown
     top = [HEADC + hdir(a, 88) * (R[-1][j] + off + (.012 if lvl == 4 else .01)) for j, a in enumerate(AS)]
     bm = P_.bm; vs = [bm.verts.new(p) for p in top]; f = bm.faces.new(vs[::-1] if lvl else vs); f.material_index = P_.mi(MSH)
