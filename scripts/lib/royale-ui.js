@@ -126,7 +126,7 @@ export function mrRaidHud(ctx, s, now, me) {
   const r = s.raid; if (!r?.at) return "";
   const left = Math.max(0, Math.ceil((r.ends - now) / 1000)), open = now >= r.opens, mm = String(Math.floor(left / 60)).padStart(2, "0"), ss = String(left % 60).padStart(2, "0");
   let h = `<div style="position:absolute;top:8px;left:50%;transform:translateX(-50%);text-align:center;pointer-events:none;background:#0d0c0acc;border:1px solid ${LINE};padding:3px 14px;border-radius:3px">
-    <div style="font-size:10px;letter-spacing:4px;color:${DIM}">СТАРАЯ ЗОНА БЛОКАДЫ</div><div style="font-size:22px;font-weight:900;letter-spacing:2px;color:${left < 120 ? "#e0503a" : INK}">${mm}:${ss}</div></div>`;
+    <div style="font-size:10px;letter-spacing:4px;color:${DIM}">${(ZONES[r.zone] ?? ZONES.blockade).name}</div><div style="font-size:22px;font-weight:900;letter-spacing:2px;color:${left < 120 ? "#e0503a" : INK}">${mm}:${ss}</div></div>`;
   // exits: name, how far, open or not
   const f = me ?? { x: 0, z: 0 };
   h += `<div style="position:absolute;top:62px;right:14px;pointer-events:none;background:#0d0c0acc;border:1px solid ${LINE};padding:5px 9px;border-radius:3px;font-size:11px;min-width:170px">
