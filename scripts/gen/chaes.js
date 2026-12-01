@@ -120,13 +120,14 @@ function wheel(ctx, p, solid) {
 function forest(ctx, p, solid) {
   const P = painter(ctx, solid), n = p.n ?? 40, r = p.r ?? 25, sd = p.seed ?? 1;
   for (let i = 0; i < n; i++) { const a = h01(i * 3 + sd) * 6.283, d = Math.sqrt(h01(i * 5 + sd + 1)) * r, x = Math.cos(a) * d, z = Math.sin(a) * d, h = 9 + h01(i + sd * 2) * 8, tr = 0.18 + h01(i + 7) * 0.12, dead = h01(i + 11 + sd) > 0.55;
-    if (solid) { cylY(ctx, x, z, tr, 0, 3, 6); continue; }
-    P.col("oklch(0.3 0.03 45)", 0, 1); cylY(ctx, x, z, tr, 0, h, 6);
-    if (dead) { P.col("oklch(0.28 0.02 50)", 0, 1); for (let k = 0; k < 4; k++) { const y = h * (0.45 + k * 0.13), b = h01(i * 9 + k) * 6.283; beam(ctx, x, y, z, x + Math.cos(b) * 1.6, y + 0.8, z + Math.sin(b) * 1.6, 0.05); } if (h01(i + 3) > 0.5) { P.col("oklch(0.28 0.02 50)"); beam(ctx, x + 1, 0.2, z, x + 1 + h * 0.6, 0.6, z + h * 0.3, tr); } }
+    const g = p.ys?.[i] ?? 0, y0 = g - 0.6; // each tree on its own ground (ys: terrain under it, baked)
+    if (solid) { cylY(ctx, x, z, tr, y0, g + 3, 6); continue; }
+    P.col("oklch(0.3 0.03 45)", 0, 1); cylY(ctx, x, z, tr, y0, g + h, 6);
+    if (dead) { P.col("oklch(0.28 0.02 50)", 0, 1); for (let k = 0; k < 4; k++) { const y = g + h * (0.45 + k * 0.13), b = h01(i * 9 + k) * 6.283; beam(ctx, x, y, z, x + Math.cos(b) * 1.6, y + 0.8, z + Math.sin(b) * 1.6, 0.05); } if (h01(i + 3) > 0.5) { P.col("oklch(0.28 0.02 50)"); beam(ctx, x + 1, g + 0.15, z, x + 1 + h * 0.6, g + 0.15, z + h * 0.3, tr); } }
     else { P.col(h01(i + 21) > 0.5 ? "oklch(0.52 0.13 48)" : "oklch(0.45 0.11 38)", 0, 1); // the needles burnt rust-red
-      for (let k = 0; k < 3; k++) { const y0 = h * (0.4 + k * 0.17), rr = 1.9 - k * 0.5; const S = 7; for (let s = 0; s < S; s++) { const u = s / S * 6.283, v = (s + 1) / S * 6.283; tri(ctx, [x + Math.cos(u) * rr, y0, z + Math.sin(u) * rr], [x, y0 + 2.6, z], [x + Math.cos(v) * rr, y0, z + Math.sin(v) * rr]); tri(ctx, [x + Math.cos(v) * rr, y0, z + Math.sin(v) * rr], [x, y0 - 0.3, z], [x + Math.cos(u) * rr, y0, z + Math.sin(u) * rr]); } } }
+      for (let k = 0; k < 3; k++) { const y0 = g + h * (0.4 + k * 0.17), rr = 1.9 - k * 0.5; const S = 7; for (let s = 0; s < S; s++) { const u = s / S * 6.283, v = (s + 1) / S * 6.283; tri(ctx, [x + Math.cos(u) * rr, y0, z + Math.sin(u) * rr], [x, y0 + 2.6, z], [x + Math.cos(v) * rr, y0, z + Math.sin(v) * rr]); tri(ctx, [x + Math.cos(v) * rr, y0, z + Math.sin(v) * rr], [x, y0 - 0.3, z], [x + Math.cos(u) * rr, y0, z + Math.sin(u) * rr]); } } }
   }
-  if (!solid && P.mid) { P.col("oklch(0.4 0.08 45)", 0, 1); for (let i = 0; i < n / 2; i++) { const x = (h01(i + 300 + sd) - 0.5) * r * 2, z = (h01(i + 400 + sd) - 0.5) * r * 2; box(ctx, x, 0, z, x + 0.15, 0.12, z + 2.5 + h01(i) * 2); } }
+  // loose branches on the floor dropped: one flat mesh can't follow the hills
 }
 function truck(ctx, P, solid, x, z, yaw, kind) {
   const c = Math.cos(yaw * Math.PI / 180), s = Math.sin(yaw * Math.PI / 180);
