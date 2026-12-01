@@ -17,6 +17,518 @@ sv-bar2:
   receiveShadow: true
   rotation: {pitch: 0, roll: 0, yaw: 0}
   visibleRange: {max: 170}
+sv-core-gate-0:
+  children: [{feetPosition: {x: 0, y: 0.05, z: 0.42}, rotation: {yaw: 180}, vector: "<svg viewBox='0 0 300 40' width='8m'><rect width='300' height='40' fill='#1c1d1b'/><text x='150' y='29' font-family='display' font-size='26' text-anchor='middle' fill='#e2c11c'>☢ ЯДРО СТАНЦИИ · СЕВЕР-9 ☢</text></svg>"}, {feetPosition: {x: 0, y: -7.2, z: 3}, material: {color: "#c9c6bd", roughness: 0.95}, primitive: {depth: 0.6, height: 0.9, kind: box, width: 1.2}}, {feetPosition: {x: 2.6, y: -7.2, z: 4}, material: {color: "#b33a2a", roughness: 0.9}, primitive: {depth: 0.6, height: 0.9, kind: box, width: 1.2}}]
+  feetPosition: {x: 59.771681885504734, y: 7.2, z: -7.22934456485949}
+  id: sv-core-gate-0
+  material: {color: "#55585a", roughness: 0.9}
+  physics: static
+  primitive: {depth: 0.8, height: 1.1, kind: box, width: 10}
+  rotation: {lookAt: {x: 0, y: 0, z: -2}}
+  visibleRange: {max: 320}
+sv-core-gate-1:
+  children: [{feetPosition: {x: 0, y: 0.05, z: 0.42}, rotation: {yaw: 180}, vector: "<svg viewBox='0 0 300 40' width='8m'><rect width='300' height='40' fill='#1c1d1b'/><text x='150' y='29' font-family='display' font-size='26' text-anchor='middle' fill='#e2c11c'>☢ ЯДРО СТАНЦИИ · СЕВЕР-9 ☢</text></svg>"}, {feetPosition: {x: 0, y: -7.2, z: 3}, material: {color: "#c9c6bd", roughness: 0.95}, primitive: {depth: 0.6, height: 0.9, kind: box, width: 1.2}}, {feetPosition: {x: 2.6, y: -7.2, z: 4}, material: {color: "#b33a2a", roughness: 0.9}, primitive: {depth: 0.6, height: 0.9, kind: box, width: 1.2}}]
+  feetPosition: {x: 5.229344564859487, y: 7.2, z: 57.771681885504734}
+  id: sv-core-gate-1
+  material: {color: "#55585a", roughness: 0.9}
+  physics: static
+  primitive: {depth: 0.8, height: 1.1, kind: box, width: 10}
+  rotation: {lookAt: {x: 0, y: 0, z: -2}}
+  visibleRange: {max: 320}
+sv-core-gate-2:
+  children: [{feetPosition: {x: 0, y: 0.05, z: 0.42}, rotation: {yaw: 180}, vector: "<svg viewBox='0 0 300 40' width='8m'><rect width='300' height='40' fill='#1c1d1b'/><text x='150' y='29' font-family='display' font-size='26' text-anchor='middle' fill='#e2c11c'>☢ ЯДРО СТАНЦИИ · СЕВЕР-9 ☢</text></svg>"}, {feetPosition: {x: 0, y: -7.2, z: 3}, material: {color: "#c9c6bd", roughness: 0.95}, primitive: {depth: 0.6, height: 0.9, kind: box, width: 1.2}}, {feetPosition: {x: 2.6, y: -7.2, z: 4}, material: {color: "#b33a2a", roughness: 0.9}, primitive: {depth: 0.6, height: 0.9, kind: box, width: 1.2}}]
+  feetPosition: {x: -59.771681885504734, y: 7.2, z: -7.229344564859477}
+  id: sv-core-gate-2
+  material: {color: "#55585a", roughness: 0.9}
+  physics: static
+  primitive: {depth: 0.8, height: 1.1, kind: box, width: 10}
+  rotation: {lookAt: {x: 0, y: 0, z: -2}}
+  visibleRange: {max: 320}
+sv-core-gate-3:
+  children: [{feetPosition: {x: 0, y: 0.05, z: 0.42}, rotation: {yaw: 180}, vector: "<svg viewBox='0 0 300 40' width='8m'><rect width='300' height='40' fill='#1c1d1b'/><text x='150' y='29' font-family='display' font-size='26' text-anchor='middle' fill='#e2c11c'>☢ ЯДРО СТАНЦИИ · СЕВЕР-9 ☢</text></svg>"}, {feetPosition: {x: 0, y: -7.2, z: 3}, material: {color: "#c9c6bd", roughness: 0.95}, primitive: {depth: 0.6, height: 0.9, kind: box, width: 1.2}}, {feetPosition: {x: 2.6, y: -7.2, z: 4}, material: {color: "#b33a2a", roughness: 0.9}, primitive: {depth: 0.6, height: 0.9, kind: box, width: 1.2}}]
+  feetPosition: {x: 7.312160604308849, y: 7.2, z: -61.55276909847932}
+  id: sv-core-gate-3
+  material: {color: "#55585a", roughness: 0.9}
+  physics: static
+  primitive: {depth: 0.8, height: 1.1, kind: box, width: 10}
+  rotation: {lookAt: {x: 0, y: 0, z: -2}}
+  visibleRange: {max: 320}
+sv-core-tower-0-l:
+  castShadow: true
+  children: [{feetPosition: {x: 0, y: 9, z: 0}, material: {color: "#55585a", roughness: 0.9}, primitive: {depth: 3.4, height: 0.3, kind: box, width: 3.4}}, {feetPosition: {x: 0, y: 9.3, z: 0}, material: {color: "#4a4f45", metalness: 0.4, roughness: 0.7}, primitive: {depth: 3, height: 1.1, kind: box, width: 3}}, {feetPosition: {x: 0, y: 10.4, z: 0}, material: {color: "#3a3c38", metalness: 0.6, roughness: 0.6, texture: cdn/texture-rusted-metal-sheet.png}, primitive: {depth: 3.6, height: 0.2, kind: box, width: 3.6}}, {feetPosition: {x: -1.4, y: 9.3, z: -1.4}, material: {color: "#55585a", roughness: 0.9}, primitive: {depth: 0.15, height: 1.1, kind: box, width: 0.15}}, {feetPosition: {x: 1.4, y: 9.3, z: -1.4}, material: {color: "#55585a", roughness: 0.9}, primitive: {depth: 0.15, height: 1.1, kind: box, width: 0.15}}, {feetPosition: {x: -1.4, y: 9.3, z: 1.4}, material: {color: "#55585a", roughness: 0.9}, primitive: {depth: 0.15, height: 1.1, kind: box, width: 0.15}}, {feetPosition: {x: 1.4, y: 9.3, z: 1.4}, material: {color: "#55585a", roughness: 0.9}, primitive: {depth: 0.15, height: 1.1, kind: box, width: 0.15}}, {feetPosition: {x: 0, y: 10.1, z: 1.3}, light: {aim: {x: 0, y: -1, z: 1.3}, angle: 38, color: "#ffe2b0", distance: 40, intensity: 9, kind: spot, penumbra: 0.6}, material: {color: "#222", emissive: "#ffe8c0", emissiveIntensity: 2}, primitive: {height: 0.35, kind: cylinder, radiusBottom: 0.3, radiusTop: 0.22}}]
+  feetPosition: {x: 59.23131628046925, y: -0.3, z: -13.405751693028312}
+  id: sv-core-tower-0-l
+  material: {color: "#8d8f8c", repeat: [3, 2], roughness: 0.92, texture: cdn/texture-weathered-concrete-slab-wall-stains.png, wrap: repeat}
+  physics: static
+  primitive: {depth: 2.6, height: 9, kind: box, width: 2.6}
+  rotation: {lookAt: {x: 0, y: 0, z: -2}}
+  visibleRange: {max: 320}
+sv-core-tower-0-r:
+  castShadow: true
+  children: [{feetPosition: {x: 0, y: 9, z: 0}, material: {color: "#55585a", roughness: 0.9}, primitive: {depth: 3.4, height: 0.3, kind: box, width: 3.4}}, {feetPosition: {x: 0, y: 9.3, z: 0}, material: {color: "#4a4f45", metalness: 0.4, roughness: 0.7}, primitive: {depth: 3, height: 1.1, kind: box, width: 3}}, {feetPosition: {x: 0, y: 10.4, z: 0}, material: {color: "#3a3c38", metalness: 0.6, roughness: 0.6, texture: cdn/texture-rusted-metal-sheet.png}, primitive: {depth: 3.6, height: 0.2, kind: box, width: 3.6}}, {feetPosition: {x: -1.4, y: 9.3, z: -1.4}, material: {color: "#55585a", roughness: 0.9}, primitive: {depth: 0.15, height: 1.1, kind: box, width: 0.15}}, {feetPosition: {x: 1.4, y: 9.3, z: -1.4}, material: {color: "#55585a", roughness: 0.9}, primitive: {depth: 0.15, height: 1.1, kind: box, width: 0.15}}, {feetPosition: {x: -1.4, y: 9.3, z: 1.4}, material: {color: "#55585a", roughness: 0.9}, primitive: {depth: 0.15, height: 1.1, kind: box, width: 0.15}}, {feetPosition: {x: 1.4, y: 9.3, z: 1.4}, material: {color: "#55585a", roughness: 0.9}, primitive: {depth: 0.15, height: 1.1, kind: box, width: 0.15}}, {feetPosition: {x: 0, y: 10.1, z: 1.3}, light: {aim: {x: 0, y: -1, z: 1.3}, angle: 38, color: "#ffe2b0", distance: 40, intensity: 9, kind: spot, penumbra: 0.6}, material: {color: "#222", emissive: "#ffe8c0", emissiveIntensity: 2}, primitive: {height: 0.35, kind: cylinder, radiusBottom: 0.3, radiusTop: 0.22}}]
+  feetPosition: {x: 60.312047490540216, y: -0.3, z: -1.0529374366906676}
+  id: sv-core-tower-0-r
+  material: {color: "#8d8f8c", repeat: [3, 2], roughness: 0.92, texture: cdn/texture-weathered-concrete-slab-wall-stains.png, wrap: repeat}
+  physics: static
+  primitive: {depth: 2.6, height: 9, kind: box, width: 2.6}
+  rotation: {lookAt: {x: 0, y: 0, z: -2}}
+  visibleRange: {max: 320}
+sv-core-tower-1-l:
+  castShadow: true
+  children: [{feetPosition: {x: 0, y: 9, z: 0}, material: {color: "#55585a", roughness: 0.9}, primitive: {depth: 3.4, height: 0.3, kind: box, width: 3.4}}, {feetPosition: {x: 0, y: 9.3, z: 0}, material: {color: "#4a4f45", metalness: 0.4, roughness: 0.7}, primitive: {depth: 3, height: 1.1, kind: box, width: 3}}, {feetPosition: {x: 0, y: 10.4, z: 0}, material: {color: "#3a3c38", metalness: 0.6, roughness: 0.6, texture: cdn/texture-rusted-metal-sheet.png}, primitive: {depth: 3.6, height: 0.2, kind: box, width: 3.6}}, {feetPosition: {x: -1.4, y: 9.3, z: -1.4}, material: {color: "#55585a", roughness: 0.9}, primitive: {depth: 0.15, height: 1.1, kind: box, width: 0.15}}, {feetPosition: {x: 1.4, y: 9.3, z: -1.4}, material: {color: "#55585a", roughness: 0.9}, primitive: {depth: 0.15, height: 1.1, kind: box, width: 0.15}}, {feetPosition: {x: -1.4, y: 9.3, z: 1.4}, material: {color: "#55585a", roughness: 0.9}, primitive: {depth: 0.15, height: 1.1, kind: box, width: 0.15}}, {feetPosition: {x: 1.4, y: 9.3, z: 1.4}, material: {color: "#55585a", roughness: 0.9}, primitive: {depth: 0.15, height: 1.1, kind: box, width: 0.15}}, {feetPosition: {x: 0, y: 10.1, z: 1.3}, light: {aim: {x: 0, y: -1, z: 1.3}, angle: 38, color: "#ffe2b0", distance: 40, intensity: 9, kind: spot, penumbra: 0.6}, material: {color: "#222", emissive: "#ffe8c0", emissiveIntensity: 2}, primitive: {height: 0.35, kind: cylinder, radiusBottom: 0.3, radiusTop: 0.22}}]
+  feetPosition: {x: 11.40575169302831, y: -0.3, z: 57.23131628046925}
+  id: sv-core-tower-1-l
+  material: {color: "#8d8f8c", repeat: [3, 2], roughness: 0.92, texture: cdn/texture-weathered-concrete-slab-wall-stains.png, wrap: repeat}
+  physics: static
+  primitive: {depth: 2.6, height: 9, kind: box, width: 2.6}
+  rotation: {lookAt: {x: 0, y: 0, z: -2}}
+  visibleRange: {max: 320}
+sv-core-tower-1-r:
+  castShadow: true
+  children: [{feetPosition: {x: 0, y: 9, z: 0}, material: {color: "#55585a", roughness: 0.9}, primitive: {depth: 3.4, height: 0.3, kind: box, width: 3.4}}, {feetPosition: {x: 0, y: 9.3, z: 0}, material: {color: "#4a4f45", metalness: 0.4, roughness: 0.7}, primitive: {depth: 3, height: 1.1, kind: box, width: 3}}, {feetPosition: {x: 0, y: 10.4, z: 0}, material: {color: "#3a3c38", metalness: 0.6, roughness: 0.6, texture: cdn/texture-rusted-metal-sheet.png}, primitive: {depth: 3.6, height: 0.2, kind: box, width: 3.6}}, {feetPosition: {x: -1.4, y: 9.3, z: -1.4}, material: {color: "#55585a", roughness: 0.9}, primitive: {depth: 0.15, height: 1.1, kind: box, width: 0.15}}, {feetPosition: {x: 1.4, y: 9.3, z: -1.4}, material: {color: "#55585a", roughness: 0.9}, primitive: {depth: 0.15, height: 1.1, kind: box, width: 0.15}}, {feetPosition: {x: -1.4, y: 9.3, z: 1.4}, material: {color: "#55585a", roughness: 0.9}, primitive: {depth: 0.15, height: 1.1, kind: box, width: 0.15}}, {feetPosition: {x: 1.4, y: 9.3, z: 1.4}, material: {color: "#55585a", roughness: 0.9}, primitive: {depth: 0.15, height: 1.1, kind: box, width: 0.15}}, {feetPosition: {x: 0, y: 10.1, z: 1.3}, light: {aim: {x: 0, y: -1, z: 1.3}, angle: 38, color: "#ffe2b0", distance: 40, intensity: 9, kind: spot, penumbra: 0.6}, material: {color: "#222", emissive: "#ffe8c0", emissiveIntensity: 2}, primitive: {height: 0.35, kind: cylinder, radiusBottom: 0.3, radiusTop: 0.22}}]
+  feetPosition: {x: -0.947062563309335, y: -0.3, z: 58.312047490540216}
+  id: sv-core-tower-1-r
+  material: {color: "#8d8f8c", repeat: [3, 2], roughness: 0.92, texture: cdn/texture-weathered-concrete-slab-wall-stains.png, wrap: repeat}
+  physics: static
+  primitive: {depth: 2.6, height: 9, kind: box, width: 2.6}
+  rotation: {lookAt: {x: 0, y: 0, z: -2}}
+  visibleRange: {max: 320}
+sv-core-tower-2-l:
+  castShadow: true
+  children: [{feetPosition: {x: 0, y: 9, z: 0}, material: {color: "#55585a", roughness: 0.9}, primitive: {depth: 3.4, height: 0.3, kind: box, width: 3.4}}, {feetPosition: {x: 0, y: 9.3, z: 0}, material: {color: "#4a4f45", metalness: 0.4, roughness: 0.7}, primitive: {depth: 3, height: 1.1, kind: box, width: 3}}, {feetPosition: {x: 0, y: 10.4, z: 0}, material: {color: "#3a3c38", metalness: 0.6, roughness: 0.6, texture: cdn/texture-rusted-metal-sheet.png}, primitive: {depth: 3.6, height: 0.2, kind: box, width: 3.6}}, {feetPosition: {x: -1.4, y: 9.3, z: -1.4}, material: {color: "#55585a", roughness: 0.9}, primitive: {depth: 0.15, height: 1.1, kind: box, width: 0.15}}, {feetPosition: {x: 1.4, y: 9.3, z: -1.4}, material: {color: "#55585a", roughness: 0.9}, primitive: {depth: 0.15, height: 1.1, kind: box, width: 0.15}}, {feetPosition: {x: -1.4, y: 9.3, z: 1.4}, material: {color: "#55585a", roughness: 0.9}, primitive: {depth: 0.15, height: 1.1, kind: box, width: 0.15}}, {feetPosition: {x: 1.4, y: 9.3, z: 1.4}, material: {color: "#55585a", roughness: 0.9}, primitive: {depth: 0.15, height: 1.1, kind: box, width: 0.15}}, {feetPosition: {x: 0, y: 10.1, z: 1.3}, light: {aim: {x: 0, y: -1, z: 1.3}, angle: 38, color: "#ffe2b0", distance: 40, intensity: 9, kind: spot, penumbra: 0.6}, material: {color: "#222", emissive: "#ffe8c0", emissiveIntensity: 2}, primitive: {height: 0.35, kind: cylinder, radiusBottom: 0.3, radiusTop: 0.22}}]
+  feetPosition: {x: -60.312047490540216, y: -0.3, z: -1.0529374366906543}
+  id: sv-core-tower-2-l
+  material: {color: "#8d8f8c", repeat: [3, 2], roughness: 0.92, texture: cdn/texture-weathered-concrete-slab-wall-stains.png, wrap: repeat}
+  physics: static
+  primitive: {depth: 2.6, height: 9, kind: box, width: 2.6}
+  rotation: {lookAt: {x: 0, y: 0, z: -2}}
+  visibleRange: {max: 320}
+sv-core-tower-2-r:
+  castShadow: true
+  children: [{feetPosition: {x: 0, y: 9, z: 0}, material: {color: "#55585a", roughness: 0.9}, primitive: {depth: 3.4, height: 0.3, kind: box, width: 3.4}}, {feetPosition: {x: 0, y: 9.3, z: 0}, material: {color: "#4a4f45", metalness: 0.4, roughness: 0.7}, primitive: {depth: 3, height: 1.1, kind: box, width: 3}}, {feetPosition: {x: 0, y: 10.4, z: 0}, material: {color: "#3a3c38", metalness: 0.6, roughness: 0.6, texture: cdn/texture-rusted-metal-sheet.png}, primitive: {depth: 3.6, height: 0.2, kind: box, width: 3.6}}, {feetPosition: {x: -1.4, y: 9.3, z: -1.4}, material: {color: "#55585a", roughness: 0.9}, primitive: {depth: 0.15, height: 1.1, kind: box, width: 0.15}}, {feetPosition: {x: 1.4, y: 9.3, z: -1.4}, material: {color: "#55585a", roughness: 0.9}, primitive: {depth: 0.15, height: 1.1, kind: box, width: 0.15}}, {feetPosition: {x: -1.4, y: 9.3, z: 1.4}, material: {color: "#55585a", roughness: 0.9}, primitive: {depth: 0.15, height: 1.1, kind: box, width: 0.15}}, {feetPosition: {x: 1.4, y: 9.3, z: 1.4}, material: {color: "#55585a", roughness: 0.9}, primitive: {depth: 0.15, height: 1.1, kind: box, width: 0.15}}, {feetPosition: {x: 0, y: 10.1, z: 1.3}, light: {aim: {x: 0, y: -1, z: 1.3}, angle: 38, color: "#ffe2b0", distance: 40, intensity: 9, kind: spot, penumbra: 0.6}, material: {color: "#222", emissive: "#ffe8c0", emissiveIntensity: 2}, primitive: {height: 0.35, kind: cylinder, radiusBottom: 0.3, radiusTop: 0.22}}]
+  feetPosition: {x: -59.23131628046925, y: -0.3, z: -13.4057516930283}
+  id: sv-core-tower-2-r
+  material: {color: "#8d8f8c", repeat: [3, 2], roughness: 0.92, texture: cdn/texture-weathered-concrete-slab-wall-stains.png, wrap: repeat}
+  physics: static
+  primitive: {depth: 2.6, height: 9, kind: box, width: 2.6}
+  rotation: {lookAt: {x: 0, y: 0, z: -2}}
+  visibleRange: {max: 320}
+sv-core-tower-3-l:
+  castShadow: true
+  children: [{feetPosition: {x: 0, y: 9, z: 0}, material: {color: "#55585a", roughness: 0.9}, primitive: {depth: 3.4, height: 0.3, kind: box, width: 3.4}}, {feetPosition: {x: 0, y: 9.3, z: 0}, material: {color: "#4a4f45", metalness: 0.4, roughness: 0.7}, primitive: {depth: 3, height: 1.1, kind: box, width: 3}}, {feetPosition: {x: 0, y: 10.4, z: 0}, material: {color: "#3a3c38", metalness: 0.6, roughness: 0.6, texture: cdn/texture-rusted-metal-sheet.png}, primitive: {depth: 3.6, height: 0.2, kind: box, width: 3.6}}, {feetPosition: {x: -1.4, y: 9.3, z: -1.4}, material: {color: "#55585a", roughness: 0.9}, primitive: {depth: 0.15, height: 1.1, kind: box, width: 0.15}}, {feetPosition: {x: 1.4, y: 9.3, z: -1.4}, material: {color: "#55585a", roughness: 0.9}, primitive: {depth: 0.15, height: 1.1, kind: box, width: 0.15}}, {feetPosition: {x: -1.4, y: 9.3, z: 1.4}, material: {color: "#55585a", roughness: 0.9}, primitive: {depth: 0.15, height: 1.1, kind: box, width: 0.15}}, {feetPosition: {x: 1.4, y: 9.3, z: 1.4}, material: {color: "#55585a", roughness: 0.9}, primitive: {depth: 0.15, height: 1.1, kind: box, width: 0.15}}, {feetPosition: {x: 0, y: 10.1, z: 1.3}, light: {aim: {x: 0, y: -1, z: 1.3}, angle: 38, color: "#ffe2b0", distance: 40, intensity: 9, kind: spot, penumbra: 0.6}, material: {color: "#222", emissive: "#ffe8c0", emissiveIntensity: 2}, primitive: {height: 0.35, kind: cylinder, radiusBottom: 0.3, radiusTop: 0.22}}]
+  feetPosition: {x: 1.1583744641326525, y: -0.3, z: -62.30835902759123}
+  id: sv-core-tower-3-l
+  material: {color: "#8d8f8c", repeat: [3, 2], roughness: 0.92, texture: cdn/texture-weathered-concrete-slab-wall-stains.png, wrap: repeat}
+  physics: static
+  primitive: {depth: 2.6, height: 9, kind: box, width: 2.6}
+  rotation: {lookAt: {x: 0, y: 0, z: -2}}
+  visibleRange: {max: 320}
+sv-core-tower-3-r:
+  castShadow: true
+  children: [{feetPosition: {x: 0, y: 9, z: 0}, material: {color: "#55585a", roughness: 0.9}, primitive: {depth: 3.4, height: 0.3, kind: box, width: 3.4}}, {feetPosition: {x: 0, y: 9.3, z: 0}, material: {color: "#4a4f45", metalness: 0.4, roughness: 0.7}, primitive: {depth: 3, height: 1.1, kind: box, width: 3}}, {feetPosition: {x: 0, y: 10.4, z: 0}, material: {color: "#3a3c38", metalness: 0.6, roughness: 0.6, texture: cdn/texture-rusted-metal-sheet.png}, primitive: {depth: 3.6, height: 0.2, kind: box, width: 3.6}}, {feetPosition: {x: -1.4, y: 9.3, z: -1.4}, material: {color: "#55585a", roughness: 0.9}, primitive: {depth: 0.15, height: 1.1, kind: box, width: 0.15}}, {feetPosition: {x: 1.4, y: 9.3, z: -1.4}, material: {color: "#55585a", roughness: 0.9}, primitive: {depth: 0.15, height: 1.1, kind: box, width: 0.15}}, {feetPosition: {x: -1.4, y: 9.3, z: 1.4}, material: {color: "#55585a", roughness: 0.9}, primitive: {depth: 0.15, height: 1.1, kind: box, width: 0.15}}, {feetPosition: {x: 1.4, y: 9.3, z: 1.4}, material: {color: "#55585a", roughness: 0.9}, primitive: {depth: 0.15, height: 1.1, kind: box, width: 0.15}}, {feetPosition: {x: 0, y: 10.1, z: 1.3}, light: {aim: {x: 0, y: -1, z: 1.3}, angle: 38, color: "#ffe2b0", distance: 40, intensity: 9, kind: spot, penumbra: 0.6}, material: {color: "#222", emissive: "#ffe8c0", emissiveIntensity: 2}, primitive: {height: 0.35, kind: cylinder, radiusBottom: 0.3, radiusTop: 0.22}}]
+  feetPosition: {x: 13.465946744485045, y: -0.3, z: -60.7971791693674}
+  id: sv-core-tower-3-r
+  material: {color: "#8d8f8c", repeat: [3, 2], roughness: 0.92, texture: cdn/texture-weathered-concrete-slab-wall-stains.png, wrap: repeat}
+  physics: static
+  primitive: {depth: 2.6, height: 9, kind: box, width: 2.6}
+  rotation: {lookAt: {x: 0, y: 0, z: -2}}
+  visibleRange: {max: 320}
+sv-core-wall-0:
+  castShadow: true
+  children: [{feetPosition: {x: 0, y: 6.5, z: 0}, material: {color: "#55585a", roughness: 0.9}, primitive: {depth: 1.3, height: 0.35, kind: box, width: 9.57477796076938}}, {feetPosition: {x: 0, y: 6.85, z: 0.1}, material: {color: "#2b2d2e", metalness: 0.8, roughness: 0.5, wireframe: true}, pivot: center, primitive: {height: 9.57477796076938, kind: cylinder, openEnded: true, radialSegments: 6, radiusBottom: 0.3, radiusTop: 0.3}, rotation: {pitch: 0, roll: 90, yaw: 0}}, {feetPosition: {x: 0, y: 0, z: -0.75}, material: {color: "#55585a", roughness: 0.9}, primitive: {depth: 0.6, height: 0.9, kind: box, width: 9.57477796076938}}, {feetPosition: {x: -2, y: 0.5, z: 0.46}, material: {color: "#3b3a35", opacity: 0.55, roughness: 1, transparent: true}, primitive: {depth: 0.02, height: 4.5, kind: box, width: 0.25}}]
+  feetPosition: {x: 59.81504002398768, y: -0.5, z: 2.7075457436706962}
+  id: sv-core-wall-0
+  material: {color: "#8d8f8c", repeat: [3, 2], roughness: 0.92, texture: cdn/texture-weathered-concrete-slab-wall-stains.png, wrap: repeat}
+  physics: static
+  primitive: {depth: 0.9, height: 7, kind: box, width: 9.57477796076938}
+  receiveShadow: true
+  rotation: {lookAt: {x: 0, y: 0, z: -2}}
+  visibleRange: {max: 320}
+sv-core-wall-1:
+  castShadow: true
+  children: [{feetPosition: {x: 0, y: 6.5, z: 0}, material: {color: "#55585a", roughness: 0.9}, primitive: {depth: 1.3, height: 0.35, kind: box, width: 9.57477796076938}}, {feetPosition: {x: 0, y: 6.85, z: 0.1}, material: {color: "#2b2d2e", metalness: 0.8, roughness: 0.5, wireframe: true}, pivot: center, primitive: {height: 9.57477796076938, kind: cylinder, openEnded: true, radialSegments: 6, radiusBottom: 0.3, radiusTop: 0.3}, rotation: {pitch: 0, roll: 90, yaw: 0}}, {feetPosition: {x: 0, y: 0, z: -0.75}, material: {color: "#55585a", roughness: 0.9}, primitive: {depth: 0.6, height: 0.9, kind: box, width: 9.57477796076938}}]
+  feetPosition: {x: 58.34219522386059, y: -0.5, z: 12.006721831354323}
+  id: sv-core-wall-1
+  material: {color: "#8d8f8c", repeat: [3, 2], roughness: 0.92, texture: cdn/texture-weathered-concrete-slab-wall-stains.png, wrap: repeat}
+  physics: static
+  primitive: {depth: 0.9, height: 7, kind: box, width: 9.57477796076938}
+  receiveShadow: true
+  rotation: {lookAt: {x: 0, y: 0, z: -2}}
+  visibleRange: {max: 320}
+sv-core-wall-10:
+  castShadow: true
+  children: [{feetPosition: {x: 0, y: 6.5, z: 0}, material: {color: "#55585a", roughness: 0.9}, primitive: {depth: 1.3, height: 0.35, kind: box, width: 9.57477796076938}}, {feetPosition: {x: 0, y: 6.85, z: 0.1}, material: {color: "#2b2d2e", metalness: 0.8, roughness: 0.5, wireframe: true}, pivot: center, primitive: {height: 9.57477796076938, kind: cylinder, openEnded: true, radialSegments: 6, radiusBottom: 0.3, radiusTop: 0.3}, rotation: {pitch: 0, roll: 90, yaw: 0}}, {feetPosition: {x: 0, y: 0, z: -0.75}, material: {color: "#55585a", roughness: 0.9}, primitive: {depth: 0.6, height: 0.9, kind: box, width: 9.57477796076938}}]
+  feetPosition: {x: -4.707545743670694, y: -0.5, z: 57.81504002398768}
+  id: sv-core-wall-10
+  material: {color: "#8d8f8c", repeat: [3, 2], roughness: 0.92, texture: cdn/texture-weathered-concrete-slab-wall-stains.png, wrap: repeat}
+  physics: static
+  primitive: {depth: 0.9, height: 7, kind: box, width: 9.57477796076938}
+  receiveShadow: true
+  rotation: {lookAt: {x: 0, y: 0, z: -2}}
+  visibleRange: {max: 320}
+sv-core-wall-11:
+  castShadow: true
+  children: [{feetPosition: {x: 0, y: 6.5, z: 0}, material: {color: "#55585a", roughness: 0.9}, primitive: {depth: 1.3, height: 0.35, kind: box, width: 9.57477796076938}}, {feetPosition: {x: 0, y: 6.85, z: 0.1}, material: {color: "#2b2d2e", metalness: 0.8, roughness: 0.5, wireframe: true}, pivot: center, primitive: {height: 9.57477796076938, kind: cylinder, openEnded: true, radialSegments: 6, radiusBottom: 0.3, radiusTop: 0.3}, rotation: {pitch: 0, roll: 90, yaw: 0}}, {feetPosition: {x: 0, y: 0, z: -0.75}, material: {color: "#55585a", roughness: 0.9}, primitive: {depth: 0.6, height: 0.9, kind: box, width: 9.57477796076938}}]
+  feetPosition: {x: -14.006721831354309, y: -0.5, z: 56.3421952238606}
+  id: sv-core-wall-11
+  material: {color: "#8d8f8c", repeat: [3, 2], roughness: 0.92, texture: cdn/texture-weathered-concrete-slab-wall-stains.png, wrap: repeat}
+  physics: static
+  primitive: {depth: 0.9, height: 7, kind: box, width: 9.57477796076938}
+  receiveShadow: true
+  rotation: {lookAt: {x: 0, y: 0, z: -2}}
+  visibleRange: {max: 320}
+sv-core-wall-12:
+  castShadow: true
+  children: [{feetPosition: {x: 0, y: 6.5, z: 0}, material: {color: "#55585a", roughness: 0.9}, primitive: {depth: 1.3, height: 0.35, kind: box, width: 9.57477796076938}}, {feetPosition: {x: 0, y: 6.85, z: 0.1}, material: {color: "#2b2d2e", metalness: 0.8, roughness: 0.5, wireframe: true}, pivot: center, primitive: {height: 9.57477796076938, kind: cylinder, openEnded: true, radialSegments: 6, radiusBottom: 0.3, radiusTop: 0.3}, rotation: {pitch: 0, roll: 90, yaw: 0}}, {feetPosition: {x: 0, y: 0, z: -0.75}, material: {color: "#55585a", roughness: 0.9}, primitive: {depth: 0.6, height: 0.9, kind: box, width: 9.57477796076938}}, {feetPosition: {x: 0, y: 3.4, z: 0.47}, rotation: {yaw: 180}, vector: "<svg viewBox='0 0 120 140' width='1.4m'><rect x='2' y='2' width='116' height='136' rx='6' fill='#e2c11c' stroke='#111' stroke-width='4'/><circle cx='60' cy='52' r='38' fill='#e2c11c'/><circle cx='60' cy='52' r='7' fill='#111'/><path d='M60 52 L42 21 A36 36 0 0 1 78 21Z M60 52 L96 52 A36 36 0 0 1 78 83Z M60 52 L42 83 A36 36 0 0 1 24 52Z' fill='#111'/><text x='60' y='112' font-family='sans-serif' font-size='17' font-weight='bold' text-anchor='middle' fill='#111'>РАДИАЦИЯ</text><text x='60' y='130' font-family='sans-serif' font-size='12' text-anchor='middle' fill='#111'>ЯДРО · ВХОД ЗАПРЕЩЁН</text></svg>"}, {feetPosition: {x: -2, y: 0.5, z: 0.46}, material: {color: "#3b3a35", opacity: 0.55, roughness: 1, transparent: true}, primitive: {depth: 0.02, height: 4.5, kind: box, width: 0.25}}]
+  feetPosition: {x: -22.961005941905384, y: -0.5, z: 53.43277195067721}
+  id: sv-core-wall-12
+  material: {color: "#8d8f8c", repeat: [3, 2], roughness: 0.92, texture: cdn/texture-weathered-concrete-slab-wall-stains.png, wrap: repeat}
+  physics: static
+  primitive: {depth: 0.9, height: 7, kind: box, width: 9.57477796076938}
+  receiveShadow: true
+  rotation: {lookAt: {x: 0, y: 0, z: -2}}
+  visibleRange: {max: 320}
+sv-core-wall-13:
+  castShadow: true
+  children: [{feetPosition: {x: 0, y: 6.5, z: 0}, material: {color: "#55585a", roughness: 0.9}, primitive: {depth: 1.3, height: 0.35, kind: box, width: 9.57477796076938}}, {feetPosition: {x: 0, y: 6.85, z: 0.1}, material: {color: "#2b2d2e", metalness: 0.8, roughness: 0.5, wireframe: true}, pivot: center, primitive: {height: 9.57477796076938, kind: cylinder, openEnded: true, radialSegments: 6, radiusBottom: 0.3, radiusTop: 0.3}, rotation: {pitch: 0, roll: 90, yaw: 0}}, {feetPosition: {x: 0, y: 0, z: -0.75}, material: {color: "#55585a", roughness: 0.9}, primitive: {depth: 0.6, height: 0.9, kind: box, width: 9.57477796076938}}]
+  feetPosition: {x: -31.349913882956926, y: -0.5, z: 49.15840986124554}
+  id: sv-core-wall-13
+  material: {color: "#8d8f8c", repeat: [3, 2], roughness: 0.92, texture: cdn/texture-weathered-concrete-slab-wall-stains.png, wrap: repeat}
+  physics: static
+  primitive: {depth: 0.9, height: 7, kind: box, width: 9.57477796076938}
+  receiveShadow: true
+  rotation: {lookAt: {x: 0, y: 0, z: -2}}
+  visibleRange: {max: 320}
+sv-core-wall-14:
+  castShadow: true
+  children: [{feetPosition: {x: 0, y: 6.5, z: 0}, material: {color: "#55585a", roughness: 0.9}, primitive: {depth: 1.3, height: 0.35, kind: box, width: 9.57477796076938}}, {feetPosition: {x: 0, y: 6.85, z: 0.1}, material: {color: "#2b2d2e", metalness: 0.8, roughness: 0.5, wireframe: true}, pivot: center, primitive: {height: 9.57477796076938, kind: cylinder, openEnded: true, radialSegments: 6, radiusBottom: 0.3, radiusTop: 0.3}, rotation: {pitch: 0, roll: 90, yaw: 0}}, {feetPosition: {x: 0, y: 0, z: -0.75}, material: {color: "#55585a", roughness: 0.9}, primitive: {depth: 0.6, height: 0.9, kind: box, width: 9.57477796076938}}]
+  feetPosition: {x: -38.96688289981101, y: -0.5, z: 43.624357936001864}
+  id: sv-core-wall-14
+  material: {color: "#8d8f8c", repeat: [3, 2], roughness: 0.92, texture: cdn/texture-weathered-concrete-slab-wall-stains.png, wrap: repeat}
+  physics: static
+  primitive: {depth: 0.9, height: 7, kind: box, width: 9.57477796076938}
+  receiveShadow: true
+  rotation: {lookAt: {x: 0, y: 0, z: -2}}
+  visibleRange: {max: 320}
+sv-core-wall-15:
+  castShadow: true
+  children: [{feetPosition: {x: 0, y: 6.5, z: 0}, material: {color: "#55585a", roughness: 0.9}, primitive: {depth: 1.3, height: 0.35, kind: box, width: 9.57477796076938}}, {feetPosition: {x: 0, y: 6.85, z: 0.1}, material: {color: "#2b2d2e", metalness: 0.8, roughness: 0.5, wireframe: true}, pivot: center, primitive: {height: 9.57477796076938, kind: cylinder, openEnded: true, radialSegments: 6, radiusBottom: 0.3, radiusTop: 0.3}, rotation: {pitch: 0, roll: 90, yaw: 0}}, {feetPosition: {x: 0, y: 0, z: -0.75}, material: {color: "#55585a", roughness: 0.9}, primitive: {depth: 0.6, height: 0.9, kind: box, width: 9.57477796076938}}, {feetPosition: {x: 1.5, y: 0.5, z: 0.46}, material: {color: "#3b3a35", opacity: 0.55, roughness: 1, transparent: true}, primitive: {depth: 0.02, height: 4.5, kind: box, width: 0.25}}]
+  feetPosition: {x: -45.62435793600186, y: -0.5, z: 36.96688289981102}
+  id: sv-core-wall-15
+  material: {color: "#8d8f8c", repeat: [3, 2], roughness: 0.92, texture: cdn/texture-weathered-concrete-slab-wall-stains.png, wrap: repeat}
+  physics: static
+  primitive: {depth: 0.9, height: 7, kind: box, width: 9.57477796076938}
+  receiveShadow: true
+  rotation: {lookAt: {x: 0, y: 0, z: -2}}
+  visibleRange: {max: 320}
+sv-core-wall-16:
+  castShadow: true
+  children: [{feetPosition: {x: 0, y: 6.5, z: 0}, material: {color: "#55585a", roughness: 0.9}, primitive: {depth: 1.3, height: 0.35, kind: box, width: 9.57477796076938}}, {feetPosition: {x: 0, y: 6.85, z: 0.1}, material: {color: "#2b2d2e", metalness: 0.8, roughness: 0.5, wireframe: true}, pivot: center, primitive: {height: 9.57477796076938, kind: cylinder, openEnded: true, radialSegments: 6, radiusBottom: 0.3, radiusTop: 0.3}, rotation: {pitch: 0, roll: 90, yaw: 0}}, {feetPosition: {x: 0, y: 0, z: -0.75}, material: {color: "#55585a", roughness: 0.9}, primitive: {depth: 0.6, height: 0.9, kind: box, width: 9.57477796076938}}]
+  feetPosition: {x: -51.15840986124553, y: -0.5, z: 29.349913882956933}
+  id: sv-core-wall-16
+  material: {color: "#8d8f8c", repeat: [3, 2], roughness: 0.92, texture: cdn/texture-weathered-concrete-slab-wall-stains.png, wrap: repeat}
+  physics: static
+  primitive: {depth: 0.9, height: 7, kind: box, width: 9.57477796076938}
+  receiveShadow: true
+  rotation: {lookAt: {x: 0, y: 0, z: -2}}
+  visibleRange: {max: 320}
+sv-core-wall-17:
+  castShadow: true
+  children: [{feetPosition: {x: 0, y: 6.5, z: 0}, material: {color: "#55585a", roughness: 0.9}, primitive: {depth: 1.3, height: 0.35, kind: box, width: 9.57477796076938}}, {feetPosition: {x: 0, y: 6.85, z: 0.1}, material: {color: "#2b2d2e", metalness: 0.8, roughness: 0.5, wireframe: true}, pivot: center, primitive: {height: 9.57477796076938, kind: cylinder, openEnded: true, radialSegments: 6, radiusBottom: 0.3, radiusTop: 0.3}, rotation: {pitch: 0, roll: 90, yaw: 0}}, {feetPosition: {x: 0, y: 0, z: -0.75}, material: {color: "#55585a", roughness: 0.9}, primitive: {depth: 0.6, height: 0.9, kind: box, width: 9.57477796076938}}, {feetPosition: {x: 0, y: 3.4, z: 0.47}, rotation: {yaw: 180}, vector: "<svg viewBox='0 0 120 140' width='1.4m'><rect x='2' y='2' width='116' height='136' rx='6' fill='#e2c11c' stroke='#111' stroke-width='4'/><circle cx='60' cy='52' r='38' fill='#e2c11c'/><circle cx='60' cy='52' r='7' fill='#111'/><path d='M60 52 L42 21 A36 36 0 0 1 78 21Z M60 52 L96 52 A36 36 0 0 1 78 83Z M60 52 L42 83 A36 36 0 0 1 24 52Z' fill='#111'/><text x='60' y='112' font-family='sans-serif' font-size='17' font-weight='bold' text-anchor='middle' fill='#111'>РАДИАЦИЯ</text><text x='60' y='130' font-family='sans-serif' font-size='12' text-anchor='middle' fill='#111'>ЯДРО · ВХОД ЗАПРЕЩЁН</text></svg>"}]
+  feetPosition: {x: -55.43277195067721, y: -0.5, z: 20.96100594190539}
+  id: sv-core-wall-17
+  material: {color: "#8d8f8c", repeat: [3, 2], roughness: 0.92, texture: cdn/texture-weathered-concrete-slab-wall-stains.png, wrap: repeat}
+  physics: static
+  primitive: {depth: 0.9, height: 7, kind: box, width: 9.57477796076938}
+  receiveShadow: true
+  rotation: {lookAt: {x: 0, y: 0, z: -2}}
+  visibleRange: {max: 320}
+sv-core-wall-18:
+  castShadow: true
+  children: [{feetPosition: {x: 0, y: 6.5, z: 0}, material: {color: "#55585a", roughness: 0.9}, primitive: {depth: 1.3, height: 0.35, kind: box, width: 9.57477796076938}}, {feetPosition: {x: 0, y: 6.85, z: 0.1}, material: {color: "#2b2d2e", metalness: 0.8, roughness: 0.5, wireframe: true}, pivot: center, primitive: {height: 9.57477796076938, kind: cylinder, openEnded: true, radialSegments: 6, radiusBottom: 0.3, radiusTop: 0.3}, rotation: {pitch: 0, roll: 90, yaw: 0}}, {feetPosition: {x: 0, y: 0, z: -0.75}, material: {color: "#55585a", roughness: 0.9}, primitive: {depth: 0.6, height: 0.9, kind: box, width: 9.57477796076938}}, {feetPosition: {x: -2, y: 0.5, z: 0.46}, material: {color: "#3b3a35", opacity: 0.55, roughness: 1, transparent: true}, primitive: {depth: 0.02, height: 4.5, kind: box, width: 0.25}}]
+  feetPosition: {x: -58.34219522386059, y: -0.5, z: 12.00672183135433}
+  id: sv-core-wall-18
+  material: {color: "#8d8f8c", repeat: [3, 2], roughness: 0.92, texture: cdn/texture-weathered-concrete-slab-wall-stains.png, wrap: repeat}
+  physics: static
+  primitive: {depth: 0.9, height: 7, kind: box, width: 9.57477796076938}
+  receiveShadow: true
+  rotation: {lookAt: {x: 0, y: 0, z: -2}}
+  visibleRange: {max: 320}
+sv-core-wall-19:
+  castShadow: true
+  children: [{feetPosition: {x: 0, y: 6.5, z: 0}, material: {color: "#55585a", roughness: 0.9}, primitive: {depth: 1.3, height: 0.35, kind: box, width: 9.57477796076938}}, {feetPosition: {x: 0, y: 6.85, z: 0.1}, material: {color: "#2b2d2e", metalness: 0.8, roughness: 0.5, wireframe: true}, pivot: center, primitive: {height: 9.57477796076938, kind: cylinder, openEnded: true, radialSegments: 6, radiusBottom: 0.3, radiusTop: 0.3}, rotation: {pitch: 0, roll: 90, yaw: 0}}, {feetPosition: {x: 0, y: 0, z: -0.75}, material: {color: "#55585a", roughness: 0.9}, primitive: {depth: 0.6, height: 0.9, kind: box, width: 9.57477796076938}}]
+  feetPosition: {x: -59.81504002398768, y: -0.5, z: 2.707545743670704}
+  id: sv-core-wall-19
+  material: {color: "#8d8f8c", repeat: [3, 2], roughness: 0.92, texture: cdn/texture-weathered-concrete-slab-wall-stains.png, wrap: repeat}
+  physics: static
+  primitive: {depth: 0.9, height: 7, kind: box, width: 9.57477796076938}
+  receiveShadow: true
+  rotation: {lookAt: {x: 0, y: 0, z: -2}}
+  visibleRange: {max: 320}
+sv-core-wall-2:
+  castShadow: true
+  children: [{feetPosition: {x: 0, y: 6.5, z: 0}, material: {color: "#55585a", roughness: 0.9}, primitive: {depth: 1.3, height: 0.35, kind: box, width: 9.57477796076938}}, {feetPosition: {x: 0, y: 6.85, z: 0.1}, material: {color: "#2b2d2e", metalness: 0.8, roughness: 0.5, wireframe: true}, pivot: center, primitive: {height: 9.57477796076938, kind: cylinder, openEnded: true, radialSegments: 6, radiusBottom: 0.3, radiusTop: 0.3}, rotation: {pitch: 0, roll: 90, yaw: 0}}, {feetPosition: {x: 0, y: 0, z: -0.75}, material: {color: "#55585a", roughness: 0.9}, primitive: {depth: 0.6, height: 0.9, kind: box, width: 9.57477796076938}}, {feetPosition: {x: 0, y: 3.4, z: 0.47}, rotation: {yaw: 180}, vector: "<svg viewBox='0 0 120 140' width='1.4m'><rect x='2' y='2' width='116' height='136' rx='6' fill='#e2c11c' stroke='#111' stroke-width='4'/><circle cx='60' cy='52' r='38' fill='#e2c11c'/><circle cx='60' cy='52' r='7' fill='#111'/><path d='M60 52 L42 21 A36 36 0 0 1 78 21Z M60 52 L96 52 A36 36 0 0 1 78 83Z M60 52 L42 83 A36 36 0 0 1 24 52Z' fill='#111'/><text x='60' y='112' font-family='sans-serif' font-size='17' font-weight='bold' text-anchor='middle' fill='#111'>РАДИАЦИЯ</text><text x='60' y='130' font-family='sans-serif' font-size='12' text-anchor='middle' fill='#111'>ЯДРО · ВХОД ЗАПРЕЩЁН</text></svg>"}]
+  feetPosition: {x: 55.43277195067721, y: -0.5, z: 20.961005941905388}
+  id: sv-core-wall-2
+  material: {color: "#8d8f8c", repeat: [3, 2], roughness: 0.92, texture: cdn/texture-weathered-concrete-slab-wall-stains.png, wrap: repeat}
+  physics: static
+  primitive: {depth: 0.9, height: 7, kind: box, width: 9.57477796076938}
+  receiveShadow: true
+  rotation: {lookAt: {x: 0, y: 0, z: -2}}
+  visibleRange: {max: 320}
+sv-core-wall-21:
+  castShadow: true
+  children: [{feetPosition: {x: 0, y: 6.5, z: 0}, material: {color: "#55585a", roughness: 0.9}, primitive: {depth: 1.3, height: 0.35, kind: box, width: 9.57477796076938}}, {feetPosition: {x: 0, y: 6.85, z: 0.1}, material: {color: "#2b2d2e", metalness: 0.8, roughness: 0.5, wireframe: true}, pivot: center, primitive: {height: 9.57477796076938, kind: cylinder, openEnded: true, radialSegments: 6, radiusBottom: 0.3, radiusTop: 0.3}, rotation: {pitch: 0, roll: 90, yaw: 0}}, {feetPosition: {x: 0, y: 0, z: -0.75}, material: {color: "#55585a", roughness: 0.9}, primitive: {depth: 0.6, height: 0.9, kind: box, width: 9.57477796076938}}, {feetPosition: {x: 1.5, y: 0.5, z: 0.46}, material: {color: "#3b3a35", opacity: 0.55, roughness: 1, transparent: true}, primitive: {depth: 0.02, height: 4.5, kind: box, width: 0.25}}]
+  feetPosition: {x: -58.3421952238606, y: -0.5, z: -16.00672183135432}
+  id: sv-core-wall-21
+  material: {color: "#8d8f8c", repeat: [3, 2], roughness: 0.92, texture: cdn/texture-weathered-concrete-slab-wall-stains.png, wrap: repeat}
+  physics: static
+  primitive: {depth: 0.9, height: 7, kind: box, width: 9.57477796076938}
+  receiveShadow: true
+  rotation: {lookAt: {x: 0, y: 0, z: -2}}
+  visibleRange: {max: 320}
+sv-core-wall-22:
+  castShadow: true
+  children: [{feetPosition: {x: 0, y: 6.5, z: 0}, material: {color: "#55585a", roughness: 0.9}, primitive: {depth: 1.3, height: 0.35, kind: box, width: 9.57477796076938}}, {feetPosition: {x: 0, y: 6.85, z: 0.1}, material: {color: "#2b2d2e", metalness: 0.8, roughness: 0.5, wireframe: true}, pivot: center, primitive: {height: 9.57477796076938, kind: cylinder, openEnded: true, radialSegments: 6, radiusBottom: 0.3, radiusTop: 0.3}, rotation: {pitch: 0, roll: 90, yaw: 0}}, {feetPosition: {x: 0, y: 0, z: -0.75}, material: {color: "#55585a", roughness: 0.9}, primitive: {depth: 0.6, height: 0.9, kind: box, width: 9.57477796076938}}, {feetPosition: {x: 0, y: 3.4, z: 0.47}, rotation: {yaw: 180}, vector: "<svg viewBox='0 0 120 140' width='1.4m'><rect x='2' y='2' width='116' height='136' rx='6' fill='#e2c11c' stroke='#111' stroke-width='4'/><circle cx='60' cy='52' r='38' fill='#e2c11c'/><circle cx='60' cy='52' r='7' fill='#111'/><path d='M60 52 L42 21 A36 36 0 0 1 78 21Z M60 52 L96 52 A36 36 0 0 1 78 83Z M60 52 L42 83 A36 36 0 0 1 24 52Z' fill='#111'/><text x='60' y='112' font-family='sans-serif' font-size='17' font-weight='bold' text-anchor='middle' fill='#111'>РАДИАЦИЯ</text><text x='60' y='130' font-family='sans-serif' font-size='12' text-anchor='middle' fill='#111'>ЯДРО · ВХОД ЗАПРЕЩЁН</text></svg>"}]
+  feetPosition: {x: -55.432771950677214, y: -0.5, z: -24.96100594190538}
+  id: sv-core-wall-22
+  material: {color: "#8d8f8c", repeat: [3, 2], roughness: 0.92, texture: cdn/texture-weathered-concrete-slab-wall-stains.png, wrap: repeat}
+  physics: static
+  primitive: {depth: 0.9, height: 7, kind: box, width: 9.57477796076938}
+  receiveShadow: true
+  rotation: {lookAt: {x: 0, y: 0, z: -2}}
+  visibleRange: {max: 320}
+sv-core-wall-23:
+  castShadow: true
+  children: [{feetPosition: {x: 0, y: 6.5, z: 0}, material: {color: "#55585a", roughness: 0.9}, primitive: {depth: 1.3, height: 0.35, kind: box, width: 9.57477796076938}}, {feetPosition: {x: 0, y: 6.85, z: 0.1}, material: {color: "#2b2d2e", metalness: 0.8, roughness: 0.5, wireframe: true}, pivot: center, primitive: {height: 9.57477796076938, kind: cylinder, openEnded: true, radialSegments: 6, radiusBottom: 0.3, radiusTop: 0.3}, rotation: {pitch: 0, roll: 90, yaw: 0}}, {feetPosition: {x: 0, y: 0, z: -0.75}, material: {color: "#55585a", roughness: 0.9}, primitive: {depth: 0.6, height: 0.9, kind: box, width: 9.57477796076938}}]
+  feetPosition: {x: -51.15840986124554, y: -0.5, z: -33.349913882956926}
+  id: sv-core-wall-23
+  material: {color: "#8d8f8c", repeat: [3, 2], roughness: 0.92, texture: cdn/texture-weathered-concrete-slab-wall-stains.png, wrap: repeat}
+  physics: static
+  primitive: {depth: 0.9, height: 7, kind: box, width: 9.57477796076938}
+  receiveShadow: true
+  rotation: {lookAt: {x: 0, y: 0, z: -2}}
+  visibleRange: {max: 320}
+sv-core-wall-24:
+  castShadow: true
+  children: [{feetPosition: {x: 0, y: 6.5, z: 0}, material: {color: "#55585a", roughness: 0.9}, primitive: {depth: 1.3, height: 0.35, kind: box, width: 9.57477796076938}}, {feetPosition: {x: 0, y: 6.85, z: 0.1}, material: {color: "#2b2d2e", metalness: 0.8, roughness: 0.5, wireframe: true}, pivot: center, primitive: {height: 9.57477796076938, kind: cylinder, openEnded: true, radialSegments: 6, radiusBottom: 0.3, radiusTop: 0.3}, rotation: {pitch: 0, roll: 90, yaw: 0}}, {feetPosition: {x: 0, y: 0, z: -0.75}, material: {color: "#55585a", roughness: 0.9}, primitive: {depth: 0.6, height: 0.9, kind: box, width: 9.57477796076938}}, {feetPosition: {x: -2, y: 0.5, z: 0.46}, material: {color: "#3b3a35", opacity: 0.55, roughness: 1, transparent: true}, primitive: {depth: 0.02, height: 4.5, kind: box, width: 0.25}}]
+  feetPosition: {x: -45.62435793600184, y: -0.5, z: -40.96688289981103}
+  id: sv-core-wall-24
+  material: {color: "#8d8f8c", repeat: [3, 2], roughness: 0.92, texture: cdn/texture-weathered-concrete-slab-wall-stains.png, wrap: repeat}
+  physics: static
+  primitive: {depth: 0.9, height: 7, kind: box, width: 9.57477796076938}
+  receiveShadow: true
+  rotation: {lookAt: {x: 0, y: 0, z: -2}}
+  visibleRange: {max: 320}
+sv-core-wall-25:
+  castShadow: true
+  children: [{feetPosition: {x: 0, y: 6.5, z: 0}, material: {color: "#55585a", roughness: 0.9}, primitive: {depth: 1.3, height: 0.35, kind: box, width: 9.57477796076938}}, {feetPosition: {x: 0, y: 6.85, z: 0.1}, material: {color: "#2b2d2e", metalness: 0.8, roughness: 0.5, wireframe: true}, pivot: center, primitive: {height: 9.57477796076938, kind: cylinder, openEnded: true, radialSegments: 6, radiusBottom: 0.3, radiusTop: 0.3}, rotation: {pitch: 0, roll: 90, yaw: 0}}, {feetPosition: {x: 0, y: 0, z: -0.75}, material: {color: "#55585a", roughness: 0.9}, primitive: {depth: 0.6, height: 0.9, kind: box, width: 9.57477796076938}}]
+  feetPosition: {x: -38.96688289981105, y: -0.5, z: -47.62435793600183}
+  id: sv-core-wall-25
+  material: {color: "#8d8f8c", repeat: [3, 2], roughness: 0.92, texture: cdn/texture-weathered-concrete-slab-wall-stains.png, wrap: repeat}
+  physics: static
+  primitive: {depth: 0.9, height: 7, kind: box, width: 9.57477796076938}
+  receiveShadow: true
+  rotation: {lookAt: {x: 0, y: 0, z: -2}}
+  visibleRange: {max: 320}
+sv-core-wall-26:
+  castShadow: true
+  children: [{feetPosition: {x: 0, y: 6.5, z: 0}, material: {color: "#55585a", roughness: 0.9}, primitive: {depth: 1.3, height: 0.35, kind: box, width: 9.57477796076938}}, {feetPosition: {x: 0, y: 6.85, z: 0.1}, material: {color: "#2b2d2e", metalness: 0.8, roughness: 0.5, wireframe: true}, pivot: center, primitive: {height: 9.57477796076938, kind: cylinder, openEnded: true, radialSegments: 6, radiusBottom: 0.3, radiusTop: 0.3}, rotation: {pitch: 0, roll: 90, yaw: 0}}, {feetPosition: {x: 0, y: 0, z: -0.75}, material: {color: "#55585a", roughness: 0.9}, primitive: {depth: 0.6, height: 0.9, kind: box, width: 9.57477796076938}}]
+  feetPosition: {x: -31.34991388295697, y: -0.5, z: -53.15840986124551}
+  id: sv-core-wall-26
+  material: {color: "#8d8f8c", repeat: [3, 2], roughness: 0.92, texture: cdn/texture-weathered-concrete-slab-wall-stains.png, wrap: repeat}
+  physics: static
+  primitive: {depth: 0.9, height: 7, kind: box, width: 9.57477796076938}
+  receiveShadow: true
+  rotation: {lookAt: {x: 0, y: 0, z: -2}}
+  visibleRange: {max: 320}
+sv-core-wall-27:
+  castShadow: true
+  children: [{feetPosition: {x: 0, y: 6.5, z: 0}, material: {color: "#55585a", roughness: 0.9}, primitive: {depth: 1.3, height: 0.35, kind: box, width: 9.57477796076938}}, {feetPosition: {x: 0, y: 6.85, z: 0.1}, material: {color: "#2b2d2e", metalness: 0.8, roughness: 0.5, wireframe: true}, pivot: center, primitive: {height: 9.57477796076938, kind: cylinder, openEnded: true, radialSegments: 6, radiusBottom: 0.3, radiusTop: 0.3}, rotation: {pitch: 0, roll: 90, yaw: 0}}, {feetPosition: {x: 0, y: 0, z: -0.75}, material: {color: "#55585a", roughness: 0.9}, primitive: {depth: 0.6, height: 0.9, kind: box, width: 9.57477796076938}}, {feetPosition: {x: 0, y: 3.4, z: 0.47}, rotation: {yaw: 180}, vector: "<svg viewBox='0 0 120 140' width='1.4m'><rect x='2' y='2' width='116' height='136' rx='6' fill='#e2c11c' stroke='#111' stroke-width='4'/><circle cx='60' cy='52' r='38' fill='#e2c11c'/><circle cx='60' cy='52' r='7' fill='#111'/><path d='M60 52 L42 21 A36 36 0 0 1 78 21Z M60 52 L96 52 A36 36 0 0 1 78 83Z M60 52 L42 83 A36 36 0 0 1 24 52Z' fill='#111'/><text x='60' y='112' font-family='sans-serif' font-size='17' font-weight='bold' text-anchor='middle' fill='#111'>РАДИАЦИЯ</text><text x='60' y='130' font-family='sans-serif' font-size='12' text-anchor='middle' fill='#111'>ЯДРО · ВХОД ЗАПРЕЩЁН</text></svg>"}, {feetPosition: {x: 1.5, y: 0.5, z: 0.46}, material: {color: "#3b3a35", opacity: 0.55, roughness: 1, transparent: true}, primitive: {depth: 0.02, height: 4.5, kind: box, width: 0.25}}]
+  feetPosition: {x: -22.96100594190542, y: -0.5, z: -57.43277195067719}
+  id: sv-core-wall-27
+  material: {color: "#8d8f8c", repeat: [3, 2], roughness: 0.92, texture: cdn/texture-weathered-concrete-slab-wall-stains.png, wrap: repeat}
+  physics: static
+  primitive: {depth: 0.9, height: 7, kind: box, width: 9.57477796076938}
+  receiveShadow: true
+  rotation: {lookAt: {x: 0, y: 0, z: -2}}
+  visibleRange: {max: 320}
+sv-core-wall-28:
+  castShadow: true
+  children: [{feetPosition: {x: 0, y: 6.5, z: 0}, material: {color: "#55585a", roughness: 0.9}, primitive: {depth: 1.3, height: 0.35, kind: box, width: 9.57477796076938}}, {feetPosition: {x: 0, y: 6.85, z: 0.1}, material: {color: "#2b2d2e", metalness: 0.8, roughness: 0.5, wireframe: true}, pivot: center, primitive: {height: 9.57477796076938, kind: cylinder, openEnded: true, radialSegments: 6, radiusBottom: 0.3, radiusTop: 0.3}, rotation: {pitch: 0, roll: 90, yaw: 0}}, {feetPosition: {x: 0, y: 0, z: -0.75}, material: {color: "#55585a", roughness: 0.9}, primitive: {depth: 0.6, height: 0.9, kind: box, width: 9.57477796076938}}]
+  feetPosition: {x: -14.00672183135431, y: -0.5, z: -60.3421952238606}
+  id: sv-core-wall-28
+  material: {color: "#8d8f8c", repeat: [3, 2], roughness: 0.92, texture: cdn/texture-weathered-concrete-slab-wall-stains.png, wrap: repeat}
+  physics: static
+  primitive: {depth: 0.9, height: 7, kind: box, width: 9.57477796076938}
+  receiveShadow: true
+  rotation: {lookAt: {x: 0, y: 0, z: -2}}
+  visibleRange: {max: 320}
+sv-core-wall-29:
+  castShadow: true
+  children: [{feetPosition: {x: 0, y: 6.5, z: 0}, material: {color: "#55585a", roughness: 0.9}, primitive: {depth: 1.3, height: 0.35, kind: box, width: 9.57477796076938}}, {feetPosition: {x: 0, y: 6.85, z: 0.1}, material: {color: "#2b2d2e", metalness: 0.8, roughness: 0.5, wireframe: true}, pivot: center, primitive: {height: 9.57477796076938, kind: cylinder, openEnded: true, radialSegments: 6, radiusBottom: 0.3, radiusTop: 0.3}, rotation: {pitch: 0, roll: 90, yaw: 0}}, {feetPosition: {x: 0, y: 0, z: -0.75}, material: {color: "#55585a", roughness: 0.9}, primitive: {depth: 0.6, height: 0.9, kind: box, width: 9.57477796076938}}]
+  feetPosition: {x: -4.707545743670681, y: -0.5, z: -61.81504002398768}
+  id: sv-core-wall-29
+  material: {color: "#8d8f8c", repeat: [3, 2], roughness: 0.92, texture: cdn/texture-weathered-concrete-slab-wall-stains.png, wrap: repeat}
+  physics: static
+  primitive: {depth: 0.9, height: 7, kind: box, width: 9.57477796076938}
+  receiveShadow: true
+  rotation: {lookAt: {x: 0, y: 0, z: -2}}
+  visibleRange: {max: 320}
+sv-core-wall-3:
+  castShadow: true
+  children: [{feetPosition: {x: 0, y: 6.5, z: 0}, material: {color: "#55585a", roughness: 0.9}, primitive: {depth: 1.3, height: 0.35, kind: box, width: 9.57477796076938}}, {feetPosition: {x: 0, y: 6.85, z: 0.1}, material: {color: "#2b2d2e", metalness: 0.8, roughness: 0.5, wireframe: true}, pivot: center, primitive: {height: 9.57477796076938, kind: cylinder, openEnded: true, radialSegments: 6, radiusBottom: 0.3, radiusTop: 0.3}, rotation: {pitch: 0, roll: 90, yaw: 0}}, {feetPosition: {x: 0, y: 0, z: -0.75}, material: {color: "#55585a", roughness: 0.9}, primitive: {depth: 0.6, height: 0.9, kind: box, width: 9.57477796076938}}, {feetPosition: {x: 1.5, y: 0.5, z: 0.46}, material: {color: "#3b3a35", opacity: 0.55, roughness: 1, transparent: true}, primitive: {depth: 0.02, height: 4.5, kind: box, width: 0.25}}]
+  feetPosition: {x: 51.15840986124554, y: -0.5, z: 29.349913882956926}
+  id: sv-core-wall-3
+  material: {color: "#8d8f8c", repeat: [3, 2], roughness: 0.92, texture: cdn/texture-weathered-concrete-slab-wall-stains.png, wrap: repeat}
+  physics: static
+  primitive: {depth: 0.9, height: 7, kind: box, width: 9.57477796076938}
+  receiveShadow: true
+  rotation: {lookAt: {x: 0, y: 0, z: -2}}
+  visibleRange: {max: 320}
+sv-core-wall-31:
+  castShadow: true
+  children: [{feetPosition: {x: 0, y: 6.5, z: 0}, material: {color: "#55585a", roughness: 0.9}, primitive: {depth: 1.3, height: 0.35, kind: box, width: 9.57477796076938}}, {feetPosition: {x: 0, y: 6.85, z: 0.1}, material: {color: "#2b2d2e", metalness: 0.8, roughness: 0.5, wireframe: true}, pivot: center, primitive: {height: 9.57477796076938, kind: cylinder, openEnded: true, radialSegments: 6, radiusBottom: 0.3, radiusTop: 0.3}, rotation: {pitch: 0, roll: 90, yaw: 0}}, {feetPosition: {x: 0, y: 0, z: -0.75}, material: {color: "#55585a", roughness: 0.9}, primitive: {depth: 0.6, height: 0.9, kind: box, width: 9.57477796076938}}]
+  feetPosition: {x: 14.006721831354287, y: -0.5, z: -60.34219522386061}
+  id: sv-core-wall-31
+  material: {color: "#8d8f8c", repeat: [3, 2], roughness: 0.92, texture: cdn/texture-weathered-concrete-slab-wall-stains.png, wrap: repeat}
+  physics: static
+  primitive: {depth: 0.9, height: 7, kind: box, width: 9.57477796076938}
+  receiveShadow: true
+  rotation: {lookAt: {x: 0, y: 0, z: -2}}
+  visibleRange: {max: 320}
+sv-core-wall-32:
+  castShadow: true
+  children: [{feetPosition: {x: 0, y: 6.5, z: 0}, material: {color: "#55585a", roughness: 0.9}, primitive: {depth: 1.3, height: 0.35, kind: box, width: 9.57477796076938}}, {feetPosition: {x: 0, y: 6.85, z: 0.1}, material: {color: "#2b2d2e", metalness: 0.8, roughness: 0.5, wireframe: true}, pivot: center, primitive: {height: 9.57477796076938, kind: cylinder, openEnded: true, radialSegments: 6, radiusBottom: 0.3, radiusTop: 0.3}, rotation: {pitch: 0, roll: 90, yaw: 0}}, {feetPosition: {x: 0, y: 0, z: -0.75}, material: {color: "#55585a", roughness: 0.9}, primitive: {depth: 0.6, height: 0.9, kind: box, width: 9.57477796076938}}, {feetPosition: {x: 0, y: 3.4, z: 0.47}, rotation: {yaw: 180}, vector: "<svg viewBox='0 0 120 140' width='1.4m'><rect x='2' y='2' width='116' height='136' rx='6' fill='#e2c11c' stroke='#111' stroke-width='4'/><circle cx='60' cy='52' r='38' fill='#e2c11c'/><circle cx='60' cy='52' r='7' fill='#111'/><path d='M60 52 L42 21 A36 36 0 0 1 78 21Z M60 52 L96 52 A36 36 0 0 1 78 83Z M60 52 L42 83 A36 36 0 0 1 24 52Z' fill='#111'/><text x='60' y='112' font-family='sans-serif' font-size='17' font-weight='bold' text-anchor='middle' fill='#111'>РАДИАЦИЯ</text><text x='60' y='130' font-family='sans-serif' font-size='12' text-anchor='middle' fill='#111'>ЯДРО · ВХОД ЗАПРЕЩЁН</text></svg>"}]
+  feetPosition: {x: 22.961005941905402, y: -0.5, z: -57.4327719506772}
+  id: sv-core-wall-32
+  material: {color: "#8d8f8c", repeat: [3, 2], roughness: 0.92, texture: cdn/texture-weathered-concrete-slab-wall-stains.png, wrap: repeat}
+  physics: static
+  primitive: {depth: 0.9, height: 7, kind: box, width: 9.57477796076938}
+  receiveShadow: true
+  rotation: {lookAt: {x: 0, y: 0, z: -2}}
+  visibleRange: {max: 320}
+sv-core-wall-33:
+  castShadow: true
+  children: [{feetPosition: {x: 0, y: 6.5, z: 0}, material: {color: "#55585a", roughness: 0.9}, primitive: {depth: 1.3, height: 0.35, kind: box, width: 9.57477796076938}}, {feetPosition: {x: 0, y: 6.85, z: 0.1}, material: {color: "#2b2d2e", metalness: 0.8, roughness: 0.5, wireframe: true}, pivot: center, primitive: {height: 9.57477796076938, kind: cylinder, openEnded: true, radialSegments: 6, radiusBottom: 0.3, radiusTop: 0.3}, rotation: {pitch: 0, roll: 90, yaw: 0}}, {feetPosition: {x: 0, y: 0, z: -0.75}, material: {color: "#55585a", roughness: 0.9}, primitive: {depth: 0.6, height: 0.9, kind: box, width: 9.57477796076938}}, {feetPosition: {x: 1.5, y: 0.5, z: 0.46}, material: {color: "#3b3a35", opacity: 0.55, roughness: 1, transparent: true}, primitive: {depth: 0.02, height: 4.5, kind: box, width: 0.25}}]
+  feetPosition: {x: 31.34991388295694, y: -0.5, z: -53.158409861245524}
+  id: sv-core-wall-33
+  material: {color: "#8d8f8c", repeat: [3, 2], roughness: 0.92, texture: cdn/texture-weathered-concrete-slab-wall-stains.png, wrap: repeat}
+  physics: static
+  primitive: {depth: 0.9, height: 7, kind: box, width: 9.57477796076938}
+  receiveShadow: true
+  rotation: {lookAt: {x: 0, y: 0, z: -2}}
+  visibleRange: {max: 320}
+sv-core-wall-34:
+  castShadow: true
+  children: [{feetPosition: {x: 0, y: 6.5, z: 0}, material: {color: "#55585a", roughness: 0.9}, primitive: {depth: 1.3, height: 0.35, kind: box, width: 9.57477796076938}}, {feetPosition: {x: 0, y: 6.85, z: 0.1}, material: {color: "#2b2d2e", metalness: 0.8, roughness: 0.5, wireframe: true}, pivot: center, primitive: {height: 9.57477796076938, kind: cylinder, openEnded: true, radialSegments: 6, radiusBottom: 0.3, radiusTop: 0.3}, rotation: {pitch: 0, roll: 90, yaw: 0}}, {feetPosition: {x: 0, y: 0, z: -0.75}, material: {color: "#55585a", roughness: 0.9}, primitive: {depth: 0.6, height: 0.9, kind: box, width: 9.57477796076938}}]
+  feetPosition: {x: 38.966882899811026, y: -0.5, z: -47.62435793600185}
+  id: sv-core-wall-34
+  material: {color: "#8d8f8c", repeat: [3, 2], roughness: 0.92, texture: cdn/texture-weathered-concrete-slab-wall-stains.png, wrap: repeat}
+  physics: static
+  primitive: {depth: 0.9, height: 7, kind: box, width: 9.57477796076938}
+  receiveShadow: true
+  rotation: {lookAt: {x: 0, y: 0, z: -2}}
+  visibleRange: {max: 320}
+sv-core-wall-35:
+  castShadow: true
+  children: [{feetPosition: {x: 0, y: 6.5, z: 0}, material: {color: "#55585a", roughness: 0.9}, primitive: {depth: 1.3, height: 0.35, kind: box, width: 9.57477796076938}}, {feetPosition: {x: 0, y: 6.85, z: 0.1}, material: {color: "#2b2d2e", metalness: 0.8, roughness: 0.5, wireframe: true}, pivot: center, primitive: {height: 9.57477796076938, kind: cylinder, openEnded: true, radialSegments: 6, radiusBottom: 0.3, radiusTop: 0.3}, rotation: {pitch: 0, roll: 90, yaw: 0}}, {feetPosition: {x: 0, y: 0, z: -0.75}, material: {color: "#55585a", roughness: 0.9}, primitive: {depth: 0.6, height: 0.9, kind: box, width: 9.57477796076938}}]
+  feetPosition: {x: 45.62435793600183, y: -0.5, z: -40.96688289981105}
+  id: sv-core-wall-35
+  material: {color: "#8d8f8c", repeat: [3, 2], roughness: 0.92, texture: cdn/texture-weathered-concrete-slab-wall-stains.png, wrap: repeat}
+  physics: static
+  primitive: {depth: 0.9, height: 7, kind: box, width: 9.57477796076938}
+  receiveShadow: true
+  rotation: {lookAt: {x: 0, y: 0, z: -2}}
+  visibleRange: {max: 320}
+sv-core-wall-36:
+  castShadow: true
+  children: [{feetPosition: {x: 0, y: 6.5, z: 0}, material: {color: "#55585a", roughness: 0.9}, primitive: {depth: 1.3, height: 0.35, kind: box, width: 9.57477796076938}}, {feetPosition: {x: 0, y: 6.85, z: 0.1}, material: {color: "#2b2d2e", metalness: 0.8, roughness: 0.5, wireframe: true}, pivot: center, primitive: {height: 9.57477796076938, kind: cylinder, openEnded: true, radialSegments: 6, radiusBottom: 0.3, radiusTop: 0.3}, rotation: {pitch: 0, roll: 90, yaw: 0}}, {feetPosition: {x: 0, y: 0, z: -0.75}, material: {color: "#55585a", roughness: 0.9}, primitive: {depth: 0.6, height: 0.9, kind: box, width: 9.57477796076938}}, {feetPosition: {x: -2, y: 0.5, z: 0.46}, material: {color: "#3b3a35", opacity: 0.55, roughness: 1, transparent: true}, primitive: {depth: 0.02, height: 4.5, kind: box, width: 0.25}}]
+  feetPosition: {x: 51.15840986124551, y: -0.5, z: -33.34991388295697}
+  id: sv-core-wall-36
+  material: {color: "#8d8f8c", repeat: [3, 2], roughness: 0.92, texture: cdn/texture-weathered-concrete-slab-wall-stains.png, wrap: repeat}
+  physics: static
+  primitive: {depth: 0.9, height: 7, kind: box, width: 9.57477796076938}
+  receiveShadow: true
+  rotation: {lookAt: {x: 0, y: 0, z: -2}}
+  visibleRange: {max: 320}
+sv-core-wall-37:
+  castShadow: true
+  children: [{feetPosition: {x: 0, y: 6.5, z: 0}, material: {color: "#55585a", roughness: 0.9}, primitive: {depth: 1.3, height: 0.35, kind: box, width: 9.57477796076938}}, {feetPosition: {x: 0, y: 6.85, z: 0.1}, material: {color: "#2b2d2e", metalness: 0.8, roughness: 0.5, wireframe: true}, pivot: center, primitive: {height: 9.57477796076938, kind: cylinder, openEnded: true, radialSegments: 6, radiusBottom: 0.3, radiusTop: 0.3}, rotation: {pitch: 0, roll: 90, yaw: 0}}, {feetPosition: {x: 0, y: 0, z: -0.75}, material: {color: "#55585a", roughness: 0.9}, primitive: {depth: 0.6, height: 0.9, kind: box, width: 9.57477796076938}}, {feetPosition: {x: 0, y: 3.4, z: 0.47}, rotation: {yaw: 180}, vector: "<svg viewBox='0 0 120 140' width='1.4m'><rect x='2' y='2' width='116' height='136' rx='6' fill='#e2c11c' stroke='#111' stroke-width='4'/><circle cx='60' cy='52' r='38' fill='#e2c11c'/><circle cx='60' cy='52' r='7' fill='#111'/><path d='M60 52 L42 21 A36 36 0 0 1 78 21Z M60 52 L96 52 A36 36 0 0 1 78 83Z M60 52 L42 83 A36 36 0 0 1 24 52Z' fill='#111'/><text x='60' y='112' font-family='sans-serif' font-size='17' font-weight='bold' text-anchor='middle' fill='#111'>РАДИАЦИЯ</text><text x='60' y='130' font-family='sans-serif' font-size='12' text-anchor='middle' fill='#111'>ЯДРО · ВХОД ЗАПРЕЩЁН</text></svg>"}]
+  feetPosition: {x: 55.43277195067719, y: -0.5, z: -24.961005941905423}
+  id: sv-core-wall-37
+  material: {color: "#8d8f8c", repeat: [3, 2], roughness: 0.92, texture: cdn/texture-weathered-concrete-slab-wall-stains.png, wrap: repeat}
+  physics: static
+  primitive: {depth: 0.9, height: 7, kind: box, width: 9.57477796076938}
+  receiveShadow: true
+  rotation: {lookAt: {x: 0, y: 0, z: -2}}
+  visibleRange: {max: 320}
+sv-core-wall-38:
+  castShadow: true
+  children: [{feetPosition: {x: 0, y: 6.5, z: 0}, material: {color: "#55585a", roughness: 0.9}, primitive: {depth: 1.3, height: 0.35, kind: box, width: 9.57477796076938}}, {feetPosition: {x: 0, y: 6.85, z: 0.1}, material: {color: "#2b2d2e", metalness: 0.8, roughness: 0.5, wireframe: true}, pivot: center, primitive: {height: 9.57477796076938, kind: cylinder, openEnded: true, radialSegments: 6, radiusBottom: 0.3, radiusTop: 0.3}, rotation: {pitch: 0, roll: 90, yaw: 0}}, {feetPosition: {x: 0, y: 0, z: -0.75}, material: {color: "#55585a", roughness: 0.9}, primitive: {depth: 0.6, height: 0.9, kind: box, width: 9.57477796076938}}]
+  feetPosition: {x: 58.3421952238606, y: -0.5, z: -16.006721831354312}
+  id: sv-core-wall-38
+  material: {color: "#8d8f8c", repeat: [3, 2], roughness: 0.92, texture: cdn/texture-weathered-concrete-slab-wall-stains.png, wrap: repeat}
+  physics: static
+  primitive: {depth: 0.9, height: 7, kind: box, width: 9.57477796076938}
+  receiveShadow: true
+  rotation: {lookAt: {x: 0, y: 0, z: -2}}
+  visibleRange: {max: 320}
+sv-core-wall-4:
+  castShadow: true
+  children: [{feetPosition: {x: 0, y: 6.5, z: 0}, material: {color: "#55585a", roughness: 0.9}, primitive: {depth: 1.3, height: 0.35, kind: box, width: 9.57477796076938}}, {feetPosition: {x: 0, y: 6.85, z: 0.1}, material: {color: "#2b2d2e", metalness: 0.8, roughness: 0.5, wireframe: true}, pivot: center, primitive: {height: 9.57477796076938, kind: cylinder, openEnded: true, radialSegments: 6, radiusBottom: 0.3, radiusTop: 0.3}, rotation: {pitch: 0, roll: 90, yaw: 0}}, {feetPosition: {x: 0, y: 0, z: -0.75}, material: {color: "#55585a", roughness: 0.9}, primitive: {depth: 0.6, height: 0.9, kind: box, width: 9.57477796076938}}]
+  feetPosition: {x: 45.62435793600186, y: -0.5, z: 36.96688289981102}
+  id: sv-core-wall-4
+  material: {color: "#8d8f8c", repeat: [3, 2], roughness: 0.92, texture: cdn/texture-weathered-concrete-slab-wall-stains.png, wrap: repeat}
+  physics: static
+  primitive: {depth: 0.9, height: 7, kind: box, width: 9.57477796076938}
+  receiveShadow: true
+  rotation: {lookAt: {x: 0, y: 0, z: -2}}
+  visibleRange: {max: 320}
+sv-core-wall-5:
+  castShadow: true
+  children: [{feetPosition: {x: 0, y: 6.5, z: 0}, material: {color: "#55585a", roughness: 0.9}, primitive: {depth: 1.3, height: 0.35, kind: box, width: 9.57477796076938}}, {feetPosition: {x: 0, y: 6.85, z: 0.1}, material: {color: "#2b2d2e", metalness: 0.8, roughness: 0.5, wireframe: true}, pivot: center, primitive: {height: 9.57477796076938, kind: cylinder, openEnded: true, radialSegments: 6, radiusBottom: 0.3, radiusTop: 0.3}, rotation: {pitch: 0, roll: 90, yaw: 0}}, {feetPosition: {x: 0, y: 0, z: -0.75}, material: {color: "#55585a", roughness: 0.9}, primitive: {depth: 0.6, height: 0.9, kind: box, width: 9.57477796076938}}]
+  feetPosition: {x: 38.96688289981102, y: -0.5, z: 43.62435793600186}
+  id: sv-core-wall-5
+  material: {color: "#8d8f8c", repeat: [3, 2], roughness: 0.92, texture: cdn/texture-weathered-concrete-slab-wall-stains.png, wrap: repeat}
+  physics: static
+  primitive: {depth: 0.9, height: 7, kind: box, width: 9.57477796076938}
+  receiveShadow: true
+  rotation: {lookAt: {x: 0, y: 0, z: -2}}
+  visibleRange: {max: 320}
+sv-core-wall-6:
+  castShadow: true
+  children: [{feetPosition: {x: 0, y: 6.5, z: 0}, material: {color: "#55585a", roughness: 0.9}, primitive: {depth: 1.3, height: 0.35, kind: box, width: 9.57477796076938}}, {feetPosition: {x: 0, y: 6.85, z: 0.1}, material: {color: "#2b2d2e", metalness: 0.8, roughness: 0.5, wireframe: true}, pivot: center, primitive: {height: 9.57477796076938, kind: cylinder, openEnded: true, radialSegments: 6, radiusBottom: 0.3, radiusTop: 0.3}, rotation: {pitch: 0, roll: 90, yaw: 0}}, {feetPosition: {x: 0, y: 0, z: -0.75}, material: {color: "#55585a", roughness: 0.9}, primitive: {depth: 0.6, height: 0.9, kind: box, width: 9.57477796076938}}, {feetPosition: {x: -2, y: 0.5, z: 0.46}, material: {color: "#3b3a35", opacity: 0.55, roughness: 1, transparent: true}, primitive: {depth: 0.02, height: 4.5, kind: box, width: 0.25}}]
+  feetPosition: {x: 31.349913882956933, y: -0.5, z: 49.15840986124553}
+  id: sv-core-wall-6
+  material: {color: "#8d8f8c", repeat: [3, 2], roughness: 0.92, texture: cdn/texture-weathered-concrete-slab-wall-stains.png, wrap: repeat}
+  physics: static
+  primitive: {depth: 0.9, height: 7, kind: box, width: 9.57477796076938}
+  receiveShadow: true
+  rotation: {lookAt: {x: 0, y: 0, z: -2}}
+  visibleRange: {max: 320}
+sv-core-wall-7:
+  castShadow: true
+  children: [{feetPosition: {x: 0, y: 6.5, z: 0}, material: {color: "#55585a", roughness: 0.9}, primitive: {depth: 1.3, height: 0.35, kind: box, width: 9.57477796076938}}, {feetPosition: {x: 0, y: 6.85, z: 0.1}, material: {color: "#2b2d2e", metalness: 0.8, roughness: 0.5, wireframe: true}, pivot: center, primitive: {height: 9.57477796076938, kind: cylinder, openEnded: true, radialSegments: 6, radiusBottom: 0.3, radiusTop: 0.3}, rotation: {pitch: 0, roll: 90, yaw: 0}}, {feetPosition: {x: 0, y: 0, z: -0.75}, material: {color: "#55585a", roughness: 0.9}, primitive: {depth: 0.6, height: 0.9, kind: box, width: 9.57477796076938}}, {feetPosition: {x: 0, y: 3.4, z: 0.47}, rotation: {yaw: 180}, vector: "<svg viewBox='0 0 120 140' width='1.4m'><rect x='2' y='2' width='116' height='136' rx='6' fill='#e2c11c' stroke='#111' stroke-width='4'/><circle cx='60' cy='52' r='38' fill='#e2c11c'/><circle cx='60' cy='52' r='7' fill='#111'/><path d='M60 52 L42 21 A36 36 0 0 1 78 21Z M60 52 L96 52 A36 36 0 0 1 78 83Z M60 52 L42 83 A36 36 0 0 1 24 52Z' fill='#111'/><text x='60' y='112' font-family='sans-serif' font-size='17' font-weight='bold' text-anchor='middle' fill='#111'>РАДИАЦИЯ</text><text x='60' y='130' font-family='sans-serif' font-size='12' text-anchor='middle' fill='#111'>ЯДРО · ВХОД ЗАПРЕЩЁН</text></svg>"}]
+  feetPosition: {x: 22.96100594190539, y: -0.5, z: 53.43277195067721}
+  id: sv-core-wall-7
+  material: {color: "#8d8f8c", repeat: [3, 2], roughness: 0.92, texture: cdn/texture-weathered-concrete-slab-wall-stains.png, wrap: repeat}
+  physics: static
+  primitive: {depth: 0.9, height: 7, kind: box, width: 9.57477796076938}
+  receiveShadow: true
+  rotation: {lookAt: {x: 0, y: 0, z: -2}}
+  visibleRange: {max: 320}
+sv-core-wall-8:
+  castShadow: true
+  children: [{feetPosition: {x: 0, y: 6.5, z: 0}, material: {color: "#55585a", roughness: 0.9}, primitive: {depth: 1.3, height: 0.35, kind: box, width: 9.57477796076938}}, {feetPosition: {x: 0, y: 6.85, z: 0.1}, material: {color: "#2b2d2e", metalness: 0.8, roughness: 0.5, wireframe: true}, pivot: center, primitive: {height: 9.57477796076938, kind: cylinder, openEnded: true, radialSegments: 6, radiusBottom: 0.3, radiusTop: 0.3}, rotation: {pitch: 0, roll: 90, yaw: 0}}, {feetPosition: {x: 0, y: 0, z: -0.75}, material: {color: "#55585a", roughness: 0.9}, primitive: {depth: 0.6, height: 0.9, kind: box, width: 9.57477796076938}}]
+  feetPosition: {x: 14.006721831354326, y: -0.5, z: 56.34219522386059}
+  id: sv-core-wall-8
+  material: {color: "#8d8f8c", repeat: [3, 2], roughness: 0.92, texture: cdn/texture-weathered-concrete-slab-wall-stains.png, wrap: repeat}
+  physics: static
+  primitive: {depth: 0.9, height: 7, kind: box, width: 9.57477796076938}
+  receiveShadow: true
+  rotation: {lookAt: {x: 0, y: 0, z: -2}}
+  visibleRange: {max: 320}
 sv-fence0:
   castShadow: false
   feetPosition: {x: -42, y: -0.14978206315092135, z: -26}
