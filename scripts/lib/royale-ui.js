@@ -141,6 +141,9 @@ export function mrRaidHud(ctx, s, now, me) {
   const left = Math.max(0, Math.ceil((r.ends - now) / 1000)), open = now >= r.opens, mm = String(Math.floor(left / 60)).padStart(2, "0"), ss = String(left % 60).padStart(2, "0");
   let h = `<div style="position:absolute;top:8px;left:50%;transform:translateX(-50%);text-align:center;pointer-events:none;background:#0d0c0acc;border:1px solid ${LINE};padding:3px 14px;border-radius:3px">
     <div style="font-size:10px;letter-spacing:4px;color:${DIM}">${(ZONES[r.zone] ?? ZONES.blockade).name}</div><div style="font-size:22px;font-weight:900;letter-spacing:2px;color:${left < 120 ? "#e0503a" : INK}">${mm}:${ss}</div></div>`;
+  if (s.rad) { const R2 = s.rad, hot = R2.lead ? "#8fe08a" : R2.l > 5 ? "#ff5a3a" : "#ffd23a"; // ДОЗИМЕТР
+    if (!R2.lead) h += `<div style="position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 ${80 + R2.l * 14}px ${20 + R2.l * 5}px rgba(150,190,20,${Math.min(0.45, 0.12 + R2.l * 0.04)})"></div>`;
+    h += `<div style="position:absolute;top:64px;left:50%;transform:translateX(-50%);pointer-events:none;background:#14120bdd;border:2px solid ${hot};color:${hot};padding:3px 12px;border-radius:3px;font-weight:900;font-size:13px;letter-spacing:1px;white-space:nowrap">☢ ${R2.n} · ${R2.lead ? "СВИНЦОВАЯ ПЛАСТИНА ДЕРЖИТ" : `−${R2.l} ЗД/С`}</div>`; }
   // exits: name, how far, open or not
   const f = me ?? { x: 0, z: 0 };
   h += `<div style="position:absolute;top:62px;right:14px;pointer-events:none;background:#0d0c0acc;border:1px solid ${LINE};padding:5px 9px;border-radius:3px;font-size:11px;min-width:170px">
