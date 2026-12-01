@@ -721,7 +721,7 @@ function devHere(ctx) {
 
 // ЗАПУСК (creator 2026-12-02): the countdown plate in the metro and over every screen; a press on a locked mode answers here
 function launchBoard(ctx, player) {
-  const t = Date.now(); if (t >= LAUNCH.end) return "";
+  const t = Date.now(); if (t >= LAUNCH.end || String(ctx.place.mintedFrom ?? ctx.place.id ?? "").startsWith("royale-hub")) return ""; // the bunker menu fills the top: no plate there
   const s = player.state ?? {}, place = String(ctx.place.mintedFrom ?? ctx.place.id ?? ""), lobby = place === "lobby", left = launchLeft(t), live = t >= LAUNCH.start;
   const pulse = live ? 0.55 + 0.45 * Math.max(0, 1 - (left % 1000) / 250) : 0.55, dev = !modesLocked(player, t);
   const big = lobby ? 34 : 18;
