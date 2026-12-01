@@ -234,14 +234,21 @@ function standBench(ctx) {
 }
 // НОЖ: a swing in the metro; whoever it meets in front of you gets shoved, nobody gets hurt
 // ХОЛОДНОЕ ОРУЖИЕ в рейде (creator 2026-12-01): the blade from the ЗОЛОТОЕ ВООРУЖЕНИЕ; raiders and the scorpion; ЛЕДЯНОЙ АРБИТР may end them at once
+const BLADE_CLIP = { // the creator's animation pack (2026-12-01): Mixamo sword takes, imported onto Spawn's skeleton
+  inward: { clip: "cdn/clip-stable-sword-inward-slash-549f02b9.glb", from: 0.8, speed: 1.6, ms: 820 },
+  outward: { clip: "cdn/clip-stable-sword-outward-slash-91da94fa.glb", from: 0.3, speed: 1.9, ms: 720 },
+  draw: { clip: "cdn/clip-withdrawing-sword-db112a26.glb", from: 0.15, speed: 1.6, ms: 780 },
+  sheathe: { clip: "cdn/clip-sheathing-sword-83c720b9.glb", from: 0.4, speed: 1.8, ms: 680 },
+};
 const BLADE_SND = { swing: "cdn/moodboard-realistic-gritty/sfx-sword-swing-heavy-whoosh.mp3", hit: "cdn/moodboard-realistic-gritty/sfx-blade-slash-hit-flesh-and-armor.mp3", ice: "cdn/moodboard-realistic-gritty/sfx-ice-shatter-magic-freeze-burst.mp3" };
 const ICE_FX = `fx
 pop shard burst=24..32 life=.4..0.8 v=sdir()*(3..6)+up(1..2) size=.05..0.12 acc=grav()*.6 col=hdr(1.2,2.4,4) a=1>0 rot=spin(3) r=sprite(ember,add,velocity,.03)
 pop mist burst=8 life=.8..1.3 v=sdir()*.8 size=.5..0.8 acc=drag(2)+buoy(.2) sz=$size*(.6>2) col=<.75,.9,1> a=0>.1:.5>.6:.2>0 r=sprite(smoke-puff,alpha)`;
 function bladeSwing(ctx, input) {
   const s = ctx.self.state, m = g(ctx), now = ctx.now(), B = ROYALE.blades?.[s.mr?.blade]; if (!B || now < (m.bladeAt ?? 0)) return;
-  m.bladeAt = now + B.cd; m.bladeSwing = now;
-  ctx.self.anim.knife = { clip: "cdn/clip-attack.glb", weight: 3, mask: { from: "Spine" }, loop: false };
+  m.bladeAt = now + Math.max(B.cd, 650); m.bladeSwing = now; m.bladeSide = !m.bladeSide;
+  const SL = m.bladeSide ? BLADE_CLIP.inward : BLADE_CLIP.outward; // the creator's pack (2026-12-01): inward and outward slashes by turns, cut to their swing
+  ctx.self.anim.blade = { clip: SL.clip, loop: "once", time: SL.from, speed: SL.speed, weight: 4, blend: "override", blendIn: 0.06, mask: { from: "Spine" } }; m.bladeAnimEnd = now + SL.ms;
   const ray = getInputRay(ctx, input), me = ctx.self.feetPosition, fw = ray ? { x: ray.direction.x, z: ray.direction.z } : { x: 0, z: -1 }, fl = Math.hypot(fw.x, fw.z) || 1;
   let best = null, bd = Infinity;
   for (const r of ctx.query({ anyTags: ["bot", "boss"], center: me, radius: B.reach + (0 ) + 3 })) {
@@ -265,7 +272,10 @@ function bladeSwing(ctx, input) {
 // the blade in the right hand while the gun is put away in a raid (Spawn bone attachment); gone otherwise
 function bladeHold(ctx, m, s) {
   const k = isRaid(ctx) && s.holstered && !s.dead && ROYALE.blades?.[s.mr?.blade] ? s.mr.blade : null;
+  const now = ctx.now();
+  if (m.bladeAnimEnd && now >= m.bladeAnimEnd) { m.bladeAnimEnd = null; ctx.self.anim.blade = null; } // a slash, a draw or a sheathe ends and the hands fall back
   if (k === (m.bladeK ?? null)) return;
+  if (!s.dead) { const T = k ? BLADE_CLIP.draw : BLADE_CLIP.sheathe; ctx.self.anim.blade = { clip: T.clip, loop: "once", time: T.from, speed: T.speed, weight: 4, blend: "override", blendIn: 0.08, mask: { from: "Spine" } }; m.bladeAnimEnd = now + T.ms; }
   if (m.bladeId && ctx.getObject(m.bladeId)) ctx.destroy(m.bladeId);
   m.bladeId = null; m.bladeK = k; if (!k) return;
   m.bladeId = ctx.spawn({ parent: ctx.self.id, attachment: { bone: "RightHand" }, feetPosition: { x: -0.04, y: 0.11, z: 0.02 }, rotation: { pitch: -90, yaw: 0, roll: 0 }, scope: "session", primitive: { kind: "scripted", script: "scripts/gen/blade.js", params: { kind: k } } });
