@@ -204,7 +204,7 @@ hub-table:
   primitive: {depth: 0.9, height: 0.8, kind: box, width: 1.6}
 hub-trophies:
   castShadow: false
-  children: [{feetPosition: {x: 0, y: 2.035, z: -0.292}, id: plate, rotation: {pitch: 0, roll: 0, yaw: 180}, vector: "<svg viewBox='0 0 300 40' width='0.72m'><rect x='0' y='0' width='300' height='40' rx='4' fill='#8a6a2a'/><rect x='4' y='4' width='292' height='32' rx='3' fill='none' stroke='#d8b56a' stroke-width='2'/><text x='150' y='29' text-anchor='middle' font-family='serif' font-size='24' font-weight='700' letter-spacing='4' fill='#2a1c08'>КОЛЛЕКЦИЯ</text></svg>"}]
+  children: [{feetPosition: {x: 0, y: 2.035, z: -0.31}, id: plate, rotation: {pitch: 0, roll: 0, yaw: 180}, vector: "<svg viewBox='0 0 300 40' width='0.72m'><rect x='0' y='0' width='300' height='40' rx='4' fill='#8a6a2a'/><rect x='4' y='4' width='292' height='32' rx='3' fill='none' stroke='#d8b56a' stroke-width='2'/><text x='150' y='29' text-anchor='middle' font-family='serif' font-size='24' font-weight='700' letter-spacing='4' fill='#2a1c08'>КОЛЛЕКЦИЯ</text></svg>"}]
   feetPosition: {x: 6.33, y: 0, z: -2.6}
   id: hub-trophies
   material: {pbr: true}
