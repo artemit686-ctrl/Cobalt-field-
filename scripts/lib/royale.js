@@ -88,7 +88,8 @@ export function mrInput(ctx, d, h) {
   if (op === "board") { s.mrMenu = "board"; s.mrBoardBy = d.by ?? s.mrBoardBy ?? "value"; s.mrBoardSpan = d.span ?? s.mrBoardSpan ?? "raid"; return board(ctx, s); } // ЛИДЕРБОРД
   if (op === "call" && d.id) { ctx.emit("partyAdd", { player: d.id }); s.mrAsked = { ...(s.mrAsked ?? {}), [d.id]: ctx.now() }; me(ctx, SND.wear, 0.4); return; } // Spawn's own party ask; a yes brings them to the bunker
   if (op === "invite") { ctx.emit("openInvite", {}, { audience: { player: ctx.self.id } }); return; } // Spawn's own invite: friends join the party, the bunker fills
-  if (op === "go") return goRaid(ctx, mr, h);
+  if (op === "go") { if (!s.raid && !s.mrSearch) { s.mrSearch = ctx.now(); me(ctx, SND.wear, 0.4); } return; } // ПОИСК РЕЙДА (creator 2026-12-01): НАЧАТЬ starts matchmaking; the hub tick seats you when it's found
+  if (op === "cancel") { delete s.mrSearch; return; }
   if (op === "amt") { s.mrGive = Math.max(0, Math.min(mr.cash, (s.mrGive ?? 0) + (+d.n || 0))); if (d.n === 0) s.mrGive = 0; if (d.all) s.mrGive = mr.cash; return; } // ТРЕЙД: the sum you're about to hand over
   if (op === "give") { // ТРЕЙД (creator 2026-11-30): metro-cash to a soldier in this bunker
     const n = Math.floor(+s.mrGive || 0), to = (ctx.place.players ?? []).find((p) => p.id === d.id && p.id !== ctx.self.id);
@@ -214,6 +215,7 @@ export function mrRaidInput(ctx, d, h) {
 }
 
 // every frame on the player in the raid (cheap: checks at 4 Hz)
+export const SEARCH_MS = 4000; // her pick: a short search so the start reads as matchmaking, not a cut
 export function mrTick(ctx, now, h) {
   const s = ctx.self.state, m = ctx.self.session.mr ??= {};
   if (isHub(ctx)) { // the bunker: the menu stays up, the soldier stands on his mark facing the camera
@@ -222,6 +224,7 @@ export function mrTick(ctx, now, h) {
     const mates = squad(ctx); if ((s.hubN ?? 1) !== mates.length) s.hubN = mates.length; // the camera pulls back as the squad grows (creator 2026-12-01)
     const slot = SQUAD_X[Math.max(0, mates.findIndex((p) => p.id === ctx.self.id))] ?? 0; // the squad stands in a row on the long plinth
     const f = ctx.self.feetPosition; if (Math.hypot(f.x - slot, f.z) > 0.3 || Math.abs(f.y) > 0.5) { ctx.self.feetPosition = { x: slot, y: 0.05, z: 0 }; ctx.self.velocity = { x: 0, y: 0, z: 0 }; }
+    if (s.mrSearch && !s.raid && !m.going && now - s.mrSearch >= SEARCH_MS) { delete s.mrSearch; const mr = { ...mrState(s) }; mr.kit = { ...mr.kit }; return goRaid(ctx, mr, h); } // the search ends: solo seats at once after the countdown (multiplayer stays locked)
     if (!s.raid && !m.going) { const go = mates.find((p) => p.id !== ctx.self.id && now - (p.state?.raidGo ?? -1e9) < 6000); if (go) { const mr = { ...mrState(s) }; mr.kit = { ...mr.kit }; if (go.state?.mrZone) s.mrZone = go.state.mrZone; return goRaid(ctx, mr, h, go.state?.raid?.ins ?? null); } } // a mate pressed НАЧАТЬ: the squad goes in together
     if (s.turnTo !== "none") s.turnTo = "none"; if (!m.faced) { m.faced = true; ctx.self.rotation = { yaw: 180, pitch: 0, roll: 0 }; } // he faces the camera
     return;
