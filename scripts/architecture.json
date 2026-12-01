@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "basedOnSpecVersion": 1331,
-  "updatedAt": "2026-12-01T08:41:25.197Z",
+  "basedOnSpecVersion": 1335,
+  "updatedAt": "2026-12-01T09:01:26.576Z",
   "summary": "Cobalt Field is a first-person team shooter with a shared metro lobby, shared combat maps, ephemeral solo bot arenas, a firing range and a party-shared CONFLICT ZONE bunker/raid. scripts/fps.js owns player combat, weapons and travel; scripts/referee.js and scripts/bots.js run matches, while scripts/lib/royale.js coordinates raid state and transitions.",
   "scriptPaths": [],
   "places": [
@@ -70,13 +70,13 @@
   ],
   "behaviorFamilies": [
     "scripts/lib/anims.js - authored idle, walk/back, run/back, sprint, crouch-walk and turn-step clips; humanoid-locomotion selects by fighter speed, movement direction, crouch and turn.",
-    "scripts/lib/anims.js proneFor(model) and scripts/humanoid-locomotion.js - prone/crawl clips scale hip drop for SPETSNAZ (cm), HEAVY (inches) and CZ (metres); locomotion selects crawl from velocity and clears the override when no longer crawling.",
+    "scripts/lib/anims.js proneFor(model) and scripts/humanoid-locomotion.js - prone/crawl clips scale hip drop for SPETSNAZ (cm), HEAVY (inches) and CZ (metres); locomotion selects crawl from velocity and clears the override when no longer cra…",
     "scripts/humanoid-locomotion.js and scripts/fps.js - shared fighter gait/facing and crouch/prone poses; locomotion returns for tpose and hold outside lobby/hub, except holstered hold allows gait to run.",
     "scripts/humanoid-locomotion.js - camera-steered turns ease body rotation with speed dependent caps and reduced Spine/Spine1 yaw; fps.js clears stale turnTo='none' when no emote or bench seat remains so it cannot freeze heading.",
-    "scripts/fps.js - Basic Shooter Pack and added SP2 clips drive combat stance; crouch/prone idle/movement, kneel↔prone transitions, hurt reactions and crouch/prone fire use state-specific clips, with forward prone crawl reusing authored clips.",
+    "scripts/fps.js - Basic Shooter Pack and added SP2 clips drive combat stance; CZ look aiming distributes pitch through Spine/Spine1/Spine2 and neck so the held rifle tracks camera elevation, while crouch/prone, transitions and hurt/fire reactions use state-specific clips.",
     "scripts/fps.js and scripts/lib/hold.js - one weapon-id family maps standard and CONFLICT ZONE guns to first-person rigs, third-person hand/back placements and skins; M4A4 and AWP use static models without embedded animations.",
     "scripts/fps.js - swap reach animation trades carried guns at its shoulder-reach midpoint; holster puts gun on back and relaxes arms, while firing/aim/reload draws it; local FP arms/gun hide with holstered state.",
-    "scripts/lib/royale-ui.js and templates/player.js - per-level armor, helmet and backpack appearance; levels 4/5 use skinned refits, level 6 CZ vest/helmet and raid bag use skin attachments; raid bag follows Spine1 below the Spine2 aiming chest."
+    "scripts/lib/royale-ui.js and templates/player.js - per-level armor, helmet and backpack appearance; levels 4/5 use skinned refits, level 6 CZ vest/helmet and raid bag use skin attachments; raid bag follows Spine1 below the Spine2 aiming ch…"
   ],
   "probableOrphans": [
     "scripts/twin-demo.js - no template, place config, sim or placed entity reference found; its demo callbacks are present but it is not connected in the tree.",
@@ -92,7 +92,7 @@
     "templates/player.js level-6 ids a6h, a6-Spine2 and bag are skin-attached to the CZ rig; vest and raid bag are separate refitted assets. art/armor6/fit6.py and bag6.py are their refit sources.",
     "The generic raid backpack id bag is distinct from level-specific a4b/a5b; its cz-bag-clean asset is a single Spine1-weighted rigid pack, trimmed of low/hanging frame islands so it follows below the aiming chest.",
     "Weapon ids stay m4 and ksvk despite displayed names M4A4 and АВП; shop.yml, extras.js WNAME, HUD labels, model tables in fps.js and hold.js must agree.",
-    "CONFLICT ZONE aim in fps.js pitches Spine2 by -clamp(0.68q+17, -25, 25) and counter-pitches the neck (18+0.38q); the CZ backgun attaches to Spine1 and switches from upright at the bag's right side to flat across the back when /bag is not visible."
+    "CONFLICT ZONE aim in fps.js pitches Spine2 by -clamp(0.68q+17, -40, 40); the neck counter-pitch is 18+0.38·min(q,0), so looking up doesn't fold the helmet forward while the rifle follows camera elevation. The CZ backgun attaches to Spine1 and switches from upright at the bag's right side to flat across the back when /bag is not worn."
   ],
-  "basedOnManifest": "a0aa71483a1dcc8c4cf5ea91b1484c36d79b2294f7f7d1712b88373c10bb851f"
+  "basedOnManifest": "304890b8d270a8970e9b05307d1e776e40d219e32f63b43ff614fa3dec65b67f"
 }
