@@ -51,11 +51,11 @@ g-loot33:
     feetPosition: {x: -60.7, y: 3.200000047683716, z: -103}
     rotation: {pitch: 0, roll: 0, yaw: 90}
   template: templates/mr-loot.js#cabinet
-g-loot50:
+g-loot51:
   overrides:
     feetPosition: {x: 10.5, y: 0, z: -122}
     rotation: {pitch: 0, roll: 0, yaw: 0}
-  template: templates/mr-loot.js#medbox
+  template: templates/mr-loot.js#crate
 g-pe17:
   castShadow: false
   feetPosition: {x: -6, y: 0, z: -125}
