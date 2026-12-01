@@ -2,7 +2,7 @@
 // radar · an2 · icebreaker · tank · piperack · mast · screens · fence · truck · pile · flarepost · ventshaft · crane · runway
 // Front is −Z. Feet at the ground. collider(ctx) emits the few solids a body meets.
 import { box, cylZ, cylY, blob } from "./shapes.js";
-const RUST = "cdn/texture-rusted-metal-sheet.png", CONC = "cdn/texture-weathered-concrete-wall.png",
+const RUST = "cdn/texture-worn-painted-steel-plate-light-grey.png", CONC = "cdn/texture-weathered-concrete-wall.png",
   PLANK = "cdn/texture-weathered-wood-planks.png", SIDING = "cdn/texture-faded-red-painted-metal-siding.png";
 const h01 = (i) => { const s = Math.sin(i * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
 const SNOW = "oklch(0.96 0.01 240)";
@@ -144,11 +144,11 @@ function icebreaker(ctx, solid) {
   // side panels only (the deck is drawn apart): walk the 6-point outline minus the top edge
   for (let s = 0; s < zs.length - 1; s++) { const A = sec(zs[s]), B = sec(zs[s + 1]);
     for (let i = 0; i < A.length - 1; i++) { if (A[i][1] === D && A[i + 1][1] === D) continue; const a = A[i], b = A[i + 1], c = B[i + 1], d = B[i];
-      col(Math.max(a[1], b[1]) <= 2.0 ? "oklch(0.36 0.11 30)" : "oklch(0.26 0.015 40)");
+      col(Math.max(a[1], b[1]) <= 2.0 ? "oklch(0.46 0.12 32)" : "oklch(0.36 0.02 40)");
       ctx.quad(a[0], a[1], zs[s], b[0], b[1], zs[s], c[0], c[1], zs[s + 1], d[0], d[1], zs[s + 1]); } }
   void S;
   // transom at the stern, deck planking, the bulwark rim
-  col("oklch(0.26 0.015 40)"); { const A = sec(L / 2); ctx.quad(A[0][0], A[0][1], L / 2, A[0][0] * 0 + A[2][0], A[2][1], L / 2, A[3][0], A[3][1], L / 2, A[5][0], A[5][1], L / 2); }
+  col("oklch(0.36 0.02 40)"); { const A = sec(L / 2); ctx.quad(A[0][0], A[0][1], L / 2, A[0][0] * 0 + A[2][0], A[2][1], L / 2, A[3][0], A[3][1], L / 2, A[5][0], A[5][1], L / 2); }
   tex(PLANK); met(null); col("oklch(0.62 0.03 60)");
   for (let s = 0; s < zs.length - 1; s++) { const b0 = hullB(zs[s]), b1 = hullB(zs[s + 1]); ctx.quad(-b0, D, zs[s], -b1, D, zs[s + 1], b1, D, zs[s + 1], b0, D, zs[s]); }
   tex(RUST); met(0.5);
