@@ -54,6 +54,11 @@ inputs:
         - h
       touch:
         button: false
+    sword:
+      keys:
+        - g
+      touch:
+        button: false
     swap:
       keys:
         - q

@@ -271,7 +271,7 @@ function bladeSwing(ctx, input) {
 }
 // the blade in the right hand while the gun is put away in a raid (Spawn bone attachment); gone otherwise
 function bladeHold(ctx, m, s) {
-  const k = isRaid(ctx) && s.holstered && !s.dead && ROYALE.blades?.[s.mr?.blade] ? s.mr.blade : null;
+  const k = isRaid(ctx) && s.holstered && s.bladeOut && !s.dead && ROYALE.blades?.[s.mr?.blade] ? s.mr.blade : null; // creator 2026-12-01: only the МЕЧ button draws it
   const now = ctx.now();
   if (m.bladeAnimEnd && now >= m.bladeAnimEnd) { m.bladeAnimEnd = null; ctx.self.anim.blade = null; } // a slash, a draw or a sheathe ends and the hands fall back
   if (k === (m.bladeK ?? null)) return;
@@ -283,7 +283,7 @@ function bladeHold(ctx, m, s) {
 // creator 2026-12-01 «чтобы холодное оружие показывалось сбоку на поясе»: the owned blade hangs on the left hip, grip forward, while it is not in the hand
 const BELT = { x: 0.17, y: 0.02, z: 0.03, pitch: 155, yaw: 0, roll: -8 }; // her pick: Hips bone frame, blade down and back along the thigh
 function beltBlade(ctx, m, s) {
-  const k = (isRaid(ctx) || isHub(ctx)) && !s.dead && !(isRaid(ctx) && s.holstered) && ROYALE.blades?.[s.mr?.blade] ? s.mr.blade : null;
+  const k = (isRaid(ctx) || isHub(ctx)) && !s.dead && !m.bladeK && ROYALE.blades?.[s.mr?.blade] ? s.mr.blade : null;
   if (k === (m.beltK ?? null) && (!k || (m.beltId && ctx.getObject(m.beltId)))) return;
   if (m.beltId && ctx.getObject(m.beltId)) ctx.destroy(m.beltId);
   m.beltId = null; m.beltK = k; if (!k) return;
@@ -1260,9 +1260,13 @@ export function onInput(ctx, input) {
   const touch = a.touchActive === 1;
   // the corner button (or Enter) starts the fight; between matches too
   if (input.pressed.swap) swapWeapon(ctx);
-  if (input.pressed.holster) setHolster(ctx, !s.holstered);
-  if (s.holstered && !m.swapPend && input.pressed.fire && isRaid(ctx) && ROYALE.blades?.[s.mr?.blade]) { bladeSwing(ctx, input); return; } // ХОЛОДНОЕ ОРУЖИЕ: gun put away, the blade is in the hand
-  if (s.holstered && !m.swapPend && (input.pressed.fire || input.pressed.aim || input.pressed.reload)) setHolster(ctx, false); // a press to fight draws the gun
+  if (input.pressed.holster) { if (s.bladeOut) s.bladeOut = false; setHolster(ctx, !s.holstered); }
+  if (input.pressed.sword && isRaid(ctx) && ROYALE.blades?.[s.mr?.blade] && !s.dead) { // МЕЧ (creator 2026-12-01): from the hip to the hand, again back and the gun comes up
+    if (s.bladeOut && s.holstered) { s.bladeOut = false; setHolster(ctx, false); }
+    else { s.bladeOut = true; if (!s.holstered) setHolster(ctx, true); }
+  }
+  if (s.holstered && s.bladeOut && !m.swapPend && input.pressed.fire && isRaid(ctx) && ROYALE.blades?.[s.mr?.blade]) { bladeSwing(ctx, input); return; } // ХОЛОДНОЕ ОРУЖИЕ: gun put away, the blade is in the hand
+  if (s.holstered && !m.swapPend && (input.pressed.fire || input.pressed.aim || input.pressed.reload)) { s.bladeOut = false; setHolster(ctx, false); } // a press to fight draws the gun
   // РАЗМИНКА (creator 2026-11-29): online, while the other side is still coming, the guns fire freely
   const warm = (P.phase ?? "waiting") === "waiting" && !isSolo(ctx) && !inLobby(ctx);
   if (((P.phase ?? "waiting") === "waiting" && !warm) || P.phase === "over") return;
