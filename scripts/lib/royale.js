@@ -223,10 +223,14 @@ function nearLoot(ctx) { // the nearest thing to search: a container or a fallen
   return { id: pick.id, kind, name: pick.state?.name ?? R.containers[kind]?.name ?? "Ящик" };
 }
 
-const GOLD_SPARK = `fx
-pop spark burst=40..60 life=.8..1.6 v=up(1.5..3)+sdir()*(.6..1.4) size=.03..0.06 acc=grav()*.35+drag(1.2) sz=$size*(1>.6:.8>0) col=hdr(5,3.6,1.2)>hdr(2.4,1.2,.3) a=1>.7:1>0 r=sprite(ember,add,velocity,.02)
-pop glow burst=1 life=1.2 sz=1.4*(.6>1.2) col=hdr(2.5,1.8,.6) a=.8>0 r=sprite(soft-disc,add)
-pop lamp burst=1 life=1.4 g=1>0 r=light(<1,.8,.35>,$g*12,6)`;
+// grades 1..6: серый, зелёный, синий, фиолетовый, розовый, мифический красный (royale-ui.js TIER)
+const RAY_HEX = ["#8f8f8f", "#5fbf5a", "#4a8fe0", "#a35ae0", "#ff5fb8", "#e8342a"];
+const RAY_RGB = RAY_HEX.map((h) => [1, 3, 5].map((i) => +(parseInt(h.slice(i, i + 2), 16) / 255).toFixed(2)));
+const RAY_FX = `fx
+pop beam burst=1 life=1.6 sz=%h|2 col=<%cr|1,%cg|1,%cb|1>*2.4 a=0>.1:.9>.6:.6>0 r=sprite(soft-disc,add,velocity,4)
+pop rays burst=%n|12 on=disc(.25) life=.9..1.6 v=up(2.2..4.2)+cone(10)*(.2..0.6) size=.05..0.09 acc=drag(.6) sz=$size*(1>.7:.8>0) col=<%cr|1,%cg|1,%cb|1>*3 a=0>.1:1>.7:.8>0 r=sprite(ember,add,velocity,.12)
+pop sparks burst=%n|12 life=.6..1.1 v=sdir()*(1..2.4)+up(1) size=.02..0.04 acc=grav()*.5+drag(1) col=<%cr|1,%cg|1,%cb|1>*3.5 a=1>0 r=sprite(ember,add,velocity,.03)
+pop lamp burst=1 life=1.5 k=1>0 r=light(<%cr|1,%cg|1,%cb|1>,$k*10,6)`;
 export function mrRaidInput(ctx, d, h) {
   const s = ctx.self.state, raid = s.raid; if (!raid || s.dead) return;
   const op = d?.op, rd = { ...raid, bag: [...raid.bag] };
@@ -234,11 +238,14 @@ export function mrRaidInput(ctx, d, h) {
     const n = s.nearLoot; if (!n) return;
     const o = ctx.getObject(n.id); if (!o) return;
     if (!Array.isArray(o.state.items)) o.state.items = roll(ctx, n.kind);
-    if (!o.state.glowed && o.state.items.some((t) => t.k && (R.items[t.k]?.trophy || R.items[t.k]?.ticket))) { // РЕДКАЯ НАХОДКА: a gold glow and sparks off the box the moment it opens (creator 2026-12-01 «давай»)
+    if (!o.state.glowed && o.state.items.length) { // ЛУЧИ РЕДКОСТИ (creator 2026-12-01): the box throws light the colour of its rarest thing, grey → mythic, the same palette as the menus
       o.state.glowed = true; const at = o.worldFeetPosition ?? o.feetPosition;
-      ctx.emit("highlightSet", { target: o.id, color: "#ffc94a", style: "glow", duration: 6, intensity: 1.6 }, { audience: { player: ctx.self.id } });
-      ctx.emit("fx", { position: { x: at.x, y: at.y + 0.6, z: at.z }, script: GOLD_SPARK }, { audience: { player: ctx.self.id } });
-      ctx.emit("playSound", { clip: "cdn/moodboard-realistic-gritty/sfx-rare-treasure-found-golden-shimmer-fanfare.mp3", position: at, volume: 0.7 }, { audience: { player: ctx.self.id } });
+      const grade = Math.max(...o.state.items.map((t) => t.k ? (R.items[t.k]?.trophy || R.items[t.k]?.ticket ? 6 : (R.items[t.k]?.tier ?? 1) + 1) : t.g === "gun" || t.g === "gun2" ? 4 : (t.lvl ?? 1)));
+      const g = Math.max(1, Math.min(6, grade)), [cr, cg, cb] = RAY_RGB[g - 1], big = g >= 5;
+      ctx.emit("fx", { position: { x: at.x, y: at.y + 0.3, z: at.z }, script: RAY_FX, params: { cr, cg, cb, n: [10, 14, 18, 24, 34, 48][g - 1], h: 1.6 + g * 0.5 } }, { audience: { player: ctx.self.id } });
+      if (big) ctx.emit("highlightSet", { target: o.id, color: RAY_HEX[g - 1], style: "glow", duration: 6, intensity: 1.6 }, { audience: { player: ctx.self.id } });
+      if (g === 6) ctx.emit("playSound", { clip: "cdn/moodboard-realistic-gritty/sfx-rare-treasure-found-golden-shimmer-fanfare.mp3", position: at, volume: 0.7 }, { audience: { player: ctx.self.id } });
+      else if (g >= 4) ctx.emit("playSound", { clip: "cdn/moodboard-realistic-gritty/sfx-loot-box-rarity-reveal-shimmer.mp3", position: at, volume: 0.35 + (g - 4) * 0.15 }, { audience: { player: ctx.self.id } });
     }
     if ((n.kind === "airdrop" || n.kind === "scorpion") && !(rd.opened ?? []).includes(n.kind)) rd.opened = [...(rd.opened ?? []), n.kind];
     if (n.kind === "scorpion") rd.boss = true; // КОНТРАКТ «уничтожь скорпиона»: whoever stood over the wreck
