@@ -575,8 +575,9 @@ function renderHud(ctx, player) {
   // one corner button opens the main menu: the match, the buttons and the screen live there
   if (!s.hideFps) h += win(s, "fps", fpsPanel(ctx, "top:158px;left:8px"));
   // КОНСОЛЬ: the ~ chip by МЕНЮ opens it; a line runs on Enter or ВВОД; no ready-made lines: the player types it (creator's ask)
-  h += `<button onclick="sendAction('console')" style="pointer-events:auto;touch-action:manipulation;position:absolute;top:10px;left:104px;background:#1a160fcc;border:1px solid #c8b08a88;color:${s.con ? "#ffd27a" : "#f3ead8"};font-size:12px;font-weight:800;padding:7px 11px;font-family:inherit">~</button>`;
-  if (s.con) {
+  const onRange = String(ctx.place?.mintedFrom ?? ctx.place?.id ?? "") === "range-solo"; // creator 2026-12-01 «удали консоль везде кроме стрельбища»
+  if (onRange) h += `<button onclick="sendAction('console')" style="pointer-events:auto;touch-action:manipulation;position:absolute;top:10px;left:104px;background:#1a160fcc;border:1px solid #c8b08a88;color:${s.con ? "#ffd27a" : "#f3ead8"};font-size:12px;font-weight:800;padding:7px 11px;font-family:inherit">~</button>`;
+  if (s.con && onRange) {
     const esc = (x) => String(x).replace(/&/g, "&amp;").replace(/</g, "&lt;");
     h += `<div data-interactive style="pointer-events:auto;position:absolute;top:46px;left:50%;transform:translateX(-50%);width:min(620px,70vw);background:#0b0a08ee;border:1px solid #c8b08a88;font-family:monospace;color:#d9e7c8;padding:8px;box-shadow:0 6px 24px #000c">
       <div style="display:flex;justify-content:space-between;font-size:11px;letter-spacing:2px;color:#c8b08a;margin-bottom:4px"><span>КОНСОЛЬ</span><button onclick="sendAction('cmd',{close:true})" style="background:none;border:none;color:#c8b08a;font-family:inherit;font-weight:800">✕</button></div>
