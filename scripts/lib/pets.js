@@ -27,20 +27,20 @@ export const LEG = { puppy: .13, kitten: .11, tiger: .52, lion: .56, bear: .42 }
 const k2 = (d, tr) => ({ duration: d, tracks: tr });
 const ease = (d, v) => [[0, 0], [d * 0.2, v], [d * 0.8, v], [d, 0]]; // in, hold, out
 const wag = (d, a, n) => Array.from({ length: n * 2 + 1 }, (_, i) => [d * i / (n * 2), i % 2 ? -a : a]);
-export const CLIP = {
-  sit:    (d) => k2(d, { body: { pitch: ease(d, -26) }, bl: { pitch: ease(d, 75) }, br: { pitch: ease(d, 75) }, fl: { pitch: ease(d, 26) }, fr: { pitch: ease(d, 26) }, head: { pitch: ease(d, -12) }, tail: { yaw: wag(d, 20, 6) } }),
-  lie:    (d) => k2(d, { fl: { pitch: ease(d, -80) }, fr: { pitch: ease(d, -80) }, bl: { pitch: ease(d, 80) }, br: { pitch: ease(d, 80) }, head: { pitch: ease(d, 12), yaw: [[0, 0], [d * 0.4, 15], [d * 0.7, -10], [d, 0]] }, tail: { yaw: wag(d, 10, 2) } }),
-  bow:    (d) => k2(d, { body: { pitch: ease(d, 20) }, fl: { pitch: ease(d, -55) }, fr: { pitch: ease(d, -55) }, bl: { pitch: ease(d, -15) }, br: { pitch: ease(d, -15) }, head: { pitch: ease(d, -25) }, tail: { yaw: wag(d, 35, 10) } }),
-  stretch:(d) => k2(d, { body: { pitch: ease(d, 14) }, fl: { pitch: ease(d, -70) }, fr: { pitch: ease(d, -70) }, bl: { pitch: ease(d, 20) }, br: { pitch: ease(d, 20) }, head: { pitch: [[0, 0], [d * 0.3, -30], [d * 0.6, -30], [d, 0]] } }),
-  roar:   (d) => k2(d, { body: { pitch: ease(d, -8) }, head: { pitch: [[0, 0], [d * 0.25, -40], [d * 0.5, -45], [d * 0.6, -38], [d * 0.8, -40], [d, 0]], yaw: [[0, 0], [d * 0.5, 8], [d, 0]] }, fl: { pitch: ease(d, -10) }, fr: { pitch: ease(d, -10) }, tail: { yaw: wag(d, 25, 3) } }),
-  groom:  (d) => k2(d, { body: { pitch: ease(d, -26) }, bl: { pitch: ease(d, 75) }, br: { pitch: ease(d, 75) }, fr: { pitch: ease(d, 26) },
-                         fl: { pitch: [[0, 0], [d * 0.15, -115], [d * 0.3, -95], [d * 0.45, -118], [d * 0.6, -95], [d * 0.75, -115], [d, 0]], yaw: ease(d, 20) }, head: { pitch: [[0, 0], [d * 0.2, 25], [d * 0.4, 15], [d * 0.6, 28], [d * 0.8, 15], [d, 0]], yaw: ease(d, -15) }, tail: { yaw: wag(d, 15, 3) } }),
-  stand:  (d) => k2(d, { body: { pitch: ease(d, -62) }, bl: { pitch: ease(d, 62) }, br: { pitch: ease(d, 62) }, fl: { pitch: [[0, 0], [d * 0.2, -20], [d * 0.4, 30], [d * 0.6, -20], [d * 0.8, 30], [d, 0]] }, fr: { pitch: [[0, 0], [d * 0.2, 30], [d * 0.4, -20], [d * 0.6, 30], [d * 0.8, -20], [d, 0]] }, head: { pitch: ease(d, 40), yaw: [[0, 0], [d * 0.4, 20], [d * 0.7, -20], [d, 0]] } }),
+export const CLIP = { // + pitch lifts the nose (or swings a paw forward); each pose checked side by side on the platform (2026-12-01)
+  sit:    (d) => k2(d, { body: { pitch: ease(d, 26) }, bl: { pitch: ease(d, 30) }, br: { pitch: ease(d, 30) }, fl: { pitch: ease(d, -26) }, fr: { pitch: ease(d, -26) }, head: { pitch: ease(d, -14) }, tail: { yaw: wag(d, 20, 6) } }),
+  lie:    (d) => k2(d, { fl: { pitch: ease(d, 80) }, fr: { pitch: ease(d, 80) }, bl: { pitch: ease(d, 80) }, br: { pitch: ease(d, 80) }, head: { pitch: ease(d, 4), yaw: [[0, 0], [d * 0.4, 15], [d * 0.7, -10], [d, 0]] }, tail: { yaw: wag(d, 10, 2) } }),
+  bow:    (d) => k2(d, { body: { pitch: ease(d, -20) }, fl: { pitch: ease(d, 60) }, fr: { pitch: ease(d, 60) }, bl: { pitch: ease(d, 20) }, br: { pitch: ease(d, 20) }, head: { pitch: ease(d, 30) }, tail: { yaw: wag(d, 35, 10) } }),
+  stretch:(d) => k2(d, { body: { pitch: ease(d, -14) }, fl: { pitch: ease(d, 72) }, fr: { pitch: ease(d, 72) }, bl: { pitch: ease(d, 14) }, br: { pitch: ease(d, 14) }, head: { pitch: [[0, 0], [d * 0.3, 30], [d * 0.6, 30], [d, 0]] } }),
+  roar:   (d) => k2(d, { body: { pitch: ease(d, 8) }, head: { pitch: [[0, 0], [d * 0.25, 40], [d * 0.5, 45], [d * 0.6, 38], [d * 0.8, 40], [d, 0]], yaw: [[0, 0], [d * 0.5, 8], [d, 0]] }, fl: { pitch: ease(d, -8) }, fr: { pitch: ease(d, -8) }, bl: { pitch: ease(d, -8) }, br: { pitch: ease(d, -8) }, tail: { yaw: wag(d, 25, 3) } }),
+  groom:  (d) => k2(d, { body: { pitch: ease(d, 26) }, bl: { pitch: ease(d, 30) }, br: { pitch: ease(d, 30) }, fr: { pitch: ease(d, -26) },
+                         fl: { pitch: [[0, 0], [d * 0.15, 95], [d * 0.3, 75], [d * 0.45, 98], [d * 0.6, 75], [d * 0.75, 95], [d, 0]], yaw: ease(d, -15) }, head: { pitch: [[0, 0], [d * 0.2, -30], [d * 0.4, -20], [d * 0.6, -32], [d * 0.8, -20], [d, 0]], yaw: ease(d, 15) }, tail: { yaw: wag(d, 15, 3) } }),
+  stand:  (d) => k2(d, { body: { pitch: ease(d, 60) }, bl: { pitch: ease(d, -60) }, br: { pitch: ease(d, -60) }, fl: { pitch: [[0, 0], [d * 0.2, -30], [d * 0.4, -60], [d * 0.6, -30], [d * 0.8, -60], [d, 0]] }, fr: { pitch: [[0, 0], [d * 0.2, -60], [d * 0.4, -30], [d * 0.6, -60], [d * 0.8, -30], [d, 0]] }, head: { pitch: ease(d, -45), yaw: [[0, 0], [d * 0.4, 20], [d * 0.7, -20], [d, 0]] } }),
   shake:  (d) => k2(d, { body: { roll: wag(d, 22, 7) }, head: { roll: wag(d, 30, 7), yaw: wag(d, 15, 7) }, tail: { yaw: wag(d, 30, 7) } }),
-  scratch:(d) => k2(d, { body: { pitch: ease(d, -26), roll: ease(d, 8) }, bl: { pitch: ease(d, 75) }, fl: { pitch: ease(d, 26) }, fr: { pitch: ease(d, 26) },
-                         br: { pitch: [[0, 0], [d * 0.15, -40], ...Array.from({ length: 10 }, (_, i) => [d * (0.2 + i * 0.06), i % 2 ? -70 : -40]), [d, 0]], yaw: ease(d, 30) }, head: { roll: ease(d, 25), pitch: ease(d, 10) } }),
+  scratch:(d) => k2(d, { body: { pitch: ease(d, 26), roll: ease(d, -8) }, bl: { pitch: ease(d, 30) }, fl: { pitch: ease(d, -26) }, fr: { pitch: ease(d, -26) },
+                         br: { pitch: [[0, 0], [d * 0.15, 55], ...Array.from({ length: 10 }, (_, i) => [d * (0.2 + i * 0.06), i % 2 ? 85 : 55]), [d, 0]], roll: ease(d, -20) }, head: { roll: ease(d, 25), pitch: ease(d, -15) } }),
   kick:   (d) => k2(d, { fl: { pitch: wag(d, 50, 6) }, fr: { pitch: wag(d, -50, 6) }, bl: { pitch: wag(d, -50, 6) }, br: { pitch: wag(d, 50, 6) }, head: { yaw: wag(d, 20, 3) }, tail: { yaw: wag(d, 30, 6) } }),
-  crouch: (d) => k2(d, { body: { pitch: ease(d, 6) }, fl: { pitch: ease(d, -40) }, fr: { pitch: ease(d, -40) }, bl: { pitch: ease(d, 50) }, br: { pitch: ease(d, 50) }, head: { pitch: ease(d, 15) }, tail: { yaw: wag(d, 25, 8) } }),
+  crouch: (d) => k2(d, { body: { pitch: ease(d, -6) }, fl: { pitch: ease(d, 40) }, fr: { pitch: ease(d, 40) }, bl: { pitch: ease(d, -35) }, br: { pitch: ease(d, -35) }, head: { pitch: ease(d, 6) }, tail: { yaw: wag(d, 25, 8) } }),
 };
 // each beast's tricks: [act, seconds, weight]; acts the code animates: circle (laps), spin (chases its tail), jump, roll, pounce
 const TRICKS = {
