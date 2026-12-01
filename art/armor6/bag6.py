@@ -85,9 +85,10 @@ for v in G.data.vertices:
         elif t > 0: G.vertex_groups[n].add([v.index], w / t, "REPLACE")
     if t == 0: (G.vertex_groups.get("Spine2") or G.vertex_groups.new(name="Spine2")).add([v.index], 1.0, "REPLACE")
 # creator 2026-12-01 «рюкзак отдели от тела, и просто прикрепи к телу чтобы он не гнулся»: every vertex rides Spine2 alone, so the pack moves as one rigid piece
+# then «рюкзак ровнее»: on Spine2 it swung with the chest the rifle aims by; it rides Spine1, below the aim
 for g in list(G.vertex_groups):
-    if g.name != "Spine2": G.vertex_groups.remove(g)
-(G.vertex_groups.get("Spine2") or G.vertex_groups.new(name="Spine2")).add(list(range(len(G.data.vertices))), 1.0, "REPLACE")
+    if g.name != "Spine1": G.vertex_groups.remove(g)
+(G.vertex_groups.get("Spine1") or G.vertex_groups.new(name="Spine1")).add(list(range(len(G.data.vertices))), 1.0, "REPLACE")
 print("BAG groups", [g.name for g in G.vertex_groups])
 G.parent = rig; G.matrix_parent_inverse = rig.matrix_world.inverted(); G.modifiers.new("skin", "ARMATURE").object = rig
 for x in bpy.context.view_layer.objects: x.select_set(False)
