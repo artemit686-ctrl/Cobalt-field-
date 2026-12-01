@@ -1510,7 +1510,7 @@ export function update(ctx, dt) {
   // the main menu: opens on every fresh visit, the camera circling the compound, its music on this screen alone
   // НЕТ ГЛАВНОГО МЕНЮ (creator's ask, 2026-11-29): every fresh visit starts in the metro; the board there holds the settings
   if (s.menu !== false) s.menu = false;
-  if (!ctx.session.menuSeen) { ctx.session.menuSeen = true; ctx.log("fresh visit", ctx.self.userId ?? null, ctx.self.displayName ?? null, ctx.place.id); if (!inLobby(ctx) && ctx.self.userId) goLobby(ctx); } // a nameless film camera (no userId) stays where it was sent, to film a raid beside its player (creator 2026-12-01)
+  if (!ctx.session.menuSeen) { ctx.session.menuSeen = true; if (!inLobby(ctx)) goLobby(ctx); }
   if (s.menu !== false) {
     if (!m.menuMusic || !ctx.getObject(m.menuMusic)) m.menuMusic = ctx.spawn({ audience: "local", scope: "session", audio: { clip: MENU_MUSIC, loop: true, spatial: false, gain: 0.55, bus: "Music" } });
     menuStage(ctx, m, now);
