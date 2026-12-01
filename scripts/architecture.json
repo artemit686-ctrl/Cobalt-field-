@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "basedOnSpecVersion": 1662,
-  "updatedAt": "2026-12-01T22:03:25.616Z",
+  "basedOnSpecVersion": 1664,
+  "updatedAt": "2026-12-01T22:10:58.384Z",
   "summary": "Cobalt Field is a multiplayer team shooter centered on the shared Cobalt metro, shared combat maps with solo bot counterparts, a firing range, and party-instance CONFLICT ZONE raids. scripts/fps.js coordinates player combat and routing; referee/bots run standard matches, while royale.js owns CONFLICT ZONE accounts, raid loot and extraction, with royale-ui.js presenting the mode.",
   "scriptPaths": [],
   "places": [
@@ -45,7 +45,7 @@
   ],
   "ownership": [
     "scripts/fps.js - player combat/weapons/ammo, movement/actions, travel/progression, downed/revive and radiation state, admin actions, bladeOut/holstered and player-side weapon/blade handling.",
-    "scripts/lib/royale.js - player.state.mr account/stock, gunSkins/wearGun, gold tickets/blade ownership/contracts; raid loadout/backpack/extraction, search/peer/join handoff, worn gear durability and place.state.drop lifecycle; transient mrPry tracks a sealed-container opening.",
+    "scripts/lib/royale.js - player.state.mr account/stock, gunSkins/wearGun, gold tickets/blade ownership/contracts; raid loadout/backpack/extraction, search/peer/join handoff, worn gear durability and place.state.drop lifecycle; transient mrPry state.",
     "scripts/lib/body.js - canonical model identifiers and avatar choice: CZ in hub/raid/cz-* maps, HEAVY for other lobby players; Savi remains SPETSNAZ when helper-tagged or matching actor identity.",
     "scripts/referee.js - place.state match/round phase, teams, bot seats, bomb, feed and match flow; red raid raider seats use zone-configured posts.",
     "scripts/bots.js - bot tactical memory and decisions; spawns match bots using bodyFor(ctx), moves nearby raid raiders toward active place.state.rally.",
@@ -55,7 +55,7 @@
   ],
   "flows": [
     "world.config.yaml defaultPlace lobby + templates/player.js → fps.js onSpawn/update: metro arrival and player routing; first update reads player.state.travelAt to avoid misrouting a recent game-routed crossing.",
-    "world.config.yaml actions/axes + controls.active scripts/controls.js → player scripts and scripts/ui.js → fps.js onInput: movement, combat, touch, menus and contextual actions; controls.js returns menu action for royale-hub and unlocks the usual movement input.",
+    "world.config.yaml actions/axes + controls.active scripts/controls.js → player scripts and scripts/ui.js → fps.js onInput: movement, combat, touch, menus and contextual actions; controls.js returns menu action for royale-hub and unlocks the…",
     "places/lobby/sim.js reads maps.yml/modes.yml and boards riders; place.state.trains/board → fps.js/UI route riders to solo/shared arenas; UI board actions write player.state.sel.",
     "scripts/ui.js lobby renderer → ashenAd(player) checks feetPosition/position within 4.5m of (6,0), then its button calls openLink for t.me/ASHEN_FIELD; lobby cells/x0z0.scene places the matching board at x6.",
     "Touch move axes → scripts/player.js: sustained full-forward input latches session autorun and player.state.autoArm/autoRun; badge action or renewed stick/aim/fire/crouch/prone cancels it.",
@@ -64,7 +64,7 @@
     "mr.wearGun → fps.js: selected gun variant dresses raid first-/third-person weapon; ROYALE.gunStats alters raid stats and carried-gun weight; outside raids variants do not alter weapon stats.",
     "Fresh entrant in an empty raid copy → royale.js resets loot, plans airdrop and may spawn scripts/gen/scorpion.js with scripts/scorpion.js behavior; boss state feeds royale-ui event/health display.",
     "Near sealed loot + UI open action → royale.js records s.mrPry and after royale.yml openSec (8s) opens it; leaving range, switching container, death or raid open cancels; royale-ui.js renders progress.",
-    "Container contents → royale.js applies weekend.js luck() to rare-tier/trophy/scorpion drops; its first opening emits player-audience rarity-colored beam/highlight/sound; royale-ui.js shows loot and weekend countdown, while scripts/ui.js shows metro event card.",
+    "Container contents → royale.js applies weekend.js luck() to rare-tier/trophy/scorpion drops; first opening reveals rarity only to opener: grades 1–6 use colored ray, while grade 7 tickets/trophies emit golden FX, shockwave, screen flash and camera punch; higher grades also highlight/play rarity sound; royale-ui.js shows loot and weekend countdown, while scripts/ui.js shows event displays.",
     "fps.js bladeHold/beltBlade → scripts/gen/blade.js mounts geometry on RightHand when drawn or Hips when sheathed in hub/raid; bullets/bladeSwing → bossHit, and scorpion death creates searchable mr-loot wreck."
   ],
   "behaviorFamilies": [
@@ -80,7 +80,7 @@
   "probableOrphans": [
     "scripts/twin-demo.js - no template, place config, sim or placed entity reference found; demo callbacks are not connected in the tree.",
     "scripts/gen/rifle.js - procedural third-person rifle geometry has no active caller; player/bot children use authored weapon models.",
-    "world.assets/1a/~2fcdn~2fvalue.e479adcb9865259209476cb3c7c312b434ab4dd1df9e57ddb5e522f4ec9c1cac.glb.yaml and world.assets/d7/~2fcdn~2fvalue.a76957ab393c906d326da7e68a7d8a36c7f04712603d40e97fe063299a9f06d8.glb.yaml - uploaded Savi fox bodies with no active reference found.",
+    "world.assets/1a/~2fcdn~2fvalue.e479adcb9865259209476cb3c7c312b434ab4dd1df9e57ddb5e522f4ec9c1cac.glb.yaml and world.assets/d7/~2fcdn~2fvalue.a76957ab393c906d326da7e68a7d8a36c7f04712603d40e97fe063299a9f06d8.glb.yaml - uploaded Savi fox bodies have no active code or place reference.",
     "world.assets/ab/~2fcdn~2fvalue.a3c8154a21af8d7d4b7134c25df7a8d69b782dd7abff562d51899f9cf146cbe9.mp4.yaml - uploaded video asset twin8; no code or place reference found.",
     "world.assets/94/~2fcdn~2fclip-sword-idle-stance-9afd9637-loop.glb.yaml - generated sword-idle-stance clip is not currently referenced; fps.js selects the upright guard clip.",
     "world.assets/c7/~2fcdn~2fclip-sword-guard-stance-f08f30bb-loop.glb.yaml - previous sword guard animation asset; current fps.js selects sword-guard-upright instead."
@@ -91,7 +91,7 @@
     "Raid inventory mr.acc is distinct from mounted mr.kit.acc; capacity/armor bonuses from stacked accessories sum, exiting returns carried accessories to stash, and radImmune suppresses radiation damage.",
     "Worn durability travels as raid.kit.dur → player.state.mrArmor/mrHelmet and back; mr.dur stores equipped wear while mr.dmg stores damaged spare copies; bag capacity and carried contents are weights shared by loot admission, HUD and fps.js.",
     "Airdrop/helicopter rallies are place.state.rally world x/z + until; bosses are planned once by first entrant into a fresh raid copy; scorpion wreck is mr-loot kind=scorpion with reach=7 and 7m search fallback for its 6m hull.",
-    "Loot opening state is on the container (items/glowed); s.mrPry is player-local and resets if the player leaves the target/range, dies or switches; weekends use real calendar time offset by royale.yml weekend.tz (UTC+3), not raid time."
+    "Loot opening state is on the container (items/glowed); s.mrPry is player-local and resets if the player leaves the target/range, dies or switches; first-open rarity grades map trophies/tickets to gold grade 7 with gold-only effects; weekends use real calendar time offset by royale.yml weekend.tz (UTC+3), not raid time."
   ],
-  "basedOnManifest": "24ca94388d9c8fcf4cedba571176869632eb249b0f95b21a71a0e0446d15c20d"
+  "basedOnManifest": "28793010761c06fe2b973d02f55db022493c91abb55da8f8cc86dec5a6d157a1"
 }
