@@ -118,9 +118,11 @@ items:
   t_skull:   { name: Хрустальный череп,      icon: "💀", value: 1000000, tier: 5, trophy: true }
   t_tape:    { name: Плёнка «Объект 7»,      icon: "📼", value: 600000,  tier: 5, trophy: true }
   t_meteor:  { name: Осколок метеорита,      icon: "☄", value: 1500000, tier: 5, trophy: true }
+  t_dev:     { name: Скульптура разработчика, icon: "🗿", value: 10000000, tier: 5, trophy: true, odds: 0.02 } # creator 2026-12-01: 10 млн, 2% — of the trophies that drop
 
 # a trophy's chance per opened container (her picks: a safe about one in ten, a fallen raider one in twenty-five)
-trophyChance: { core: 0.12, safe: 0.1, weaponbox: 0.05, raider: 0.04, cabinet: 0.02, crate: 0.01, medbox: 0 }
+# creator 2026-12-01 «уменьши шанс выпадения трофеев»: cut to about a third (her numbers)
+trophyChance: { core: 0.04, safe: 0.03, weaponbox: 0.015, raider: 0.012, cabinet: 0.006, crate: 0.003, medbox: 0 }
 
 # containers the map lays (tag mr-loot, state.kind): how many rolls, and the chance of each tier per roll
 containers:
