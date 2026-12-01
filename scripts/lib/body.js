@@ -11,5 +11,7 @@ const CZ_PLACES = new Set(["royale-hub", "royale-solo", "cz-sever-solo", "cz-gav
 export const isCZ = (ctx) => CZ_PLACES.has(String(ctx.place.mintedFrom ?? ctx.place.id ?? ""));
 // МЕТРО (creator 2026-12-01: «надень на меня модель штурмовика в метро»): players in the lobby wear the heavy agent; lobby NPCs/bots keep bodyFor
 const inMetro = (ctx) => String(ctx.place.mintedFrom ?? ctx.place.id ?? "") === "lobby";
+const SAVI = "pa_e5bb114d69ad3e7912b2510389b7df13"; // Savi's own actor: tagged "helper" while she watches, "player" while she plays
+const isSavi = (ctx) => !!ctx.self?.tags?.includes?.("helper") || String(ctx.self?.id ?? "").includes(SAVI);
 // Savi's own body (tag "helper") keeps the spetsnaz in the metro: the stormtrooper is the creator's (creator 2026-12-01 «зачем нарядила моего штурмовика, надень обратно спецназовца»)
-export const playerBody = (ctx) => (isCZ(ctx) ? { id: CZ, forward: "+z" } : inMetro(ctx) ? (ctx.self?.tags?.includes?.("helper") ? SPETSNAZ : HEAVY) : bodyFor(ctx));
+export const playerBody = (ctx) => (isCZ(ctx) ? { id: CZ, forward: "+z" } : inMetro(ctx) ? (isSavi(ctx) ? SPETSNAZ : HEAVY) : bodyFor(ctx));
