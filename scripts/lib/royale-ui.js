@@ -2,6 +2,7 @@
 // (ИГРАТЬ · ЧЁРНЫЙ РЫНОК · СКЛАД), and the raid's HUD (clock, exits, armor, backpack, the search window).
 import R from "./data/royale.yml";
 import { WNAME } from "./extras.js";
+import { ZONES, BOARD_SPANS } from "./royale.js";
 
 export const ART = { vest: "/cdn/value.a3035644d883572ccdd72f4b0987cdafaca11051f398a9ed8b5ef8f645434194.png", helmet: "/cdn/value.c27c8c9977d974479c64ea038ca33e26110cc91aa1d078b80fe2c7111730688b.png", bag: "/cdn/value.172108293c138671ae83c81e7ec8c49f5632a97bac3150d61ed6d280b85604e7.png",
   maps: { blockade: "/cdn/value.63bfb59d3bc51528a1cdca99c229cec9316e76103d1c291ce5f27377c5b41708.png", arctic: "/cdn/value.fb57154b6a6a56c98fb5a74850150e467d6123a2d8c3edaeeb38a8efdfe73514.png", fogport: "/cdn/value.993c4e63421f3aea6897223f7e901e175a7ea11134d5487f033e9a701b545122.png", sealtown: "/cdn/value.e8a1a54afc13993aafdc83096a7a5dc50f5da1649b0b1026338861a7ba1de08e.png" } };
@@ -19,15 +20,15 @@ export function mrSplash(s, now) {
       <div style="text-align:left"><div style="font-size:min(46px,8vh);font-weight:900;letter-spacing:6px;color:#e8a23a;line-height:1">METRO</div><div style="font-size:min(46px,8vh);font-weight:900;letter-spacing:6px;color:#efe6d2;line-height:1">ROYALE</div><div style="font-size:min(12px,2.2vh);letter-spacing:5px;color:#8a93a8;margin-top:6px">COBALT FIELD</div></div>
     </div>
     <div style="position:absolute;bottom:18vh;font-size:min(15px,2.8vh);color:#9aa3b8;letter-spacing:1px">Запуск CONFLICT ZONE<span style="animation:mrdots 1.2s steps(4) infinite;display:inline-block;width:1.2em;overflow:hidden;vertical-align:bottom;white-space:nowrap">...</span></div>
-    <div style="position:absolute;bottom:7vh;text-align:center;font-size:min(10px,1.9vh);color:#4a5268;line-height:1.6">© 2026 COBALT FIELD · tenebris_1. ВСЕ ПРАВА ЗАЩИЩЕНЫ<br>СТАРАЯ ЗОНА БЛОКАДЫ · ${R.raidSec / 60} МИНУТ · ${R.map.exits.length} ВЫХОДА</div>
+    <div style="position:absolute;bottom:7vh;text-align:center;font-size:min(10px,1.9vh);color:#4a5268;line-height:1.6">© 2026 COBALT FIELD · tenebris_1. ВСЕ ПРАВА ЗАЩИЩЕНЫ<br>${(ZONES[s.raid?.zone] ?? ZONES.blockade).name} · ${R.raidSec / 60} МИНУТ · 3 ВЫХОДА</div>
     <style>@keyframes mrdots{from{width:0}to{width:1.2em}}</style></div>`;
 }
-const MAPS = [
-  { k: "blockade", name: "СТАРАЯ ЗОНА БЛОКАДЫ", open: true, sub: "городок за стеной · рейдеры · 3 выхода" },
-  { k: "arctic", name: "АРКТИЧЕСКАЯ БАЗА", sub: "скоро" },
-  { k: "fogport", name: "ТУМАННЫЙ ПОРТ", sub: "скоро" },
-  { k: "sealtown", name: "ГОРОД ТЮЛЕНЕЙ", sub: "скоро" },
-];
+// ЗОНЫ (creator 2026-12-01: her names): blockade stands; the other three open once their builders walk them (zones/<k>.yml open)
+const ZART = { blockade: "blockade", sever: "arctic", gavan: "fogport", nerpa: "sealtown" };
+const MAPS = Object.entries(ZONES).map(([k, z]) => ({ k, art: ZART[k], name: z.name, open: !!z.open, sub: z.open ? z.sub : "строится" }));
+// РЕДКИЕ ТРОФЕИ: painted 2026-12-01, cut out
+const TROPHY = { t_ak: "/cdn/value.94ddea5124fbd010a1c6e0b67348394bd51c755697e3923faaa8354dda88e83f.png", t_egg: "/cdn/value.10d4a72865119460a6f1a8655654ff4ba3bcf7b9d885339fd62d999335ae03dd.png", t_icon: "/cdn/value.17eb965bd5fbdc0b25a0e72a1685dcbc0d5517f3cfc88fa6f8689b6ede5c8fdf.png", t_meteor: "/cdn/value.669af18902b58af5a9f83aaf4b165b16523d1c18b1516ee4f674f68b535dc32e.png", t_order: "/cdn/value.49cf40d4b7eafb699c7fd182193c621134a5e40ac014c67f1022178a4c26343a.png", t_samovar: "/cdn/value.926e806cf0c0aac1a7d9209870980d0ce754743889e1fa75671631e5abba69d7.png", t_skull: "/cdn/value.92f8410f8eefbb0f6cfd0de50862e8ace3eb2e39ee49a9fa90654d8eb0e1a191.png", t_tape: "/cdn/value.bf23115e9a3b4ea4107582b1af8e84682d187927d0397c2f98e80aaa982841fe.png" };
+const ticon = (k, px) => TROPHY[k] ? `<img src="${TROPHY[k]}" style="width:${px}px;height:${px}px;object-fit:contain;vertical-align:middle;filter:drop-shadow(0 0 4px #e0a03a88)">` : R.items[k]?.icon ?? "?";
 const ACC = "#e8a23a", INK = "#efe6d2", DIM = "#9a907c", BG = "#12110ef4", PANEL = "#1d1b16", LINE = "#3b3529", CASH = "#9be07a";
 const esc = (v) => String(v ?? "").replace(/[<>&"]/g, "");
 // МЕТРОВАЛЮТА (creator 2026-11-30: «значком большой буквой М»): the badge before every sum
@@ -82,8 +83,8 @@ function slot(mr, g) {
 function play(mr) {
   let h = `<div style="font-size:11px;letter-spacing:4px;color:${DIM};margin-bottom:6px">КАРТА</div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">`;
   for (const M of MAPS) {
-    const art = ART.maps[M.k];
-    h += `<div style="flex:1 1 180px;min-height:min(120px,20vh);position:relative;border:2px solid ${M.open ? ACC : LINE};border-radius:3px;overflow:hidden;background:#222 ${art ? `url(${art}) center/cover` : ""};${M.open ? "" : "filter:grayscale(1) brightness(.5)"}">
+    
+    h += `<div style="flex:1 1 180px;min-height:min(120px,20vh);position:relative;border:2px solid ${M.open ? ACC : LINE};border-radius:3px;overflow:hidden;background:#222 ${ART.maps[M.art] ? `url(${ART.maps[M.art]}) center/cover` : ""};${M.open ? "" : "filter:grayscale(1) brightness(.5)"}">
       <div style="position:absolute;inset:auto 0 0 0;padding:6px 8px;background:linear-gradient(transparent,#000d)"><div style="font-size:min(15px,2.8vh);font-weight:900;letter-spacing:1px">${M.name}</div><div style="font-size:11px;color:${M.open ? ACC : DIM}">${M.open ? M.sub : "🔒 " + M.sub}</div></div></div>`;
   }
   h += `</div><div style="font-size:11px;letter-spacing:4px;color:${DIM};margin-bottom:6px">СНАРЯЖЕНИЕ НА РЕЙД</div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">${["gun", "gun2", "armor", "helmet", "bag"].map((g) => slot(mr, g)).join("")}</div>`;
@@ -113,14 +114,14 @@ function stash(mr) {
   let total = 0; for (const [k, n] of loot) total += R.items[k].value * n;
   let h = `<div style="display:flex;align-items:center;gap:10px;margin-bottom:6px"><div style="font-size:11px;letter-spacing:4px;color:${DIM}">ДОБЫЧА ИЗ ЗОНЫ</div><div style="flex:1"></div>${total ? btn(act({ op: "sellAll" }), `ПРОДАТЬ ВСЁ · ${MC}${money(total)}`, "", `background:#2e3a1e;border:1px solid ${CASH};color:${CASH};padding:5px 12px;font-size:12px;border-radius:3px`) : ""}</div>`;
   h += loot.length ? `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:6px;margin-bottom:14px">${loot.map(([k, n]) => { const I = R.items[k]; return `<div style="background:${PANEL};border:1px solid ${LINE};border-top:3px solid ${tierCol(I.tier + 1)};padding:6px;border-radius:3px;display:flex;gap:6px;align-items:center"><div style="font-size:26px">${I.icon}</div><div style="flex:1;min-width:0"><div style="font-size:12px;font-weight:800">${I.name}${n > 1 ? ` ×${n}` : ""}</div>${btn(act({ op: "sell", k }), `${MC}${money(I.value)}`, "", `margin-top:3px;background:transparent;border:1px solid ${CASH}88;color:${CASH};padding:2px 8px;font-size:11px`)}</div></div>`; }).join("")}</div>` : `<div style="font-size:13px;color:${DIM};margin-bottom:14px">пока пусто. вынеси что-нибудь из зоны</div>`;
-  h += `<div style="font-size:11px;letter-spacing:4px;color:${DIM};margin-bottom:6px">НА ТЕБЕ</div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">${["armor", "helmet", "bag"].map((g) => slot(mr, g)).join("")}</div>`;
+  h += `<div style="font-size:11px;letter-spacing:4px;color:${DIM};margin-bottom:6px">НА ТЕБЕ</div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">${["gun", "gun2", "armor", "helmet", "bag"].map((g) => slot(mr, g)).join("")}</div>`;
   h += `<div style="font-size:11px;letter-spacing:4px;color:${DIM};margin-bottom:6px">СНАРЯЖЕНИЕ НА СКЛАДЕ</div>`;
   h += gear.length ? `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px">${gear.map(([key, n]) => { const [g, v0] = key.split(":"), v = (g === "gun" || g === "gun2") ? v0 : +v0; return `<div style="background:${PANEL};border:1px solid ${LINE};border-top:3px solid ${tierCol((g === "gun" || g === "gun2") ? 3 : v)};padding:6px;border-radius:3px;display:flex;gap:6px;align-items:center">${gearPic(g, 40, v)}<div style="flex:1;min-width:0"><div style="font-size:12px;font-weight:800">${label(g, v)}${n > 1 ? ` ×${n}` : ""}</div><div style="display:flex;gap:4px;margin-top:3px">${btn(act({ op: "wear", g, v }), "НАДЕТЬ", "", `background:transparent;border:1px solid ${ACC};color:${ACC};padding:2px 6px;font-size:10px`)}${btn(act({ op: "sell", g, v }), "ПРОДАТЬ", "", `background:transparent;border:1px solid ${LINE};color:${DIM};padding:2px 6px;font-size:10px`)}</div></div></div>`; }).join("")}</div>` : `<div style="font-size:13px;color:${DIM}">пусто: купи на чёрном рынке или найди в зоне</div>`;
   return h;
 }
 
 // ── the raid's HUD ──
-const thing = (t) => (t.k ? { icon: R.items[t.k]?.icon ?? "?", name: R.items[t.k]?.name ?? t.k, val: R.items[t.k]?.value ?? 0, tier: (R.items[t.k]?.tier ?? 1) + 1 } : { icon: t.g === "armor" ? "🦺" : t.g === "helmet" ? "⛑" : t.g === "bag" ? "🎒" : "🔫", name: label(t.g, t.g === "gun" ? t.w : t.lvl), val: t.g === "gun" ? R.guns[t.w]?.price ?? 0 : R[t.g]?.[t.lvl]?.price ?? 0, tier: t.g === "gun" ? 4 : t.lvl });
+const thing = (t) => (t.k ? { icon: R.items[t.k]?.trophy ? ticon(t.k, 24) : R.items[t.k]?.icon ?? "?", name: R.items[t.k]?.name ?? t.k, val: R.items[t.k]?.value ?? 0, tier: (R.items[t.k]?.tier ?? 1) + 1 } : { icon: t.g === "armor" ? "🦺" : t.g === "helmet" ? "⛑" : t.g === "bag" ? "🎒" : "🔫", name: label(t.g, t.g === "gun" ? t.w : t.lvl), val: t.g === "gun" ? R.guns[t.w]?.price ?? 0 : R[t.g]?.[t.lvl]?.price ?? 0, tier: t.g === "gun" ? 4 : t.lvl });
 export function mrRaidHud(ctx, s, now, me) {
   const r = s.raid; if (!r?.at) return "";
   const left = Math.max(0, Math.ceil((r.ends - now) / 1000)), open = now >= r.opens, mm = String(Math.floor(left / 60)).padStart(2, "0"), ss = String(left % 60).padStart(2, "0");
@@ -130,7 +131,7 @@ export function mrRaidHud(ctx, s, now, me) {
   const f = me ?? { x: 0, z: 0 };
   h += `<div style="position:absolute;top:62px;right:14px;pointer-events:none;background:#0d0c0acc;border:1px solid ${LINE};padding:5px 9px;border-radius:3px;font-size:11px;min-width:170px">
     <div style="letter-spacing:3px;color:${open ? CASH : DIM};margin-bottom:2px">${open ? "ВЫХОДЫ ОТКРЫТЫ" : `ВЫХОДЫ ЧЕРЕЗ ${Math.ceil((r.opens - now) / 1000)} с`}</div>
-    ${R.map.exits.map((e) => `<div style="display:flex;justify-content:space-between;gap:10px;color:${r.exitAt === e.id ? CASH : INK}"><span>${e.name}</span><span style="color:${DIM}">${Math.round(Math.hypot(f.x - e.x, f.z - e.z))} м</span></div>`).join("")}</div>`;
+    ${(ZONES[r.zone] ?? ZONES.blockade).exits.map((e) => `<div style="display:flex;justify-content:space-between;gap:10px;color:${r.exitAt === e.id ? CASH : INK}"><span>${e.name}</span><span style="color:${DIM}">${Math.round(Math.hypot(f.x - e.x, f.z - e.z))} м</span></div>`).join("")}</div>`;
   // armor, helmet, backpack: bars under the clock's corner
   const bar = (lbl, g, L) => (g ? `<div style="display:flex;align-items:center;gap:5px"><span style="width:52px;color:${tierCol(g.lvl)}">${lbl} ${g.lvl}</span><div style="width:70px;height:5px;background:#000a"><div style="height:100%;width:${Math.round((g.dur / L[g.lvl].dur) * 100)}%;background:${g.dur > 0 ? tierCol(g.lvl) : "#555"}"></div></div></div>` : "");
   const meds = (r.bag ?? []).filter((t) => t.k === "meds").length + (r.meds ?? 0);
@@ -156,7 +157,7 @@ export function mrRaidHud(ctx, s, now, me) {
       ${full ? `<div style="font-size:11px;color:#e0503a;margin-top:5px">рюкзак полон: выброси что-нибудь подешевле</div>` : ""}</div>`;
   } else if (s.nearLoot && !s.dead) h += btn(act({ op: "open" }), `🔍 ОБЫСКАТЬ · ${esc(s.nearLoot.name).toUpperCase()}`, "", `position:absolute;left:50%;top:62%;transform:translateX(-50%);background:#16130ee8;border:2px solid ${ACC};color:${ACC};padding:9px 18px;font-size:15px;border-radius:4px`);
   // the exit's countdown
-  if (r.exitP > 0) { const ex = R.map.exits.find((e) => e.id === r.exitAt); h += `<div style="position:absolute;left:50%;top:30%;transform:translateX(-50%);text-align:center;pointer-events:none"><div style="font-size:12px;letter-spacing:4px;color:${CASH}">ЭВАКУАЦИЯ · ${esc(ex?.name)}</div><div style="font-size:40px;font-weight:900;color:${INK}">${Math.max(0, Math.ceil(R.exitSec * (1 - r.exitP)))}</div><div style="width:220px;height:6px;background:#000a;margin:0 auto"><div style="height:100%;width:${Math.round(r.exitP * 100)}%;background:${CASH}"></div></div></div>`; }
+  if (r.exitP > 0) { const ex = (ZONES[r.zone] ?? ZONES.blockade).exits.find((e) => e.id === r.exitAt); h += `<div style="position:absolute;left:50%;top:30%;transform:translateX(-50%);text-align:center;pointer-events:none"><div style="font-size:12px;letter-spacing:4px;color:${CASH}">ЭВАКУАЦИЯ · ${esc(ex?.name)}</div><div style="font-size:40px;font-weight:900;color:${INK}">${Math.max(0, Math.ceil(R.exitSec * (1 - r.exitP)))}</div><div style="width:220px;height:6px;background:#000a;margin:0 auto"><div style="height:100%;width:${Math.round(r.exitP * 100)}%;background:${CASH}"></div></div></div>`; }
   if (s.dead) h += `<div style="position:absolute;left:50%;top:22%;transform:translateX(-50%);text-align:center;pointer-events:none"><div style="font-size:30px;font-weight:900;letter-spacing:4px;color:#e0503a">ТЫ ПОГИБ В ЗОНЕ</div><div style="font-size:13px;color:${INK}">всё снаряжение и добыча остаются здесь</div></div>`;
   return h;
 }
@@ -184,34 +185,100 @@ export function mrHub(s, team = [], metro = []) {
     for (const p of rows) h += `<div style="display:flex;align-items:center;gap:6px;padding:3px 0;border-top:1px solid ${LINE}">${p.portraitUrl ? `<img src="${esc(p.portraitUrl)}" style="width:26px;height:26px;border-radius:2px;object-fit:cover">` : `<div style="width:26px;height:26px;background:${PANEL}"></div>`}<span style="flex:1;font-size:12px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(p.displayName)}</span>${asked[p.id] ? `<span style="font-size:10px;color:${CASH};font-weight:800">ЗОВ ОТПРАВЛЕН</span>` : btn(act({ op: "call", id: p.id }), "ПОЗВАТЬ", "", `background:${ACC};color:#14110b;border:none;padding:4px 9px;font-size:11px;border-radius:3px;text-shadow:none`)}</div>`;
     h += `<div style="font-size:9px;color:${DIM};margin-top:4px;line-height:1.3">зов уходит как приглашение в пати spawn: дойдёт до друзей. согласился — сам придёт в бункер к тебе</div></div>`;
   }
-  // top strip
+  // top strip: the name (a tap opens what the mode is), the cash, В МЕТРО; every other button lives bottom-right (creator 2026-12-01)
   h += `<div data-interactive style="pointer-events:auto;position:absolute;left:0;right:0;top:0;display:flex;align-items:center;gap:6px;padding:7px 14px;background:linear-gradient(#000d,#0000)">
-    <div style="font-size:min(22px,4vh);font-weight:900;letter-spacing:4px;color:${ACC};margin-right:10px">CONFLICT ZONE</div>`;
-  for (const [k, t] of [["play", "ЗОНЫ"], ["market", "ЧЁРНЫЙ РЫНОК"], ["stash", "СКЛАД"], ["trade", "ТРЕЙД"]]) h += btn(act({ op: "menu", tab: k }), t, "", `background:${tab === k ? ACC : "#0008"};color:${tab === k ? "#14110b" : INK};border:1px solid ${tab === k ? ACC : LINE};padding:6px 12px;font-size:12px;border-radius:3px;text-shadow:none`);
+    ${btn(act({ op: "about" }), `CONFLICT ZONE <span style="font-size:0.55em;letter-spacing:1px;color:${DIM};vertical-align:3px">ⓘ</span>`, "", `background:transparent;border:none;padding:0;margin-right:10px;font-size:min(22px,4vh);font-weight:900;letter-spacing:4px;color:${ACC};text-shadow:0 1px 3px #000`)}`;
   h += `<div style="flex:1"></div><div style="font-size:min(20px,3.6vh);font-weight:900;color:${CASH};text-align:right;line-height:1"><div style="font-size:9px;letter-spacing:3px;color:${DIM};font-weight:700">МЕТРОВАЛЮТА</div>${MC}${money(mr.cash)}</div>`;
   h += btn(act({ op: "leave" }), "⟵ В МЕТРО", "", `margin-left:10px;margin-right:46px;background:#2a241acc;border:1px solid ${LINE};color:${INK};padding:6px 12px;font-size:12px;border-radius:3px`) + `</div>`;
-  // left column: the result of the last raid, the kit, НАЧАТЬ
+  // left column: the result of the last raid, the kit, the zone plate, НАЧАТЬ
   h += `<div data-interactive style="pointer-events:auto;position:absolute;left:12px;top:min(56px,10vh);bottom:12px;width:min(290px,30vw);display:flex;flex-direction:column;gap:8px;overflow:hidden">`;
-  if (L && !L.seen) h += `<div style="background:${L.ok ? "#1a2614e8" : "#2a1410e8"};border:1px solid ${L.ok ? CASH : "#e0503a"};padding:6px 8px;border-radius:3px;font-size:12px"><b style="color:${L.ok ? CASH : "#e0503a"};letter-spacing:2px">${L.ok ? "ЭВАКУИРОВАН" : "РЕЙД ПРОВАЛЕН"}</b> · ${esc(L.why)}${L.ok ? "" : L.n ? ` · потеряно на ${MC}${money(L.value)}` : ""} ${btn(act({ op: "seen" }), "✕", "", `float:right;background:transparent;border:none;color:${DIM};font-size:12px;padding:0 2px`)}</div>`;
+  if (L && !L.seen) h += `<div style="background:${L.ok ? "#1a2614e8" : "#2a1410e8"};border:1px solid ${L.ok ? CASH : "#e0503a"};padding:6px 8px;border-radius:3px;font-size:12px"><b style="color:${L.ok ? CASH : "#e0503a"};letter-spacing:2px">${L.ok ? "ЭВАКУИРОВАН" : "РЕЙД ПРОВАЛЕН"}</b> · ${esc(L.why)}${L.ok ? "" : L.n ? ` · потеряно на ${MC}${money(L.value)}` : ""}${L.kills ? ` · фрагов ${L.kills}` : ""} ${btn(act({ op: "seen" }), "✕", "", `float:right;background:transparent;border:none;color:${DIM};font-size:12px;padding:0 2px`)}</div>`;
   const kitBox = !(tab === "market" && s.mrSel);
   if (!kitBox) h += card(s.mrSel, mr);
-  else h += `<div style="background:#0d0c0ad0;border:1px solid ${LINE};border-radius:3px;padding:7px"><div style="font-size:10px;letter-spacing:3px;color:${DIM};margin-bottom:5px">СНАРЯЖЕНИЕ НА РЕЙД</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:5px">`;
-  if (kitBox) for (const g of ["gun", "gun2", "armor", "helmet", "bag"]) { const v = mr.kit?.[g]; h += `<div style="background:${PANEL};border:1px solid ${v ? tierCol((g === "gun" || g === "gun2") ? 4 : v) : LINE};border-radius:3px;padding:4px;display:flex;align-items:center;gap:4px">${gearPic(g, 34, v)}<div style="min-width:0"><div style="font-size:9px;letter-spacing:2px;color:${DIM}">${GN[g]}</div><div style="font-size:11px;font-weight:800;color:${v ? INK : DIM};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${v ? label(g, v) : g === "gun" ? "ПМ (выдадут)" : "пусто"}</div></div></div>`; }
-  if (kitBox) { const S = mr.sup ?? {}; // what goes with you: the supplies line under the kit
-    h += `<div style="grid-column:1/3;display:flex;gap:8px;align-items:center;font-size:12px;font-weight:800;padding:3px 2px">${S.ammo ? `<span>🔸 ${S.ammo}</span>` : `<span style="color:#e0503a">🔸 без патронов</span>`}<span style="color:${S.meds ? INK : DIM}">🩹 ${S.meds ?? 0}</span><span style="color:${S.he ? INK : DIM}">💣 ${S.he ?? 0}</span></div>`; }
+  else h += `<div style="background:#0d0c0ad0;border:1px solid ${LINE};border-radius:3px;padding:7px;overflow:auto"><div style="font-size:10px;letter-spacing:3px;color:${DIM};margin-bottom:5px">СНАРЯЖЕНИЕ НА РЕЙД</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:5px">`;
+  if (kitBox) for (const g of ["gun", "gun2", "armor", "helmet", "bag"]) { const v = mr.kit?.[g]; h += `<div style="position:relative;background:${PANEL};border:1px solid ${v ? tierCol((g === "gun" || g === "gun2") ? 4 : v) : LINE};border-radius:3px;padding:4px;display:flex;align-items:center;gap:4px">${gearPic(g, 34, v)}<div style="min-width:0;flex:1"><div style="font-size:9px;letter-spacing:2px;color:${DIM}">${GN[g]}</div><div style="font-size:11px;font-weight:800;color:${v ? INK : DIM};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${v ? label(g, v) : g === "gun" ? "ПМ (выдадут)" : "пусто"}</div></div>${v ? btn(act({ op: "off", g }), "✕", "", `position:absolute;right:2px;top:2px;background:#2a1a14;border:1px solid #e0503a;color:#f0b8a8;padding:2px 7px;font-size:12px;border-radius:3px;min-width:26px;min-height:24px`) : ""}</div>`; }
+  if (kitBox) { const S = mr.sup ?? {};
+    h += `<div style="grid-column:1/3;display:flex;gap:8px;align-items:center;font-size:12px;font-weight:800;padding:3px 2px">${S.ammo ? `<span>🔸 ${S.ammo}</span>` : `<span style="color:#e0503a">🔸 без патронов</span>`}<span style="color:${S.meds ? INK : DIM}">🩹 ${S.meds ?? 0}</span><span style="color:${S.he ? INK : DIM}">💣 ${S.he ?? 0}</span><span style="flex:1"></span><span style="font-size:9px;color:${DIM};font-weight:400">✕ снять на склад</span></div>`; }
   h += kitBox ? `</div></div><div style="flex:1"></div>` : `<div style="flex:1"></div>`;
-  if (kitBox) h += `<div style="background:#0d0c0ad0;border:1px solid ${ACC};border-radius:3px;overflow:hidden"><div style="height:min(70px,11vh);background:url(${ART.maps.blockade}) center/cover"></div><div style="padding:5px 8px;font-size:12px;font-weight:900;letter-spacing:1px">${R.map.name}<div style="font-size:10px;font-weight:400;color:${DIM}">${R.raidSec / 60} мин · рейдеры · ${R.map.exits.length} выхода · рейдов ${mr.raids ?? 0}, выходов ${mr.outs ?? 0}</div></div></div>`;
+  // ВЫБОР КАРТЫ (creator 2026-12-01): the plate over НАЧАТЬ; a tap opens the zones, the mode and автоподбор
+  { const zk = ZONES[s.mrZone]?.open ? s.mrZone : "blockade", Z = ZONES[zk];
+    h += `<div ${act({ op: "zones" })} style="cursor:pointer;background:#0d0c0ad0;border:1px solid ${ACC};border-radius:3px;overflow:hidden"><div style="position:relative;height:min(64px,10vh);background:url(${ART.maps[ZART[zk]]}) center/cover"><div style="position:absolute;right:5px;top:4px;background:#000b;border:1px solid ${ACC};color:${ACC};font-size:10px;font-weight:900;letter-spacing:1px;padding:2px 6px;border-radius:2px">СМЕНИТЬ ▾</div></div><div style="padding:5px 8px;font-size:12px;font-weight:900;letter-spacing:1px">${Z.name}<div style="font-size:10px;font-weight:400;color:${DIM}">ОДИНОЧНЫЙ · автоподбор ${s.mrAuto ? "вкл" : "выкл"} · рейдов ${mr.raids ?? 0}, выходов ${mr.outs ?? 0}</div></div></div>`; }
   h += btn(act({ op: "go" }), "НАЧАТЬ", "", `background:${ACC};color:#14110b;border:none;padding:min(14px,2.6vh) 0;font-size:min(24px,4.4vh);letter-spacing:6px;border-radius:3px;box-shadow:0 0 22px #e8a23a55;text-shadow:none`);
   h += `</div>`;
-  // right column: zones, market or stash
-  h += `<div data-interactive style="pointer-events:auto;position:absolute;right:58px;top:min(56px,10vh);bottom:12px;width:min(500px,44vw);overflow:auto;background:#0d0c0ad8;border:1px solid ${LINE};border-radius:3px;padding:8px">`;
-  if (tab === "market") h += market(s, mr);
-  else if (tab === "stash") h += stash(mr);
-  else if (tab === "trade") h += trade(s, mr, team);
-  else { h += `<div style="font-size:10px;letter-spacing:3px;color:${DIM};margin-bottom:6px">ВЫБОР ЗОНЫ</div><div style="display:flex;flex-direction:column;gap:6px">`;
-    for (const M of MAPS) h += `<div style="height:min(74px,13vh);position:relative;border:2px solid ${M.open ? ACC : LINE};border-radius:3px;overflow:hidden;background:#222 url(${ART.maps[M.k]}) center/cover;${M.open ? "" : "filter:grayscale(1) brightness(.5)"}"><div style="position:absolute;inset:auto 0 0 0;padding:4px 8px;background:linear-gradient(transparent,#000d)"><div style="font-size:14px;font-weight:900">${M.name}</div><div style="font-size:10px;color:${M.open ? ACC : DIM}">${M.open ? "✔ выбрана · " + M.sub : "🔒 " + M.sub}</div></div></div>`;
-    h += `</div><div style="font-size:11px;color:${DIM};line-height:1.45;margin-top:8px">обыскивай ящики, шкафы, сейфы и рейдеров. выходы открываются через 2 минуты: постой в зоне ${R.exitSec} с. погибнешь — всё, что взял с собой и нашёл, останется в зоне.</div>`; }
-  return h + `</div></div>`;
+  // right: the open tab's panel above the button row (tabs moved down-right, creator 2026-12-01: «все верхние кнопки вниз к правому углу кроме В МЕТРО»)
+  const TABS = [["market", "ЧЁРНЫЙ РЫНОК"], ["stash", "СКЛАД"], ["trade", "ТРЕЙД"], ["board", "ЛИДЕРЫ"], ["coll", "КОЛЛЕКЦИЯ"]];
+  if (tab !== "play") {
+    h += `<div data-interactive style="pointer-events:auto;position:absolute;right:58px;top:min(56px,10vh);bottom:calc(min(46px,8vh) + 18px);width:min(500px,44vw);overflow:auto;background:#0d0c0ad8;border:1px solid ${LINE};border-radius:3px;padding:8px">
+      <div style="display:flex;justify-content:flex-end;margin:-2px -2px 4px 0">${btn(act({ op: "menu", tab: "play" }), "✕", "", `background:transparent;border:1px solid ${LINE};color:${DIM};padding:2px 9px;font-size:13px;border-radius:3px`)}</div>`;
+    if (tab === "market") h += market(s, mr);
+    else if (tab === "stash") h += stash(mr);
+    else if (tab === "trade") h += trade(s, mr, team);
+    else if (tab === "board") h += boardView(s);
+    else if (tab === "coll") h += collView(s, mr);
+    h += `</div>`;
+  }
+  h += `<div data-interactive style="pointer-events:auto;position:absolute;right:58px;bottom:12px;display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end;max-width:calc(100vw - min(290px,30vw) - 90px)">`;
+  for (const [k, t] of TABS) h += btn(k === "board" ? act({ op: "board" }) : act({ op: "menu", tab: tab === k ? "play" : k }), t + (k === "coll" && s.mrNewTrophy && ctx_new(s) ? " ●" : ""), "", `background:${tab === k ? ACC : "#0d0c0ae0"};color:${tab === k ? "#14110b" : INK};border:1px solid ${tab === k ? ACC : LINE};padding:0 12px;height:min(46px,8vh);min-height:36px;font-size:12px;border-radius:3px;text-shadow:none`);
+  h += `</div>`;
+  if (s.mrZones) h += zonesView(s);
+  if (s.mrAbout) h += aboutView(s);
+  return h + `</div>`;
+}
+const ctx_new = (s) => !(s.mr?.collSeen >= (s.mrNewTrophy?.at ?? 0));
+// ВЫБОР КАРТЫ: zones, solo / multiplayer, автоподбор (creator 2026-12-01)
+function zonesView(s) {
+  const sel = ZONES[s.mrZone]?.open ? s.mrZone : "blockade";
+  let h = `<div data-interactive style="pointer-events:auto;position:fixed;inset:0;z-index:25;background:#000b;display:flex;align-items:center;justify-content:center"><div style="width:min(720px,92vw);max-height:90vh;overflow:auto;background:${BG};border:2px solid ${ACC};border-radius:4px;padding:10px">
+    <div style="display:flex;align-items:center;margin-bottom:8px"><div style="flex:1;font-size:min(18px,3.4vh);font-weight:900;letter-spacing:3px;color:${ACC}">ВЫБОР КАРТЫ</div>${btn(act({ op: "zones", open: false }), "✕", "", `background:transparent;border:1px solid ${LINE};color:${INK};padding:3px 11px;font-size:15px;border-radius:3px`)}</div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:7px;margin-bottom:10px">`;
+  for (const M of MAPS) h += `<div ${M.open ? act({ op: "zone", k: M.k }) : ""} style="cursor:${M.open ? "pointer" : "default"};height:min(96px,17vh);position:relative;border:2px solid ${M.k === sel ? ACC : LINE};border-radius:3px;overflow:hidden;background:#222 url(${ART.maps[M.art]}) center/cover;${M.open ? "" : "filter:grayscale(1) brightness(.5)"}"><div style="position:absolute;inset:auto 0 0 0;padding:4px 7px;background:linear-gradient(transparent,#000e)"><div style="font-size:13px;font-weight:900">${M.name}</div><div style="font-size:10px;color:${M.k === sel ? ACC : DIM}">${M.k === sel ? "✔ выбрана · " : M.open ? "" : "🔒 "}${M.sub}</div></div></div>`;
+  h += `</div><div style="font-size:10px;letter-spacing:3px;color:${DIM};margin-bottom:5px">РЕЖИМ</div><div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:10px">
+    <div style="flex:1 1 200px;border:2px solid ${ACC};background:#2a2214;border-radius:3px;padding:8px"><div style="font-weight:900;color:${ACC};letter-spacing:2px">ОДИНОЧНЫЙ ✔</div><div style="font-size:11px;color:${DIM}">ты и твой отряд против рейдеров</div></div>
+    <div style="flex:1 1 200px;border:1px solid ${LINE};background:#15130f;border-radius:3px;padding:8px;position:relative;opacity:.85"><div style="font-weight:900;color:${DIM};letter-spacing:2px">МНОГОПОЛЬЗОВАТЕЛЬСКИЙ</div><div style="font-size:11px;color:${DIM}">отряды высаживаются в разных точках карты, подбор матча</div><div style="margin-top:5px;background:#3a1a14;border:1px solid #e0503a;color:#f0b8a8;font-size:10px;font-weight:900;letter-spacing:1px;padding:3px 6px;border-radius:2px;text-align:center">НЕДОСТУПНО ИЗ-ЗА МАЛОГО КОЛИЧЕСТВА ИГРОКОВ</div></div></div>
+    <div ${act({ op: "auto" })} style="cursor:pointer;display:flex;align-items:center;gap:10px;border:1px solid ${LINE};background:${PANEL};border-radius:3px;padding:8px;margin-bottom:10px"><div style="width:42px;height:22px;border-radius:11px;background:${s.mrAuto ? ACC : "#3a352a"};position:relative"><div style="position:absolute;top:2px;left:${s.mrAuto ? 22 : 2}px;width:18px;height:18px;border-radius:9px;background:${INK}"></div></div><div><div style="font-weight:900;letter-spacing:1px">АВТОПОДБОР В ОТРЯД</div><div style="font-size:11px;color:${DIM}">в многопользовательском добирает бойцов в неполный отряд</div></div></div>
+    ${btn(act({ op: "zones", open: false }), "ГОТОВО", "", `width:100%;background:${ACC};color:#14110b;border:none;padding:10px;font-size:16px;letter-spacing:4px;border-radius:3px;text-shadow:none`)}</div></div>`;
+  return h;
+}
+// CONFLICT ZONE: what the mode is, and the training video (creator 2026-12-01: «окно описания, кнопка просмотра видеоролика обучения»)
+function aboutView(s) {
+  const V = R.tutorialVideo;
+  let h = `<div data-interactive style="pointer-events:auto;position:fixed;inset:0;z-index:26;background:#000c;display:flex;align-items:center;justify-content:center"><div style="width:min(640px,92vw);max-height:90vh;overflow:auto;background:${BG};border:2px solid ${ACC};border-radius:4px;padding:12px;line-height:1.5">
+    <div style="display:flex;align-items:center;margin-bottom:6px"><div style="flex:1;font-size:min(22px,4vh);font-weight:900;letter-spacing:4px;color:${ACC}">CONFLICT ZONE</div>${btn(act({ op: "about", open: false }), "✕", "", `background:transparent;border:1px solid ${LINE};color:${INK};padding:3px 11px;font-size:15px;border-radius:3px`)}</div>`;
+  if (s.mrVideo && V) h += `<video src="${V}" controls autoplay playsinline style="width:100%;max-height:60vh;background:#000;border:1px solid ${LINE};margin-bottom:8px"></video>`;
+  h += `<div style="font-size:13px;color:${INK}">Закрытые зоны вокруг метро. Там остались ценности, оружие и те, кто их стережёт.</div>
+    <div style="font-size:12px;color:${DIM};margin-top:8px">
+    <b style="color:${ACC}">1. СОБЕРИСЬ.</b> Купи броню, шлем, рюкзак, оружие и патроны на ЧЁРНОМ РЫНКЕ. Без патронов в рейд не ходи.<br>
+    <b style="color:${ACC}">2. ВЫБЕРИ КАРТУ</b> на плашке над НАЧАТЬ. Отряд до 4 бойцов идёт вместе.<br>
+    <b style="color:${ACC}">3. ОБЫСКИВАЙ</b> ящики, шкафы, сейфы и павших рейдеров. Рюкзак решает, сколько унесёшь. Изредка попадаются РЕДКИЕ ТРОФЕИ.<br>
+    <b style="color:${ACC}">4. ВЫХОДИ.</b> Через ${R.exitOpenSec / 60} минуты открываются выходы: постой в зоне ${R.exitSec} секунд. На всё ${R.raidSec / 60} минут.<br>
+    <b style="color:${ACC}">5. ПОГИБ</b> — в одиночном часть вещей уцелеет, в многопользовательском не уцелеет ничего.<br>
+    <b style="color:${ACC}">6. ПРОДАВАЙ</b> добычу на СКЛАДЕ. Проданный трофей встаёт в шкаф КОЛЛЕКЦИИ. Лучший вынос попадает в ЛИДЕРЫ.</div>
+    ${btn(V ? act({ op: "video", open: !s.mrVideo }) : "", V ? (s.mrVideo ? "■ ЗАКРЫТЬ РОЛИК" : "▶ СМОТРЕТЬ ОБУЧЕНИЕ") : "▶ ОБУЧЕНИЕ · РОЛИК СКОРО", V ? "" : "disabled", `margin-top:12px;width:100%;background:${V ? ACC : "#2a261e"};color:${V ? "#14110b" : DIM};border:none;padding:10px;font-size:15px;letter-spacing:3px;border-radius:3px;text-shadow:none`)}</div></div>`;
+  return h;
+}
+// ЛИДЕРЫ (creator 2026-12-01): вынос and frags; за матч, всё время, неделя, день, сервер, регион, отряд
+function boardView(s) {
+  const B = s.mrBoard, by = s.mrBoardBy ?? "value", span = s.mrBoardSpan ?? "raid";
+  const chip = (on, o, t) => btn(act(o), t, "", `background:${on ? "#3a2f1c" : "transparent"};border:1px solid ${on ? ACC : LINE};color:${on ? ACC : INK};padding:5px 9px;font-size:11px;border-radius:3px`);
+  let h = `<div style="display:flex;gap:5px;margin-bottom:6px">${chip(by === "value", { op: "board", by: "value" }, "ВЫНОС")}${chip(by === "kills", { op: "board", by: "kills" }, "ФРАГИ")}</div>`;
+  h += `<div style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:8px">${BOARD_SPANS.map(([k, t]) => chip(span === k, { op: "board", span: k }, t)).join("")}</div>`;
+  const what = by === "kills" ? (span === "raid" ? "больше всех фрагов за один рейд" : "фрагов в сумме") : (span === "raid" ? "самый дорогой вынос за один рейд" : "вынесено в сумме");
+  h += `<div style="font-size:10px;color:${DIM};margin-bottom:5px">${what}${span === "server" ? " · сервер сегодня" : span === "region" ? " · твой регион" : span === "squad" ? " · бойцы в бункере" : span === "week" ? " · эта неделя" : span === "day" ? " · сегодня" : ""}</div>`;
+  if (span === "server" && s.mrBoardTotal?.at === B?.at) h += `<div style="background:${PANEL};border:1px solid ${ACC};border-radius:3px;padding:6px;text-align:center;margin-bottom:6px"><div style="font-size:9px;letter-spacing:3px;color:${DIM}">ВЕСЬ СЕРВЕР СЕГОДНЯ · ${s.mrBoardTotal.n} РЕЙДОВ</div><div style="font-size:22px;font-weight:900;color:${CASH}">${by === "kills" ? "" : MC}${money(s.mrBoardTotal.t)}${by === "kills" ? " фрагов" : ""}</div></div>`;
+  if (!B || B.rows == null) return h + `<div style="font-size:12px;color:${DIM};padding:10px 2px">загрузка…</div>`;
+  if (B.noRegion) return h + `<div style="font-size:12px;color:${DIM};padding:10px 2px">регион подключения не определён</div>`;
+  if (!B.rows.length) return h + `<div style="font-size:12px;color:${DIM};padding:10px 2px;line-height:1.4">пока пусто. выйди из рейда живым, и ты здесь первый</div>`;
+  B.rows.forEach((r, i) => { h += `<div style="display:flex;align-items:center;gap:8px;padding:5px 6px;border-top:1px solid ${LINE};background:${r.me ? "#2a2214" : "transparent"}"><div style="width:24px;font-weight:900;color:${i < 3 ? ["#e8c766", "#c8ccd4", "#c8864a"][i] : DIM}">${i + 1}</div><div style="flex:1;font-size:13px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:${r.me ? ACC : INK}">${esc(r.n)}</div><div style="font-size:13px;font-weight:900;color:${CASH}">${by === "kills" ? "" : MC}${money(r.v)}</div></div>`; });
+  return h;
+}
+// КОЛЛЕКЦИЯ (creator 2026-12-01): the cabinet; a sold trophy stands here for good
+function collView(s, mr) {
+  const ks = Object.keys(R.items).filter((k) => R.items[k].trophy), C = mr.coll ?? {}, n = ks.filter((k) => C[k] > 0).length;
+  let h = `<div style="display:flex;align-items:center;margin-bottom:6px"><div style="flex:1;font-size:10px;letter-spacing:3px;color:${DIM}">ШКАФ КОЛЛЕКЦИИ</div><div style="font-size:13px;font-weight:900;color:${ACC}">${n} / ${ks.length}</div></div>`;
+  h += `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:7px">`;
+  for (const k of ks) { const I = R.items[k], have = C[k] > 0, fresh = s.mrNewTrophy?.k === k;
+    h += `<div style="background:linear-gradient(#2a2214,#14110b);border:${fresh ? 2 : 1}px solid ${have ? "#e0a03a" : LINE};border-radius:3px;padding:6px;text-align:center"><div style="height:74px;display:flex;align-items:center;justify-content:center;${have ? "" : "filter:brightness(0) opacity(.45)"}">${TROPHY[k] ? `<img src="${TROPHY[k]}" style="max-width:74px;max-height:74px;object-fit:contain${have ? ";filter:drop-shadow(0 0 8px #e0a03a99)" : ""}">` : I.icon}</div><div style="font-size:11px;font-weight:800;color:${have ? INK : DIM};min-height:28px">${have ? I.name : "???"}</div><div style="font-size:10px;color:${have ? CASH : DIM}">${have ? (C[k] > 1 ? `×${C[k]}` : "в шкафу") : "не найден"}</div></div>`; }
+  return h + `</div><div style="font-size:11px;color:${DIM};margin-top:8px;line-height:1.4">редкие трофеи лежат в сейфах, оружейных ящиках и у рейдеров. продай найденный на СКЛАДЕ: деньги тебе, трофей в шкаф.</div>`;
 }
 function got(L) { // after an exit: what you carried out, tap to go on (PUBG's «YOU GOT», our own)
   const items = L.items.map((t) => thing(t));
