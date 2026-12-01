@@ -1,3 +1,4 @@
+import { modesLocked } from "./lib/launch.js"; // ЗАПУСК: modes locked till the countdown ends
 import { petsTick, PETS, petBuyable, SIZE_MIN, SIZE_MAX } from "./lib/pets.js";
 import { GEAR_SKINS } from "./lib/data/skins.js";
 import PRELOAD from "./lib/data/preload.yml"; // ЗАГРУЗКА: what the lobby load menu warms
@@ -882,6 +883,7 @@ function launchDrone(ctx, now) {
 function goFight(ctx) {
   const s = ctx.self.state, m = g(ctx), sel = s.sel ?? {};
   if (sel.map === "lobby") return goLobby(ctx);
+  if (modesLocked(ctx.self.controller ? ctx.self : ctx.self)) { s.launchLock = ctx.now(); s.menu = false; s.use = false; return; } // ЗАПУСК
   const map = MAPS[sel.map]?.ready ? sel.map : "main", mode = MODES[sel.mode] ? sel.mode : "tdm3", online = !!sel.online;
   const target = map === "range" ? "range-solo" : online ? map : map + "-solo"; // the range has one shared place, never an online twin
   s.pick = { map, mode, online, at: ctx.now() };
@@ -1393,7 +1395,7 @@ function quickChat(ctx, d) {
 // ТИР В МЕТРО (creator's pick #2): a toy air rifle at the platform's end; it knocks down targets and nothing else (the lobby stays harmless)
 // CONFLICT ZONE: the window at the far end of the hall, opposite the tir (creator's ask, 2026-11-30); her picks: the floor box before it
 const MR_BOOTH = { x0: 27.6, x1: 32, z: 0, half: 2.2 };
-function goHub(ctx) { const s = ctx.self.state; s.emote = null; ctx.self.anim.emote = null; s.team = null; s.use = false; s.travelAt = ctx.now(); const r = ctx.cross(ctx.self, "+" + HUB_PLACE); if (!r?.crossed) ctx.log("cross refused", HUB_PLACE, r?.verdict); }
+function goHub(ctx) { const s = ctx.self.state; if (modesLocked(ctx.self)) { s.launchLock = ctx.now(); s.use = false; return; } s.emote = null; ctx.self.anim.emote = null; s.team = null; s.use = false; s.travelAt = ctx.now(); const r = ctx.cross(ctx.self, "+" + HUB_PLACE); if (!r?.crossed) ctx.log("cross refused", HUB_PLACE, r?.verdict); }
 function mrHelp(ctx) { const s = ctx.self.state, m = g(ctx); return { maxHp: C.hp, goLobby: () => goLobby(ctx), goHub: () => goHub(ctx),
   arm: (w) => { s.weapon = ORDER.includes(w) ? w : "pm"; fullAmmo(s); s.reloading = false; m.reloadUntil = 0; m.swapAt = ctx.now(); ctx.emit("playSound", { clip: SND.swap, position: ctx.self.feetPosition, volume: 0.8 }, { audience: { player: ctx.self.id } }); } }; }
 const TIR = { x0: -24.5, x1: -20.5, z: 1.9, ms: 30000 }; // her picks: the booth's floor box, one round's length
