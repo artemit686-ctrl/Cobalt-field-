@@ -159,7 +159,7 @@ function goRaid(ctx, mr, h, ins = null, mm = null) { // mm: { place, followers }
   s.mrMenu = null; s.emote = null; ctx.self.anim.emote = null;
   s.pick = { map: Z.map, mode: "royale", online: false, at: ctx.now() };
   s.menu = false; s.use = false; s.team = null;
-  const r = ctx.cross(ctx.self, "+" + (mm?.place ?? Z.place)); // matched: straight into the leader's copy of the zone
+  ctx.self.state.travelAt = ctx.now(); const r = ctx.cross(ctx.self, "+" + (mm?.place ?? Z.place)); // matched: straight into the leader's copy of the zone
   if (!r?.crossed) { // refused: everything back in the stash
     const back = { ...mrState(s) }; back.kit = { ...s.raid.kit }; back.sup = { ...(s.raid.sup ?? {}) }; if (s.raid.lent) back.kit.gun = null; s.mr = back; s.raid = null; ctx.log("raid cross refused", r?.verdict);
   }

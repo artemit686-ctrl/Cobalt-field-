@@ -771,7 +771,7 @@ function goLobby(ctx) {
   s.sel = { ...(s.sel ?? {}), page: null }; s.menu = false; s.use = false; s.shop = false;
   s.pick = null; s.team = null; m.placedTeam = null; m.round = null;
   if (inLobby(ctx)) return;
-  const r = ctx.cross(ctx.self, "+lobby");
+  ctx.self.state.travelAt = ctx.now(); const r = ctx.cross(ctx.self, "+lobby");
   if (!r?.crossed) { s.menu = true; ctx.log("cross refused", "lobby", r?.verdict); }
 }
 // ДРОН-РАЗВЕДЧИК (creator 2026-11-29): five kills without dying lift a scout drone over you; for 12 s every enemy shows on your minimap (her picks)
@@ -805,7 +805,7 @@ function goFight(ctx) {
   const here = String(ctx.place.mintedFrom ?? ctx.place.id ?? "main");
   if (here === target) return; // same place: the referee reads the pick and switches the mode
   s.team = null; m.placedTeam = null; m.round = null;
-  const r = ctx.cross(ctx.self, "+" + target);
+  ctx.self.state.travelAt = ctx.now(); const r = ctx.cross(ctx.self, "+" + target);
   if (!r?.crossed) { s.menu = true; ctx.log("cross refused", target, r?.verdict); }
 }
 function spawnPoint(ctx, team) {
@@ -1268,7 +1268,7 @@ function quickChat(ctx, d) {
 // ТИР В МЕТРО (creator's pick #2): a toy air rifle at the platform's end; it knocks down targets and nothing else (the lobby stays harmless)
 // CONFLICT ZONE: the window at the far end of the hall, opposite the tir (creator's ask, 2026-11-30); her picks: the floor box before it
 const MR_BOOTH = { x0: 27.6, x1: 32, z: 0, half: 2.2 };
-function goHub(ctx) { const s = ctx.self.state; s.emote = null; ctx.self.anim.emote = null; s.team = null; s.use = false; const r = ctx.cross(ctx.self, "+" + HUB_PLACE); if (!r?.crossed) ctx.log("cross refused", HUB_PLACE, r?.verdict); }
+function goHub(ctx) { const s = ctx.self.state; s.emote = null; ctx.self.anim.emote = null; s.team = null; s.use = false; s.travelAt = ctx.now(); const r = ctx.cross(ctx.self, "+" + HUB_PLACE); if (!r?.crossed) ctx.log("cross refused", HUB_PLACE, r?.verdict); }
 function mrHelp(ctx) { const s = ctx.self.state, m = g(ctx); return { maxHp: C.hp, goLobby: () => goLobby(ctx), goHub: () => goHub(ctx),
   arm: (w) => { s.weapon = ORDER.includes(w) ? w : "pm"; fullAmmo(s); s.reloading = false; m.reloadUntil = 0; m.swapAt = ctx.now(); ctx.emit("playSound", { clip: SND.swap, position: ctx.self.feetPosition, volume: 0.8 }, { audience: { player: ctx.self.id } }); } }; }
 const TIR = { x0: -24.5, x1: -20.5, z: 1.9, ms: 30000 }; // her picks: the booth's floor box, one round's length
@@ -1629,7 +1629,7 @@ export function update(ctx, dt) {
   // the main menu: opens on every fresh visit, the camera circling the compound, its music on this screen alone
   // НЕТ ГЛАВНОГО МЕНЮ (creator's ask, 2026-11-29): every fresh visit starts in the metro; the board there holds the settings
   if (s.menu !== false) s.menu = false;
-  if (!ctx.session.menuSeen) { ctx.session.menuSeen = true; if (!inLobby(ctx)) goLobby(ctx); }
+  if (!ctx.session.menuSeen) { ctx.session.menuSeen = true; const sent = ctx.now() - (s.travelAt ?? -1e12) < 120000; if (!inLobby(ctx) && !sent) goLobby(ctx); } // a crossing the game itself made (raid start, a train, the bunker) can land on a fresh session: that is no fresh visit, so it stays (bug 2026-12-01: raids bounced to the metro)
   if (s.menu !== false) {
     if (!m.menuMusic || !ctx.getObject(m.menuMusic)) m.menuMusic = ctx.spawn({ audience: "local", scope: "session", audio: { clip: MENU_MUSIC, loop: true, spatial: false, gain: 0.55, bus: "Music" } });
     menuStage(ctx, m, now);
