@@ -3,7 +3,8 @@
 // a natural ridge past ±140 (pressure ridges of ice on the sea side). Pads mirror the layout in cells/*.scene.
 const c01 = (v) => Math.min(1, Math.max(0, v));
 export const ICE = -1.2;
-const CIRC = [[0, -2, 48], [-100, -22, 32], [15, -100, 30], [-125, 35, 10], [-130, -128, 9], [132, -128, 9], [-133, 72, 9], [133, 80, 9]];
+const CIRC = [[0, -2, 64], // ЯДРО: the walled base (creator 2026-12-01), ring wall at r 60 stands on this pad
+  [-100, -22, 32], [15, -100, 30], [-125, 35, 10], [-130, -128, 9], [132, -128, 9], [-133, 72, 9], [133, 80, 9]];
 const RECT = [[66, -134, 124, 56], [-78, 60, 38, 97]]; // airstrip (runway, hangar, tower) · harbour shore
 const ROADS = [[[44, -6], [72, -12]], [[4, 44], [4, 64]], [[-46, -6], [-72, -16]], [[6, -48], [12, -72]], [[-108, 6], [-124, 30]], [[-72, 62], [-98, 8]], [[66, -92], [42, -100]], [[36, 58], [66, 40]]];
 function segD(x, z, [ax, az], [bx, bz]) { const dx = bx - ax, dz = bz - az, t = c01(((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz)); return Math.hypot(x - ax - t * dx, z - az - t * dz); }
