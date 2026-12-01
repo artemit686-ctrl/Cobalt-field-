@@ -30,7 +30,7 @@ function ball(ctx, c, r, n, col) { const P = [], R = [], m = Math.max(4, n >> 1)
 const rod = (ctx, a, b, r, n, col) => tube(ctx, [a, b], [[r, r], [r, r]], n, col);
 // a segment of plated armour: a fat ring with a lip, the lip in a darker seam
 const seg = (ctx, a, b, rx, ry, n, col, lip = DARK) => { const m = mul(add(a, b), 0.5);
-  tube(ctx, [a, add(mul(a, 0.8), mul(b, 0.2)), m, add(mul(a, 0.2), mul(b, 0.8)), b], [[rx * 0.82, ry * 0.82], [rx, ry], [rx * 1.04, ry * 1.04], [rx, ry], [rx * 0.86, ry * 0.86]], n, (p, i) => (i === 0 || i >= 3 ? lip : col)); };
+  tube(ctx, [a, add(mul(a, 0.8), mul(b, 0.2)), m, add(mul(a, 0.2), mul(b, 0.8)), b], [[rx * 0.82, ry * 0.82], [rx, ry], [rx * 1.04, ry * 1.04], [rx, ry], [rx * 0.86, ry * 0.86]], n, (p, i) => (i <= 0 || i >= 3 ? lip : typeof col === "function" ? col(p) : col)); };
 
 const LEGS = [["l1", -1, -1.05], ["l2", -1, -0.45], ["l3", -1, 0.15], ["l4", -1, 0.72], ["r1", 1, -1.05], ["r2", 1, -0.45], ["r3", 1, 0.15], ["r4", 1, 0.72]];
 const TAIL = [[0, BY + 0.15, 1.75], [0, BY + 0.85, 2.45], [0, BY + 1.75, 2.7], [0, BY + 2.6, 2.35], [0, BY + 3.05, 1.6], [0, BY + 2.85, 0.85]];
