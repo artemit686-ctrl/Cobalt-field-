@@ -1724,7 +1724,7 @@ export function update(ctx, dt) {
   { // МУЗЫКА CONFLICT ZONE (creator 2026-12-01 «поставь эту фоновую музыку в этом режиме»): his track, full in the bunker, low under a raid (her pick: 0.5 / 0.18)
     // one jukebox (ctx.music): the same clip never restarts or stacks; creator 2026-12-01 «сразу две одинаковых песни играет»
     const want = isHub(ctx) ? 0.5 : 0; // creator 2026-12-01 «убери фоновую музыку во время рейдов»: silent in a raid
-    if (m.czOld !== 3) { m.czOld = 3; try { if (m.czMusic) ctx.destroy(m.czMusic); for (let n = 600; n < 900; n++) for (const id of [`object/6192a53652710723/${n}`, `${ctx.self.place}:object/6192a53652710723/${n}`]) { const o = ctx.getObject(id); if (o?.audio?.clip === CZ_MUSIC) { ctx.destroy(o.id); } } for (const o of [...ctx.place.objects]) if (o?.audio?.clip === CZ_MUSIC) ctx.destroy(o.id); } catch (e) {} } // the old per-player copies
+    if (m.czOld !== 3) { m.czOld = 3; try { if (m.czMusic) ctx.destroy(m.czMusic); /* the 600-address sweep for old copies is gone: it cost ~0.5 s on each arrival; the place scan below still clears any */ for (const o of [...ctx.place.objects]) if (o?.audio?.clip === CZ_MUSIC) ctx.destroy(o.id); } catch (e) {} } // the old per-player copies
     if (m.czG !== want) { m.czG = want; if (want) ctx.music.play(CZ_MUSIC, { fade: 1.5, loop: true, volume: want }); else ctx.music.stop({ fade: 1.2 }); }
   }
   if (isHub(ctx)) { // the bunker menu: no gun in the eye, nothing of the fight runs
