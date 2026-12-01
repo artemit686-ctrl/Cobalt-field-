@@ -177,6 +177,14 @@ export function mrRaidHud(ctx, s, now, me) {
     h += `<div style="position:absolute;top:64px;left:50%;transform:translateX(-50%);pointer-events:none;background:#14120bdd;border:2px solid ${hot};color:${hot};padding:3px 12px;border-radius:3px;font-weight:900;font-size:13px;letter-spacing:1px;white-space:nowrap">☢ ${R2.n} · ${R2.lead ? "СВИНЦОВАЯ ПЛАСТИНА ДЕРЖИТ" : `−${R2.l} ЗД/С`}</div>`; }
   // exits: name, how far, open or not
   const f = me ?? { x: 0, z: 0 };
+  { const D = ctx.place.state?.drop; // АИРДРОП (creator 2026-12-01): a strip under the clock, from a minute out until the crate is down and emptied
+    const crate = ctx.place.objects?.airdrop, gone = D?.phase === "landed" && (!crate || (Array.isArray(crate.state?.items) && !crate.state.items.length));
+    if (D && !gone && (D.phase !== "wait" || now >= D.at - 60000)) {
+      const dist = Math.round(Math.hypot(f.x - D.x, f.z - D.z)), ang = Math.atan2(D.x - f.x, -(D.z - f.z)) * 57.3;
+      const txt = D.phase === "wait" ? `АИРДРОП ЧЕРЕЗ ${Math.max(0, Math.ceil((D.at - now) / 1000))} с` : D.phase === "plane" ? "САМОЛЁТ НАД ЗОНОЙ" : D.phase === "fall" ? `ГРУЗ СПУСКАЕТСЯ · ${Math.max(0, Math.ceil((D.landAt - now) / 1000))} с` : "АИРДРОП НА ЗЕМЛЕ · КРАСНЫЙ ДЫМ";
+      h += `<div style="position:absolute;top:${s.rad ? 96 : 66}px;left:50%;transform:translateX(-50%);pointer-events:none;background:#1a0e0cdd;border:2px solid #e0503a;color:#ffd9c8;padding:3px 12px;border-radius:3px;font-weight:900;font-size:12px;letter-spacing:1px;white-space:nowrap;display:flex;gap:8px;align-items:center">
+        <span style="color:#ff6a4a">▼</span>${txt}${D.phase === "wait" ? "" : `<span style="color:#e0503a">·</span><span style="display:inline-block;transform:rotate(${Math.round(ang)}deg)">↑</span>${dist} м`}</div>`;
+    } }
   h += `<div style="position:absolute;top:62px;right:14px;pointer-events:none;background:#0d0c0acc;border:1px solid ${LINE};padding:5px 9px;border-radius:3px;font-size:11px;min-width:170px">
     <div style="letter-spacing:3px;color:${open ? CASH : DIM};margin-bottom:2px">${open ? "ВЫХОДЫ ОТКРЫТЫ" : `ВЫХОДЫ ЧЕРЕЗ ${Math.ceil((r.opens - now) / 1000)} с`}</div>
     ${(ZONES[r.zone] ?? ZONES.blockade).exits.map((e) => `<div style="display:flex;justify-content:space-between;gap:10px;color:${r.exitAt === e.id ? CASH : INK}"><span>${e.name}</span><span style="color:${DIM}">${Math.round(Math.hypot(f.x - e.x, f.z - e.z))} м</span></div>`).join("")}</div>`;
