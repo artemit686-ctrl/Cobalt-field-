@@ -245,6 +245,21 @@ const BLADE_SND = { swing: "cdn/moodboard-realistic-gritty/sfx-sword-swing-heavy
 const ICE_FX = `fx
 pop shard burst=24..32 life=.4..0.8 v=sdir()*(3..6)+up(1..2) size=.05..0.12 acc=grav()*.6 col=hdr(1.2,2.4,4) a=1>0 rot=spin(3) r=sprite(ember,add,velocity,.03)
 pop mist burst=8 life=.8..1.3 v=sdir()*.8 size=.5..0.8 acc=drag(2)+buoy(.2) sz=$size*(.6>2) col=<.75,.9,1> a=0>.1:.5>.6:.2>0 r=sprite(smoke-puff,alpha)`;
+// creator 2026-12-01 «эффект каждому из редких оружий»: the blade's own life while it is in the hand, riding it (blade local +y runs along the edge, scripts/gen/blade.js)
+const BLADE_AURA = {
+  thunder: `fx
+pop arc rate=flick(9,.9)*?mobile:26|48 on=line(.7,0,1,0).c(.49) local life=.06..0.16 v=sdir()*(1.2..2.6) size=.012..0.022 col=hdr(2.6,2.8,5.5)>hdr(4,3.4,1.4) a=1>0 r=sprite(ember,add,velocity,.03)
+pop spark rate=flick(4,.8)*?mobile:6|10 on=line(.7,0,1,0).c(.49) life=.25..0.5 v=sdir()*(.6..1.4) size=.01..0.018 acc=grav()*.3+drag(2) col=hdr(3,3,5)>hdr(3.5,2.6,.8) a=1>0 r=sprite(ember,add,velocity,.02)
+pop glow n=1 at=point().c(.5) r=light(<.7,.8,1>,flick(16,.85)*2.2,2.5)`,
+  ice: `fx
+pop flake rate=?mobile:8|14 on=line(.22,0,1,0).c(.2) life=1.2..2 v=sdir()*(.08..0.2) size=.022..0.04 spin=-2..2 acc=grav()*.06+drag(1.6)+curl(.4)*.15 col=<.88,.96,1> a=0>.1:1>.75:1>0 sz=$size rot=$age*$spin r=sprite(snowflake,alpha)
+pop frost rate=?mobile:5|9 on=line(.22,0,1,0).c(.2) local life=.4..0.8 v=sdir()*.03 size=.008..0.014 col=hdr(1.4,2.4,4)*flick(8,.6) a=0>.3:1>0 r=sprite(mote,add)
+pop chill n=1 at=point().c(.2) r=light(<.55,.8,1>,.9,1.6)`,
+  sun: `fx
+pop flame rate=flick(.5,.2)*?mobile:22|40 on=box(.012,.06,.03).c(.11) life=.25..0.45 v=up(.35..0.7)+sdir()*.08 size=.03..0.06 acc=buoy(1.2)+curl(.6)*.4+drag(1.4) sz=$size*(.6>1:.4>.2) col=hdr(4.4,2.8,1)>.4:hdr(3,1.2,.25)>hdr(1.2,.3,.05) a=0>.15:.9>.7:.6>0 rot=spin(.4) r=sprite(flame-wisp,add)
+pop ember rate=flick(6,.6)*?mobile:5|9 on=box(.012,.06,.03).c(.11) life=.4..0.9 v=up(.6..1.2)+sdir()*(.2..0.5) size=.008..0.016 acc=curl(.8)+drag(.6) col=hdr(5,2.6,.6) a=(1>0)*flick(12,.5) r=sprite(ember,add,velocity,.02)
+pop heat n=1 at=point().c(.11) r=light(<1,.6,.25>,fire()*1.6,2)`,
+};
 function bladeSwing(ctx, input) {
   const s = ctx.self.state, m = g(ctx), now = ctx.now(), B = ROYALE.blades?.[s.mr?.blade]; if (!B || now < (m.bladeAt ?? 0)) return;
   m.bladeAt = now + Math.max(B.cd, 650); m.bladeSwing = now; m.bladeSide = !m.bladeSide;
@@ -287,7 +302,7 @@ function bladeHold(ctx, m, s) {
   if (!s.dead) { const T = k ? BLADE_CLIP.draw : BLADE_CLIP.sheathe; ctx.self.anim.blade = { clip: T.clip, loop: "once", time: T.from, speed: T.speed, weight: 4, blend: "override", blendIn: 0.08, mask: { from: "Spine" } }; m.bladeAnimEnd = now + T.ms; }
   if (m.bladeId && ctx.getObject(m.bladeId)) ctx.destroy(m.bladeId);
   m.bladeId = null; m.bladeK = k; if (!k) return;
-  m.bladeId = ctx.spawn({ parent: ctx.self.id, attachment: { bone: "RightHand" }, feetPosition: { x: -0.04, y: 0.11, z: 0.02 }, rotation: { pitch: -90, yaw: 0, roll: 0 }, scope: "session", primitive: { kind: "scripted", script: "scripts/gen/blade.js", params: { kind: k } } });
+  m.bladeId = ctx.spawn({ parent: ctx.self.id, attachment: { bone: "RightHand" }, feetPosition: { x: -0.04, y: 0.11, z: 0.02 }, rotation: { pitch: -90, yaw: 0, roll: 0 }, scope: "session", primitive: { kind: "scripted", script: "scripts/gen/blade.js", params: { kind: k } }, fx: BLADE_AURA[k] ? { script: BLADE_AURA[k] } : null });
 }
 // creator 2026-12-01 «чтобы холодное оружие показывалось сбоку на поясе»: the owned blade hangs on the left hip, grip forward, while it is not in the hand
 const BELT = { x: 0.17, y: 0.02, z: 0.03, pitch: 155, yaw: 0, roll: -8 }; // her pick: Hips bone frame, blade down and back along the thigh
