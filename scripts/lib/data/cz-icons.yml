@@ -2,4 +2,9 @@
 acc: {}
 sup: {}
 items: {}
-pets: {}
+pets:
+  puppy: /cdn/value.582befb6d2e4fd441a0d30abb500fae946dced82b8d888de11c7cf12a5f1b265.png
+  kitten: /cdn/value.e6901507ba9b408623a6b9060973d66ed9af4228f2f2b3706d9a5882e7543f38.png
+  tiger: /cdn/value.300d4c531511402c393fae2070c0cbf00a1fa0c475531748a61deeb76b5caeb5.png
+  lion: /cdn/value.a7ed7e959f1fba78b7e206cb3d0e86523c172e0972ebb6d3e770e0d233e88a56.png
+  bear: /cdn/value.1a11a012930adace00dd1b055137b633682a94b0149843f93a531e75fc389631.png
