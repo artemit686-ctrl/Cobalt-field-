@@ -24,8 +24,8 @@ export function mrSplash(s, now) {
     <style>@keyframes mrdots{from{width:0}to{width:1.2em}}</style></div>`;
 }
 // ЗОНЫ (creator 2026-12-01: her names): blockade stands; the other three open once their builders walk them (zones/<k>.yml open)
-const ZART = { blockade: "blockade", sever: "arctic", gavan: "fogport", nerpa: "sealtown" };
-const MAPS = Object.entries(ZONES).map(([k, z]) => ({ k, art: ZART[k], name: z.name, open: !!z.open, sub: z.open ? z.sub : "строится" }));
+const ZART = { blockade: "blockade", sever: "arctic", gavan: "fogport", nerpa: "sealtown", chaes: "chaes" };
+const MAPS = Object.entries(ZONES).map(([k, z]) => ({ k, art: ZART[k], name: z.name, open: !!z.open, mp: !!z.mpOnly, sub: z.open ? z.sub : "строится" }));
 // РЕДКИЕ ТРОФЕИ: painted 2026-12-01, cut out
 const TROPHY = { t_ak: "/cdn/value.94ddea5124fbd010a1c6e0b67348394bd51c755697e3923faaa8354dda88e83f.png", t_egg: "/cdn/value.10d4a72865119460a6f1a8655654ff4ba3bcf7b9d885339fd62d999335ae03dd.png", t_icon: "/cdn/value.17eb965bd5fbdc0b25a0e72a1685dcbc0d5517f3cfc88fa6f8689b6ede5c8fdf.png", t_meteor: "/cdn/value.669af18902b58af5a9f83aaf4b165b16523d1c18b1516ee4f674f68b535dc32e.png", t_order: "/cdn/value.49cf40d4b7eafb699c7fd182193c621134a5e40ac014c67f1022178a4c26343a.png", t_samovar: "/cdn/value.926e806cf0c0aac1a7d9209870980d0ce754743889e1fa75671631e5abba69d7.png", t_skull: "/cdn/value.92f8410f8eefbb0f6cfd0de50862e8ace3eb2e39ee49a9fa90654d8eb0e1a191.png", t_tape: "/cdn/value.bf23115e9a3b4ea4107582b1af8e84682d187927d0397c2f98e80aaa982841fe.png" };
 const ticon = (k, px) => TROPHY[k] ? `<img src="${TROPHY[k]}" style="width:${px}px;height:${px}px;object-fit:contain;vertical-align:middle;filter:drop-shadow(0 0 4px #e0a03a88)">` : R.items[k]?.icon ?? "?";
@@ -222,18 +222,18 @@ export function mrHub(s, team = [], metro = []) {
   h += `<div data-interactive style="pointer-events:auto;position:absolute;right:58px;bottom:12px;display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end;max-width:calc(100vw - min(290px,30vw) - 90px)">`;
   for (const [k, t] of TABS) h += btn(k === "board" ? act({ op: "board" }) : act({ op: "menu", tab: tab === k ? "play" : k }), t + (k === "coll" && s.mrNewTrophy && ctx_new(s) ? " ●" : ""), "", `background:${tab === k ? ACC : "#0d0c0ae0"};color:${tab === k ? "#14110b" : INK};border:1px solid ${tab === k ? ACC : LINE};padding:0 12px;height:min(46px,8vh);min-height:36px;font-size:12px;border-radius:3px;text-shadow:none`);
   h += `</div>`;
-  if (s.mrZones) h += zonesView(s);
+  if (s.mrZones) h += zonesView(s, (ctx?.place?.players ?? []).length < 2);
   if (s.mrAbout) h += aboutView(s);
   return h + `</div>`;
 }
 const ctx_new = (s) => !(s.mr?.collSeen >= (s.mrNewTrophy?.at ?? 0));
 // ВЫБОР КАРТЫ: zones, solo / multiplayer, автоподбор (creator 2026-12-01)
-function zonesView(s) {
+function zonesView(s, solo = true) {
   const sel = ZONES[s.mrZone]?.open ? s.mrZone : "blockade";
   let h = `<div data-interactive style="pointer-events:auto;position:fixed;inset:0;z-index:25;background:#000b;display:flex;align-items:center;justify-content:center"><div style="width:min(720px,92vw);max-height:90vh;overflow:auto;background:${BG};border:2px solid ${ACC};border-radius:4px;padding:10px">
     <div style="display:flex;align-items:center;margin-bottom:8px"><div style="flex:1;font-size:min(18px,3.4vh);font-weight:900;letter-spacing:3px;color:${ACC}">ВЫБОР КАРТЫ</div>${btn(act({ op: "zones", open: false }), "✕", "", `background:transparent;border:1px solid ${LINE};color:${INK};padding:3px 11px;font-size:15px;border-radius:3px`)}</div>
     <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:7px;margin-bottom:10px">`;
-  for (const M of MAPS) h += `<div ${M.open ? act({ op: "zone", k: M.k }) : ""} style="cursor:${M.open ? "pointer" : "default"};height:min(96px,17vh);position:relative;border:2px solid ${M.k === sel ? ACC : LINE};border-radius:3px;overflow:hidden;background:#222 url(${ART.maps[M.art]}) center/cover;${M.open ? "" : "filter:grayscale(1) brightness(.5)"}"><div style="position:absolute;inset:auto 0 0 0;padding:4px 7px;background:linear-gradient(transparent,#000e)"><div style="font-size:13px;font-weight:900">${M.name}</div><div style="font-size:10px;color:${M.k === sel ? ACC : DIM}">${M.k === sel ? "✔ выбрана · " : M.open ? "" : "🔒 "}${M.sub}</div></div></div>`;
+  for (const M of MAPS) { const lock = M.mp && solo, no = s.mrZoneNo?.k === M.k; h += `<div ${M.open ? act({ op: "zone", k: M.k }) : ""} style="cursor:${M.open ? "pointer" : "default"};height:min(96px,17vh);position:relative;border:2px solid ${M.k === sel ? ACC : no ? "#e0503a" : LINE};border-radius:3px;overflow:hidden;background:#222 url(${ART.maps[M.art]}) center/cover;${M.open && !lock ? "" : "filter:grayscale(.85) brightness(.6)"}">${M.mp ? `<div style="position:absolute;right:5px;top:4px;background:${lock ? "#3a1a14" : "#14301a"};border:1px solid ${lock ? "#e0503a" : "#5fd06a"};color:${lock ? "#f0b8a8" : "#bff5c4"};font-size:9px;font-weight:900;letter-spacing:1px;padding:2px 5px;border-radius:2px">☢ ТОЛЬКО МУЛЬТИПЛЕЕР</div>` : ""}<div style="position:absolute;inset:auto 0 0 0;padding:4px 7px;background:linear-gradient(transparent,#000e)"><div style="font-size:13px;font-weight:900">${M.name}</div><div style="font-size:10px;color:${M.k === sel ? ACC : no ? "#f0b8a8" : DIM}">${M.k === sel ? "✔ выбрана · " : lock ? "🔒 " : M.open ? "" : "🔒 "}${no && lock ? "позови бойца в отряд, одному сюда нельзя" : M.sub}</div></div></div>`; }
   h += `</div><div style="font-size:10px;letter-spacing:3px;color:${DIM};margin-bottom:5px">РЕЖИМ</div><div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:10px">
     <div style="flex:1 1 200px;border:2px solid ${ACC};background:#2a2214;border-radius:3px;padding:8px"><div style="font-weight:900;color:${ACC};letter-spacing:2px">ОДИНОЧНЫЙ ✔</div><div style="font-size:11px;color:${DIM}">ты и твой отряд против рейдеров</div></div>
     <div style="flex:1 1 200px;border:1px solid ${LINE};background:#15130f;border-radius:3px;padding:8px;position:relative;opacity:.85"><div style="font-weight:900;color:${DIM};letter-spacing:2px">МНОГОПОЛЬЗОВАТЕЛЬСКИЙ</div><div style="font-size:11px;color:${DIM}">отряды высаживаются в разных точках карты, подбор матча</div><div style="margin-top:5px;background:#3a1a14;border:1px solid #e0503a;color:#f0b8a8;font-size:10px;font-weight:900;letter-spacing:1px;padding:3px 6px;border-radius:2px;text-align:center">НЕДОСТУПНО ИЗ-ЗА МАЛОГО КОЛИЧЕСТВА ИГРОКОВ</div></div></div>
