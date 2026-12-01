@@ -47,7 +47,7 @@ sv-loot-42:
   overrides:
     feetPosition: {x: -50, y: 0.15, z: 77.4}
     rotation: {pitch: 0, roll: 0, yaw: 0}
-  template: templates/mr-loot.js#weaponbox
+  template: templates/mr-loot.js#crate
 sv-loot-43:
   overrides:
     feetPosition: {x: -44.3, y: 0.15, z: 77.4}
@@ -57,7 +57,7 @@ sv-loot-44:
   overrides:
     feetPosition: {x: -42.6, y: 0.15, z: 77.4}
     rotation: {pitch: 0, roll: 0, yaw: 90}
-  template: templates/mr-loot.js#medbox
+  template: templates/mr-loot.js#crate
 sv-loot-45:
   overrides:
     feetPosition: {x: 25.5, y: 0.15, z: 69.5}
@@ -87,7 +87,7 @@ sv-loot-50:
   overrides:
     feetPosition: {x: -5, y: 6.2, z: 127.5}
     rotation: {pitch: 0, roll: 0, yaw: 90}
-  template: templates/mr-loot.js#medbox
+  template: templates/mr-loot.js#crate
 sv-pile18:
   castShadow: false
   feetPosition: {x: -34, y: 0, z: 72}

@@ -74,7 +74,7 @@ sv-loot-25:
   overrides:
     feetPosition: {x: -87.4, y: 0.15, z: -11.5}
     rotation: {pitch: 0, roll: 0, yaw: 270}
-  template: templates/mr-loot.js#weaponbox
+  template: templates/mr-loot.js#crate
 sv-loot-26:
   overrides:
     feetPosition: {x: -102, y: 0.15, z: 2.5}
