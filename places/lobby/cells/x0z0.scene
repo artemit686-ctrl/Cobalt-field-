@@ -250,6 +250,30 @@ lobby-board:
   physics: {body: static, collider: box}
   primitive: {depth: 1.0322931611618666, height: 0.06, kind: box, width: 1.9}
   rotation: {yaw: -90}
+lobby-endfill-1-1:
+  feetPosition: {x: -32.2, y: -1.5, z: -11.3}
+  id: lobby-endfill-1-1
+  material: {color: oklch(0.46 0.02 190), repeat: [0.5, 0.5], roughness: 0.6, texture: cdn/texture-abandoned-subway-wall-tiles-missing-tiles-black-mold-rust-water-streaks.png, wrap: repeat}
+  physics: static
+  primitive: {depth: 2.4, height: 11.2, kind: box, width: 0.4}
+lobby-endfill-11:
+  feetPosition: {x: 32.2, y: -1.5, z: -11.3}
+  id: lobby-endfill-11
+  material: {color: oklch(0.46 0.02 190), repeat: [0.5, 0.5], roughness: 0.6, texture: cdn/texture-abandoned-subway-wall-tiles-missing-tiles-black-mold-rust-water-streaks.png, wrap: repeat}
+  physics: static
+  primitive: {depth: 2.4, height: 11.2, kind: box, width: 0.4}
+lobby-endfill1-1:
+  feetPosition: {x: -32.2, y: -1.5, z: 11.3}
+  id: lobby-endfill1-1
+  material: {color: oklch(0.46 0.02 190), repeat: [0.5, 0.5], roughness: 0.6, texture: cdn/texture-abandoned-subway-wall-tiles-missing-tiles-black-mold-rust-water-streaks.png, wrap: repeat}
+  physics: static
+  primitive: {depth: 2.4, height: 11.2, kind: box, width: 0.4}
+lobby-endfill11:
+  feetPosition: {x: 32.2, y: -1.5, z: 11.3}
+  id: lobby-endfill11
+  material: {color: oklch(0.46 0.02 190), repeat: [0.5, 0.5], roughness: 0.6, texture: cdn/texture-abandoned-subway-wall-tiles-missing-tiles-black-mold-rust-water-streaks.png, wrap: repeat}
+  physics: static
+  primitive: {depth: 2.4, height: 11.2, kind: box, width: 0.4}
 lobby-lamp--20:
   feetPosition: {x: -20, y: 7.4, z: 0}
   id: lobby-lamp--20
@@ -266,6 +290,216 @@ lobby-lamp-28:
   feetPosition: {x: 28, y: 7.4, z: 0}
   id: lobby-lamp-28
   light: {color: "#ffe2b8", distance: 22, intensity: 11, kind: point}
+lobby-ledge-1:
+  feetPosition: {x: 0, y: -1.5, z: -11.3}
+  id: lobby-ledge-1
+  material: {color: oklch(0.3 0.01 60), repeat: [0.3, 0.3], roughness: 0.95, texture: cdn/texture-wet-cracked-dark-concrete-floor-grime-oil-stains-debris.png, wrap: repeat}
+  physics: static
+  primitive: {depth: 2, height: 0.35, kind: box, width: 64}
+lobby-ledge1:
+  feetPosition: {x: 0, y: -1.5, z: 11.3}
+  id: lobby-ledge1
+  material: {color: oklch(0.3 0.01 60), repeat: [0.3, 0.3], roughness: 0.95, texture: cdn/texture-wet-cracked-dark-concrete-floor-grime-oil-stains-debris.png, wrap: repeat}
+  physics: static
+  primitive: {depth: 2, height: 0.35, kind: box, width: 64}
+lobby-pipe-16.2:
+  feetPosition: {x: 0, y: 6.2, z: -12}
+  id: lobby-pipe-16.2
+  material: {color: oklch(0.3 0.05 45), metalness: 0.6, roughness: 0.8}
+  primitive: {height: 64, kind: cylinder, radiusBottom: 0.12, radiusTop: 0.12}
+  rotation: {roll: 90}
+lobby-pipe-16.6:
+  feetPosition: {x: 0, y: 6.6, z: -12}
+  id: lobby-pipe-16.6
+  material: {color: oklch(0.3 0.05 45), metalness: 0.6, roughness: 0.8}
+  primitive: {height: 64, kind: cylinder, radiusBottom: 0.12, radiusTop: 0.12}
+  rotation: {roll: 90}
+lobby-pipe16.2:
+  feetPosition: {x: 0, y: 6.2, z: 12}
+  id: lobby-pipe16.2
+  material: {color: oklch(0.3 0.05 45), metalness: 0.6, roughness: 0.8}
+  primitive: {height: 64, kind: cylinder, radiusBottom: 0.12, radiusTop: 0.12}
+  rotation: {roll: 90}
+lobby-pipe16.6:
+  feetPosition: {x: 0, y: 6.6, z: 12}
+  id: lobby-pipe16.6
+  material: {color: oklch(0.3 0.05 45), metalness: 0.6, roughness: 0.8}
+  primitive: {height: 64, kind: cylinder, radiusBottom: 0.12, radiusTop: 0.12}
+  rotation: {roll: 90}
+lobby-puddle0:
+  feetPosition: {x: -21, y: 0.012, z: 1.6}
+  id: lobby-puddle0
+  material: {color: oklch(0.16 0.01 220), metalness: 0.3, opacity: 0.85, roughness: 0.05, transparent: true}
+  primitive: {kind: circle, radius: 1.4}
+  rotation: {pitch: -90}
+lobby-puddle1:
+  feetPosition: {x: -8, y: 0.012, z: -2.1}
+  id: lobby-puddle1
+  material: {color: oklch(0.16 0.01 220), metalness: 0.3, opacity: 0.85, roughness: 0.05, transparent: true}
+  primitive: {kind: circle, radius: 1}
+  rotation: {pitch: -90}
+lobby-puddle2:
+  feetPosition: {x: 4, y: 0.012, z: 1.9}
+  id: lobby-puddle2
+  material: {color: oklch(0.16 0.01 220), metalness: 0.3, opacity: 0.85, roughness: 0.05, transparent: true}
+  primitive: {kind: circle, radius: 1.7}
+  rotation: {pitch: -90}
+lobby-puddle3:
+  feetPosition: {x: 17, y: 0.012, z: -1.2}
+  id: lobby-puddle3
+  material: {color: oklch(0.16 0.01 220), metalness: 0.3, opacity: 0.85, roughness: 0.05, transparent: true}
+  primitive: {kind: circle, radius: 1.2}
+  rotation: {pitch: -90}
+lobby-puddle4:
+  feetPosition: {x: 25, y: 0.012, z: 2.3}
+  id: lobby-puddle4
+  material: {color: oklch(0.16 0.01 220), metalness: 0.3, opacity: 0.85, roughness: 0.05, transparent: true}
+  primitive: {kind: circle, radius: 0.9}
+  rotation: {pitch: -90}
+lobby-rubble0-0:
+  feetPosition: {x: -28.5, y: 0, z: -4.2}
+  id: lobby-rubble0-0
+  material: {color: oklch(0.35 0.01 60), roughness: 0.9}
+  primitive: {depth: 0.2, height: 0.06, kind: box, width: 0.25}
+  rotation: {pitch: 0, yaw: 0}
+lobby-rubble0-1:
+  feetPosition: {x: -29.064422247147764, y: 0, z: -3.952083797386883}
+  id: lobby-rubble0-1
+  material: {color: oklch(0.55 0.02 190), roughness: 0.9}
+  primitive: {depth: 0.32, height: 0.14, kind: box, width: 0.35}
+  rotation: {pitch: 7, yaw: 68}
+lobby-rubble0-2:
+  feetPosition: {x: -29.48339909628973, y: 0, z: -4.263885275506708}
+  id: lobby-rubble0-2
+  material: {color: oklch(0.35 0.01 60), roughness: 0.9}
+  primitive: {depth: 0.2, height: 0.06, kind: box, width: 0.45}
+  rotation: {pitch: 14, yaw: 136}
+lobby-rubble0-3:
+  feetPosition: {x: -28.81101112864351, y: 0, z: -4.431453670581933}
+  id: lobby-rubble0-3
+  material: {color: oklch(0.55 0.02 190), roughness: 0.9}
+  primitive: {depth: 0.32, height: 0.14, kind: box, width: 0.25}
+  rotation: {pitch: 21, yaw: 204}
+lobby-rubble0-4:
+  feetPosition: {x: -28.565301254825087, y: 0, z: -4.076471662215348}
+  id: lobby-rubble0-4
+  material: {color: oklch(0.35 0.01 60), roughness: 0.9}
+  primitive: {depth: 0.2, height: 0.06, kind: box, width: 0.35}
+  rotation: {pitch: 28, yaw: 272}
+lobby-rubble0-5:
+  feetPosition: {x: -29.30100595134241, y: 0, z: -4.0003782218441275}
+  id: lobby-rubble0-5
+  material: {color: oklch(0.55 0.02 190), roughness: 0.9}
+  primitive: {depth: 0.32, height: 0.14, kind: box, width: 0.45}
+  rotation: {pitch: 35, yaw: 340}
+lobby-rubble1-0:
+  feetPosition: {x: -11.72984884706593, y: 0, z: 4.510367746201974}
+  id: lobby-rubble1-0
+  material: {color: oklch(0.35 0.01 60), roughness: 0.9}
+  primitive: {depth: 0.2, height: 0.06, kind: box, width: 0.25}
+  rotation: {pitch: 0, yaw: 40}
+lobby-rubble1-1:
+  feetPosition: {x: -12.45203607100853, y: 0, z: 4.406844970058457}
+  id: lobby-rubble1-1
+  material: {color: oklch(0.55 0.02 190), roughness: 0.9}
+  primitive: {depth: 0.32, height: 0.14, kind: box, width: 0.35}
+  rotation: {pitch: 7, yaw: 108}
+lobby-rubble1-2:
+  feetPosition: {x: -12.15366643498921, y: 0, z: 4.062099481527621}
+  id: lobby-rubble1-2
+  material: {color: oklch(0.35 0.01 60), roughness: 0.9}
+  primitive: {depth: 0.2, height: 0.06, kind: box, width: 0.45}
+  rotation: {pitch: 14, yaw: 176}
+lobby-rubble1-3:
+  feetPosition: {x: -11.508365780778707, y: 0, z: 4.254459373931976}
+  id: lobby-rubble1-3
+  material: {color: oklch(0.55 0.02 190), roughness: 0.9}
+  primitive: {depth: 0.32, height: 0.14, kind: box, width: 0.25}
+  rotation: {pitch: 21, yaw: 244}
+lobby-rubble1-4:
+  feetPosition: {x: -11.973022289718676, y: 0, z: 4.549635836343651}
+  id: lobby-rubble1-4
+  material: {color: oklch(0.35 0.01 60), roughness: 0.9}
+  primitive: {depth: 0.2, height: 0.06, kind: box, width: 0.35}
+  rotation: {pitch: 28, yaw: 312}
+lobby-rubble1-5:
+  feetPosition: {x: -12.498586078098189, y: 0, z: 4.281212219884548}
+  id: lobby-rubble1-5
+  material: {color: oklch(0.55 0.02 190), roughness: 0.9}
+  primitive: {depth: 0.32, height: 0.14, kind: box, width: 0.45}
+  rotation: {pitch: 35, yaw: 380}
+lobby-rubble2-0:
+  feetPosition: {x: 8.791926581726429, y: 0, z: -4.07267564329358}
+  id: lobby-rubble2-0
+  material: {color: oklch(0.35 0.01 60), roughness: 0.9}
+  primitive: {depth: 0.2, height: 0.06, kind: box, width: 0.25}
+  rotation: {pitch: 0, yaw: 80}
+lobby-rubble2-1:
+  feetPosition: {x: 8.575949984144795, y: 0, z: -4.432459035227123}
+  id: lobby-rubble2-1
+  material: {color: oklch(0.55 0.02 190), roughness: 0.9}
+  primitive: {depth: 0.32, height: 0.14, kind: box, width: 0.35}
+  rotation: {pitch: 7, yaw: 148}
+lobby-rubble2-2:
+  feetPosition: {x: 9.317346437971317, y: 0, z: -4.493191121888996}
+  id: lobby-rubble2-2
+  material: {color: oklch(0.35 0.01 60), roughness: 0.9}
+  primitive: {depth: 0.2, height: 0.06, kind: box, width: 0.45}
+  rotation: {pitch: 14, yaw: 216}
+lobby-rubble2-3:
+  feetPosition: {x: 9.342273333221403, y: 0, z: -4.117757739968531}
+  id: lobby-rubble2-3
+  material: {color: oklch(0.55 0.02 190), roughness: 0.9}
+  primitive: {depth: 0.32, height: 0.14, kind: box, width: 0.25}
+  rotation: {pitch: 21, yaw: 284}
+lobby-rubble2-4:
+  feetPosition: {x: 8.594453492969173, y: 0, z: -4.153770701777059}
+  id: lobby-rubble2-4
+  material: {color: oklch(0.35 0.01 60), roughness: 0.9}
+  primitive: {depth: 0.2, height: 0.06, kind: box, width: 0.35}
+  rotation: {pitch: 28, yaw: 352}
+lobby-rubble2-5:
+  feetPosition: {x: 8.762231536002004, y: 0, z: -4.519923939992918}
+  id: lobby-rubble2-5
+  material: {color: oklch(0.55 0.02 190), roughness: 0.9}
+  primitive: {depth: 0.32, height: 0.14, kind: box, width: 0.45}
+  rotation: {pitch: 35, yaw: 420}
+lobby-rubble3-0:
+  feetPosition: {x: 26.50500375169978, y: 0, z: 4.135280002014967}
+  id: lobby-rubble3-0
+  material: {color: oklch(0.35 0.01 60), roughness: 0.9}
+  primitive: {depth: 0.2, height: 0.06, kind: box, width: 0.25}
+  rotation: {pitch: 0, yaw: 120}
+lobby-rubble3-1:
+  feetPosition: {x: 26.993805668268553, y: 0, z: 3.8500191856089745}
+  id: lobby-rubble3-1
+  material: {color: oklch(0.55 0.02 190), roughness: 0.9}
+  primitive: {depth: 0.32, height: 0.14, kind: box, width: 0.35}
+  rotation: {pitch: 7, yaw: 188}
+lobby-rubble3-2:
+  feetPosition: {x: 27.496592459379098, y: 0, z: 4.129137301212623}
+  id: lobby-rubble3-2
+  material: {color: oklch(0.35 0.01 60), roughness: 0.9}
+  primitive: {depth: 0.2, height: 0.06, kind: box, width: 0.45}
+  rotation: {pitch: 14, yaw: 256}
+lobby-rubble3-3:
+  feetPosition: {x: 26.878227923132105, y: 0, z: 4.342472452711271}
+  id: lobby-rubble3-3
+  material: {color: oklch(0.55 0.02 190), roughness: 0.9}
+  primitive: {depth: 0.32, height: 0.14, kind: box, width: 0.25}
+  rotation: {pitch: 21, yaw: 324}
+lobby-rubble3-4:
+  feetPosition: {x: 26.534786863947623, y: 0, z: 4.008380217687018}
+  id: lobby-rubble3-4
+  material: {color: oklch(0.35 0.01 60), roughness: 0.9}
+  primitive: {depth: 0.2, height: 0.06, kind: box, width: 0.35}
+  rotation: {pitch: 28, yaw: 392}
+lobby-rubble3-5:
+  feetPosition: {x: 27.241652379376504, y: 0, z: 3.8811369563278926}
+  id: lobby-rubble3-5
+  material: {color: oklch(0.55 0.02 190), roughness: 0.9}
+  primitive: {depth: 0.32, height: 0.14, kind: box, width: 0.45}
+  rotation: {pitch: 35, yaw: 460}
 metro-bench-22:
   castShadow: false
   feetPosition: {x: -22, y: 0, z: 0}
