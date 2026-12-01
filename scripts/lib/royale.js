@@ -111,6 +111,13 @@ export function mrInput(ctx, d, h) {
     mr.cash -= price; own[`${w}:${v}`] = true; mr.gunSkins = own; mr.wearGun = { ...(mr.wearGun ?? {}), [w]: v };
     if (mr.kit.gun !== w && mr.kit.gun2 !== w) { put(mr.inv, key("gun", w)); if (!mr.kit.gun) { mr.kit.gun = w; put(mr.inv, key("gun", w), -1); } }
     s.mr = mr; s.mrMegaWon = { w, v, at: ctx.now() }; me(ctx, SND.trophy ?? SND.buy, 0.9); return; }
+  if (op === "gold") { s.mrGold = d.open !== false && !s.mrGold; return; } // ЗОЛОТОЕ ВООРУЖЕНИЕ: the event on the whole screen
+  if (op === "goldSpin") { // СЛУЧАЙНАЯ КОВКА: one golden ticket, one of three blades; one you own already pays its dupCash
+    const G = R.goldEvent ?? {}, cost = G.cost ?? 1, ks = Object.keys(R.blades ?? {}); if (!ks.length || (mr.gold ?? 0) < cost || (s.mrGoldWon && ctx.now() - s.mrGoldWon.at < 4200)) { me(ctx, SND.deny, 0.6); return; }
+    const k = ks[Math.floor(ctx.random() * ks.length)], dup = !!mr.blades?.[k];
+    mr.gold -= cost; if (dup) mr.cash += G.dupCash ?? 0; else { mr.blades = { ...(mr.blades ?? {}), [k]: true }; if (!mr.blade) mr.blade = k; }
+    s.mr = mr; s.mrGoldWon = { k, dup, at: ctx.now() }; me(ctx, "cdn/moodboard-realistic-gritty/sfx-roulette-wheel-spinning-ticks-slowing-down.mp3", 0.8); return; }
+  if (op === "blade") { const k = d.k; if (k && !mr.blades?.[k]) return; mr.blade = mr.blade === k ? null : k; s.mr = mr; me(ctx, SND.wear, 0.6); return; } // ХОЛОДНОЕ ОРУЖИЕ: the slot
   if (op === "gunWear") { const w = d.w, v = d.v; if (!R.guns[w] || !["base", "cobra", "steel"].includes(v) || (v !== "base" && !mr.gunSkins?.[`${w}:${v}`])) return;
     mr.wearGun = { ...(mr.wearGun ?? {}), [w]: v }; s.mr = mr; me(ctx, SND.wear, 0.6); return; }
   if (op === "skinWear") { const g = d.g, l = d.l, v = d.v; if (!["armor", "helmet", "bag"].includes(g) || ![4, 5, 6].includes(l)) return; if (v !== "base" && !mr.skins?.[`${g}:${l}:${v}`]) return;
