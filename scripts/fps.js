@@ -1092,13 +1092,12 @@ export function onInput(ctx, input) {
   if (inLobby(ctx)) { // ПУЛЬТ ОТРЯДА: the lobby board's buttons, each player's own
     { // ЭМОЦИИ: the wheel opens from the corner button; a pick plays on your body for everyone; moving ends it
       const e = s.emote, moving = Math.hypot(input.axes.moveX ?? 0, input.axes.moveZ ?? 0) > 0.2 || input.pressed.jump;
+      if (moving && ctx.self.anim.kiss) { ctx.self.anim.kiss = null; s.kissUntil = 0; if (s.turnTo === "none") delete s.turnTo; } // a step away ends the kiss
       if (input.pressed.emote) {
         const d = input.actionData?.emote ?? {}, E = d.k && EMOTES.find((x) => x.k === d.k);
         if (E) { s.emote = { k: E.k, until: E.loop ? 0 : now + E.sec * 1000 }; s.emoteMenu = false; s.turnTo = "none"; ctx.self.anim.emote = { clip: E.clip, loop: E.loop ? "loop" : false, weight: 6, blendIn: 0.2 }; }
         else s.emoteMenu = d.menu != null ? !!d.menu : !s.emoteMenu;
-      } if (moving && ctx.self.anim.kiss) { ctx.self.anim.kiss = null; s.kissUntil = 0; }
-      if (false) {}
-      else if (e && (moving || (e.until && now > e.until))) { if (e.k === "bench") standBench(ctx); s.emote = null; ctx.self.anim.emote = null; delete s.turnTo; }
+      } else if (e && (moving || (e.until && now > e.until))) { if (e.k === "bench") standBench(ctx); s.emote = null; ctx.self.anim.emote = null; delete s.turnTo; }
     }
     if (!s.emote && !s.benchSeat && s.turnTo === "none") delete s.turnTo; // a stale "none" left by an emote that ended elsewhere froze the body's heading (creator 2026-12-01: камера на тебя, а штурмовик смотрит вбок)
     const hb = panelAim(ctx, input), hk = hb?.k ?? null;

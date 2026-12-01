@@ -53,7 +53,7 @@ const KISS_HER = { duration: 3.2, tracks: {
 } };
 const HEARTS = `fx
 pop hearts burst=14..18 life=1.4..2.2 on=sphere(.18) v=up(.5..0.9)+sdir()*.25 size=.05..0.09 acc=curl(.6)*.4+drag(.8) col=hdr(2.6,.5,1.1)>hdr(1.6,.3,.7) a=0>.15:1>.7:.8>0 sz=$size*flick(3,.25) r=sprite(soft-disc,add)
-pop glow burst=1 life=1.6 r=light(<1,.45,.6>,a=1>0,3)`;
+pop glow burst=1 life=1.6 r=light(<1,.45,.6>,2,3)`;
 function kissBack(ctx, by, now) {
   const s = ctx.self.state, p = ctx.place.players.find((q) => q.id === by); if (!p) return;
   if (s.seat) standUp(ctx); s.follow = null; s.back = null;
