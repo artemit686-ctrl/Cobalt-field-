@@ -228,7 +228,8 @@ const RAY_HEX = ["#8f8f8f", "#5fbf5a", "#4a8fe0", "#a35ae0", "#ff5fb8", "#e8342a
 const GOLD_FX = `fx
 pop flash burst=1 life=.5 sz=6*(.3>1.4) col=hdr(4.5,2.6,.4) a=1>0 r=sprite(soft-disc,add)
 pop ring burst=1 life=.9 sz=1*(.5>9) col=hdr(3,1.7,.25) a=.9>0 r=sprite(soft-disc,add)
-pop beam rate=14 life=1.1..1.5 v=up(2.2..2.8) size=.6..0.8 sz=$size*(1>.7) col=hdr(3.2,1.7,.22) a=0>.08:.9>.6:.6>0 win=0;3 r=sprite(soft-disc,add,velocity,5)
+pop beam rate=12 life=1.1..1.4 v=up(2.2..2.6) size=.65..0.85 sz=$size*(1>.7) col=<1,.66,.1>*1.5 a=0>.1:.6>.6:.4>0 win=0;3 r=sprite(soft-disc,alpha,velocity,3)
+pop core rate=6 life=1..1.3 v=up(2.3..2.6) size=.18..0.24 col=hdr(2.6,1.5,.2) a=0>.1:.7>.6:.5>0 win=0;3 r=sprite(soft-disc,add,velocity,3)
 pop burst burst=90..120 life=.9..1.6 v=sdir()*(3..6)+up(2) size=.04..0.08 acc=grav()*.4+drag(1.5) sz=$size*(1>.5:1>0) col=hdr(6,4,1.2)>hdr(2.4,1.2,.3) a=1>.7:1>0 r=sprite(ember,add,velocity,.05)
 pop rain rate=40 win=0;3.5 on=disc(.4) life=1.4..2.4 v=up(3..5)+cone(16)*(.3..1) size=.05..0.09 acc=grav()*.45+drag(.6) sz=$size*(1>.6:.8>0) col=hdr(4,2.2,.3)*flick(9,.4) a=0>.1:1>.7:.8>0 r=sprite(ember,add,velocity,.1)
 pop lamp burst=1 life=4 k=1>.7:.6>0 r=light(<1,.78,.3>,$k*40,12)`;
