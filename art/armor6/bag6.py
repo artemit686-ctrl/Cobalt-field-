@@ -24,7 +24,7 @@ for o in sx:
 dg = bpy.context.evaluated_depsgraph_get()
 SV = []
 for o in sm:
-    e = o.evaluated_get(dg); SV += [(o.matrix_world @ v.co)[:] for v in e.data.vertices]
+    SV += [(o.matrix_world @ v.co)[:] for v in o.data.vertices]
 SV = np.array(SV); print("SUIT", SV.min(0).round(3), SV.max(0).round(3))
 bm, bx = imp(OUT + "/bag_src.glb")
 for o in bx: bpy.data.objects.remove(o)
@@ -43,7 +43,7 @@ V = np.array([v.co[:] for v in G.data.vertices]); print("BAG0", V.min(0).round(3
 # his back is +Y. find the suit's back surface over the bag's height and width, rest the pack 1 cm behind it
 z0, z1 = V[:, 2].min(), V[:, 2].max(); xm = np.abs(V[:, 0]).max()
 band = SV[(SV[:, 2] > z0) & (SV[:, 2] < z1) & (np.abs(SV[:, 0]) < xm)]
-back = band[:, 1].max() if len(band) else SV[:, 1].max()
+back = np.percentile(band[:, 1], 99.5) if len(band) else np.percentile(SV[:, 1], 99.5)
 dy = (back + .01) - V[:, 1].min()
 # keep the pack's top under his shoulders/helmet: no higher than suit shoulder line
 G.data.transform(Matrix.Translation((0, dy, 0)))
