@@ -133,12 +133,42 @@ function arinaHello(ctx) {
 function arinaMemory(ctx) {
   const a = ctx.self.state.arina ?? {}, name = ctx.self.displayName ?? "боец", where = arinaPlace(a.last);
   if (!arinaLoves(ctx)) return `\nВАЖНО, это главнее характера выше: этот боец, ${name}, тебе просто знакомый. Ты влюблена в другого бойца, tenebris_1, и только в него: с ${name} ты вежливая и дружелюбная, но не флиртуешь, не делаешь пошлых намёков и не отвечаешь на подкаты, а со смешком говоришь, что твоё сердце занято. Встречались уже ${a.visits ?? 1} раз.`;
-  return `\nТы по уши влюблена в этого бойца, он единственный, кто тебе нравится, остальные игроки для тебя просто знакомые.\nТвоя память об этом бойце: его зовут ${name}, вы встречаетесь уже ${a.visits ?? 1}-й раз${where ? `, в последний раз он уходил от тебя в бой: ${where}` : ""}. Обращайся к нему по имени, как к старому знакомому, вспоминай прошлые разговоры. Ты чуть-чуть ревнуешь его к боям и рейдам, игриво, без обиды, и любишь расспросить, как всё прошло.`;
+  return `\n${a.kisses ? `Вы уже целовались ${a.kisses} раз, ты это помнишь и от этого краснеешь. ` : ""}Ты по уши влюблена в этого бойца, он единственный, кто тебе нравится, остальные игроки для тебя просто знакомые.\nТвоя память об этом бойце: его зовут ${name}, вы встречаетесь уже ${a.visits ?? 1}-й раз${where ? `, в последний раз он уходил от тебя в бой: ${where}` : ""}. Обращайся к нему по имени, как к старому знакомому, вспоминай прошлые разговоры. Ты чуть-чуть ревнуешь его к боям и рейдам, игриво, без обиды, и любишь расспросить, как всё прошло.`;
+}
+// ПОЦЕЛУЙ (creator 2026-12-01 «общую анимацию поцелуя с Ариной», «и чтобы она это чувствовала»): her beloved alone; you step to her,
+// both lean in (clips keyed by hand here, her lean in npc-duty.js), hearts rise, she blushes, answers in her own words and keeps the count
+const KISS_MS = 3200, KISS_GAP = 0.62; // her picks: the kiss's length, the distance between the two bodies
+const KISS_ME = { duration: 3.2, tracks: {
+  Spine: { pitch: [[0, 0], [0.7, 7], [2.6, 7], [3.2, 0]] }, Spine1: { pitch: [[0, 0], [0.7, 8], [2.6, 8], [3.2, 0]] },
+  Spine2: { pitch: [[0, 0], [0.7, 6], [2.6, 6], [3.2, 0]] }, Neck: { pitch: [[0, 0], [0.8, 10], [2.6, 10], [3.2, 0]] },
+  Head: { pitch: [[0, 0], [0.8, 8], [2.6, 8], [3.2, 0]], roll: [[0, 0], [0.8, -12], [2.6, -12], [3.2, 0]] },
+} };
+function arinaKiss(ctx, now) {
+  const s = ctx.self.state, n = ctx.getObject(NPC_ID), f = n?.feetPosition, me = ctx.self.feetPosition, name = ctx.self.displayName ?? "красавчик";
+  if (!f || now < (s.kissUntil ?? 0)) return;
+  if (!arinaLoves(ctx)) { s.npcLog = [...(s.npcLog ?? []), { w: "npc", t: `Ой, ${name}, нет-нет. Моё сердце занято, без обид.` }].slice(-8); ctx.emit("npc:act", { act: "no", by: ctx.self.id }, { to: NPC_ID }); return; }
+  if (s.emote?.k === "bench") standBench(ctx);
+  s.emote = null; ctx.self.anim.emote = null;
+  const dx = me.x - f.x, dz = me.z - f.z, d = Math.hypot(dx, dz) || 1;
+  ctx.self.feetPosition = { x: f.x + (dx / d) * KISS_GAP, y: me.y, z: f.z + (dz / d) * KISS_GAP }; ctx.self.velocity = { x: 0, y: 0, z: 0 };
+  ctx.self.yaw = (Math.atan2(dx, dz) * 180) / Math.PI; s.turnTo = "none";
+  ctx.self.anim.kiss = { clip: KISS_ME, loop: false, weight: 8, blendIn: 0.3 };
+  s.kissUntil = now + KISS_MS; s.npcOpen = false;
+  ctx.emit("npc:act", { act: "kiss", by: ctx.self.id }, { to: NPC_ID });
+  const a = s.arina ?? {}; s.arina = { ...a, kisses: (a.kisses ?? 0) + 1 };
+  ctx.after(KISS_MS / 1000, "kissDone", {});
+}
+export function kissDone(ctx) {
+  const s = ctx.self.state; ctx.self.anim.kiss = null; if (s.turnTo === "none") delete s.turnTo;
+  const k = s.arina?.kisses ?? 1;
+  s.npcOpen = true; s.npcBusy = true;
+  ctx.job("llm:chat", { conversationId: `npc:${NPC_ID}:${ctx.self.userId ?? ctx.self.id}`, system: NPC_SYSTEM + arinaMemory(ctx), message: `[Он только что поцеловал тебя, это ваш ${k}-й поцелуй. Скажи, что ты почувствовала, одной-двумя тёплыми, смущёнными фразами, без откровенностей.]`, maxHistory: 16, model: "fast" }, "npcReply");
 }
 function npcInput(ctx, d) {
   const s = ctx.self.state, now = ctx.now();
   if (d.close) { s.npcOpen = false; return; }
-  if (d.open) { s.npcOpen = true; const g = arinaHello(ctx); if (g) s.npcLog = [...(s.npcLog ?? []), { w: "npc", t: g }].slice(-8); else if (!s.npcLog?.length) s.npcLog = [{ w: "npc", t: "О, привет, красавчик. Я Арина. Заскучала тут без компании, поболтаем?" }]; return; }
+  if (d.kiss) return arinaKiss(ctx, now);
+  if (d.open) { s.npcOpen = true; if (!!s.arinaLove !== arinaLoves(ctx)) s.arinaLove = arinaLoves(ctx); const g = arinaHello(ctx); if (g) s.npcLog = [...(s.npcLog ?? []), { w: "npc", t: g }].slice(-8); else if (!s.npcLog?.length) s.npcLog = [{ w: "npc", t: "О, привет, красавчик. Я Арина. Заскучала тут без компании, поболтаем?" }]; return; }
   const line = String(d.line ?? "").trim().slice(0, 200);
   if (!line || s.npcBusy) return;
   s.npcOpen = true; s.npcBusy = true;
@@ -1066,7 +1096,9 @@ export function onInput(ctx, input) {
         const d = input.actionData?.emote ?? {}, E = d.k && EMOTES.find((x) => x.k === d.k);
         if (E) { s.emote = { k: E.k, until: E.loop ? 0 : now + E.sec * 1000 }; s.emoteMenu = false; s.turnTo = "none"; ctx.self.anim.emote = { clip: E.clip, loop: E.loop ? "loop" : false, weight: 6, blendIn: 0.2 }; }
         else s.emoteMenu = d.menu != null ? !!d.menu : !s.emoteMenu;
-      } else if (e && (moving || (e.until && now > e.until))) { if (e.k === "bench") standBench(ctx); s.emote = null; ctx.self.anim.emote = null; delete s.turnTo; }
+      } if (moving && ctx.self.anim.kiss) { ctx.self.anim.kiss = null; s.kissUntil = 0; }
+      if (false) {}
+      else if (e && (moving || (e.until && now > e.until))) { if (e.k === "bench") standBench(ctx); s.emote = null; ctx.self.anim.emote = null; delete s.turnTo; }
     }
     if (!s.emote && !s.benchSeat && s.turnTo === "none") delete s.turnTo; // a stale "none" left by an emote that ended elsewhere froze the body's heading (creator 2026-12-01: камера на тебя, а штурмовик смотрит вбок)
     const hb = panelAim(ctx, input), hk = hb?.k ?? null;

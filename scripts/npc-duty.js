@@ -43,6 +43,30 @@ function standUp(ctx) {
   s.back = h ? [{ x: s.seat.bx + side, z: out }, { x: s.seat.bx + side, z: h.z }, { x: h.x, z: h.z }] : null;
   s.seat = null; s.sat = false; s.benchSeat = null; s.route = null;
 }
+// ПОЦЕЛУЙ (creator 2026-12-01): she turns to him, rises on her toes and leans in, head tilted the other way; hearts and a soft kiss
+const KISS_HER = { duration: 3.2, tracks: {
+  Hips: { y: [[0, 0], [0.7, 3], [2.6, 3], [3.2, 0]] },
+  LeftFoot: { pitch: [[0, 0], [0.7, 25], [2.6, 25], [3.2, 0]] }, RightFoot: { pitch: [[0, 0], [0.7, 25], [2.6, 25], [3.2, 0]] },
+  Spine: { pitch: [[0, 0], [0.7, 5], [2.6, 5], [3.2, 0]] }, Spine1: { pitch: [[0, 0], [0.7, 5], [2.6, 5], [3.2, 0]] },
+  Neck: { pitch: [[0, 0], [0.8, -6], [2.6, -6], [3.2, 0]] },
+  Head: { pitch: [[0, 0], [0.8, -8], [2.6, -8], [3.2, 0]], roll: [[0, 0], [0.8, 12], [2.6, 12], [3.2, 0]] },
+} };
+const HEARTS = `fx
+pop hearts burst=14..18 life=1.4..2.2 on=sphere(.18) v=up(.5..0.9)+sdir()*.25 size=.05..0.09 acc=curl(.6)*.4+drag(.8) col=hdr(2.6,.5,1.1)>hdr(1.6,.3,.7) a=0>.15:1>.7:.8>0 sz=$size*flick(3,.25) r=sprite(soft-disc,add)
+pop glow burst=1 life=1.6 r=light(<1,.45,.6>,a=1>0,3)`;
+function kissBack(ctx, by, now) {
+  const s = ctx.self.state, p = ctx.place.players.find((q) => q.id === by); if (!p) return;
+  if (s.seat) standUp(ctx); s.follow = null; s.back = null;
+  const me = ctx.self.feetPosition, f = p.feetPosition;
+  ctx.self.yaw = (Math.atan2(-(f.x - me.x), -(f.z - me.z)) * 180) / Math.PI; s.face = by;
+  ctx.self.anim.act = { clip: KISS_HER, loop: false, weight: 8, blendIn: 0.3 }; s.actUntil = now + 3200;
+  const mid = { x: (me.x + f.x) / 2, y: me.y + 1.62, z: (me.z + f.z) / 2 };
+  ctx.after(0.8, "kissFx", mid);
+}
+export function kissFx(ctx, mid) {
+  ctx.emit("fx", { position: mid, script: HEARTS });
+  ctx.emit("playSound", { clip: "cdn/moodboard-realistic-gritty/sfx-soft-romantic-kiss-on-lips-short.mp3", position: mid, volume: 0.8 });
+}
 const FOLLOW_MS = 20000, WALK = 1.6, RUN = 3.2; // her picks
 export const updateSchedule = { every: { seconds: 0.1 } };
 export const ears = {
@@ -61,6 +85,7 @@ export const ears = {
     if (p.act === "stand" || p.act === "follow" || p.act === "stay") standUp(ctx);
     if (p.act === "follow") { s.follow = { id: p.by, until: now + FOLLOW_MS }; return; }
     if (p.act === "stay" || p.act === "stand") { s.follow = null; return; }
+    if (p.act === "kiss") return kissBack(ctx, p.by, now);
     const A = ACTS[p.act]; if (!A) return;
     if (s.sat && SEATED[p.act]) { const c = SEATED[p.act]; ctx.self.anim.act = { clip: c, loop: "loop", weight: 7, blendIn: 0.25 }; s.actUntil = now + A.sec * 1000; return; }
     if (s.seat) standUp(ctx); // a dance, a bow, a flip: she gets up off the bench (or forgets it on the way) and plays it
