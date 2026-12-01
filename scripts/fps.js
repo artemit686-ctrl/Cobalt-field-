@@ -522,7 +522,7 @@ function setHolster(ctx, on) {
 }
 function applySwap(ctx) {
   const s = ctx.self.state, m = g(ctx), now = ctx.now(), P = m.swapPend; m.swapPend = null;
-  if (P.holster != null) { s.holstered = P.holster; return; }
+  if (P.holster != null) { s.holstered = P.holster; if (!P.holster) { m.holdPosed = null; m.lookShown = null; m.gripKey = null; m.reachUntil = null; ctx.self.anim.swapReach = null; ctx.self.anim.holsterArms = null; m.holsterArms = false; } return; } // creator 2026-12-01 «ствол М4 задран» after УБРАТЬ/достать: a draw starts the stance over exactly as a fresh raid does
   s.holstered = false; s.weapon = P.w;
   if (!s.ammo) fullAmmo(s);
   const a = s.ammo[s.weapon] ?? (s.ammo[s.weapon] = { mag: stats(s).mag, reserve: stats(s).reserve }); s.mag = a.mag; s.reserve = a.reserve;
