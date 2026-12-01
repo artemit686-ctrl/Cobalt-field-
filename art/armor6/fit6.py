@@ -111,9 +111,15 @@ for o in suit:
     o.vertex_groups.clear(); skin_from(o, JK)
     keep = set(REG[[k for k, (x, b) in placed.items() if x is o][0]])
     bn = [b for k, (x, b) in placed.items() if x is o][0]
-    if bn != "Spine2":   # a limb plate rides its own limb, never the torso next to it
-        for g in list(o.vertex_groups):
-            if not any(k in g.name for k in ("Arm", "Leg", "Shoulder")) : pass
+    if bn == "Spine2":   # the chest plate rides his trunk alone: an arm reaching for a gun never drags it (creator 2026-12-01)
+        trunk = ("Hips", "Spine", "Spine1", "Spine2", "Neck")
+        idx = {g.index: g.name for g in o.vertex_groups}
+        for v in o.data.vertices:
+            ws = {idx[g.group]: g.weight for g in v.groups}; t = sum(w for n, w in ws.items() if n in trunk)
+            for n, w in ws.items():
+                if n not in trunk: o.vertex_groups[n].remove([v.index])
+                elif t > 0: o.vertex_groups[n].add([v.index], w / t, "REPLACE")
+            if t == 0: (o.vertex_groups.get("Spine2") or o.vertex_groups.new(name="Spine2")).add([v.index], 1.0, "REPLACE")
 helm = placed["helmet"][0]; helm.vertex_groups.clear(); helm.vertex_groups.new(name="Head").add(list(range(len(helm.data.vertices))), 1.0, "REPLACE")
 act(suit[0])
 for x in suit: x.select_set(True)
@@ -127,7 +133,7 @@ def export(o, path):
 export(S, OUT + "/a6_suit.glb"); export(helm, OUT + "/a6_helmet.glb")
 proofs("final")
 pb = rig.pose.bones
-for b, e in (("Spine1", (math.radians(25), 0, 0)), ("LeftArm", (0, 0, math.radians(-55))), ("RightUpLeg", (math.radians(-50), 0, 0)), ("RightLeg", (math.radians(70), 0, 0))):
+for b, e in (("Spine1", (math.radians(25), 0, 0)), ("LeftArm", (0, 0, math.radians(-55))), ("RightArm", (math.radians(-60), 0, math.radians(40))), ("RightUpLeg", (math.radians(-50), 0, 0)), ("RightLeg", (math.radians(70), 0, 0))):
     pb[b].rotation_mode = "XYZ"; pb[b].rotation_euler = e
 bpy.context.view_layer.update(); cam((2.2, -2.4, 1.4), (0, 0, 1.0), 40); sc.render.filepath = OUT + "/final_bend.png"; bpy.ops.render.render(write_still=True)
 print("DONE", sum(len(p.vertices) - 2 for p in S.data.polygons), "tris suit")
