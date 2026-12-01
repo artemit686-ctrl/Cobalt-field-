@@ -1770,6 +1770,19 @@ export function update(ctx, dt) {
     const W = ROYALE.weight ?? {}, k = s.raid.kit, fill = Math.min(1, (s.raid.bag?.length ?? 0) / Math.max(1, s.raid.slots ?? 1));
     const mul = Math.max(W.min ?? 0.7, 1 - (k.armor ?? 0) * (W.armorPerLvl ?? 0) - (k.helmet ?? 0) * (W.helmetPerLvl ?? 0) - fill * (W.bagFull ?? 0));
     m.weightMul = mul; if (mul < 0.999) { const v = ctx.self.velocity; ctx.self.velocity = { x: v.x * mul, y: v.y, z: v.z * mul }; } }
+  // РАДИАЦИЯ (creator 2026-12-01 «добавишь зоны с радиацией… механику которая наносит урон»): zones/<zone>.yml rad spots; dose eases
+  // from 0 at the rim to dps at the centre, stepped 4× a second; the vest's свинцовая пластина (royale.yml acc radImmune) shuts it out
+  if (!s.dead && s.raid?.zone && isRaid(ctx) && now >= (m.radAt ?? 0)) {
+    m.radAt = now + 250; const f = ctx.self.feetPosition, Z = PZONES[s.raid.zone];
+    let lvl = 0, hot = null; for (const r of Z?.rad ?? []) { const k = 1 - Math.hypot(f.x - r.x, f.z - r.z) / r.r; if (k > 0 && k * r.dps > lvl) { lvl = k * k * r.dps + k * r.dps * 0.25; hot = r; } }
+    const lead = (s.raid.kit?.acc ?? []).some((v) => ROYALE.acc?.items?.[v]?.radImmune);
+    const show = lvl > 0 ? { n: hot.name, l: Math.round(lvl * 10) / 10, lead } : null;
+    if (JSON.stringify(show) !== JSON.stringify(s.rad ?? null)) s.rad = show;
+    if (lvl > 0) {
+      if (!lead && !s.downed) { s.hp = (s.hp ?? C.hp) - lvl * 0.25; s.lastBy = { id: null, name: "РАДИАЦИЯ", team: null, head: false, w: "rad" }; }
+      if (now >= (m.geigerAt ?? 0)) { m.geigerAt = now + Math.max(90, 700 - lvl * 70); ctx.emit("playSound", { clip: "cdn/moodboard-realistic-gritty/sfx-geiger-counter-single-sharp-click.mp3", position: { x: f.x, y: f.y + 1.2, z: f.z }, volume: 0.35 + Math.min(0.4, lvl * 0.05), pitch: 0.9 + ctx.random() * 0.25 }, { audience: { player: ctx.self.id } }); }
+    }
+  } else if (s.rad && (!s.raid || s.dead)) s.rad = null;
   // ПОДНЯТЬ: a downed teammate within reach shows the button; held, my machine fills his bar 4× a second
   if (!s.dead && !s.downed && now >= (m.revAt ?? 0)) {
     m.revAt = now + 250; const f = ctx.self.feetPosition;
