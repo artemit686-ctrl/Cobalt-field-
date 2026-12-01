@@ -194,7 +194,8 @@ function goRaid(ctx, mr, h, ins = null, mm = null) { // mm: { place, followers }
 function roll(ctx, kind) { // a container's contents, rolled once
   if (kind === "anomaly") { // АРТЕФАКТ: only the blowout's anomalies hold one; the monolith shard is as rare as the dev sculpture
     const L0 = luck(), A = Object.keys(R.items).filter((k) => R.items[k].art), out0 = [];
-    if (ctx.random() < (R.anomaly?.chance ?? 0.3) * L0) { const mono = A.find((k) => R.items[k].odds && ctx.random() < R.items[k].odds * L0); if (mono) out0.push({ k: mono }); else { const ws = A.filter((k) => !R.items[k].odds), tot = ws.reduce((a, k) => a + (R.items[k].w ?? 1), 0); let r = ctx.random() * tot; out0.push({ k: ws.find((k) => (r -= R.items[k].w ?? 1) < 0) ?? ws[0] }); } }
+    const big = A.filter((k) => R.items[k].odds && R.items[k].odds < 0.001).find((k) => ctx.random() < R.items[k].odds * L0); if (big) return [{ k: big }]; // МОНОЛИТ: its own 0.01%, rolled first
+    if (ctx.random() < (R.anomaly?.chance ?? 0.3) * L0) { const mono = A.find((k) => R.items[k].odds && R.items[k].odds >= 0.001 && ctx.random() < R.items[k].odds * L0); if (mono) out0.push({ k: mono }); else { const ws = A.filter((k) => !R.items[k].odds), tot = ws.reduce((a, k) => a + (R.items[k].w ?? 1), 0); let r = ctx.random() * tot; out0.push({ k: ws.find((k) => (r -= R.items[k].w ?? 1) < 0) ?? ws[0] }); } }
     return out0; }
   const T = /-solo$/.test(RAID_PLACE) || String(ctx.place.mintedFrom ?? ctx.place.id ?? "").endsWith("-solo") ? R.containersSolo ?? R.containers : R.containers; // solo raid: poor pickings
   const C = T[kind] ?? T.crate, out = [];

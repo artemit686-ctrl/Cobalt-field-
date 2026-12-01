@@ -128,6 +128,7 @@ items:
   a_jelly:    { name: Артефакт «Медуза»,          icon: "🪼", value: 900000,  tier: 5, trophy: true, art: true, w: 3,   desc: "полупрозрачный, светится изнутри и тихо гудит" }
   a_slime:    { name: Артефакт «Слизь»,           icon: "🟢", value: 700000,  tier: 5, trophy: true, art: true, w: 4,   desc: "зелёная тягучая масса, не высыхает годами" }
   a_monolith: { name: Осколок монолита,           icon: "🔷", value: 9000000, tier: 5, trophy: true, art: true, odds: 0.02, desc: "самая редкая находка Зоны. говорят, он исполняет желания" }
+  a_bigmono:  { name: Артефакт «МОНОЛИТ»,         icon: "⬛", value: 100000000, tier: 5, trophy: true, art: true, odds: 0.0001, desc: "редчайший артефакт за всю игру. сердце Зоны" } # creator 2026-12-02: 100 млн, 0.01% на аномалию
 
 # a trophy's chance per opened container (her picks: a safe about one in ten, a fallen raider one in twenty-five)
 # creator 2026-12-01 «уменьши шанс выпадения трофеев»: cut to about a third (her numbers)
