@@ -356,8 +356,8 @@ function finish(ctx, ok, why, h) { // the end of a raid: an exit keeps it all, a
   if (ok) {
     mr.sup = { ...(mr.sup ?? {}) }; for (const [k, n] of Object.entries(left)) if (n > 0) mr.sup[k] = (mr.sup[k] ?? 0) + n;
     for (const t of raid.bag) { if (t.k) put(mr.loot, t.k); else put(mr.inv, key(t.g, t.g === "gun" ? t.w : t.lvl)); }
-    const left = { armor: s.mrArmor, helmet: s.mrHelmet }; // what's left of the worn vest and helmet
-    for (const g of SLOTS) { const v = raid.kit[g]; if (!v || (g === "gun" && raid.lent)) continue; const w = left[g]?.lvl === v && left[g].dur < FULL(g, v) ? left[g].dur : null;
+    const worn = { armor: s.mrArmor, helmet: s.mrHelmet }; // what's left of the worn vest and helmet
+    for (const g of SLOTS) { const v = raid.kit[g]; if (!v || (g === "gun" && raid.lent)) continue; const w = worn[g]?.lvl === v && worn[g].dur < FULL(g, v) ? worn[g].dur : null;
       if (!mr.kit[g]) { mr.kit[g] = v; if (w != null) mr.dur = { ...(mr.dur ?? {}), [g]: w }; } else { put(mr.inv, key(g, v)); if (w != null) { mr.dmg = { ...(mr.dmg ?? {}) }; mr.dmg[key(g, v)] = Math.min(mr.dmg[key(g, v)] ?? 1e9, w); } } }
     for (const t of raid.bag) if ((t.g === "armor" || t.g === "helmet") && t.dur != null && t.dur < FULL(t.g, t.lvl)) { mr.dmg = { ...(mr.dmg ?? {}) }; mr.dmg[key(t.g, t.lvl)] = Math.min(mr.dmg[key(t.g, t.lvl)] ?? 1e9, t.dur); }
     if (raid.kit.acc?.length) { mr.acc = { ...(mr.acc ?? {}) }; for (const v of raid.kit.acc) put(mr.acc, v); } // аксессуары вынесены: back to the stash
