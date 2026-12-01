@@ -1,0 +1,34 @@
+# spawn-scene v2 yaml x0z0
+g-canteen:
+  castShadow: true
+  feetPosition: {x: 30, y: 0, z: 44}
+  id: g-canteen
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {d: 9, doors: [{a: -3, s: f}, {a: 3, s: b}], kind: block, n: 2, seed: 7, tint: oklch(0.75 0.03 150), w: 12}, script: scripts/gen/gavan-bld.js}
+  receiveShadow: true
+  rotation: {pitch: 0, roll: 0, yaw: 180}
+  tags: [gavan]
+  visibleRange: {max: 200}
+g-dispatch:
+  castShadow: true
+  feetPosition: {x: 24, y: 0, z: -28}
+  id: g-dispatch
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {d: 8, doors: [{a: -2, s: f}, {a: 1, s: l}], kind: block, n: 2, seed: 5, w: 10}, script: scripts/gen/gavan-bld.js}
+  receiveShadow: true
+  rotation: {pitch: 0, roll: 0, yaw: 0}
+  tags: [gavan]
+  visibleRange: {max: 200}
+g-office:
+  castShadow: true
+  feetPosition: {x: -22, y: 0, z: 22}
+  id: g-office
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {d: 10, doors: [{a: 2, s: f, w: 1.4}, {a: -2, s: r}], kind: block, lit: 0.2, n: 3, seed: 3, tex: brick, tint: oklch(0.7 0.04 40), w: 14}, script: scripts/gen/gavan-bld.js}
+  receiveShadow: true
+  rotation: {pitch: 0, roll: 0, yaw: 0}
+  tags: [gavan]
+  visibleRange: {max: 200}

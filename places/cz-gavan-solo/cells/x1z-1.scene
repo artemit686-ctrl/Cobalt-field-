@@ -1,0 +1,23 @@
+# spawn-scene v2 yaml x1z-1
+g-shell:
+  castShadow: true
+  feetPosition: {x: 90, y: 0, z: -100}
+  id: g-shell
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {d: 10, doors: [{a: -4, s: f, w: 2.4}, {a: 4, s: b}], kind: block, n: 3, seed: 17, shell: true, w: 16}, script: scripts/gen/gavan-bld.js}
+  receiveShadow: true
+  rotation: {pitch: 0, roll: 0, yaw: 0}
+  tags: [gavan]
+  visibleRange: {max: 200}
+g-towercrane:
+  castShadow: true
+  feetPosition: {x: 126, y: 0, z: -126}
+  id: g-towercrane
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {h: 30, jib: 30, kind: tower}, script: scripts/gen/gavan-big.js}
+  receiveShadow: true
+  rotation: {pitch: 0, roll: 0, yaw: 135}
+  tags: [gavan]
+  visibleRange: {max: 300}

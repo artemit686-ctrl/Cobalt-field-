@@ -1,0 +1,23 @@
+# spawn-scene v2 yaml x-1z-1
+g-signal:
+  castShadow: true
+  feetPosition: {x: -89, y: 0, z: -92}
+  id: g-signal
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {d: 7, doors: [{a: 2, s: f}], kind: block, n: 2, seed: 13, w: 9}, script: scripts/gen/gavan-bld.js}
+  receiveShadow: true
+  rotation: {pitch: 0, roll: 0, yaw: -90}
+  tags: [gavan]
+  visibleRange: {max: 200}
+g-train:
+  castShadow: true
+  feetPosition: {x: -118, y: 0.28, z: -75}
+  id: g-train
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {cars: LBGTBGF, kind: train}, script: scripts/gen/gavan-big.js}
+  receiveShadow: true
+  rotation: {pitch: 0, roll: 0, yaw: 0}
+  tags: [gavan]
+  visibleRange: {max: 200}

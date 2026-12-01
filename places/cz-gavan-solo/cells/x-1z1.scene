@@ -1,0 +1,12 @@
+# spawn-scene v2 yaml x-1z1
+g-quaystore:
+  castShadow: true
+  feetPosition: {x: -70, y: 0, z: 80}
+  id: g-quaystore
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {d: 8, doors: [{a: 0, s: f, w: 2.4}, {a: 0, s: r}], kind: block, n: 2, seed: 9, tint: oklch(0.7 0.03 230), w: 12}, script: scripts/gen/gavan-bld.js}
+  receiveShadow: true
+  rotation: {pitch: 0, roll: 0, yaw: 180}
+  tags: [gavan]
+  visibleRange: {max: 200}

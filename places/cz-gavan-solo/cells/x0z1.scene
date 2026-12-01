@@ -1,0 +1,56 @@
+# spawn-scene v2 yaml x0z1
+g-boat:
+  castShadow: true
+  feetPosition: {x: 8.2, y: -1.65, z: 131}
+  id: g-boat
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: boat}, script: scripts/gen/gavan-big.js}
+  receiveShadow: true
+  rotation: {pitch: 0, roll: 0, yaw: 0}
+  tags: [gavan]
+  visibleRange: {max: 180}
+g-crane-e:
+  castShadow: true
+  feetPosition: {x: 45, y: 0, z: 91.6}
+  id: g-crane-e
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: crane}, script: scripts/gen/gavan-big.js}
+  receiveShadow: true
+  rotation: {pitch: 0, roll: 0, yaw: 0}
+  tags: [gavan]
+  visibleRange: {max: 300}
+g-crane-w:
+  castShadow: true
+  feetPosition: {x: -50, y: 0, z: 91.6}
+  id: g-crane-w
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: crane}, script: scripts/gen/gavan-big.js}
+  receiveShadow: true
+  rotation: {pitch: 0, roll: 0, yaw: 0}
+  tags: [gavan]
+  visibleRange: {max: 300}
+g-pier:
+  castShadow: false
+  feetPosition: {x: 0, y: 0, z: 112.4}
+  id: g-pier
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: pier, len: 30}, script: scripts/gen/gavan-big.js}
+  receiveShadow: true
+  rotation: {pitch: 0, roll: 0, yaw: 0}
+  tags: [gavan]
+  visibleRange: {max: 200}
+g-quay:
+  castShadow: false
+  feetPosition: {x: 0, y: 0, z: 111.6}
+  id: g-quay
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: quay, x0: -150, x1: 150}, script: scripts/gen/gavan-big.js}
+  receiveShadow: true
+  rotation: {pitch: 0, roll: 0, yaw: 0}
+  tags: [gavan]
+  visibleRange: {max: 300}

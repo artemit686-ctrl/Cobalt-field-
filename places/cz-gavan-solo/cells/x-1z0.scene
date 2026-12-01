@@ -1,0 +1,34 @@
+# spawn-scene v2 yaml x-1z0
+g-depot:
+  castShadow: true
+  feetPosition: {x: -89, y: 0, z: 40}
+  id: g-depot
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {d: 9, doors: [{a: -3, s: f}, {a: 0, s: l}], kind: block, n: 2, seed: 11, tex: brick, tint: oklch(0.68 0.05 35), w: 12}, script: scripts/gen/gavan-bld.js}
+  receiveShadow: true
+  rotation: {pitch: 0, roll: 0, yaw: -90}
+  tags: [gavan]
+  visibleRange: {max: 200}
+g-tracks:
+  castShadow: false
+  feetPosition: {x: -108, y: 0, z: 0}
+  id: g-tracks
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: tracks, stops: [-10, 0, 10], xs: [-10, 0, 10], z0: -130, z1: 100}, script: scripts/gen/gavan-big.js}
+  receiveShadow: true
+  rotation: {pitch: 0, roll: 0, yaw: 0}
+  tags: [gavan]
+  visibleRange: {max: 200}
+g-wagons:
+  castShadow: true
+  feetPosition: {x: -98, y: 0.28, z: -30}
+  id: g-wagons
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {cars: GTBG, kind: train}, script: scripts/gen/gavan-big.js}
+  receiveShadow: true
+  rotation: {pitch: 0, roll: 0, yaw: 0}
+  tags: [gavan]
+  visibleRange: {max: 180}

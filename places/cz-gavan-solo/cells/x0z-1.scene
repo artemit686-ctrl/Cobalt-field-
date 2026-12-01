@@ -1,0 +1,23 @@
+# spawn-scene v2 yaml x0z-1
+g-garage:
+  castShadow: true
+  feetPosition: {x: -56, y: 0, z: -104}
+  id: g-garage
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {d: 8, doors: [{a: 0, s: f, w: 2.6}, {a: -3, s: b}], kind: block, n: 2, seed: 21, tint: oklch(0.72 0.02 90), w: 11}, script: scripts/gen/gavan-bld.js}
+  receiveShadow: true
+  rotation: {pitch: 0, roll: 0, yaw: 0}
+  tags: [gavan]
+  visibleRange: {max: 200}
+g-gate:
+  castShadow: true
+  feetPosition: {x: -20, y: 0, z: -108}
+  id: g-gate
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {d: 9, doors: [{a: 0, s: r}, {a: 3, s: f}], kind: block, n: 2, seed: 19, tex: brick, tint: oklch(0.72 0.03 60), w: 12}, script: scripts/gen/gavan-bld.js}
+  receiveShadow: true
+  rotation: {pitch: 0, roll: 0, yaw: 0}
+  tags: [gavan]
+  visibleRange: {max: 200}

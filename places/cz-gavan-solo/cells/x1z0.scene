@@ -1,0 +1,23 @@
+# spawn-scene v2 yaml x1z0
+g-warehouse:
+  castShadow: true
+  feetPosition: {x: 88, y: 0, z: 14}
+  id: g-warehouse
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {d: 36, h: 8, kind: warehouse, tint: oklch(0.6 0.04 240), w: 20}, script: scripts/gen/gavan-bld.js}
+  receiveShadow: true
+  rotation: {pitch: 0, roll: 0, yaw: 0}
+  tags: [gavan]
+  visibleRange: {max: 200}
+g-whoffice:
+  castShadow: true
+  feetPosition: {x: 109, y: 0, z: -8}
+  id: g-whoffice
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {d: 9, doors: [{a: -3, s: f}, {a: 0, s: l}], kind: block, n: 2, seed: 15, w: 12}, script: scripts/gen/gavan-bld.js}
+  receiveShadow: true
+  rotation: {pitch: 0, roll: 0, yaw: 90}
+  tags: [gavan]
+  visibleRange: {max: 200}
