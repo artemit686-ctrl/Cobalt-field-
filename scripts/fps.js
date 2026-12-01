@@ -1462,6 +1462,13 @@ function strike(ctx, s, m, W, ray, dir, ign, sniper, now, first, pass = null) {
 export function update(ctx, dt) {
   const s = ctx.self.state, m = g(ctx), now = ctx.now(), P = ctx.place.state;
   if (!ctx.self.isLocal) return;
+  if (typeof s.film === "string") { // СЪЁМКА: Savi's body as a chase camera 3 m behind a player, its own rifle out of the shot (only ever set on her body)
+    const t = ctx.getObject(s.film), vm = m.gunId && ctx.getObject(m.gunId); if (vm && vm.visible !== false) vm.visible = false;
+    if (t) { const f = t.worldFeetPosition ?? t.feetPosition, yaw = (t.rotation?.yaw ?? 0) * Math.PI / 180, bx = f.x + Math.sin(yaw) * 3.2, bz = f.z + Math.cos(yaw) * 3.2, me = ctx.self.feetPosition, k = Math.min(1, dt * 4);
+      ctx.self.feetPosition = { x: me.x + (bx - me.x) * k, y: f.y + 0.4, z: me.z + (bz - me.z) * k }; ctx.self.velocity = { x: 0, y: 0, z: 0 };
+      const want = Math.atan2(-(f.x - me.x), -(f.z - me.z)) * 180 / Math.PI; if (ctx.self.camera?.rotation) { ctx.self.camera.rotation.yaw = want; ctx.self.camera.rotation.pitch = -8; } }
+    return;
+  }
   if (now >= (m.warmAt ?? 0)) { m.warmAt = now + 1000; warmNext(ctx); }
   petsTick(ctx, dt, m); // КОМПАНЬОНЫ: yours and your teammates', drawn on this machine alone // АВТОПРОГРЕВ: next place's assets
   { const want = playerBody(ctx), wid = typeof want === "string" ? want : want.id, mdl = ctx.self.model, cur = typeof mdl === "string" ? mdl : mdl?.id; if (cur !== wid && !s.benchModel) ctx.self.model = want; } // CONFLICT ZONE: the balaclava soldier (lib/body.js) // ТЕЛО: heavy agent in fights, spetsnaz in metro + CONFLICT ZONE
