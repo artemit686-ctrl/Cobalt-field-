@@ -121,6 +121,8 @@ export function mrGift(ctx, g) {
 }
 
 const SQUAD_X = [0, -1.6, 1.6, -3.2]; // the bunker plinth: leader in the middle, mates beside (her pick)
+export const wOf = (t) => (t?.k ? R.wt?.item ?? 10 : R.wt?.[t?.g === "gun2" ? "gun" : t?.g] ?? 10); // ВЕС одной вещи
+export const bagW = (bag) => (bag ?? []).reduce((n, t) => n + wOf(t), 0);
 export const accSlots = (lvl) => R.acc?.slots?.[lvl] ?? 0;
 export const accPlus = (kit, f) => (kit?.acc ?? []).reduce((n, v) => n + (R.acc?.items?.[v]?.[f] ?? 0), 0); // a sum over the mounted accessories
 // ПОЛОМКА (creator 2026-12-01): mr.dur = { armor, helmet } on the worn ones (absent = new), mr.dmg = { "armor:6": dur } the stash's worn copy
@@ -140,7 +142,7 @@ function goRaid(ctx, mr, h, ins = null, mm = null) { // mm: { place, followers }
   s.mr = mr;
   const mp = squad(ctx).length > 1 || !!mm; // с отрядом живых игроков рейд мультиплеерный: смерть забирает всё
   const zk = zoneOk(ctx, s.mrZone, mm) ? s.mrZone : "blockade", Z = zoneOf(zk);
-  s.raid = { at: null, kit, sup, slots: (kit.bag ? R.bag[kit.bag].slots : R.pockets) + accPlus(kit, "slots"), bag: [], open: null, lent, mp, zone: zk, ins: ins ?? Math.floor(ctx.random() * Z.inserts.length), mm: mm?.followers?.length ? mm.followers : null }; // the squad lands together at one point
+  s.raid = { at: null, kit, sup, slots: (kit.bag ? R.bag[kit.bag].cap : R.pockets) + accPlus(kit, "slots"), bag: [], open: null, lent, mp, zone: zk, ins: ins ?? Math.floor(ctx.random() * Z.inserts.length), mm: mm?.followers?.length ? mm.followers : null }; // the squad lands together at one point
   s.mrMenu = null; s.emote = null; ctx.self.anim.emote = null;
   s.pick = { map: Z.map, mode: "royale", online: false, at: ctx.now() };
   s.menu = false; s.use = false; s.team = null;
@@ -199,7 +201,7 @@ export function mrRaidInput(ctx, d, h) {
       rd.kit = { ...rd.kit, [t.g]: t.lvl };
       if (t.g === "armor") s.mrArmor = { lvl: t.lvl, dur: R.armor[t.lvl].dur };
       if (t.g === "helmet") s.mrHelmet = { lvl: t.lvl, dur: R.helmet[t.lvl].dur };
-      if (t.g === "bag") rd.slots = R.bag[t.lvl].slots + accPlus(rd.kit, "slots");
+      if (t.g === "bag") rd.slots = R.bag[t.lvl].cap + accPlus(rd.kit, "slots");
       o.state.items = items; s.raid = rd; me(ctx, SND.wear, 0.7); return;
     }
     if (op === "wear" && t.g === "gun") { // В РУКИ: a free second slot takes it; else the gun in your hands goes into the box
@@ -208,13 +210,13 @@ export function mrRaidInput(ctx, d, h) {
       if (rd.kit[sl] && !(sl === "gun" && rd.lent)) items.push({ g: "gun", w: rd.kit[sl] });
       rd.kit = { ...rd.kit, [sl]: t.w }; if (sl === "gun") rd.lent = false; o.state.items = items; s.raid = rd; h.arm(t.w); return;
     }
-    if (rd.bag.length >= rd.slots) { me(ctx, SND.deny, 0.6); s.mrFull = ctx.now(); return; }
+    if (bagW(rd.bag) + wOf(t) > rd.slots) { me(ctx, SND.deny, 0.6); s.mrFull = ctx.now(); return; }
     items.splice(d.i, 1); rd.bag.push(t); o.state.items = items; s.raid = rd; me(ctx, SND.take, 0.7, 0.95 + ctx.random() * 0.1); return;
   }
   if (op === "strip") { // СНЯТЬ в рейде (creator 2026-12-01): броня или шлем с себя в рюкзак, прочность едет с ней
     const g = d.g; if (g !== "armor" && g !== "helmet") return;
     const cur = g === "armor" ? s.mrArmor : s.mrHelmet; if (!cur?.lvl) return;
-    if (rd.bag.length >= rd.slots) { me(ctx, SND.deny, 0.6); s.mrFull = ctx.now(); return; }
+    if (bagW(rd.bag) + wOf({ g }) > rd.slots) { me(ctx, SND.deny, 0.6); s.mrFull = ctx.now(); return; }
     rd.bag.push({ g, lvl: cur.lvl, dur: cur.dur }); rd.kit = { ...rd.kit, [g]: 0 };
     if (g === "armor") s.mrArmor = null; else s.mrHelmet = null;
     s.raid = rd; me(ctx, SND.wear, 0.6); return;

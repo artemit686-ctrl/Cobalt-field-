@@ -46,7 +46,7 @@ import QC from "./lib/data/quickchat.yml";
 import C from "./lib/data/combat.yml";
 import SHOP from "./lib/data/shop.yml";
 import { hurt } from "./lib/armor.js";
-import { mrInput, mrRaidInput, mrTick, isRaid, isHub, HUB_PLACE, ROYALE, mrGift } from "./lib/royale.js"; // CONFLICT ZONE
+import { mrInput, mrRaidInput, mrTick, isRaid, isHub, HUB_PLACE, ROYALE, mrGift, bagW } from "./lib/royale.js"; // CONFLICT ZONE
 const SP_TWIST = 0; // creator 2026-11-30 «тогда так радовался новым анимациям»: no bone twist at all, the pack clips play clean as in the raid before 18:35
 const SP_SQUARE = {}; // 2026-11-30: per-clip squaring measured on the heavy CT model bent the spetsnaz in the raid; off until measured on the spetsnaz rig
 const SP_FACE = 0; // creator 2026-11-30 «почему я опять боком»: the pack's aiming idle blades him ~35° right of the look; standing, the body turns that much left so chest and barrel face the crosshair (her pick, eased; walking keeps the plain heading)
@@ -1767,7 +1767,7 @@ export function update(ctx, dt) {
   if (s.dead && s.downed) s.downed = null;
   if (s.prone && !s.dead) { if (s.downed || s.flying) s.prone = false; else { const v = ctx.self.velocity; ctx.self.velocity = { x: v.x * 0.28, y: Math.min(v.y, 0), z: v.z * 0.28 }; if (s.sprint) s.sprint = false; } } // ЛЁЖА: a crawl, about 0.9 m/s (her pick), no jump
   if (!s.dead && !s.downed && s.raid?.kit && isRaid(ctx)) { // ВЕС: armour and a full pack slow him (royale.yml weight)
-    const W = ROYALE.weight ?? {}, k = s.raid.kit, fill = Math.min(1, (s.raid.bag?.length ?? 0) / Math.max(1, s.raid.slots ?? 1));
+    const W = ROYALE.weight ?? {}, k = s.raid.kit, fill = Math.min(1, bagW(s.raid.bag) / Math.max(1, s.raid.slots ?? 1));
     const mul = Math.max(W.min ?? 0.7, 1 - (k.armor ?? 0) * (W.armorPerLvl ?? 0) - (k.helmet ?? 0) * (W.helmetPerLvl ?? 0) - fill * (W.bagFull ?? 0));
     m.weightMul = mul; if (mul < 0.999) { const v = ctx.self.velocity; ctx.self.velocity = { x: v.x * mul, y: v.y, z: v.z * mul }; } }
   // РАДИАЦИЯ (creator 2026-12-01 «добавишь зоны с радиацией… механику которая наносит урон»): zones/<zone>.yml rad spots; dose eases

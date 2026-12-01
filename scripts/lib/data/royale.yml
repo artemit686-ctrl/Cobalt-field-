@@ -33,13 +33,16 @@ helmet:
   5: { name: Шлем ур.5, soak: 0.62, dur: 190, price: 400000 }
   6: { name: Шлем ур.6, soak: 0.70, dur: 240, price: 600000 }
 bag:
-  1: { name: Рюкзак ур.1, slots: 8,  price: 5700 }
-  2: { name: Рюкзак ур.2, slots: 12, price: 15100 }
-  3: { name: Рюкзак ур.3, slots: 16, price: 47300 }
-  4: { name: Рюкзак ур.4, slots: 20, price: 157000 }
-  5: { name: Рюкзак ур.5, slots: 26, price: 350000 }
-  6: { name: Рюкзак ур.6, slots: 32, price: 525000 }
-pockets: 4
+  1: { name: Рюкзак ур.1, cap: 150,  price: 5700 }
+  2: { name: Рюкзак ур.2, cap: 250, price: 15100 }
+  3: { name: Рюкзак ур.3, cap: 350, price: 47300 }
+  4: { name: Рюкзак ур.4, cap: 450, price: 157000 }
+  5: { name: Рюкзак ур.5, cap: 600, price: 350000 }
+  6: { name: Рюкзак ур.6, cap: 750, price: 525000 }
+# ВЕС В РЮКЗАКЕ (creator 2026-12-01 «с 6 рюкзаком 750 места, каждое оружие весит 110, каждый компонент 10»);
+# bags 1–5, pockets, armor/helmet/bag weights are her picks
+pockets: 50
+wt: { gun: 110, item: 10, armor: 60, helmet: 30, bag: 40 }
 # ПОЛОМКА (creator 2026-12-01 «механику поломки снаряжения, которое нужно чинить в главном меню за метровалюту»):
 # durability carries between raids; a repair costs this share of the item's price for a full fix (her pick)
 repair: 0.3

@@ -4,7 +4,7 @@ import R from "./data/royale.yml";
 import ICO from "./data/cz-icons.yml";
 const ico = (src, alt, px) => (src ? `<img src="${src}" style="width:${px}px;height:${px}px;object-fit:contain;vertical-align:middle;filter:drop-shadow(0 2px 3px #000)">` : `<span style="font-size:${Math.round(px * 0.8)}px">${alt ?? "?"}</span>`);
 import { WNAME } from "./extras.js";
-import { ZONES, BOARD_SPANS, repairCost } from "./royale.js";
+import { ZONES, BOARD_SPANS, repairCost, bagW } from "./royale.js";
 
 export const ART = { vest: "/cdn/value.a3035644d883572ccdd72f4b0987cdafaca11051f398a9ed8b5ef8f645434194.png", helmet: "/cdn/value.c27c8c9977d974479c64ea038ca33e26110cc91aa1d078b80fe2c7111730688b.png", bag: "/cdn/value.172108293c138671ae83c81e7ec8c49f5632a97bac3150d61ed6d280b85604e7.png",
   maps: { chaes: "/cdn/value.bf8b3043b964354344a7d4c8b3a3763074bfa4d13eccefcffb941c9e7dec6892.png", blockade: "/cdn/value.63bfb59d3bc51528a1cdca99c229cec9316e76103d1c291ce5f27377c5b41708.png", arctic: "/cdn/value.fb57154b6a6a56c98fb5a74850150e467d6123a2d8c3edaeeb38a8efdfe73514.png", fogport: "/cdn/value.993c4e63421f3aea6897223f7e901e175a7ea11134d5487f033e9a701b545122.png", sealtown: "/cdn/value.e8a1a54afc13993aafdc83096a7a5dc50f5da1649b0b1026338861a7ba1de08e.png" } };
@@ -105,7 +105,7 @@ function market(s, mr) {
   const rows = cat === "sup" ? Object.entries(R.supplies ?? {}).map(([k, v]) => ({ v: k, price: v.price, lvl: 2, row: v })) : cat === "gun" ? Object.entries(R.guns).map(([w, v]) => ({ v: w, price: v.price, lvl: v.price > 40000 ? 6 : v.price > 20000 ? 5 : v.price > 9000 ? 4 : v.price > 3000 ? 3 : 2 })) : Object.entries(R[cat]).map(([l, v]) => ({ v: +l, price: v.price, lvl: +l, row: v }));
   for (const r of rows) {
     const poor = mr.cash < r.price, have = cat === "sup" ? mr.sup?.[r.v] ?? 0 : (mr.inv?.[`${cat}:${r.v}`] ?? 0) + (mr.kit?.[cat] === r.v ? 1 : 0);
-    const stat = cat === "sup" ? r.row.note : cat === "armor" || cat === "helmet" ? `−${Math.round(r.row.soak * 100)}% урона · прочность ${r.row.dur}` : cat === "bag" ? `${r.row.slots} мест` : `${WNAME[r.v] ? "" : ""}с патронами`;
+    const stat = cat === "sup" ? r.row.note : cat === "armor" || cat === "helmet" ? `−${Math.round(r.row.soak * 100)}% урона · прочность ${r.row.dur}` : cat === "bag" ? `вместимость ${r.row.cap} мест` : `${WNAME[r.v] ? "" : ""}с патронами`;
     const on = s.mrSel?.g === cat && s.mrSel?.v === r.v;
     h += `<div ${act({ op: "sel", g: cat, v: r.v })} style="cursor:pointer;background:${PANEL};border:${on ? 2 : 1}px solid ${on ? ACC : LINE};border-top:3px solid ${tierCol(r.lvl)};border-radius:3px;padding:7px;display:flex;flex-direction:column;align-items:center;gap:3px">
       ${cat === "sup" ? supPic(r.v, 58) : gearPic(cat, 58, r.v)}<div style="font-size:13px;font-weight:900;text-align:center">${label(cat, r.v)}</div>
@@ -159,18 +159,18 @@ export function mrRaidHud(ctx, s, now, me) {
   const meds = (r.bag ?? []).filter((t) => t.k === "meds").length + (r.meds ?? 0);
   h += `<div style="position:absolute;left:14px;top:56px;background:#0d0c0acc;border:1px solid ${LINE};padding:5px 8px;border-radius:3px;font-size:11px;font-weight:800;display:flex;flex-direction:column;gap:3px;pointer-events:auto">
     ${bar("БРОНЯ", s.mrArmor, R.armor)}${bar("ШЛЕМ", s.mrHelmet, R.helmet)}
-    <div style="display:flex;gap:5px;align-items:center">${btn(act({ op: "bag" }), `${pic(ART.bag, "🎒", 18)} ${r.bag.length}/${r.slots}`, "", `background:${s.mrBag ? "#3a2f1c" : "transparent"};border:1px solid ${r.bag.length >= r.slots ? "#e0503a" : ACC};color:${INK};padding:3px 8px;font-size:12px;border-radius:3px`)}
+    <div style="display:flex;gap:5px;align-items:center">${btn(act({ op: "bag" }), `${pic(ART.bag, "🎒", 18)} ${bagW(r.bag)}/${r.slots}`, "", `background:${s.mrBag ? "#3a2f1c" : "transparent"};border:1px solid ${r.bag.length >= r.slots ? "#e0503a" : ACC};color:${INK};padding:3px 8px;font-size:12px;border-radius:3px`)}
     ${meds ? btn(act({ op: "heal" }), `🩹 ${meds}`, "", `background:transparent;border:1px solid ${CASH};color:${CASH};padding:3px 8px;font-size:12px;border-radius:3px`) : ""}
     <span style="color:${CASH}">${MC}${money(r.bag.reduce((a, t) => a + thing(t).val, 0))}</span></div></div>`;
   if (s.mrBag) h += `<div data-interactive style="pointer-events:auto;position:absolute;left:14px;top:138px;width:min(300px,60vw);max-height:50vh;overflow:auto;background:${BG};border:1px solid ${ACC};border-radius:3px;padding:6px">
     <div style="font-size:10px;letter-spacing:3px;color:${DIM};margin-bottom:4px">НА ТЕБЕ</div>
     ${[["armor", s.mrArmor, R.armor], ["helmet", s.mrHelmet, R.helmet]].map(([g, w, L]) => `<div style="display:flex;align-items:center;gap:6px;padding:3px 0;border-bottom:1px solid ${LINE}">${gearPic(g, 24, w?.lvl ?? 1)}<span style="flex:1;font-size:12px;color:${w?.lvl ? tierCol(w.lvl) : DIM}">${w?.lvl ? `${label(g, w.lvl)} · ${Math.round(100 * w.dur / (L[w.lvl]?.dur || 1))}%` : (g === "armor" ? "без брони" : "без шлема")}</span>${w?.lvl ? btn(act({ op: "strip", g }), "СНЯТЬ", "", `background:#2a1a14;border:1px solid #e0503a;color:#f0b8a8;padding:4px 10px;font-size:12px;font-weight:800;border-radius:3px`) : ""}</div>`).join("")}
-    <div style="font-size:10px;letter-spacing:3px;color:${DIM};margin:6px 0 4px">РЮКЗАК · ${r.bag.length}/${r.slots}</div>
+    <div style="font-size:10px;letter-spacing:3px;color:${DIM};margin:6px 0 4px">РЮКЗАК · вес ${bagW(r.bag)}/${r.slots}</div>
     ${r.bag.length ? r.bag.map((t, i) => { const T = thing(t); return `<div style="display:flex;align-items:center;gap:6px;padding:3px 0;border-bottom:1px solid ${LINE}"><span style="font-size:18px">${T.icon}</span><span style="flex:1;font-size:12px;color:${tierCol(T.tier)}">${T.name}</span>${t.g === "armor" || t.g === "helmet" ? btn(act({ op: "don", i }), "НАДЕТЬ", "", `background:transparent;border:1px solid ${ACC};color:${ACC};padding:2px 6px;font-size:11px`) : ""}<span style="font-size:11px;color:${CASH}">${MC}${money(T.val)}</span>${btn(act({ op: "drop", i }), "✕", "", `background:transparent;border:1px solid ${LINE};color:${DIM};padding:1px 6px;font-size:11px`)}</div>`; }).join("") : `<div style="font-size:12px;color:${DIM}">пусто</div>`}</div>`;
   // the search window, or the button that opens it
   const box = r.open ? ctx.place.objects?.[r.open] : null;
   if (box && Array.isArray(box.state?.items)) {
-    const items = box.state.items, full = r.bag.length >= r.slots;
+    const items = box.state.items, full = bagW(r.bag) + (R.wt?.item ?? 10) > r.slots;
     h += `<div data-interactive style="pointer-events:auto;position:absolute;right:max(14px,9vw);top:50%;transform:translateY(-50%);width:min(340px,62vw);max-height:70vh;overflow:auto;background:${BG};border:2px solid ${ACC};border-radius:3px;padding:8px">
       <div style="display:flex;align-items:center;margin-bottom:6px"><div style="font-size:14px;font-weight:900;letter-spacing:2px;color:${ACC};flex:1">${esc(s.nearLoot?.name ?? "ЯЩИК").toUpperCase()}</div>${btn(act({ op: "close" }), "✕", "", `background:transparent;border:1px solid ${LINE};color:${INK};padding:2px 9px;font-size:14px`)}</div>
       ${items.length ? items.map((t, i) => { const T = thing(t), better = t.g && t.g !== "gun" && t.lvl > (t.g === "armor" ? s.mrArmor?.lvl ?? 0 : t.g === "helmet" ? s.mrHelmet?.lvl ?? 0 : r.kit.bag ?? 0); return `<div style="display:flex;align-items:center;gap:6px;padding:4px 0;border-bottom:1px solid ${LINE}"><span style="font-size:22px">${T.icon}</span><div style="flex:1;min-width:0"><div style="font-size:12px;font-weight:800;color:${tierCol(T.tier)}">${T.name}</div><div style="font-size:10px;color:${CASH}">${MC}${money(T.val)}</div></div>
