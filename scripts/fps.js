@@ -311,6 +311,7 @@ const L_ARM = { model: "/cdn/value.7f077292db79768b9b8d20e98b5be2b27d0059e3f1714
 const SN = { model: "/cdn/value.961fc27b06058497d6a87382b3bafab21aba026561f2f7693403bf3ba6d29e7c.glb", bolt: "/cdn/value.40c7eaa1398069767c34d67145385718c94c2f434ab07e430f2c4bd257262a91.glb",
   BOLT: { x: 0.0092, y: 0.1138, z: 0.1206 }, HIP: { x: 0.17, y: -0.285, depth: 0.52 }, ADS: { x: 0.0034, y: -0.2167, depth: 0.5 },
   R: { x: 0.043, y: -0.06, z: 0.37 }, L: { x: -0.028, y: 0.0, z: -0.1 }, HANDLE: { x: 0.03, y: 0.06, z: -0.13 } };
+const CZ_MUSIC = "/cdn/value.9c4ad2574ebb14768cd03a68921d32ae2b4ab1ea6d6a660e361225eaeb26d96c.mp3"; // the creator's Metro theme, cut from his video
 const MENU_MUSIC = "cdn/moodboard-realistic-gritty/music-tense-dark-military-cinematic-slow-drums-strings-and-distant-radio-static-title-menu-60-seconds-loop.mp3";
 // the menu stage: a platform high over the compound, one soldier under a spotlight, a camera on him (creator's ask)
 const STAGE = { x: 0, y: 70, z: 0 };
@@ -1539,6 +1540,11 @@ export function update(ctx, dt) {
   if (now >= (m.npcAt ?? 0)) { m.npcAt = now + 400; const n = inLobby(ctx) ? ctx.getObject(NPC_ID) : null, f = n?.feetPosition, me = ctx.self.feetPosition; const near = !!f && Math.hypot(f.x - me.x, f.z - me.z) < NPC_REACH; if (!!s.nearNpc !== near) s.nearNpc = near; if (!near && s.npcOpen) s.npcOpen = false; }
   if ((s.benchModel || s.benchSeat) && !inLobby(ctx)) { standBench(ctx); if (s.emote?.k === "bench") s.emote = null; ctx.self.anim.emote = null; s.turnTo = null; } // carried off a bench to a map: stand up there
   if (now >= (m.benchAt ?? 0)) { m.benchAt = now + 400; let nb = null; if (inLobby(ctx) && s.emote?.k !== "bench") { const r = ctx.query({ tags: ["metro-kit"], radius: BENCH_REACH }).find((o) => String(o.id).includes("bench")); nb = r ? r.id : null; } if ((s.nearBench ?? null) !== nb) s.nearBench = nb; }
+  { // МУЗЫКА CONFLICT ZONE (creator 2026-12-01 «поставь эту фоновую музыку в этом режиме»): his track, full in the bunker, low under a raid so steps and shots still read (her pick: 0.5 / 0.18)
+    const want = isHub(ctx) ? 0.5 : isRaid(ctx) ? 0.18 : 0, cur = m.czMusic && ctx.getObject(m.czMusic);
+    if (!want) { if (cur) ctx.destroy(m.czMusic); m.czMusic = null; m.czGain = null; }
+    else if (!cur || m.czGain !== want) { if (cur) ctx.destroy(m.czMusic); m.czGain = want; m.czMusic = ctx.spawn({ audience: "local", scope: "session", audio: { clip: CZ_MUSIC, loop: true, spatial: false, gain: want, bus: "Music" } }); }
+  }
   // the main menu: opens on every fresh visit, the camera circling the compound, its music on this screen alone
   // НЕТ ГЛАВНОГО МЕНЮ (creator's ask, 2026-11-29): every fresh visit starts in the metro; the board there holds the settings
   if (s.menu !== false) s.menu = false;

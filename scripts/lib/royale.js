@@ -271,7 +271,7 @@ export function mrTick(ctx, now, h) {
       s.mag = Math.min(full, rounds); s.reserve = Math.max(0, rounds - full); s.ammo = { ...(s.ammo ?? {}), [w]: { mag: s.mag, reserve: s.reserve } };
       s.nades = sup.he ? { he: sup.he } : {}; s.nadeSel = sup.he ? "he" : null; }
     s.hp = h.maxHp; s.dead = false;
-    ctx.emit("playSound", { clip: `/cdn/voice-gruff-russian-male-military-commander-on-a-crackling-radio-saying-${encodeURIComponent("Ты в зоне. Собирай всё ценное и выходи живым.")}.mp3`, volume: 1 }, { audience: { player: ctx.self.id } });
+    /* raid-entry voice muted with the match radio (creator 2026-12-01) */
     return;
   }
   if (now < (m.at ?? 0)) return; m.at = now + 250;

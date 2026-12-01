@@ -48,7 +48,7 @@ const RADIO = {
 function radio(ctx, key, team) {
   const r = RADIO[key]; if (!r) return;
   const to = ctx.place.players.filter((p) => !team || p.state.team === team);
-  for (const p of to) ctx.emit("playSound", { clip: r.clip, volume: 1 }, { audience: { player: p.id } });
+  // voice muted (creator 2026-12-01 «убери озвучки в матчах, тот самый пошли пошли пошли»): the subtitle stays, the radio says nothing
   const s = ctx.place.state; s.radio = { ...(s.radio ?? {}), [team ?? "all"]: { text: r.text, at: ctx.now() } };
 }
 function endRound(ctx, w, why) {
