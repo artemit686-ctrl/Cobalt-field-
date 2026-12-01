@@ -1,4 +1,13 @@
 # spawn-scene v2 yaml x0z0
+ashen-board:
+  children: [{feetPosition: {x: -0.85, y: 0.06, z: 0}, id: postL, material: {color: oklch(0.28 0.01 250), metalness: 0.7, roughness: 0.45}, primitive: {height: 2.5, kind: cylinder, radiusBottom: 0.05, radiusTop: 0.04}}, {feetPosition: {x: 0.85, y: 0.06, z: 0}, id: postR, material: {color: oklch(0.28 0.01 250), metalness: 0.7, roughness: 0.45}, primitive: {height: 2.5, kind: cylinder, radiusBottom: 0.05, radiusTop: 0.04}}, {feetPosition: {x: 0, y: 0.75, z: 0}, id: frame, material: {color: oklch(0.28 0.01 250), metalness: 0.7, roughness: 0.45}, primitive: {depth: 0.08, height: 1.75, kind: box, width: 1.8}}, {feetPosition: {x: 0, y: 0.8, z: -0.05}, id: face, material: {color: "#ffffff", roughness: 0.5}, primitive: {depth: 0.02, height: 1.66, kind: box, width: 1.66}, ui: "<div face=\"front\" emissive style=\"position:relative;width:1660px;height:1660px;background:#000\"><img src=\"/cdn/img-20261201-233257-861-u892ryuaj.webp\" style=\"width:1660px;height:1660px;object-fit:cover\"/><div style=\"position:absolute;left:0;right:0;bottom:0;height:190px;background:linear-gradient(#0000,#000d);display:flex;align-items:center;justify-content:center;gap:30px;font-family:Russo,sans-serif;font-size:70px;letter-spacing:6px;color:#ffd0a0;text-shadow:0 4px 0 #000\">t.me/ASHEN_FIELD</div></div>"}, {feetPosition: {x: 0, y: 0.8, z: 0.05}, id: face2, material: {color: "#ffffff", roughness: 0.5}, primitive: {depth: 0.02, height: 1.66, kind: box, width: 1.66}, rotation: {yaw: 180}, ui: "<div face=\"front\" emissive style=\"position:relative;width:1660px;height:1660px;background:#000\"><img src=\"/cdn/img-20261201-233257-861-u892ryuaj.webp\" style=\"width:1660px;height:1660px;object-fit:cover\"/><div style=\"position:absolute;left:0;right:0;bottom:0;height:190px;background:linear-gradient(#0000,#000d);display:flex;align-items:center;justify-content:center;font-family:Russo,sans-serif;font-size:70px;letter-spacing:6px;color:#ffd0a0;text-shadow:0 4px 0 #000\">t.me/ASHEN_FIELD</div></div>"}, {feetPosition: {x: 0, y: 2.5, z: 0}, id: cap, material: {color: oklch(0.28 0.01 250), metalness: 0.7, roughness: 0.45}, primitive: {depth: 0.2, height: 0.1, kind: box, width: 1.95}}, {feetPosition: {x: 0, y: 2.7, z: -0.9}, id: glow, light: {color: "#ffb070", distance: 4, intensity: 1.2, kind: point}}]
+  feetPosition: {x: 6, y: 0, z: 0}
+  id: ashen-board
+  material: {color: oklch(0.4 0.01 60), roughness: 0.8}
+  physics: {body: static, collider: box}
+  primitive: {depth: 0.6, height: 0.06, kind: box, width: 1.9}
+  rotation: {yaw: 90}
+  tags: [ad-board]
 duty-woman:
   behavior: scripts/npc-duty.js
   feetPosition: {x: -3.5255356541402016, y: {terrain: 0.8727552865891848}, z: 1.7340500242180277}
