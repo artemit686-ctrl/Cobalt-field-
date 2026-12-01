@@ -119,6 +119,8 @@ items:
   t_skull:   { name: Хрустальный череп,      icon: "💀", value: 1000000, tier: 5, trophy: true }
   t_tape:    { name: Плёнка «Объект 7»,      icon: "📼", value: 600000,  tier: 5, trophy: true }
   t_meteor:  { name: Осколок метеорита,      icon: "☄", value: 1500000, tier: 5, trophy: true }
+  t_tail:    { name: Хвост скорпиона,        icon: "🦂", value: 3000000, tier: 5, trophy: true, boss: true, desc: "жало РОБОТА-СКОРПИОНА с СЕВЕРА-9" } # creator 2026-12-01: «с малой вероятностью»; 8% и цена — её выбор
+  gticket:   { name: Золотой билет,          icon: "🎫", value: 0, tier: 5, ticket: true, desc: "один прокрут в событии ЗОЛОТОЕ ВООРУЖЕНИЕ" } # creator 2026-12-01: 3% со скорпиона; не продаётся
   t_dev:     { name: Скульптура разработчика, icon: "🏎", value: 10000000, tier: 5, trophy: true, odds: 0.02, desc: "почему автомобиль? Разработчик любит автомобили :)" } # creator 2026-12-01: 10 млн, 2% — of the trophies that drop
 
 # a trophy's chance per opened container (her picks: a safe about one in ten, a fallen raider one in twenty-five)
@@ -136,6 +138,7 @@ containers:
   # ЯДРО СЕВЕР-9 (creator 2026-12-01 «больше лута, не только дороже»): more rolls, richer tiers, trophy 12%. Her numbers
   core:      { name: Ящик ЯДРА,        rolls: 6, tiers: [0.25, 0.40, 0.25, 0.10], gear: 0.45, gun: 0.35 }
   # АИРДРОП (creator 2026-12-01): the best box in the zone, one per raid. Her numbers
+  scorpion:  { name: ОБЛОМКИ СКОРПИОНА, rolls: 7, tiers: [0.05, 0.25, 0.40, 0.30], gear: 1.0, gun: 1.0, meds: true }   # её выбор: свой лут босса
   airdrop:   { name: АИРДРОП,          rolls: 5, tiers: [0.10, 0.35, 0.35, 0.20], gear: 0.95, gun: 0.95, meds: true }
 
 # the solo raid's containers: poor pickings (creator 2026-11-30: «лут с ящиков плохим, а в мультиплеере солидным»); the table above is the multiplayer raid's. Her numbers
@@ -147,6 +150,7 @@ containersSolo:
   safe:      { name: Сейф,             rolls: 2, tiers: [0.40, 0.50, 0.10, 0.00], gear: 0.00 }
   raider:    { name: Рейдер,           rolls: 1, tiers: [0.85, 0.15, 0.00, 0.00], gear: 0.15, gun: 1.0 }
   core:      { name: Ящик ЯДРА,        rolls: 5, tiers: [0.35, 0.40, 0.20, 0.05], gear: 0.35, gun: 0.25 }
+  scorpion:  { name: ОБЛОМКИ СКОРПИОНА, rolls: 6, tiers: [0.10, 0.30, 0.40, 0.20], gear: 1.0, gun: 1.0, meds: true }
   airdrop:   { name: АИРДРОП,          rolls: 4, tiers: [0.20, 0.40, 0.30, 0.10], gear: 0.85, gun: 0.85, meds: true }
 
 # the map (scripts/terrain-royale.js keeps every district at y 0): exits, insertions, raider posts
@@ -187,3 +191,22 @@ gearBox:
   5: { price: 1000000 }
   6: { price: 2000000 }
   odds: { base: 0.7, cobra: 0.15, steel: 0.15 }   # слот броня/шлем/рюкзак равновероятно; уже собранный вид падает обычной вещью
+
+# РОБОТ-СКОРПИОН (creator 2026-12-01): СЕВЕР-9, событие с шансом 10% у радиоактивной зоны, 1200 ОЗ. Остальные числа — её выбор.
+scorpion:
+  zone: sever
+  chance: 0.10
+  hp: 1200
+  spots: [[0, -74], [72, -2], [0, 70], [-72, -2], [36, 60], [-62, -38]]   # у края ЯДРА (r 62), ровная земля, проверено 2026-12-01
+  roam: 14          # м вокруг своей точки
+  aggro: 45         # м: видит бойца
+  leash: 110        # м: дальше от точки не уходит
+  walk: 2.2
+  run: 4.6          # м/с, чуть медленнее бегущего бойца
+  claw: { dmg: 32, reach: 4.8, windup: 0.45, cd: 1.7 }
+  sting: { dmg: 45, min: 5, max: 17, windup: 0.75, cd: 4.5 }
+  enrage: 0.35      # доля ОЗ: ниже — быстрее и злее
+  weakY: 3.2        # м над ногами: попадание в светящееся жало ×2
+  tailChance: 0.08  # трофей «Хвост скорпиона»
+  ticketChance: 0.03
+  reward: 250000
