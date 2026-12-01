@@ -1,5 +1,6 @@
 import { PETS, petBuyable, SIZE_MIN, SIZE_MAX } from "./lib/pets.js";
 import { MAPS, MODES } from "./lib/match.js";
+import { LAUNCH, launchLeft, modesLocked, hms } from "./lib/launch.js"; // ЗАПУСК
 import { deemoji } from "./lib/icons.js"; // painted 2D icons in place of every emoji
 import { WNAME } from "./lib/extras.js";
 import EMOTES from "./lib/data/emotes.yml";
@@ -364,7 +365,7 @@ function adminPanel(ctx, player) {
   const off = bans.filter((b) => !ps.some((p) => p.userId === b.u)).map((b) => row(b.n ?? b.u, b.u, true, null));
   return btn + `<div style="pointer-events:auto;position:absolute;top:118px;left:50%;transform:translateX(-50%);z-index:60;width:min(320px,86vw);max-height:60vh;overflow:auto;background:#120e0af0;border:1px solid #c8b08a55;color:#f3ead8;padding:10px 12px;font-family:inherit"><button onclick="sendAction('admin',{god:${!s.adminGod}})" style="pointer-events:auto;touch-action:manipulation;width:100%;margin-bottom:10px;background:${s.adminGod ? "#5a4a10" : "#1f1a14"};border:1px solid ${s.adminGod ? "#ffd27a" : "#c8b08a55"};color:${s.adminGod ? "#ffd27a" : "#f3ead8"};font-size:12px;font-weight:800;padding:9px;font-family:inherit;letter-spacing:1px">БЕССМЕРТИЕ · ${s.adminGod ? "ВКЛ" : "ВЫКЛ"}</button><div style="font-size:12px;font-weight:800;letter-spacing:1px;color:#ffd27a">ИГРОКИ В КОМНАТЕ · ${ps.length}</div>${live.join("") || `<div style="font-size:12px;opacity:.6;padding:8px 0">кроме тебя никого</div>`}${off.length ? `<div style="font-size:12px;font-weight:800;letter-spacing:1px;color:#ff8a7a;margin-top:10px">ЗАБАНЕНЫ</div>` + off.join("") : ""}</div>`;
 }
-export default function render(ctx, player) { return deemoji(SKIN + renderHud(ctx, player) + autoRunBadge(player.state ?? {}) + mrSplash(player.state ?? {}, ctx.now()) + mrLegendBanner(ctx, ctx.now()) + adminPanel(ctx, player) + welcome(ctx, player) + devHere(ctx)); } // CONFLICT ZONE: the launch screen rides over everything
+export default function render(ctx, player) { return deemoji(SKIN + renderHud(ctx, player) + autoRunBadge(player.state ?? {}) + mrSplash(player.state ?? {}, ctx.now()) + mrLegendBanner(ctx, ctx.now()) + adminPanel(ctx, player) + launchBoard(ctx, player) + welcome(ctx, player) + devHere(ctx)); } // CONFLICT ZONE: the launch screen rides over everything
 // the creator's diagnostic panel: FPS, frame, draws, triangles, objects, script time
 function fpsPanel(ctx, at) {
   const V = ctx.view ?? {}, f = Math.round(V.fps ?? 0), col = f >= 50 ? "#7ee08a" : f >= 30 ? "#f0d36a" : "#ff7a6a"; // the creator's diagnostic panel (2026-11-29): this screen's own numbers, read once a second by the engine
@@ -716,4 +717,21 @@ function devHere(ctx) {
     <div style="font-size:11px;letter-spacing:4px;color:#9a9a8a">ВНИМАНИЕ</div>
     <div style="font-size:16px;font-weight:900;color:#e8c27a;margin-top:2px;text-shadow:0 2px 0 #000">В ДАННОМ МАТЧЕ С ВАМИ РАЗРАБОТЧИК</div>
     <div style="font-size:24px;font-weight:900;letter-spacing:2px;color:#7fb2e0;text-shadow:0 2px 0 #000">tenebris_1!</div></div>`;
+}
+
+// ЗАПУСК (creator 2026-12-02): the countdown plate in the metro and over every screen; a press on a locked mode answers here
+function launchBoard(ctx, player) {
+  const t = Date.now(); if (t >= LAUNCH.end) return "";
+  const s = player.state ?? {}, place = String(ctx.place.mintedFrom ?? ctx.place.id ?? ""), lobby = place === "lobby", left = launchLeft(t), live = t >= LAUNCH.start;
+  const pulse = live ? 0.55 + 0.45 * Math.max(0, 1 - (left % 1000) / 250) : 0.55, dev = !modesLocked(player, t);
+  const big = lobby ? 34 : 18;
+  let h = `<div style="position:absolute;top:${lobby ? 64 : 10}px;left:50%;transform:translateX(-50%);pointer-events:none;text-align:center;padding:${lobby ? "10px 22px 12px" : "5px 14px 6px"};background:linear-gradient(#1b1e22f0,#0e1013f0);border:1px solid #4a4f56;border-top:2px solid #6a7078;border-radius:3px;box-shadow:0 3px 14px #000c, inset 0 0 0 1px #00000080;font-family:'DejaVu Sans Mono',monospace;min-width:${lobby ? 260 : 150}px">
+    <div style="font:900 ${lobby ? 15 : 10}px sans-serif;letter-spacing:${lobby ? 6 : 3}px;color:#7fb2e0;text-shadow:0 0 8px #2a6ad0">COBALT FIELD</div>
+    <div style="font-weight:900;font-size:${big}px;letter-spacing:3px;color:#e8c27a;text-shadow:0 0 ${6 + 10 * pulse}px rgba(220,120,40,${pulse})">${hms(left)}</div>
+    <div style="font:700 ${lobby ? 12 : 9}px sans-serif;letter-spacing:2px;color:#d8d4c8">${live ? "скоро на ваших экранах..." : "отсчёт начинается..."}</div>
+    ${lobby ? `<div style="margin-top:6px;font:700 10px sans-serif;letter-spacing:2px;color:${dev ? "#4ade80" : "#c0503a"}">${dev ? "РАЗРАБОТЧИК: РЕЖИМЫ ОТКРЫТЫ ДЛЯ ТЕБЯ" : "ВСЕ РЕЖИМЫ ЗАКРЫТЫ ДО ЗАПУСКА"}</div>` : ""}
+  </div>`;
+  const now = ctx.now();
+  if (s.launchLock && now - s.launchLock < 2500) h += `<div style="position:absolute;top:42%;left:50%;transform:translateX(-50%);pointer-events:none;padding:10px 18px;background:#1a0f0ce8;border:1px solid #8a3a28;border-radius:3px;color:#f0c8a0;font:900 14px sans-serif;letter-spacing:2px;white-space:nowrap;opacity:${1 - Math.max(0, (now - s.launchLock - 1800) / 700)}">РЕЖИМ ЗАКРЫТ · ДО ЗАПУСКА ${hms(left)}</div>`;
+  return h;
 }

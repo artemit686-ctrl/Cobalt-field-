@@ -1,4 +1,5 @@
 import { animate } from "builtin/tween";
+import { modesLocked } from "./launch.js"; // ЗАПУСК
 // CONFLICT ZONE (creator's ask, 2026-11-30): the black market, the stash, the raid. Runs on the player's own machine
 // from scripts/fps.js (onInput → mrInput, update → mrTick). Persistent: player.state.mr. In a raid: player.state.raid.
 // mr = { cash, inv: { "armor:3": 1, "helmet:2": 1, "bag:1": 1, "gun:m4": 1 }, loot: { goldbar: 2 }, kit: { armor, helmet, bag, gun }, raids, outs, last }
@@ -172,6 +173,7 @@ const accFree = (mr) => accSlots(mr.kit.armor) - (mr.kit.acc?.length ?? 0);
 function accFit(mr) { const L = [...(mr.kit.acc ?? [])], n = accSlots(mr.kit.armor); if (L.length <= n) return; mr.acc = { ...(mr.acc ?? {}) }; for (const v of L.splice(n)) put(mr.acc, v); mr.kit.acc = L; } // a lighter vest sheds what it can't hold back to the stash
 export const squad = (ctx) => [...(ctx.place.players ?? [])].sort((a, b) => (b.party?.leader ? 1 : 0) - (a.party?.leader ? 1 : 0) || String(a.id).localeCompare(String(b.id))).slice(0, 4);
 function goRaid(ctx, mr, h, ins = null, mm = null) { // mm: { place, followers } from ПОДБОР ИГРОКОВ // В РЕЙД: the loadout goes on you; it comes back only through an exit
+  if (modesLocked(ctx.self)) { ctx.self.state.launchLock = ctx.now(); return; } // ЗАПУСК: no raid till the countdown ends
   const s = ctx.self.state, lent = !mr.kit.gun, kit = { ...mr.kit, gun: mr.kit.gun || "pm" }; // no gun bought: the market lends a ПМ
   ctx.self.session.mr = { going: ctx.now() }; s.raidGo = ctx.now(); // mates in the bunker follow this stamp
   const sup = { ...(mr.sup ?? {}) }; mr.sup = {}; // the supplies go in with you, used or lost there

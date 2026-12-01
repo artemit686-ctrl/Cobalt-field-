@@ -883,7 +883,7 @@ function launchDrone(ctx, now) {
 function goFight(ctx) {
   const s = ctx.self.state, m = g(ctx), sel = s.sel ?? {};
   if (sel.map === "lobby") return goLobby(ctx);
-  if (modesLocked(ctx.self.controller ? ctx.self : ctx.self)) { s.launchLock = ctx.now(); s.menu = false; s.use = false; return; } // ЗАПУСК
+  if (modesLocked(ctx.self)) { s.launchLock = ctx.now(); s.menu = false; s.use = false; return; } // ЗАПУСК
   const map = MAPS[sel.map]?.ready ? sel.map : "main", mode = MODES[sel.mode] ? sel.mode : "tdm3", online = !!sel.online;
   const target = map === "range" ? "range-solo" : online ? map : map + "-solo"; // the range has one shared place, never an online twin
   s.pick = { map, mode, online, at: ctx.now() };
