@@ -1,8 +1,32 @@
-# ТУМАННАЯ ГАВАНЬ (CONFLICT ZONE raid). A copy per Spawn party, solo when alone. Its builder replaces terrain and atmosphere.
+# ТУМАННАЯ ГАВАНЬ (CONFLICT ZONE raid): a foggy cargo port in the blue hour. A copy per Spawn party, solo when alone.
 instance: party
 persistence: ephemeral
 mode: 3d
 gravity: { x: 0, y: -24, z: 0 }
-defaultSpawnPoint: { x: -125, y: { terrain: 0.3 }, z: -110 }
+defaultSpawnPoint: { x: -125, y: { terrain: 0.3 }, z: -120 }
+defaultSpawnRotation: { yaw: 45 }
 worldBounds: { bottom: -30 }
-terrain: { kind: heightmap }
+terrain:
+  kind: heightmap
+  generator: scripts/terrain-gavan.js
+  material: { kind: scripted, script: scripts/ground-material.js }
+  materials:
+    - { albedo: cdn/texture-terrain-wet-dark-asphalt-realistic-albedo.png, id: asphalt, textureScale: 3, tint: oklch(0.55 0.01 240) }
+    - { albedo: cdn/texture-terrain-concrete-quay-slabs-realistic-albedo.png, id: slabs, textureScale: 4, tint: oklch(0.6 0.01 230) }
+    - { albedo: cdn/texture-terrain-rail-ballast-gravel-realistic-albedo.png, id: ballast, textureScale: 2, tint: oklch(0.55 0.015 60) }
+    - { albedo: cdn/texture-terrain-wet-mud-realistic-albedo.png, id: mud, textureScale: 3, tint: oklch(0.42 0.02 70) }
+    - { albedo: cdn/texture-terrain-dry-dead-grass-realistic-albedo.png, id: grass, textureScale: 3, tint: oklch(0.5 0.04 120) }
+  marks:
+    sea: { kind: sea, level: -1.5, reach: { shape: rectangle, width: 700, depth: 200, center: { x: 0, z: 212 } } }
+atmosphere:
+  timeOfDay: 5.5
+  sky: { kind: realistic, model: hosek }
+  clouds: { enabled: true, density: 0.8, speed: 1.5, color: "#59626e", altitude: 380, thickness: 400 }
+  fog: { kind: linear, near: 10, far: 115, color: oklch(0.5 0.03 245) }
+  ambient: { light: { color: "#8ea2c4", intensity: 0.55 } }
+  hemisphere: { sky: "#7d93b8", ground: "#2e2a26", intensity: 0.5 }
+  wind: { direction: 200, speed: 4 }
+  wet: 0.85
+  look:
+    script: scripts/look-ultra.js
+    params: { bloomStrength: 0.35, vignette: 0.3 }
