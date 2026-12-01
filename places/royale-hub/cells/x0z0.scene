@@ -63,13 +63,13 @@ hub-key:
   light: {aimTarget: {x: 0, y: 1, z: 0}, angle: 40.656738366650636, color: 13161727, distance: 9, intensity: 3, kind: spot, penumbra: 0.6}
   rotation: {w: 0.7071067690849304, x: 0, y: 0.7071067690849304, z: 0}
 hub-lamp-0:
-  children: [{feetPosition: {x: 0, y: -0.05, z: 0}, light: {color: "#ffb45a", distance: 8, intensity: 2.6, kind: point}, material: {color: "#ffd9a0", emissive: "#ffb24a", emissiveIntensity: 5}, primitive: {kind: sphere, radius: 0.07}}, {feetPosition: {x: 0, y: 0.22, z: 0}, material: {color: "#111"}, primitive: {height: 0.8, kind: cylinder, radiusBottom: 0.008, radiusTop: 0.008}}]
+  children: [{feetPosition: {x: 0, y: -0.05, z: 0}, light: {color: "#ffb45a", distance: 8, intensity: 1.5, kind: point}, material: {color: "#ffd9a0", emissive: "#ffb24a", emissiveIntensity: 5}, primitive: {kind: sphere, radius: 0.07}}, {feetPosition: {x: 0, y: 0.22, z: 0}, material: {color: "#111"}, primitive: {height: 0.8, kind: cylinder, radiusBottom: 0.008, radiusTop: 0.008}}]
   feetPosition: {x: -1.6, y: 3.1, z: 0.6}
   id: hub-lamp-0
   material: {color: "#2a2a24", metalness: 0.5, roughness: 0.6}
   primitive: {height: 0.22, kind: cone, radius: 0.28}
 hub-lamp-1:
-  children: [{feetPosition: {x: 0, y: -0.05, z: 0}, light: {color: "#ffb45a", distance: 8, intensity: 2.6, kind: point}, material: {color: "#ffd9a0", emissive: "#ffb24a", emissiveIntensity: 5}, primitive: {kind: sphere, radius: 0.07}}, {feetPosition: {x: 0, y: 0.22, z: 0}, material: {color: "#111"}, primitive: {height: 0.8, kind: cylinder, radiusBottom: 0.008, radiusTop: 0.008}}]
+  children: [{feetPosition: {x: 0, y: -0.05, z: 0}, light: {color: "#ffb45a", distance: 8, intensity: 1.5, kind: point}, material: {color: "#ffd9a0", emissive: "#ffb24a", emissiveIntensity: 5}, primitive: {kind: sphere, radius: 0.07}}, {feetPosition: {x: 0, y: 0.22, z: 0}, material: {color: "#111"}, primitive: {height: 0.8, kind: cylinder, radiusBottom: 0.008, radiusTop: 0.008}}]
   feetPosition: {x: 1.8, y: 3.1, z: 0.6}
   id: hub-lamp-1
   material: {color: "#2a2a24", metalness: 0.5, roughness: 0.6}

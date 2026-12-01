@@ -114,7 +114,7 @@ containersSolo:
 
 # the map (scripts/terrain-royale.js keeps every district at y 0): exits, insertions, raider posts
 map:
-  name: СТАРАЯ ЗОНА БЛОКАДЫ
+  name: ГЛУХОЙ КВАРТАЛ
   inserts: [{ x: -130, z: -60 }, { x: 130, z: 40 }, { x: -40, z: 135 }, { x: 40, z: -135 }]
   exits:
     - { id: heli,   name: ВЕРТОЛЁТНАЯ ПЛОЩАДКА, x: 115,  z: -115, r: 7 }
