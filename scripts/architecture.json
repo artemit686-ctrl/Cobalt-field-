@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "basedOnSpecVersion": 1272,
-  "updatedAt": "2026-12-01T07:53:51.952Z",
+  "basedOnSpecVersion": 1296,
+  "updatedAt": "2026-12-01T08:08:09.576Z",
   "summary": "Cobalt Field is a first-person team shooter with a shared metro lobby, shared combat maps, ephemeral solo bot arenas and a firing range. scripts/fps.js owns player combat, weapons and travel; scripts/referee.js and scripts/bots.js run matches, while CONFLICT ZONE adds a party-shared bunker/raid backed by each player's market account and loadout.",
   "scriptPaths": [],
   "places": [
@@ -16,7 +16,7 @@
   ],
   "roots": [
     "world.config.yaml - multiplayer entry at lobby, camera/player templates, arrival behavior, UI theme and configured actions/axes, including prone on z.",
-    "templates/player.js#player - player entry runs locomotion, player input, fps combat and footsteps; declares weapon and bone-attached gear models.",
+    "templates/player.js#player - player entry runs locomotion, player input, fps combat and footsteps; declares weapon and bone-attached gear models, including CZ level-6 gear.",
     "templates/camera.js#camera - camera entry using scripts/camera.js for first-person eye, recoil, lean, death/spectator, raid shoulder and hub-menu framing.",
     "places/<map>/config.yaml and cells/* - map terrain/material/spawn/atmosphere configuration and placed scenes; paired solo copies are separate places.",
     "places/<map>/sim.js adapters - combat maps run scripts/referee.js; train adapters also run scripts/train-sim.js; lobby and range-solo have specialized sims.",
@@ -61,7 +61,7 @@
     "scripts/ui.js metro board actions write player.state.sel; go → fps.js goFight resolves map/mode and crosses to arena; range routes to range-solo.",
     "lobby booth proximity → fps.js sets player.state.nearMR; UI renders mrBooth and sends hub op → fps.js mrInput → royale.js crosses party to royale-hub.",
     "royale-hub UI sends go/menu/leave/seen/invite → fps.js onInput → royale.js; squad reads ctx.place.players/party leader, and hub tick positions up to four players on plinth slots.",
-    "royale-hub mrHub receives lobby entries from scripts/ui.js via ctx.world.players filtered to lobby; call → royale.js emits partyAdd and records mrAsked timestamps; UI filters the displayed cooldown entries older than 10 seconds.",
+    "royale-hub mrHub receives lobby entries from scripts/ui.js via ctx.world.players filtered to lobby; call → royale.js emits partyAdd and records mrAsked timestamps; UI filters displayed cooldown entries older than 10 seconds.",
     "royale.js goRaid writes player.state.raidGo and moves bought supplies into raid.sup; hub peers follow into party-shared royale-solo; raid entry equips kit and starts clocks.",
     "royale.js searches tagged mr-loot objects or dead tagged bots; first open rolls object.state.items from containersSolo in solo raids or regular containers otherwise; mrRaidInput transfers loot to kit/backpack.",
     "CONFLICT ZONE UI → fps.js onInput → royale.js buy/wear/off manages kit/inventory; strip/don moves armor or helmet between worn slots and raid backpack, preserving durability.",
@@ -72,11 +72,11 @@
     "scripts/lib/anims.js - authored idle, walk/back, run/back, sprint, crouch-walk and turn-step clips; humanoid-locomotion selects by fighter speed, movement direction, crouch and turn.",
     "scripts/lib/anims.js proneFor(model) and scripts/humanoid-locomotion.js - prone and crawl clips scale hip drop by rig units for SPETSNAZ (cm), HEAVY (inches) and CZ (metres); locomotion selects crawl from velocity and clears the override when standing.",
     "scripts/humanoid-locomotion.js and scripts/fps.js - shared fighter gait/facing and crouch/prone poses; locomotion returns for tpose and hold outside lobby/hub, except holstered hold allows gait to run.",
-    "scripts/humanoid-locomotion.js - camera-steered turns ease body rotation with speed dependent caps and reduced Spine/Spine1 yaw; fps.js clears a stale turnTo='none' when no emote or bench seat remains so it cannot freeze heading.",
+    "scripts/humanoid-locomotion.js - camera-steered turns ease body rotation with speed dependent caps and reduced Spine/Spine1 yaw; fps.js clears stale turnTo='none' when no emote or bench seat remains so it cannot freeze heading.",
     "scripts/fps.js - Basic Shooter Pack and added SP2 clips drive combat stance; crouch/prone idle/movement, kneel↔prone transitions, hurt reactions and crouch/prone fire use state-specific clips, with forward prone crawl reusing authored clips.",
     "scripts/fps.js and scripts/lib/hold.js - one weapon-id family maps standard and CONFLICT ZONE guns to first-person rigs, third-person hand/back placements and skins; M4A4 and AWP use static models without embedded animations.",
     "scripts/fps.js - swap reach animation trades carried guns at its shoulder-reach midpoint; holster puts gun on back and relaxes arms, while firing/aim/reload draws it; local FP arms/gun hide with holstered state.",
-    "scripts/lib/royale-ui.js - per-level armor, helmet and backpack renders (levels 1–6) are selected by gear category and level; levels 4/5 use refreshed icons, fallback icons remain for other gear, and icons.js maps rendered emoji."
+    "scripts/lib/royale-ui.js and templates/player.js - per-level armor, helmet and backpack appearance; levels 4/5 use skinned refits, level 6 CZ vest/helmet and raid bag use skin attachments, and royale-ui.js supplies gear images."
   ],
   "probableOrphans": [
     "scripts/twin-demo.js - no template, place config, sim or placed entity reference found; its demo callbacks are present but it is not connected in the tree.",
@@ -86,12 +86,12 @@
     "world.assets/ab/~2fcdn~2fvalue.a3c8154a21af8d7d4b7134c25df7a8d69b782dd7abff562d51899f9cf146cbe9.mp4.yaml - uploaded video asset twin8; no code or place reference found."
   ],
   "migrationNotes": [
-    "scripts/lib/body.js selects by ctx.place.mintedFrom ?? ctx.place.id: playerBody uses HEAVY for lobby players, CZ only in royale-hub/royale-solo, otherwise bodyFor; bots still use bodyFor, which keeps SPETSNAZ in lobby and Royale places and HEAVY elsewhere.",
-    "templates/player.js level 4/5 gear ids a4h/a4v/a4b and a5h/a5v/a5b use skinned attachments to bend with the CZ rig; a5pL/a5pR were removed. Preserve the skin attachment and matching asset/rig relationship.",
-    "The generic raid backpack remains the separate bone-attached id bag; do not conflate it with level-specific a4b/a5b pack appearance.",
+    "scripts/lib/body.js selects by ctx.place.mintedFrom ?? ctx.place.id: playerBody uses HEAVY for lobby players, CZ only in royale-hub/royale-solo, otherwise bodyFor; bots still use bodyFor, which keeps SPETSNAZ in lobby and Royale places.",
+    "templates/player.js level 4/5 gear ids a4h/a4v/a4b and a5h/a5v/a5b use skinned attachments to bend with the CZ rig; preserve the skin attachment and matching asset/rig relationship.",
+    "templates/player.js level-6 ids a6h, a6-Spine2 and bag are skinned on the CZ rig; the vest and raid bag are separate refitted assets, with the bag attached at Spine2. art/armor6/fit6.py and bag6.py are their refit sources.",
+    "The generic raid backpack remains a distinct bone-skinned id bag (model now refit against the CZ rig); do not conflate it with level-specific a4b/a5b pack appearance.",
     "Weapon ids stay m4 and ksvk despite displayed names M4A4 and АВП; shop.yml, extras.js WNAME, HUD labels, model tables in fps.js and hold.js must agree.",
-    "CONFLICT ZONE profile is player.state.mr; active run is player.state.raid and temporary session state is player.session.mr. gun2 occupies the second raid slot but shares stash key gun:<weapon>; keep market account separate from referee place state.",
-    "scripts/lib/anims.js proneFor selects hip-drop units by model id: spetsnaz cm 82, heavy-ct inches 32.3, CZ metres 0.82. Clear anim.prone when standing; per-item raid survival uses R.soloKeep. fps.js also removes stale turnTo='none' after emotes/bench state ends."
+    "CONFLICT ZONE profile is player.state.mr; active run is player.state.raid and temporary session state is player.session.mr. aim pitch is capped at 45; fps.js maps look pitch to Spine01 (55%) and Spine02 (35%), suppressing both while running, while hold.js AIM sets limits."
   ],
-  "basedOnManifest": "7af8c98717b8bc99e0baa1d242525f221ba385228c57785aa19a16e8842c1412"
+  "basedOnManifest": "15b8bbd2f4dcc10bc530c9be0dd28cbb91a326e2486b1ba73db62f34c3301baf"
 }
