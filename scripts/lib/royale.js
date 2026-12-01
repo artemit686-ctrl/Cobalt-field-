@@ -528,8 +528,14 @@ function finish(ctx, ok, why, h) { // the end of a raid: an exit keeps it all, a
   h.goHub(); // back to the bunker: the result banner waits there
 }
 function abandon(ctx, why) { // left the zone some other way (☰, a reload): the gear stays in the zone
-  const s = ctx.self.state, mr = { ...mrState(s) };
-  mr.last = { ok: false, why, value: raidValue(s.raid?.bag), n: s.raid?.bag?.length ?? 0 };
+  const s = ctx.self.state, mr = { ...mrState(s) }, raid = s.raid;
+  let saved = null;
+  if (raid && !raid.mp) { // соло: a crash or reload is no worse than a death: each thing survives with soloKeep's chance
+    mr.inv = { ...mr.inv }; mr.loot = { ...mr.loot }; const P = R.soloKeep ?? 0.5, keep = () => ctx.random() < P; saved = [];
+    for (const t of raid.bag ?? []) if (keep()) { if (t.k && R.items[t.k]?.ticket) mr.gold = (mr.gold ?? 0) + 1; else if (t.k) put(mr.loot, t.k); else put(mr.inv, key(t.g, t.g === "gun" ? t.w : t.lvl)); saved.push(t); }
+    for (const g of SLOTS) { const v = raid.kit?.[g]; if (!v || (g === "gun" && raid.lent)) continue; if (keep()) { put(mr.inv, key(g, v)); saved.push(g === "gun" || g === "gun2" ? { g: "gun", w: v } : { g, lvl: v }); } }
+  }
+  mr.last = { ok: false, why, value: raidValue(s.raid?.bag), n: s.raid?.bag?.length ?? 0, items: saved ? saved.slice(0, 24) : [], saved: saved ? saved.length : null };
   s.mr = mr; s.raid = null; s.mrArmor = null; s.mrHelmet = null; s.nearLoot = null; s.nades = {}; s.nadeSel = null;
 }
 
