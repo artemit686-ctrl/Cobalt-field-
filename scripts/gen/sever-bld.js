@@ -56,7 +56,6 @@ function block(ctx, p, solid) {
     for (let i = 0; i < n; i++) { const c = a0 + (i + 0.5) * (L / n); if (ds.some((q) => Math.abs(q.at - c) < 1.6)) continue; o.push({ a0: c - 0.7, a1: c + 0.7, y0: y + 1.05, y1: y + 2.45, win: true }); }
     return o;
   };
-  const dado = solid || !mid ? null : (axis, dd, s0, s1, ya, yb, inner) => {};
   // floor slabs, plinth skirt
   tex(CONC); col("oklch(0.72 0.01 240)");
   box(ctx, -W, 0, -D, W, F0, D);
@@ -246,7 +245,6 @@ function hangar(ctx, solid) {
   col("oklch(0.35 0.03 40)"); if (!solid) { ctx.metalness(0.6); for (const x of [-7.8, -2.6, 2.6, 7.6]) box(ctx, x, F0, mz, x + 0.2, my - 0.2, mz + 0.2); ctx.metalness(null); }
   box(ctx, -8, my, mz, 8, my + 1.0, mz + 0.06);
   const n = 18, run = 4.9;
-  if (solid) hex(ctx, (i, j, k) => [-8 + i * 0.0 - 1.2 * k + 0, j ? F0 + i * (my - F0) + 0.02 : 0, mz - run + i * run]).valueOf;
   if (solid) hex(ctx, (i, j, k) => [k ? -8.0 : -9.3, j ? F0 + i * (my - F0) + 0.02 : 0, mz - run + i * run]);
   else { tex(CONC); col("oklch(0.6 0.01 240)"); for (let i = 0; i < n; i++) box(ctx, -9.3, i * (my - F0) / n, mz - run + i * run / n, -8.0, F0 + (i + 1) * (my - F0) / n, mz - run + (i + 1) * run / n); }
   if (solid) return;
