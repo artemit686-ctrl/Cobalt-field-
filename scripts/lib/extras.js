@@ -5,7 +5,7 @@ import { M4_MODEL, SNIPER_TP, AK_TP, PISTOL_TP, LONG_TP } from "./hold.js";
 
 // ---- ДРОП ОРУЖИЯ: a dead soldier's gun lies where he fell for 20 s; walk up and press ДЕЙСТВИЕ (E) ----
 export const WNAME = { m4: "M4A4", ak74: "АК-74М", mp5: "MP5", saiga: "САЙГА-12", pm: "ПМ", glock: "GLOCK 17", sniper: "СНАЙПЕРКА", pkm: "ПКМ", obrez: "ОБРЕЗ", ksvk: "АВП", val: "ВАЛ", aps: "СТЕЧКИН", bizon: "БИЗОН", svd: "СВД" };
-const TP = (w) => (w === "sniper" ? SNIPER_TP : w === "ak74" ? AK_TP : PISTOL_TP[w] ?? LONG_TP[w] ?? M4_MODEL);
+export const TP = (w) => (w === "sniper" ? SNIPER_TP : w === "ak74" ? AK_TP : PISTOL_TP[w] ?? LONG_TP[w] ?? M4_MODEL);
 export const statsOf = (w) => (w === "sniper" || w === "ksvk" ? C[w] : C[w] && w !== "m4" ? { ...C, ...C[w] } : C);
 export const DROP_REACH = 1.8; // her pick
 export function dropWeapon(ctx, pos, w, mag, reserve) {

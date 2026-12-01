@@ -4,6 +4,7 @@ import { animate } from "builtin/tween";
 // mr = { cash, inv: { "armor:3": 1, "helmet:2": 1, "bag:1": 1, "gun:m4": 1 }, loot: { goldbar: 2 }, kit: { armor, helmet, bag, gun }, raids, outs, last }
 // raid = { at, slots, bag: [{ k } | { g: "armor"|"helmet"|"bag"|"gun", lvl?, w? }], kit, open: id|null }
 import R from "./data/royale.yml";
+import { dropSpec } from "./drop-models.js";
 import Z_SEVER from "./data/zones/sever.yml";
 import Z_GAVAN from "./data/zones/gavan.yml";
 import Z_NERPA from "./data/zones/nerpa.yml";
@@ -179,7 +180,7 @@ function nearLoot(ctx) { // the nearest thing to search: a container or a fallen
   const pick = [c, b].filter(Boolean).sort((a, z) => Math.hypot(a.feetPosition.x - f.x, a.feetPosition.z - f.z) - Math.hypot(z.feetPosition.x - f.x, z.feetPosition.z - f.z))[0];
   if (!pick) return null;
   const kind = pick.tags?.includes("bot") ? "raider" : pick.state?.kind ?? "crate";
-  return { id: pick.id, kind, name: R.containers[kind]?.name ?? "Ящик" };
+  return { id: pick.id, kind, name: pick.state?.name ?? R.containers[kind]?.name ?? "Ящик" };
 }
 
 export function mrRaidInput(ctx, d, h) {
@@ -202,16 +203,16 @@ export function mrRaidInput(ctx, d, h) {
       if (t.g === "armor") s.mrArmor = { lvl: t.lvl, dur: R.armor[t.lvl].dur };
       if (t.g === "helmet") s.mrHelmet = { lvl: t.lvl, dur: R.helmet[t.lvl].dur };
       if (t.g === "bag") rd.slots = R.bag[t.lvl].cap + accPlus(rd.kit, "slots");
-      o.state.items = items; s.raid = rd; me(ctx, SND.wear, 0.7); return;
+      o.state.items = items; if (o.state.kind === "drop" && !items.length) { rd.open = null; ctx.destroy(o.id); } s.raid = rd; me(ctx, SND.wear, 0.7); return;
     }
     if (op === "wear" && t.g === "gun") { // В РУКИ: a free second slot takes it; else the gun in your hands goes into the box
       items.splice(d.i, 1);
       const sl = !rd.kit.gun2 && !rd.lent ? "gun2" : s.weapon === rd.kit.gun2 ? "gun2" : "gun";
       if (rd.kit[sl] && !(sl === "gun" && rd.lent)) items.push({ g: "gun", w: rd.kit[sl] });
-      rd.kit = { ...rd.kit, [sl]: t.w }; if (sl === "gun") rd.lent = false; o.state.items = items; s.raid = rd; h.arm(t.w); return;
+      rd.kit = { ...rd.kit, [sl]: t.w }; if (sl === "gun") rd.lent = false; o.state.items = items; if (o.state.kind === "drop" && !items.length) { rd.open = null; ctx.destroy(o.id); } s.raid = rd; h.arm(t.w); return;
     }
     if (bagW(rd.bag) + wOf(t) > rd.slots) { me(ctx, SND.deny, 0.6); s.mrFull = ctx.now(); return; }
-    items.splice(d.i, 1); rd.bag.push(t); o.state.items = items; s.raid = rd; me(ctx, SND.take, 0.7, 0.95 + ctx.random() * 0.1); return;
+    items.splice(d.i, 1); rd.bag.push(t); o.state.items = items; if (o.state.kind === "drop" && !items.length) { rd.open = null; ctx.destroy(o.id); } s.raid = rd; me(ctx, SND.take, 0.7, 0.95 + ctx.random() * 0.1); return;
   }
   if (op === "strip") { // СНЯТЬ в рейде (creator 2026-12-01): броня или шлем с себя в рюкзак, прочность едет с ней
     const g = d.g; if (g !== "armor" && g !== "helmet") return;
@@ -230,7 +231,7 @@ export function mrRaidInput(ctx, d, h) {
     if (t.g === "armor") s.mrArmor = on; else s.mrHelmet = on;
     s.raid = rd; me(ctx, SND.wear, 0.7); return;
   }
-  if (op === "drop") { rd.bag.splice(d.i, 1); s.raid = rd; return; }
+  if (op === "drop") { const t = rd.bag[d.i]; if (!t) return; rd.bag.splice(d.i, 1); s.raid = rd; try { ctx.spawn(dropSpec(ctx, t, ctx.self.feetPosition)); } catch (e) { ctx.log("drop model", e?.message); } me(ctx, SND.take, 0.6, 0.75); return; } // lies on the ground as its model (creator 2026-12-01)
   if (op === "heal") {
     if (s.hp >= h.maxHp) return;
     if ((rd.meds ?? 0) > 0) rd.meds -= 1; // the bought ones first
