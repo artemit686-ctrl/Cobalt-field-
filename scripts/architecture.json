@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "basedOnSpecVersion": 1255,
-  "updatedAt": "2026-12-01T06:49:58.700Z",
-  "summary": "Cobalt Field is a first-person team shooter built around a shared metro lobby, shared combat maps, ephemeral solo bot arenas and a firing range. scripts/fps.js owns player combat, weapon presentation, travel and progression; scripts/referee.js and scripts/bots.js run matches, while CONFLICT ZONE adds a party-shared bunker/raid backed by each player's persistent market account and loadout.",
+  "basedOnSpecVersion": 1267,
+  "updatedAt": "2026-12-01T07:39:34.693Z",
+  "summary": "Cobalt Field is a first-person team shooter built around a shared metro lobby, shared combat maps, ephemeral solo bot arenas and a firing range. scripts/fps.js owns player combat, weapon presentation, travel and progression; scripts/referee.js and scripts/bots.js run matches, while CONFLICT ZONE adds a party-shared bunker/raid backed by each player's market account and loadout.",
   "scriptPaths": [],
   "places": [
     "places/main/ and places/main-solo/ (КОМПАУНД) - stormy walled compound with buildings and cover across cells/*; solo is ephemeral.",
@@ -12,16 +12,16 @@
     "places/train/ and places/train-solo/ (ПОЕЗД) - six-car train, platform and tunnel across cells/*; train sim runs alongside referee.",
     "places/range-solo/ (СТРЕЛЬБИЩЕ) - firing range with target lines, dynamic props and local duel scoreboard; terrain uses scripts/terrain-range.js.",
     "places/lobby/ - shared Cobalt metro; platforms, trains, board, benches, tir and CONFLICT ZONE booth span cells/*; sim.js owns trains, boarding and weekly/tir records.",
-    "places/royale-hub/ and places/royale-solo/ (СТАРАЯ ЗОНА БЛОКАДЫ) - party instances for bunker menu/plinth and raid districts, loot, raiders and exits across cells/*; hub cell has searchable props and key display."
+    "places/royale-hub/ and places/royale-solo/ (СТАРАЯ ЗОНА БЛОКАДЫ) - ephemeral party instances for bunker menu/plinth and raid districts, loot, raiders and exits across cells/*; hub holds searchable props/key display."
   ],
   "roots": [
     "world.config.yaml - multiplayer entry at lobby, camera/player templates, arrival behavior, UI theme and configured actions/axes, including prone on z.",
-    "templates/player.js#player - player entry runs locomotion, player input, fps combat and footsteps; declares weapon and bone-attached armor/backpack models, including level 4/5 gear.",
+    "templates/player.js#player - player entry runs locomotion, player input, fps combat and footsteps; declares weapon and bone-attached gear models, including skinned level 4/5 pieces.",
     "templates/camera.js#camera - camera entry using scripts/camera.js for first-person eye, recoil, lean, death/spectator, raid shoulder and hub-menu framing.",
     "places/<map>/config.yaml and cells/* - map terrain/material/spawn/atmosphere configuration and placed scenes; paired solo copies are separate places.",
     "places/<map>/sim.js adapters - combat maps run scripts/referee.js; train adapters also run scripts/train-sim.js; lobby and range-solo have specialized sims.",
     "scripts/ui.js and scripts/lib/royale-ui.js - metro/combat and CONFLICT ZONE HUD/menu presentation; ui.js post-processes rendered HTML icons.",
-    "art/cz-soldier/build.py and art/armor45/build.py - Blender source builders for the skinned CONFLICT ZONE fighter and level 4/5 armor, helmets, pads and bags used by player attachments.",
+    "art/cz-soldier/build.py and art/armor45/fit.py - Blender source/build and fitting tools for the CZ fighter and skinned level 4/5 gear attachments.",
     "scripts/fps.js SP animation set - body combat clips drive movement stance, crouch/prone and weapon actions; metro and Royale hub keep separate unarmed/menu poses."
   ],
   "shared": [
@@ -32,7 +32,7 @@
     "scripts/lib/extras.js - weapon names/stats/drop helpers, daily tasks, destructible cover/props and lobby knife tuning shared by combat and UI.",
     "scripts/lib/hold.js, ragdoll.js and armor.js - weapon alignment/hand reach/stances and third-person gun models, death impulse/reset, standard and Royale damage mitigation.",
     "scripts/lib/fx.js, skins.js and ranks.js - combat effects/sounds, weapon skin transforms and XP/rank helpers shared by fps.js and UI.",
-    "scripts/lib/icons.js - ATLAS, ic and deemoji provide a shared 10x7 painted icon atlas; scripts/ui.js uses deemoji on final HUD/CONFLICT ZONE HTML."
+    "scripts/lib/icons.js - ATLAS, ic and deemoji shared icon atlas; scripts/ui.js uses deemoji on final HUD/CONFLICT ZONE HTML."
   ],
   "notableExports": [
     "scripts/fps.js - exports ears, npcReply, onSpawn, onInput, update; scripts/bots.js - exports decided, update; scripts/referee.js - exports cadence, tick.",
@@ -45,7 +45,7 @@
     "scripts/lib/icons.js - exports ATLAS, ic, deemoji; scripts/humanoid-locomotion.js - exports sit, onInput, update; scripts/twin-demo.js - exports onSpawn, update."
   ],
   "ownership": [
-    "scripts/fps.js - player combat, weapons/ammo, movement/actions, travel and progression; owns player.state.holstered and swap timing, /backgun, level-specific visible armor attachments, and local self.model by place unless s.benchModel is set.",
+    "scripts/fps.js - player combat, weapons/ammo, movement/actions, travel and progression; owns player.state.holstered and swap timing, /backgun, gear visibility and local self.model by place unless s.benchModel is set.",
     "scripts/lib/body.js - canonical model identifiers and avatar selection: lobby and Royale hub/raid players use CZ via playerBody; bodyFor retains SPETSNAZ for those places and HEAVY elsewhere, with bots using their existing selection.",
     "scripts/lib/royale.js - player.state.mr account and player.state.raid run/loadout/backpack/exit progress; coordinates hub/raid transitions, party follow stamp, squad slots, searches, raid completion and trade records.",
     "scripts/referee.js - place.state match/round phase, teams, bot seats, bomb, feed and match flow; in Royale mode solo red seats are raiders.",
@@ -66,17 +66,17 @@
     "royale.js searches tagged mr-loot objects or dead tagged bots; first open rolls object.state.items from containersSolo in solo raids or regular containers otherwise; mrRaidInput transfers loot to kit/backpack.",
     "CONFLICT ZONE UI → fps.js onInput → royale.js buy/wear/off manages kit/inventory; strip/don moves armor or helmet between worn slots and raid backpack, preserving durability.",
     "royale.js finish returns unspent ammo, grenades and meds on evacuation; solo death independently rolls each carried/found item and remaining supply for retention by R.soloKeep (0.5); multiplayer death retains none.",
-    "CONFLICT ZONE UI actions update hub mr.kit or raid kit/mrArmor/mrHelmet → fps.js reads worn armor, helmet and bag levels to toggle matching templates/player.js attachments; level 4/5 each use their own models."
+    "CONFLICT ZONE UI actions update hub mr.kit or raid kit/mrArmor/mrHelmet → fps.js reads worn armor, helmet and bag levels to toggle templates/player.js attachments; royale-ui.js uses per-level gear images."
   ],
   "behaviorFamilies": [
     "scripts/lib/anims.js - authored idle, walk/back, run/back, sprint, crouch-walk and turn-step clips; humanoid-locomotion selects by fighter speed, movement direction, crouch and turn.",
     "scripts/lib/anims.js proneFor(model) and scripts/humanoid-locomotion.js - prone and crawl clips scale hip drop by rig units for SPETSNAZ (cm), HEAVY (inches) and CZ (metres); locomotion selects crawl from velocity and clears the override when standing.",
     "scripts/humanoid-locomotion.js and scripts/fps.js - shared fighter gait/facing and crouch/prone poses; locomotion returns for tpose and hold outside lobby/hub, except holstered hold allows gait to run.",
     "scripts/humanoid-locomotion.js - camera-steered turns ease body rotation with speed dependent caps and reduced Spine/Spine1 yaw; idle turn-step activation ignores small twists.",
-    "scripts/fps.js - Basic Shooter Pack and added SP2 clips drive combat stance; crouch/prone idle/movement, kneel↔prone transitions, hurt reactions and crouch/prone fire use state-specific clips, with forward prone crawl reusing the authored crawl.",
-    "scripts/fps.js and scripts/lib/hold.js - one weapon-id family maps standard and CONFLICT ZONE guns to first-person rigs, third-person hand/back placements and skins; M4A4 and AWP use new static models without embedded animations.",
+    "scripts/fps.js - Basic Shooter Pack and added SP2 clips drive combat stance; crouch/prone idle/movement, kneel↔prone transitions, hurt reactions and crouch/prone fire use state-specific clips, with forward prone crawl reusing authored clips.",
+    "scripts/fps.js and scripts/lib/hold.js - one weapon-id family maps standard and CONFLICT ZONE guns to first-person rigs, third-person hand/back placements and skins; M4A4 and AWP use static models without embedded animations.",
     "scripts/fps.js - swap reach animation trades carried guns at its shoulder-reach midpoint; holster puts gun on back and relaxes arms, while firing/aim/reload draws it; local FP arms/gun hide with holstered state.",
-    "scripts/lib/royale-ui.js - per-level armor, helmet and backpack renders (levels 1–6) are selected by gear category and level; fallback icons remain for other gear; icons.js maps emoji in rendered UI."
+    "scripts/lib/royale-ui.js - per-level armor, helmet and backpack renders (levels 1–6) are selected by gear category and level; levels 4/5 use refreshed icons, fallback icons remain for other gear, and icons.js maps rendered emoji."
   ],
   "probableOrphans": [
     "scripts/twin-demo.js - no template, place config, sim or placed entity reference found; its demo callbacks are present but it is not connected in the tree.",
@@ -87,11 +87,11 @@
   ],
   "migrationNotes": [
     "scripts/lib/body.js selects by ctx.place.mintedFrom ?? ctx.place.id: bodyFor keeps SPETSNAZ only in lobby and Royale places and HEAVY elsewhere; playerBody substitutes the CZ model only in royale-hub/royale-solo. Bots still rely on bodyFor.",
-    "templates/player.js attachment bones, scripts/lib/hold.js GUN_BONE/GUN_AT, fps.js hand fitting and /backgun placement depend on each soldier skeleton and weapon offsets; keep bones and per-body placements synchronized.",
-    "Level 4/5 head, vest, arm-pad and bag models are toggled by ids a4h/a4v/a4b and a5h/a5v/a5pL/a5pR/a5b; attachments use Head, Spine2 and arm bones. Preserve offsets and keep level-specific bags separate from the generic raid bag.",
+    "templates/player.js level 4/5 gear ids a4h/a4v/a4b and a5h/a5v/a5b use skinned attachments to bend with the CZ rig; a5pL/a5pR were removed. Preserve the skin attachment and the matching asset/rig relationship.",
+    "The generic raid backpack remains the separate bone-attached id bag; do not conflate it with level-specific a4b/a5b pack appearance.",
     "Weapon ids stay m4 and ksvk despite displayed names M4A4 and АВП; shop.yml, extras.js WNAME, HUD labels, model tables in fps.js and hold.js must agree.",
-    "CONFLICT ZONE profile is player.state.mr; active run is player.state.raid and temporary session state is player.session.mr. gun2 occupies the second raid slot but shares stash key gun:<weapon>; keep market account separate from referee place state.",
-    "scripts/lib/anims.js proneFor selects hip-drop units by model id: spetsnaz cm 82, heavy-ct inches 32.3, CZ metres 0.82. Keep the CZ asset id recognizable to the selector and clear anim.prone when standing; per-item raid survival uses R.soloKeep, separately from multiplayer wipe."
+    "CONFLICT ZONE profile is player.state.mr; active run is player.state.raid and temporary session state is player.session.mr. gun2 occupies the second raid slot but shares stash key gun:<weapon>; keep market account separate from referee player state.",
+    "scripts/lib/anims.js proneFor selects hip-drop units by model id: spetsnaz cm 82, heavy-ct inches 32.3, CZ metres 0.82. Keep the CZ asset id recognizable and clear anim.prone when standing; per-item raid survival uses R.soloKeep."
   ],
-  "basedOnManifest": "1d15bdb597f4928d4abc3718c927a106c47743a8f0b7bcf1f8da9448209d129e"
+  "basedOnManifest": "fe339e5108b9f4584fb3faadbc9ed3be7e1046e9586ef42ece62201013e070cc"
 }
