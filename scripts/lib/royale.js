@@ -200,7 +200,7 @@ function roll(ctx, kind) { // a container's contents, rolled once
     if (ctx.random() < 0.8 || C.meds) out.push({ k: pool[Math.floor(ctx.random() * pool.length)] });
   }
   if (C.meds) out.push({ k: "meds" });
-  if (kind === "scorpion") { if (ctx.random() < (R.scorpion?.tailChance ?? 0)) out.push({ k: "t_tail" }); if (ctx.random() < (R.scorpion?.ticketChance ?? 0)) out.push({ k: "gticket" }); } // the boss's own: its tail, the golden ticket
+  if (kind === "scorpion") { if (ctx.random() < (R.scorpion?.tailChance ?? 0)) out.push({ k: "t_tail" }); if (ctx.self.state?.forceTicket || ctx.random() < (R.scorpion?.ticketChance ?? 0)) { out.push({ k: "gticket" }); if (ctx.self.state?.forceTicket) ctx.self.state.forceTicket = false; } } // the boss's own: its tail, the golden ticket
   if (ctx.random() < (R.trophyChance?.[kind] ?? 0)) { const ts = Object.keys(R.items).filter((k) => R.items[k].trophy && !R.items[k].odds && !R.items[k].boss), rare = Object.keys(R.items).find((k) => R.items[k].odds && !R.items[k].boss && ctx.random() < R.items[k].odds); out.push({ k: rare ?? ts[Math.floor(ctx.random() * ts.length)] }); } // РЕДКИЙ ТРОФЕЙ (creator 2026-12-01): sold, it goes into the cabinet
   if (ctx.random() < (C.gear ?? 0)) { const g = ["armor", "helmet", "bag"][Math.floor(ctx.random() * 3)], lvl = 1 + Math.floor(Math.pow(ctx.random(), 1.8) * (kind === "weaponbox" || kind === "core" || kind === "airdrop" ? 6 : 4)); out.push({ g, lvl }); }
   if (ctx.random() < (C.gun ?? 0)) { const ws = Object.keys(R.guns); out.push({ g: "gun", w: ws[Math.floor(Math.pow(ctx.random(), 1.4) * ws.length)] }); }
@@ -404,6 +404,7 @@ function planBoss(ctx, zone) {
     primitive: { kind: "scripted", script: "scripts/gen/scorpion.js" }, physics: { body: "kinematic", collider: "box" },
     behavior: "scripts/scorpion.js", state: { hp: B.hp, max: B.hp, home: { x, z } } });
   ctx.place.state.boss = { on: true, x, z, at: ctx.now() };
+  if (ctx.self.state.forceBoss) ctx.self.state.forceBoss = false; // a creator's one-shot test: spent on this raid
   ctx.emit("playSound", { clip: AD_WARN, volume: 0.7, pitch: 0.8 }, { audience: { place: ctx.place.id } });
 }
 function planDrop(ctx, zone, now) {
