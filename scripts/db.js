@@ -7,4 +7,6 @@ export async function migrate(sql) {
   await sql`CREATE INDEX IF NOT EXISTS cz_runs_day ON cz_runs (day)`;
   await sql`CREATE INDEX IF NOT EXISTS cz_runs_wk ON cz_runs (wk)`;
   await sql`CREATE INDEX IF NOT EXISTS cz_runs_user ON cz_runs (user_id)`;
+  // АДМИН-ПАНЕЛЬ (creator 2026-12-01 «админ панель через которую я смогу выдавать баны игрокам»): one row per banned player, kept across rooms
+  await sql`CREATE TABLE IF NOT EXISTS bans (user_id TEXT PRIMARY KEY, name TEXT, at TEXT)`;
 }

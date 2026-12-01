@@ -964,8 +964,28 @@ function pullLook(m, d0, to, k) { // the eye's recoil channel (camera.js adds cl
   m.climbX = (m.climbX ?? 0) + Math.atan2(Math.sin(y1 - y0), Math.cos(y1 - y0)) * k; m.climb = (m.climb ?? 0) + (p1 - p0) * k;
 }
 
+const OWNER = "pa_9de45b835f50d39793df38dc9b01b2e4"; // АДМИН-ПАНЕЛЬ (creator 2026-12-01): the world's creator alone opens it
+const uidOf = (ctx) => ctx.self.userId ?? (ctx.world.players ?? []).find((p) => p.id === ctx.self.id)?.userId;
+function loadBans(ctx) { ctx.sql`SELECT user_id, name FROM bans ORDER BY at DESC LIMIT 50`.then((r) => { ctx.self.state.adminBans = (r?.rows ?? []).map((b) => ({ u: b.user_id, n: b.name })); }).catch(() => {}); }
+function adminInput(ctx, d) {
+  const s = ctx.self.state; if (uidOf(ctx) !== OWNER) return;
+  if (d.open != null) { s.adminOpen = !!d.open; if (s.adminOpen) loadBans(ctx); return; }
+  const row = (ctx.world.players ?? []).find((p) => p.userId === (d.ban ?? d.unban));
+  if (d.ban && d.ban !== OWNER) {
+    const name = row?.displayName ?? d.name ?? "игрок";
+    ctx.sql`INSERT OR REPLACE INTO bans (user_id, name, at) VALUES (${d.ban}, ${name}, ${new Date().toISOString()})`.then(() => loadBans(ctx)).catch(() => {});
+    if (row) row.state.banned = true; // lands on that player in any place of this room: their game stops at once
+    ctx.notifyDm?.(`админ-панель: создатель забанил ${name} (${d.ban}). закрепи баном spawn`, { wake: true });
+  } else if (d.unban) {
+    ctx.sql`DELETE FROM bans WHERE user_id = ${d.unban}`.then(() => loadBans(ctx)).catch(() => {});
+    if (row) row.state.banned = false;
+    ctx.notifyDm?.(`админ-панель: создатель разбанил ${d.unban}. сними бан spawn`, { wake: true });
+  }
+}
 export function onSpawn(ctx) {
   const s = ctx.self.state;
+  if (uidOf(ctx) !== OWNER) ctx.sql`SELECT 1 AS b FROM bans WHERE user_id = @caller`.then((r) => { const b = !!r?.rows?.length; if (!!s.banned !== b) s.banned = b; }).catch(() => {});
+  else if (s.banned) s.banned = false;
   s.hp ??= C.hp; s.weapon ??= "m4"; s.mag ??= stats(s).mag; s.reserve ??= stats(s).reserve; s.deaths ??= 0;
   s.turnTo = "camera";
   // the creator alone wears the fox (her ask, 2026-11-29: «надень на меня … только на меня»); everyone else stays the spetsnaz
@@ -1077,6 +1097,8 @@ function runCmd(ctx, raw) {
 }
 export function onInput(ctx, input) {
   const s = ctx.self.state, m = g(ctx), a = input.axes, now = ctx.now(), P = ctx.place.state;
+  if (input.pressed.admin) adminInput(ctx, input.actionData?.admin ?? {});
+  if (s.banned) return; // забанен создателем: the game answers no press
   m.mvZ = a.moveZ ?? 0; // ХОД ЗАДОМ: the stick's lower half backs up (read by the turn below)
   const yaw = Math.atan2(a.aimYawSin ?? 0, a.aimYawCos ?? 1), pitch = (a.aimPitchN ?? 0) * 1.2;
   if (m.lastYaw != null) { const dy = Math.atan2(Math.sin(yaw - m.lastYaw), Math.cos(yaw - m.lastYaw)); m.pullX = Math.max(-0.05, Math.min(0.05, m.pullX + dy * 0.9)); m.pullY = Math.max(-0.04, Math.min(0.04, m.pullY - (pitch - m.lastPitch) * 0.7)); }
@@ -1467,6 +1489,7 @@ function strike(ctx, s, m, W, ray, dir, ign, sniper, now, first, pass = null) {
 export function update(ctx, dt) {
   const s = ctx.self.state, m = g(ctx), now = ctx.now(), P = ctx.place.state;
   if (!ctx.self.isLocal) return;
+  if (s.banned) { const v = ctx.self.velocity; if (v && (v.x || v.z)) ctx.self.velocity = { x: 0, y: v.y + ctx.place.gravity.y * dt, z: 0 }; return; }
   if (typeof s.film === "string") { // СЪЁМКА: Savi's body as a chase camera 3 m behind a player, its own rifle out of the shot (only ever set on her body)
     const t = ctx.getObject(s.film); for (const id of [m.gunId, m.armT, m.armId, m.armsId]) { const o = id && ctx.getObject(id); if (o && o.visible !== false) o.visible = false; }
     if (t) { const f = t.worldFeetPosition ?? t.feetPosition, yaw = (t.rotation?.yaw ?? 0) * Math.PI / 180, bx = f.x + Math.sin(yaw) * 3.2, bz = f.z + Math.cos(yaw) * 3.2, me = ctx.self.feetPosition, k = Math.min(1, dt * 4);

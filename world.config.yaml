@@ -82,6 +82,9 @@ inputs:
     pick:
       touch:
         button: false
+    admin:
+      touch:
+        button: false
     console:
       keys:
         - "`"
