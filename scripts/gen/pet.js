@@ -105,7 +105,7 @@ export function geometry(ctx) {
   ball(ctx, add(tip, [0, -S.sr * 0.55, S.snout * 0.35]), [S.sr * 0.7, S.sr * 0.35, S.snout * 0.45], n, () => S.acc); // jaw
   ctx.roughness(0.35); ball(ctx, add(tip, [0, S.sr * 0.28, -S.sr * 0.08]), [S.sr * 0.42, S.sr * 0.3, S.sr * 0.25], Math.min(n, 8), () => BLACK);
   for (const sx of [-1, 1]) {
-    const e = add(hc, [sx * H * 0.5, H * 0.18, -H * 0.72]);
+    const e = add(hc, [sx * H * 0.47, H * 0.18, -H * 0.84]);
     ball(ctx, e, [H * 0.15, H * 0.16, H * 0.1], Math.min(n, 8), () => (S.stripes === BLACK ? "oklch(0.62 0.13 85)" : "oklch(0.2 0.03 50)"));
     ball(ctx, add(e, [sx * H * 0.01, 0, -H * 0.075]), [H * 0.07, H * 0.11, H * 0.04], 6, () => BLACK);
     if (lod < 4) ball(ctx, add(e, [sx * H * 0.03, H * 0.06, -H * 0.1]), [H * 0.03, H * 0.03, H * 0.02], 4, () => "oklch(0.98 0 0)");
