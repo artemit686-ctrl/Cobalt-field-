@@ -54,7 +54,7 @@ const VOICE = { puppy: "cdn/moodboard-realistic-gritty/sfx-small-puppy-happy-yip
   tiger: "cdn/moodboard-realistic-gritty/sfx-tiger-short-rumbling-roar.mp3", lion: "cdn/moodboard-realistic-gritty/sfx-lion-short-deep-roar.mp3", bear: "cdn/moodboard-realistic-gritty/sfx-bear-low-grunting-growl.mp3" };
 // РЫК С ЭФФЕКТАМИ (creator 2026-12-01 «он будет рычать с эффектами»): a cone of hot breath and ripples out of the mouth, a ring of dust off the floor
 const ROAR_FX = `fx
-pop wave burst=4 every=.18 life=.7 v=%dir|0,0,-1*(3.5*%s|1) size=.25*%s|1 col=<1,.95,.85> a=.35>0 sz=$size*(1>5) r=sprite(soft-disc,add)
+pop wave burst=3 life=.45..0.9 v=%dir|0,0,-1*(3.5*%s|1) size=.25*%s|1 col=<1,.95,.85> a=.35>0 sz=$size*(1>5) r=sprite(soft-disc,add)
 pop breath burst=26..34 life=.5..0.9 v=%dir|0,0,-1*(2.2..3.4)*%s|1+cone(28)*(.4..1)*%s|1 size=.08..0.16 acc=drag(2.4)+buoy(.4) col=<.92,.9,.86> a=0>.35:.4>.6:.2>0 sz=$size*%s|1*(.6>2.6) rot=spin(.4) r=sprite(smoke-puff,alpha)
 pop dust burst=30 on=arc(.5*%s|1,6.283,.15) life=.7..1.3 v=radial(1.6..2.6)*%s|1+up(.2..0.5) size=.12..0.24 acc=drag(1.8)+buoy(.2) col=<.55,.5,.45> a=0>.3:.35>.7:.15>0 sz=$size*%s|1*(.7>2.2) rot=spin(.2) r=sprite(smoke-puff,alpha)`;
 const VOICED = { roar: 1, bow: 1, jump: 0.5, stand: 1, pounce: 0.6, sit: 0.3, groom: 0.2 };
