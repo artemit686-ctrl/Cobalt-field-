@@ -143,8 +143,8 @@ for loc, e in [((0.6, 1.2, 1.5), 300), ((0.4, -1.2, 0.8), 150), ((-1.5, 0.3, 0.5
     bpy.ops.object.light_add(type="AREA", location=loc); L = bpy.context.object; L.data.energy = e; L.data.size = 1.5
     L.rotation_euler = (Vector((0, 0.25, 0)) - Vector(loc)).to_track_quat("-Z", "Y").to_euler()
 bpy.ops.object.camera_add(location=(1.9, 0.27, 0.03)); cam = bpy.context.object; sc.camera = cam
-cam.rotation_euler = (Vector((0, 0.27, 0.0)) - cam.location).to_track_quat("-Z", "Z").to_euler(); cam.data.lens = 60
+cam.rotation_euler = (Vector((0, 0.27, 0.0)) - cam.location).to_track_quat("-Z", "Y").to_euler(); cam.data.lens = 50
 import sys
 sc.render.filepath = "/tmp/mk14_proof.png"; bpy.ops.render.render(write_still=True)
-cam.location = (-1.9, 0.27, 0.03); cam.rotation_euler = (Vector((0, 0.27, 0.0)) - cam.location).to_track_quat("-Z", "Z").to_euler()
+cam.location = (-1.9, 0.27, 0.03); cam.rotation_euler = (Vector((0, 0.27, 0.0)) - cam.location).to_track_quat("-Z", "Y").to_euler()
 sc.render.filepath = "/tmp/mk14_proof_l.png"; bpy.ops.render.render(write_still=True)
