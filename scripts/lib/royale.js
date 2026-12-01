@@ -373,6 +373,7 @@ function callHeli(ctx, ex, secs) {
   animate(ctx, id, { "feetPosition.x": lx, "feetPosition.z": lz }, { duration: secs * 0.6, easing: "easeOutCubic" });
   animate(ctx, id, { "feetPosition.y": gy }, { duration: secs * 0.92, easing: "easeOutQuad" });
   me(ctx, SND.exit, 0.9);
+  ctx.place.state.rally = { x: ex.x, z: ex.z, until: ctx.now() + (secs + 15) * 1000, why: "heli" }; // ЭВАКУАЦИЯ ПОД ОГНЁМ: the rotor is heard across the zone, raiders come for it
 }
 // АИРДРОП (creator 2026-12-01 «аирдроп на всех картах этого режима»): once a raid a transport crosses the zone and a crate
 // comes down on a parachute at an open spot, red smoke on landing. place.state.drop = { at, x, z, phase: wait|plane|fall|landed }.
@@ -431,6 +432,7 @@ function dropTick(ctx, now) {
     ctx.emit("fx", { position: { x: D.x, y: gy + 0.2, z: D.z }, script: AD_DUST }, { audience: { place: ctx.place.id } });
     ctx.emit("playSound", { clip: AD_LAND, position: { x: D.x, y: gy, z: D.z }, volume: 1, maxDistance: 160 }, { audience: { place: ctx.place.id } });
     ctx.place.state.drop = { ...D, phase: "landed" };
+    ctx.place.state.rally = { x: D.x, z: D.z, until: now + 180000, why: "drop" }; // РЕЙДЕРЫ ИДУТ К АИРДРОПУ: three minutes of a fight over the crate
   }
 }
 function leftovers(s, raid) { // what's still unspent: whole magazines, grenades, the bought meds

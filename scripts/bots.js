@@ -108,8 +108,13 @@ function pickGoal(ctx, bot, m, plan, target) {
 // CONFLICT ZONE: a raider keeps to his post and wanders a little round it; seen or heard a fight, he plays it like any soldier
 // (creator 2026-11-30: «далеко по карте в своих точках, стояли бы на месте, при виде игрока стреляли, сложными не делай»):
 // he stands on his post and never walks off it; seeing you, he turns and shoots from where he stands
+// СБОР (creator 2026-12-01 «делай всё»): a landed airdrop or a helicopter coming down pulls the raiders within RALLY_R off their posts;
+// they gather round it (each his own spot on a ring) and fight there until the call runs out, then walk home
+const RALLY_R = 150, RALLY_RING = 9; // her picks
 function raidGoal(ctx, bot, m, target, now) {
   const post = seat(mapOf(ctx), bot.state.team, bot.state.slot ?? 0);
+  const R = ctx.place.state.rally;
+  if (R && now < R.until && Math.hypot(post.x - R.x, post.z - R.z) < RALLY_R) { const a = (bot.state.slot ?? 0) * 2.39996; return { x: R.x + Math.cos(a) * RALLY_RING, z: R.z + Math.sin(a) * RALLY_RING }; }
   return { x: post.x, z: post.z };
 }
 function all0(ctx) { return ctx.query({ tags: ["bot"], center: { x: 0, y: 0, z: 0 }, radius: 600, select: "ids" }).length; }
