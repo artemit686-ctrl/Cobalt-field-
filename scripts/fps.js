@@ -568,7 +568,10 @@ const MENU_ANIMS = [
   { w: 1, clip: "cdn/clip-angry.glb", sec: 3 },
   { w: 1, clip: "cdn/clip-slide-hip-hop-dance-loop.glb", loop: true, sec: 6 },
 ];
-const stats = (s) => (s.weapon === "sniper" ? C.sniper : C[s.weapon] && s.weapon !== "m4" ? { ...C, ...C[s.weapon] } : C);
+const stats0 = (s) => (s.weapon === "sniper" ? C.sniper : C[s.weapon] && s.weapon !== "m4" ? { ...C, ...C[s.weapon] } : C);
+const gunVar = (s, w = s.weapon) => (s.raid || s.hub) ? s.mr?.wearGun?.[w] ?? null : null; // МЕГАОРУЖИЕ: КОБРА / СТАЛЬНОЙ ФРОНТ, CONFLICT ZONE only
+const gunVS = (s) => (s.raid ? ROYALE.gunStats?.[gunVar(s)] ?? null : null);
+const stats = (s) => { const b = stats0(s), v = gunVS(s); if (!v) return b; return { ...b, dmg: b.dmg * (v.dmg ?? 1), headDmg: (b.headDmg ?? b.dmg) * (v.dmg ?? 1) * (v.head ?? 1), reloadMs: (b.reloadMs ?? C.reloadMs) * (v.reload ?? 1) }; };
 function stashAmmo(s) { s.ammo = { ...(s.ammo ?? {}), [s.weapon ?? "m4"]: { mag: s.mag, reserve: s.reserve } }; }
 function fullAmmo(s) { s.ammo = {}; for (const w of ORDER) { const W = w === "m4" ? C : C[w]; s.ammo[w] = { mag: W.mag, reserve: W.reserve }; } const a = s.ammo[s.weapon ?? "m4"]; s.mag = a.mag; s.reserve = a.reserve; }
 function swapWeapon(ctx) {
@@ -1240,7 +1243,7 @@ export function onInput(ctx, input) {
   // recoil: a punch the eye recovers from (up and to a side), plus a small climb the look keeps.
   // the side drifts: it leans one way for a few shots, then the other, never a straight line up
   const AT = s.att?.[s.weapon] ?? {};
-  const k = (m.ads > 0.5 ? 0.55 : 1) * (sniper ? 4.5 : 1) * (AT.grip ? 0.7 : 1);
+  const k = (m.ads > 0.5 ? 0.55 : 1) * (sniper ? 4.5 : 1) * (AT.grip ? 0.7 : 1) * (gunVS(s)?.recoil ?? 1);
   m.drift = Math.max(-1, Math.min(1, (m.drift ?? 0) * 0.85 + (ctx.random() - 0.5) * 0.9));
   m.recP = (m.recP ?? 0) + 0.013 * k; m.recY = (m.recY ?? 0) + (m.drift * 0.0105 + (ctx.random() - 0.5) * 0.0045) * k; // creator: stronger kick on every gun (was 0.0085 / 0.007)
   m.climb = (m.climb ?? 0) + 0.0028 * k; m.climbX = (m.climbX ?? 0) + m.drift * 0.0018 * k; // was 0.0018 / 0.0012
@@ -1749,7 +1752,7 @@ export function update(ctx, dt) {
     return;
   } else if (m.lobbyHands) { if (m.knifeId && ctx.getObject(m.knifeId)) ctx.destroy(m.knifeId); m.knifeId = null; m.lobbyHands = false; ctx.self.bones = holdBones(ctx.self.id, { Spine1: { visibleInFirstPerson: false }, "mixamorig:Spine1": { visibleInFirstPerson: false }, Spine01: { visibleInFirstPerson: false } }, ctx.self.state.weapon); const tp = ctx.getObject(ctx.self.id + "/gun"); if (tp) tp.visible = true; }
   // the rifle others see on my body follows the weapon in my hands
-  const skin = s.skins?.[s.weapon] ?? null, tpKey = s.weapon + "|" + skin + "|" + GUN_FIT; // GUN_FIT: a new fit re-dresses a body already carrying the gun
+  const gvar = gunVar(s), skin = (gvar && gvar !== "base" ? gvar : null) ?? s.skins?.[s.weapon] ?? null, tpKey = s.weapon + "|" + skin + "|" + GUN_FIT; // GUN_FIT: a new fit re-dresses a body already carrying the gun
   if (m.tpWeapon !== tpKey && ctx.getObject(ctx.self.id + "/gun")) { m.tpWeapon = tpKey; m.gripKey = null; showWeapon(ctx, ctx.self.id, s.weapon, skin); }
   // ЗА СПИНОЙ (creator 2026-11-30, PUBG reference): the next long gun you would swap to rides slung across the back, muzzle down to the right
   { const list = ladder(ctx) ? [] : carried(ctx);
@@ -1831,7 +1834,7 @@ export function update(ctx, dt) {
   if (!s.dead && !s.downed && s.raid?.kit && isRaid(ctx)) { // ВЕС: armour and a full pack slow him (royale.yml weight)
     const W = ROYALE.weight ?? {}, k = s.raid.kit, fill = Math.min(1, bagW(s.raid.bag) / Math.max(1, s.raid.slots ?? 1));
     const SW = s.mr?.wearSkin ?? {}, sw = (g) => ROYALE.skinStats?.[SW[g + ":" + k[g]]]?.weight ?? 1; // ВИДЫ: кобра легче, стальной фронт тяжелее
-    const mul = Math.max(W.min ?? 0.7, 1 - (k.armor ?? 0) * (W.armorPerLvl ?? 0) * sw("armor") - (k.helmet ?? 0) * (W.helmetPerLvl ?? 0) * sw("helmet") - fill * (W.bagFull ?? 0) * sw("bag"));
+    const mul = Math.max(W.min ?? 0.7, 1 - (k.armor ?? 0) * (W.armorPerLvl ?? 0) * sw("armor") - (k.helmet ?? 0) * (W.helmetPerLvl ?? 0) * sw("helmet") - fill * (W.bagFull ?? 0) * sw("bag") - [k.gun, k.gun2].filter(Boolean).reduce((a, w) => a + (W.gunPer ?? 0) * (ROYALE.gunStats?.[s.mr?.wearGun?.[w]]?.weight ?? 1), 0));
     m.weightMul = mul; if (mul < 0.999) { const v = ctx.self.velocity; ctx.self.velocity = { x: v.x * mul, y: v.y, z: v.z * mul }; } }
   // РАДИАЦИЯ (creator 2026-12-01 «добавишь зоны с радиацией… механику которая наносит урон»): zones/<zone>.yml rad spots; dose eases
   // from 0 at the rim to dps at the centre, stepped 4× a second; the vest's свинцовая пластина (royale.yml acc radImmune) shuts it out
