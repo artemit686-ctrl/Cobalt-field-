@@ -223,6 +223,10 @@ function nearLoot(ctx) { // the nearest thing to search: a container or a fallen
   return { id: pick.id, kind, name: pick.state?.name ?? R.containers[kind]?.name ?? "Ящик" };
 }
 
+const GOLD_SPARK = `fx
+pop spark burst=40..60 life=.8..1.6 v=up(1.5..3)+sdir()*(.6..1.4) size=.03..0.06 acc=grav()*.35+drag(1.2) sz=$size*(1>.6:.8>0) col=hdr(5,3.6,1.2)>hdr(2.4,1.2,.3) a=1>.7:1>0 r=sprite(ember,add,velocity,.02)
+pop glow burst=1 life=1.2 sz=1.4*(.6>1.2) col=hdr(2.5,1.8,.6) a=.8>0 r=sprite(soft-disc,add)
+pop lamp burst=1 life=1.4 g=1>0 r=light(<1,.8,.35>,$g*12,6)`;
 export function mrRaidInput(ctx, d, h) {
   const s = ctx.self.state, raid = s.raid; if (!raid || s.dead) return;
   const op = d?.op, rd = { ...raid, bag: [...raid.bag] };
@@ -230,6 +234,12 @@ export function mrRaidInput(ctx, d, h) {
     const n = s.nearLoot; if (!n) return;
     const o = ctx.getObject(n.id); if (!o) return;
     if (!Array.isArray(o.state.items)) o.state.items = roll(ctx, n.kind);
+    if (!o.state.glowed && o.state.items.some((t) => t.k && (R.items[t.k]?.trophy || R.items[t.k]?.ticket))) { // РЕДКАЯ НАХОДКА: a gold glow and sparks off the box the moment it opens (creator 2026-12-01 «давай»)
+      o.state.glowed = true; const at = o.worldFeetPosition ?? o.feetPosition;
+      ctx.emit("highlightSet", { target: o.id, color: "#ffc94a", style: "glow", duration: 6, intensity: 1.6 }, { audience: { player: ctx.self.id } });
+      ctx.emit("fx", { position: { x: at.x, y: at.y + 0.6, z: at.z }, script: GOLD_SPARK }, { audience: { player: ctx.self.id } });
+      ctx.emit("playSound", { clip: "cdn/moodboard-realistic-gritty/sfx-rare-treasure-found-golden-shimmer-fanfare.mp3", position: at, volume: 0.7 }, { audience: { player: ctx.self.id } });
+    }
     if ((n.kind === "airdrop" || n.kind === "scorpion") && !(rd.opened ?? []).includes(n.kind)) rd.opened = [...(rd.opened ?? []), n.kind];
     if (n.kind === "scorpion") rd.boss = true; // КОНТРАКТ «уничтожь скорпиона»: whoever stood over the wreck
     rd.open = n.id; rd.openAt = ctx.now(); s.raid = rd; me(ctx, SND.open, 0.8, 0.9 + ctx.random() * 0.2); return;
