@@ -1,0 +1,65 @@
+# РЮКЗАК на костюме ур.6 (creator 2026-12-01 «рюкзак тоже поправь»): the pack set on his Spine2 as the template did,
+# then slid back until its front rests on the refit suit's back (art/armor6/fit6.py), skinned to Spine2.
+import bpy, os
+import numpy as np
+from mathutils import Vector, Matrix
+from mathutils.bvhtree import BVHTree
+OUT = "/workspace/armor6fit"
+bpy.ops.wm.read_factory_settings(use_empty=True)
+bpy.ops.import_scene.gltf(filepath="/workspace/czsoldier/cz_soldier.glb")
+for o in list(bpy.context.scene.objects):
+    if o.name.startswith("Icosphere"): bpy.data.objects.remove(o)
+rig = next(o for o in bpy.context.scene.objects if o.type == "ARMATURE")
+CHAR = [o for o in bpy.context.scene.objects if o.type == "MESH"]
+def imp(f):
+    before = set(bpy.data.objects); bpy.ops.import_scene.gltf(filepath=f)
+    new = [o for o in bpy.data.objects if o not in before]
+    for o in new:
+        if o.type != "MESH": continue
+        o.data.transform(o.matrix_world) if o.parent is None else None
+    return [o for o in new if o.type == "MESH"], [o for o in new if o.type != "MESH"]
+sm, sx = imp(OUT + "/a6_suit.glb")
+for o in sx:
+    if o.type == "ARMATURE": o.hide_render = True
+dg = bpy.context.evaluated_depsgraph_get()
+SV = []
+for o in sm:
+    e = o.evaluated_get(dg); SV += [(o.matrix_world @ v.co)[:] for v in e.data.vertices]
+SV = np.array(SV); print("SUIT", SV.min(0).round(3), SV.max(0).round(3))
+bm, bx = imp(OUT + "/bag_src.glb")
+for o in bx: bpy.data.objects.remove(o)
+for o in bm:
+    mw = o.matrix_world.copy(); o.parent = None; o.matrix_world = mw
+bpy.ops.object.select_all(action="DESELECT")
+for o in bm: o.select_set(True)
+bpy.context.view_layer.objects.active = bm[0]
+if len(bm) > 1: bpy.ops.object.join()
+G = bpy.context.view_layer.objects.active; G.name = "a6_bag"
+G.data.transform(G.matrix_world); G.matrix_world = Matrix()
+B = rig.matrix_world @ rig.data.bones["Spine2"].matrix_local
+C = Matrix(((1, 0, 0, 0), (0, 0, 1, 0), (0, -1, 0, 0), (0, 0, 0, 1)))
+G.data.transform(B @ Matrix.Translation((0, -.30, -.13)) @ C)
+V = np.array([v.co[:] for v in G.data.vertices]); print("BAG0", V.min(0).round(3), V.max(0).round(3))
+# his back is +Y. find the suit's back surface over the bag's height and width, rest the pack 1 cm behind it
+z0, z1 = V[:, 2].min(), V[:, 2].max(); xm = np.abs(V[:, 0]).max()
+band = SV[(SV[:, 2] > z0) & (SV[:, 2] < z1) & (np.abs(SV[:, 0]) < xm)]
+back = band[:, 1].max() if len(band) else SV[:, 1].max()
+dy = (back + .01) - V[:, 1].min()
+# keep the pack's top under his shoulders/helmet: no higher than suit shoulder line
+G.data.transform(Matrix.Translation((0, dy, 0)))
+print("BAG shift cm", round(dy * 100, 1), "back", round(back, 3))
+G.vertex_groups.new(name="Spine2").add(list(range(len(G.data.vertices))), 1.0, "REPLACE")
+G.parent = rig; G.matrix_parent_inverse = rig.matrix_world.inverted(); G.modifiers.new("skin", "ARMATURE").object = rig
+for x in bpy.context.view_layer.objects: x.select_set(False)
+G.select_set(True); rig.select_set(True); bpy.context.view_layer.objects.active = rig
+bpy.ops.export_scene.gltf(filepath=OUT + "/a6_bag_fit.glb", use_selection=True, export_format="GLB", export_skins=True, export_animations=False,
+                          export_apply=False, export_yup=True, export_image_format="JPEG", export_jpeg_quality=85, export_morph=False)
+sc = bpy.context.scene; sc.render.engine = "CYCLES"; sc.cycles.samples = 10; sc.render.resolution_x = 520; sc.render.resolution_y = 800
+w = bpy.data.worlds.new("w"); sc.world = w; w.use_nodes = True; w.node_tree.nodes["Background"].inputs[1].default_value = .5
+for loc, e in (((2, -3, 3), 500), ((-2, 3, 2.5), 400), ((3, 2, 1.5), 200)):
+    bpy.ops.object.light_add(type="AREA", location=loc); L = bpy.context.object; L.data.energy = e; L.data.size = 2
+    L.rotation_euler = (Vector((0, 0, 1.2)) - Vector(loc)).to_track_quat("-Z", "Y").to_euler()
+for v, loc in (("back", (-1.0, 3.0, 1.4)), ("side", (3.1, .3, 1.4))):
+    bpy.ops.object.camera_add(location=loc); c = bpy.context.object; c.data.lens = 42
+    c.rotation_euler = (Vector((0, 0, 1.0)) - Vector(loc)).to_track_quat("-Z", "Y").to_euler(); sc.camera = c
+    sc.render.filepath = f"{OUT}/bag_{v}.png"; bpy.ops.render.render(write_still=True)
