@@ -320,7 +320,7 @@ function card(sel, mr) {
   const lvl = g === "sup" ? 2 : (g === "gun" || g === "gun2") ? (row.price > 40000 ? 6 : row.price > 20000 ? 5 : row.price > 9000 ? 4 : row.price > 3000 ? 3 : 2) : +v, col = tierCol(lvl), poor = mr.cash < row.price;
   const have = g === "sup" ? mr.sup?.[v] ?? 0 : (mr.inv?.[`${g}:${v}`] ?? 0) + (mr.kit?.[g] === v ? 1 : 0);
   const bar = (t, x) => `<div style="display:flex;align-items:center;gap:6px;font-size:10px;color:${DIM}"><div style="width:70px">${t}</div><div style="flex:1;height:5px;background:#2a261e"><div style="width:${Math.round(Math.min(1, x) * 100)}%;height:100%;background:${col}"></div></div></div>`;
-  const stats = g === "sup" ? `<div style="font-size:11px;color:${DIM}">${row.note}</div>` : g === "armor" || g === "helmet" ? bar("защита", row.soak / 0.7) + bar("прочность", row.dur / 350) : g === "bag" ? bar("вместимость", row.slots / 20) : bar("цена", row.price / 60000);
+  const stats = g === "sup" ? `<div style="font-size:11px;color:${DIM}">${row.note}</div>` : g === "armor" || g === "helmet" ? bar("защита", row.soak / 0.7) + bar("прочность", row.dur / 350) : g === "bag" ? bar("вместимость", row.cap / 20) : bar("цена", row.price / 60000);
   return `<div style="background:#0d0c0ae8;border:1px solid ${col};border-top:4px solid ${col};border-radius:3px;padding:8px;display:flex;flex-direction:column;gap:5px">
     <div style="font-size:10px;letter-spacing:3px;color:${col}">${g === "sup" ? "РАСХОДНИК" : (g === "gun" || g === "gun2") ? "ОРУЖИЕ" : "УРОВЕНЬ " + lvl}</div>
     <div style="display:flex;justify-content:center;background:radial-gradient(${col}33,transparent 70%)">${g === "sup" ? supPic(v, 84) : gearPic(g, 84, v)}</div>
