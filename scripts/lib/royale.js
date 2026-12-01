@@ -158,7 +158,7 @@ function ctrOf(ctx, mr) { const day = ctx.world.date; if (mr.ctr?.day !== day) m
 export function ctrBump(ctx, mr, kind, n = 1, extra = {}) { const C = ctrOf(ctx, mr); for (const c of contractsFor(C.day)) { if (c.kind !== kind || C.got?.[c.id]) continue; if (c.zone && c.zone !== extra.zone) continue; if (c.k && c.k !== extra.k) continue; if (c.what && c.what !== extra.what) continue;
   C.p[c.id] = kind === "haul" ? Math.max(C.p[c.id] ?? 0, n) : (C.p[c.id] ?? 0) + n; } }
 const SQUAD_X = [0, -1.6, 1.6, -3.2]; // the bunker plinth: leader in the middle, mates beside (her pick)
-export const wOf = (t) => (t?.k ? R.wt?.item ?? 10 : R.wt?.[t?.g === "gun2" ? "gun" : t?.g] ?? 10); // ВЕС одной вещи
+export const wOf = (t) => (t?.k && R.items?.[t.k]?.ticket ? 0 : t?.k ? R.wt?.item ?? 10 : R.wt?.[t?.g === "gun2" ? "gun" : t?.g] ?? 10); // ВЕС одной вещи
 export const bagW = (bag) => (bag ?? []).reduce((n, t) => n + wOf(t), 0);
 export const accSlots = (lvl) => R.acc?.slots?.[lvl] ?? 0;
 export const accPlus = (kit, f) => (kit?.acc ?? []).reduce((n, v) => n + (R.acc?.items?.[v]?.[f] ?? 0), 0); // a sum over the mounted accessories
