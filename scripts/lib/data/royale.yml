@@ -5,6 +5,7 @@ startCash: 120000       # МЕТРО-КЭШ a new player begins with
 tutorialVideo: "/cdn/value.9105385643e3acfbfeeec38b2543e9bf8f12d0e415e36bcffbb4b50c23749878.mp4"   # ОБУЧЕНИЕ: 2 мин, голос создателя (XTTS по его записи), субтитры, 2026-12-01
 raidSec: 900            # 15 minutes, then the zone closes on whoever is left
 exitSec: 8              # stand in an exit this long
+heliSec: 20             # her pick: a helicopter exit holds you 20 s while it comes down (creator 2026-12-01 «идея норм»)
 exitOpenSec: 120        # exits open two minutes into the raid
 soloKeep: 0.5            # соло-рейд, смерть: каждая вещь (снаряжение, найденное, расходники) остаётся с этим шансом (creator 2026-12-01, число её); в мультиплеере теряется всё
 raiders: 12             # bots in the solo raid

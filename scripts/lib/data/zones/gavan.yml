@@ -8,7 +8,7 @@ open: true
 inserts: [{ x: -130, z: -130 }, { x: -130, z: 100 }, { x: 130, z: 80 }, { x: 0, z: -138 }]
 exits:
   - { id: boat,  name: КАТЕР У ПИРСА,   x: 1,    z: 136,  r: 6 }
-  - { id: rail,  name: ТОВАРНЫЙ СОСТАВ, x: -108, z: -20,  r: 7 }
+  - { id: rail,  name: ТОВАРНЫЙ СОСТАВ, x: -108, z: -20,  r: 7, heli: true }
   - { id: crane, name: БАШНЯ КРАНА,     x: 114,  z: -108, r: 6 }
 raiders:
   - { x: -23, z: 21 }

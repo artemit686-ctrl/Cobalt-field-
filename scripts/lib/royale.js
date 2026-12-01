@@ -1,3 +1,4 @@
+import { animate } from "builtin/tween";
 // CONFLICT ZONE (creator's ask, 2026-11-30): the black market, the stash, the raid. Runs on the player's own machine
 // from scripts/fps.js (onInput → mrInput, update → mrTick). Persistent: player.state.mr. In a raid: player.state.raid.
 // mr = { cash, inv: { "armor:3": 1, "helmet:2": 1, "bag:1": 1, "gun:m4": 1 }, loot: { goldbar: 2 }, kit: { armor, helmet, bag, gun }, raids, outs, last }
@@ -289,13 +290,34 @@ export function mrTick(ctx, now, h) {
   const f = ctx.self.feetPosition, open = now >= raid.opens;
   const ex = open ? zoneOf(raid.zone).exits.find((e) => Math.hypot(f.x - e.x, f.z - e.z) < e.r) : null;
   if (ex) {
-    const p = Math.min(1, (raid.exitP ?? 0) + 0.25 / R.exitSec);
-    if (Math.floor(p * R.exitSec) !== Math.floor((raid.exitP ?? 0) * R.exitSec)) me(ctx, SND.tick, 0.5, 1 + p * 0.5);
+    const secs = ex.heli ? (R.heliSec ?? 20) : R.exitSec;
+    if (ex.heli && !raid.exitP) callHeli(ctx, ex, secs);
+    const p = Math.min(1, (raid.exitP ?? 0) + 0.25 / secs);
+    if (Math.floor(p * secs) !== Math.floor((raid.exitP ?? 0) * secs)) me(ctx, SND.tick, 0.5, 1 + p * 0.5);
     if (p >= 1) return finish(ctx, true, ex.name, h);
     s.raid = { ...s.raid, exitP: Math.round(p * 1000) / 1000, exitAt: ex.id };
   } else if (raid.exitP) s.raid = { ...s.raid, exitP: 0, exitAt: null };
 }
 
+// ВЕРТОЛЁТ (creator 2026-12-01 «идея норм»): stepping into a heli exit calls it in; it drops from the sky beside the circle over the countdown,
+// rotor beating, and sits there a while after. One per exit per room copy: a second caller rides the one already coming.
+const HELI_SND = "cdn/moodboard-realistic-gritty/sfx-military-transport-helicopter-rotor-loop-heavy-close.mp3";
+function callHeli(ctx, ex, secs) {
+  const id = `heli-${ex.id}`; if (ctx.getObject(id)) return;
+  const lx = ex.x + ex.r + 7, lz = ex.z, gy = ctx.place.terrain?.heightAt?.(lx, lz) ?? 0;
+  ctx.spawn(id, { tags: ["heli"], lifetime: secs + 25, feetPosition: { x: lx + 40, y: gy + 60, z: lz - 30 }, rotation: { yaw: 90 },
+    primitive: { kind: "scripted", script: "scripts/gen/heli.js", params: { kind: "body" } }, physics: "none",
+    audio: { clip: HELI_SND, loop: true, gain: 1, spatial: true, maxDistance: 400 },
+    children: [
+      { id: "rotor", feetPosition: { x: 0, y: 3.8, z: -0.6 }, primitive: { kind: "scripted", script: "scripts/gen/heli.js", params: { kind: "rotor" } } },
+      { id: "tail", feetPosition: { x: 0.3, y: 3.2, z: 9.3 }, rotation: { yaw: 90 }, primitive: { kind: "scripted", script: "scripts/gen/heli.js", params: { kind: "tail" } } },
+    ] });
+  animate(ctx, `${id}/rotor`, { "rotation.yaw": [0, 360] }, { duration: 0.25, loop: true, easing: "linear" });
+  animate(ctx, `${id}/tail`, { "rotation.pitch": [0, 360] }, { duration: 0.12, loop: true, easing: "linear" });
+  animate(ctx, id, { "feetPosition.x": lx, "feetPosition.z": lz }, { duration: secs * 0.6, easing: "easeOutCubic" });
+  animate(ctx, id, { "feetPosition.y": gy }, { duration: secs * 0.92, easing: "easeOutQuad" });
+  me(ctx, SND.exit, 0.9);
+}
 function leftovers(s, raid) { // what's still unspent: whole magazines, grenades, the bought meds
   const size = raid.magSize || 30; let rounds = 0;
   for (const [w, a] of Object.entries(s.ammo ?? {})) if (w !== s.weapon) rounds += (a?.mag ?? 0) + (a?.reserve ?? 0);

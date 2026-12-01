@@ -8,7 +8,7 @@ open: true
 inserts: [{ x: -127, z: -104 }, { x: 133, z: -17 }, { x: -125, z: 55 }, { x: -31, z: -125 }]
 exits:
   - { id: lighthouse, name: МАЯК,            x: 118, z: 121, r: 7 }
-  - { id: road,       name: ДОРОГА НА БОЛОТА, x: -128, z: -58, r: 7 }
+  - { id: road,       name: ДОРОГА НА БОЛОТА, x: -128, z: -58, r: 7, heli: true }
   - { id: bridge,     name: СТАРЫЙ МОСТ,     x: 20, z: -122, r: 6 }
 raiders:
   - { x: 0, z: -12 }     # завод: цех, центр
