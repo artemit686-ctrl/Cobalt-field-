@@ -40,12 +40,30 @@ bag:
   5: { name: Рюкзак ур.5, slots: 26, price: 350000 }
   6: { name: Рюкзак ур.6, slots: 32, price: 525000 }
 pockets: 4
-# АКСЕССУАРЫ К БРОНЕЖИЛЕТУ (creator 2026-12-01 «на 6 ур. три аксессуара, на 5 ур. два, на 4 ур. один, на остальные невозможно»;
-# «свинцовая пластина: урон от радиации невозможно получать»). The rest wait for the creator's names and powers.
+# ПОЛОМКА (creator 2026-12-01 «механику поломки снаряжения, которое нужно чинить в главном меню за метровалюту»):
+# durability carries between raids; a repair costs this share of the item's price for a full fix (her pick)
+repair: 0.3
 acc:
+# АКСЕССУАРЫ К БРОНЕЖИЛЕТУ (creator 2026-12-01: slots «на 6 ур. три, на 5 ур. два, на 4 ур. один»; names, powers and prices are the creator's,
+# best → worst 112990, 83990, 50760, 25345, 10990; свинцовая пластина 300к). One of a kind per vest (her pick): two steel plates don't stack.
   slots: { 4: 1, 5: 2, 6: 3 }
   items:
-    lead: { name: Свинцовая пластина, icon: "☢", price: 150000, note: "радиация не наносит урона", radImmune: true }   # price: her pick
+    lead: { name: Свинцовая пластина, kind: lead, grade: 5, icon: "☢", price: 300000, note: "радиация не наносит урона", radImmune: true }   # creator: 300к
+    steel5: { name: "Стальная пластина (высшего качества)", kind: steel, grade: 5, icon: "🛡", price: 112990, soak: 0.05, note: "+5% к поглощаемому урону" }
+    steel4: { name: "Стальная пластина (улучшенная)", kind: steel, grade: 4, icon: "🛡", price: 83990, soak: 0.04, note: "+4% к поглощаемому урону" }
+    steel3: { name: "Стальная пластина (целая)", kind: steel, grade: 3, icon: "🛡", price: 50760, soak: 0.03, note: "+3% к поглощаемому урону" }
+    steel2: { name: "Стальная пластина (отремонтированная)", kind: steel, grade: 2, icon: "🛡", price: 25345, soak: 0.02, note: "+2% к поглощаемому урону" }
+    steel1: { name: "Стальная пластина (повреждённая)", kind: steel, grade: 1, icon: "🛡", price: 10990, soak: 0.01, note: "+1% к поглощаемому урону" }
+    strap5: { name: "Нейлоновый ремень (высшего качества)", kind: strap, grade: 5, icon: "🎗", price: 112990, wear: 0.25, note: "−25% к износу брони" }
+    strap4: { name: "Нейлоновый ремень (улучшенная)", kind: strap, grade: 4, icon: "🎗", price: 83990, wear: 0.20, note: "−20% к износу брони" }
+    strap3: { name: "Нейлоновый ремень (целая)", kind: strap, grade: 3, icon: "🎗", price: 50760, wear: 0.15, note: "−15% к износу брони" }
+    strap2: { name: "Нейлоновый ремень (отремонтированная)", kind: strap, grade: 2, icon: "🎗", price: 25345, wear: 0.10, note: "−10% к износу брони" }
+    strap1: { name: "Нейлоновый ремень (повреждённая)", kind: strap, grade: 1, icon: "🎗", price: 10990, wear: 0.05, note: "−5% к износу брони" }
+    pouch5: { name: "Тактический подсумок (высшего качества)", kind: pouch, grade: 5, icon: "👝", price: 112990, slots: 50, note: "+50 мест в рюкзаке" }
+    pouch4: { name: "Тактический подсумок (улучшенная)", kind: pouch, grade: 4, icon: "👝", price: 83990, slots: 40, note: "+40 мест в рюкзаке" }
+    pouch3: { name: "Тактический подсумок (целая)", kind: pouch, grade: 3, icon: "👝", price: 50760, slots: 30, note: "+30 мест в рюкзаке" }
+    pouch2: { name: "Тактический подсумок (отремонтированная)", kind: pouch, grade: 2, icon: "👝", price: 25345, slots: 20, note: "+20 мест в рюкзаке" }
+    pouch1: { name: "Тактический подсумок (повреждённая)", kind: pouch, grade: 1, icon: "👝", price: 10990, slots: 10, note: "+10 мест в рюкзаке" }
 # ВЕС (creator 2026-11-30: «при тяжёлой броне и полном рюкзаке скорость понижается»): her picks, share of speed lost
 weight: { armorPerLvl: 0.04, helmetPerLvl: 0.015, bagFull: 0.25, min: 0.55 }   # creator «сильнее»: ур.6 броня+шлем ≈ −33%, полный рюкзак ещё −25%, не медленнее 55%
 # РАСХОДНИКИ (creator 2026-11-30: «докупать расходники, аптечки, патроны, гранаты; без патронов в бой — их и не будет»); her prices
