@@ -651,7 +651,7 @@ function inspectPose(ctx, m, now, gun, w) {
 // the throw, seen from the eye: the rifle dips out of the way, the right arm comes up behind the shoulder with the grenade, then whips forward
 function throwPose(ctx, m, now, gun) {
   const swing = m.throwAt ? (now - m.throwAt) / 320 : 9, cocked = !!m.nadeHeld;
-  if (m.throwAt && swing > 1.6) { m.throwAt = null; if (ctx.self.anim.throw) ctx.self.anim.throw = null; }
+  if (m.throwAt && swing > 2.2) { m.throwAt = null; if (ctx.self.anim.throw) ctx.self.anim.throw = null; }
   const showArm = cocked || swing <= 1;
   const dip = cocked ? Math.min(1, (now - (m.cockAt ?? now)) / 180) : swing <= 1.6 ? 1 - ss(Math.max(0, swing - 0.6)) : 0;
   if (dip > 0.001) { const p = gun.feetPosition, r = gun.rotation; gun.feetPosition = { attach: "camera", x: p.x + 0.04 * dip, y: p.y - 0.22 * dip, depth: p.depth, fov: p.fov ?? 52 }; gun.rotation = { yaw: r.yaw, pitch: r.pitch - 35 * dip, roll: r.roll - 20 * dip }; }
@@ -1081,7 +1081,7 @@ export function onInput(ctx, input) {
     m.nadeHeld = true;
   } else if (m.nadeHeld) {
     m.nadeHeld = false; hideArc(ctx, m);
-    if (input.released.nade || !input.held.nade) { const ray = getInputRay(ctx, input); if (ray && P.phase === "live") { throwNade(ctx, ray); m.throwAt = now; ctx.self.anim.throw = { clip: "cdn/clip-throw.glb", weight: 4, mask: { from: "Spine" } }; } }
+    if (input.released.nade || !input.held.nade) { const ray = getInputRay(ctx, input); if (ray && P.phase === "live") { throwNade(ctx, ray); m.throwAt = now; ctx.self.anim.throw = { clip: SP.grenade, weight: 4, loop: "once", time: 1.35, speed: 1.8, mask: { from: "Spine" }, blend: "override" }; /* creator: the pack toss-grenade, its swing lives 1.55-2.45 s of 3.2 */ } }
   }
   const touch = a.touchActive === 1;
   // the corner button (or Enter) starts the fight; between matches too
