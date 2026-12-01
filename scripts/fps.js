@@ -1020,6 +1020,7 @@ export function onInput(ctx, input) {
         else s.emoteMenu = d.menu != null ? !!d.menu : !s.emoteMenu;
       } else if (e && (moving || (e.until && now > e.until))) { if (e.k === "bench") standBench(ctx); s.emote = null; ctx.self.anim.emote = null; delete s.turnTo; }
     }
+    if (!s.emote && !s.benchSeat && s.turnTo === "none") delete s.turnTo; // a stale "none" left by an emote that ended elsewhere froze the body's heading (creator 2026-12-01: камера на тебя, а штурмовик смотрит вбок)
     const hb = panelAim(ctx, input), hk = hb?.k ?? null;
     if ((s.boardHover ?? null) !== hk) { s.boardHover = hk; panelMark(ctx, m, hb); }
     if (hk && (input.pressed.use || input.pressed.fire)) { panelPress(ctx, hk); return; }
