@@ -23,11 +23,11 @@ const IDLE = { duration: 2.4, tracks: { tail: { yaw: [[0, 12], [0.6, -12], [1.2,
 // After AFK_MS of the owner standing still, the companion plays: laps round its owner, then one of its own tricks, then another.
 // A clip bends the bones; the code adds what bones cannot (dropping to the floor, a jump's arc, a roll, a spin).
 const AFK_MS = 8000; // her pick: eight seconds of stillness
-const LEG = { puppy: .13, kitten: .11, tiger: .52, lion: .56, bear: .42 };
+export const LEG = { puppy: .13, kitten: .11, tiger: .52, lion: .56, bear: .42 };
 const k2 = (d, tr) => ({ duration: d, tracks: tr });
 const ease = (d, v) => [[0, 0], [d * 0.2, v], [d * 0.8, v], [d, 0]]; // in, hold, out
 const wag = (d, a, n) => Array.from({ length: n * 2 + 1 }, (_, i) => [d * i / (n * 2), i % 2 ? -a : a]);
-const CLIP = {
+export const CLIP = {
   sit:    (d) => k2(d, { body: { pitch: ease(d, -26) }, bl: { pitch: ease(d, 75) }, br: { pitch: ease(d, 75) }, fl: { pitch: ease(d, 26) }, fr: { pitch: ease(d, 26) }, head: { pitch: ease(d, -12) }, tail: { yaw: wag(d, 20, 6) } }),
   lie:    (d) => k2(d, { fl: { pitch: ease(d, -80) }, fr: { pitch: ease(d, -80) }, bl: { pitch: ease(d, 80) }, br: { pitch: ease(d, 80) }, head: { pitch: ease(d, 12), yaw: [[0, 0], [d * 0.4, 15], [d * 0.7, -10], [d, 0]] }, tail: { yaw: wag(d, 10, 2) } }),
   bow:    (d) => k2(d, { body: { pitch: ease(d, 20) }, fl: { pitch: ease(d, -55) }, fr: { pitch: ease(d, -55) }, bl: { pitch: ease(d, -15) }, br: { pitch: ease(d, -15) }, head: { pitch: ease(d, -25) }, tail: { yaw: wag(d, 35, 10) } }),
