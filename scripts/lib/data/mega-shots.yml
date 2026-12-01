@@ -1,2 +1,31 @@
-# МЕГАОРУЖИЕ: снимки каждого вида, "<оружие>:<вид>": /cdn/...
-{}
+# МЕГАОРУЖИЕ: снимки каждого вида (art/mega/build.py)
+"ak74:cobra": /cdn/value.a5058490b13137e3535ca040bedcce950cad80bbcfde7a3d3f77713279b1dc07.webp
+"aps:cobra": /cdn/value.3c177fbe94968a868e9d79415e2f868eb294737d90b2f57cddcf1a955e248046.webp
+"bizon:cobra": /cdn/value.e258463ae89c0587bbbf657bce1ac34dd1262dcf0549a2b345f32e7ff9d222c2.webp
+"glock:cobra": /cdn/value.92ecef2b4df40109c8c7297012d4a4776342b94d10b727ac18d9e84d79b72886.webp
+"ksvk:cobra": /cdn/value.9b6d45fed09c25ce6594668a74e6424db44f4af27d995e44eaf9c83c27c241c1.webp
+"m4:cobra": /cdn/value.8ec6e9e479041ec793d4de7e4e6d9e6116485f8e0ec69aea796a9a9373dd6406.webp
+"mk14:cobra": /cdn/value.7816734e9b3d8dd7d7a13f0d24e594ab390357d5807cdb0f8f583ad50b2cc181.webp
+"mp5:cobra": /cdn/value.3824c3da7c78bc88a6673d1faf302258d540d5ec3e48843d9acf32d14c656790.webp
+"obrez:cobra": /cdn/value.4bc7a42e55262297e510b00c2b68d782e704e7324ff23205535b88107c58a83d.webp
+"pkm:cobra": /cdn/value.a4fc84efe47db3c14b2c37984276102f2b7fa9f234d1726611605689d9e8350d.webp
+"pm:cobra": /cdn/value.fce509561b90b2d0e42a128c18f87ae39935a818296ab1f825e192decef9a235.webp
+"saiga:cobra": /cdn/value.6d92bd21299469753e3a4321b7fa6252014307e90f6af7365550fbdde833aa8f.webp
+"sniper:cobra": /cdn/value.4669070c0035e82843f76d6b09ecdef651cd21c41831d6acc76edf5f3c5ba03f.webp
+"svd:cobra": /cdn/value.daaa18461f55baf76167b15e5f47a3683c9ddbe63966e0806dd6065de061acd7.webp
+"val:cobra": /cdn/value.a1dedf59b0c6aeff3b844da6aab839b7ebd2a6b94e3b4b169f6f7e7aa8668e8f.webp
+"ak74:steel": /cdn/value.7c8ef57d8a5ab287e6ccf4a8f1c4607d47cd47689238d4bca48f11a7f811041b.webp
+"aps:steel": /cdn/value.b3dc0fde266fc38c4cf2ed5f998d8c267cdb5b495552d98c81f754d47bad6fc4.webp
+"bizon:steel": /cdn/value.fb25a170edacdc9710dd08db7220ce299878fe779df796c6c8aa904b726f1a7c.webp
+"glock:steel": /cdn/value.84330a39cc8ce58219ba144d412ea3d612c791c8e02ddd06d8bfc4700a2d5407.webp
+"ksvk:steel": /cdn/value.af21ab97cd5b2f03ba439cbd730ff8adef600919c6b8230519322b3d65d0121f.webp
+"m4:steel": /cdn/value.b62d548abc635767d27332b60fda469627f022fa84b253c8523634a0cdc5d332.webp
+"mk14:steel": /cdn/value.c3219d50db385b367e7c5c4446f1dc20cc1e362558d294a2c240a76974318b02.webp
+"mp5:steel": /cdn/value.5eb855539b70f8cce3efd66b4c22edbbb49e01f5c1e210c5a8e9514c26cc1608.webp
+"obrez:steel": /cdn/value.40ab358876acfd0dfb5e0bebf0c3377eaacbc47f619ccfa588261714ca790572.webp
+"pkm:steel": /cdn/value.869b296aff920d3d59060202d4176fe95251051e2e7b47d00301e768afde91e2.webp
+"pm:steel": /cdn/value.d7d2d1d91b721d0255c993c6863e093de6dc99cb4bf73e911495d0768ed2a82e.webp
+"saiga:steel": /cdn/value.9438917f06bbe7893207cfa59faa7dfea32edf1cb2b61b0f87b348066332dcc0.webp
+"sniper:steel": /cdn/value.478fa8eb9459a1d07b5087a18ab47d3c6d1535d60e96d63a13a519fed3448c3f.webp
+"svd:steel": /cdn/value.f144c3e72234b45cd464b7392a4c299093a21a0b71570f863c60d291198ec681.webp
+"val:steel": /cdn/value.2f2e9bfc19be8c0f68817143f639670e7ed73ab48983357fd78a2d57c5731cce.webp
