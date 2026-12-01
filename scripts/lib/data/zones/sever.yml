@@ -1,0 +1,12 @@
+# СЕВЕР-9: полярная станция в снегу (her name for «арктическая база», 2026-12-01). The map's builder owns the posts below:
+# inserts (where a squad lands), exits (evac, r = radius m), raiders (bot posts); all on ground the terrain keeps walkable.
+name: СЕВЕР-9
+place: cz-sever-solo
+sub: полярная станция · метель · 3 выхода
+open: false            # true once its builder walked it
+inserts: [{ x: -125, z: -110 }, { x: 125, z: 110 }, { x: -120, z: 115 }, { x: 120, z: -115 }]
+exits:
+  - { id: plane,  name: ВЗЛЁТНАЯ ПОЛОСА,  x: 110, z: -40, r: 7 }
+  - { id: icebreaker, name: ЛЕДОКОЛ,   x: -40, z: 128, r: 7 }
+  - { id: vent,   name: ВЕНТШАХТА,     x: -118, z: 20, r: 6 }
+raiders: [{ x: 0, z: 0 }, { x: 10, z: -12 }, { x: -14, z: 8 }, { x: 60, z: -60 }, { x: -60, z: 60 }, { x: 70, z: 50 }, { x: -70, z: -50 }, { x: 0, z: 90 }, { x: 0, z: -90 }, { x: 95, z: 0 }, { x: -95, z: 0 }, { x: 30, z: 30 }]

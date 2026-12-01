@@ -47,10 +47,37 @@ train:
   spawns: { blue: { x: 0, z: 57 }, red: { x: 0, z: -57 } }
   sites: { A: { x: 0, z: 10.8, r: 3 }, B: { x: 0, z: 32.4, r: 3 } }
 royale:
-  name: СТАРАЯ ЗОНА БЛОКАДЫ
+  name: ГЛУХОЙ КВАРТАЛ
+  zone: blockade
   ready: true
   hidden: true     # CONFLICT ZONE's raid: opened from the CONFLICT ZONE window in the metro, never the board
   raid: true
   blurb: заброшенный городок за стеной блокады, пасмурный вечер
   spawns: { blue: { x: -130, z: -60 }, red: { x: 0, z: 0 } }
   sites: {}
+
+# CONFLICT ZONE raid zones (2026-12-01): hidden from the board, opened from the bunker's map plate; posts in scripts/lib/data/zones/<zone>.yml
+cz-sever:
+  name: СЕВЕР-9
+  ready: true
+  hidden: true
+  raid: true
+  zone: sever
+  blurb: полярная станция в метели
+  spawns: { blue: { x: -125, z: -110 }, red: { x: 0, z: 0 } }
+cz-gavan:
+  name: ТУМАННАЯ ГАВАНЬ
+  ready: true
+  hidden: true
+  raid: true
+  zone: gavan
+  blurb: ночной порт в тумане
+  spawns: { blue: { x: -125, z: -110 }, red: { x: 0, z: 0 } }
+cz-nerpa:
+  name: ПОСЁЛОК НЕРПА
+  ready: true
+  hidden: true
+  raid: true
+  zone: nerpa
+  blurb: рыбацкий посёлок на берегу
+  spawns: { blue: { x: -125, z: -110 }, red: { x: 0, z: 0 } }

@@ -1,0 +1,8 @@
+# СЕВЕР-9 (CONFLICT ZONE raid). A copy per Spawn party, solo when alone. Its builder replaces terrain and atmosphere.
+instance: party
+persistence: ephemeral
+mode: 3d
+gravity: { x: 0, y: -24, z: 0 }
+defaultSpawnPoint: { x: -125, y: { terrain: 0.3 }, z: -110 }
+worldBounds: { bottom: -30 }
+terrain: { kind: heightmap }
