@@ -2,7 +2,7 @@
 // A skin repaints a gun's body slots (metal and polymer) by material name; ports, bores and the scope glass keep theirs.
 const T = (n) => `cdn/texture-${n}.png`;
 export const SKINS = {
-  neon:   { name: "НЕОН",       swatch: "linear-gradient(135deg,#00f0ff,#ff2ad4)", metal: { texture: T("neon-cyan-magenta-geometric-camo-glowing-lines"), color: "oklch(0.95 0.02 300)", metalness: 0.4, roughness: 0.35, emissive: "#ff2ad4", emissiveIntensity: 0.25 }, poly: { color: "oklch(0.25 0.06 300)", roughness: 0.5 } },
+  neon:   { name: "НЕОН",       swatch: "linear-gradient(135deg,#00f0ff,#ff2ad4)", metal: { texture: T("neon-cyan-magenta-geometric-camo-glowing-lines"), color: "oklch(0.95 0.02 300)", metalness: 0.4, roughness: 0.35, emissive: "#ff2ad4", emissiveIntensity: 0.04 } /* creator «исправь» on a solid-pink M4A4: the glow drowned the camo, now a faint edge */, poly: { color: "oklch(0.25 0.06 300)", roughness: 0.5 } },
   inferno:{ name: "ИНФЕРНО",    swatch: "linear-gradient(135deg,#ff3b0a,#ffd23a)", metal: { texture: T("orange-red-flames-on-black-hot-rod-paint"), color: "oklch(0.97 0.01 60)", metalness: 0.5, roughness: 0.3, emissive: "#ff5a0a", emissiveIntensity: 0.15 }, poly: { color: "oklch(0.2 0.02 40)", roughness: 0.55 } },
   gold:   { name: "ЗОЛОТО",     swatch: "linear-gradient(135deg,#f7d774,#a8741a)", metal: { texture: T("ornate-engraved-gold-scrollwork-metal"), color: "oklch(0.97 0.03 90)", metalness: 1, roughness: 0.22 }, poly: { color: "oklch(0.22 0.01 60)", roughness: 0.4 } },
   jade:   { name: "НЕФРИТ",     swatch: "linear-gradient(135deg,#1f9e6a,#c8f0d8)", metal: { texture: T("jade-green-dragon-scales-polished"), color: "oklch(0.97 0.02 160)", metalness: 0.3, roughness: 0.25 }, poly: { color: "oklch(0.9 0.02 90)", roughness: 0.4 } },
