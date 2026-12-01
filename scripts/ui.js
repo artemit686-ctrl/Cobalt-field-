@@ -364,7 +364,7 @@ function adminPanel(ctx, player) {
   const off = bans.filter((b) => !ps.some((p) => p.userId === b.u)).map((b) => row(b.n ?? b.u, b.u, true, null));
   return btn + `<div style="pointer-events:auto;position:absolute;top:118px;left:50%;transform:translateX(-50%);z-index:60;width:min(320px,86vw);max-height:60vh;overflow:auto;background:#120e0af0;border:1px solid #c8b08a55;color:#f3ead8;padding:10px 12px;font-family:inherit"><button onclick="sendAction('admin',{god:${!s.adminGod}})" style="pointer-events:auto;touch-action:manipulation;width:100%;margin-bottom:10px;background:${s.adminGod ? "#5a4a10" : "#1f1a14"};border:1px solid ${s.adminGod ? "#ffd27a" : "#c8b08a55"};color:${s.adminGod ? "#ffd27a" : "#f3ead8"};font-size:12px;font-weight:800;padding:9px;font-family:inherit;letter-spacing:1px">БЕССМЕРТИЕ · ${s.adminGod ? "ВКЛ" : "ВЫКЛ"}</button><div style="font-size:12px;font-weight:800;letter-spacing:1px;color:#ffd27a">ИГРОКИ В КОМНАТЕ · ${ps.length}</div>${live.join("") || `<div style="font-size:12px;opacity:.6;padding:8px 0">кроме тебя никого</div>`}${off.length ? `<div style="font-size:12px;font-weight:800;letter-spacing:1px;color:#ff8a7a;margin-top:10px">ЗАБАНЕНЫ</div>` + off.join("") : ""}</div>`;
 }
-export default function render(ctx, player) { return deemoji(SKIN + renderHud(ctx, player) + autoRunBadge(player.state ?? {}) + mrSplash(player.state ?? {}, ctx.now()) + mrLegendBanner(ctx, ctx.now()) + adminPanel(ctx, player)); } // CONFLICT ZONE: the launch screen rides over everything
+export default function render(ctx, player) { return deemoji(SKIN + renderHud(ctx, player) + autoRunBadge(player.state ?? {}) + mrSplash(player.state ?? {}, ctx.now()) + mrLegendBanner(ctx, ctx.now()) + adminPanel(ctx, player) + welcome(ctx, player)); } // CONFLICT ZONE: the launch screen rides over everything
 // the creator's diagnostic panel: FPS, frame, draws, triangles, objects, script time
 function fpsPanel(ctx, at) {
   const V = ctx.view ?? {}, f = Math.round(V.fps ?? 0), col = f >= 50 ? "#7ee08a" : f >= 30 ? "#f0d36a" : "#ff7a6a"; // the creator's diagnostic panel (2026-11-29): this screen's own numbers, read once a second by the engine
@@ -684,4 +684,19 @@ function npcPanel(s) {
     <div style="display:flex;gap:6px"><input id="npc-in" autocomplete="off" maxlength="200" placeholder="скажи Арине…" onkeydown="event.stopPropagation();if(event.key==='Enter'){event.preventDefault();sendAction('npc',{line:this.value});this.value=''}" style="flex:1;background:#1a1712;border:1px solid #c8b08a55;color:#f3ead8;font-family:inherit;font-size:14px;padding:6px 8px;outline:none;border-radius:6px">
     <button onclick="const i=document.getElementById('npc-in');sendAction('npc',{line:i.value});i.value=''" style="background:#3a2f22;border:1px solid #c8b08a88;color:#f3ead8;font-family:inherit;font-weight:800;padding:6px 12px;border-radius:6px">➤</button></div>
   </div>`;
+}
+
+// ПРИВЕТСТВИЕ (creator 2026-12-02): a newcomer's first metro visit opens the creator's own words, once; closed by the button
+function welcome(ctx, player) {
+  const s = player.state ?? {}; if (s.welcomed || String(ctx.place.mintedFrom ?? ctx.place.id) !== "lobby") return "";
+  return `<div style="position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:rgba(4,5,7,.62);pointer-events:auto">
+  <div style="width:min(440px,86vw);background:linear-gradient(#26282a,#181a1b);border:2px solid #5a5f5c;box-shadow:inset 0 0 0 1px #0008,0 10px 40px #000c;border-radius:4px;padding:18px 20px 16px;font-family:inherit;color:#d8d4c8;position:relative">
+    <div style="position:absolute;top:6px;left:6px;width:6px;height:6px;border-radius:50%;background:#6b6e6a;box-shadow:inset 0 1px 1px #000"></div><div style="position:absolute;top:6px;right:6px;width:6px;height:6px;border-radius:50%;background:#6b6e6a;box-shadow:inset 0 1px 1px #000"></div>
+    <div style="font-size:12px;letter-spacing:5px;color:#9a9a8a;text-align:center">ДОБРО ПОЖАЛОВАТЬ!</div>
+    <div style="font-size:30px;font-weight:900;letter-spacing:3px;color:#7fb2e0;text-align:center;margin:4px 0 12px;text-shadow:0 2px 0 #000">COBALT FIELD</div>
+    <div style="font-size:14px;line-height:1.5;color:#d8d4c8">Данная игра пока ещё сырая, на неё я потратил всего лишь несколько дней. Прошу оставлять отзывы и идеи, что добавить в игру.</div>
+    <div style="font-size:14px;line-height:1.5;margin-top:10px;color:#e8c27a">Приятной игры!</div>
+    <div style="font-size:13px;margin-top:4px;color:#9a9a8a;text-align:right">С вами tenebris_1</div>
+    <button onclick="sendAction('pick', { welcome: true })" style="display:block;width:100%;margin-top:14px;padding:12px 0;background:linear-gradient(#c8762a,#9a5418);border:1px solid #e09a4a;border-radius:3px;color:#fff;font-weight:900;font-size:16px;letter-spacing:3px;cursor:pointer">ИГРАТЬ</button>
+  </div></div>`;
 }

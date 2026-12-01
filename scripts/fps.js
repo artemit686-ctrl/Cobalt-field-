@@ -1190,6 +1190,7 @@ export function onInput(ctx, input) {
   const s = ctx.self.state, m = g(ctx), a = input.axes, now = ctx.now(), P = ctx.place.state;
   if (input.pressed.admin) adminInput(ctx, input.actionData?.admin ?? {});
   if (s.banned) return; // забанен создателем: the game answers no press
+  if (input.pressed.pick && input.actionData?.pick?.welcome) { s.welcomed = true; return; } // ПРИВЕТСТВИЕ: the newcomer closed the welcome window
   m.mvZ = a.moveZ ?? 0; // ХОД ЗАДОМ: the stick's lower half backs up (read by the turn below)
   const yaw = Math.atan2(a.aimYawSin ?? 0, a.aimYawCos ?? 1), pitch = (a.aimPitchN ?? 0) * 1.2;
   if (m.lastYaw != null) { const dy = Math.atan2(Math.sin(yaw - m.lastYaw), Math.cos(yaw - m.lastYaw)); m.pullX = Math.max(-0.05, Math.min(0.05, m.pullX + dy * 0.9)); m.pullY = Math.max(-0.04, Math.min(0.04, m.pullY - (pitch - m.lastPitch) * 0.7)); }
