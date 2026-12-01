@@ -302,19 +302,19 @@ lobby-endfill11:
 lobby-lamp--20:
   feetPosition: {x: -20, y: 7.4, z: 0}
   id: lobby-lamp--20
-  light: {color: "#ffe2b8", distance: 22, intensity: 11, kind: point}
+  light: {color: "#ffe2b8", distance: 18, intensity: 6, kind: point}
 lobby-lamp--4:
   feetPosition: {x: -4, y: 7.4, z: 0}
   id: lobby-lamp--4
-  light: {color: "#ffe2b8", distance: 22, intensity: 11, kind: point}
+  light: {color: "#ffe2b8", distance: 18, intensity: 6, kind: point}
 lobby-lamp-12:
   feetPosition: {x: 12, y: 7.4, z: 0}
   id: lobby-lamp-12
-  light: {color: "#ffe2b8", distance: 22, intensity: 11, kind: point}
+  light: {color: "#ffe2b8", distance: 18, intensity: 6, kind: point}
 lobby-lamp-28:
   feetPosition: {x: 28, y: 7.4, z: 0}
   id: lobby-lamp-28
-  light: {color: "#ffe2b8", distance: 22, intensity: 11, kind: point}
+  light: {color: "#ffe2b8", distance: 18, intensity: 6, kind: point}
 lobby-ledge-1:
   feetPosition: {x: 0, y: -1.5, z: -11.3}
   id: lobby-ledge-1

@@ -3,16 +3,16 @@ atmosphere:
   clouds: { enabled: false }
   stars: { enabled: false }
   sky: { kind: color, color: "#05060a" }
-  fog: { kind: linear, near: 12, far: 62, color: oklch(0.1 0.012 180) }
-  ambient: { light: { color: "#8c9c98", intensity: 1.15 } }
+  fog: { kind: linear, near: 8, far: 46, color: oklch(0.1 0.012 180) }
+  ambient: { light: { color: "#7d8c8a", intensity: 0.55 } }
   sun: { light: { intensity: 0 } }
   timeOfDay: 0
   look:
     script: scripts/look-ultra.js
-    params: { bloomStrength: 0, vignette: 0.35 }
+    params: { bloomStrength: 0, vignette: 0.5 }
   hemisphere:
     groundColor: "#2a2420"
-    intensity: 0.45
+    intensity: 0.22
     skyColor: "#b8c4dc"
 mode: 3d
 terrain:
