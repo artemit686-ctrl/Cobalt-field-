@@ -1571,9 +1571,9 @@ export function update(ctx, dt) {
         const want = { a4h: hl === 4, a4v: al === 4, a4b: bl === 4, a5h: hl === 5, a5v: al === 5, a5b: bl === 5 };
         for (const k in want) { const o = ctx.getObject(ctx.self.id + "/" + k); if (o && o.visible !== want[k]) o.visible = want[k]; } } }
     { // ВИДЫ ур.4–6 (creator 2026-12-01): КОБРА / СТАЛЬНОЙ ФРОНТ swap the worn pieces' models; the ур.1–3 pack stays plain
-      const W = s.mr?.wearSkin ?? {}, key = (W.armor ?? "") + (W.helmet ?? "") + (W.bag ?? "") + "|" + (bl === 6);
+      const W = s.mr?.wearSkin ?? {}, key = JSON.stringify(W) + "|" + (bl === 6);
       if (m.skinK !== key) { m.skinK = key; // КОНТЕЙНЕР ВИДОВ: each slot wears the skin it won
-        for (const [id, M] of Object.entries(GEAR_SKINS)) { const g = /h$/.test(id) ? "helmet" : /b$|^bag$/.test(id) ? "bag" : "armor", sk = W[g] ?? "base";
+        for (const [id, M] of Object.entries(GEAR_SKINS)) { const g = /h$/.test(id) ? "helmet" : /b$|^bag$/.test(id) ? "bag" : "armor", sk = W[g + ":" + (+(id.match(/^a(\d)/)?.[1] ?? 6))] ?? "base";
           const want = id === "bag" && !(bl === 6) ? M.base : (M[sk] ?? M.base); const o = ctx.getObject(ctx.self.id + "/" + id); if (o && o.model !== want) o.model = want; } } }
   }
   { // МУЗЫКА CONFLICT ZONE (creator 2026-12-01 «поставь эту фоновую музыку в этом режиме»): his track, full in the bunker, low under a raid (her pick: 0.5 / 0.18)
