@@ -10,6 +10,7 @@ export const PETS = {
 }; // prices in spoins: her picks
 export const petBuyable = (k) => `pet-${k}`;
 export const SIZE_MIN = 0.5, SIZE_MAX = 2;
+const LEN = { puppy: .34, kitten: .26, tiger: 1.45, lion: 1.5, bear: 1.3 }; // body lengths, as scripts/gen/pet.js builds them
 const SPEED = { puppy: 1, kitten: 1, tiger: 1.6, lion: 1.6, bear: 1.5 }; // gait clip rate per metre a second
 const WALK = { duration: 0.5, tracks: {
   fl: { pitch: [[0, 28], [0.25, -28], [0.5, 28]] }, br: { pitch: [[0, 28], [0.25, -28], [0.5, 28]] },
@@ -35,7 +36,7 @@ export function petsTick(ctx, dt, mem) {
     }
     seen.add(p.id);
     const o = ctx.getObject(L.id); if (!o) continue;
-    const dx = f.x - L.x, dz = f.z - L.z, d = Math.hypot(dx, dz), keep = 0.8 + sz * 0.5;
+    const dx = f.x - L.x, dz = f.z - L.z, d = Math.hypot(dx, dz), keep = 0.7 + (LEN[k] ?? 0.4) * sz * 0.9; // a lion at 2× keeps clear of your camera
     let v = 0;
     if (d > 25) { L.x = f.x + keep; L.z = f.z; } // left far behind (a train, a door): it catches up at once
     else if (d > keep) { v = Math.min(9, (d - keep) * 3 + 0.6); const st = Math.min(d - keep, v * dt); L.x += dx / d * st; L.z += dz / d * st; L.yaw = Math.atan2(-dx, -dz) * 180 / Math.PI; }
