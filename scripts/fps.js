@@ -1774,7 +1774,8 @@ export function update(ctx, dt) {
   if (s.prone && !s.dead) { if (s.downed || s.flying) s.prone = false; else { const v = ctx.self.velocity; ctx.self.velocity = { x: v.x * 0.28, y: Math.min(v.y, 0), z: v.z * 0.28 }; if (s.sprint) s.sprint = false; } } // ЛЁЖА: a crawl, about 0.9 m/s (her pick), no jump
   if (!s.dead && !s.downed && s.raid?.kit && isRaid(ctx)) { // ВЕС: armour and a full pack slow him (royale.yml weight)
     const W = ROYALE.weight ?? {}, k = s.raid.kit, fill = Math.min(1, bagW(s.raid.bag) / Math.max(1, s.raid.slots ?? 1));
-    const mul = Math.max(W.min ?? 0.7, 1 - (k.armor ?? 0) * (W.armorPerLvl ?? 0) - (k.helmet ?? 0) * (W.helmetPerLvl ?? 0) - fill * (W.bagFull ?? 0));
+    const SW = s.mr?.wearSkin ?? {}, sw = (g) => ROYALE.skinStats?.[SW[g + ":" + k[g]]]?.weight ?? 1; // ВИДЫ: кобра легче, стальной фронт тяжелее
+    const mul = Math.max(W.min ?? 0.7, 1 - (k.armor ?? 0) * (W.armorPerLvl ?? 0) * sw("armor") - (k.helmet ?? 0) * (W.helmetPerLvl ?? 0) * sw("helmet") - fill * (W.bagFull ?? 0) * sw("bag"));
     m.weightMul = mul; if (mul < 0.999) { const v = ctx.self.velocity; ctx.self.velocity = { x: v.x * mul, y: v.y, z: v.z * mul }; } }
   // РАДИАЦИЯ (creator 2026-12-01 «добавишь зоны с радиацией… механику которая наносит урон»): zones/<zone>.yml rad spots; dose eases
   // from 0 at the rim to dps at the centre, stepped 4× a second; the vest's свинцовая пластина (royale.yml acc radImmune) shuts it out
