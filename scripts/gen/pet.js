@@ -30,14 +30,14 @@ function resample(P, R) {
     oR.push([0, 1].map((k) => Math.max(0.0005, cr(g(R, i - 1)[k], R[i][k], R[i + 1][k], g(R, i + 2)[k], t)))); }
   oP.push(P[P.length - 1]); oR.push(R[R.length - 1]); return [oP, oR];
 }
-function tube(ctx, P0, R0, n, col, capA = true, capB = true) {
-  const [P, R] = resample(P0, R0);
+function tube(ctx, P0, R0, n, col, capA = true, capB = true, bands = null) {
+  const [P, R] = resample(P0, R0); const F = [];
   let side = null; // parallel-transported frame: no twist where a path turns vertical
   const rings = P.map((c, i) => {
     const t = norm(sub(P[Math.min(P.length - 1, i + 1)], P[Math.max(0, i - 1)]));
     if (!side) { const ref = Math.abs(t[1]) > 0.7 ? [0, 0, -1] : [0, 1, 0]; side = norm(cross(t, ref)); }
     else { const d = side[0] * t[0] + side[1] * t[1] + side[2] * t[2]; side = norm(sub(side, mul(t, d))); }
-    const up = cross(side, t);
+    const up = cross(side, t); F.push({ c, t, side, up, rx: R[i][0], ry: R[i][1] });
     return Array.from({ length: n }, (_, k) => { const a = k / n * Math.PI * 2; return add(c, add(mul(side, Math.cos(a) * R[i][0]), mul(up, Math.sin(a) * R[i][1]))); });
   });
   let last = null; const paint = (p) => { const c = col(p); if (c !== last) { ctx.color(c); last = c; } };
@@ -48,6 +48,22 @@ function tube(ctx, P0, R0, n, col, capA = true, capB = true) {
   const cap = (ring, c, end) => { paint(c); for (let k = 0; k < n; k++) { const p = ring[k], q = ring[(k + 1) % n]; end ? ctx.tri(...c, ...q, ...p) : ctx.tri(...c, ...p, ...q); } };
   if (capA) cap(rings[0], P[0], false);
   if (capB) cap(rings[rings.length - 1], P[P.length - 1], true);
+  if (bands) for (const b of bands) band(ctx, F, b);
+}
+// a painted stroke lying 1.5 % proud of a tube: from angle a0 to a1 (90 = the tube's top) at fraction u along it, w wide at its belly,
+// tapering to points at both ends and wavering a little along its length, the way a tiger's stripe does
+function band(ctx, F, { u, a0, a1, w, col, seg = 10 }) {
+  const f = u * (F.length - 1), i = Math.min(F.length - 2, Math.floor(f)), k = f - i, A = F[i], B = F[i + 1];
+  const L = (p, q) => add(mul(p, 1 - k), mul(q, k));
+  const c = L(A.c, B.c), t = norm(L(A.t, B.t)), side = norm(L(A.side, B.side)), up = norm(L(A.up, B.up)), rx = A.rx + (B.rx - A.rx) * k, ry = A.ry + (B.ry - A.ry) * k;
+  ctx.color(col);
+  const pt = (a, off) => { const r = a * Math.PI / 180; return add(add(c, mul(t, off)), add(mul(side, Math.cos(r) * rx * 1.015), mul(up, Math.sin(r) * ry * 1.015))); };
+  for (let j = 0; j < seg; j++) {
+    const s0 = j / seg, s1 = (j + 1) / seg, aa = a0 + (a1 - a0) * s0, ab = a0 + (a1 - a0) * s1;
+    const h0 = w * Math.sin(Math.PI * s0) ** 0.7 / 2, h1 = w * Math.sin(Math.PI * s1) ** 0.7 / 2, d0 = w * 0.35 * Math.sin(s0 * 9 + u * 20), d1 = w * 0.35 * Math.sin(s1 * 9 + u * 20);
+    const p = pt(aa, d0 - h0), q = pt(ab, d1 - h1), r = pt(ab, d1 + h1), o = pt(aa, d0 + h0);
+    a1 > a0 ? ctx.quad(...p, ...o, ...r, ...q) : ctx.quad(...p, ...q, ...r, ...o);
+  }
 }
 function ball(ctx, c, r, n, col) { // an ellipsoid as a tube pole to pole
   const P = [], R = [], m = Math.max(4, n >> 1);
@@ -59,12 +75,6 @@ function coat(S, part) {
   return (p) => {
     if (S.belly && (part === "torso" || part === "neck") && p[1] < S.by - S.ry * 0.4) return S.acc;
     if (S.chest && part !== "head" && part !== "tail" && (p[2] + S.L * 0.5) ** 2 / (S.L * 0.22) ** 2 + (p[1] - S.by + S.ry * 0.2) ** 2 / (S.ry * 0.75) ** 2 + p[0] ** 2 / (S.R * 0.7) ** 2 < 1) return S.acc;
-    if (S.stripes) { // bands across the body that dip down the flanks, rings round legs and tail, a few on the brow
-      const ax = part === "leg" ? p[1] * 1.4 : part === "tail" ? p[2] - p[1] : p[2];
-      const v = Math.sin(ax * sf * 1.15 + Math.sin(p[1] * sf * 0.6 + p[0] * sf * 0.8) * 0.9 + Math.sin(p[0] * sf * 2.1) * 0.25);
-      const under = (part === "torso" || part === "neck") && p[1] < S.by - S.ry * 0.3, low = part === "leg" && p[1] < S.leg * 0.25;
-      if (v > (part === "head" ? 0.9 : 0.8) && !under && !low) return S.stripes;
-    }
     return S.coat;
   };
 }
@@ -90,7 +100,9 @@ export function geometry(ctx) {
   // ── torso: rump, haunch, waist, ribcage, shoulders, neck root ──
   ctx.bone("body");
   const prof = [[0, .5, .5, .05], [.08, .8, .82, .02], [.22, 1, .98, 0], [.48, .86, .88, -.03], [.72, 1, 1.05, -.05], [.9, .96, S.hump ? 1.12 : 1, S.hump ? .1 : 0], [1, .6, .68, .2]];
-  tube(ctx, prof.map(([u, , , dy]) => [0, S.by + dy * ry, S.L / 2 - u * S.L]), prof.map(([, sx, sy]) => [R * sx, ry * sy]), n, coat(S, "torso"));
+  const tb = S.stripes ? Array.from({ length: 11 }, (_, i) => { const u = 0.12 + i * 0.075, j = Math.sin(i * 7.31) * 0.5 + 0.5;
+    return [{ u, a0: 205 - j * 15, a1: 98 + j * 8, w: R * (0.11 + j * 0.06), col: S.stripes }, { u: u + 0.02, a0: -25 + j * 15, a1: 82 - j * 8, w: R * (0.11 + (1 - j) * 0.06), col: S.stripes }]; }).flat() : null;
+  tube(ctx, prof.map(([u, , , dy]) => [0, S.by + dy * ry, S.L / 2 - u * S.L]), prof.map(([, sx, sy]) => [R * sx, ry * sy]), n, coat(S, "torso"), true, true, tb);
   // ── neck into the head ──
   const hc = headC(S);
   ctx.bone({ body: 0.5, head: 0.5 });
@@ -100,7 +112,9 @@ export function geometry(ctx) {
   ctx.bone("head");
   const hcol = coat(S, "head"), muz = (p) => p[2] < hc[2] - H * 0.75 && p[1] < hc[1] - H * 0.05 ? S.acc : hcol(p);
   tube(ctx, [add(hc, [0, 0.02 * H, H * 0.85]), add(hc, [0, 0.05 * H, H * 0.4]), hc, add(hc, [0, -0.04 * H, -H * 0.5]), add(hc, [0, -0.25 * H, -H * 0.82]), add(hc, [0, -0.3 * H, -H * 0.82 - S.snout * 0.6]), add(hc, [0, -0.32 * H, -H * 0.82 - S.snout])],
-    [[H * 0.55, H * 0.5], [H * 0.92, H * 0.85], [H, H * 0.9], [H * 0.82, H * 0.74], [S.sr * 1.05, S.sr * 0.85], [S.sr * 0.92, S.sr * 0.72], [S.sr * 0.7, S.sr * 0.5]], n, muz);
+    [[H * 0.55, H * 0.5], [H * 0.92, H * 0.85], [H, H * 0.9], [H * 0.82, H * 0.74], [S.sr * 1.05, S.sr * 0.85], [S.sr * 0.92, S.sr * 0.72], [S.sr * 0.7, S.sr * 0.5]], n, muz, true, true,
+    S.stripes ? [{ u: 0.12, a0: 60, a1: 120, w: H * 0.12, col: S.stripes }, { u: 0.2, a0: 70, a1: 110, w: H * 0.1, col: S.stripes }, { u: 0.28, a0: 78, a1: 102, w: H * 0.08, col: S.stripes },
+      { u: 0.22, a0: 170, a1: 215, w: H * 0.1, col: S.stripes }, { u: 0.22, a0: 10, a1: -35, w: H * 0.1, col: S.stripes }, { u: 0.3, a0: 175, a1: 205, w: H * 0.08, col: S.stripes }, { u: 0.3, a0: 5, a1: -25, w: H * 0.08, col: S.stripes }] : null);
   const tip = add(hc, [0, -0.32 * H, -H * 0.82 - S.snout]);
   ball(ctx, add(tip, [0, -S.sr * 0.55, S.snout * 0.35]), [S.sr * 0.7, S.sr * 0.35, S.snout * 0.45], n, () => S.acc); // jaw
   ctx.roughness(0.35); ball(ctx, add(tip, [0, S.sr * 0.28, -S.sr * 0.08]), [S.sr * 0.42, S.sr * 0.3, S.sr * 0.25], Math.min(n, 8), () => BLACK);
@@ -129,7 +143,8 @@ export function geometry(ctx) {
   // ── legs with knee and hock, and padded paws ──
   for (const l of legs(S)) {
     ctx.bone(l.b);
-    tube(ctx, l.P, l.Rr, n, coat(S, "leg"));
+    const lb = S.stripes ? [0.18, 0.32, 0.46, 0.6].map((u, i) => ({ u, a0: l.front ? -60 : 120, a1: l.front ? 60 + i * 10 : 240 - i * 10, w: R * 0.08, col: S.stripes })) : null;
+    tube(ctx, l.P, l.Rr, n, coat(S, "leg"), true, true, lb);
     const f = l.P[3], rp = R * 0.24 * S.legR;
     ball(ctx, [f[0], rp * 0.62, f[2] - rp * 0.35], [rp * 1.15, rp * 0.62, rp * 1.45], n, () => (S.paws ? S.acc : S.coat));
   }
@@ -141,7 +156,7 @@ export function geometry(ctx) {
     const path = { up: [[0, 0, 0], [0, .45, .3], [0, .85, .38], [0, 1, .3]], lup: [[0, 0, 0], [0, .3, .25], [0, .65, .35], [0, .92, .28], [0, 1.02, .16]],
       down: [[0, 0, 0], [0, -.12, .28], [0, -.42, .48], [0, -.6, .62], [0, -.55, .82], [0, -.42, .9]], tuft: [[0, 0, 0], [0, -.12, .28], [0, -.42, .48], [0, -.6, .62], [0, -.56, .82], [0, -.46, .92]] }[S.tail];
     const P = path.map((q) => add(t0, mul(q, L))), Rr = path.map((_, i) => { const s = 1 - i / (path.length - 1) * 0.45; return [S.tr * s, S.tr * s]; });
-    tube(ctx, P, Rr, Math.min(n, 9), tc);
+    tube(ctx, P, Rr, Math.min(n, 9), tc, true, true, S.stripes ? [0.3, 0.45, 0.58, 0.7, 0.8, 0.9].map((u) => ({ u, a0: -175, a1: 175, w: S.tr * 0.9, col: S.stripes, seg: 12 })) : null);
     if (S.tail === "tuft") ball(ctx, P[P.length - 1], [S.tr * 1.6, S.tr * 1.6, S.tr * 2.2], Math.min(n, 9), () => S.mane);
     if (S.tail === "lup" && S.stripes) ball(ctx, P[P.length - 1], [S.tr * 0.7, S.tr * 0.7, S.tr * 0.7], 6, () => S.stripes);
   }
