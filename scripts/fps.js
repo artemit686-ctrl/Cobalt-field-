@@ -1307,12 +1307,21 @@ function helmetHit(ctx, t, at, dir) {
   ctx.emit("impulse", { target: id, impulse: { x: dir.x * 4, y: 3.2, z: dir.z * 4 }, angularImpulse: { x: (ctx.random() - 0.5) * 0.6, y: (ctx.random() - 0.5) * 0.6, z: (ctx.random() - 0.5) * 0.6 } });
 }
 function strike(ctx, s, m, W, ray, dir, ign, sniper, now, first, pass = null) {
-  const org = pass?.from ?? ray.origin, reach = W.range - (pass?.gone ?? 0);
+  let org = pass?.from ?? ray.origin, reach = W.range - (pass?.gone ?? 0), gunAt = null;
+  // ИЗ СТВОЛА (creator 2026-12-01 «чтобы пули летели от оружия, а не от камеры»): over the shoulder the camera only finds the aim point;
+  // the bullet leaves the soldier's muzzle (chest height, 0.7 m ahead, on his right, sliding with the lean) and flies to it
+  if (!pass && s.tpv && !s.scoped) {
+    const aim = raycast(ctx, org, dir, { distance: reach, ignoreEntities: ign }), P = aim ? aim.position : { x: org.x + dir.x * reach, y: org.y + dir.y * reach, z: org.z + dir.z * reach };
+    const f = Math.hypot(dir.x, dir.z) || 1, fx = dir.x / f, fz = dir.z / f, side = 0.2 + (s.lean ?? 0) * 0.35, fp = ctx.self.feetPosition;
+    gunAt = { x: fp.x + fx * 0.7 - fz * side, y: fp.y + (s.prone ? 0.3 : s.crouch ? 1.0 : 1.4), z: fp.z + fz * 0.7 + fx * side };
+    const d = { x: P.x - gunAt.x, y: P.y - gunAt.y, z: P.z - gunAt.z }, L = Math.hypot(d.x, d.y, d.z);
+    if (L > 1.2) { dir = { x: d.x / L, y: d.y / L, z: d.z / L }; org = gunAt; reach = Math.min(reach, L + 60); } else gunAt = null;
+  }
   const hit = raycast(ctx, org, dir, { distance: reach, ignoreEntities: ign });
   const end = hit ? hit.position : { x: org.x + dir.x * reach, y: org.y + dir.y * reach, z: org.z + dir.z * reach };
   if (!pass) {
     const mz = m.gunId ? ctx.getObjectSocket(m.gunId, "muzzle") : null;
-    const from = mz?.position ?? { x: ray.origin.x + dir.x * 0.6, y: ray.origin.y - 0.15, z: ray.origin.z + dir.z * 0.6 };
+    const from = gunAt ?? mz?.position ?? { x: ray.origin.x + dir.x * 0.6, y: ray.origin.y - 0.15, z: ray.origin.z + dir.z * 0.6 };
     if (first) if (m.gunId && !s.scoped) ctx.emit("fx", { position: from, attachTo: m.gunId, script: MUZZLE, params: { dir } }, { audience: { player: ctx.self.id } });
     const far = { x: ctx.self.feetPosition.x + dir.x * 0.7, y: ctx.self.feetPosition.y + 1.45, z: ctx.self.feetPosition.z + dir.z * 0.7 };
     if (first) if ((ctx.place.players?.length ?? 1) > 1 && !s.att?.[s.weapon]?.sup) ctx.emit("fx", { position: far, script: MUZZLE, params: { dir } }, { audience: { nearby: far, radius: 150 } }); // others' view of my muzzle: nobody else, no emit
