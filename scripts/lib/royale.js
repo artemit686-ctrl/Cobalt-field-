@@ -164,7 +164,7 @@ function roll(ctx, kind) { // a container's contents, rolled once
   }
   if (C.meds) out.push({ k: "meds" });
   if (ctx.random() < (R.trophyChance?.[kind] ?? 0)) { const ts = Object.keys(R.items).filter((k) => R.items[k].trophy); out.push({ k: ts[Math.floor(ctx.random() * ts.length)] }); } // РЕДКИЙ ТРОФЕЙ (creator 2026-12-01): sold, it goes into the cabinet
-  if (ctx.random() < (C.gear ?? 0)) { const g = ["armor", "helmet", "bag"][Math.floor(ctx.random() * 3)], lvl = 1 + Math.floor(Math.pow(ctx.random(), 1.8) * (kind === "weaponbox" ? 6 : 4)); out.push({ g, lvl }); }
+  if (ctx.random() < (C.gear ?? 0)) { const g = ["armor", "helmet", "bag"][Math.floor(ctx.random() * 3)], lvl = 1 + Math.floor(Math.pow(ctx.random(), 1.8) * (kind === "weaponbox" || kind === "core" ? 6 : 4)); out.push({ g, lvl }); }
   if (ctx.random() < (C.gun ?? 0)) { const ws = Object.keys(R.guns); out.push({ g: "gun", w: ws[Math.floor(Math.pow(ctx.random(), 1.4) * ws.length)] }); }
   return out;
 }
