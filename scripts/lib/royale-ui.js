@@ -164,6 +164,7 @@ export function mrRaidHud(ctx, s, now, me) {
 
 // ── the bunker: the mode's own main menu (creator 2026-11-30, after PUBG's Metro Royale screens) ──
 // left: your kit and НАЧАТЬ; the middle stays open for your soldier; right: the zones, the black market or the stash
+let _now = 0; export function setNow(t) { _now = t; } // the world clock for the hub (the search timer)
 export function mrHub(s, team = [], metro = []) {
   const mr = s.mr ?? { cash: R.startCash, inv: {}, loot: {}, kit: {} }, tab = s.mrMenu ?? "play";
   const L = mr.last;
@@ -203,7 +204,7 @@ export function mrHub(s, team = [], metro = []) {
   // ВЫБОР КАРТЫ (creator 2026-12-01): the plate over НАЧАТЬ; a tap opens the zones, the mode and автоподбор
   { const zk = ZONES[s.mrZone]?.open ? s.mrZone : "blockade", Z = ZONES[zk];
     h += `<div ${act({ op: "zones" })} style="cursor:pointer;background:#0d0c0ad0;border:1px solid ${ACC};border-radius:3px;overflow:hidden"><div style="position:relative;height:min(64px,10vh);background:url(${ART.maps[ZART[zk]]}) center/cover"><div style="position:absolute;right:5px;top:4px;background:#000b;border:1px solid ${ACC};color:${ACC};font-size:10px;font-weight:900;letter-spacing:1px;padding:2px 6px;border-radius:2px">СМЕНИТЬ ▾</div></div><div style="padding:5px 8px;font-size:12px;font-weight:900;letter-spacing:1px">${Z.name}<div style="font-size:10px;font-weight:400;color:${DIM}">ОДИНОЧНЫЙ · автоподбор ${s.mrAuto ? "вкл" : "выкл"} · рейдов ${mr.raids ?? 0}, выходов ${mr.outs ?? 0}</div></div></div>`; }
-  if (s.mrSearch) { const el = Math.max(0, Math.floor((ctx.now() - s.mrSearch) / 1000)); h += btn(act({ op: "cancel" }), `ПОИСК РЕЙДА · 0:${String(el).padStart(2, "0")}`, "", `background:#1a1712;color:${ACC};border:1px solid ${ACC};padding:min(10px,2vh) 0 min(4px,1vh);font-size:min(18px,3.4vh);letter-spacing:3px;border-radius:3px;box-shadow:0 0 22px #e8a23a33;text-shadow:none`) + `<div style="text-align:center;font-size:min(10px,1.8vh);letter-spacing:2px;color:${DIM};margin-top:3px">ПОДБОР ИГРОКОВ В РЕЙД · НАЖМИ, ЧТОБЫ ОТМЕНИТЬ</div>`; }
+  if (s.mrSearch) { const el = Math.max(0, Math.floor((_now - s.mrSearch) / 1000)); h += btn(act({ op: "cancel" }), `ПОИСК РЕЙДА · 0:${String(el).padStart(2, "0")}`, "", `background:#1a1712;color:${ACC};border:1px solid ${ACC};padding:min(10px,2vh) 0 min(4px,1vh);font-size:min(18px,3.4vh);letter-spacing:3px;border-radius:3px;box-shadow:0 0 22px #e8a23a33;text-shadow:none`) + `<div style="text-align:center;font-size:min(10px,1.8vh);letter-spacing:2px;color:${DIM};margin-top:3px">ПОДБОР ИГРОКОВ В РЕЙД · НАЖМИ, ЧТОБЫ ОТМЕНИТЬ</div>`; }
   else h += btn(act({ op: "go" }), "НАЧАТЬ", "", `background:${ACC};color:#14110b;border:none;padding:min(14px,2.6vh) 0;font-size:min(24px,4.4vh);letter-spacing:6px;border-radius:3px;box-shadow:0 0 22px #e8a23a55;text-shadow:none`);
   h += `</div>`;
   // right: the open tab's panel above the button row (tabs moved down-right, creator 2026-12-01: «все верхние кнопки вниз к правому углу кроме В МЕТРО»)
