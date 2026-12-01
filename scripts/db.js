@@ -2,4 +2,9 @@
 export async function migrate(sql) {
   await sql`CREATE TABLE IF NOT EXISTS week (wk TEXT NOT NULL, user_id TEXT NOT NULL, name TEXT, kills INTEGER NOT NULL DEFAULT 0, wins INTEGER NOT NULL DEFAULT 0, test INTEGER DEFAULT 0, PRIMARY KEY (wk, user_id))`;
   await sql`CREATE INDEX IF NOT EXISTS week_kills ON week (wk, kills)`;
+  // CONFLICT ZONE ЛИДЕРБОРД (creator 2026-12-01): one row per finished raid: what an exit carried out (вынос) and the frags
+  await sql`CREATE TABLE IF NOT EXISTS cz_runs (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id TEXT NOT NULL, name TEXT, value INTEGER NOT NULL DEFAULT 0, kills INTEGER NOT NULL DEFAULT 0, zone TEXT, day TEXT, wk TEXT, region TEXT, test INTEGER DEFAULT 0)`;
+  await sql`CREATE INDEX IF NOT EXISTS cz_runs_day ON cz_runs (day)`;
+  await sql`CREATE INDEX IF NOT EXISTS cz_runs_wk ON cz_runs (wk)`;
+  await sql`CREATE INDEX IF NOT EXISTS cz_runs_user ON cz_runs (user_id)`;
 }

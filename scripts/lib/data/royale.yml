@@ -79,6 +79,19 @@ items:
   goldbar:  { name: Слиток золота,       icon: "🥇", value: 180000, tier: 4 }
   diamond:  { name: Алмаз,               icon: "💎", value: 320000, tier: 4 }
   keycard:  { name: Ключ-карта «Кобальт», icon: "🗝", value: 480000, tier: 4 }
+  # РЕДКИЕ ТРОФЕИ (creator 2026-12-01: «шкаф коллекции… при продаже переместятся в шкаф»): tier 5, never in the normal rolls,
+  # only by trophyChance below; sold, you get the cash AND it stands in the cabinet. Her names, values and odds.
+  t_order:   { name: Орден «Кобальт»,        icon: "🎖", value: 650000,  tier: 5, trophy: true }
+  t_egg:     { name: Яйцо Фаберже,           icon: "🥚", value: 900000,  tier: 5, trophy: true }
+  t_icon:    { name: Старинная икона,        icon: "🖼", value: 720000,  tier: 5, trophy: true }
+  t_samovar: { name: Серебряный самовар,     icon: "🫖", value: 560000,  tier: 5, trophy: true }
+  t_ak:      { name: Золотой автомат,        icon: "🔫", value: 1200000, tier: 5, trophy: true }
+  t_skull:   { name: Хрустальный череп,      icon: "💀", value: 1000000, tier: 5, trophy: true }
+  t_tape:    { name: Плёнка «Объект 7»,      icon: "📼", value: 600000,  tier: 5, trophy: true }
+  t_meteor:  { name: Осколок метеорита,      icon: "☄", value: 1500000, tier: 5, trophy: true }
+
+# a trophy's chance per opened container (her picks: a safe about one in ten, a fallen raider one in twenty-five)
+trophyChance: { safe: 0.1, weaponbox: 0.05, raider: 0.04, cabinet: 0.02, crate: 0.01, medbox: 0 }
 
 # containers the map lays (tag mr-loot, state.kind): how many rolls, and the chance of each tier per roll
 containers:

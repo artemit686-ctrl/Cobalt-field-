@@ -137,6 +137,7 @@ function roll(ctx, kind) { // a container's contents, rolled once
     if (ctx.random() < 0.8 || C.meds) out.push({ k: pool[Math.floor(ctx.random() * pool.length)] });
   }
   if (C.meds) out.push({ k: "meds" });
+  if (ctx.random() < (R.trophyChance?.[kind] ?? 0)) { const ts = Object.keys(R.items).filter((k) => R.items[k].trophy); out.push({ k: ts[Math.floor(ctx.random() * ts.length)] }); } // РЕДКИЙ ТРОФЕЙ (creator 2026-12-01): sold, it goes into the cabinet
   if (ctx.random() < (C.gear ?? 0)) { const g = ["armor", "helmet", "bag"][Math.floor(ctx.random() * 3)], lvl = 1 + Math.floor(Math.pow(ctx.random(), 1.8) * (kind === "weaponbox" ? 6 : 4)); out.push({ g, lvl }); }
   if (ctx.random() < (C.gun ?? 0)) { const ws = Object.keys(R.guns); out.push({ g: "gun", w: ws[Math.floor(Math.pow(ctx.random(), 1.4) * ws.length)] }); }
   return out;
@@ -342,7 +343,9 @@ function board(ctx, s) {
   else if (span === "week") q = by === "kills" ? ctx.sql`SELECT name, SUM(kills) AS v, user_id = @caller AS me FROM cz_runs WHERE NOT test AND wk = ${weekOf(d)} GROUP BY user_id ORDER BY v DESC LIMIT 20` : ctx.sql`SELECT name, SUM(value) AS v, user_id = @caller AS me FROM cz_runs WHERE NOT test AND wk = ${weekOf(d)} GROUP BY user_id ORDER BY v DESC LIMIT 20`;
   else if (span === "day") q = by === "kills" ? ctx.sql`SELECT name, SUM(kills) AS v, user_id = @caller AS me FROM cz_runs WHERE NOT test AND day = ${d} GROUP BY user_id ORDER BY v DESC LIMIT 20` : ctx.sql`SELECT name, SUM(value) AS v, user_id = @caller AS me FROM cz_runs WHERE NOT test AND day = ${d} GROUP BY user_id ORDER BY v DESC LIMIT 20`;
   else if (span === "server") { // СЕРВЕР: the whole server's haul today, and who carried it
-    q = (by === "kills" ? ctx.sql`SELECT name, SUM(kills) AS v, user_id = @caller AS me FROM cz_runs WHERE NOT test AND day = ${d} GROUP BY user_id ORDER BY v DESC LIMIT 20; SELECT SUM(kills) AS t FROM cz_runs WHERE NOT test AND day = ${d}` : ctx.sql`SELECT name, SUM(value) AS v, user_id = @caller AS me FROM cz_runs WHERE NOT test AND day = ${d} GROUP BY user_id ORDER BY v DESC LIMIT 20; SELECT SUM(value) AS t FROM cz_runs WHERE NOT test AND day = ${d}`);
+    q = by === "kills" ? ctx.sql`SELECT name, SUM(kills) AS v, user_id = @caller AS me FROM cz_runs WHERE NOT test AND day = ${d} GROUP BY user_id ORDER BY v DESC LIMIT 20` : ctx.sql`SELECT name, SUM(value) AS v, user_id = @caller AS me FROM cz_runs WHERE NOT test AND day = ${d} GROUP BY user_id ORDER BY v DESC LIMIT 20`;
+    const tq = by === "kills" ? ctx.sql`SELECT SUM(kills) AS t, COUNT(*) AS n FROM cz_runs WHERE NOT test AND day = ${d}` : ctx.sql`SELECT SUM(value) AS t, COUNT(*) AS n FROM cz_runs WHERE NOT test AND day = ${d}`;
+    tq?.then?.((r) => { const st = self.state; if (st.mrBoard?.at === stamp) st.mrBoardTotal = { t: r?.rows?.[0]?.t ?? 0, n: r?.rows?.[0]?.n ?? 0, at: stamp }; }, fail);
   }
   else if (span === "region") { const rg = self.region ?? null; if (!rg) { s.mrBoard = { by, span, at: stamp, rows: [], noRegion: true }; return; }
     q = by === "kills" ? ctx.sql`SELECT name, SUM(kills) AS v, user_id = @caller AS me FROM cz_runs WHERE NOT test AND region = ${rg} GROUP BY user_id ORDER BY v DESC LIMIT 20` : ctx.sql`SELECT name, SUM(value) AS v, user_id = @caller AS me FROM cz_runs WHERE NOT test AND region = ${rg} GROUP BY user_id ORDER BY v DESC LIMIT 20`; }
