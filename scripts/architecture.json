@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "basedOnSpecVersion": 1630,
-  "updatedAt": "2026-12-01T20:31:02.699Z",
-  "summary": "Cobalt Field is a multiplayer team shooter built around a shared Cobalt metro, shared combat maps with solo bot counterparts, a firing range, and party-instance CONFLICT ZONE raids. scripts/fps.js coordinates player combat, travel and interactions; referee/bots handle standard matches, while royale.js owns raid runs and gear, with a Север-9 scorpion event and a ticket-funded blade event layered into the raid economy.",
+  "basedOnSpecVersion": 1632,
+  "updatedAt": "2026-12-01T20:40:26.169Z",
+  "summary": "Cobalt Field is a multiplayer team shooter built around a shared Cobalt metro, shared combat maps with solo bot counterparts, a firing range, and party-instance CONFLICT ZONE raids. scripts/fps.js coordinates player combat, travel and interactions; referee/bots handle standard matches, while royale.js owns raid runs and gear, with a Север-9 scorpion event and ticket-funded blade event layered into the raid economy.",
   "scriptPaths": [],
   "places": [
     "places/lobby/ (Cobalt metro) - shared lobby; platforms, trains, boards, benches, firing booth and CONFLICT ZONE booth span cells/*; sim.js owns train boarding and weekly/tir records.",
@@ -20,9 +20,9 @@
     "templates/camera.js#camera - scripts/camera.js camera entry; frames player.state.tpv in right-shoulder gameplay view, with hub and scope-specific framing.",
     "places/<map>/config.yaml and cells/* - terrain/material/spawn/atmosphere setup and placed scenes; online and solo arena copies are distinct places.",
     "places/<map>/sim.js adapters - combat places run referee; train adapters add train-sim; lobby/range specialize; cz-* adapters re-export referee cadence/tick.",
-    "scripts/ui.js + scripts/lib/royale-ui.js + ui/nametag.js - metro/combat, CONFLICT ZONE (including contracts and golden-blade screens), and creator admin presentation plus overhead tags.",
+    "scripts/ui.js + scripts/lib/royale-ui.js + ui/nametag.js - metro/combat, CONFLICT ZONE presentation and creator admin, plus overhead tags.",
     "scripts/fps.js - player event/update entry for combat, weapons, travel, interactions, admin actions and companion tick; local film mode can drive a chase-camera body.",
-    "scripts/gen/heli.js, scripts/gen/pet.js, scripts/gen/chaes.js, scripts/gen/airdrop.js, scripts/gen/blade.js and scripts/gen/scorpion.js - procedural extraction, companion, raid, blade and boss geometry."
+    "scripts/gen/heli.js, pet.js, chaes.js, airdrop.js, blade.js and scorpion.js - procedural extraction, companion, raid, blade and boss geometry."
   ],
   "shared": [
     "scripts/lib/data/maps.yml, modes.yml, shop.yml and combat.yml - map/mode selection, standard shop/economy and weapon/bot tuning.",
@@ -32,7 +32,7 @@
     "scripts/lib/data/preload.yml and preload-places.yml - manual lobby load-menu references and per-place destination warming consumed by ui.js/fps.js.",
     "scripts/lib/match.js - map/mode lookup, online-to-solo normalization and team/raider spawn seats shared by fps.js, bots.js, referee.js and train-sim.js.",
     "scripts/lib/body.js - canonical model identifiers and avatar choice: CZ in hub/raid/cz-* maps, HEAVY for other lobby players; Savi remains SPETSNAZ when helper-tagged or matching actor identity.",
-    "scripts/lib/extras.js, hold.js, ragdoll.js and armor.js - weapon names/stats/drop helpers, weapon alignment, death impulse/reset and standard/Royale damage mitigation; skins.js supplies weapon material variants."
+    "scripts/lib/extras.js, hold.js, ragdoll.js and armor.js - weapon names/stats/drop helpers, weapon alignment, death impulse/reset and damage mitigation; skins.js supplies weapon material variants."
   ],
   "notableExports": [
     "scripts/fps.js - exports ears, npcReply, onSpawn, onInput, update; scripts/bots.js - exports decided, update; scripts/referee.js - exports cadence, tick.",
@@ -49,9 +49,9 @@
     "scripts/lib/body.js - canonical model identifiers and avatar choice: CZ in hub/raid/cz-* maps, HEAVY for other lobby players; Savi remains SPETSNAZ when helper-tagged or matching actor identity.",
     "scripts/lib/royale.js - player.state.mr account/stock, gunSkins/wearGun, gold ticket/blade ownership and contracts; raid loadout/backpack/extraction, mrSearch/mrPeers/mrJoin handoff, worn gear durability and place.state.drop lifecycle.",
     "scripts/referee.js - place.state match/round phase, teams, bot seats, bomb, feed and match flow; Royale red raider seats use zone-configured posts.",
-    "scripts/bots.js - bot tactical memory and decisions; spawns match bots using bodyFor(ctx), and moves nearby raid raiders toward the active place.state.rally.",
-    "scripts/scorpion.js + scripts/lib/boss.js - scorpion combat AI and boss hp/death state; boss behavior records place.state.boss and creates the searchable wreck; bossHit applies armor/weak-point damage.",
-    "scripts/lib/armor.js - damage mitigation; reads standard armor and mrArmor/mrHelmet, consumes durability, and applies Royale armor/accessory/skin soak and wear effects; adminGod bypasses damage.",
+    "scripts/bots.js - bot tactical memory and decisions; spawns match bots using bodyFor(ctx), and moves nearby raid raiders toward active place.state.rally.",
+    "scripts/scorpion.js + scripts/lib/boss.js - scorpion combat AI and boss hp/death; boss state and searchable wreck are created here, while bossHit applies armor/weak-point damage.",
+    "scripts/lib/armor.js - damage mitigation; reads standard armor and mrArmor/mrHelmet, consumes durability, applies Royale armor/accessory/skin soak and wear; adminGod bypasses damage.",
     "scripts/camera.js and scripts/humanoid-locomotion.js - camera self.state eye/recoil/zoom/lean and player body movement/facing/animation/crouch/prone pose; fps.js sets tpv."
   ],
   "flows": [
@@ -62,35 +62,35 @@
     "lobby booth proximity → fps.js sets player.state.nearMR; UI renders mrBooth and sends hub op → fps.js mrInput → royale.js crosses party to royale-hub.",
     "royale-hub UI actions → fps.js onInput → royale.js: market, loadout, squad, zone, contract claim, gold event and blade selection mutate player.state.mr / UI state.",
     "mr.wearGun → fps.js: selected gun variant dresses raid first-/third-person weapon; ROYALE.gunStats alters raid stats and carried-gun weight; outside raids variants do not alter weapon stats.",
-    "Fresh raid entrant in an empty copy → royale.js resets loot, plans airdrop and (for configured zone/chance) spawns scripts/gen/scorpion.js with scripts/scorpion.js behavior; boss state feeds royale-ui's event/health display.",
+    "Fresh raid entrant in an empty copy → royale.js resets loot, plans airdrop and (for configured zone/chance) spawns scripts/gen/scorpion.js with scripts/scorpion.js behavior; boss state feeds royale-ui event/health display.",
     "fps.js bullets and bladeSwing → scripts/lib/boss.js bossHit → scorpion hp/weak-sting multiplier; scorpion death writes place.state.boss and spawns mr-loot wreck kind=scorpion → royale.js search rolls boss loot/tail/ticket.",
+    "royale.js nearLoot searches nearby mr-loot first, then scorpion-wreck within 7m; scorpion wreck is tagged mr-loot and scorpion-wreck and its state records kind=scorpion, reach=7.",
     "Extracted or retained scorpion golden-ticket item → royale.js converts it to mr.gold; royale-ui exposes ЗОЛОТОЕ ВООРУЖЕНИЕ, goldSpin spends tickets for one of three blades, and blade selection is read by fps.js.",
-    "Raid exit/heli and airdrop landing → place.state.rally; bots.js redirects nearby raiders from their posts to the rally ring until its timer ends.",
-    "Raid kill/open/exit/haul/boss results → royale.js ctrBump updates daily player.state.mr.ctr progress; contractsFor and royale-ui contract tab render progress and claim pays cash."
+    "Raid exit/heli and airdrop landing → place.state.rally; bots.js redirects nearby raiders from their posts to the rally ring until its timer ends; raid results → royale.js ctrBump progress and royale-ui contract claim pays cash."
   ],
   "behaviorFamilies": [
     "scripts/lib/anims.js and scripts/humanoid-locomotion.js - authored idle, directional walk/run, sprint, crouch-walk, turn-step and prone/crawl clips; locomotion selects by speed, direction, pose, turn and model hip offset.",
     "scripts/humanoid-locomotion.js and scripts/fps.js - shared fighter gait/facing and crouch/prone poses; locomotion returns for tpose/hold outside lobby/hub, except holstered hold allows gait; downed forces prone crawl.",
     "scripts/humanoid-locomotion.js - camera-steered turns ease body rotation with speed-dependent caps and reduced Spine/Spine1 yaw; fps clears stale turnTo='none' when emote/bench seat ends.",
-    "scripts/camera.js and scripts/fps.js - player.state.tpv selects right-shoulder framing outside royale-hub across lobby, arenas and range, and in raids once s.raid.at; hub fixed, scoped ADS/death suppress tpv; local film mode instead drives chase framing.",
+    "scripts/camera.js and scripts/fps.js - player.state.tpv selects right-shoulder framing outside royale-hub across lobby, arenas and range, and in raids once s.raid.at; hub fixed, scoped ADS/death suppress tpv; film mode drives a chase-camera body.",
     "scripts/fps.js - Basic Shooter Pack/SP2 combat plus Pack 3 clips drive fighter stance; CZ aim distributes look pitch through spine/neck with crouch/prone, hurt and fire overlays.",
     "scripts/fps.js and scripts/bots.js - Pack 3 prone crawl/reload and pistol idle/run/back/strafe/jump; pistol fighters use pistol locomotion; fps uses calm rifle rest after idle.",
-    "scripts/fps.js and scripts/lib/hold.js - weapon-id family maps standard and CONFLICT ZONE guns to first-person rigs, third-person placements and skins; MK14 uses SVD frame/pose; hold.js also supplies per-gun TPV stance; blade uses its own hand attachment and authored sword draw/slash clips.",
-    "scripts/lib/data/skins.js and scripts/fps.js - weapon material variants repaint weapon slots; Cobra/Steel variants reuse that path across 15 guns, with preview renders from art/mega/build.py; gold blades vary by royale.yml params.kind and share scripts/gen/blade.js."
+    "scripts/fps.js and scripts/lib/hold.js - weapon-id family maps standard and CONFLICT ZONE guns to first-person rigs, third-person placements and skins; MK14 uses SVD frame/pose; hold.js supplies per-gun TPV stance and blade stance.",
+    "scripts/lib/data/skins.js and scripts/fps.js - weapon material variants repaint weapon slots; Cobra/Steel variants reuse that path across 15 guns, with previews from art/mega/build.py; gold blades vary by royale.yml kind and selected blade."
   ],
   "probableOrphans": [
     "scripts/twin-demo.js - no template, place config, sim or placed entity reference found; demo callbacks are not connected in the tree.",
     "scripts/gen/rifle.js - procedural third-person rifle geometry has no active caller; player/bot children use authored weapon models.",
-    "world.assets/1a/~2fcdn~2fvalue.e479adcb9865259209476cb3c7c312b434ab4dd1df9e57ddb5e522f4ec9c1cac.glb.yaml and world.assets/d7/~2fcdn~2fvalue.a76957ab393c906d326da7e68a7d8a36c7f04712603d40e97fe063299a9f06d8.glb.yaml - uploaded Savi fox body models; no active template, script or placement reference found.",
+    "world.assets/1a/~2fcdn~2fvalue.e479adcb9865259209476cb3c7c312b434ab4dd1df9e57ddb5e522f4ec9c1cac.glb.yaml and world.assets/d7/~2fcdn~2fvalue.a76957ab393c906d326da7e68a7d8a36c7f04712603d40e97fe063299a9f06d8.glb.yaml - uploaded Savi fox body assets with no known active reference.",
     "world.assets/ab/~2fcdn~2fvalue.a3c8154a21af8d7d4b7134c25df7a8d69b782dd7abff562d51899f9cf146cbe9.mp4.yaml - uploaded video asset twin8; no code or place reference found."
   ],
   "migrationNotes": [
     "scripts/lib/body.js resolves place via ctx.place.mintedFrom ?? ctx.place.id; keep cz-chaes-solo in both KEEP and CZ_PLACES so player/bot model selection matches raid convention.",
     "CONFLICT ZONE identifiers must agree across maps.yml id, Royale ZONES key/map, and zones/<zone>.yml place; inserts/exits/rad posts and the Север-9 ЯДРО circle use raid world coordinates against terrain and scenes.",
-    "Raid inventory mr.acc is distinct from mounted mr.kit.acc; capacity/armor bonuses from stacked accessories sum, exiting returns carried accessories to stash, and radImmune suppresses radiation damage (the Sun blade also grants its configured immunity).",
+    "Raid inventory mr.acc is distinct from mounted mr.kit.acc; capacity/armor bonuses from stacked accessories sum, exiting returns carried accessories to stash, and radImmune suppresses radiation damage.",
     "Worn durability travels as raid.kit.dur → player.state.mrArmor/mrHelmet and back; mr.dur stores equipped wear while mr.dmg stores damaged spare copies; bag capacity and carried contents are weights shared by loot admission, HUD and fps.js.",
-    "Airdrop and helicopter rallies are place.state.rally world x/z + until; bosses are planned once by the first entrant into a fresh raid copy, while the scorpion wreck is an mr-loot container with kind=scorpion.",
-    "Golden tickets are special items converted to mr.gold on raid settlement rather than market loot; mr.blades records owned blades and mr.blade is the selected cold-weapon slot, consumed by fps.js only when holstered in a raid."
+    "Airdrop/helicopter rallies are place.state.rally world x/z + until; bosses are planned once by the first entrant into a fresh raid copy; scorpion wreck is an mr-loot container kind=scorpion, with 7m search fallback for its 6m hull.",
+    "Golden tickets convert to mr.gold on raid settlement rather than market loot; mr.blades records owned blades and mr.blade is the selected cold-weapon slot, consumed by fps.js only when holstered in a raid."
   ],
-  "basedOnManifest": "4f91c7d5f84aff4deb0c5c345b54c62c30dd9d99a6edf32551baba61a7b7ac1e"
+  "basedOnManifest": "51847366a1471610bea98735ba0397c541b5aa4b25db098367906eb1bfad1784"
 }
