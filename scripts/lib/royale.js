@@ -223,8 +223,15 @@ function nearLoot(ctx) { // the nearest thing to search: a container or a fallen
   return { id: pick.id, kind, name: pick.state?.name ?? R.containers[kind]?.name ?? "Ящик" };
 }
 
-// grades 1..6: серый, зелёный, синий, фиолетовый, розовый, мифический красный (royale-ui.js TIER)
-const RAY_HEX = ["#8f8f8f", "#5fbf5a", "#4a8fe0", "#a35ae0", "#ff5fb8", "#e8342a"];
+// grades 1..7: серый, зелёный, синий, фиолетовый, розовый, мифический красный (royale-ui.js TIER), 7 ЗОЛОТОЙ: билеты и трофеи (creator 2026-12-01 «чтобы он прям вспыхнул невероятно»)
+const RAY_HEX = ["#8f8f8f", "#5fbf5a", "#4a8fe0", "#a35ae0", "#ff5fb8", "#e8342a", "#ffc94a"];
+const GOLD_FX = `fx
+pop flash burst=1 life=.5 sz=6*(.3>1.4) col=hdr(6,4.4,1.6) a=1>0 r=sprite(soft-disc,add)
+pop ring burst=1 life=.9 sz=1*(.5>9) col=hdr(4,2.8,.8) a=.9>0 r=sprite(soft-disc,add)
+pop beam rate=8 life=1.6..2.2 v=up(4..5) size=.35..0.5 sz=$size*(1>.6) col=hdr(5,3.6,1.1) a=0>.08:1>.6:.7>0 win=0;3 r=sprite(soft-disc,add,velocity,5)
+pop burst burst=90..120 life=.9..1.6 v=sdir()*(3..6)+up(2) size=.04..0.08 acc=grav()*.4+drag(1.5) sz=$size*(1>.5:1>0) col=hdr(6,4,1.2)>hdr(2.4,1.2,.3) a=1>.7:1>0 r=sprite(ember,add,velocity,.05)
+pop rain rate=40 win=0;3.5 on=disc(.4) life=1.4..2.4 v=up(4..7)+cone(14)*(.3..1) size=.05..0.09 acc=grav()*.35+drag(.5) sz=$size*(1>.6:.8>0) col=hdr(5,3.4,1)*flick(9,.4) a=0>.1:1>.7:.8>0 r=sprite(ember,add,velocity,.1)
+pop lamp burst=1 life=4 k=1>.7:.6>0 r=light(<1,.78,.3>,$k*40,12)`;
 const RAY_RGB = RAY_HEX.map((h) => [1, 3, 5].map((i) => +(parseInt(h.slice(i, i + 2), 16) / 255).toFixed(2)));
 const RAY_FX = `fx
 pop beam burst=3 life=1.4..1.8 v=up(%h|2*.32) size=.22..0.34 sz=$size col=<%cr|1,%cg|1,%cb|1>*2.2 a=0>.1:.8>.6:.5>0 r=sprite(soft-disc,add,velocity,4)
@@ -244,11 +251,14 @@ export function mrRaidInput(ctx, d, h) {
     if (!Array.isArray(o.state.items)) o.state.items = roll(ctx, n.kind);
     if (!o.state.glowed && o.state.items.length) { // ЛУЧИ РЕДКОСТИ (creator 2026-12-01): the box throws light the colour of its rarest thing, grey → mythic, the same palette as the menus
       o.state.glowed = true; const at = o.worldFeetPosition ?? o.feetPosition;
-      const grade = Math.max(...o.state.items.map((t) => t.k ? (R.items[t.k]?.trophy || R.items[t.k]?.ticket ? 6 : (R.items[t.k]?.tier ?? 1) + 1) : t.g === "gun" || t.g === "gun2" ? 4 : (t.lvl ?? 1)));
-      const g = Math.max(1, Math.min(6, grade)), [cr, cg, cb] = RAY_RGB[g - 1], big = g >= 5;
-      ctx.emit("fx", { position: { x: at.x, y: at.y + 0.3, z: at.z }, script: RAY_FX, params: { cr, cg, cb, n: [10, 14, 18, 24, 34, 48][g - 1], h: 1.6 + g * 0.5 } }, { audience: { player: ctx.self.id } });
+      const grade = Math.max(...o.state.items.map((t) => t.k ? (R.items[t.k]?.trophy || R.items[t.k]?.ticket ? 7 : (R.items[t.k]?.tier ?? 1) + 1) : t.g === "gun" || t.g === "gun2" ? 4 : (t.lvl ?? 1)));
+      const g = Math.max(1, Math.min(7, grade)), [cr, cg, cb] = RAY_RGB[g - 1], big = g >= 5;
+      if (g === 7) { const me1 = { audience: { player: ctx.self.id } }, top = { x: at.x, y: at.y + 0.6, z: at.z };
+        ctx.emit("fx", { position: top, script: GOLD_FX }, me1); ctx.emit("shockwave", { position: top, speed: 14, thickness: 1.2, intensity: 1 }, me1);
+        ctx.emit("screenFlash", { color: "#ffd66a", duration: 0.35, intensity: 0.55 }, me1); ctx.emit("cameraPunch", { direction: { x: 0, y: 1, z: 0 }, intensity: 0.4 }, me1); }
+      else ctx.emit("fx", { position: { x: at.x, y: at.y + 0.3, z: at.z }, script: RAY_FX, params: { cr, cg, cb, n: [10, 14, 18, 24, 34, 48][g - 1], h: 1.6 + g * 0.5 } }, { audience: { player: ctx.self.id } });
       if (big) ctx.emit("highlightSet", { target: o.id, color: RAY_HEX[g - 1], style: "glow", duration: 6, intensity: 1.6 }, { audience: { player: ctx.self.id } });
-      if (g === 6) ctx.emit("playSound", { clip: "cdn/moodboard-realistic-gritty/sfx-rare-treasure-found-golden-shimmer-fanfare.mp3", position: at, volume: 0.7 }, { audience: { player: ctx.self.id } });
+      if (g >= 6) ctx.emit("playSound", { clip: "cdn/moodboard-realistic-gritty/sfx-rare-treasure-found-golden-shimmer-fanfare.mp3", position: at, volume: 0.7 }, { audience: { player: ctx.self.id } });
       else if (g >= 4) ctx.emit("playSound", { clip: "cdn/moodboard-realistic-gritty/sfx-loot-box-rarity-reveal-shimmer.mp3", position: at, volume: 0.35 + (g - 4) * 0.15 }, { audience: { player: ctx.self.id } });
     }
     if ((n.kind === "airdrop" || n.kind === "scorpion") && !(rd.opened ?? []).includes(n.kind)) rd.opened = [...(rd.opened ?? []), n.kind];
