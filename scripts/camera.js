@@ -99,7 +99,7 @@ export function update(ctx, dt) {
     ctx.self.feetPosition = { x: pivot.x + back.x * c.shD, y: pivot.y + back.y * c.shD, z: pivot.z + back.z * c.shD }
     c.fov = (c.fov ?? 70) + ((st.ads ? 55 : 72) - (c.fov ?? 70)) * Math.min(1, dt * 10); ctx.self.fov = c.fov
     ctx.self.sensitivity = st.ads ? 1.9 : 3
-    const fps = ctx.player?.session?.fps
+    const fps = recoilOf(st, c)
     if (v && fps && (fps.climb || fps.climbX)) { c.pitch = v.pitch + fps.climb; c.yaw = v.yaw + (fps.climbX ?? 0); fps.climb = 0; fps.climbX = 0 }
     if (v) ctx.self.rotation = { yaw: yaw * RAD, pitch: v.pitch * RAD }
     return
@@ -137,7 +137,7 @@ export function update(ctx, dt) {
   ctx.self.sensitivity = st.scoped ? 0.75 : st.ads ? 1.9 : 3
   const view = ctx.self.view
   // recoil climb: the gun's session sums it, the eye takes it once
-  const fps = ctx.player?.session?.fps
+  const fps = recoilOf(st, c)
   if (view && fps && (fps.climb || fps.climbX)) {
     c.pitch = view.pitch + fps.climb; c.yaw = view.yaw + (fps.climbX ?? 0)
     fps.climb = 0; fps.climbX = 0
@@ -199,4 +199,13 @@ function director(ctx, dt, c) {
   const ax = c.da.x - c.de.x, ay = c.da.y - c.de.y, az = c.da.z - c.de.z
   ctx.self.feetPosition = c.de; ctx.self.fov = fov
   ctx.self.rotation = { yaw: Math.atan2(-ax, -az) * RAD, pitch: Math.atan2(ay, Math.hypot(ax, az)) * RAD }
+}
+
+// recoil from fps.js: running sums on player.state.rk = [punchP, punchY, climbP, climbY]; the eye takes what moved since last frame
+function recoilOf(st, c) {
+  const r = st.rk; if (!Array.isArray(r)) return null
+  const L = c.rkL; c.rkL = [r[0], r[1], r[2], r[3]]
+  if (!L || r[0] < L[0]) return null
+  const o = { recP: r[0] - L[0], recY: r[1] - L[1], climb: r[2] - L[2], climbX: r[3] - L[3] }
+  return o.recP || o.recY || o.climb || o.climbX ? o : null
 }

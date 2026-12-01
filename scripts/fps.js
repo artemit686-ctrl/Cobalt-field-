@@ -1586,6 +1586,7 @@ function strike(ctx, s, m, W, ray, dir, ign, sniper, now, first, pass = null) {
 export function update(ctx, dt) {
   const s = ctx.self.state, m = g(ctx), now = ctx.now(), P = ctx.place.state;
   if (!ctx.self.isLocal) return;
+  if (m.recP || m.recY || m.climb || m.climbX) { const R = s.rk ?? [0, 0, 0, 0]; s.rk = [R[0] + (m.recP || 0), R[1] + (m.recY || 0), R[2] + (m.climb || 0), R[3] + (m.climbX || 0)]; m.recP = m.recY = m.climb = m.climbX = 0; } // recoil to the camera: running sums on the body's state (the camera can't read this body's session)
   if (s.summon) { // АДМИН: the creator pulled this player to them
     const sm = s.summon; s.summon = null;
     if (Date.now() - (sm.at ?? 0) < 60000) {
