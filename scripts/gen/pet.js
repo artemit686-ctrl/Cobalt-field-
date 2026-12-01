@@ -20,7 +20,18 @@ const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]], sub = (a, b) => [
 const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 const norm = (a) => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
 // a tube through centres P with radii R ([rx, ry]); col(p) paints each face; caps close the ends
-function tube(ctx, P, R, n, col, capA = true, capB = true) {
+const cr = (a, b, c, d, t) => 0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t * t * t);
+let SUB = 1; // sections between each given pair: curves stay round, paint lands in fine bands (set per lod in geometry)
+function resample(P, R) {
+  if (SUB <= 1 || P.length < 3) return [P, R];
+  const oP = [], oR = [], g = (A, i) => A[Math.max(0, Math.min(A.length - 1, i))];
+  for (let i = 0; i < P.length - 1; i++) for (let j = 0; j < SUB; j++) { const t = j / SUB;
+    oP.push([0, 1, 2].map((k) => cr(g(P, i - 1)[k], P[i][k], P[i + 1][k], g(P, i + 2)[k], t)));
+    oR.push([0, 1].map((k) => Math.max(0.0005, cr(g(R, i - 1)[k], R[i][k], R[i + 1][k], g(R, i + 2)[k], t)))); }
+  oP.push(P[P.length - 1]); oR.push(R[R.length - 1]); return [oP, oR];
+}
+function tube(ctx, P0, R0, n, col, capA = true, capB = true) {
+  const [P, R] = resample(P0, R0);
   let side = null; // parallel-transported frame: no twist where a path turns vertical
   const rings = P.map((c, i) => {
     const t = norm(sub(P[Math.min(P.length - 1, i + 1)], P[Math.max(0, i - 1)]));
@@ -48,10 +59,11 @@ function coat(S, part) {
   return (p) => {
     if (S.belly && (part === "torso" || part === "neck") && p[1] < S.by - S.ry * 0.4) return S.acc;
     if (S.chest && part !== "head" && part !== "tail" && (p[2] + S.L * 0.5) ** 2 / (S.L * 0.22) ** 2 + (p[1] - S.by + S.ry * 0.2) ** 2 / (S.ry * 0.75) ** 2 + p[0] ** 2 / (S.R * 0.7) ** 2 < 1) return S.acc;
-    if (S.stripes) {
-      const v = Math.sin(p[2] * sf + Math.sin(p[1] * sf * 0.7) * 1.3 + Math.abs(p[0]) * sf * 0.35);
-      const under = part === "torso" && p[1] < S.by - S.ry * 0.45;
-      if (v > (part === "head" ? 0.86 : 0.7) && !under) return S.stripes;
+    if (S.stripes) { // bands across the body that dip down the flanks, rings round legs and tail, a few on the brow
+      const ax = part === "leg" ? p[1] * 1.4 : part === "tail" ? p[2] - p[1] : p[2];
+      const v = Math.sin(ax * sf * 1.15 + Math.sin(p[1] * sf * 0.6 + p[0] * sf * 0.8) * 0.9 + Math.sin(p[0] * sf * 2.1) * 0.25);
+      const under = (part === "torso" || part === "neck") && p[1] < S.by - S.ry * 0.3, low = part === "leg" && p[1] < S.leg * 0.25;
+      if (v > (part === "head" ? 0.9 : 0.8) && !under && !low) return S.stripes;
     }
     return S.coat;
   };
@@ -73,6 +85,7 @@ export function skeleton(ctx) {
 }
 export function geometry(ctx) {
   const S = spec(ctx), lod = ctx.lod ?? 1, n = lod >= 4 ? 6 : lod >= 3 ? 10 : 18, R = S.R, ry = S.ry, H = S.H;
+  SUB = lod >= 3 ? 1 : 4;
   ctx.smooth(); ctx.roughness(0.92); ctx.metalness(0);
   // ── torso: rump, haunch, waist, ribcage, shoulders, neck root ──
   ctx.bone("body");
