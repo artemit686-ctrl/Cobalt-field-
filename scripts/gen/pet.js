@@ -54,13 +54,13 @@ function coat(S, part) {
   };
 }
 const legs = (S) => {
-  const x = S.R * 0.58, zf = -S.L / 2 + S.R * 0.6, zb = S.L / 2 - S.R * 0.62, k = S.legR;
+  const x = S.R * 0.5, zf = -S.L / 2 + S.R * 0.6, zb = S.L / 2 - S.R * 0.62, k = S.legR;
   return [
     ["fl", -x, zf, true], ["fr", x, zf, true], ["bl", -x, zb, false], ["br", x, zb, false],
   ].map(([b, lx, z, front]) => ({ b, front, top: [lx, S.by, z],
-    P: front ? [[lx, S.by, z], [lx * 1.02, S.leg * 0.55, z + S.L * 0.015], [lx, S.leg * 0.14, z], [lx, S.R * 0.16, z - S.L * 0.02]]
-             : [[lx, S.by, z], [lx * 1.02, S.leg * 0.66, z - S.L * 0.07], [lx, S.leg * 0.3, z + S.L * 0.045], [lx, S.R * 0.16, z + S.L * 0.02]],
-    Rr: (front ? [.44, .27, .2, .19] : [.58, .34, .2, .19]).map((r) => [S.R * r * k, S.R * r * k * 1.1]) }));
+    P: front ? [[lx * 0.8, S.by + S.ry * 0.1, z], [lx * 1.02, S.leg * 0.55, z + S.L * 0.015], [lx, S.leg * 0.14, z], [lx, S.R * 0.16, z - S.L * 0.02]]
+               : [[lx * 0.8, S.by + S.ry * 0.1, z], [lx * 1.02, S.leg * 0.66, z - S.L * 0.07], [lx, S.leg * 0.3, z + S.L * 0.045], [lx, S.R * 0.16, z + S.L * 0.02]],
+    Rr: (front ? [.4, .27, .2, .19] : [.5, .33, .2, .19]).map((r) => [S.R * r * k, S.R * r * k * 1.1]) }));
 };
 const headC = (S) => [0, S.by + S.ry * S.rise, -S.L / 2 - S.H * 0.55];
 export function skeleton(ctx) {
@@ -69,7 +69,7 @@ export function skeleton(ctx) {
   return out;
 }
 export function geometry(ctx) {
-  const S = spec(ctx), lod = ctx.lod ?? 1, n = lod >= 4 ? 6 : lod >= 3 ? 9 : 14, R = S.R, ry = S.ry, H = S.H;
+  const S = spec(ctx), lod = ctx.lod ?? 1, n = lod >= 4 ? 6 : lod >= 3 ? 10 : 18, R = S.R, ry = S.ry, H = S.H;
   ctx.smooth(); ctx.roughness(0.92); ctx.metalness(0);
   // ── torso: rump, haunch, waist, ribcage, shoulders, neck root ──
   ctx.bone("body");
@@ -123,7 +123,7 @@ export function geometry(ctx) {
   else {
     const path = { up: [[0, 0, 0], [0, .45, .3], [0, .85, .38], [0, 1, .3]], lup: [[0, 0, 0], [0, .3, .25], [0, .65, .35], [0, .92, .28], [0, 1.02, .16]],
       down: [[0, 0, 0], [0, -.12, .28], [0, -.42, .48], [0, -.6, .62], [0, -.55, .82], [0, -.42, .9]], tuft: [[0, 0, 0], [0, -.12, .28], [0, -.42, .48], [0, -.6, .62], [0, -.56, .82], [0, -.46, .92]] }[S.tail];
-    const P = path.map((q) => add(t0, mul(q, L))), Rr = path.map((_, i) => { const s = 1 - i / path.length * 0.55; return [S.tr * s, S.tr * s]; });
+    const P = path.map((q) => add(t0, mul(q, L))), Rr = path.map((_, i) => { const s = 1 - i / (path.length - 1) * 0.45; return [S.tr * s, S.tr * s]; });
     tube(ctx, P, Rr, Math.min(n, 9), tc);
     if (S.tail === "tuft") ball(ctx, P[P.length - 1], [S.tr * 1.6, S.tr * 1.6, S.tr * 2.2], Math.min(n, 9), () => S.mane);
     if (S.tail === "lup" && S.stripes) ball(ctx, P[P.length - 1], [S.tr * 0.7, S.tr * 0.7, S.tr * 0.7], 6, () => S.stripes);

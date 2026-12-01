@@ -176,7 +176,7 @@ function compShop(player, s) {
       <div style="font-size:12px;font-weight:800;margin-top:4px;color:${on ? "#ffd27a" : have ? "#8fe08a" : "#ffe9a8"}">${on ? "С ТОБОЙ" : have ? "ВЗЯТЬ" : "◈ " + P.price}</div></button>`;
   }).join("");
   const sz = s.pet?.size ?? 1, step = (d, t) => `<button onclick="sendAction('comp',{size:${d}})" style="pointer-events:auto;touch-action:manipulation;width:44px;height:38px;background:#1f2a3d;border:1px solid #9fb4e0aa;color:#fff;font-family:inherit;font-size:20px;font-weight:900;border-radius:4px">${t}</button>`;
-  return `<div data-modal style="pointer-events:auto;position:absolute;inset:0;background:#05060acc;display:flex;align-items:center;justify-content:center;padding:12px calc(var(--spawn-chrome-reservation-right-inset,50px) + 24px) 12px 12px">
+  return `<div data-modal style="pointer-events:auto;position:fixed;inset:0;z-index:60;background:#05060ae6;display:flex;align-items:center;justify-content:center;padding:12px calc(var(--spawn-chrome-reservation-right-inset,50px) + 24px) 12px 12px">
     <div style="background:#0d1424f2;border:2px solid #ffd27a;padding:12px 16px;max-height:94vh;overflow:auto;color:#f3ead8;font-family:inherit;border-radius:6px;max-width:min(680px,92vw)">
       <div style="display:flex;justify-content:space-between;align-items:center"><div style="font-size:18px;font-weight:900;letter-spacing:4px;color:#ffd27a">💎 ДОНАТ · КОМПАНЬОНЫ</div>
         <button onclick="sendAction('comp',{menu:false})" style="pointer-events:auto;background:none;border:none;color:#ffd27a;font-family:inherit;font-size:22px;font-weight:900">✕</button></div>
