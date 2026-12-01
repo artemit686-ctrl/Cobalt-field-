@@ -227,7 +227,7 @@ function nearLoot(ctx) { // the nearest thing to search: a container or a fallen
 const RAY_HEX = ["#8f8f8f", "#5fbf5a", "#4a8fe0", "#a35ae0", "#ff5fb8", "#e8342a"];
 const RAY_RGB = RAY_HEX.map((h) => [1, 3, 5].map((i) => +(parseInt(h.slice(i, i + 2), 16) / 255).toFixed(2)));
 const RAY_FX = `fx
-pop beam burst=1 life=1.6 sz=%h|2 col=<%cr|1,%cg|1,%cb|1>*2.4 a=0>.1:.9>.6:.6>0 r=sprite(soft-disc,add,velocity,4)
+pop beam burst=3 life=1.4..1.8 v=up(%h|2*.32) size=.22..0.34 sz=$size col=<%cr|1,%cg|1,%cb|1>*2.2 a=0>.1:.8>.6:.5>0 r=sprite(soft-disc,add,velocity,4)
 pop rays burst=%n|12 on=disc(.25) life=.9..1.6 v=up(2.2..4.2)+cone(10)*(.2..0.6) size=.05..0.09 acc=drag(.6) sz=$size*(1>.7:.8>0) col=<%cr|1,%cg|1,%cb|1>*3 a=0>.1:1>.7:.8>0 r=sprite(ember,add,velocity,.12)
 pop sparks burst=%n|12 life=.6..1.1 v=sdir()*(1..2.4)+up(1) size=.02..0.04 acc=grav()*.5+drag(1) col=<%cr|1,%cg|1,%cb|1>*3.5 a=1>0 r=sprite(ember,add,velocity,.03)
 pop lamp burst=1 life=1.5 k=1>0 r=light(<%cr|1,%cg|1,%cb|1>,$k*10,6)`;
