@@ -157,6 +157,36 @@ function respawnBot(ctx, b) {
   b.anim.die = null; b.anim.crouch = null; standUp(b);
   mem[b.id] = { mag: B.mag, plan: "advance" };
 }
+const SP = { // the player's own combat pack (fps.js SP): creator 2026-12-01 «все анимации вставь и ботам тоже» idle: "cdn/clip-sp-rifle-aiming-idle-332c914d-loop.glb", walk: "cdn/clip-sp-walking-537f7981-loop.glb", run: "cdn/clip-sp-rifle-run-03f43fd2-loop.glb",
+  walkBack: "cdn/clip-sp-walking-backwards-435863f2-loop.glb", runBack: "cdn/clip-sp-run-backwards-209b0108-loop.glb",
+  left: "cdn/clip-sp-strafe-left-817d76ba-loop.glb", right: "cdn/clip-sp-strafe-right-badf6bb9-loop.glb",
+  fire: "cdn/clip-sp-firing-rifle-80616c4f.glb", reload: "cdn/clip-sp-reloading-7b69b30a.glb", jump: "cdn/clip-sp-rifle-jump-3be9d6ac.glb",
+  hit: "cdn/clip-sp-hit-reaction-59eef6b1.glb", grenade: "cdn/clip-sp-toss-grenade-db0a6219.glb",
+  // ДОП ПАК (creator 2026-11-30 «держи доп анимации»): crouch and prone in the fight stance
+  crouch: "cdn/clip-sp2-idle-crouching-aiming-6945caea-loop.glb", crouchWalk: "cdn/clip-sp2-crouch-walking-eaee03e6-loop.glb", crouchBack: "cdn/clip-sp2-walk-crouching-backward-02f31e92-loop.glb", crouchFire: "cdn/clip-sp2-crouch-rapid-fire-6c3b0157-loop.glb",
+  prone: "cdn/clip-sp2-prone-idle-e8fa7f76-loop.glb", proneFire: "cdn/clip-sp2-prone-firing-rifle-0b3c361c-loop.glb", proneHit: "cdn/clip-sp2-rifle-prone-hit-reaction-bd273aed-loop.glb", proneBackStop: "cdn/clip-sp2-prone-backwards-stop-b0fe72c9.glb",
+  toProne: "cdn/clip-sp2-rifle-kneel-to-prone-bc69c31e.glb", fromProne: "cdn/clip-sp2-rifle-prone-to-kneel-e37e2d1d.glb" };
+
+const HAND_GUN = { attachment: { bone: "RightHand" }, feetPosition: { x: -0.056, y: 0.28, z: -0.094 }, rotation: { x: -0.615, y: -0.178, z: 0.2, w: -0.742 } }; // the same grip fps.js gives the player's rifle under the pack
+function spBot(ctx, b, m, now) { // the bot's whole stance from the player's pack: idle, walk, run, strafes, backpedal, crouch, jump, fire, reload, hit
+  if (b.state.tpose !== "hold") b.state.tpose = "hold"; // locomotion stands down, as it does for the player in a fight
+  if (b.anim.crouch) b.anim.crouch = null;
+  const v = b.velocity ?? { x: 0, z: 0 }, yr = (b.rotation?.yaw ?? 0) * Math.PI / 180;
+  const fwd = -(v.x ?? 0) * Math.sin(yr) - (v.z ?? 0) * Math.cos(yr), side = (v.x ?? 0) * Math.cos(yr) - (v.z ?? 0) * Math.sin(yr), sp = Math.hypot(v.x ?? 0, v.z ?? 0);
+  const cr = !!b.state.crouch, air = b.grounded === false && Math.abs(v.y ?? 0) > 1.5;
+  const base = cr ? (sp < 0.4 ? "crouch" : fwd >= 0 || Math.abs(side) > Math.abs(fwd) ? "crouchWalk" : "crouchBack")
+    : air ? "jump" : sp < 0.4 ? "idle" : Math.abs(side) > Math.abs(fwd) * 1.2 ? (side > 0 ? "right" : "left") : fwd >= 0 ? (sp > 3.2 ? "run" : "walk") : (sp > 3.2 ? "runBack" : "walkBack");
+  if (base !== m.spBase) { m.spBase = base; b.anim.spBase = { clip: SP[base], loop: base === "jump" ? "once" : "loop", weight: 1, blendIn: 0.2, clampWhenFinished: base === "jump" }; }
+  const g = ctx.getObject(b.id + "/gun"); if (g && g.attachment?.bone !== "RightHand") { g.attachment = HAND_GUN.attachment; g.feetPosition = HAND_GUN.feetPosition; g.rotation = HAND_GUN.rotation; }
+  if (b.bones && Object.keys(b.bones).length) b.bones = {}; // the old hand reach and chest twist fought the pack's own arms, as on the player
+  const rel = !!m.reloadUntil && now < m.reloadUntil;
+  if (rel !== !!m.spRel) { m.spRel = rel; b.anim.spReload = rel ? { clip: SP.reload, loop: "once", weight: 6, blendIn: 0.15, speed: 3.3 / (B.reloadMs / 1000), mask: { from: "Spine" } } : null; }
+  const firing = !rel && now < (m.nextShot ?? 0) + 250, fc = cr ? SP.crouchFire : SP.fire;
+  if ((firing ? fc : false) !== (m.spFire ?? false)) { m.spFire = firing ? fc : false; b.anim.spFire = firing ? { clip: fc, loop: "loop", weight: 4, blendIn: 0.05, mask: { from: "Spine" } } : null; }
+  if (b.state.hitAt && b.state.hitAt !== m.spHitSeen) { m.spHitSeen = b.state.hitAt; b.anim.spHit = { clip: SP.hit, loop: "once", weight: 3, blendIn: 0.05, mask: { from: "Spine" } }; m.spHitUntil = now + 450; }
+  if (m.spHitUntil && now >= m.spHitUntil) { m.spHitUntil = null; b.anim.spHit = null; }
+}
+function spOff(b, m) { for (const k of ["spBase", "spFire", "spReload", "spHit"]) b.anim[k] = null; m.spBase = null; m.spFire = false; m.spRel = false; if (b.state.tpose) b.state.tpose = null; }
 export function update(ctx, dt) {
   B = mapOf(ctx)?.raid ? B_RAID : B0;
   const P = ctx.place.state, now = ctx.now();
@@ -181,7 +211,7 @@ export function update(ctx, dt) {
     if (b.state.dead) { if (live && respawns && now >= (m.respawnAt ?? 0)) respawnBot(ctx, b); else move(ctx, b, m, 0, 0, dt); continue; }
     if (b.state.hp <= 0) {
       b.state.dead = true; b.state.deaths = (b.state.deaths ?? 0) + 1; b.state.killedBy = b.state.lastBy ?? null;
-      knock(b); // limp, thrown along the killing shot
+      spOff(b, m); knock(b); // limp, thrown along the killing shot
       if (P.mode !== "gungame") dropWeapon(ctx, b.feetPosition, b.state.weapon ?? "m4"); // ДРОП: his gun stays where he fell
       m.respawnAt = now + B.respawnMs; b.velocity = { x: 0, y: 0, z: 0 }; m.vSet = false; continue;
     }
@@ -204,7 +234,7 @@ export function update(ctx, dt) {
     }
     const target = m.targetId ? (ctx.place.players.find((p) => p.id === m.targetId) ?? ctx.getObject(m.targetId)) : null;
     // where to stand
-    if (!live || now < (P.freezeUntil ?? 0)) { move(ctx, b, m, 0, 0, dt); continue; }
+    if (!live || now < (P.freezeUntil ?? 0)) { move(ctx, b, m, 0, 0, dt); spBot(ctx, b, m, now); continue; }
     const bk = P.mode === "bomb" ? `${P.bomb?.state}|${P.bomb?.carrier}|${P.bomb?.at?.x}` : "";
     if (bk !== m.bk) { m.bk = bk; m.goal = null; }
     if (!m.goal || now > (m.goalUntil ?? 0)) { m.goal = P.mode === "bomb" ? bombGoal(ctx, b, m, P) ?? pickGoal(ctx, b, m, m.plan, target) : M.raid ? raidGoal(ctx, b, m, target, now) : pickGoal(ctx, b, m, m.plan, target); m.goalUntil = now + (M.raid && !target ? 6000 + ctx.random() * 8000 : 9000); m.route = null; }
@@ -233,6 +263,7 @@ export function update(ctx, dt) {
     // face the fight, else the walk
     const fx = target ? target.feetPosition.x - me.x : vx, fz = target ? target.feetPosition.z - me.z : vz;
     if (Math.hypot(fx, fz) > 0.01) face(b, m, (Math.atan2(-fx, -fz) * 180) / Math.PI);
+    spBot(ctx, b, m, now);
     // crouch behind cover while not shooting or reloading
     const wantCrouch = m.inCover && (!target || m.reloadUntil > now); // behind cover he crouches to reload, peeks up to fight
     if (wantCrouch !== !!b.state.crouch) { b.state.crouch = wantCrouch; b.anim.crouch = wantCrouch ? { clip: "cdn/clip-crouch-idle-loop.glb", weight: 3 } : null; const g = ctx.getObject(b.id + "/gun"); if (g && !g.attachment) g.feetPosition = wantCrouch ? { x: GUN_AT.x, y: GUN_AT.y - 0.44, z: GUN_AT.z - 0.08 } : GUN_AT; } // the rifle sinks to chest height with the crouch
