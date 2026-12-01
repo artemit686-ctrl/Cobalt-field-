@@ -116,15 +116,16 @@ export function petsTick(ctx, dt, mem) {
     if (!k || !PETS[k] || !p.state?.purchases?.[petBuyable(k)] && !p.isEditor || !p.feetPosition || !seesPet(me, p) || p.state?.dead) continue;
     const sz = Math.min(SIZE_MAX, Math.max(SIZE_MIN, want.size ?? 1)), f = p.feetPosition;
     let L = live[p.id];
-    if (L && (L.k !== k || L.sz !== sz || !ctx.getObject(L.id))) { ctx.destroy(L.id); L = null; }
+    if (L && (L.k !== k || L.sz !== sz)) { if (ctx.getObject(L.id)) ctx.destroy(L.id); L = null; }
+    else if (L && !ctx.getObject(L.id) && ++L.miss > 60) L = null; // gone for 2 s (a reload, a crossing): make it again; a fresh spawn still arriving is waited for, not thrashed
     if (!L) {
       const side = 0.9 + sz * 0.4, start = { x: f.x + side, y: f.y, z: f.z + side };
       const id = ctx.spawn(`pet-${p.id.replace(/[^\w]/g, "")}`, { audience: "local", scope: "session", tags: ["pet"], feetPosition: start, scale: sz, physics: "none", castShadow: true,
         primitive: { kind: "scripted", script: "scripts/gen/pet.js", params: { kind: k } } });
-      L = live[p.id] = { id, k, sz, x: start.x, y: start.y, z: start.z, yaw: 0, gait: null };
+      L = live[p.id] = { id, k, sz, miss: 0, x: start.x, y: start.y, z: start.z, yaw: 0, gait: null };
     }
     seen.add(p.id);
-    const o = ctx.getObject(L.id); if (!o) continue;
+    const o = ctx.getObject(L.id); if (!o) continue; L.miss = 0;
     const dx = f.x - L.x, dz = f.z - L.z, d = Math.hypot(dx, dz), keep = 0.7 + (LEN[k] ?? 0.4) * sz * 0.9; // a lion at 2× keeps clear of your camera
     const now = ctx.now();
     if (!L.still || Math.hypot(f.x - L.still.x, f.z - L.still.z) > 0.2) { L.still = { x: f.x, z: f.z, at: now }; if (L.act) { L.act = null; L.gait = null; } }
@@ -139,5 +140,5 @@ export function petsTick(ctx, dt, mem) {
     if (g !== L.gait) { L.gait = g; o.anim.gait = { clip: g === "walk" ? WALK : IDLE, loop: "loop", weight: 1, blendIn: 0.2 }; }
     if (g === "walk") { const rate = Math.max(0.6, v / (sz * SPEED[k] * 1.2)); if (Math.abs((L.rate ?? 1) - rate) > 0.15) { L.rate = rate; o.anim.gait = { ...o.anim.gait, speed: rate }; } }
   }
-  for (const [pid, L] of Object.entries(live)) if (!seen.has(pid)) { ctx.destroy(L.id); delete live[pid]; }
+  for (const [pid, L] of Object.entries(live)) if (!seen.has(pid)) { if (ctx.getObject(L.id)) ctx.destroy(L.id); delete live[pid]; }
 }
