@@ -801,7 +801,7 @@ const BACK_GUN = { feetPosition: { x: 0, y: -0.05, z: -0.24 }, rotation: { yaw: 
 const czBag = (ctx) => !!ctx.getObject(ctx.self.id + "/bag")?.visible;
 const backBone = (ctx) => (isCZ(ctx) ? "Spine1" : "Spine2");
 const backRot = (ctx) => (isCZ(ctx) ? (czBag(ctx) ? { yaw: 0, pitch: -60, roll: 0 } : { yaw: 0, pitch: 0, roll: 0 }) : bodyFor(ctx) === SPETSNAZ ? { yaw: 90, pitch: -40, roll: 0 } : BACK_GUN.rotation);
-const backPos = (ctx) => (isCZ(ctx) ? (czBag(ctx) ? { x: -0.25, y: -0.05, z: 0.22 } : { x: 0, y: 0, z: 0 }) : bodyFor(ctx) === SPETSNAZ ? { x: 0, y: 0, z: -0.58 } : BACK_GUN.feetPosition); // creator 2026-11-30 «на спине тоже»: out over the backpack, muzzle above the shoulder (her pick, tried on the twin)
+const backPos = (ctx) => (isCZ(ctx) ? (czBag(ctx) ? { x: -0.35, y: -0.05, z: 0.14 } /* seen beside the vest, moved ~14 cm back onto the pack side */ : { x: 0, y: 0, z: 0 }) : bodyFor(ctx) === SPETSNAZ ? { x: 0, y: 0, z: -0.58 } : BACK_GUN.feetPosition); // creator 2026-11-30 «на спине тоже»: out over the backpack, muzzle above the shoulder (her pick, tried on the twin)
 const ORDER = ["m4", "ak74", "val", "bizon", "svd", "aps", "mp5", "saiga", "pm", "glock", "sniper", "pkm", "obrez", "ksvk"];
 const SCOPED = (w) => w === "sniper" || w === "ksvk"; // the guns that look through glass (КСВК: creator's new guns, 2026-11-29)
 const REST = { gx: 0, gy: 0, gz: 0, yaw: 0, pitch: 0, roll: 0, hx: 0, hy: 0, hz: 0, mx: 0, my: 0, mz: 0, mr: 0, mp: 0, mv: true };
