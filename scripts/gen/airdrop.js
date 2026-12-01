@@ -30,9 +30,9 @@ function plane(ctx) { // a four-prop military transport, ~32 m long, 38 m span: 
     ctx.color(GREY);
   }
   wing(ctx, -0.12, 0.12, 4.6, 9.5, 14.6, 15.2, 16.6, 6.2); // the fin (a thin slab, swept)
-  ctx.color(GLASS); ctx.roughness(0.1); box(ctx, -1.3, 3.3, -15.0, 1.3, 4.0, -13.8); box(ctx, -0.9, 1.2, -16.05, 0.9, 2.4, -15.6);
+  ctx.color(GLASS); ctx.roughness(0.1); box(ctx, -1.1, 3.4, -15.0, 1.1, 3.95, -14.0); for (const s of [-1, 1]) box(ctx, s * 1.62 - 0.05, 2.7, -14.9, s * 1.62 + 0.05, 3.3, -14.0);
   ctx.color(RED); ctx.roughness(0.6); for (const s of [-1, 1]) box(ctx, s * 2.02 - 0.03, 2.2, -2, s * 2.02 + 0.03, 3.0, -1.2); box(ctx, -0.16, 9.2, 14.4, 0.16, 10.0, 15.6);
-  ctx.color(DARK); for (const s of [-1, 1]) { cylZ(ctx, s * 2.1, 0.9, 0.7, -3, 3, 10); } // gear blisters
+  ctx.color(DARK); for (const s of [-1, 1]) { cylZ(ctx, s * 1.85, 1.15, 0.45, -2.5, 2.5, 10); } // gear blisters
 }
 function crate(ctx) { // a 1.5 m pallet crate: plank faces, steel corners, two cargo straps, a red cross panel
   ctx.color(STRAP); ctx.roughness(0.9); box(ctx, -0.8, 0, -0.8, 0.8, 0.15, 0.8); // pallet
