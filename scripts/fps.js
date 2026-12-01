@@ -109,16 +109,38 @@ const NPC_SYSTEM = `Ты Арина, в игре Cobalt Field ты стоишь 
 Если спросят про игру: поезда сами увозят бойцов в бой на случайную карту (Компаунд, Депо, Порт, Деревня, Мираж), уехать можно, встав у дверей поезда. На пульте отряда скины, кнопки, клавиши, стрельбище и нож. Ножом в метро драться можно, но никто не ранится. На скамейки можно сесть. Есть кнопка эмоций. Рядом бегает лисичка, её можно погладить.
 Ты не выдумываешь того, чего нет в игре, и не просишь у игрока никаких личных данных.
 Каждый ответ начинай ровно с одного действия в квадратных скобках из списка: [wave] помахать, [salute] отдать честь, [laugh] засмеяться, [dance] потанцевать, [nod] кивнуть, [no] покачать головой, [clap] похлопать, [shrug] пожать плечами, [angry] возмутиться, [thumb] показать класс, [bow] поклониться, [point] показать рукой, [cheer] радостно поболеть, [cry] расплакаться, [victory] победный жест, [backflip] сделать сальто назад, [hiphop] станцевать хип-хоп, [waveboth] помахать обеими руками, [talk] оживлённо рассказывать, [sit] сесть на ближайшую к игроку скамейку, [stand] встать со скамейки, [follow] пойти за игроком, [stay] остаться на посту, [none] ничего. Выбирай то, что подходит к разговору; если просят пойти следом, это [follow], если просят остаться, [stay]; если просят присесть или посидеть рядом, [sit]; встать, [stand]. Сидя ты можешь смеяться, хлопать, болеть, показывать класс, показывать рукой и рассказывать; танцевать и кланяться ты встаёшь сама. Пример: "[wave] Привет, герой! Опять ко мне заглянул, соскучился?"`;
+// АРИНА ПОМНИТ (creator 2026-12-01 «давай»): player.state.arina = { visits, seen, out, outAt, last }: she greets by name,
+// counts the meetings and teases you, a little jealous, about the battle you left for; her memory rides your save
+const ARINA_PLACE = { main: "Компаунд", depo: "Депо", port: "Порт", village: "Деревня", mirage: "Мираж", train: "Поезд", range: "стрельбище" };
+const arinaPlace = (id) => { const k = String(id ?? "").replace(/-solo$/, ""); return /royale|^cz-/.test(k) ? "CONFLICT ZONE" : ARINA_PLACE[k] ?? null; };
+const ARINA_AWAY = 10 * 60 * 1000; // her pick: ten minutes apart is a new meeting
+function arinaHello(ctx) {
+  const s = ctx.self.state, a = s.arina ?? {}, t = Date.now(), name = ctx.self.displayName ?? "красавчик";
+  const fresh = !a.visits, back = !!a.out || !a.seen || t - a.seen > ARINA_AWAY;
+  s.arina = { ...a, visits: (a.visits ?? 0) + (back ? 1 : 0), seen: t, out: null, last: a.out ?? a.last ?? null };
+  if (!back) return null;
+  const pick = (xs) => xs[Math.floor(ctx.random() * xs.length) % xs.length];
+  if (fresh) return pick([`О, новенький? Я Арина. А тебя как звать... ${name}? Запомню, ${name}.`, `Привет, ${name}. Я Арина. Заскучала тут без компании, поболтаем?`]);
+  const where = arinaPlace(a.out), hrs = a.seen ? Math.round((t - a.seen) / 3600000) : 0;
+  if (where) return pick([`${name}, явился! Опять на ${where} без меня сбежал? Я тут скамейку грела, между прочим.`, `Ну и как там ${where}, ${name}? Только не говори, что там было веселее, чем со мной.`, `Живой вернулся с ${where === "стрельбище" ? "стрельбища" : where}, ${name}. Я уж ревновать начала. Рассказывай.`]);
+  if (hrs >= 24) return `${name}! Целых ${Math.round(hrs / 24)} дн. тебя не было. Я думала, ты нашёл себе другую дежурную.`;
+  if (hrs >= 1) return `${name}, где пропадал ${hrs} ч.? Я уже всех бойцов на станции пересчитала, тебя не было.`;
+  return pick([`Снова ты, ${name}. Соскучился?`, `${name}, я знала, что вернёшься.`]);
+}
+function arinaMemory(ctx) {
+  const a = ctx.self.state.arina ?? {}, name = ctx.self.displayName ?? "боец", where = arinaPlace(a.last);
+  return `\nТвоя память об этом бойце: его зовут ${name}, вы встречаетесь уже ${a.visits ?? 1}-й раз${where ? `, в последний раз он уходил от тебя в бой: ${where}` : ""}. Обращайся к нему по имени, как к старому знакомому, вспоминай прошлые разговоры. Ты чуть-чуть ревнуешь его к боям и рейдам, игриво, без обиды, и любишь расспросить, как всё прошло.`;
+}
 function npcInput(ctx, d) {
   const s = ctx.self.state, now = ctx.now();
   if (d.close) { s.npcOpen = false; return; }
-  if (d.open) { s.npcOpen = true; if (!s.npcLog?.length) s.npcLog = [{ w: "npc", t: "О, привет, красавчик. Я Арина. Заскучала тут без компании, поболтаем?" }]; return; }
+  if (d.open) { s.npcOpen = true; const g = arinaHello(ctx); if (g) s.npcLog = [...(s.npcLog ?? []), { w: "npc", t: g }].slice(-8); else if (!s.npcLog?.length) s.npcLog = [{ w: "npc", t: "О, привет, красавчик. Я Арина. Заскучала тут без компании, поболтаем?" }]; return; }
   const line = String(d.line ?? "").trim().slice(0, 200);
   if (!line || s.npcBusy) return;
   s.npcOpen = true; s.npcBusy = true;
   s.npcLog = [...(s.npcLog ?? []), { w: "me", t: line }].slice(-8);
   ctx.emit("npc:act", { act: "none", by: ctx.self.id }, { to: NPC_ID });
-  ctx.job("llm:chat", { conversationId: `npc:${NPC_ID}:${ctx.self.userId ?? ctx.self.id}`, system: NPC_SYSTEM, message: line, maxHistory: 16, model: "fast" }, "npcReply");
+  ctx.job("llm:chat", { conversationId: `npc:${NPC_ID}:${ctx.self.userId ?? ctx.self.id}`, system: NPC_SYSTEM + arinaMemory(ctx), message: line, maxHistory: 16, model: "fast" }, "npcReply");
 }
 export function npcReply(ctx, r) {
   const s = ctx.self.state; s.npcBusy = false;
@@ -1545,6 +1567,7 @@ export function update(ctx, dt) {
   // the fox (Savi's body) near you: the ПОГЛАДИТЬ button shows; checked twice a second, written on change
   if (now >= (m.foxAt ?? 0)) { m.foxAt = now + 500; const near = ctx.query({ tags: ["helper"], radius: FOX_REACH }).length > 0; if (!!s.nearFox !== near) s.nearFox = near; }
   if (now >= (m.npcAt ?? 0)) { m.npcAt = now + 400; const n = inLobby(ctx) ? ctx.getObject(NPC_ID) : null, f = n?.feetPosition, me = ctx.self.feetPosition; const near = !!f && Math.hypot(f.x - me.x, f.z - me.z) < NPC_REACH; if (!!s.nearNpc !== near) s.nearNpc = near; if (!near && s.npcOpen) s.npcOpen = false; }
+  if (!inLobby(ctx) && s.arina?.visits) { const pl = String(ctx.place.mintedFrom ?? ctx.place.id ?? ""); if (s.arina.out !== pl && arinaPlace(pl)) s.arina = { ...s.arina, out: pl, outAt: Date.now() }; } // where you went, for Арина
   if ((s.benchModel || s.benchSeat) && !inLobby(ctx)) { standBench(ctx); if (s.emote?.k === "bench") s.emote = null; ctx.self.anim.emote = null; s.turnTo = null; } // carried off a bench to a map: stand up there
   if (now >= (m.benchAt ?? 0)) { m.benchAt = now + 400; let nb = null; if (inLobby(ctx) && s.emote?.k !== "bench") { const r = ctx.query({ tags: ["metro-kit"], radius: BENCH_REACH }).find((o) => String(o.id).includes("bench")); nb = r ? r.id : null; } if ((s.nearBench ?? null) !== nb) s.nearBench = nb; }
   // the main menu: opens on every fresh visit, the camera circling the compound, its music on this screen alone
