@@ -3,8 +3,9 @@
 // params.kind picks the piece. Each piece is one mesh: one object replaces a stack of boxes.
 import { box, cylY } from "./shapes.js";
 
-const TILE = "cdn/texture-dirty-cracked-white-subway-wall-tiles.png";
-const CONC = "cdn/texture-cracked-stained-concrete-floor.png";
+const TILE = "cdn/texture-abandoned-subway-wall-tiles-missing-tiles-black-mold-rust-water-streaks.png"; // abandoned look (creator 2026-12-01)
+const CONC = "cdn/texture-wet-cracked-dark-concrete-floor-grime-oil-stains-debris.png";
+const RUST = "cdn/texture-rusted-peeling-blue-paint-train-metal-grime-faded-graffiti.png";
 const fine = (ctx, n = 2) => ctx.lod <= n;
 const pic = (ctx, p, n = 2) => (ctx.lod <= n && ctx.quality !== "low" ? p : null);
 
@@ -56,8 +57,8 @@ function frust(ctx, cx, cz, a, b, y0, y1) {
 // ── the car ────────────────────────────────────────────────────────────────
 // local: length along x (17 m), centre at origin, rail top at y = -0.09, floor at 0.85 (platform height)
 const HL = 8.5, HW = 1.5, SK = 0.55, FL = 0.85, EAVE = 2.55, RY = 0.9;
-const BLUE = "oklch(0.44 0.13 255)", BLUE_D = "oklch(0.34 0.11 255)", CREAM = "oklch(0.88 0.04 90)";
-const ROOF = "oklch(0.6 0.015 250)", RUBBER = "oklch(0.13 0.005 250)", STEEL_D = "oklch(0.2 0.01 250)";
+const BLUE = "oklch(0.36 0.06 240)", BLUE_D = "oklch(0.28 0.05 240)", CREAM = "oklch(0.52 0.03 75)"; // faded, rusting: abandoned since the evacuation
+const ROOF = "oklch(0.3 0.03 45)", RUBBER = "oklch(0.13 0.005 250)", STEEL_D = "oklch(0.2 0.01 250)";
 function profile(seg) { // half-section from the skirt up over the roof to the other skirt: [y, z]
   const p = [[SK, HW - 0.12], [FL - 0.1, HW], [EAVE, HW]];
   for (let i = 1; i < seg; i++) { const t = (i / seg) * Math.PI; p.push([EAVE + Math.sin(t) * RY, Math.cos(t) * HW]); }
@@ -68,14 +69,14 @@ function car(ctx, cab) {
   const f1 = fine(ctx, 1), f2 = fine(ctx, 2), f3 = fine(ctx, 3);
   const prof = profile(f2 ? 12 : f3 ? 6 : 3);
   // the shell: lower band blue, roof grey
-  ctx.metalness(0.45); ctx.roughness(0.4);
+  ctx.metalness(0.25); ctx.roughness(0.8); ctx.albedo(pic(ctx, RUST));
   if (f2) ctx.smooth();
   for (let i = 0; i < prof.length - 1; i++) {
     const [ay, az] = prof[i], [by, bz] = prof[i + 1];
     ctx.color(ay >= EAVE - 0.01 && by >= EAVE - 0.01 ? ROOF : BLUE);
     ctx.quad(-HL, ay, az, -HL, by, bz, HL, by, bz, HL, ay, az);
   }
-  ctx.flat();
+  ctx.flat(); ctx.albedo(null);
   // the belly
   ctx.color(STEEL_D); ctx.metalness(0.3); ctx.roughness(0.8);
   ctx.quad(-HL, SK, -HW + 0.12, -HL, SK, HW - 0.12, HL, SK, HW - 0.12, HL, SK, -HW + 0.12);
@@ -114,7 +115,7 @@ function car(ctx, cab) {
       const n = Math.max(1, Math.round((xb - xa) / 1.1));
       for (let k = 0; k < n; k++) {
         const a = xa + ((xb - xa) * k) / n + 0.04, b = xa + ((xb - xa) * (k + 1)) / n - 0.04;
-        ctx.color("oklch(0.75 0.03 220)"); ctx.emissive("oklch(0.62 0.05 85)"); ctx.roughness(0.08); ctx.metalness(0.2);
+        ctx.color("oklch(0.75 0.03 220)"); ctx.emissive("oklch(0.16 0.02 85)"); ctx.roughness(0.08); ctx.metalness(0.2);
         face(a, 1.66, b, 2.36, z2);
         ctx.emissive(null);
         if (f2 && k % 2 === 0) { ctx.color(RUBBER); face(a, 2.12, b, 2.16, s * (HW + 0.018)); } // the drop-light's frame
@@ -128,7 +129,7 @@ function car(ctx, cab) {
         const a = l < 0 ? d - DW : d + 0.015, b = l < 0 ? d - 0.015 : d + DW;
         ctx.color(BLUE); ctx.metalness(0.45); ctx.roughness(0.4);
         face(a, FL, b, 2.48, z2);
-        ctx.color("oklch(0.75 0.03 220)"); ctx.emissive("oklch(0.62 0.05 85)"); ctx.roughness(0.08);
+        ctx.color("oklch(0.75 0.03 220)"); ctx.emissive("oklch(0.16 0.02 85)"); ctx.roughness(0.08);
         face(a + 0.1, 1.62, b - 0.1, 2.32, s * (HW + 0.02));
         ctx.emissive(null);
         if (f2) { ctx.color(CREAM); ctx.roughness(0.5); face(a, 1.32, b, 1.44, s * (HW + 0.018)); }
@@ -243,22 +244,23 @@ function track(ctx, len, side) {
 }
 
 // ── a tiled column on a granite plinth with a steel capital ───────────────
-function column(ctx) {
+function column(ctx, H = 5.65) {
+  const d = H - 5.65;
   const f2 = fine(ctx, 2), f3 = fine(ctx, 3);
   ctx.color("oklch(0.3 0.015 30)"); ctx.metalness(0.15); ctx.roughness(0.3);
   cbox(ctx, -0.52, 0, -0.52, 0.52, 0.48, 0.52, 0.06);
   frust(ctx, 0, 0, 0.52, 0.44, 0.48, 0.6);
   if (f3) { ctx.color("oklch(0.22 0.01 30)"); cbox(ctx, -0.535, 0.02, -0.535, 0.535, 0.08, 0.535, 0.06); } // the scuffed toe
-  ctx.albedo(pic(ctx, TILE)); ctx.color("oklch(0.66 0.03 200)"); ctx.metalness(0); ctx.roughness(0.45);
-  cbox(ctx, -0.4, 0.6, -0.4, 0.4, 5.25, 0.4, f2 ? 0.07 : 0);
+  ctx.albedo(pic(ctx, TILE)); ctx.color("oklch(0.5 0.025 190)"); ctx.metalness(0); ctx.roughness(0.45);
+  cbox(ctx, -0.4, 0.6, -0.4, 0.4, 5.25 + d, 0.4, f2 ? 0.07 : 0);
   ctx.albedo(null);
   if (f2) { // two brass bands and a dado line
-    ctx.color("oklch(0.6 0.09 75)"); ctx.metalness(0.9); ctx.roughness(0.3);
-    for (const y of [1.3, 4.75, 4.95]) cbox(ctx, -0.415, y, -0.415, 0.415, y + 0.06, 0.415, 0.075);
+    ctx.color("oklch(0.36 0.05 65)"); ctx.metalness(0.6); ctx.roughness(0.7); // tarnished brass
+    for (const y of [1.3, 4.75 + d, 4.95 + d]) cbox(ctx, -0.415, y, -0.415, 0.415, y + 0.06, 0.415, 0.075);
   }
   ctx.color("oklch(0.42 0.01 250)"); ctx.metalness(0.8); ctx.roughness(0.4);
-  frust(ctx, 0, 0, 0.4, 0.5, 5.25, 5.45);
-  box(ctx, -0.53, 5.45, -0.53, 0.53, 5.65, 0.53);
+  frust(ctx, 0, 0, 0.4, 0.5, 5.25 + d, 5.45 + d);
+  box(ctx, -0.53, 5.45 + d, -0.53, 0.53, H, 0.53);
 }
 
 // ── a slatted bench with cast-iron ends; the sitter faces -z ──────────────
@@ -285,7 +287,7 @@ function lamp(ctx) {
   ctx.color("oklch(0.55 0.01 250)"); ctx.metalness(0.8); ctx.roughness(0.4);
   box(ctx, -1.55, 0.06, -0.2, 1.55, 0.16, 0.2);
   for (const x of [-1.2, 1.2]) box(ctx, x - 0.012, 0.16, -0.012, x + 0.012, 0.5, 0.012);
-  ctx.color("#fff4dc"); ctx.emissive("oklch(0.95 0.06 85)"); ctx.roughness(0.6); ctx.metalness(0);
+  ctx.color("#d8cfb0"); ctx.emissive("oklch(0.78 0.07 95)"); ctx.roughness(0.6); ctx.metalness(0);
   box(ctx, -1.5, 0, -0.16, 1.5, 0.06, 0.16);
   ctx.emissive(null);
   if (fine(ctx, 2)) { ctx.color("oklch(0.5 0.01 250)"); for (let x = -1.25; x <= 1.26; x += 0.5) box(ctx, x - 0.01, -0.005, -0.17, x + 0.01, 0.01, 0.17); } // the louvre
@@ -338,7 +340,7 @@ export function geometry(ctx) {
   switch (p.kind) {
     case "car": return car(ctx, p.cab ?? 0);
     case "track": return track(ctx, p.length ?? 64, p.side ?? 1);
-    case "column": return column(ctx);
+    case "column": return column(ctx, p.h ?? 5.65);
     case "bench": return bench(ctx);
     case "lamp": return lamp(ctx);
     case "kiosk": return kiosk(ctx);
@@ -350,7 +352,7 @@ export function collider(ctx) {
   switch (p.kind) {
     case "car": return { kind: "box", width: HL * 2, height: EAVE + RY - SK, depth: HW * 2, center: [0, (EAVE + RY + SK) / 2, 0] };
     case "track": return { kind: "box", width: p.length ?? 64, height: 0.44, depth: 5.2, center: [0, 0.22, 0] };
-    case "column": return { kind: "box", width: 1.05, height: 5.65, depth: 1.05, center: [0, 2.825, 0] };
+    case "column": return { kind: "box", width: 1.05, height: p.h ?? 5.65, depth: 1.05, center: [0, (p.h ?? 5.65) / 2, 0] };
     case "bench": return [{ kind: "box", width: 2.2, height: 0.45, depth: 0.5, center: [0, 0.225, 0] }, { kind: "box", width: 2.2, height: 0.5, depth: 0.08, center: [0, 0.7, 0.22] }];
     case "lamp": return null;
     case "kiosk": return { kind: "box", width: 2.4, height: 2.6, depth: 1.6, center: [0, 1.3, 0] };
