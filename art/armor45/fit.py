@@ -412,6 +412,7 @@ for name, fn in SETS.items():
     for o in parts:
         if not o.data.uv_layers: uvbox(o)
     o = join(parts, name)
+    act(o); bpy.ops.object.shade_smooth_by_angle(angle=math.radians(40))
     for v in o.data.vertices:                      # clean tiny weights
         pass
     bind(o); BUILT[name] = o
