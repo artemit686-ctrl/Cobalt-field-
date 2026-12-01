@@ -94,8 +94,9 @@ function play(mr) {
   return h;
 }
 function market(s, mr) {
-  const cat = s.mrCat ?? "armor", cats = [["armor", "БРОНЯ"], ["helmet", "ШЛЕМЫ"], ["bag", "РЮКЗАКИ"], ["sup", "РАСХОДНИКИ"], ["gun", "ОРУЖИЕ"]];
+  const cat = s.mrCat ?? "armor", cats = [["armor", "БРОНЯ"], ["helmet", "ШЛЕМЫ"], ["bag", "РЮКЗАКИ"], ["sup", "РАСХОДНИКИ"], ["gun", "ОРУЖИЕ"], ["acc", "АКСЕССУАРЫ"]];
   let h = `<div style="display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap">${cats.map(([k, t]) => btn(act({ op: "cat", cat: k }), t, "", `background:${cat === k ? "#3a2f1c" : "transparent"};border:1px solid ${cat === k ? ACC : LINE};color:${cat === k ? ACC : INK};padding:5px 14px;font-size:12px;border-radius:3px`)).join("")}</div>`;
+  if (cat === "acc") return h + accView(mr);
   h += `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px">`;
   const rows = cat === "sup" ? Object.entries(R.supplies ?? {}).map(([k, v]) => ({ v: k, price: v.price, lvl: 2, row: v })) : cat === "gun" ? Object.entries(R.guns).map(([w, v]) => ({ v: w, price: v.price, lvl: v.price > 40000 ? 6 : v.price > 20000 ? 5 : v.price > 9000 ? 4 : v.price > 3000 ? 3 : 2 })) : Object.entries(R[cat]).map(([l, v]) => ({ v: +l, price: v.price, lvl: +l, row: v }));
   for (const r of rows) {
@@ -108,6 +109,19 @@ function market(s, mr) {
       ${btn(act({ op: "buy", g: cat, v: r.v }), `${MC}${money(r.price)}`, poor ? "disabled" : "", `width:100%;margin-top:2px;background:${poor ? "#221d16" : "#2e3a1e"};border:1px solid ${poor ? LINE : CASH};color:${poor ? "#7a5a4a" : CASH};padding:5px;font-size:13px;border-radius:3px`)}</div>`;
   }
   return h + `</div><div style="font-size:11px;color:${DIM};margin-top:8px">купленное сразу надевается в пустой слот, остальное ложится на склад</div>`;
+}
+// АКСЕССУАРЫ К БРОНЕЖИЛЕТУ (creator 2026-12-01): slots by the vest on you (ур.4: 1, ур.5: 2, ур.6: 3, ниже: нет)
+function accView(mr) {
+  const A = R.acc ?? { slots: {}, items: {} }, lvl = mr.kit?.armor ?? 0, n = A.slots?.[lvl] ?? 0, on = mr.kit?.acc ?? [];
+  let h = `<div style="background:${PANEL};border:1px solid ${LINE};border-radius:3px;padding:8px;margin-bottom:10px"><div style="font-size:11px;letter-spacing:3px;color:${DIM};margin-bottom:6px">НА БРОНЕЖИЛЕТЕ ${lvl ? `УР.${lvl}` : ""}</div>`;
+  if (!n) h += `<div style="font-size:12px;color:#f0b8a8">${lvl ? `на бронежилет ур.${lvl} аксессуары не ставятся` : "надень бронежилет"} · нужен ур.4 и выше</div>`;
+  else { h += `<div style="display:flex;gap:6px">`; for (let i = 0; i < n; i++) { const v = on[i], I = v && A.items[v]; h += `<div style="flex:1;min-height:52px;border:1px ${I ? "solid " + ACC : "dashed " + LINE};border-radius:3px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px">${I ? `<div style="font-size:20px">${I.icon}</div><div style="font-size:10px;font-weight:800;text-align:center">${I.name}</div>${btn(act({ op: "accOff", v }), "СНЯТЬ", "", `background:#2a1a14;border:1px solid #e0503a;color:#f0b8a8;padding:1px 6px;font-size:10px;border-radius:3px`)}` : `<div style="font-size:10px;color:${DIM}">слот ${i + 1}</div>`}</div>`; } h += `</div>`; }
+  h += `</div><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px">`;
+  for (const [k, I] of Object.entries(A.items ?? {})) { const poor = mr.cash < I.price, have = mr.acc?.[k] ?? 0, free = n - on.length;
+    h += `<div style="background:${PANEL};border:1px solid ${LINE};border-top:3px solid ${tierCol(6)};border-radius:3px;padding:7px;display:flex;flex-direction:column;align-items:center;gap:3px"><div style="font-size:38px;line-height:1.2">${I.icon}</div><div style="font-size:13px;font-weight:900;text-align:center">${I.name}</div><div style="font-size:10px;color:${DIM};text-align:center">${I.note}${have ? ` · на складе ${have}` : ""}</div>
+      ${have && free > 0 ? btn(act({ op: "accOn", v: k }), "ПОСТАВИТЬ", "", `width:100%;background:transparent;border:1px solid ${ACC};color:${ACC};padding:4px;font-size:12px;border-radius:3px`) : ""}
+      ${btn(act({ op: "accBuy", v: k }), `${MC}${money(I.price)}`, poor ? "disabled" : "", `width:100%;margin-top:2px;background:${poor ? "#221d16" : "#2e3a1e"};border:1px solid ${poor ? LINE : CASH};color:${poor ? "#7a5a4a" : CASH};padding:5px;font-size:13px;border-radius:3px`)}</div>`; }
+  return h + `</div><div style="font-size:11px;color:${DIM};margin-top:8px">купленный ставится в свободный слот, иначе ложится на склад · вынес из рейда: вернётся, погиб: пропал</div>`;
 }
 function stash(mr) {
   const gear = Object.entries(mr.inv ?? {}).filter(([, n]) => n > 0), loot = Object.entries(mr.loot ?? {}).filter(([k, n]) => n > 0 && R.items[k]);
