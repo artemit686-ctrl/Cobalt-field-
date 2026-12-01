@@ -78,8 +78,8 @@ export function mrInput(ctx, d, h) {
   }
   // АКСЕССУАРЫ: mr.acc = owned stock { id: n }, mr.kit.acc = mounted ids, as many as the vest's level allows
   if (op === "accBuy") { const A = R.acc?.items?.[d.v]; if (!A) return; if (mr.cash < A.price) { me(ctx, SND.deny, 0.6); return; }
-    mr.cash -= A.price; mr.acc = { ...(mr.acc ?? {}) }; put(mr.acc, d.v); mr.kit = { ...mr.kit }; accFit(mr); if (accFree(mr) > 0 && !accKindOn(mr, d.v)) { mr.kit.acc = [...(mr.kit.acc ?? []), d.v]; put(mr.acc, d.v, -1); } s.mr = mr; me(ctx, SND.buy, 0.7); return; }
-  if (op === "accOn") { if (!(mr.acc?.[d.v] > 0)) return; mr.kit = { ...mr.kit }; accFit(mr); if (accFree(mr) <= 0 || accKindOn(mr, d.v)) { me(ctx, SND.deny, 0.5); return; } mr.acc = { ...mr.acc }; put(mr.acc, d.v, -1); mr.kit.acc = [...(mr.kit.acc ?? []), d.v]; s.mr = mr; me(ctx, SND.wear, 0.5); return; }
+    mr.cash -= A.price; mr.acc = { ...(mr.acc ?? {}) }; put(mr.acc, d.v); mr.kit = { ...mr.kit }; accFit(mr); if (accFree(mr) > 0) { mr.kit.acc = [...(mr.kit.acc ?? []), d.v]; put(mr.acc, d.v, -1); } s.mr = mr; me(ctx, SND.buy, 0.7); return; }
+  if (op === "accOn") { if (!(mr.acc?.[d.v] > 0)) return; mr.kit = { ...mr.kit }; accFit(mr); if (accFree(mr) <= 0) { me(ctx, SND.deny, 0.5); return; } mr.acc = { ...mr.acc }; put(mr.acc, d.v, -1); mr.kit.acc = [...(mr.kit.acc ?? []), d.v]; s.mr = mr; me(ctx, SND.wear, 0.5); return; }
   if (op === "repair") { const g = d.g; if (g !== "armor" && g !== "helmet") return; const lvl = mr.kit[g], dur = mr.dur?.[g]; if (!lvl || dur == null) return; // ПОЧИНИТЬ за метровалюту
     const c = repairCost(g, lvl, dur); if (mr.cash < c) { me(ctx, SND.deny, 0.6); return; } mr.cash -= c; mr.dur = { ...mr.dur }; delete mr.dur[g]; s.mr = mr; me(ctx, SND.wear, 0.8); return; }
   if (op === "accOff") { const L = [...(mr.kit.acc ?? [])], i = L.indexOf(d.v); if (i < 0) return; L.splice(i, 1); mr.kit = { ...mr.kit, acc: L }; mr.acc = { ...(mr.acc ?? {}) }; put(mr.acc, d.v); s.mr = mr; me(ctx, SND.wear, 0.5); return; }
@@ -123,7 +123,6 @@ export function mrGift(ctx, g) {
 const SQUAD_X = [0, -1.6, 1.6, -3.2]; // the bunker plinth: leader in the middle, mates beside (her pick)
 export const accSlots = (lvl) => R.acc?.slots?.[lvl] ?? 0;
 export const accPlus = (kit, f) => (kit?.acc ?? []).reduce((n, v) => n + (R.acc?.items?.[v]?.[f] ?? 0), 0); // a sum over the mounted accessories
-const accKindOn = (mr, v) => (mr.kit.acc ?? []).some((x) => R.acc?.items?.[x]?.kind === R.acc?.items?.[v]?.kind);
 // ПОЛОМКА (creator 2026-12-01): mr.dur = { armor, helmet } on the worn ones (absent = new), mr.dmg = { "armor:6": dur } the stash's worn copy
 const FULL = (g, lvl) => R[g]?.[lvl]?.dur ?? 0;
 export const repairCost = (g, lvl, dur) => Math.ceil((R[g]?.[lvl]?.price ?? 0) * (R.repair ?? 0.3) * Math.max(0, 1 - (dur ?? FULL(g, lvl)) / Math.max(1, FULL(g, lvl))));

@@ -124,7 +124,7 @@ function accView(mr) {
     h += `<div style="background:${PANEL};border:1px solid ${LINE};border-top:3px solid ${gradeCol(I.grade)};border-radius:3px;padding:7px;display:flex;flex-direction:column;align-items:center;gap:3px;box-shadow:inset 0 -26px 30px -26px ${gradeCol(I.grade)}88"><div style="font-size:38px;line-height:1.2">${I.icon}</div><div style="font-size:13px;font-weight:900;text-align:center;color:${gradeCol(I.grade)}">${I.name}</div><div style="font-size:10px;color:${DIM};text-align:center">${I.note}${have ? ` · на складе ${have}` : ""}</div>
       ${have && free > 0 ? btn(act({ op: "accOn", v: k }), "ПОСТАВИТЬ", "", `width:100%;background:transparent;border:1px solid ${ACC};color:${ACC};padding:4px;font-size:12px;border-radius:3px`) : ""}
       ${btn(act({ op: "accBuy", v: k }), `${MC}${money(I.price)}`, poor ? "disabled" : "", `width:100%;margin-top:2px;background:${poor ? "#221d16" : "#2e3a1e"};border:1px solid ${poor ? LINE : CASH};color:${poor ? "#7a5a4a" : CASH};padding:5px;font-size:13px;border-radius:3px`)}</div>`; }
-  return h + `</div><div style="font-size:11px;color:${DIM};margin-top:8px">купленный ставится в свободный слот, иначе ложится на склад · по одному каждого вида · вынес из рейда: вернётся, погиб: пропал</div>`;
+  return h + `</div><div style="font-size:11px;color:${DIM};margin-top:8px">купленный ставится в свободный слот, иначе ложится на склад · одинаковые можно ставить по несколько, бонусы складываются · вынес из рейда: вернётся, погиб: пропал</div>`;
 }
 function stash(mr) {
   const gear = Object.entries(mr.inv ?? {}).filter(([, n]) => n > 0), loot = Object.entries(mr.loot ?? {}).filter(([k, n]) => n > 0 && R.items[k]);

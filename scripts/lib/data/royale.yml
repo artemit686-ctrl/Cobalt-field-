@@ -45,7 +45,7 @@ pockets: 4
 repair: 0.3
 acc:
 # АКСЕССУАРЫ К БРОНЕЖИЛЕТУ (creator 2026-12-01: slots «на 6 ур. три, на 5 ур. два, на 4 ур. один»; names, powers and prices are the creator's,
-# best → worst 112990, 83990, 50760, 25345, 10990; свинцовая пластина 300к). One of a kind per vest (her pick): two steel plates don't stack.
+# best → worst 112990, 83990, 50760, 25345, 10990; свинцовая пластина 300к). Same ones stack (creator 2026-12-01 «по несколько одного и того же»): their bonuses add up.
   slots: { 4: 1, 5: 2, 6: 3 }
   items:
     lead: { name: Свинцовая пластина, kind: lead, grade: 5, icon: "☢", price: 300000, note: "радиация не наносит урона", radImmune: true }   # creator: 300к
