@@ -364,7 +364,7 @@ function adminPanel(ctx, player) {
   const off = bans.filter((b) => !ps.some((p) => p.userId === b.u)).map((b) => row(b.n ?? b.u, b.u, true, null));
   return btn + `<div style="pointer-events:auto;position:absolute;top:118px;left:50%;transform:translateX(-50%);z-index:60;width:min(320px,86vw);max-height:60vh;overflow:auto;background:#120e0af0;border:1px solid #c8b08a55;color:#f3ead8;padding:10px 12px;font-family:inherit"><button onclick="sendAction('admin',{god:${!s.adminGod}})" style="pointer-events:auto;touch-action:manipulation;width:100%;margin-bottom:10px;background:${s.adminGod ? "#5a4a10" : "#1f1a14"};border:1px solid ${s.adminGod ? "#ffd27a" : "#c8b08a55"};color:${s.adminGod ? "#ffd27a" : "#f3ead8"};font-size:12px;font-weight:800;padding:9px;font-family:inherit;letter-spacing:1px">БЕССМЕРТИЕ · ${s.adminGod ? "ВКЛ" : "ВЫКЛ"}</button><div style="font-size:12px;font-weight:800;letter-spacing:1px;color:#ffd27a">ИГРОКИ В КОМНАТЕ · ${ps.length}</div>${live.join("") || `<div style="font-size:12px;opacity:.6;padding:8px 0">кроме тебя никого</div>`}${off.length ? `<div style="font-size:12px;font-weight:800;letter-spacing:1px;color:#ff8a7a;margin-top:10px">ЗАБАНЕНЫ</div>` + off.join("") : ""}</div>`;
 }
-export default function render(ctx, player) { return deemoji(SKIN + renderHud(ctx, player) + autoRunBadge(player.state ?? {}) + mrSplash(player.state ?? {}, ctx.now()) + mrLegendBanner(ctx, ctx.now()) + adminPanel(ctx, player) + welcome(ctx, player)); } // CONFLICT ZONE: the launch screen rides over everything
+export default function render(ctx, player) { return deemoji(SKIN + renderHud(ctx, player) + autoRunBadge(player.state ?? {}) + mrSplash(player.state ?? {}, ctx.now()) + mrLegendBanner(ctx, ctx.now()) + adminPanel(ctx, player) + welcome(ctx, player) + devHere(ctx)); } // CONFLICT ZONE: the launch screen rides over everything
 // the creator's diagnostic panel: FPS, frame, draws, triangles, objects, script time
 function fpsPanel(ctx, at) {
   const V = ctx.view ?? {}, f = Math.round(V.fps ?? 0), col = f >= 50 ? "#7ee08a" : f >= 30 ? "#f0d36a" : "#ff7a6a"; // the creator's diagnostic panel (2026-11-29): this screen's own numbers, read once a second by the engine
@@ -699,4 +699,21 @@ function welcome(ctx, player) {
     <div style="font-size:13px;margin-top:4px;color:#9a9a8a;text-align:right">С вами tenebris_1</div>
     <button onclick="sendAction('pick', { welcome: true })" style="display:block;width:100%;margin-top:14px;padding:12px 0;background:linear-gradient(#c8762a,#9a5418);border:1px solid #e09a4a;border-radius:3px;color:#fff;font-weight:900;font-size:16px;letter-spacing:3px;cursor:pointer">ИГРАТЬ</button>
   </div></div>`;
+}
+
+// РАЗРАБОТЧИК В МАТЧЕ (creator 2026-12-02): when tenebris_1 is in a match with you, a banner says so for 12 s after he is first seen there
+const DEV_ID = "pa_9de45b835f50d39793df38dc9b01b2e4", DEV_SHOW = 12000; let devSeen = { place: null, at: 0 };
+function devHere(ctx) {
+  const pid = String(ctx.place.mintedFrom ?? ctx.place.id ?? "");
+  if (pid === "lobby" || pid.startsWith("royale-hub")) { devSeen = { place: null, at: 0 }; return ""; }
+  const here = (ctx.place.players ?? []).some((p) => p.userId === DEV_ID);
+  const key = String(ctx.place.id);
+  if (!here) { if (devSeen.place === key) devSeen = { place: null, at: 0 }; return ""; }
+  if (devSeen.place !== key) devSeen = { place: key, at: ctx.now() };
+  const t = ctx.now() - devSeen.at; if (t > DEV_SHOW) return "";
+  const op = t < 400 ? t / 400 : t > DEV_SHOW - 800 ? (DEV_SHOW - t) / 800 : 1;
+  return `<div style="position:fixed;top:22%;left:50%;transform:translateX(-50%);z-index:55;pointer-events:none;opacity:${op.toFixed(2)};width:min(460px,86vw);background:linear-gradient(#26282a,#181a1b);border:2px solid #c8762a;box-shadow:inset 0 0 0 1px #0008,0 8px 30px #000b;border-radius:4px;padding:10px 16px;text-align:center">
+    <div style="font-size:11px;letter-spacing:4px;color:#9a9a8a">ВНИМАНИЕ</div>
+    <div style="font-size:16px;font-weight:900;color:#e8c27a;margin-top:2px;text-shadow:0 2px 0 #000">В ДАННОМ МАТЧЕ С ВАМИ РАЗРАБОТЧИК</div>
+    <div style="font-size:24px;font-weight:900;letter-spacing:2px;color:#7fb2e0;text-shadow:0 2px 0 #000">tenebris_1!</div></div>`;
 }
