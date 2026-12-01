@@ -1,0 +1,14 @@
+// ВИДЫ СНАРЯЖЕНИЯ ур.4–6 (creator 2026-12-01): КОБРА: жёлтые линии по броне, шлему и рюкзаку; СТАЛЬНОЙ ФРОНТ: тёмно-синее всё, черты снаряжения видны
+// art: /workspace/skins/skin.py over the fitted gear (armor45fit, armor6fit); each worn piece's model swaps by player.state.mr.skin
+export const GEAR_SKINS = {
+  "a4h": { base: "/cdn/value.c705d285350920ebbfb38dc00ecfa4acbc583667cd2186fb1590d58693f4e802.glb", cobra: "/cdn/value.a05501a64a85472d27d516101ff9723086877b494283d35129032cbe00d65453.glb", steel: "/cdn/value.26048cfc7ee8a73bca788bf5298c11ac53ba507efd61bf50facbd15b9192c85e.glb" },
+  "a4v": { base: "/cdn/value.b11a508317a904968c940a1f952590c9e5015795cedfd1d9aca182a2b92133de.glb", cobra: "/cdn/value.5d98061d5bb4e2e7d025d56c6a6b97d87ffe04c4af028dfdd4849bf3fa54ffd1.glb", steel: "/cdn/value.553c3a2acfcb3e58ff258dc2a20eacb0c9b20bec10e91541fa59b0f8ad5a04d4.glb" },
+  "a4b": { base: "/cdn/value.5114f603af682c723243d6d22e3ddb41441609d31b19b35031b02845f5ce1783.glb", cobra: "/cdn/value.5d94bbab76842f5b026b050852f90392bbba45838c2667767efdc02e01e78443.glb", steel: "/cdn/value.b74513c97e361ec1f26117d09ba5059c7a010557116276a99f0264389257715c.glb" },
+  "a5h": { base: "/cdn/value.5931e4d9024c47813adcd315795c7c85642415baf8ea1dd3845e781c0e55af38.glb", cobra: "/cdn/value.cb23eb89a78e5c23399e601136dfe82f80719df3abb1c05a436e24100b04abe6.glb", steel: "/cdn/value.ef5392ce971703dcc4cae8f0ad7527b871490e54b09bd7e9cea1465de4b93b2a.glb" },
+  "a5v": { base: "/cdn/value.291b547a4eb0fcaef03d33fcc96d9c2698def40fc95d7a14018b3b4c9d7b1743.glb", cobra: "/cdn/value.a4753d2572a178e8094ba6e3148213ee90bfd135c118927d973299da7fd4c17f.glb", steel: "/cdn/value.f6b7d61040d59ed8ec2812f1d840c83c016be80a900bdd2cf86cfe42b777fde6.glb" },
+  "a5b": { base: "/cdn/value.50b9fc2c6a14f27e08581746dbf21b05bf79c6275c214bf641819d033ad5d7d9.glb", cobra: "/cdn/value.883778e52ef44544e90b503c90aa318a64e65f3e6e64b8d3e5ce90c5752d217f.glb", steel: "/cdn/value.f29e02cc4ffce4c6182245e7c5123bf542a7ebe1fb394b94edc3ec850c598570.glb" },
+  "a6h": { base: "/cdn/value.d593d175270c20b7b1af7f48fd8b2fe00c9f81e6ef4ce6201d6023691038e5d8.glb", cobra: "/cdn/value.d236e6dad5ab22d019d29dfcdd68d74c71504259324274470e38d23a993c2175.glb", steel: "/cdn/value.9c3c7b729ce5c839bdc394f2afbd602374c09e568fc45fe7b0b549a89afcf2d0.glb" },
+  "a6-Spine2": { base: "/cdn/value.793eec29a5c0afd0824572a7f8b55452d0775e5730f5f221bff2e7c623e615b1.glb", cobra: "/cdn/value.581faa470a6716472921adde63e842b078c6051f95b1df475ac0586be47422d3.glb", steel: "/cdn/value.66ddd9696c8f0e5405cf402f5e64cc2634a181e70ec9aeacad853b2ad84684f8.glb" },
+  "bag": { base: "/cdn/value.a465ee63816f0c70d1d7e5f61329533fc2b234d84e7c72e26a3ae90ec7d5cb08.glb", cobra: "/cdn/value.2d778c8cf854d3bac6a115fef61fe42d3041b6061695b2b2756a6ffb31986a5b.glb", steel: "/cdn/value.2136aae00e3df672bd222666a813ea123b45da9d6de5c4da73a9202f3ab8e4e9.glb" }
+};
+export const SKIN_NAMES = { base: "ОБЫЧНЫЙ", cobra: "КОБРА", steel: "СТАЛЬНОЙ ФРОНТ" };

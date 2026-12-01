@@ -92,6 +92,7 @@ export function mrInput(ctx, d, h) {
     s.mr = mr; me(ctx, SND.sell, 0.7); return;
   }
   if (op === "sellAll") { let n = 0; for (const [k, c] of Object.entries(mr.loot)) if (R.items[k]) { n += R.items[k].value * c; if (R.items[k].trophy) { mr.coll = { ...(mr.coll ?? {}) }; put(mr.coll, k, c); s.mrNewTrophy = { k, at: ctx.now() }; } } if (!n) return; mr.cash += n; mr.loot = {}; s.mr = mr; me(ctx, SND.sell, 0.9); return; } // a trophy sold goes into the cabinet (creator 2026-12-01)
+  if (op === "skin") { if (!["base", "cobra", "steel"].includes(d.v)) return; mr.skin = d.v; s.mr = mr; me(ctx, SND.wear, 0.6); return; } // ВИД ур.4–6 (creator 2026-12-01)
   if (op === "metro") { s.mrMetro = !s.mrMetro; return; }
   if (op === "zone") { if (zoneOk(ctx, d.k)) s.mrZone = d.k; else if (ZONES[d.k]?.mpOnly) { s.mrZoneNo = { k: d.k, at: ctx.now() }; me(ctx, SND.deny ?? SND.sell, 0.5); } return; } // ВЫБОР КАРТЫ (creator 2026-12-01): the plate over НАЧАТЬ
   if (op === "zones") { s.mrZones = d.open !== false && !s.mrZones; return; }
