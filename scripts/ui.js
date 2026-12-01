@@ -191,6 +191,15 @@ function compShop(player, s) {
         <button onclick="sendAction('comp',{off:true})" style="pointer-events:auto;touch-action:manipulation;margin-left:10px;background:#2a1414;border:1px solid #e0503a99;color:#f3c0b8;font-family:inherit;font-size:12px;font-weight:800;padding:8px 12px;border-radius:4px">УБРАТЬ</button></div>
     </div></div>`;
 }
+// creator 2026-12-01: a friend's game, ASHENFIELD, its Telegram channel on a metro board
+const ASHEN = { x: 6, z: 0, url: "https://t.me/ASHEN_FIELD" };
+function ashenAd(player) {
+  const f = player.feetPosition ?? player.position ?? { x: 0, z: 0 };
+  if (Math.hypot(f.x - ASHEN.x, f.z - ASHEN.z) > 4.5) return "";
+  return `<div style="position:fixed;left:50%;bottom:26%;transform:translateX(-50%);pointer-events:auto;display:flex;align-items:center;gap:10px;background:linear-gradient(#2a1a10ee,#160d08ee);border:2px solid #ff8a3a;border-radius:6px;padding:8px 12px;box-shadow:0 4px 14px #000a">
+    <span style="font-family:Russo,sans-serif;font-size:15px;letter-spacing:2px;color:#ffd0a0">ASHENFIELD</span>
+    <button data-interactive onclick="openLink('${ASHEN.url}')" style="pointer-events:auto;touch-action:manipulation;background:#2aa3e0;border:none;color:#fff;font-family:inherit;font-weight:900;font-size:13px;letter-spacing:1px;padding:9px 14px;border-radius:4px">ПЕРЕЙТИ В КАНАЛ</button></div>`;
+}
 function lobbyBoard(ctx, player, s) {
   const f = player.feetPosition ?? player.position ?? { x: 0, z: 0 }, near = Math.hypot(f.x - BOARD.x, f.z - BOARD.z) < 9;
   let h = "";
@@ -375,6 +384,7 @@ function renderHud(ctx, player) {
     if (s.mrMenu) return mrMenu(s); // CONFLICT ZONE: the mode's menu covers the metro
     let h = `<div style="position:fixed;inset:0;pointer-events:none;font-family:inherit;color:#f3ead8;text-shadow:0 1px 3px #000">`;
     h += lobbyBoard(ctx, player, s);
+    h += ashenAd(player);
     { // ЭМОЦИИ (creator's ask): the corner button, then a grid of every emote; only here in the metro
       { // ТАБЛИЦА НЕДЕЛИ: the week's top ten by kills, from the station's board
         const T = ctx.place.state?.top, rows = T?.rows ?? [];
