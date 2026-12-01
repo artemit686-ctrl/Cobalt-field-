@@ -112,7 +112,7 @@ export function mrInput(ctx, d, h) {
     if (mr.kit.gun !== w && mr.kit.gun2 !== w) { put(mr.inv, key("gun", w)); if (!mr.kit.gun) { mr.kit.gun = w; put(mr.inv, key("gun", w), -1); } }
     s.mr = mr; s.mrMegaWon = { w, v, at: ctx.now() }; me(ctx, SND.trophy ?? SND.buy, 0.9); return; }
   if (op === "claim") { const C = ctrOf(ctx, mr), c = contractsFor(C.day).find((x) => x.id === d.id); if (!c || C.got?.[c.id] || (C.p[c.id] ?? 0) < c.n) { me(ctx, SND.deny, 0.6); return; } C.got = { ...(C.got ?? {}), [c.id]: true }; mr.cash += c.pay; s.mr = mr; me(ctx, SND.sell, 1); return; } // КОНТРАКТЫ: забрать награду
-  if (op === "gold") { s.mrGold = d.open !== false && !s.mrGold; return; } // ЗОЛОТОЕ ВООРУЖЕНИЕ: the event on the whole screen
+  if (op === "gold") { s.mrGold = d.open === true ? true : d.open !== false && !s.mrGold; if (s.mrGold) s.mrMenu = "play"; return; } // ЗОЛОТОЕ ВООРУЖЕНИЕ: the event on the whole screen
   if (op === "goldSpin") { // СЛУЧАЙНАЯ КОВКА: one golden ticket, one of three blades; one you own already pays its dupCash
     const G = R.goldEvent ?? {}, cost = G.cost ?? 1, ks = Object.keys(R.blades ?? {}); if (!ks.length || (mr.gold ?? 0) < cost || (s.mrGoldWon && ctx.now() - s.mrGoldWon.at < 4200)) { me(ctx, SND.deny, 0.6); return; }
     const k = ks[Math.floor(ctx.random() * ks.length)], dup = !!mr.blades?.[k];
