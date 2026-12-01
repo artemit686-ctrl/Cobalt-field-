@@ -8,7 +8,7 @@ pop glow burst=?low:0|medium:0|1 life=.06 r=light(<1,.7,.35>,6,5)`;
 export const BOT_MUZZLE = `fx
 pop flash burst=4 life=.04..0.06 v=<%dir|0,0,-1>*(1.5..4)+sdir()*.6 size=.07..0.13 col=hdr(7,4,1.4) a=1>0 sz=$size*(1>.4) rot=spin(1) r=sprite(flame-wisp,add)`;
 export const TRACER = `fx
-pop t burst=1 life=%life|.1 v=<%dir|0,0,-1>*420 size=.045 col=hdr(6,4,1.6) a=1 sz=$size r=sprite(ember,add,velocity,.09)`;
+pop t burst=1 life=%life|.1 v=<%dir|0,0,-1>*420 size=.022 col=hdr(3.2,2.2,.9) a=1 sz=$size r=sprite(ember,add,velocity,.003)`; // creator 2026-12-01 «сделай их меньше, а не целым лазером»: a ~1.3 m glowing streak flying the path, was a 38 m beam
 export const DUST = `fx
 pop chips burst=?low:3|5..7 life=.35..0.6 v=<%normal|0,1,0>*(2..4.5)+sdir()*1.2 size=.015..0.035 acc=grav() col=<.42,.38,.32> a=1>0 sz=$size floor=die r=sprite(stalk,alpha,velocity,.02)
 pop dust burst=?low:0|2 life=.5..0.9 v=<%normal|0,1,0>*(.5..1.1)+sdir()*.3 size=.1..0.18 acc=buoy(.2)+drag(1.8) col=<.74,.65,.52> a=0>.45:.15>0 sz=$size*(.6>1.6) rot=spin(.3) r=sprite(smoke-puff,alpha)
