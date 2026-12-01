@@ -32,7 +32,7 @@ const xform = (ctx, T) => ({ quad: (...v) => { const o = []; for (let i = 0; i <
 function painter(ctx, solid) {
   const low = ctx.quality === "low";
   return { tex: (t) => { if (!solid) ctx.albedo(t && ctx.lod <= 2 && !low ? t : null); }, col: (c) => { if (!solid) ctx.color(c); },
-    met: (v) => { if (!solid) ctx.metalness(v); }, rough: (v) => { if (!solid) ctx.roughness(v); } };
+    met: (v) => { if (!solid) ctx.metalness(v == null ? v : Math.min(v, 0.12)); }, rough: (v) => { if (!solid) ctx.roughness(v); } };
 }
 
 // ---- radar: a lattice tower 16 m, platform, a faceted radome, a ladder, footings and a cable hut ----

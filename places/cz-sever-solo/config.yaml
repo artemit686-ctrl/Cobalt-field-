@@ -13,7 +13,7 @@ terrain:
   materials:
     - { id: snow, albedo: cdn/texture-terrain-fresh-snow-realistic-albedo.png, textureScale: 4, tint: oklch(0.93 0.012 240) }
     - { id: packed, albedo: cdn/texture-terrain-packed-snow-tire-tracks-realistic-albedo.png, textureScale: 3, tint: oklch(0.8 0.015 240) }
-    - { id: rock, albedo: cdn/texture-terrain-dark-wet-rock-realistic-albedo.png, textureScale: 3, tint: oklch(0.5 0.01 250) }
+    - { id: rock, albedo: cdn/texture-terrain-dark-wet-rock-realistic-albedo.png, textureScale: 3, tint: oklch(0.72 0.01 250) }
     - { id: ice, albedo: cdn/texture-terrain-frozen-sea-ice-realistic-albedo.png, textureScale: 6, tint: oklch(0.8 0.03 225) }
 atmosphere:
   timeOfDay: 12.5
