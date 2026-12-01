@@ -89,7 +89,7 @@ lobby-118:
   feetPosition: {x: -32.25, y: -1.2, z: -7.6}
   id: lobby-118
   material: {color: oklch(0.06 0 0), roughness: 1}
-  physics: none
+  physics: static
   primitive: {depth: 4.6, height: 4.4, kind: box, width: 0.3}
 lobby-119:
   feetPosition: {x: -32.2, y: 3.2, z: -7.6}
@@ -101,7 +101,7 @@ lobby-120:
   feetPosition: {x: -32.25, y: -1.2, z: 7.6}
   id: lobby-120
   material: {color: oklch(0.06 0 0), roughness: 1}
-  physics: none
+  physics: static
   primitive: {depth: 4.6, height: 4.4, kind: box, width: 0.3}
 lobby-121:
   feetPosition: {x: -32.2, y: 3.2, z: 7.6}
@@ -119,7 +119,7 @@ lobby-123:
   feetPosition: {x: 32.25, y: -1.2, z: -7.6}
   id: lobby-123
   material: {color: oklch(0.06 0 0), roughness: 1}
-  physics: none
+  physics: static
   primitive: {depth: 4.6, height: 4.4, kind: box, width: 0.3}
 lobby-124:
   feetPosition: {x: 32.2, y: 3.2, z: -7.6}
@@ -131,7 +131,7 @@ lobby-125:
   feetPosition: {x: 32.25, y: -1.2, z: 7.6}
   id: lobby-125
   material: {color: oklch(0.06 0 0), roughness: 1}
-  physics: none
+  physics: static
   primitive: {depth: 4.6, height: 4.4, kind: box, width: 0.3}
 lobby-126:
   feetPosition: {x: 32.2, y: 3.2, z: 7.6}
