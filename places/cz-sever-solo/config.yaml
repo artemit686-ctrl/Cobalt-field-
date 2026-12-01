@@ -1,8 +1,26 @@
-# СЕВЕР-9 (CONFLICT ZONE raid). A copy per Spawn party, solo when alone. Its builder replaces terrain and atmosphere.
+# СЕВЕР-9 (CONFLICT ZONE raid): заброшенная полярная станция. A copy per Spawn party, solo when alone.
 instance: party
 persistence: ephemeral
 mode: 3d
 gravity: { x: 0, y: -24, z: 0 }
-defaultSpawnPoint: { x: -125, y: { terrain: 0.3 }, z: -110 }
+defaultSpawnPoint: { x: -130, y: { terrain: 0.3 }, z: -128 }
+defaultSpawnRotation: { yaw: -135 }
 worldBounds: { bottom: -30 }
-terrain: { kind: heightmap }
+terrain:
+  kind: heightmap
+  generator: scripts/terrain-sever.js
+  material: { kind: scripted, script: scripts/ground-material.js }
+  materials:
+    - { id: snow, albedo: cdn/texture-terrain-fresh-snow-realistic-albedo.png, textureScale: 4, tint: oklch(0.93 0.012 240) }
+    - { id: packed, albedo: cdn/texture-terrain-packed-snow-tire-tracks-realistic-albedo.png, textureScale: 3, tint: oklch(0.8 0.015 240) }
+    - { id: rock, albedo: cdn/texture-terrain-dark-wet-rock-realistic-albedo.png, textureScale: 3, tint: oklch(0.5 0.01 250) }
+    - { id: ice, albedo: cdn/texture-terrain-frozen-sea-ice-realistic-albedo.png, textureScale: 6, tint: oklch(0.8 0.03 225) }
+atmosphere:
+  timeOfDay: 12.5
+  sky: { kind: realistic, model: hosek }
+  clouds: { enabled: true, density: 0.86, opacity: 0.9, altitude: 420, thickness: 400, speed: 4, color: "#8b949d", shadow: 1 }
+  fog: { kind: linear, near: 30, far: 180, color: oklch(0.8 0.012 240) }
+  wind: { direction: 250, speed: 7 }
+  look:
+    script: scripts/look-ultra.js
+    params: { bloomStrength: 0, vignette: 0.28 }
