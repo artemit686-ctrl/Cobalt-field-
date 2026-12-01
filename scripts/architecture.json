@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "basedOnSpecVersion": 1574,
-  "updatedAt": "2026-12-01T18:28:46.095Z",
+  "basedOnSpecVersion": 1576,
+  "updatedAt": "2026-12-01T18:31:16.034Z",
   "summary": "Cobalt Field is a multiplayer team shooter built around a shared Cobalt metro, shared combat maps with solo bot counterparts, a firing range, and party-instance CONFLICT ZONE raids. scripts/fps.js coordinates player combat and travel; referee/bots handle standard matches, while royale.js owns raid runs, market state, equipment and extraction.",
   "scriptPaths": [],
   "places": [
@@ -52,10 +52,10 @@
     "scripts/bots.js - bot tactical memory and decisions; spawns match bots using bodyFor(ctx), retaining SPETSNAZ for lobby and raid bots.",
     "scripts/lib/armor.js - damage mitigation; reads standard armor and mrArmor/mrHelmet, consumes durability, and applies Royale armor/accessory/skin soak and wear effects.",
     "scripts/camera.js and scripts/humanoid-locomotion.js - camera self.state eye/recoil/zoom/lean and player body movement/facing/animation/crouch/prone pose; fps.js sets tpv.",
-    "scripts/player.js - player.state.pad layout, HUD window offsets/scales and session movement intent/autorun latch; ui.js owns editor interaction/rendering."
+    "scripts/fps.js and scripts/lib/royale.js - player.state.travelAt crossing marker, written before game-routed player transfers and read by fps.js first-update routing."
   ],
   "flows": [
-    "world.config.yaml defaultPlace lobby and templates/player.js → fps.js onSpawn/update: metro arrival and player routing; arrival.js handles place arrival/leave and fps selects local CONFLICT ZONE music (bunker plays; raid is silent).",
+    "world.config.yaml defaultPlace lobby and templates/player.js → fps.js onSpawn/update: metro arrival and player routing; fps.js first update reads player.state.travelAt so a recent game-routed crossing (raid, hub or match travel) is not mistaken for a fresh visit and redirected to lobby; arrival.js handles place arrival/leave and fps selects local CONFLICT ZONE music (bunker plays; raid is silent).",
     "world.config.yaml actions/axes → player scripts and scripts/ui.js → fps.js onInput: movement, combat, touch, menus and contextual actions; prone toggles player.state.prone subject to restrictions.",
     "places/lobby/sim.js reads maps.yml/modes.yml and boards riders; place.state.trains and board → fps.js/UI choose and route riders to solo/shared arena places.",
     "scripts/ui.js metro board actions write player.state.sel; go → fps.js goFight resolves map/mode and crosses to range-solo or selected combat place.",
@@ -92,7 +92,7 @@
     "Raid inventory mr.acc is distinct from mounted mr.kit.acc (a repeatable list); capacity/armor bonuses from stacked accessories sum, and exiting returns carried accessories to stash; radImmune suppresses radiation damage.",
     "Worn durability travels as raid.kit.dur → player.state.mrArmor/mrHelmet and back; mr.dur stores equipped wear while mr.dmg stores damaged spare copies keyed by slot:level; absent durability means full.",
     "Bag capacity and carried contents are weights, not item counts: royale.yml wt sets gun 110 and ordinary item 10 (plus gear weights); bagW is shared by loot admission, HUD and fps.js movement fill ratio.",
-    "Royale appearance keys are mr.skins['armor|helmet|bag:4|5|6:cobra|steel']; mr.wearSkin is keyed by gear:level; skinStats is keyed by variant and is read by fps.js movement and armor.js soak. MK14 must stay aligned across combat.yml, royale.yml, fps.js identifiers and the model/sound/hold definitions."
+    "Before game-routed ctx.cross transfers, fps.js and royale.js stamp player.state.travelAt; fps.js suppresses its fresh-session lobby redirect when that marker is under 120000 ms old, preventing a raid-start crossing from being bounced to the metro. Keep the marker write before each relevant cross."
   ],
-  "basedOnManifest": "2a33a88a4fd6cd30d8c10fb672a6e7ee16f9a393b1dcbe340d95e5d745afba44"
+  "basedOnManifest": "9e422aeb2816865dc082b01394c972c3f713439f62ad9b5d3a39b7c84eedad12"
 }
