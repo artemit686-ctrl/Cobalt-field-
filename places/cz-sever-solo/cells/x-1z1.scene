@@ -1,0 +1,10 @@
+# spawn-scene v2 yaml x-1z1
+fence12:
+  castShadow: false
+  feetPosition: {x: -80, y: 0, z: 66}
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: fence, len: 14, seed: 12}, script: scripts/gen/sever-props.js}
+  receiveShadow: true
+  rotation: {pitch: 0, roll: 0, yaw: 90}
+  visibleRange: {max: 110}

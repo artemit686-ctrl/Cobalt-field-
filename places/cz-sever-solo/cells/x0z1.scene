@@ -1,0 +1,158 @@
+# spawn-scene v2 yaml x0z1
+crane:
+  castShadow: true
+  feetPosition: {x: 14, y: 0, z: 90}
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: crane}, script: scripts/gen/sever-props.js}
+  receiveShadow: true
+  rotation: {pitch: 0, roll: 0, yaw: 0}
+  visibleRange: {max: 170}
+fence13:
+  castShadow: false
+  feetPosition: {x: -30, y: 0, z: 92}
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: fence, len: 18, seed: 13}, script: scripts/gen/sever-props.js}
+  receiveShadow: true
+  rotation: {pitch: 0, roll: 0, yaw: 0}
+  visibleRange: {max: 110}
+flare-icebreaker:
+  castShadow: false
+  feetPosition: {x: -13.5, y: -1.2, z: 106}
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: flarepost}, script: scripts/gen/sever-props.js}
+  receiveShadow: true
+  rotation: {pitch: 0, roll: 0, yaw: 0}
+  visibleRange: {max: 170}
+icebreaker:
+  castShadow: true
+  feetPosition: {x: -25, y: -1.2, z: 125}
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: icebreaker}, script: scripts/gen/sever-props.js}
+  receiveShadow: true
+  rotation: {pitch: 0, roll: 0, yaw: 90}
+  visibleRange: {max: 180}
+lamp-icebreaker:
+  feetPosition: {x: -13.5, y: 3.8, z: 106}
+  light: {color: "#ff5a3c", distance: 16, intensity: 3, kind: point, shadow: {enabled: false}}
+pile18:
+  castShadow: false
+  feetPosition: {x: -34, y: 0, z: 72}
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: pile, seed: 18}, script: scripts/gen/sever-props.js}
+  receiveShadow: true
+  rotation: {pitch: 0, roll: 0, yaw: 126}
+  visibleRange: {max: 100}
+pile19:
+  castShadow: false
+  feetPosition: {x: -64, y: 0, z: 88}
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: pile, seed: 19}, script: scripts/gen/sever-props.js}
+  receiveShadow: true
+  rotation: {pitch: 0, roll: 0, yaw: 173}
+  visibleRange: {max: 100}
+pile20:
+  castShadow: false
+  feetPosition: {x: 0, y: 0, z: 76}
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: pile, seed: 20}, script: scripts/gen/sever-props.js}
+  receiveShadow: true
+  rotation: {pitch: 0, roll: 0, yaw: 40}
+  visibleRange: {max: 100}
+pile21:
+  castShadow: false
+  feetPosition: {x: 30, y: 0, z: 86}
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: pile, seed: 21}, script: scripts/gen/sever-props.js}
+  receiveShadow: true
+  rotation: {pitch: 0, roll: 0, yaw: 87}
+  visibleRange: {max: 100}
+portoff:
+  castShadow: true
+  feetPosition: {x: 22, y: 0, z: 70}
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {d: 8, doors: [[f, 2.4]], floors: 2, kind: block, room: office, w: 10}, script: scripts/gen/sever-bld.js}
+  receiveShadow: true
+  rotation: {pitch: 0, roll: 0, yaw: 0}
+  visibleRange: {max: 170}
+sign-icebreaker:
+  feetPosition: {x: -13.5, y: 2, z: 105.87}
+  rotation: {pitch: 0, roll: 0, yaw: 0}
+  vector: "<svg viewBox='0 0 300 80' width='1.9m' billboard='yaw'><rect x='3' y='3' width='294' height='74' rx='6' fill='#c8321e' stroke='#f2efe6' stroke-width='5'/><text x='150' y='36' font-family='sans-serif' font-size='20' fill='#f2efe6' text-anchor='middle'>ЭВАКУАЦИЯ</text><text x='150' y='64' font-family='display' font-size='26' fill='#fff' text-anchor='middle'>ЛЕДОКОЛ</text></svg>"
+  visibleRange: {max: 90}
+sv-loot-41:
+  overrides:
+    feetPosition: {x: -55.4, y: 0.15, z: 77.4}
+    rotation: {pitch: 0, roll: 0, yaw: 0}
+  template: templates/mr-loot.js#crate
+sv-loot-42:
+  overrides:
+    feetPosition: {x: -50, y: 0.15, z: 77.4}
+    rotation: {pitch: 0, roll: 0, yaw: 0}
+  template: templates/mr-loot.js#weaponbox
+sv-loot-43:
+  overrides:
+    feetPosition: {x: -44.3, y: 0.15, z: 77.4}
+    rotation: {pitch: 0, roll: 0, yaw: 0}
+  template: templates/mr-loot.js#crate
+sv-loot-44:
+  overrides:
+    feetPosition: {x: -42.6, y: 0.15, z: 77.4}
+    rotation: {pitch: 0, roll: 0, yaw: 90}
+  template: templates/mr-loot.js#medbox
+sv-loot-45:
+  overrides:
+    feetPosition: {x: 25.5, y: 0.15, z: 69.5}
+    rotation: {pitch: 0, roll: 0, yaw: 90}
+  template: templates/mr-loot.js#cabinet
+sv-loot-46:
+  overrides:
+    feetPosition: {x: 19.9, y: 3.3, z: 69.4}
+    rotation: {pitch: 0, roll: 0, yaw: 0}
+  template: templates/mr-loot.js#safe
+sv-loot-47:
+  overrides:
+    feetPosition: {x: 24.5, y: 3.3, z: 69.4}
+    rotation: {pitch: 0, roll: 0, yaw: 0}
+  template: templates/mr-loot.js#medbox
+sv-loot-48:
+  overrides:
+    feetPosition: {x: -43, y: 6.2, z: 127.5}
+    rotation: {pitch: 0, roll: 0, yaw: 90}
+  template: templates/mr-loot.js#weaponbox
+sv-loot-49:
+  overrides:
+    feetPosition: {x: -33, y: 6.2, z: 122.5}
+    rotation: {pitch: 0, roll: 0, yaw: 90}
+  template: templates/mr-loot.js#crate
+sv-loot-50:
+  overrides:
+    feetPosition: {x: -5, y: 6.2, z: 127.5}
+    rotation: {pitch: 0, roll: 0, yaw: 90}
+  template: templates/mr-loot.js#medbox
+tr-harb:
+  castShadow: true
+  feetPosition: {x: -12, y: 0, z: 80}
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {body: flat, kind: truck, tint: oklch(0.42 0.04 130)}, script: scripts/gen/sever-props.js}
+  receiveShadow: true
+  rotation: {pitch: 0, roll: 0, yaw: 90}
+  visibleRange: {max: 130}
+ware:
+  castShadow: true
+  feetPosition: {x: -50, y: 0, z: 78}
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {d: 10, doors: [[f, -5], [f, 5]], floors: 1, kind: block, roof: gable, room: store, tint: oklch(0.66 0.07 40), w: 18}, script: scripts/gen/sever-bld.js}
+  receiveShadow: true
+  rotation: {pitch: 0, roll: 0, yaw: 0}
+  visibleRange: {max: 170}
