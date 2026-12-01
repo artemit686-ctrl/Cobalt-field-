@@ -1796,10 +1796,11 @@ function tpvAim(ctx, s, m, now) {
   if (run) m.aimP = 0;
   { const pinned = Math.abs(m.aimP ?? 0) >= AIM.pitchMax - 0.5 || Math.abs(m.aimT ?? 0) >= AIM.yawMax - 0.5; m.aimPin = pinned ? (m.aimPin ?? 0) + 1 : 0; if (m.aimPin > 6) { (m.aimOpen ??= {})[s.weapon] = true; m.aimPin = 0; } }
   if (true) { m.aimT = 0; // measured 2026-11-30: the drawn barrel reads ~43° off on every rifle (ak74 too) though it points true, so the chase twisted the spine to its limits («кривит», «смотрит вбок»): no chase, the stance holds and the spine follows the camera's pitch
-    m.aimP = run ? 0 : Math.round(-tp * 0.5); } // this gun's barrel read is untrustworthy: no chase, the spine follows the camera's pitch gently // stuck on a limit ~1 s: the read is wrong for this gun, stand square instead of bending
+    m.aimP = run ? 0 : Math.round(-tp * 0.55); } // ВЗГЛЯД ВВЕРХ-ВНИЗ (creator 2026-12-01 «смотрю в небо, а персонаж куда смотрит?»): Spine01 takes 55% of the look, Spine02 35%, the gun on the chest goes with them // this gun's barrel read is untrustworthy: no chase, the spine follows the camera's pitch gently // stuck on a limit ~1 s: the read is wrong for this gun, stand square instead of bending
   const T = m.aimT ?? 0, blade = run ? 0 : (TPV_BLADE[s.weapon] ?? 0), chest = Math.round(Math.max(-AIM.chestMax, Math.min(AIM.chestMax, T * 0.5 - blade))), hips = Math.round(T - chest), P = Math.round(m.aimP ?? 0);
   if (Bn.Hips?.yaw !== hips) Bn.Hips = { ...(Bn.Hips || {}), yaw: hips };
-  if (Bn.Spine02?.yaw !== chest) Bn.Spine02 = { ...(Bn.Spine02 || {}), yaw: chest };
+  const P2 = run ? 0 : Math.round(-tp * 0.35);
+  if (Bn.Spine02?.yaw !== chest || Bn.Spine02?.pitch !== P2) Bn.Spine02 = { ...(Bn.Spine02 || {}), yaw: chest, pitch: P2 };
   if (Bn.Spine01?.pitch !== P) Bn.Spine01 = { ...(Bn.Spine01 || {}), pitch: P };
 }
 const ease = (x) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));

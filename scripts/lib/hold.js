@@ -10,7 +10,7 @@ export const HUB_GUN = { attachment: { bone: "Spine2" }, feetPosition: { x: -0.0
 export const RUN_GUN = { attachment: { bone: "Spine2" }, feetPosition: { x: 0.0, y: -0.12, z: 0.42 }, rotation: { yaw: 250, pitch: 35, roll: 0 } };
 // ХВАТ ПО ПРИЦЕЛУ (fps.js tpvAim): the barrel held on the crosshair over the shoulder. RUN_AIM: the port-arms barrel off the run, degrees
 // (+yaw = to his left, +pitch = up). TPV_BLADE: each gun's own stance, degrees the hips turn the legs off the chest (her picks)
-export const AIM = { everyMs: 140, gain: 0.7, dead: 1.2, yawMax: 40, pitchMax: 18, chestMax: 15 }; // creator 2026-11-30 «персонажа и так он кривит»: ksvk pinned the spine at 45° pitch, hips −35°
+export const AIM = { everyMs: 140, gain: 0.7, dead: 1.2, yawMax: 40, pitchMax: 45 /* creator 2026-12-01 «смотрю в небо, а персонаж куда смотрит?»: was 18 */, chestMax: 15 }; // creator 2026-11-30 «персонажа и так он кривит»: ksvk pinned the spine at 45° pitch, hips −35°
 export const RUN_AIM = { yaw: 55, pitch: 38 };
 export const TPV_BLADE = { svd: 7, sniper: 8, ksvk: 9, pkm: 6, ak74: 4, m4: 3, val: 3, bizon: 3, saiga: 5, obrez: 2, mp5: 2, pm: 0, glock: 0, aps: 1 };
 export const GUN_FWD = { ksvk: { x: -0.28, z: 0.16 } }; // x: Spine2's +x is his left, so −0.14 brings it to the right shoulder (creator 2026-11-30 «к правому плечу»; measured: the grip sat 4 cm left of centre) // creator 2026-11-30 «винтовку вперёд отодвинь»: the long 12.7 mm sits this far further out from the chest, hands follow (they reach the gun)
