@@ -343,3 +343,13 @@ function trade(s, mr, team) {
   for (const p of mates) h += `<div style="display:flex;align-items:center;gap:6px;padding:5px 0;border-top:1px solid ${LINE}">${p.portraitUrl ? `<img src="${esc(p.portraitUrl)}" style="width:30px;height:30px;border-radius:2px;object-fit:cover">` : `<div style="width:30px;height:30px;background:${PANEL}"></div>`}<span style="flex:1;font-size:13px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(p.displayName)}</span>${btn(act({ op: "give", id: p.id }), give > 0 ? "ПЕРЕДАТЬ " + money(give) : "ПЕРЕДАТЬ", give > 0 ? "" : "disabled", `background:${give > 0 ? ACC : "#2a261e"};color:${give > 0 ? "#14110b" : DIM};border:none;padding:6px 10px;font-size:12px;border-radius:3px;text-shadow:none`)}</div>`;
   return h;
 }
+
+export function mrFindBanner(ctx, now) { // «НАЙДЕН РЕДЧАЙШИЙ ТРОФЕЙ»: top of the screen, 6 s, for everyone in this raid copy (you and your squad)
+  const f = ctx.place.state?.mrFind; if (!f || !(now - f.at < 6000) || now < f.at - 1000) return "";
+  const I = R.items[f.k] ?? {}, t = (now - f.at) / 6000, op = t < 0.06 ? t / 0.06 : t > 0.85 ? (1 - t) / 0.15 : 1;
+  return `<div style="position:fixed;top:max(10px,2vh);left:50%;transform:translateX(-50%) scale(${(0.92 + 0.08 * Math.min(1, op)).toFixed(3)});opacity:${op.toFixed(2)};z-index:40;pointer-events:none;display:flex;align-items:center;gap:12px;padding:8px 22px 8px 10px;background:linear-gradient(90deg,#1a1408f0,#3a2a0cf0 50%,#1a1408f0);border:2px solid #e0a03a;border-radius:4px;box-shadow:0 0 24px #e0a03a88;max-width:86vw">
+    <div style="width:min(64px,11vh);height:min(64px,11vh);flex:none;display:flex;align-items:center;justify-content:center">${ticon(f.k, 60)}</div>
+    <div><div style="font-size:10px;letter-spacing:3px;color:#e0a03a;font-weight:900">НАЙДЕН РЕДЧАЙШИЙ ТРОФЕЙ</div>
+    <div style="font-size:16px;font-weight:900;color:#fff3d6">${I.name ?? f.k}</div>
+    <div style="font-size:11px;color:#d8c8a0">${f.who} · ${((I.value ?? 0) / 1e6 >= 1 ? ((I.value / 1e6).toFixed(1).replace(".0", "") + " млн") : (I.value ?? 0).toLocaleString("ru-RU"))}</div></div></div>`;
+}
