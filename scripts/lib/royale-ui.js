@@ -5,7 +5,7 @@ import ICO from "./data/cz-icons.yml";
 const ico = (src, alt, px) => (src ? `<img src="${src}" style="width:${px}px;height:${px}px;object-fit:contain;vertical-align:middle;filter:drop-shadow(0 2px 3px #000)">` : `<span style="font-size:${Math.round(px * 0.8)}px">${alt ?? "?"}</span>`);
 import { WNAME } from "./extras.js";
 import SHOTS from "./data/mega-shots.yml";
-import { ZONES, BOARD_SPANS, repairCost, bagW } from "./royale.js";
+import { ZONES, BOARD_SPANS, repairCost, bagW, contractsFor } from "./royale.js";
 
 export const ART = { vest: "/cdn/value.a3035644d883572ccdd72f4b0987cdafaca11051f398a9ed8b5ef8f645434194.png", helmet: "/cdn/value.c27c8c9977d974479c64ea038ca33e26110cc91aa1d078b80fe2c7111730688b.png", bag: "/cdn/value.172108293c138671ae83c81e7ec8c49f5632a97bac3150d61ed6d280b85604e7.png",
   maps: { chaes: "/cdn/value.bf8b3043b964354344a7d4c8b3a3763074bfa4d13eccefcffb941c9e7dec6892.png", blockade: "/cdn/value.63bfb59d3bc51528a1cdca99c229cec9316e76103d1c291ce5f27377c5b41708.png", arctic: "/cdn/value.fb57154b6a6a56c98fb5a74850150e467d6123a2d8c3edaeeb38a8efdfe73514.png", fogport: "/cdn/value.993c4e63421f3aea6897223f7e901e175a7ea11134d5487f033e9a701b545122.png", sealtown: "/cdn/value.e8a1a54afc13993aafdc83096a7a5dc50f5da1649b0b1026338861a7ba1de08e.png" } };
@@ -243,7 +243,7 @@ export function mrRaidHud(ctx, s, now, me) {
 
 // ── the bunker: the mode's own main menu (creator 2026-11-30, after PUBG's Metro Royale screens) ──
 // left: your kit and НАЧАТЬ; the middle stays open for your soldier; right: the zones, the black market or the stash
-let _now = 0; export function setNow(t) { _now = t; } // the world clock for the hub (the search timer)
+let _now = 0, _day = null; export function setNow(t, day) { _now = t; if (day) _day = day; } // the world clock for the hub (the search timer)
 export function mrHub(s, team = [], metro = []) {
   const mr = s.mr ?? { cash: R.startCash, inv: {}, loot: {}, kit: {} }, tab = s.mrMenu ?? "play";
   const L = mr.last;
@@ -289,7 +289,7 @@ export function mrHub(s, team = [], metro = []) {
   else h += btn(act({ op: "go" }), "НАЧАТЬ", "", `background:${ACC};color:#14110b;border:none;padding:min(14px,2.6vh) 0;font-size:min(24px,4.4vh);letter-spacing:6px;border-radius:3px;box-shadow:0 0 22px #e8a23a55;text-shadow:none`);
   h += `</div>`;
   // right: the open tab's panel above the button row (tabs moved down-right, creator 2026-12-01: «все верхние кнопки вниз к правому углу кроме В МЕТРО»)
-  const TABS = [["market", "ЧЁРНЫЙ РЫНОК"], ["stash", "СКЛАД"], ["trade", "ТРЕЙД"], ["board", "ЛИДЕРЫ"], ["coll", "КОЛЛЕКЦИЯ"]];
+  const TABS = [["market", "ЧЁРНЫЙ РЫНОК"], ["ctr", "КОНТРАКТЫ"], ["stash", "СКЛАД"], ["trade", "ТРЕЙД"], ["board", "ЛИДЕРЫ"], ["coll", "КОЛЛЕКЦИЯ"]];
   if (tab !== "play") {
     h += `<div data-interactive style="pointer-events:auto;position:absolute;right:58px;top:min(56px,10vh);bottom:calc(min(46px,8vh) + 18px);width:min(500px,44vw);overflow:auto;background:#0d0c0ad8;border:1px solid ${LINE};border-radius:3px;padding:8px">
       <div style="display:flex;justify-content:flex-end;margin:-2px -2px 4px 0">${btn(act({ op: "menu", tab: "play" }), "✕", "", `background:transparent;border:1px solid ${LINE};color:${DIM};padding:2px 9px;font-size:13px;border-radius:3px`)}</div>`;
@@ -298,6 +298,7 @@ export function mrHub(s, team = [], metro = []) {
     else if (tab === "trade") h += trade(s, mr, team);
     else if (tab === "board") h += boardView(s);
     else if (tab === "coll") h += collView(s, mr);
+    else if (tab === "ctr") h += ctrView(mr);
     h += `</div>`;
   }
   h += `<div data-interactive style="pointer-events:auto;position:absolute;right:58px;bottom:12px;display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end;max-width:calc(100vw - min(290px,30vw) - 90px)">`;
@@ -309,6 +310,16 @@ export function mrHub(s, team = [], metro = []) {
   if (s.mrZones) h += zonesView(s, (team?.length ?? 1) < 2);
   if (s.mrAbout) h += aboutView(s);
   return h + `</div>`;
+}
+// КОНТРАКТЫ У ТОРГОВЦА: three a day; the bar fills from raids, ЗАБРАТЬ pays
+function ctrView(mr) {
+  const day = _day || mr.ctr?.day, C = mr.ctr?.day === day ? mr.ctr : { p: {}, got: {} };
+  let h = `<div style="display:flex;align-items:center;margin-bottom:6px"><div style="flex:1;font-size:10px;letter-spacing:3px;color:${DIM}">КОНТРАКТЫ НА СЕГОДНЯ</div><div style="font-size:10px;color:${DIM}">новые в полночь по UTC</div></div>`;
+  for (const c of contractsFor(day)) { const p = Math.min(c.n, C.p?.[c.id] ?? 0), done = p >= c.n, got = C.got?.[c.id];
+    h += `<div style="background:${PANEL};border:1px solid ${got ? LINE : done ? CASH : ACC};border-radius:3px;padding:8px;margin-bottom:6px;${got ? "opacity:.55" : ""}"><div style="display:flex;align-items:center;gap:8px"><div style="flex:1;font-size:13px;font-weight:900">${c.text}</div><div style="font-size:13px;font-weight:900;color:${CASH}">${MC}${money(c.pay)}</div></div>
+      <div style="display:flex;align-items:center;gap:8px;margin-top:5px"><div style="flex:1;height:6px;background:#2a261e;border-radius:3px;overflow:hidden"><div style="height:100%;width:${Math.round(p / c.n * 100)}%;background:${done ? CASH : ACC}"></div></div><div style="font-size:11px;color:${DIM};min-width:60px;text-align:right">${c.kind === "haul" ? money(p) + " / " + money(c.n) : p + " / " + c.n}</div>
+      ${got ? `<div style="font-size:11px;font-weight:900;color:${DIM}">ПОЛУЧЕНО</div>` : btn(act({ op: "claim", id: c.id }), "ЗАБРАТЬ", done ? "" : "disabled", `background:${done ? CASH : "#2a261e"};color:${done ? "#0c140a" : DIM};border:none;padding:5px 10px;font-size:11px;font-weight:900;border-radius:3px;text-shadow:none`)}</div></div>`; }
+  return h + `<div style="font-size:11px;color:${DIM};line-height:1.4">прогресс засчитывается, когда рейд заканчивается. фраги считаются и при гибели, остальное только при выходе.</div>`;
 }
 // ЗОЛОТОЕ ВООРУЖЕНИЕ: the creator's screenshot rebuilt — title, rule line, the operation banner, three blade cards, the cost and СЛУЧАЙНАЯ КОВКА
 function goldView(s, mr) {
