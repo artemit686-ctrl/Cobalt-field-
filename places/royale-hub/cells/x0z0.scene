@@ -189,7 +189,7 @@ hub-shell:
   primitive: {kind: scripted, script: scripts/gen/hub-shell.js}
   receiveShadow: true
 hub-sound:
-  audio: {clip: cdn/moodboard-realistic-gritty/sfx-underground-bunker-room-tone-ventilation-hum-distant-dripping-loop.mp3, gain: 0.18, loop: true, spatial: false}
+  audio: null
   feetPosition: {x: 0, y: 2, z: 0}
   id: hub-sound
 hub-stencil:
