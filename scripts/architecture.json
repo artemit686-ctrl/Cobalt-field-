@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "basedOnSpecVersion": 1296,
-  "updatedAt": "2026-12-01T08:08:09.576Z",
+  "basedOnSpecVersion": 1298,
+  "updatedAt": "2026-12-01T08:12:03.435Z",
   "summary": "Cobalt Field is a first-person team shooter with a shared metro lobby, shared combat maps, ephemeral solo bot arenas and a firing range. scripts/fps.js owns player combat, weapons and travel; scripts/referee.js and scripts/bots.js run matches, while CONFLICT ZONE adds a party-shared bunker/raid backed by each player's market account and loadout.",
   "scriptPaths": [],
   "places": [
@@ -70,10 +70,10 @@
   ],
   "behaviorFamilies": [
     "scripts/lib/anims.js - authored idle, walk/back, run/back, sprint, crouch-walk and turn-step clips; humanoid-locomotion selects by fighter speed, movement direction, crouch and turn.",
-    "scripts/lib/anims.js proneFor(model) and scripts/humanoid-locomotion.js - prone and crawl clips scale hip drop by rig units for SPETSNAZ (cm), HEAVY (inches) and CZ (metres); locomotion selects crawl from velocity and clears the override when standing.",
+    "scripts/lib/anims.js proneFor(model) and scripts/humanoid-locomotion.js - prone and crawl clips scale hip drop by rig units for SPETSNAZ (cm), HEAVY (inches) and CZ (metres); locomotion selects crawl from velocity and clears the override w…",
     "scripts/humanoid-locomotion.js and scripts/fps.js - shared fighter gait/facing and crouch/prone poses; locomotion returns for tpose and hold outside lobby/hub, except holstered hold allows gait to run.",
     "scripts/humanoid-locomotion.js - camera-steered turns ease body rotation with speed dependent caps and reduced Spine/Spine1 yaw; fps.js clears stale turnTo='none' when no emote or bench seat remains so it cannot freeze heading.",
-    "scripts/fps.js - Basic Shooter Pack and added SP2 clips drive combat stance; crouch/prone idle/movement, kneel↔prone transitions, hurt reactions and crouch/prone fire use state-specific clips, with forward prone crawl reusing authored clips.",
+    "scripts/fps.js - Basic Shooter Pack and added SP2 clips drive combat stance; crouch/prone idle/movement, kneel↔prone transitions, hurt reactions and crouch/prone fire use state-specific clips, with forward prone crawl reusing authored clip…",
     "scripts/fps.js and scripts/lib/hold.js - one weapon-id family maps standard and CONFLICT ZONE guns to first-person rigs, third-person hand/back placements and skins; M4A4 and AWP use static models without embedded animations.",
     "scripts/fps.js - swap reach animation trades carried guns at its shoulder-reach midpoint; holster puts gun on back and relaxes arms, while firing/aim/reload draws it; local FP arms/gun hide with holstered state.",
     "scripts/lib/royale-ui.js and templates/player.js - per-level armor, helmet and backpack appearance; levels 4/5 use skinned refits, level 6 CZ vest/helmet and raid bag use skin attachments, and royale-ui.js supplies gear images."
@@ -91,7 +91,7 @@
     "templates/player.js level-6 ids a6h, a6-Spine2 and bag are skinned on the CZ rig; the vest and raid bag are separate refitted assets, with the bag attached at Spine2. art/armor6/fit6.py and bag6.py are their refit sources.",
     "The generic raid backpack remains a distinct bone-skinned id bag (model now refit against the CZ rig); do not conflate it with level-specific a4b/a5b pack appearance.",
     "Weapon ids stay m4 and ksvk despite displayed names M4A4 and АВП; shop.yml, extras.js WNAME, HUD labels, model tables in fps.js and hold.js must agree.",
-    "CONFLICT ZONE profile is player.state.mr; active run is player.state.raid and temporary session state is player.session.mr. aim pitch is capped at 45; fps.js maps look pitch to Spine01 (55%) and Spine02 (35%), suppressing both while running, while hold.js AIM sets limits."
+    "CONFLICT ZONE profile is player.state.mr; active run is player.state.raid and temporary session state is player.session.mr. Aim pitch caps at 45°; fps.js applies CZ look pitch to Spine1 at 62% and Neck at 25% (other rigs 40%/10%), while the third-person aiming path uses Spine01/Spine02; preserve rig-specific bone names and layering."
   ],
-  "basedOnManifest": "15b8bbd2f4dcc10bc530c9be0dd28cbb91a326e2486b1ba73db62f34c3301baf"
+  "basedOnManifest": "169b14c6b94ffcc91bd1ebd713b8bb76848f00992dc5de655f1684273f3b972d"
 }
