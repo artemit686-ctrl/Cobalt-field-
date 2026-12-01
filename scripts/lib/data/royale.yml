@@ -118,7 +118,7 @@ items:
   t_skull:   { name: Хрустальный череп,      icon: "💀", value: 1000000, tier: 5, trophy: true }
   t_tape:    { name: Плёнка «Объект 7»,      icon: "📼", value: 600000,  tier: 5, trophy: true }
   t_meteor:  { name: Осколок метеорита,      icon: "☄", value: 1500000, tier: 5, trophy: true }
-  t_dev:     { name: Скульптура разработчика, icon: "🗿", value: 10000000, tier: 5, trophy: true, odds: 0.02 } # creator 2026-12-01: 10 млн, 2% — of the trophies that drop
+  t_dev:     { name: Скульптура разработчика, icon: "🏎", value: 10000000, tier: 5, trophy: true, odds: 0.02, desc: "почему автомобиль? Разработчик любит автомобили :)" } # creator 2026-12-01: 10 млн, 2% — of the trophies that drop
 
 # a trophy's chance per opened container (her picks: a safe about one in ten, a fallen raider one in twenty-five)
 # creator 2026-12-01 «уменьши шанс выпадения трофеев»: cut to about a third (her numbers)

@@ -33,7 +33,9 @@ const ITEMS = {
   t_ak: () => [at(0, 0, 0, B(0.7, 0.05, 0.06), GOLD), at(0.08, -0, 0.05, B(0.05, 0.03, 0.14), GOLD, { yaw: 15 }), at(-0.38, 0.0, 0, B(0.22, 0.05, 0.05), m("#5b3a1e", 0.6))],
   t_skull: () => [at(0, 0, 0, S(0.07), m("#cfeaff", 0.05, 0.1, { opacity: 0.75, transparent: true, emissive: "#9fd8ff", emissiveIntensity: 0.3 })), at(0, 0, 0.05, B(0.07, 0.05, 0.06), m("#cfeaff", 0.05, 0.1, { opacity: 0.75, transparent: true }))],
   t_tape: () => [at(0, 0, 0, C(0.09, 0.025, 24), m("#2b2b2b", 0.5, 0.4)), at(0, 0.026, 0, C(0.02, 0.002, 12), m("#888", 0.4, 0.8)), at(0, 0.026, 0.05, B(0.06, 0.001, 0.02), m("#e8e0c8", 0.9))],
-  t_dev: () => [at(0, 0, 0, B(0.16, 0.05, 0.16), m("#2b2b2b", 0.4, 0.3)), at(0, 0.05, 0, C(0.05, 0.16), GOLD), at(0, 0.21, 0, S(0.07), GOLD), at(0, 0.03, -0.081, B(0.12, 0.02, 0.002), m("#e8e0c8", 0.6))],
+  t_dev: () => [at(0, 0, 0, B(0.5, 0.06, 0.22), m("#151515", 0.3, 0.2)), // black plinth, a gold hypercar on it: low body, cabin, horseshoe grille, spoiler, four wheels
+    at(0, 0.08, 0, B(0.42, 0.06, 0.18), GOLD), at(-0.03, 0.14, 0, B(0.2, 0.05, 0.15), m("#c99a26", 0.15, 1)), at(0.2, 0.08, 0, B(0.03, 0.05, 0.05), m("#1a1a1a", 0.5)), at(-0.21, 0.15, 0, B(0.03, 0.01, 0.17), GOLD),
+    ...[[-0.14, 0.095], [0.14, 0.095], [-0.14, -0.095], [0.14, -0.095]].map(([x, z]) => at(x, 0.06, z, C(0.035, 0.02, 14), m("#b8901f", 0.2, 1), { pitch: 90 })), at(0, 0.04, -0.111, B(0.16, 0.025, 0.002), GOLD)],
   t_meteor: () => [at(0, 0, 0, { kind: "dodecahedron", radius: 0.07 }, m("#3a2c2c", 0.9, 0.3, { emissive: "#ff5a1f", emissiveIntensity: 0.6 }), { yaw: 30, pitch: 20 })],
 };
 const tierRing = (c) => at(0, 0.005, 0, { kind: "ring", innerRadius: 0.26, outerRadius: 0.3, thetaSegments: 28 }, { color: c, emissive: c, emissiveIntensity: 1.1, opacity: 0.55, transparent: true }, { pitch: -90 });
