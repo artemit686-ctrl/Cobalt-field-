@@ -259,8 +259,10 @@ def vest(lvl):
         zz = list(np.linspace(.955, 1.015, 4)); RB = fill([[torso_r(a, z) for a in AS] for z in zz]); RB = smooth_up(RB, 2)
         P2 = [[axis(z) + tdir(a) * (RB[i][j] + .022) for j, a in enumerate(AS)] for i, z in enumerate(zz)]
         Pkeep = P_; grid(P2, lambda i, j: True, MS, True)
-        for a in (0,): p, X, Y, Z = onT(0, .985, .02); cube(p, (.03, .022, .01), X, Y, Z, MM, .004)
-        for a in (-48, 48, -120, 120): p, X, Y, Z = onT(a, .975, .04); cube(p, (.03, .04, .022), X, Y, Z, MP, .008)
+        n0 = tdir(0); cube(axis(.985) + n0 * (RB[1][0] + .022 + .006 + .01), (.03, .022, .01), Vector((-1, 0, 0)), Vector((0, 0, 1)), n0, MM, .004)  # cobra buckle
+        for a in (-48, 48, -120, 120):                              # pouches hang on the belt itself, not off his torso
+            jj = int(round((a % 360) / 8)) % len(AS); n = tdir(AS[jj]); c0 = axis(.985); p = c0 + n * (RB[1][jj] + .022 + .006 + .022)
+            X = Vector((0, 0, 1)).cross(n).normalized() * -1; cube(p, (.03, .04, .022), X, Vector((0, 0, 1)), n, MP, .008)
     o = finish(P_); parts.append(o)
     for o in parts: skin_from(o, JK)
     # knee pads: rigid on the shin
