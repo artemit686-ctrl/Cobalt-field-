@@ -19,7 +19,7 @@ sv-bar2:
   visibleRange: {max: 170}
 sv-fence0:
   castShadow: false
-  feetPosition: {x: -42, y: 0, z: -26}
+  feetPosition: {x: -42, y: -0.14978206315092135, z: -26}
   material: {pbr: true}
   physics: static
   primitive: {kind: scripted, params: {kind: fence, len: 14, seed: 0}, script: scripts/gen/sever-props.js}
@@ -28,7 +28,7 @@ sv-fence0:
   visibleRange: {max: 110}
 sv-fence1:
   castShadow: false
-  feetPosition: {x: -46, y: 0, z: 30}
+  feetPosition: {x: -46, y: -5.211774991953545, z: 30}
   material: {pbr: true}
   physics: static
   primitive: {kind: scripted, params: {kind: fence, len: 16, seed: 1}, script: scripts/gen/sever-props.js}
@@ -37,7 +37,7 @@ sv-fence1:
   visibleRange: {max: 110}
 sv-fence16:
   castShadow: false
-  feetPosition: {x: -58, y: 0, z: -40}
+  feetPosition: {x: -58, y: -0.9328717261989521, z: -40}
   material: {pbr: true}
   physics: static
   primitive: {kind: scripted, params: {kind: fence, len: 10, seed: 16}, script: scripts/gen/sever-props.js}
@@ -55,7 +55,7 @@ sv-fence17:
   visibleRange: {max: 110}
 sv-fence18:
   castShadow: false
-  feetPosition: {x: 0, y: 0, z: -60}
+  feetPosition: {x: 0, y: -0.4110347819947546, z: -60}
   material: {pbr: true}
   physics: static
   primitive: {kind: scripted, params: {kind: fence, len: 10, seed: 18}, script: scripts/gen/sever-props.js}
@@ -64,7 +64,7 @@ sv-fence18:
   visibleRange: {max: 110}
 sv-fence2:
   castShadow: false
-  feetPosition: {x: 44, y: 0, z: 26}
+  feetPosition: {x: 44, y: -2.3661526952470515, z: 26}
   material: {pbr: true}
   physics: static
   primitive: {kind: scripted, params: {kind: fence, len: 14, seed: 2}, script: scripts/gen/sever-props.js}
@@ -73,7 +73,7 @@ sv-fence2:
   visibleRange: {max: 110}
 sv-fence3:
   castShadow: false
-  feetPosition: {x: 44, y: 0, z: -30}
+  feetPosition: {x: 44, y: -0.20628719936519554, z: -30}
   material: {pbr: true}
   physics: static
   primitive: {kind: scripted, params: {kind: fence, len: 12, seed: 3}, script: scripts/gen/sever-props.js}
@@ -259,7 +259,7 @@ sv-pile2:
   visibleRange: {max: 100}
 sv-pile24:
   castShadow: false
-  feetPosition: {x: 58, y: 0, z: -10}
+  feetPosition: {x: 58, y: -0.9047606486723778, z: -10}
   material: {pbr: true}
   physics: static
   primitive: {kind: scripted, params: {kind: pile, seed: 24}, script: scripts/gen/sever-props.js}
@@ -268,7 +268,7 @@ sv-pile24:
   visibleRange: {max: 100}
 sv-pile25:
   castShadow: false
-  feetPosition: {x: -58, y: 0, z: -8}
+  feetPosition: {x: -58, y: -0.11837375864661286, z: -8}
   material: {pbr: true}
   physics: static
   primitive: {kind: scripted, params: {kind: pile, seed: 25}, script: scripts/gen/sever-props.js}
@@ -277,7 +277,7 @@ sv-pile25:
   visibleRange: {max: 100}
 sv-pile26:
   castShadow: false
-  feetPosition: {x: 4, y: 0, z: 54}
+  feetPosition: {x: 4, y: -0.6286831171848735, z: 54}
   material: {pbr: true}
   physics: static
   primitive: {kind: scripted, params: {kind: pile, seed: 26}, script: scripts/gen/sever-props.js}
@@ -286,7 +286,7 @@ sv-pile26:
   visibleRange: {max: 100}
 sv-pile27:
   castShadow: false
-  feetPosition: {x: 10, y: 0, z: -60}
+  feetPosition: {x: 10, y: 0.05870969633443624, z: -60}
   material: {pbr: true}
   physics: static
   primitive: {kind: scripted, params: {kind: pile, seed: 27}, script: scripts/gen/sever-props.js}
