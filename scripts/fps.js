@@ -233,6 +233,43 @@ function standBench(ctx) {
   delete s.benchFrom; delete s.benchSeat;
 }
 // НОЖ: a swing in the metro; whoever it meets in front of you gets shoved, nobody gets hurt
+// ХОЛОДНОЕ ОРУЖИЕ в рейде (creator 2026-12-01): the blade from the ЗОЛОТОЕ ВООРУЖЕНИЕ; raiders and the scorpion; ЛЕДЯНОЙ АРБИТР may end them at once
+const BLADE_SND = { swing: "cdn/moodboard-realistic-gritty/sfx-sword-swing-heavy-whoosh.mp3", hit: "cdn/moodboard-realistic-gritty/sfx-blade-slash-hit-flesh-and-armor.mp3", ice: "cdn/moodboard-realistic-gritty/sfx-ice-shatter-magic-freeze-burst.mp3" };
+const ICE_FX = `fx
+pop shard burst=24..32 life=.4..0.8 v=sdir()*(3..6)+up(1..2) size=.05..0.12 acc=grav()*.6 col=hdr(1.2,2.4,4) a=1>0 rot=spin(3) r=sprite(ember,add,velocity,.03)
+pop mist burst=8 life=.8..1.3 v=sdir()*.8 size=.5..0.8 acc=drag(2)+buoy(.2) sz=$size*(.6>2) col=<.75,.9,1> a=0>.1:.5>.6:.2>0 r=sprite(smoke-puff,alpha)`;
+function bladeSwing(ctx, input) {
+  const s = ctx.self.state, m = g(ctx), now = ctx.now(), B = ROYALE.blades?.[s.mr?.blade]; if (!B || now < (m.bladeAt ?? 0)) return;
+  m.bladeAt = now + B.cd; m.bladeSwing = now;
+  ctx.self.anim.knife = { clip: "cdn/clip-attack.glb", weight: 3, mask: { from: "Spine" }, loop: false };
+  const ray = getInputRay(ctx, input), me = ctx.self.feetPosition, fw = ray ? { x: ray.direction.x, z: ray.direction.z } : { x: 0, z: -1 }, fl = Math.hypot(fw.x, fw.z) || 1;
+  let best = null, bd = Infinity;
+  for (const r of ctx.query({ anyTags: ["bot", "boss"], center: me, radius: B.reach + (0 ) + 3 })) {
+    if (r.state?.dead || (r.state?.hp ?? 1) <= 0 || (s.team && r.state?.team === s.team)) continue;
+    const boss = r.tags?.includes("boss"), dx = r.feetPosition.x - me.x, dz = r.feetPosition.z - me.z, d = Math.max(0.01, Math.hypot(dx, dz) - (boss ? 2.2 : 0));
+    if (d > B.reach || (dx * fw.x + dz * fw.z) / (Math.hypot(dx, dz) * fl) < 0.5) continue; if (d < bd) { bd = d; best = r; } }
+  ctx.emit("playSound", { clip: BLADE_SND.swing, position: me, volume: 0.7, pitch: 0.9 + ctx.random() * 0.2 });
+  if (!best) return;
+  const t = ctx.getObject(best.id); if (!t) return;
+  const boss = isBoss(t), at = { x: t.feetPosition.x, y: t.feetPosition.y + (boss ? 1.1 : 1.2), z: t.feetPosition.z }, dir = { x: fw.x / fl, y: 0, z: fw.z / fl };
+  const exec = ctx.random() < (boss ? B.bossExecute ?? 0 : B.execute ?? 0);
+  if (boss) bossHit(ctx, t, at, dir, exec ? 99999 : B.dmg, false);
+  else { const was = t.state.hp ?? 100; t.state.hp = was; if (exec) t.state.hp = 0; else hurt(t, B.dmg, false); t.state.hitAt = now; t.state.hitDmg = Math.max(0, Math.round(was - Math.max(0, t.state.hp))); t.state.hitFrom = { x: me.x, z: me.z }; t.state.hitPow = pushOf(B.dmg);
+    t.state.lastBy = { id: ctx.self.id, name: ctx.self.displayName ?? "Игрок", team: s.team, head: false, w: "knife" }; if (t.state.hp <= 0) { s.km = now; s.kills = (s.kills ?? 0) + 1; } }
+  s.hm = now;
+  if (exec) { ctx.emit("fx", { position: at, script: ICE_FX }); ctx.emit("playSound", { clip: BLADE_SND.ice, position: at, volume: 1 }); ctx.emit("damageNumber", { position: { x: at.x, y: at.y + 0.6, z: at.z }, text: "ЛЕДЯНОЙ ПРИГОВОР", color: "#8fd0ff", crit: true }, { audience: { player: ctx.self.id } }); }
+  else { ctx.emit("fx", { position: at, script: KNIFE_HIT }); ctx.emit("playSound", { clip: BLADE_SND.hit, position: at, volume: 0.85 }); }
+  ctx.emit("squash", { target: t.id, axis: "y", intensity: 0.08, duration: 0.15 });
+  ctx.emit("hitstop", { duration: exec ? 0.08 : 0.035 }, { audience: { player: ctx.self.id } });
+}
+// the blade in the right hand while the gun is put away in a raid (Spawn bone attachment); gone otherwise
+function bladeHold(ctx, m, s) {
+  const k = isRaid(ctx) && s.holstered && !s.dead && ROYALE.blades?.[s.mr?.blade] ? s.mr.blade : null;
+  if (k === (m.bladeK ?? null)) return;
+  if (m.bladeId && ctx.getObject(m.bladeId)) ctx.destroy(m.bladeId);
+  m.bladeId = null; m.bladeK = k; if (!k) return;
+  m.bladeId = ctx.spawn({ parent: ctx.self.id, attachment: { bone: "RightHand" }, feetPosition: { x: 0, y: 0.08, z: 0.02 }, rotation: { pitch: 90, yaw: 0, roll: 0 }, scope: "session", primitive: { kind: "scripted", script: "scripts/gen/blade.js", params: { kind: k } } });
+}
 function knifeSwing(ctx, input) {
   const s = ctx.self.state, m = g(ctx), now = ctx.now();
   if (now < (m.knifeAt ?? 0)) return;
@@ -1205,6 +1242,7 @@ export function onInput(ctx, input) {
   // the corner button (or Enter) starts the fight; between matches too
   if (input.pressed.swap) swapWeapon(ctx);
   if (input.pressed.holster) setHolster(ctx, !s.holstered);
+  if (s.holstered && !m.swapPend && input.pressed.fire && isRaid(ctx) && ROYALE.blades?.[s.mr?.blade]) { bladeSwing(ctx, input); return; } // ХОЛОДНОЕ ОРУЖИЕ: gun put away, the blade is in the hand
   if (s.holstered && !m.swapPend && (input.pressed.fire || input.pressed.aim || input.pressed.reload)) setHolster(ctx, false); // a press to fight draws the gun
   // РАЗМИНКА (creator 2026-11-29): online, while the other side is still coming, the guns fire freely
   const warm = (P.phase ?? "waiting") === "waiting" && !isSolo(ctx) && !inLobby(ctx);
@@ -1569,6 +1607,7 @@ export function update(ctx, dt) {
     m.filmHid = filming;
     if (filming) return;
   }
+  bladeHold(ctx, m, s);
   { const hid = !!s.holstered; if (hid || m.holsterHid) { for (const id of [m.gunId, m.armT, m.handId, m.magId, m.rArmId]) { const o = id && ctx.getObject(id); if (o && o.visible === hid) o.visible = !hid; } m.holsterHid = hid; } // УБРАНО: the first-person gun and arms put away too
   }
   { // CONFLICT ZONE: third person in the raid: the eye's rifle and arms go, the soldier's own rifle shows in his hands
@@ -1837,13 +1876,14 @@ export function update(ctx, dt) {
     const W = ROYALE.weight ?? {}, k = s.raid.kit, fill = Math.min(1, bagW(s.raid.bag) / Math.max(1, s.raid.slots ?? 1));
     const SW = s.mr?.wearSkin ?? {}, sw = (g) => ROYALE.skinStats?.[SW[g + ":" + k[g]]]?.weight ?? 1; // ВИДЫ: кобра легче, стальной фронт тяжелее
     const mul = Math.max(W.min ?? 0.7, 1 - (k.armor ?? 0) * (W.armorPerLvl ?? 0) * sw("armor") - (k.helmet ?? 0) * (W.helmetPerLvl ?? 0) * sw("helmet") - fill * (W.bagFull ?? 0) * sw("bag") - [k.gun, k.gun2].filter(Boolean).reduce((a, w) => a + (W.gunPer ?? 0) * (ROYALE.gunStats?.[s.mr?.wearGun?.[w]]?.weight ?? 1), 0));
-    m.weightMul = mul; if (mul < 0.999) { const v = ctx.self.velocity; ctx.self.velocity = { x: v.x * mul, y: v.y, z: v.z * mul }; } }
+    const bl = s.holstered ? ROYALE.blades?.[s.mr?.blade] : null, mul2 = mul * (1 + (bl?.speed ?? 0)); // ГРОЗОВОЙ ВЕРШИТЕЛЬ: +5% в руках
+    m.weightMul = mul2; if (Math.abs(mul2 - 1) > 0.001) { const mul = mul2; const v = ctx.self.velocity; ctx.self.velocity = { x: v.x * mul, y: v.y, z: v.z * mul }; } }
   // РАДИАЦИЯ (creator 2026-12-01 «добавишь зоны с радиацией… механику которая наносит урон»): zones/<zone>.yml rad spots; dose eases
   // from 0 at the rim to dps at the centre, stepped 4× a second; the vest's свинцовая пластина (royale.yml acc radImmune) shuts it out
   if (!s.dead && s.raid?.zone && isRaid(ctx) && now >= (m.radAt ?? 0)) {
     m.radAt = now + 250; const f = ctx.self.feetPosition, Z = PZONES[s.raid.zone];
     let lvl = 0, hot = null; for (const r of Z?.rad ?? []) { const k = 1 - Math.hypot(f.x - r.x, f.z - r.z) / r.r; if (k > 0 && k * r.dps > lvl) { lvl = k * k * r.dps + k * r.dps * 0.25; hot = r; } }
-    const lead = (s.raid.kit?.acc ?? []).some((v) => ROYALE.acc?.items?.[v]?.radImmune);
+    const lead = (s.raid.kit?.acc ?? []).some((v) => ROYALE.acc?.items?.[v]?.radImmune) || !!ROYALE.blades?.[s.mr?.blade]?.radImmune; // КЕРАМБИТ «ПАЛЯЩЕЕ СОЛНЦЕ»: при экипировке
     const show = lvl > 0 ? { n: hot.name, l: Math.round(lvl * 10) / 10, lead } : null;
     if (JSON.stringify(show) !== JSON.stringify(s.rad ?? null)) s.rad = show;
     if (lvl > 0) {
