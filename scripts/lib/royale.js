@@ -226,11 +226,11 @@ function nearLoot(ctx) { // the nearest thing to search: a container or a fallen
 // grades 1..7: серый, зелёный, синий, фиолетовый, розовый, мифический красный (royale-ui.js TIER), 7 ЗОЛОТОЙ: билеты и трофеи (creator 2026-12-01 «чтобы он прям вспыхнул невероятно»)
 const RAY_HEX = ["#8f8f8f", "#5fbf5a", "#4a8fe0", "#a35ae0", "#ff5fb8", "#e8342a", "#ffc94a"];
 const GOLD_FX = `fx
-pop flash burst=1 life=.5 sz=6*(.3>1.4) col=hdr(6,4.4,1.6) a=1>0 r=sprite(soft-disc,add)
-pop ring burst=1 life=.9 sz=1*(.5>9) col=hdr(4,2.8,.8) a=.9>0 r=sprite(soft-disc,add)
-pop beam rate=8 life=1.6..2.2 v=up(4..5) size=.35..0.5 sz=$size*(1>.6) col=hdr(5,3.6,1.1) a=0>.08:1>.6:.7>0 win=0;3 r=sprite(soft-disc,add,velocity,5)
+pop flash burst=1 life=.5 sz=6*(.3>1.4) col=hdr(4.5,2.6,.4) a=1>0 r=sprite(soft-disc,add)
+pop ring burst=1 life=.9 sz=1*(.5>9) col=hdr(3,1.7,.25) a=.9>0 r=sprite(soft-disc,add)
+pop beam rate=14 life=1.1..1.5 v=up(2.2..2.8) size=.6..0.8 sz=$size*(1>.7) col=hdr(3.2,1.7,.22) a=0>.08:.9>.6:.6>0 win=0;3 r=sprite(soft-disc,add,velocity,5)
 pop burst burst=90..120 life=.9..1.6 v=sdir()*(3..6)+up(2) size=.04..0.08 acc=grav()*.4+drag(1.5) sz=$size*(1>.5:1>0) col=hdr(6,4,1.2)>hdr(2.4,1.2,.3) a=1>.7:1>0 r=sprite(ember,add,velocity,.05)
-pop rain rate=40 win=0;3.5 on=disc(.4) life=1.4..2.4 v=up(4..7)+cone(14)*(.3..1) size=.05..0.09 acc=grav()*.35+drag(.5) sz=$size*(1>.6:.8>0) col=hdr(5,3.4,1)*flick(9,.4) a=0>.1:1>.7:.8>0 r=sprite(ember,add,velocity,.1)
+pop rain rate=40 win=0;3.5 on=disc(.4) life=1.4..2.4 v=up(3..5)+cone(16)*(.3..1) size=.05..0.09 acc=grav()*.45+drag(.6) sz=$size*(1>.6:.8>0) col=hdr(4,2.2,.3)*flick(9,.4) a=0>.1:1>.7:.8>0 r=sprite(ember,add,velocity,.1)
 pop lamp burst=1 life=4 k=1>.7:.6>0 r=light(<1,.78,.3>,$k*40,12)`;
 const RAY_RGB = RAY_HEX.map((h) => [1, 3, 5].map((i) => +(parseInt(h.slice(i, i + 2), 16) / 255).toFixed(2)));
 const RAY_FX = `fx
