@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
-  "basedOnSpecVersion": 1316,
-  "updatedAt": "2026-12-01T08:29:41.047Z",
-  "summary": "Cobalt Field is a first-person team shooter with a shared metro lobby, shared combat maps, ephemeral solo bot arenas and a firing range. scripts/fps.js owns player combat, weapons and travel; scripts/referee.js and scripts/bots.js run matches, while CONFLICT ZONE adds a party-shared bunker/raid backed by each player's market account and loadout.",
+  "basedOnSpecVersion": 1327,
+  "updatedAt": "2026-12-01T08:35:19.417Z",
+  "summary": "Cobalt Field is a first-person team shooter with a shared metro lobby, shared combat maps, ephemeral solo bot arenas, a firing range and a party-shared CONFLICT ZONE bunker/raid. scripts/fps.js owns player combat, weapons and travel; scripts/referee.js and scripts/bots.js run matches, while scripts/lib/royale.js coordinates raid state and transitions.",
   "scriptPaths": [],
   "places": [
     "places/main/ and places/main-solo/ (КОМПАУНД) - stormy walled compound with buildings and cover across cells/*; solo is ephemeral.",
     "places/depo/ and places/depo-solo/ (ДЕПО) - snowy rail depot with tracks, shed, wagons, tower and yard across cells/*; solo is ephemeral.",
     "places/port/ and places/port-solo/ (ПОРТ) - night container port and quay across cells/*; solo is ephemeral.",
-    "places/village/ and places/village-solo/ (ДЕРЕВНЯ), plus places/mirage/ and places/mirage-solo/ (МИРАЖ) - autumn village and dusty-town bomb maps; solo copies are ephemeral.",
+    "places/village/ and places/village-solo/ (ДЕРЕВНЯ), plus places/mirage/ and places/mirage-solo/ (МИРАЖ) - autumn village and dusty-town bomb maps across cells/*; solo copies are ephemeral.",
     "places/train/ and places/train-solo/ (ПОЕЗД) - six-car train, platform and tunnel across cells/*; train sim runs alongside referee.",
     "places/range-solo/ (СТРЕЛЬБИЩЕ) - firing range with target lines, dynamic props and local duel scoreboard; terrain uses scripts/terrain-range.js.",
     "places/lobby/ - shared Cobalt metro; platforms, trains, board, benches, tir and CONFLICT ZONE booth span cells/*; sim.js owns trains, boarding and weekly/tir records.",
@@ -16,13 +16,13 @@
   ],
   "roots": [
     "world.config.yaml - multiplayer entry at lobby, camera/player templates, arrival behavior, UI theme and configured actions/axes, including prone on z.",
-    "templates/player.js#player - player entry runs locomotion, player input, fps combat and footsteps; declares weapon and bone-attached gear models, including CZ level-6 gear.",
+    "templates/player.js#player - player entry runs locomotion, player input, fps combat and footsteps; declares weapon and bone-attached gear models, including CZ level-6 gear and raid bag.",
     "templates/camera.js#camera - camera entry using scripts/camera.js for first-person eye, recoil, lean, death/spectator, raid shoulder and hub-menu framing.",
     "places/<map>/config.yaml and cells/* - map terrain/material/spawn/atmosphere configuration and placed scenes; paired solo copies are separate places.",
     "places/<map>/sim.js adapters - combat maps run scripts/referee.js; train adapters also run scripts/train-sim.js; lobby and range-solo have specialized sims.",
     "scripts/ui.js and scripts/lib/royale-ui.js - metro/combat and CONFLICT ZONE HUD/menu presentation; ui.js post-processes rendered HTML icons.",
     "scripts/fps.js - player event/update entry; routes lobby, hub and arenas and runs combat/weapon behavior.",
-    "scripts/fps.js SP animation set - combat clips drive movement stance, crouch/prone and weapon actions; metro and Royale hub use separate unarmed/menu poses."
+    "scripts/fps.js animation set - combat clips drive movement stance, crouch/prone and weapon actions; metro and Royale hub use separate unarmed/menu poses."
   ],
   "shared": [
     "scripts/lib/data/maps.yml, modes.yml, shop.yml and combat.yml - map/mode selection, standard shop/economy and weapon/bot tuning; shop names M4A4 and АВП while ids remain m4 and ksvk.",
@@ -76,7 +76,7 @@
     "scripts/fps.js - Basic Shooter Pack and added SP2 clips drive combat stance; crouch/prone idle/movement, kneel↔prone transitions, hurt reactions and crouch/prone fire use state-specific clips, with forward prone crawl reusing authored clips.",
     "scripts/fps.js and scripts/lib/hold.js - one weapon-id family maps standard and CONFLICT ZONE guns to first-person rigs, third-person hand/back placements and skins; M4A4 and AWP use static models without embedded animations.",
     "scripts/fps.js - swap reach animation trades carried guns at its shoulder-reach midpoint; holster puts gun on back and relaxes arms, while firing/aim/reload draws it; local FP arms/gun hide with holstered state.",
-    "scripts/lib/royale-ui.js and templates/player.js - per-level armor, helmet and backpack appearance; levels 4/5 use skinned refits, level 6 CZ vest/helmet and raid bag use skin attachments; the generic raid bag is one rigid Spine2-weighted piece."
+    "scripts/lib/royale-ui.js and templates/player.js - per-level armor, helmet and backpack appearance; levels 4/5 use skinned refits, level 6 CZ vest/helmet and raid bag use skin attachments; raid bag now follows Spine1, below the Spine2 aiming chest."
   ],
   "probableOrphans": [
     "scripts/twin-demo.js - no template, place config, sim or placed entity reference found; its demo callbacks are present but it is not connected in the tree.",
@@ -89,10 +89,10 @@
   "migrationNotes": [
     "scripts/lib/body.js selects by ctx.place.mintedFrom ?? ctx.place.id: playerBody uses HEAVY for lobby players, CZ only in royale-hub/royale-solo, otherwise bodyFor; bots still use bodyFor, which keeps SPETSNAZ in lobby and Royale places.",
     "templates/player.js level 4/5 gear ids a4h/a4v/a4b and a5h/a5v/a5b use skinned attachments to bend with the CZ rig; preserve the skin attachment and matching asset/rig relationship.",
-    "templates/player.js level-6 ids a6h, a6-Spine2 and bag are skinned on the CZ rig; the vest and raid bag are separate refitted assets, with the bag attached at Spine2. art/armor6/fit6.py and bag6.py are their refit sources.",
-    "templates/player.js generic raid backpack id bag is distinct from level-specific a4b/a5b; current asset is a rigid piece with every vertex weighted 1.0 to Spine2, still skin-attached to the CZ rig. art/armor6/bag6.py generates the refit.",
+    "templates/player.js level-6 ids a6h, a6-Spine2 and bag are skin-attached to the CZ rig; vest and raid bag are separate refitted assets. art/armor6/fit6.py and bag6.py are their refit sources.",
+    "The generic raid backpack id bag is distinct from level-specific a4b/a5b; its updated cz-bag-clean asset is a single Spine1-weighted rigid pack, trimmed of low/hanging frame islands so it follows below the aiming chest. art/armor6/bag6.py generates it.",
     "Weapon ids stay m4 and ksvk despite displayed names M4A4 and АВП; shop.yml, extras.js WNAME, HUD labels, model tables in fps.js and hold.js must agree.",
-    "CONFLICT ZONE profile is player.state.mr; active run is player.state.raid and temporary session state is player.session.mr. In fps.js CZ look keeps Spine/Spine1 nearly fixed, follows pitch mainly on Spine2 with a ±40° clamp and calibrated offset so the rifle tracks camera pitch; other rigs use Spine1/Neck pitch."
+    "CONFLICT ZONE profile is player.state.mr; active run is player.state.raid and temporary session state is player.session.mr. For CZ aim, fps.js pitches Spine2 by -clamp(0.68q+17, -40, 40) and counter-pitches the neck (18+0.38q) to keep the helmet level while lifting the rifle."
   ],
-  "basedOnManifest": "9818fedfdc94c4d380a6bebd2d7aa2b26c54c118a069aace2c55b564e26d71e2"
+  "basedOnManifest": "9f382025910dc346a70af322cb96d441b217e452769ca64db277a1f835c31f66"
 }
