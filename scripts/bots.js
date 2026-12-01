@@ -165,7 +165,13 @@ const SP = { // the player's own combat pack (fps.js SP): creator 2026-12-01 «�
   // ДОП ПАК (creator 2026-11-30 «держи доп анимации»): crouch and prone in the fight stance
   crouch: "cdn/clip-sp2-idle-crouching-aiming-6945caea-loop.glb", crouchWalk: "cdn/clip-sp2-crouch-walking-eaee03e6-loop.glb", crouchBack: "cdn/clip-sp2-walk-crouching-backward-02f31e92-loop.glb", crouchFire: "cdn/clip-sp2-crouch-rapid-fire-6c3b0157-loop.glb",
   prone: "cdn/clip-sp2-prone-idle-e8fa7f76-loop.glb", proneFire: "cdn/clip-sp2-prone-firing-rifle-0b3c361c-loop.glb", proneHit: "cdn/clip-sp2-rifle-prone-hit-reaction-bd273aed-loop.glb", proneBackStop: "cdn/clip-sp2-prone-backwards-stop-b0fe72c9.glb",
-  toProne: "cdn/clip-sp2-rifle-kneel-to-prone-bc69c31e.glb", fromProne: "cdn/clip-sp2-rifle-prone-to-kneel-e37e2d1d.glb" };
+  toProne: "cdn/clip-sp2-rifle-kneel-to-prone-bc69c31e.glb", fromProne: "cdn/clip-sp2-rifle-prone-to-kneel-e37e2d1d.glb",
+  // ПАК 3 (creator 2026-12-01, pack-animations(1).zip): forward/back crawl, prone reload, the pistol stance and death
+  crawlFwd: "cdn/clip-pack3-prone-forward-5441eded-loop.glb", crawlBack: "cdn/clip-pack3-crawl-backwards-in-prone-89226e10-loop.glb", proneReload: "cdn/clip-pack3-prone-reloading-f850046b-loop.glb",
+  pIdle: "cdn/clip-pack3-pistol-idle-cffb0ef7-loop.glb", pRun: "cdn/clip-pack3-pistol-run-4da1f891-loop.glb", pBack: "cdn/clip-pack3-pistol-walk-backward-69837e67-loop.glb", pStrafe: "cdn/clip-pack3-pistol-strafe-a941578c-loop.glb", pJump: "cdn/clip-pack3-pistol-jump-bdf787a9-loop.glb",
+  death: "cdn/clip-pack3-death-from-right-9ba5c2ea.glb" };
+const PISTOLS = new Set(["pm", "glock", "aps"]);
+const PBASE = { idle: "pIdle", walk: "pRun", run: "pRun", walkBack: "pBack", runBack: "pBack", left: "pStrafe", right: "pStrafe", jump: "pJump" }; // pistol in hand: the pack's pistol takes stand in
 
 const HAND_GUN = { attachment: { bone: "RightHand" }, feetPosition: { x: -0.056, y: 0.28, z: -0.094 }, rotation: { x: -0.615, y: -0.178, z: 0.2, w: -0.742 } }; // the same grip fps.js gives the player's rifle under the pack
 function spBot(ctx, b, m, now) { // the bot's whole stance from the player's pack: idle, walk, run, strafes, backpedal, crouch, jump, fire, reload, hit
@@ -176,7 +182,7 @@ function spBot(ctx, b, m, now) { // the bot's whole stance from the player's pac
   const cr = !!b.state.crouch, air = b.grounded === false && Math.abs(v.y ?? 0) > 1.5;
   const base = cr ? (sp < 0.4 ? "crouch" : fwd >= 0 || Math.abs(side) > Math.abs(fwd) ? "crouchWalk" : "crouchBack")
     : air ? "jump" : sp < 0.4 ? "idle" : Math.abs(side) > Math.abs(fwd) * 1.2 ? (side > 0 ? "right" : "left") : fwd >= 0 ? (sp > 3.2 ? "run" : "walk") : (sp > 3.2 ? "runBack" : "walkBack");
-  if (base !== m.spBase) { m.spBase = base; b.anim.spBase = { clip: SP[base], loop: base === "jump" ? "once" : "loop", weight: 1, blendIn: 0.2, clampWhenFinished: base === "jump" }; }
+  { const key = (PISTOLS.has(b.state.weapon) && PBASE[base]) || base; if (key !== m.spBase) { m.spBase = key; b.anim.spBase = { clip: SP[key], loop: key === "jump" || key === "pJump" ? "once" : "loop", weight: 1, blendIn: 0.2, clampWhenFinished: key === "jump" || key === "pJump" }; } } // ПАК 3: a bot with a pistol stands and runs the pistol way
   const g = ctx.getObject(b.id + "/gun"); if (g && g.attachment?.bone !== "RightHand") { g.attachment = HAND_GUN.attachment; g.feetPosition = HAND_GUN.feetPosition; g.rotation = HAND_GUN.rotation; }
   if (b.bones && Object.keys(b.bones).length) b.bones = {}; // the old hand reach and chest twist fought the pack's own arms, as on the player
   const rel = !!m.reloadUntil && now < m.reloadUntil;

@@ -25,7 +25,13 @@ const SP = { idle: "cdn/clip-sp-rifle-aiming-idle-332c914d-loop.glb", walk: "cdn
   // ДОП ПАК (creator 2026-11-30 «держи доп анимации»): crouch and prone in the fight stance
   crouch: "cdn/clip-sp2-idle-crouching-aiming-6945caea-loop.glb", crouchWalk: "cdn/clip-sp2-crouch-walking-eaee03e6-loop.glb", crouchBack: "cdn/clip-sp2-walk-crouching-backward-02f31e92-loop.glb", crouchFire: "cdn/clip-sp2-crouch-rapid-fire-6c3b0157-loop.glb",
   prone: "cdn/clip-sp2-prone-idle-e8fa7f76-loop.glb", proneFire: "cdn/clip-sp2-prone-firing-rifle-0b3c361c-loop.glb", proneHit: "cdn/clip-sp2-rifle-prone-hit-reaction-bd273aed-loop.glb", proneBackStop: "cdn/clip-sp2-prone-backwards-stop-b0fe72c9.glb",
-  toProne: "cdn/clip-sp2-rifle-kneel-to-prone-bc69c31e.glb", fromProne: "cdn/clip-sp2-rifle-prone-to-kneel-e37e2d1d.glb" };
+  toProne: "cdn/clip-sp2-rifle-kneel-to-prone-bc69c31e.glb", fromProne: "cdn/clip-sp2-rifle-prone-to-kneel-e37e2d1d.glb",
+  // ПАК 3 (creator 2026-12-01, pack-animations(1).zip): forward/back crawl, prone reload, the pistol stance and death
+  crawlFwd: "cdn/clip-pack3-prone-forward-5441eded-loop.glb", crawlBack: "cdn/clip-pack3-crawl-backwards-in-prone-89226e10-loop.glb", proneReload: "cdn/clip-pack3-prone-reloading-f850046b-loop.glb",
+  pIdle: "cdn/clip-pack3-pistol-idle-cffb0ef7-loop.glb", pRun: "cdn/clip-pack3-pistol-run-4da1f891-loop.glb", pBack: "cdn/clip-pack3-pistol-walk-backward-69837e67-loop.glb", pStrafe: "cdn/clip-pack3-pistol-strafe-a941578c-loop.glb", pJump: "cdn/clip-pack3-pistol-jump-bdf787a9-loop.glb",
+  death: "cdn/clip-pack3-death-from-right-9ba5c2ea.glb" };
+const PISTOLS = new Set(["pm", "glock", "aps"]);
+const PBASE = { idle: "pIdle", walk: "pRun", run: "pRun", walkBack: "pBack", runBack: "pBack", left: "pStrafe", right: "pStrafe", jump: "pJump" }; // pistol in hand: the pack's pistol takes stand in
 import { holdBones, showWeapon, GUN_AT, GUN_BONE, HUB_GUN, M4_MODEL, M4_MAG, gunChild, handReach, handsFor, SNIPER_TP, AK_TP, LONG_TP, PISTOL_TP, gunPos, gunRot } from "./lib/hold.js";
 import { POSES, POSE_WORDS } from "./console-bot.js";
 // The soldier you are: the rifle on your eye (hip, red-dot ADS, recoil spring, sway, bob, reload dip),
@@ -1409,7 +1415,8 @@ export function update(ctx, dt) {
     if (ctx.self.anim.prone) ctx.self.anim.prone = null; // locomotion's own prone channel stays off under the pack
     const base = pr ? (crawl ? "crawl" : "prone") : cr ? (sp < 0.4 ? "crouch" : fwd >= 0 || Math.abs(side) > Math.abs(fwd) ? "crouchWalk" : "crouchBack")
       : air ? "jump" : sp < 0.4 ? "idle" : Math.abs(side) > Math.abs(fwd) * 1.2 ? (side > 0 ? "right" : "left") : fwd >= 0 ? (sp > 3.2 ? "run" : "walk") : (sp > 3.2 ? "runBack" : "walkBack"); // her picks: 3.2 m/s splits walk from run
-    if (base !== m.spBase) { m.spBase = base; ctx.self.anim.spBase = base === "crawl" ? { clip: proneFor(ctx.self.model).PRONE_CRAWL.clip, loop: "loop", weight: 1, blendIn: 0.25 } : { clip: SP[base], loop: base === "jump" ? "once" : "loop", weight: 1, blendIn: 0.2, clampWhenFinished: base === "jump" }; } // the pack has no forward crawl: the authored crawl carries it
+    { const key = base === "crawl" ? (fwd >= -0.1 ? "crawlFwd" : "crawlBack") : (PISTOLS.has(s.weapon) && PBASE[base]) || base; // ПАК 3: forward and back crawl, the pistol's own stance
+      if (key !== m.spBase) { m.spBase = key; ctx.self.anim.spBase = { clip: SP[key], loop: key === "pJump" || key === "jump" ? "once" : "loop", weight: 1, blendIn: 0.2, clampWhenFinished: key === "jump" || key === "pJump", ...(key === "pRun" && sp < 3.2 ? { speed: 0.6 } : {}) }; } } // the pack has no forward crawl: the authored crawl carries it
     const gripKey = s.weapon + "|" + (m.swapAt ?? 0) + "|" + (m.tpWeapon ?? ""); if (tg && !pr && (tg.attachment?.bone !== "RightHand" || m.gripKey !== gripKey)) { m.gripKey = gripKey; /* creator 2026-12-01 «ствол М4 задран» after УБРАТЬ/достать: the grip is written again after every holster, draw, swap or re-dress, not only when the bone changed */ tg.attachment = { bone: "RightHand" }; tg.feetPosition = { x: -0.056, y: 0.28, z: -0.094 }; tg.rotation = { x: -0.615, y: -0.178, z: 0.2, w: -0.742 }; } // creator 2026-11-30 «оружие криво»: leaving the bunker put the rifle back on the chest bone after the pack stance had taken it; it rides the right hand while the pack plays
     { const B0 = ctx.self.bones; if (B0 && (B0.RightHand?.reach || B0.LeftHand?.reach)) { const B = { ...B0 }; delete B.RightHand; delete B.LeftHand; ctx.self.bones = B; } } // the old hand-to-gun reach fought the pack's own arms
     { const B0 = ctx.self.bones; if (B0 && ["Hips", "Spine2", "mixamorig:Hips", "mixamorig:Spine2"].some((k) => B0[k]?.yaw)) { const B = { ...B0 }; for (const k of ["Hips", "Spine2", "mixamorig:Hips", "mixamorig:Spine2"]) if (B[k]?.yaw) { const { yaw, ...rest } = B[k]; B[k] = rest; } ctx.self.bones = B; } } // creator 2026-11-30 «все боком, кроме лёжа»: the pack clips carry their own stance; the old per-weapon hip/chest yaw (hold.js STANCE, mixamorig: on the spetsnaz) tipped him sideways on top of them
@@ -1417,7 +1424,7 @@ export function update(ctx, dt) {
     m.spHp = s.hp; if (m.spHitUntil && now >= m.spHitUntil) { m.spHitUntil = null; ctx.self.anim.spHit = null; }
     if (s.reloading && now >= (m.reloadUntil ?? 0)) { const need = stats(s).mag - s.mag, take = Math.min(need, s.reserve); s.mag += take; s.reserve -= take; s.reloading = false; }
     const rel = !!s.reloading;
-    if (rel !== m.spRel) { m.spRel = rel; ctx.self.anim.spReload = rel ? { clip: SP.reload, loop: "once", weight: 6, blendIn: 0.15, speed: 3.3 / ((m.reloadMs ?? C.reloadMs) / 1000), mask: { from: "Spine" } } : null; }
+    if (rel !== m.spRel) { m.spRel = rel; ctx.self.anim.spReload = rel ? (pr ? { clip: SP.proneReload, loop: "once", weight: 6, blendIn: 0.15, speed: 6.4 / ((m.reloadMs ?? C.reloadMs) / 1000) } : { clip: SP.reload, loop: "once", weight: 6, blendIn: 0.15, speed: 3.3 / ((m.reloadMs ?? C.reloadMs) / 1000), mask: { from: "Spine" } }) : null; } // ПАК 3: lying down he reloads with the prone take
     const firing = !rel && now < (m.nextShotAt ?? 0) + 250;
     const fireClip = pr ? SP.proneFire : cr ? SP.crouchFire : SP.fire;
     if (firing !== !!m.fbxFiring || (firing && fireClip !== m.fbxFiring)) { m.fbxFiring = firing ? fireClip : false; ctx.self.anim.spFire = firing ? { clip: fireClip, loop: "loop", weight: 4, blendIn: 0.05, mask: { from: "Spine" } } : null; } // prone and crouch fire with their own pack clips
