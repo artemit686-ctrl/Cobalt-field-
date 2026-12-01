@@ -6,7 +6,7 @@ const BLACK = "oklch(0.13 0.01 30)";
 const K = {
   puppy:  { L: .34, R: .085, ry: .095, leg: .13, H: .088, snout: .065, sr: .042, ears: "flop",  tail: "up",   tl: .13, tr: .018,
             coat: "oklch(0.66 0.1 60)", acc: "oklch(0.94 0.02 85)", chest: true, paws: true, rise: 1.25, legR: 1.1 },
-  kitten: { L: .26, R: .055, ry: .06, leg: .11, H: .062, snout: .022, sr: .028, ears: "point", tail: "lup",  tl: .25, tr: .011,
+  kitten: { L: .26, R: .055, ry: .06, leg: .11, H: .062, snout: .022, sr: .028, ears: "point", tail: "lup",  tl: .2, eye: "oklch(0.7 0.15 140)", tr: .011,
             coat: "oklch(0.72 0.12 62)", acc: "oklch(0.95 0.02 85)", stripes: "oklch(0.52 0.12 48)", belly: true, paws: true, rise: 1.05, legR: .95 },
   tiger:  { L: 1.45, R: .3, ry: .33, leg: .52, H: .2, snout: .13, sr: .11, ears: "round", tail: "down", tl: 1.0, tr: .06,
             coat: "oklch(0.68 0.16 52)", acc: "oklch(0.95 0.02 85)", stripes: BLACK, belly: true, rise: .9, legR: 1 },
@@ -120,7 +120,7 @@ export function geometry(ctx) {
   ctx.roughness(0.35); ball(ctx, add(tip, [0, S.sr * 0.28, -S.sr * 0.08]), [S.sr * 0.42, S.sr * 0.3, S.sr * 0.25], Math.min(n, 8), () => BLACK);
   for (const sx of [-1, 1]) {
     const e = add(hc, [sx * H * 0.47, H * 0.18, -H * 0.84]);
-    ball(ctx, e, [H * 0.15, H * 0.16, H * 0.1], Math.min(n, 8), () => (S.stripes === BLACK ? "oklch(0.62 0.13 85)" : "oklch(0.2 0.03 50)"));
+    ball(ctx, e, [H * 0.15, H * 0.16, H * 0.1], Math.min(n, 8), () => S.eye ?? (S.stripes === BLACK ? "oklch(0.62 0.13 85)" : "oklch(0.2 0.03 50)"));
     ball(ctx, add(e, [sx * H * 0.01, 0, -H * 0.075]), [H * 0.07, H * 0.11, H * 0.04], 6, () => BLACK);
     if (lod < 4) ball(ctx, add(e, [sx * H * 0.03, H * 0.06, -H * 0.1]), [H * 0.03, H * 0.03, H * 0.02], 4, () => "oklch(0.98 0 0)");
   }
