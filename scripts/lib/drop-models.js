@@ -7,7 +7,7 @@ const C = (r, h, s = 12) => ({ kind: "cylinder", radiusTop: r, radiusBottom: r, 
 const S = (r) => ({ kind: "sphere", radius: r, widthSegments: 12, heightSegments: 8 });
 const m = (color, rough = 0.7, metal = 0, extra = {}) => ({ color, roughness: rough, metalness: metal, ...extra });
 const at = (x, y, z, primitive, material, rot) => ({ feetPosition: { x, y, z }, primitive, material, ...(rot ? { rotation: rot } : {}), castShadow: false });
-const OLIVE = m("#4a5233", 0.85), DARK = m("#23262a", 0.6, 0.3), STEEL = m("#7c8186", 0.4, 0.8), GOLD = m("#e2b437", 0.25, 1);
+const OLIVE = m("#76804f", 0.85), DARK = m("#23262a", 0.6, 0.3), STEEL = m("#7c8186", 0.4, 0.8), GOLD = m("#e2b437", 0.25, 1);
 const TIER = ["#9a9a9a", "#4caf50", "#3b82f6", "#a855f7", "#ec4899", "#e53935"]; // gear rarity by level 1..6, matches the UI
 
 // one model per item key: a few primitives each, sized as the thing really is (meters)
@@ -22,7 +22,7 @@ const ITEMS = {
   docs: () => [at(0, 0, 0, B(0.24, 0.02, 0.32), m("#c9a46a", 0.9)), at(0.02, 0.021, 0.02, B(0.2, 0.002, 0.26), m("#efe9da", 0.9)), at(0, 0.022, -0.1, B(0.1, 0.002, 0.03), m("#b71c1c", 0.7))],
   gpu: () => [at(0, 0, 0, B(0.27, 0.04, 0.11), m("#1a1a1a", 0.5, 0.4)), at(-0.05, 0.04, 0, C(0.04, 0.005, 16), m("#333", 0.5)), at(0.06, 0.04, 0, C(0.04, 0.005, 16), m("#333", 0.5)), at(0, 0, 0.055, B(0.2, 0.012, 0.01), GOLD)],
   watch: () => [at(0, 0, 0, C(0.022, 0.01, 18), GOLD), at(0, 0.011, 0, C(0.018, 0.001, 18), m("#f5f1e6", 0.3)), at(0, 0, 0.045, B(0.018, 0.004, 0.05), m("#3e2a1a", 0.8)), at(0, 0, -0.045, B(0.018, 0.004, 0.05), m("#3e2a1a", 0.8))],
-  laptop: () => [at(0, 0, 0, B(0.34, 0.03, 0.24), m("#3b4231", 0.7, 0.2)), at(0, 0.03, 0.115, B(0.34, 0.22, 0.012), m("#3b4231", 0.7, 0.2), { pitch: -20 }), at(0, 0.031, 0, B(0.28, 0.002, 0.14), m("#111", 0.6))],
+  laptop: () => [at(0, 0, 0, B(0.34, 0.03, 0.24), m("#5d6849", 0.7, 0.2)), at(0, 0.03, 0.115, B(0.34, 0.22, 0.012), m("#5d6849", 0.7, 0.2), { pitch: -20 }), at(0, 0.031, 0, B(0.28, 0.002, 0.14), m("#111", 0.6))],
   goldbar: () => [at(0, 0, 0, B(0.18, 0.045, 0.08), GOLD), at(0, 0.045, 0, B(0.15, 0.002, 0.06), m("#f3cf5a", 0.2, 1))],
   diamond: () => [at(0, 0, 0, { kind: "octahedron", radius: 0.05 }, m("#d8f3ff", 0.02, 0.1, { emissive: "#7fd7ff", emissiveIntensity: 0.4 }))],
   keycard: () => [at(0, 0, 0, B(0.086, 0.003, 0.054), m("#1d4ed8", 0.4, 0.3, { emissive: "#1d4ed8", emissiveIntensity: 0.3 })), at(0.02, 0.004, 0, B(0.03, 0.001, 0.025), GOLD)],
@@ -39,13 +39,13 @@ const tierRing = (c) => at(0, 0.005, 0, { kind: "ring", innerRadius: 0.26, outer
 
 function gear(t) {
   const c = TIER[(t.lvl ?? 1) - 1] ?? TIER[0];
-  if (t.g === "armor") return [at(0, 0, 0, B(0.42, 0.08, 0.5), OLIVE), at(0, 0.08, 0.04, B(0.34, 0.035, 0.3), m("#3d4430", 0.85)), // vest lying flat: front plate, pouches, shoulder straps, rarity stripe
-    ...[-0.12, 0, 0.12].map((x) => at(x, 0.08, -0.17, B(0.1, 0.07, 0.08), m("#3a4129", 0.9))), at(-0.13, 0.08, 0.22, B(0.07, 0.02, 0.1), DARK), at(0.13, 0.08, 0.22, B(0.07, 0.02, 0.1), DARK), at(0, 0.116, 0.1, B(0.3, 0.003, 0.03), m(c, 0.5, 0, { emissive: c, emissiveIntensity: 0.4 }))];
-  if (t.g === "helmet") return [at(0, 0, 0, { kind: "sphere", radius: 0.14, widthSegments: 18, heightSegments: 10, thetaStart: 0, thetaLength: Math.PI / 2 }, m("#3e4433", 0.75, 0.1)), // a dome on its rim, the rail and the strap
-    at(0, 0.0, 0, C(0.145, 0.025, 20), m("#30352a", 0.8)), at(0.14, 0.05, 0, B(0.02, 0.03, 0.12), DARK), at(0, 0.06, -0.12, B(0.06, 0.04, 0.03), DARK), at(0, 0.13, 0, C(0.03, 0.006, 12), m(c, 0.5, 0, { emissive: c, emissiveIntensity: 0.4 }))];
-  if (t.g === "bag") { const h = 0.32 + (t.lvl ?? 1) * 0.04; return [at(0, 0, 0, B(0.34, h, 0.22), m("#4b4a36", 0.9), { pitch: 0 }), // a pack standing up, flap, two side pouches, roll mat on top
-    at(0, h - 0.08, -0.115, B(0.3, 0.1, 0.02), m("#3f3e2d", 0.9)), at(-0.19, 0.04, 0, B(0.05, 0.14, 0.14), m("#3f3e2d", 0.9)), at(0.19, 0.04, 0, B(0.05, 0.14, 0.14), m("#3f3e2d", 0.9)),
-    at(0, h, 0, C(0.05, 0.32, 12), m("#5c6b3c", 0.9), { roll: 90 }), at(0, h * 0.45, -0.111, B(0.2, 0.025, 0.004), m(c, 0.5, 0, { emissive: c, emissiveIntensity: 0.4 }))]; }
+  if (t.g === "armor") return [at(0, 0, 0, B(0.42, 0.08, 0.5), OLIVE), at(0, 0.08, 0.04, B(0.34, 0.035, 0.3), m("#636c45", 0.85)), // vest lying flat: front plate, pouches, shoulder straps, rarity stripe
+    ...[-0.12, 0, 0.12].map((x) => at(x, 0.08, -0.17, B(0.1, 0.07, 0.08), m("#5c6540", 0.9))), at(-0.13, 0.08, 0.22, B(0.07, 0.02, 0.1), DARK), at(0.13, 0.08, 0.22, B(0.07, 0.02, 0.1), DARK), at(0, 0.116, 0.1, B(0.3, 0.003, 0.03), m(c, 0.5, 0, { emissive: c, emissiveIntensity: 0.4 }))];
+  if (t.g === "helmet") return [at(0, 0, 0, { kind: "sphere", radius: 0.14, widthSegments: 18, heightSegments: 10, thetaStart: 0, thetaLength: Math.PI / 2 }, m("#68704f", 0.7, 0.1)), // a dome on its rim, the rail and the strap
+    at(0, 0.0, 0, C(0.145, 0.025, 20), m("#4d5340", 0.8)), at(0.14, 0.05, 0, B(0.02, 0.03, 0.12), DARK), at(0, 0.06, -0.12, B(0.06, 0.04, 0.03), DARK), at(0, 0.13, 0, C(0.03, 0.006, 12), m(c, 0.5, 0, { emissive: c, emissiveIntensity: 0.4 }))];
+  if (t.g === "bag") { const h = 0.26 + (t.lvl ?? 1) * 0.03; return [at(0, 0, 0, B(0.34, h, 0.22), m("#7a7552", 0.9), { pitch: 0 }), // a pack standing up, flap, two side pouches, roll mat on top
+    at(0, h - 0.08, -0.115, B(0.3, 0.1, 0.02), m("#66613f", 0.9)), at(-0.19, 0.04, 0, B(0.05, 0.14, 0.14), m("#66613f", 0.9)), at(0.19, 0.04, 0, B(0.05, 0.14, 0.14), m("#66613f", 0.9)),
+    at(0, h, 0, C(0.05, 0.32, 12), m("#7d8c55", 0.9), { roll: 90 }), at(0, h * 0.45, -0.111, B(0.2, 0.025, 0.004), m(c, 0.5, 0, { emissive: c, emissiveIntensity: 0.4 }))]; }
   return [at(0, 0, 0, B(0.16, 0.08, 0.1), OLIVE)]; // an accessory pouch
 }
 
