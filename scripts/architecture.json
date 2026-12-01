@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "basedOnSpecVersion": 1541,
-  "updatedAt": "2026-12-01T17:03:23.819Z",
+  "basedOnSpecVersion": 1545,
+  "updatedAt": "2026-12-01T17:09:21.895Z",
   "summary": "Cobalt Field is a multiplayer team shooter with a shared Cobalt metro, shared combat maps and solo bot counterparts, a firing range, and party-shared CONFLICT ZONE raids. scripts/fps.js routes player combat, travel and interactions; referee/bots own standard matches, while royale.js owns raid runs, market state, gear durability, backpack load and extraction.",
   "scriptPaths": [],
   "places": [
@@ -11,7 +11,7 @@
     "places/range-solo/ (СТРЕЛЬБИЩЕ) - firing range with dynamic props and local duel scoreboard.",
     "places/royale-hub/ - ephemeral party bunker/menu; workshop, plinth, quarters and trophy showcase span cells/*.",
     "places/royale-solo/ and places/cz-sever-solo/, places/cz-gavan-solo/, places/cz-nerpa-solo/ - party-instance raid destinations; zones/*.yml define inserts, exits, radiation and raider posts.",
-    "places/cz-sever-solo/ (СЕВЕР-9) - snowy coastal station with central walled ЯДРО base and loot containers; terrain-sever.js keeps district pads/roads walkable and zones/sever.yml places inserts, exits, radiation and raiders.",
+    "places/cz-sever-solo/ (СЕВЕР-9) - snowy coastal station with central walled ЯДРО base and loot containers; terrain-sever.js keeps district pads/roads walkable; zones/sever.yml places inserts, exits, radiation and raiders.",
     "places/cz-chaes-solo/ (ЧАЭС) - party/ephemeral raid map; generated heightmap, roads and cooling pond plus station, Pripyat, red forest, vehicle graveyard and Duga span cells/*; chaes.yml defines radiation areas, inserts and exits."
   ],
   "roots": [
@@ -26,7 +26,7 @@
   ],
   "shared": [
     "scripts/lib/data/maps.yml, modes.yml, shop.yml and combat.yml - map/mode selection, standard shop/economy and weapon/bot tuning; cz-chaes is raid-only/hidden and identifies zone chaes.",
-    "scripts/lib/data/royale.yml and scripts/lib/data/zones/*.yml - CONFLICT ZONE market, gear, supplies, accessory bonuses, durability/repair, weighted bag capacities and zone inserts/exits/radiation/raider posts; shared by Royale logic, UI and combat.",
+    "scripts/lib/data/royale.yml and scripts/lib/data/zones/*.yml - CONFLICT ZONE market, gear, supplies, accessory bonuses, durability/repair, weighted bag capacities and zone inserts/exits/radiation/raider posts; shared by Royale logic, UI and fps.",
     "scripts/lib/data/cz-icons.yml - painted icon URLs keyed by accessory kind, supplies, items and pets; consumed by royale-ui.js and ui.js, with emoji fallback where unset.",
     "scripts/lib/data/preload.yml and preload-places.yml - manual lobby load-menu references and per-place destination warming consumed by ui.js/fps.js.",
     "scripts/lib/match.js - map/mode lookup, online-to-solo normalization and team/raider spawn seats shared by fps.js, bots.js, referee.js and train-sim.js.",
@@ -55,7 +55,7 @@
     "scripts/player.js - player.state.pad layout, HUD window offsets/scales and session movement intent/autorun latch; ui.js owns editor interaction/rendering."
   ],
   "flows": [
-    "world.config.yaml defaultPlace lobby and templates/player.js → fps.js onSpawn/update: metro arrival and player routing; arrival.js handles place arrival/leave and fps selects local CONFLICT ZONE music.",
+    "world.config.yaml defaultPlace lobby and templates/player.js → fps.js onSpawn/update: metro arrival and player routing; arrival.js handles place arrival/leave and fps selects local CONFLICT ZONE music (bunker plays; raid is silent).",
     "world.config.yaml actions/axes → player scripts and scripts/ui.js → fps.js onInput: movement, combat, touch, menus and contextual actions; prone toggles player.state.prone subject to restrictions.",
     "places/lobby/sim.js reads maps.yml/modes.yml and boards riders; place.state.trains and board → fps.js/UI choose and route riders to solo/shared arena places.",
     "scripts/ui.js metro board actions write player.state.sel; go → fps.js goFight resolves map/mode and crosses to range-solo or selected combat place.",
@@ -64,10 +64,9 @@
     "royale-hub UI go/cancel/menu/leave/seen/invite/auto → fps.js onInput → royale.js; mrTick matches searchers and opens raid for peers or after solo wait.",
     "leader goRaid stores followers in raid.mm and crosses to zone copy; raid entry emits player.state.mrJoin with place/index; followers consume it to join that copy.",
     "royale-ui zone picker → royale.js zone op/zoneOk: chaes mpOnly is blocked for solo selection and falls back to blockade at raid start unless a live squad/match is present; map art/banner communicates restriction.",
-    "scripts/lib/royale.js reads zone exits/position; entering heli:true exit spawns scripts/gen/heli.js and holds progress for royale.yml heliSec; royale-ui renders exit countdown.",
+    "scripts/lib/royale.js reads zones/<zone>.yml exits/position; entering heli:true exit spawns scripts/gen/heli.js and holds progress for royale.yml heliSec; royale-ui renders exit countdown.",
     "fps.js raid update reads zones/<zone>.yml rad circles and royale.yml accessory radImmune: writes player.state.rad, applies radius-scaled HP loss and local Geiger clicks; royale-ui renders dose/lead protection.",
-    "royale.js transfers mr.dur into raid.kit.dur → armor.js spends armor/helmet durability and reads stacked raid.kit.acc bonuses → successful extraction returns remaining wear to mr.dur or mr.dmg; royale-ui repair op charges cash via repairCost.",
-    "royale.yml wt/cap and accessory slots bonuses → royale.js wOf/bagW/accPlus checks loot capacity and exports weight fill → fps.js scales raid movement speed; royale-ui displays carried weight/capacity and icon data from cz-icons.yml."
+    "royale.js transfers mr.dur into raid.kit.dur → armor.js spends armor/helmet durability and reads stacked raid.kit.acc bonuses → successful extraction returns remaining wear to mr.dur or mr.dmg; royale-ui repair op charges cash via repairCost."
   ],
   "behaviorFamilies": [
     "scripts/lib/anims.js and scripts/humanoid-locomotion.js - authored idle, directional walk/run, sprint, crouch-walk, turn-step and prone/crawl clips; locomotion selects by speed, direction, pose, turn and model hip offset.",
@@ -95,5 +94,5 @@
     "Bag capacity and carried contents are weights, not item counts: royale.yml wt sets gun 110 and ordinary item 10 (plus gear weights); bagW is shared by loot admission, HUD and fps.js movement fill ratio.",
     "player.state.rad is a dosimeter display state; fps computes it from zone rad circles every 250ms and lead immunity suppresses damage, not the zone itself; royale-ui consumes its n/l/lead fields."
   ],
-  "basedOnManifest": "678652d65aeee6efffac16af4938eb323db6f747dbd33345f9475b0d34175bf8"
+  "basedOnManifest": "3bcbc1267ed74f12b2f47a32d7da70feba44a8cc9f4ec57d7ed0272f039b66b3"
 }
