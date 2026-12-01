@@ -92,10 +92,10 @@ n-sgBridge:
   tags: [nerpa]
   visibleRange: {max: 120}
 n-txBridge:
-  feetPosition: {x: 13.955537381367662, y: 3.6, z: -116.12216004070217}
+  feetPosition: {x: 23.5, y: 3.9, z: -120}
   id: n-txBridge
   rotation: {pitch: 0, roll: 0, yaw: 20}
-  vector: "<svg viewBox='0 0 300 110' width='2.8m'><rect x='3' y='3' width='294' height='104' fill='#e2dccb' stroke='#8a1f17' stroke-width='7'/><text x='150' y='32' font-family='sans-serif' font-size='22' font-weight='bold' fill='#3a3a3a' text-anchor='middle'>ЭВАКУАЦИЯ ➜</text><text x='150' y='80' font-family='sans-serif' font-size='27' font-weight='bold' fill='#8a1f17' text-anchor='middle'>СТАРЫЙ МОСТ</text></svg>"
+  vector: "<svg billboard='yaw' viewBox='0 0 300 110' width='2.8m'><rect x='3' y='3' width='294' height='104' fill='#e2dccb' stroke='#8a1f17' stroke-width='7'/><text x='150' y='32' font-family='sans-serif' font-size='22' font-weight='bold' fill='#3a3a3a' text-anchor='middle'>ЭВАКУАЦИЯ ➜</text><text x='150' y='80' font-family='sans-serif' font-size='27' font-weight='bold' fill='#8a1f17' text-anchor='middle'>СТАРЫЙ МОСТ</text></svg>"
   visibleRange: {max: 90}
 n-wpg:
   castShadow: false

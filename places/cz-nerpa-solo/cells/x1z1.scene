@@ -92,10 +92,10 @@ n-sgLight:
   tags: [nerpa]
   visibleRange: {max: 120}
 n-txLight:
-  feetPosition: {x: 112, y: 6, z: 113.13}
+  feetPosition: {x: 112.5, y: 6.3, z: 121.5}
   id: n-txLight
   rotation: {pitch: 0, roll: 0, yaw: 180}
-  vector: "<svg viewBox='0 0 300 110' width='2.8m'><rect x='3' y='3' width='294' height='104' fill='#e2dccb' stroke='#8a1f17' stroke-width='7'/><text x='150' y='32' font-family='sans-serif' font-size='22' font-weight='bold' fill='#3a3a3a' text-anchor='middle'>ЭВАКУАЦИЯ ➜</text><text x='150' y='80' font-family='sans-serif' font-size='44' font-weight='bold' fill='#8a1f17' text-anchor='middle'>МАЯК</text></svg>"
+  vector: "<svg billboard='yaw' viewBox='0 0 300 110' width='2.8m'><rect x='3' y='3' width='294' height='104' fill='#e2dccb' stroke='#8a1f17' stroke-width='7'/><text x='150' y='32' font-family='sans-serif' font-size='22' font-weight='bold' fill='#3a3a3a' text-anchor='middle'>ЭВАКУАЦИЯ ➜</text><text x='150' y='80' font-family='sans-serif' font-size='44' font-weight='bold' fill='#8a1f17' text-anchor='middle'>МАЯК</text></svg>"
   visibleRange: {max: 90}
 n-woodC:
   castShadow: false
