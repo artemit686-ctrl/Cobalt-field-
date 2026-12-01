@@ -222,3 +222,16 @@ goldEvent:
   title: ЗОЛОТОЕ ВООРУЖЕНИЕ
   cost: 1          # билетов за прокрут
   dupCash: 2000000 # её выбор: выпал клинок, который уже есть — металлолом за деньги
+
+# КОНТРАКТЫ У ТОРГОВЦА (creator 2026-12-01 «делай всё»): каждый день три новых, у всех одни и те же; награда метровалютой. Всё — её выбор.
+contracts:
+  - { id: kill5,   text: "Убей 5 рейдеров",                 kind: kill,  n: 5,  pay: 150000 }
+  - { id: kill12,  text: "Убей 12 рейдеров",                kind: kill,  n: 12, pay: 400000 }
+  - { id: out3,    text: "Выйди живым из 3 рейдов",          kind: exit,  n: 3,  pay: 300000 }
+  - { id: sever,   text: "Выйди живым с СЕВЕРА-9",           kind: exit,  n: 1,  zone: sever, pay: 250000 }
+  - { id: chaes,   text: "Выйди живым с ЧАЭС",               kind: exit,  n: 1,  zone: chaes, pay: 450000 }
+  - { id: gavan,   text: "Выйди живым с ГАВАНИ",             kind: exit,  n: 1,  zone: gavan, pay: 250000 }
+  - { id: haul1m,  text: "Вынеси добычи на 1 млн за рейд",   kind: haul,  n: 1000000, pay: 350000 }
+  - { id: meds3,   text: "Принеси 3 аптечки из зоны",        kind: bring, k: meds, n: 3, pay: 120000 }
+  - { id: drop,    text: "Вскрой аирдроп",                   kind: open,  what: airdrop, n: 1, pay: 300000 }
+  - { id: boss,    text: "Уничтожь РОБОТА-СКОРПИОНА",        kind: boss,  n: 1, pay: 1500000 }

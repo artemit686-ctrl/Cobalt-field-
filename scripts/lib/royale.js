@@ -111,6 +111,7 @@ export function mrInput(ctx, d, h) {
     mr.cash -= price; own[`${w}:${v}`] = true; mr.gunSkins = own; mr.wearGun = { ...(mr.wearGun ?? {}), [w]: v };
     if (mr.kit.gun !== w && mr.kit.gun2 !== w) { put(mr.inv, key("gun", w)); if (!mr.kit.gun) { mr.kit.gun = w; put(mr.inv, key("gun", w), -1); } }
     s.mr = mr; s.mrMegaWon = { w, v, at: ctx.now() }; me(ctx, SND.trophy ?? SND.buy, 0.9); return; }
+  if (op === "claim") { const C = ctrOf(ctx, mr), c = contractsFor(C.day).find((x) => x.id === d.id); if (!c || C.got?.[c.id] || (C.p[c.id] ?? 0) < c.n) { me(ctx, SND.deny, 0.6); return; } C.got = { ...(C.got ?? {}), [c.id]: true }; mr.cash += c.pay; s.mr = mr; me(ctx, SND.sell, 1); return; } // КОНТРАКТЫ: забрать награду
   if (op === "gold") { s.mrGold = d.open !== false && !s.mrGold; return; } // ЗОЛОТОЕ ВООРУЖЕНИЕ: the event on the whole screen
   if (op === "goldSpin") { // СЛУЧАЙНАЯ КОВКА: one golden ticket, one of three blades; one you own already pays its dupCash
     const G = R.goldEvent ?? {}, cost = G.cost ?? 1, ks = Object.keys(R.blades ?? {}); if (!ks.length || (mr.gold ?? 0) < cost || (s.mrGoldWon && ctx.now() - s.mrGoldWon.at < 4200)) { me(ctx, SND.deny, 0.6); return; }
@@ -151,6 +152,11 @@ export function mrGift(ctx, g) {
   me(ctx, SND.sell, 1);
 }
 
+// КОНТРАКТЫ: three a day, the same for everyone (the day picks them); mr.ctr = { day, p: { id: progress }, got: { id: true } }
+export function contractsFor(day) { const L = R.contracts ?? []; let h = 0; for (const c of String(day)) h = (h * 31 + c.charCodeAt(0)) >>> 0; const out = [], pool = [...L]; while (out.length < 3 && pool.length) { h = (h * 1103515245 + 12345) >>> 0; out.push(pool.splice(h % pool.length, 1)[0]); } return out; }
+function ctrOf(ctx, mr) { const day = ctx.world.date; if (mr.ctr?.day !== day) mr.ctr = { day, p: {}, got: {} }; else mr.ctr = { ...mr.ctr, p: { ...mr.ctr.p } }; return mr.ctr; }
+export function ctrBump(ctx, mr, kind, n = 1, extra = {}) { const C = ctrOf(ctx, mr); for (const c of contractsFor(C.day)) { if (c.kind !== kind || C.got?.[c.id]) continue; if (c.zone && c.zone !== extra.zone) continue; if (c.k && c.k !== extra.k) continue; if (c.what && c.what !== extra.what) continue;
+  C.p[c.id] = kind === "haul" ? Math.max(C.p[c.id] ?? 0, n) : (C.p[c.id] ?? 0) + n; } }
 const SQUAD_X = [0, -1.6, 1.6, -3.2]; // the bunker plinth: leader in the middle, mates beside (her pick)
 export const wOf = (t) => (t?.k ? R.wt?.item ?? 10 : R.wt?.[t?.g === "gun2" ? "gun" : t?.g] ?? 10); // ВЕС одной вещи
 export const bagW = (bag) => (bag ?? []).reduce((n, t) => n + wOf(t), 0);
@@ -221,6 +227,8 @@ export function mrRaidInput(ctx, d, h) {
     const n = s.nearLoot; if (!n) return;
     const o = ctx.getObject(n.id); if (!o) return;
     if (!Array.isArray(o.state.items)) o.state.items = roll(ctx, n.kind);
+    if ((n.kind === "airdrop" || n.kind === "scorpion") && !(rd.opened ?? []).includes(n.kind)) rd.opened = [...(rd.opened ?? []), n.kind];
+    if (n.kind === "scorpion") rd.boss = true; // КОНТРАКТ «уничтожь скорпиона»: whoever stood over the wreck
     rd.open = n.id; rd.openAt = ctx.now(); s.raid = rd; me(ctx, SND.open, 0.8, 0.9 + ctx.random() * 0.2); return;
   }
   if (op === "close") { rd.open = null; s.raid = rd; return; }
@@ -389,7 +397,7 @@ pop dust burst=26..34 on=disc(.9) life=.8..1.4 v=sdir()*(2..4)+up(.6..1.2) size=
 // РОБОТ-СКОРПИОН (creator 2026-12-01): on СЕВЕР-9 a fresh copy rolls the event once (10%); the boss stands at the ЯДРО's edge.
 function planBoss(ctx, zone) {
   for (const id of ["scorpion", "scorpion-wreck"]) if (ctx.getObject(id)) ctx.destroy(id);
-  const B = R.scorpion; ctx.place.state.boss = null;
+  const B = R.scorpion; ctx.place.state.boss = null; ctx.place.state.rally = null;
   if (!B || zone !== B.zone || ctx.random() >= (ctx.self.state.forceBoss ? 1 : B.chance)) return;
   const [x, z] = B.spots[Math.floor(ctx.random() * B.spots.length)], y = ctx.place.terrain?.heightAt?.(x, z) ?? 0;
   ctx.spawn("scorpion", { tags: ["boss", "scorpion"], feetPosition: { x, y, z }, rotation: { yaw: Math.atan2(x, z + 2) * 57.2958 },
@@ -465,6 +473,10 @@ function finish(ctx, ok, why, h) { // the end of a raid: an exit keeps it all, a
     mr.sup = { ...(mr.sup ?? {}) }; for (const [k, n] of Object.entries(left)) { let c = 0; for (let i = 0; i < n; i++) if (keep()) c++; if (c) mr.sup[k] = (mr.sup[k] ?? 0) + c; }
   }
   const kills = Math.max(0, (s.kills ?? 0) - (raid.k0 ?? s.kills ?? 0));
+  if (kills) ctrBump(ctx, mr, "kill", kills);
+  if (ok) { ctrBump(ctx, mr, "exit", 1, { zone: raid.zone }); ctrBump(ctx, mr, "haul", value); for (const t of raid.bag) if (t.k) ctrBump(ctx, mr, "bring", 1, { k: t.k }); }
+  for (const w of raid.opened ?? []) ctrBump(ctx, mr, "open", 1, { what: w });
+  if (raid.boss) ctrBump(ctx, mr, "boss", 1);
   record(ctx, ok ? value : 0, kills, raid.zone);
   mr.best = Math.max(mr.best ?? 0, ok ? value : 0); mr.frags = (mr.frags ?? 0) + kills;
   mr.last = { ok, why, value, kills, n: raid.bag.length, at: ctx.world.date, items: ok ? raid.bag.slice(0, 24) : saved ? saved.slice(0, 24) : [], saved: saved ? saved.length : null, sup: ok ? left : null };
