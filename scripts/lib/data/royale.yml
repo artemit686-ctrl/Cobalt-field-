@@ -239,3 +239,6 @@ contracts:
 # ВЫХОДНЫЕ УДАЧИ (creator 2026-12-01 «по выходным удваивать шансы выпадения всех редких предметов»): Sat 00:00 – Sun 24:00.
 # tz: hours from UTC the weekend is counted in (her pick: Moscow, +3). mult doubles trophies, the tail, the golden ticket, the dev sculpture and top-tier loot rolls
 weekend: { mult: 2, tz: 3, title: ВЫХОДНЫЕ УДАЧИ, desc: "суббота и воскресенье: трофеи, хвост скорпиона, золотые билеты и лучший лут падают вдвое чаще" }
+
+# ВСКРЫТИЕ ЯЩИКА (creator 2026-12-01): seconds to open a sealed container the first time
+openSec: 8

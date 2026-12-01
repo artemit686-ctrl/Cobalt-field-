@@ -237,6 +237,10 @@ export function mrRaidInput(ctx, d, h) {
   if (op === "open") {
     const n = s.nearLoot; if (!n) return;
     const o = ctx.getObject(n.id); if (!o) return;
+    if (!Array.isArray(o.state.items) && !d.now) { // ВСКРЫТИЕ (creator 2026-12-01 «подождать 8 секунд пока оно откроется»): a sealed box takes R.openSec; one already opened opens at once
+      if (s.mrPry?.id !== n.id) { s.mrPry = { id: n.id, at: ctx.now() }; me(ctx, "cdn/moodboard-realistic-gritty/sfx-crowbar-prying-open-wooden-crate-rummaging.mp3", 0.6, 1); }
+      return;
+    }
     if (!Array.isArray(o.state.items)) o.state.items = roll(ctx, n.kind);
     if (!o.state.glowed && o.state.items.length) { // ЛУЧИ РЕДКОСТИ (creator 2026-12-01): the box throws light the colour of its rarest thing, grey → mythic, the same palette as the menus
       o.state.glowed = true; const at = o.worldFeetPosition ?? o.feetPosition;
@@ -369,6 +373,7 @@ export function mrTick(ctx, now, h) {
   dropTick(ctx, now);
   // loot nearby
   const n = nearLoot(ctx); if ((s.nearLoot?.id ?? null) !== (n?.id ?? null)) s.nearLoot = n;
+  if (s.mrPry) { const P = s.mrPry; if (s.dead || !n || n.id !== P.id || s.raid?.open) s.mrPry = null; else if (now - P.at >= (R.openSec ?? 8) * 1000) { s.mrPry = null; mrRaidInput(ctx, { op: "open", now: true }); } } // walk off, die or open something else: the pry resets
   if (raid.open && (!n || n.id !== raid.open)) s.raid = { ...s.raid, open: null };
   // exits: open after two minutes; stand in one for exitSec
   const f = ctx.self.feetPosition, open = now >= raid.opens;
