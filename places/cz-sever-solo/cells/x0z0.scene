@@ -17,6 +17,156 @@ sv-bar2:
   receiveShadow: true
   rotation: {pitch: 0, roll: 0, yaw: 0}
   visibleRange: {max: 170}
+sv-core-crate-0:
+  overrides:
+    feetPosition: {x: -4.6, y: 0, z: -37}
+    rotation: {yaw: 68}
+  template: templates/mr-loot.js#core
+sv-core-crate-1:
+  overrides:
+    feetPosition: {x: -21.1, y: 0, z: 36.7}
+    rotation: {yaw: 349}
+  template: templates/mr-loot.js#core
+sv-core-crate-10:
+  overrides:
+    feetPosition: {x: 33.5, y: 0, z: -15.9}
+    rotation: {yaw: 252}
+  template: templates/mr-loot.js#core
+sv-core-crate-11:
+  overrides:
+    feetPosition: {x: -6.4, y: 0, z: -50.7}
+    rotation: {yaw: 257}
+  template: templates/mr-loot.js#core
+sv-core-crate-12:
+  overrides:
+    feetPosition: {x: 23.3, y: 0, z: 7}
+    rotation: {yaw: 179}
+  template: templates/mr-loot.js#core
+sv-core-crate-13:
+  overrides:
+    feetPosition: {x: -31.9, y: 0, z: -14.8}
+    rotation: {yaw: 12}
+  template: templates/mr-loot.js#core
+sv-core-crate-14:
+  overrides:
+    feetPosition: {x: -26.1, y: 0, z: -45.8}
+    rotation: {yaw: 40}
+  template: templates/mr-loot.js#core
+sv-core-crate-15:
+  overrides:
+    feetPosition: {x: -20.5, y: 0, z: -3.9}
+    rotation: {yaw: 331}
+  template: templates/mr-loot.js#core
+sv-core-crate-16:
+  overrides:
+    feetPosition: {x: -17.5, y: 0, z: 28.6}
+    rotation: {yaw: 47}
+  template: templates/mr-loot.js#core
+sv-core-crate-17:
+  overrides:
+    feetPosition: {x: 25.7, y: 0, z: -31.9}
+    rotation: {yaw: 248}
+  template: templates/mr-loot.js#core
+sv-core-crate-18:
+  overrides:
+    feetPosition: {x: -6.2, y: 0, z: -25.2}
+    rotation: {yaw: 321}
+  template: templates/mr-loot.js#core
+sv-core-crate-19:
+  overrides:
+    feetPosition: {x: 13.6, y: 0, z: -49.2}
+    rotation: {yaw: 13}
+  template: templates/mr-loot.js#core
+sv-core-crate-2:
+  overrides:
+    feetPosition: {x: 1.1, y: 0, z: -37.7}
+    rotation: {yaw: 204}
+  template: templates/mr-loot.js#core
+sv-core-crate-20:
+  overrides:
+    feetPosition: {x: 35.8, y: 0, z: 28.1}
+    rotation: {yaw: 318}
+  template: templates/mr-loot.js#core
+sv-core-crate-21:
+  overrides:
+    feetPosition: {x: 9.7, y: 0, z: 12.1}
+    rotation: {yaw: 310}
+  template: templates/mr-loot.js#core
+sv-core-crate-22:
+  overrides:
+    feetPosition: {x: 22.8, y: 0, z: -2.5}
+    rotation: {yaw: 357}
+  template: templates/mr-loot.js#core
+sv-core-crate-23:
+  overrides:
+    feetPosition: {x: 33, y: 0, z: 36.7}
+    rotation: {yaw: 344}
+  template: templates/mr-loot.js#core
+sv-core-crate-24:
+  overrides:
+    feetPosition: {x: 37.1, y: 0, z: -34.9}
+    rotation: {yaw: 275}
+  template: templates/mr-loot.js#core
+sv-core-crate-25:
+  overrides:
+    feetPosition: {x: 1.7, y: 0, z: -27}
+    rotation: {yaw: 151}
+  template: templates/mr-loot.js#core
+sv-core-crate-26:
+  overrides:
+    feetPosition: {x: 12.5, y: 0, z: 4.5}
+    rotation: {yaw: 89}
+  template: templates/mr-loot.js#core
+sv-core-crate-27:
+  overrides:
+    feetPosition: {x: -35, y: 0, z: 33.4}
+    rotation: {yaw: 262}
+  template: templates/mr-loot.js#core
+sv-core-crate-28:
+  overrides:
+    feetPosition: {x: -33.2, y: 0, z: -40.6}
+    rotation: {yaw: 318}
+  template: templates/mr-loot.js#core
+sv-core-crate-29:
+  overrides:
+    feetPosition: {x: 49.6, y: 0, z: 4.6}
+    rotation: {yaw: 143}
+  template: templates/mr-loot.js#core
+sv-core-crate-3:
+  overrides:
+    feetPosition: {x: -15.8, y: 0, z: -38.1}
+    rotation: {yaw: 245}
+  template: templates/mr-loot.js#core
+sv-core-crate-4:
+  overrides:
+    feetPosition: {x: 9.6, y: 0, z: -23.6}
+    rotation: {yaw: 96}
+  template: templates/mr-loot.js#core
+sv-core-crate-5:
+  overrides:
+    feetPosition: {x: -29.8, y: 0, z: 28.1}
+    rotation: {yaw: 80}
+  template: templates/mr-loot.js#core
+sv-core-crate-6:
+  overrides:
+    feetPosition: {x: -13.2, y: 0, z: -31.9}
+    rotation: {yaw: 75}
+  template: templates/mr-loot.js#core
+sv-core-crate-7:
+  overrides:
+    feetPosition: {x: 40.9, y: 0, z: -23.7}
+    rotation: {yaw: 203}
+  template: templates/mr-loot.js#core
+sv-core-crate-8:
+  overrides:
+    feetPosition: {x: -23, y: 0, z: -31.1}
+    rotation: {yaw: 19}
+  template: templates/mr-loot.js#core
+sv-core-crate-9:
+  overrides:
+    feetPosition: {x: -23.2, y: 0, z: 9.2}
+    rotation: {yaw: 277}
+  template: templates/mr-loot.js#core
 sv-core-gate-0:
   children: [{feetPosition: {x: 0, y: 0.05, z: 0.42}, rotation: {yaw: 180}, vector: "<svg viewBox='0 0 300 40' width='8m'><rect width='300' height='40' fill='#1c1d1b'/><text x='150' y='29' font-family='display' font-size='26' text-anchor='middle' fill='#e2c11c'>☢ ЯДРО СТАНЦИИ · СЕВЕР-9 ☢</text></svg>"}, {feetPosition: {x: 0, y: -7.2, z: 3}, material: {color: "#c9c6bd", roughness: 0.95}, primitive: {depth: 0.6, height: 0.9, kind: box, width: 1.2}}, {feetPosition: {x: 2.6, y: -7.2, z: 4}, material: {color: "#b33a2a", roughness: 0.9}, primitive: {depth: 0.6, height: 0.9, kind: box, width: 1.2}}]
   feetPosition: {x: 59.771681885504734, y: 7.2, z: -7.22934456485949}
