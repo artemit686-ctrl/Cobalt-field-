@@ -20,7 +20,7 @@ const WALK = { duration: 0.5, tracks: {
 const IDLE = { duration: 2.4, tracks: { tail: { yaw: [[0, 12], [0.6, -12], [1.2, 12], [1.8, -12], [2.4, 12]] }, head: { yaw: [[0, 0], [1.2, 10], [2.4, 0]] }, body: { pitch: [[0, 0], [1.2, 1.2], [2.4, 0]] } } };
 const seesPet = (me, p) => p.id === me.id || !(p.state?.team && me.state?.team && p.state.team !== me.state.team);
 export function petsTick(ctx, dt, mem) {
-  const me = ctx.self, live = (mem.pets ??= {}), seen = new Set();
+  const me = ctx.self, live = (mem.compPets ??= {}), seen = new Set();
   for (const p of ctx.place.players ?? []) {
     const want = p.state?.pet, k = want?.k;
     if (!k || !PETS[k] || !p.state?.purchases?.[petBuyable(k)] && !p.isEditor || !p.feetPosition || !seesPet(me, p) || p.state?.dead) continue;
