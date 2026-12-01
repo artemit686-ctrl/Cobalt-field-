@@ -1,85 +1,85 @@
 {
   "schemaVersion": 1,
-  "basedOnSpecVersion": 1371,
-  "updatedAt": "2026-12-01T11:38:31.882Z",
-  "summary": "Cobalt Field is a first-person team shooter with a shared metro lobby, shared combat maps, ephemeral solo bot arenas, a firing range and a party-shared CONFLICT ZONE bunker/raid. scripts/fps.js owns player combat, weapons and travel; scripts/referee.js and scripts/bots.js run matches, while scripts/lib/royale.js coordinates raid state, zone selection and transitions.",
+  "basedOnSpecVersion": 1414,
+  "updatedAt": "2026-12-01T11:51:05.881Z",
+  "summary": "Cobalt Field is a first-person team shooter with a shared metro lobby, shared combat maps, ephemeral solo bot arenas, a firing range and a party-shared CONFLICT ZONE bunker/raid. scripts/fps.js owns player combat and travel; scripts/referee.js and scripts/bots.js run matches, while scripts/lib/royale.js coordinates raid accounts, matchmaking countdowns, loot and transitions across the three named raid zones and the original blockade.",
   "scriptPaths": [],
   "places": [
-    "places/main/ and places/main-solo/ (КОМПАУНД) - stormy walled compound with buildings and cover across cells/*; solo is ephemeral.",
-    "places/depo/ and places/depo-solo/ (ДЕПО) - snowy rail depot with tracks, shed, wagons, tower and yard across cells/*; solo is ephemeral.",
-    "places/port/ and places/port-solo/ (ПОРТ) - night container port and quay across cells/*; solo is ephemeral.",
-    "places/village/ and places/village-solo/ (ДЕРЕВНЯ), plus places/mirage/ and places/mirage-solo/ (МИРАЖ) - autumn village and dusty-town bomb maps across cells/*; solo copies are ephemeral.",
-    "places/train/ and places/train-solo/ (ПОЕЗД) - six-car train, platform and tunnel across cells/*; places/range-solo/ (СТРЕЛЬБИЩЕ) - firing range, dynamic props and local duel scoreboard.",
-    "places/lobby/ - shared Cobalt metro; platforms, trains, board, benches, firing booth and CONFLICT ZONE booth span cells/*; sim.js owns trains, boarding and weekly/tir records.",
-    "places/royale-hub/ and places/royale-solo/ - ephemeral party bunker/menu and the original blockade raid; hub cells/* hold the plinth, workbench, lockers and trophy display, raid cells/* hold loot and combat sites.",
-    "places/cz-sever-solo/, places/cz-gavan-solo/ and places/cz-nerpa-solo/ - ephemeral party-shared raid places: snowy polar station, fogbound port and coastal fishing village; terrain and buildings/props span cells/*, zone names and posts live in maps.yml and data/zones/*.yml."
+    "places/lobby/ - shared Cobalt metro; platforms, trains, boards, benches, firing booth and CONFLICT ZONE booth span cells/*; sim.js owns train boarding and weekly/tir records.",
+    "places/main/ + places/main-solo/ (КОМПАУНД), places/depo/ + places/depo-solo/ (ДЕПО), places/port/ + places/port-solo/ (ПОРТ) - compound, snowy rail depot and night container port combat maps across cells/*; solo copies are ephemeral.",
+    "places/village/ + places/village-solo/ (ДЕРЕВНЯ), places/mirage/ + places/mirage-solo/ (МИРАЖ), places/train/ + places/train-solo/ (ПОЕЗД) - autumn village, dusty-town bomb map and six-car train/platform combat maps across cells/*; solo copies are ephemeral.",
+    "places/range-solo/ (СТРЕЛЬБИЩЕ) - firing range with dynamic props and a local duel scoreboard.",
+    "places/royale-hub/ + places/royale-solo/ - ephemeral party bunker/menu and original blockade raid; hub cells/* include plinth, workbench, lockers, quarters and trophy case, raid cells/* hold loot and combat sites.",
+    "places/cz-sever-solo/ (СЕВЕР-9), places/cz-gavan-solo/ (ТУМАННАЯ ГАВАНЬ), places/cz-nerpa-solo/ (ПОСЁЛОК НЕРПА) - ephemeral party instances for polar station, fogbound cargo port and coastal fishing settlement raids; terrain, roads/pads, buildings and props span cells/*.",
+    "places/depo-solo/, places/main-solo/, places/mirage-solo/, places/port-solo/, places/train-solo/ and places/village-solo/ - one copy per player, ephemeral bot arenas paired with their shared map variants.",
+    "places/royale-hub/ - bunker menu place now includes the scripted hub-quarters and hub-trophies showcase alongside the workshop and party plinth in cells/*; UI and mrTick keep players on their squad slots."
   ],
   "roots": [
     "world.config.yaml - multiplayer entry at lobby, camera/player templates, arrival behavior, UI theme and configured actions/axes, including prone on z.",
-    "templates/player.js#player - player entry runs locomotion, player input, fps combat and footsteps; declares weapon and bone-attached gear models, including CZ level-6 gear and raid bag.",
-    "templates/camera.js#camera - camera entry using scripts/camera.js for first-person eye, recoil, lean, death/spectator, raid shoulder and hub-menu framing that widens with squad size.",
-    "places/<map>/config.yaml and cells/* - map terrain/material/spawn/atmosphere configuration and placed scenes; paired solo copies are separate places.",
-    "places/<map>/sim.js adapters - combat maps run scripts/referee.js; train adapters also run scripts/train-sim.js; lobby and range have specialized sims, while cz-* raid sims re-export referee.",
-    "scripts/ui.js and scripts/lib/royale-ui.js - metro/combat and CONFLICT ZONE HUD/menu presentation; ui.js post-processes rendered HTML icons.",
-    "scripts/fps.js - player event/update entry, combat animation set and weapon behavior; routes lobby, hub and arenas.",
+    "templates/player.js#player - player entry runs locomotion, player input, fps combat and footsteps; declares weapon and bone-attached gear models including CZ gear and raid bag.",
+    "templates/camera.js#camera - scripts/camera.js first-person eye, recoil, lean, death/spectator, raid shoulder and hub-menu framing.",
+    "places/<map>/config.yaml and cells/* - map terrain/material/spawn/atmosphere configuration and placed scenes; solo pairs are separate places.",
+    "places/<map>/sim.js adapters - combat maps run scripts/referee.js; train adapters add scripts/train-sim.js; lobby and range have specialized sims, cz-* re-export referee.",
+    "scripts/ui.js + scripts/lib/royale-ui.js - metro/combat and CONFLICT ZONE HUD/menu presentation; ui.js post-processes rendered HTML icons.",
+    "scripts/fps.js - player event/update entry, combat animation set, weapon behavior and routing among lobby, hub and arenas.",
     "scripts/fps.js animation set - combat clips drive movement stance, crouch/prone and weapon actions; metro and Royale hub use separate unarmed/menu poses."
   ],
   "shared": [
-    "scripts/lib/data/maps.yml, modes.yml, shop.yml and combat.yml - map/mode selection, standard shop/economy and weapon/bot tuning; shop names M4A4 and АВП while ids remain m4 and ksvk.",
-    "scripts/lib/data/royale.yml and scripts/lib/data/zones/*.yml - CONFLICT ZONE economy/gear/loot/timing plus each zone's name, place, openness, inserts, exits and raider posts; consumed by Royale systems and match seating.",
+    "scripts/lib/data/maps.yml, modes.yml, shop.yml and combat.yml - map/mode selection, standard shop/economy and weapon/bot tuning; shop display names M4A4 and АВП retain ids m4 and ksvk.",
+    "scripts/lib/data/royale.yml and scripts/lib/data/zones/*.yml - CONFLICT ZONE economy, gear, loot, timing and zone definitions (names, places, inserts, exits, raider posts); read by Royale UI/logic and match seating.",
     "scripts/lib/match.js - map/mode lookup, online-versus-solo normalization and team/raider spawn seats used by fps.js, bots.js, referee.js and train-sim.js.",
     "scripts/lib/body.js - SPETSNAZ, HEAVY, CZ, bodyFor, isCZ and playerBody centralize avatar choice for fps.js, bots.js and range-solo sim.",
     "scripts/lib/extras.js - weapon names/stats/drop helpers, daily tasks, destructible cover/props and lobby knife tuning shared by combat and UI.",
-    "scripts/lib/hold.js, ragdoll.js and armor.js - weapon alignment/hand reach/stances and third-person gun models, death impulse/reset, standard and Royale damage mitigation.",
+    "scripts/lib/hold.js, ragdoll.js and armor.js - weapon alignment/stances and third-person gun models, death impulse/reset, standard and Royale damage mitigation.",
     "scripts/lib/fx.js, skins.js and ranks.js - combat effects/sounds, weapon skin transforms and XP/rank helpers shared by fps.js and UI.",
-    "scripts/lib/icons.js - ATLAS, ic and deemoji shared icon atlas; scripts/ui.js uses deemoji on final HUD/CONFLICT ZONE HTML."
+    "scripts/lib/icons.js - ATLAS, ic and deemoji shared icon atlas; scripts/ui.js applies deemoji to rendered HUD and CONFLICT ZONE HTML."
   ],
   "notableExports": [
     "scripts/fps.js - exports ears, npcReply, onSpawn, onInput, update; scripts/bots.js - exports decided, update; scripts/referee.js - exports cadence, tick.",
     "scripts/player.js - exports onInput, update; scripts/ui.js - exports padDown, padUp, padGrab, padMove, padDrop, padSet, winGrab, winMove, winDrop, spinDown, spinMove, spinUp.",
-    "scripts/lib/body.js - exports SPETSNAZ, HEAVY, bodyFor, CZ, isCZ, playerBody; scripts/lib/royale.js - exports ZONES, zoneOf, ROYALE, RAID_PLACE, HUB_PLACE, isHub, isRaid, gearName, priceOf, mrState, mrInput, mrGift, squad, raidValue, BOARD_SPANS.",
-    "scripts/lib/royale-ui.js - exports ART, mrSplash, mrBooth, mrMenu, mrRaidHud, mrHub; scripts/lib/armor.js - exports hurt; scripts/db.js - exports migrate.",
-    "places/lobby/sim.js - exports cadence, tick, onTop; places/royale-solo/sim.js and places/cz-*/sim.js - re-export cadence, tick from scripts/referee.js; places/range-solo/sim.js - exports cadence, tick.",
-    "scripts/terrain-royale.js, scripts/terrain-gavan.js and scripts/terrain-sever.js - export heightAt/materialAt; scripts/terrain-sever.js also exports ICE and coast.",
-    "scripts/gen/gavan-big.js, gavan-bld.js, gavan-props.js, nerpa-house.js, nerpa-plant.js, nerpa-props.js, nerpa-town.js, sever-bld.js and sever-props.js - export geometry/collider; hub-shell.js and hub-workshop.js export geometry/collider.",
-    "templates/mr-loot.js - exports crate, cabinet, medbox, weaponbox and safe searchable-loot templates tagged mr-loot; scripts/lib/anims.js exports shared gait/prone clips and proneFor."
+    "scripts/lib/royale.js - exports ZONES, zoneOf, ROYALE, RAID_PLACE, HUB_PLACE, isHub, isRaid, gearName, priceOf, mrState, mrInput, mrGift, squad, raidValue, mrTick and raid handlers; SEARCH_MS is the hub search delay.",
+    "scripts/lib/royale-ui.js - exports ART, mrSplash, mrBooth, mrMenu, mrRaidHud, mrHub, setNow; scripts/ui.js calls setNow for hub search elapsed time.",
+    "scripts/lib/body.js - exports SPETSNAZ, HEAVY, bodyFor, CZ, isCZ, playerBody; scripts/lib/armor.js - exports hurt; scripts/db.js - exports migrate.",
+    "places/lobby/sim.js - exports cadence, tick, onTop; places/royale-solo/sim.js and places/cz-*/sim.js re-export cadence, tick from scripts/referee.js; range-solo sim exports cadence, tick.",
+    "scripts/terrain-royale.js, terrain-gavan.js, terrain-nerpa.js and terrain-sever.js - terrain generators export heightAt/materialAt; terrain-sever also exports ICE and coast, terrain-nerpa exports PADS and road.",
+    "scripts/gen/hub-quarters.js and hub-trophies.js, sever-props.js plus gavan/nerpa/sever building generators - export geometry/collider; templates/mr-loot.js exports crate, cabinet, medbox, weaponbox and safe."
   ],
   "ownership": [
-    "scripts/fps.js - player combat, weapons/ammo, movement/actions, travel and progression; owns player.state.holstered and swap timing, /backgun, gear visibility and local self.model by place unless s.benchModel is set.",
-    "scripts/lib/body.js - canonical model identifiers and avatar selection: playerBody uses HEAVY for lobby players, CZ in Royale hub/raid places, and bodyFor elsewhere; bots use bodyFor.",
-    "scripts/lib/royale.js - player.state.mr account and player.state.raid run/loadout/backpack/exit progress; coordinates selected zone, hub/raid transitions, squad slots, searches, completion and per-raid leaderboard writes.",
-    "scripts/referee.js - place.state match/round phase, teams, bot seats, bomb, feed and match flow; in Royale mode solo red seats are raiders at zone-configured posts.",
-    "scripts/bots.js - bot tactical memory and decisions; spawns match bots using bodyFor(ctx), with Royale raiders retaining spetsnaz; applies bot combat-pack animations and grip.",
+    "scripts/fps.js - player combat, weapons/ammo, movement/actions, travel and progression; owns holstered/swap timing, /backgun, gear visibility and local self.model except when s.benchModel is set.",
+    "scripts/lib/body.js - canonical model identifiers and avatar selection: playerBody uses HEAVY in lobby, CZ in Royale hub/raid, otherwise bodyFor; bots use bodyFor.",
+    "scripts/lib/royale.js - player.state.mr account, player.state.raid run/loadout/backpack/exit progress and mrSearch countdown; coordinates zone selection, transitions, squad slots, searches, completion and leaderboard writes.",
+    "scripts/referee.js - place.state match/round phase, teams, bot seats, bomb, feed and match flow; in Royale mode red bot seats use zone-configured raider posts.",
+    "scripts/bots.js - bot tactical memory and decisions; spawns match bots using bodyFor(ctx), retaining SPETSNAZ for lobby and raid bots.",
     "scripts/lib/armor.js - damage calculation; reads standard armor plus mrArmor/mrHelmet, consumes durability and applies Royale soak.",
     "scripts/camera.js and scripts/humanoid-locomotion.js - camera self.state eye/recoil/zoom/lean and player body movement/facing/animation/crouch/prone pose; camera handles third-person raid framing.",
-    "scripts/player.js - player.state.pad button layout and player.state.hud HUD-window offsets/scales; ui.js owns the editor interaction and rendering."
+    "scripts/player.js - player.state.pad button layout and player.state.hud window offsets/scales; ui.js owns editor interaction and rendering."
   ],
   "flows": [
     "world.config.yaml defaultPlace lobby and templates/player.js → fps.js onSpawn/update: players arrive in metro; fps routes lobby, hub and arenas; arrival.js handles place arrival/leave.",
-    "world.config.yaml actions/axes → player scripts and scripts/ui.js → fps.js onInput: movement, combat, menus, touch, bench and contextual actions; prone toggles player.state.prone subject to pose and movement restrictions.",
+    "world.config.yaml actions/axes → player scripts and scripts/ui.js → fps.js onInput: movement, combat, menus, touch, bench and contextual actions; prone toggles player.state.prone subject to pose/movement restrictions.",
     "places/lobby/sim.js reads maps.yml/modes.yml and boards riders on trains; place.state.trains and board → fps.js/UI choose and route riders to solo/shared arena places.",
-    "scripts/ui.js metro board actions write player.state.sel; go → fps.js goFight resolves map/mode and crosses to range-solo or the selected combat place.",
+    "scripts/ui.js metro board actions write player.state.sel; go → fps.js goFight resolves map/mode and crosses to range-solo or selected combat place.",
     "lobby booth proximity → fps.js sets player.state.nearMR; UI renders mrBooth and sends hub op → fps.js mrInput → royale.js crosses party to royale-hub.",
-    "royale-hub UI sends go/menu/leave/seen/invite → fps.js onInput → royale.js; squad reads ctx.place.players/party leader, and hub tick positions up to four players on plinth slots.",
-    "royale-hub mrHub receives lobby entries from scripts/ui.js via ctx.world.players filtered to lobby; call → royale.js emits partyAdd and records mrAsked timestamps; UI filters displayed cooldown entries older than 10 seconds.",
-    "royale-ui zone selection writes player.state.mrZone through royale.js; ZONES maps blockade/sever/gavan/nerpa to maps.yml ids and places; scripts/lib/match.js reads zone yml raider posts for red seats.",
-    "royale.js goRaid writes player.state.raidGo and raid.zone, moves bought supplies into raid.sup and crosses the party to the selected party-shared raid place; cz-* sim.js runs referee for raiders.",
-    "royale.js raid entry applies zone inserts and resets mr-loot containers for a fresh instance; loot searches roll object.state.items, then mrRaidInput transfers loot to kit/backpack.",
-    "royale.js finish writes the per-raid result to player.state.mr and INSERTs cz_runs; scripts/db.js migrates the table, and leaderboard queries read records by value/kills and time/server/region/squad span; sold trophies enter mr.coll for the cabinet.",
-    "Button/window editor UI sends pad actions → scripts/player.js onInput writes player.state.pad or player.state.hud; scripts/ui.js reads those values to persist and render customized button layouts and score/map/hp/feed/raid/FPS windows."
+    "royale-hub UI sends go/cancel/menu/leave/seen/invite → fps.js onInput → royale.js; go writes player.state.mrSearch, cancel clears it, and mrTick starts goRaid after SEARCH_MS (4 s) if still searching.",
+    "royale.js squad reads ctx.place.players/party leader; a mate's recent raidGo synchronizes squad entry, while hub tick positions up to four players on plinth slots.",
+    "royale-hub mrHub receives lobby entries via scripts/ui.js from ctx.world.players; call emits partyAdd and records mrAsked timestamps, filtered after 10 seconds.",
+    "royale-ui zone selection writes player.state.mrZone through royale.js; ZONES maps blockade/sever/gavan/nerpa to zone yml ids and places; match.js uses each zone's raider posts for bot seats.",
+    "royale.js goRaid writes raid state, moves bought supplies into raid.sup and crosses party to selected party-shared raid place; cz-* sim.js runs referee; entry applies inserts and resets mr-loot containers.",
+    "royale.js loot searches roll object.state.items using containersSolo for solo places and containers for multiplayer; soloKeep controls each item's chance of surviving solo death, while multiplayer death loses all.",
+    "royale.js finish writes per-raid result to player.state.mr and INSERTs cz_runs; scripts/db.js migrates it and leaderboard queries read results; UI pad/window editor actions via scripts/player.js persist player.state.pad and player.state.hud."
   ],
   "behaviorFamilies": [
-    "scripts/lib/anims.js and scripts/humanoid-locomotion.js - authored idle, directional walk/run, sprint, crouch-walk, turn-step and prone/crawl clips; locomotion selects by speed, direction, crouch, turn and model-specific hip offset.",
-    "scripts/humanoid-locomotion.js and scripts/fps.js - shared fighter gait/facing and crouch/prone poses; locomotion returns for tpose and hold outside lobby/hub, except holstered hold allows gait to run.",
-    "scripts/humanoid-locomotion.js - camera-steered turns ease body rotation with speed dependent caps and reduced Spine/Spine1 yaw; fps.js clears stale turnTo='none' when no emote or bench seat remains so it cannot freeze heading.",
-    "scripts/camera.js - first-person view normally, but player.state.tpv selects a right-shoulder raid camera that pulls in for ADS; bunker framing widens as the party grows.",
-    "scripts/fps.js - Basic Shooter Pack and added SP2 clips drive player combat stance; CZ aim distributes look pitch through Spine/Spine1/Spine2 and neck, while crouch/prone, transitions and hurt/fire react through overlays.",
-    "scripts/bots.js and scripts/fps.js - bots and player reuse the SP combat clip family for idle, directional movement, crouch, jump, fire, reload and hit; bots select clips from velocity and crouch, and remove overlays on death.",
-    "scripts/fps.js and scripts/lib/hold.js - one weapon-id family maps standard and CONFLICT ZONE guns to first-person rigs, third-person hand/back placements and skins; M4A4 and AWP use static models without embedded animations.",
-    "scripts/gen/gavan-*.js, nerpa-*.js and sever-*.js - procedural geometry/collider pairs vary by placed kind; gavan-lib.js and nerpa-kit.js share zone-specific building helpers, while hub-lib.js supplies the bunker workshop's reusable kit."
+    "scripts/lib/anims.js and scripts/humanoid-locomotion.js - authored idle, directional walk/run, sprint, crouch-walk, turn-step and prone/crawl clips; locomotion selects by speed, direction, crouch, turn and model hip offset.",
+    "scripts/humanoid-locomotion.js and scripts/fps.js - shared fighter gait/facing and crouch/prone poses; locomotion returns for tpose and hold outside lobby/hub, except holstered hold allows gait.",
+    "scripts/humanoid-locomotion.js - camera-steered turns ease body rotation with speed-dependent caps and reduced Spine/Spine1 yaw; fps.js clears stale turnTo='none' when emote/bench seat ends.",
+    "scripts/camera.js - first-person view normally; player.state.tpv selects right-shoulder raid camera that pulls in for ADS, and bunker framing widens with squad size.",
+    "scripts/fps.js - Basic Shooter Pack and SP2 clips drive player combat stance; CZ aim distributes look pitch through Spine/Spine1/Spine2 and neck, with crouch/prone, hurt and fire overlays.",
+    "scripts/bots.js and scripts/fps.js - player and bots reuse SP combat clips for movement, crouch, jump, fire, reload and hit; bots choose clips from velocity/crouch and remove overlays on death.",
+    "scripts/fps.js and scripts/lib/hold.js - one weapon-id family maps standard and CONFLICT ZONE guns to first-person rigs, third-person placements and skins; M4A4 and AWP use static models.",
+    "scripts/gen/sever-props.js and scripts/gen/* zone builders - procedural geometry/collider pairs vary by placed kind/params; hub-quarters.js and hub-trophies.js add bespoke scripted bunker showcase geometry."
   ],
   "probableOrphans": [
-    "scripts/twin-demo.js - no template, place config, sim or placed entity reference found; its demo callbacks are present but it is not connected in the tree.",
+    "scripts/twin-demo.js - no template, place config, sim or placed entity reference found; demo callbacks are not connected in the tree.",
     "scripts/gen/rifle.js - procedural third-person rifle geometry has no active caller; player/bot children use authored weapon models.",
     "world.assets/1a/~2fcdn~2fvalue.e479adcb9865259209476cb3c7c312b434ab4dd1df9e57ddb5e522f4ec9c1cac.glb.yaml - uploaded savi-fox-body model; no active template, script or placement reference.",
     "world.assets/d7/~2fcdn~2fvalue.a76957ab393c906d326da7e68a7d8a36c7f04712603d40e97fe063299a9f06d8.glb.yaml - uploaded savi-fox-body-light model; no active template, script or placement reference.",
@@ -87,12 +87,12 @@
     "world.assets/fc/~2fcdn~2fvalue.589b23405892aa33bbae8aa26d0ff7eec8d313c66cb053e67a39da64a262cd8a.jpeg.yaml - uploaded image t1; no active code reference found."
   ],
   "migrationNotes": [
-    "scripts/lib/body.js selects by ctx.place.mintedFrom ?? ctx.place.id: playerBody uses HEAVY for lobby players, CZ in royale-hub/royale-solo and all cz-* places, otherwise bodyFor; bots use bodyFor, retaining SPETSNAZ in lobby and raid places.",
-    "templates/player.js level 4/5 gear ids a4h/a4v/a4b and a5h/a5v/a5b use skinned attachments to bend with the CZ rig; preserve the skin attachment and matching asset/rig relationship.",
-    "templates/player.js level-6 ids a6h, a6-Spine2 and bag are skin-attached to the CZ rig; vest and raid bag are separate refitted assets. art/armor6/fit6.py and bag6.py are their refit sources.",
-    "The generic raid backpack id bag is distinct from level-specific a4b/a5b; its cz-bag-clean asset is a single Spine1-weighted rigid pack, trimmed of low/hanging frame islands so it follows below the aiming chest.",
-    "Weapon ids stay m4 and ksvk despite displayed names M4A4 and АВП; shop.yml, extras.js WNAME, HUD labels, model tables in fps.js and hold.js must agree. Player M4 grip is reapplied to RightHand on weapon/swap/holster changes; combat.yml regenPerSec is 0 and self-heal code is removed.",
-    "CONFLICT ZONE map ids in maps.yml, ZONES.map and each zone yml place must agree; zone yml open gates selection, and inserts/exits/raiders are world coordinates that must remain walkable on their matching terrain and scene layout."
+    "scripts/lib/body.js selects by ctx.place.mintedFrom ?? ctx.place.id: playerBody uses HEAVY in lobby, CZ in royale-hub/royale-solo and all cz-* places, otherwise bodyFor; bots retain SPETSNAZ in lobby and raid places.",
+    "templates/player.js level 4/5 gear ids a4h/a4v/a4b and a5h/a5v/a5b are skin-attached to bend with the CZ rig; preserve the skin attachment and matching asset/rig relationship.",
+    "templates/player.js level-6 ids a6h, a6-Spine2 and bag are skin-attached to the CZ rig; vest and raid bag are separate refitted assets; generic bag is distinct from level-specific a4b/a5b.",
+    "Weapon ids remain m4 and ksvk despite displayed names M4A4 and АВП; shop.yml, extras.js WNAME, HUD labels, model tables in fps.js and hold.js must agree; player M4 grip is reapplied on weapon/swap/holster changes.",
+    "CONFLICT ZONE map ids in maps.yml, ZONES.map and each zone yml place must agree; open gates zone selection, and inserts/exits/raider posts are world coordinates that must remain walkable on matching terrain and scene layout.",
+    "CONFLICT ZONE currently separates solo loot/death rules from multiplayer: solo containers use containersSolo and soloKeep (0.5 per item); multiplayer uses containers and death loses all; mrSearch is a timestamp consumed by hub mrTick after SEARCH_MS."
   ],
-  "basedOnManifest": "aa95c8db6fa232cbedee68b559847b3bb95204ea45c7c3d37859f061483d8a72"
+  "basedOnManifest": "f113f448c7713e8727e67488b73217ad2d1059d2ff03e8ad5374725646997e97"
 }
