@@ -1,0 +1,56 @@
+# spawn-scene v2 yaml x1z1
+g-ct25:
+  castShadow: true
+  feetPosition: {x: 75, y: 0, z: 80}
+  id: g-ct25
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {cols: gb, kind: stack, seed: 26}, script: scripts/gen/gavan-props.js}
+  receiveShadow: true
+  rotation: {pitch: 0, roll: 0, yaw: 0}
+  tags: [gavan]
+  visibleRange: {max: 140}
+g-ct26:
+  castShadow: false
+  feetPosition: {x: 78, y: 0, z: 92}
+  id: g-ct26
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {cols: r, kind: stack, open: 1, seed: 27}, script: scripts/gen/gavan-props.js}
+  receiveShadow: true
+  rotation: {pitch: 0, roll: 0, yaw: 0}
+  tags: [gavan]
+  visibleRange: {max: 140}
+g-ct27:
+  castShadow: true
+  feetPosition: {x: 100, y: 0, z: 85}
+  id: g-ct27
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {cols: rgb, kind: stack, seed: 28}, script: scripts/gen/gavan-props.js}
+  receiveShadow: true
+  rotation: {pitch: 0, roll: 0, yaw: 0}
+  tags: [gavan]
+  visibleRange: {max: 140}
+g-ct30:
+  castShadow: false
+  feetPosition: {x: 125, y: 0, z: 90}
+  id: g-ct30
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {L: 6.06, cols: b, kind: stack, seed: 31}, script: scripts/gen/gavan-props.js}
+  receiveShadow: true
+  rotation: {pitch: 0, roll: 0, yaw: 90}
+  tags: [gavan]
+  visibleRange: {max: 140}
+g-pr15:
+  castShadow: true
+  feetPosition: {x: 100, y: 0, z: 100}
+  id: g-pr15
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: van}, script: scripts/gen/gavan-props.js}
+  receiveShadow: true
+  rotation: {pitch: 0, roll: 0, yaw: 80}
+  tags: [gavan]
+  visibleRange: {max: 120}

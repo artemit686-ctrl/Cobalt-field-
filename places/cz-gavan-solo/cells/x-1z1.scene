@@ -1,4 +1,37 @@
 # spawn-scene v2 yaml x-1z1
+g-ct28:
+  castShadow: false
+  feetPosition: {x: -100, y: 0, z: 90}
+  id: g-ct28
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {cols: "y", kind: stack, seed: 29}, script: scripts/gen/gavan-props.js}
+  receiveShadow: true
+  rotation: {pitch: 0, roll: 0, yaw: 0}
+  tags: [gavan]
+  visibleRange: {max: 140}
+g-ct29:
+  castShadow: true
+  feetPosition: {x: -95, y: 0, z: 78}
+  id: g-ct29
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {cols: gw, kind: stack, seed: 30}, script: scripts/gen/gavan-props.js}
+  receiveShadow: true
+  rotation: {pitch: 0, roll: 0, yaw: 90}
+  tags: [gavan]
+  visibleRange: {max: 140}
+g-pr13:
+  castShadow: false
+  feetPosition: {x: -80, y: 0, z: 100}
+  id: g-pr13
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: junk, variant: 0}, script: scripts/gen/gavan-props.js}
+  receiveShadow: true
+  rotation: {pitch: 0, roll: 0, yaw: 20}
+  tags: [gavan]
+  visibleRange: {max: 120}
 g-quaystore:
   castShadow: true
   feetPosition: {x: -70, y: 0, z: 80}

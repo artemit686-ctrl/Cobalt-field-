@@ -10,6 +10,248 @@ g-canteen:
   rotation: {pitch: 0, roll: 0, yaw: 180}
   tags: [gavan]
   visibleRange: {max: 200}
+g-ct0:
+  castShadow: true
+  feetPosition: {x: -40, y: 0, z: -40}
+  id: g-ct0
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {cols: rgb, kind: stack, seed: 1}, script: scripts/gen/gavan-props.js}
+  receiveShadow: true
+  rotation: {pitch: 0, roll: 0, yaw: 0}
+  tags: [gavan]
+  visibleRange: {max: 140}
+g-ct1:
+  castShadow: false
+  feetPosition: {x: -25, y: 0, z: -40}
+  id: g-ct1
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {cols: b, kind: stack, open: 1, seed: 2}, script: scripts/gen/gavan-props.js}
+  receiveShadow: true
+  rotation: {pitch: 0, roll: 0, yaw: 0}
+  tags: [gavan]
+  visibleRange: {max: 140}
+g-ct10:
+  castShadow: false
+  feetPosition: {x: 36, y: 0, z: 5}
+  id: g-ct10
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {cols: r, kind: stack, open: 1, seed: 11}, script: scripts/gen/gavan-props.js}
+  receiveShadow: true
+  rotation: {pitch: 0, roll: 0, yaw: 0}
+  tags: [gavan]
+  visibleRange: {max: 140}
+g-ct11:
+  castShadow: true
+  feetPosition: {x: -40, y: 0, z: 40}
+  id: g-ct11
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {cols: bg, kind: stack, seed: 12}, script: scripts/gen/gavan-props.js}
+  receiveShadow: true
+  rotation: {pitch: 0, roll: 0, yaw: 90}
+  tags: [gavan]
+  visibleRange: {max: 140}
+g-ct12:
+  castShadow: false
+  feetPosition: {x: -12, y: 0, z: 42}
+  id: g-ct12
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {cols: r, kind: stack, open: 1, seed: 13}, script: scripts/gen/gavan-props.js}
+  receiveShadow: true
+  rotation: {pitch: 0, roll: 0, yaw: 0}
+  tags: [gavan]
+  visibleRange: {max: 140}
+g-ct13:
+  castShadow: true
+  feetPosition: {x: -30, y: 0, z: 57}
+  id: g-ct13
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {cols: gbr, kind: stack, seed: 14}, script: scripts/gen/gavan-props.js}
+  receiveShadow: true
+  rotation: {pitch: 0, roll: 0, yaw: 0}
+  tags: [gavan]
+  visibleRange: {max: 140}
+g-ct14:
+  castShadow: false
+  feetPosition: {x: -14, y: 0, z: 57}
+  id: g-ct14
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {cols: b, kind: stack, seed: 15}, script: scripts/gen/gavan-props.js}
+  receiveShadow: true
+  rotation: {pitch: 0, roll: 0, yaw: 0}
+  tags: [gavan]
+  visibleRange: {max: 140}
+g-ct15:
+  castShadow: true
+  feetPosition: {x: 18, y: 0, z: 58}
+  id: g-ct15
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {cols: rr, kind: stack, seed: 16}, script: scripts/gen/gavan-props.js}
+  receiveShadow: true
+  rotation: {pitch: 0, roll: 0, yaw: 0}
+  tags: [gavan]
+  visibleRange: {max: 140}
+g-ct16:
+  castShadow: false
+  feetPosition: {x: 44, y: 0, z: 57}
+  id: g-ct16
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {cols: g, kind: stack, seed: 17}, script: scripts/gen/gavan-props.js}
+  receiveShadow: true
+  rotation: {pitch: 0, roll: 0, yaw: 0}
+  tags: [gavan]
+  visibleRange: {max: 140}
+g-ct17:
+  castShadow: true
+  feetPosition: {x: 14, y: 0, z: 22}
+  id: g-ct17
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {cols: bg, kind: stack, seed: 18}, script: scripts/gen/gavan-props.js}
+  receiveShadow: true
+  rotation: {pitch: 0, roll: 0, yaw: 90}
+  tags: [gavan]
+  visibleRange: {max: 140}
+g-ct18:
+  castShadow: false
+  feetPosition: {x: 42, y: 0, z: 25}
+  id: g-ct18
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {L: 6.06, cols: "y", kind: stack, seed: 19}, script: scripts/gen/gavan-props.js}
+  receiveShadow: true
+  rotation: {pitch: 0, roll: 0, yaw: 0}
+  tags: [gavan]
+  visibleRange: {max: 140}
+g-ct19:
+  castShadow: false
+  feetPosition: {x: -40, y: 0, z: -28}
+  id: g-ct19
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {L: 6.06, cols: o, kind: stack, seed: 20}, script: scripts/gen/gavan-props.js}
+  receiveShadow: true
+  rotation: {pitch: 0, roll: 0, yaw: 90}
+  tags: [gavan]
+  visibleRange: {max: 140}
+g-ct2:
+  castShadow: true
+  feetPosition: {x: 40, y: 0, z: -40}
+  id: g-ct2
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {cols: gw, kind: stack, seed: 3}, script: scripts/gen/gavan-props.js}
+  receiveShadow: true
+  rotation: {pitch: 0, roll: 0, yaw: 0}
+  tags: [gavan]
+  visibleRange: {max: 140}
+g-ct20:
+  castShadow: false
+  feetPosition: {x: 15, y: 0, z: -42}
+  id: g-ct20
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {L: 6.06, cols: w, kind: stack, seed: 21}, script: scripts/gen/gavan-props.js}
+  receiveShadow: true
+  rotation: {pitch: 0, roll: 0, yaw: 0}
+  tags: [gavan]
+  visibleRange: {max: 140}
+g-ct21:
+  castShadow: false
+  feetPosition: {x: -12, y: 0, z: -28}
+  id: g-ct21
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {cols: g, kind: stack, seed: 22}, script: scripts/gen/gavan-props.js}
+  receiveShadow: true
+  rotation: {pitch: 0, roll: 0, yaw: 90}
+  tags: [gavan]
+  visibleRange: {max: 140}
+g-ct3:
+  castShadow: true
+  feetPosition: {x: 42, y: 0, z: -14}
+  id: g-ct3
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {cols: bbg, kind: stack, seed: 4}, script: scripts/gen/gavan-props.js}
+  receiveShadow: true
+  rotation: {pitch: 0, roll: 0, yaw: 0}
+  tags: [gavan]
+  visibleRange: {max: 140}
+g-ct4:
+  castShadow: true
+  feetPosition: {x: -42, y: 0, z: -15}
+  id: g-ct4
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {cols: rg, kind: stack, seed: 5}, script: scripts/gen/gavan-props.js}
+  receiveShadow: true
+  rotation: {pitch: 0, roll: 0, yaw: 0}
+  tags: [gavan]
+  visibleRange: {max: 140}
+g-ct5:
+  castShadow: true
+  feetPosition: {x: -28, y: 0, z: -15}
+  id: g-ct5
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {cols: bgr, kind: stack, seed: 6}, script: scripts/gen/gavan-props.js}
+  receiveShadow: true
+  rotation: {pitch: 0, roll: 0, yaw: 0}
+  tags: [gavan]
+  visibleRange: {max: 140}
+g-ct6:
+  castShadow: true
+  feetPosition: {x: 25, y: 0, z: -12}
+  id: g-ct6
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {cols: gr, kind: stack, open: 1, seed: 7}, script: scripts/gen/gavan-props.js}
+  receiveShadow: true
+  rotation: {pitch: 0, roll: 0, yaw: 0}
+  tags: [gavan]
+  visibleRange: {max: 140}
+g-ct7:
+  castShadow: false
+  feetPosition: {x: -28, y: 0, z: -8.5}
+  id: g-ct7
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {cols: r, kind: stack, seed: 8}, script: scripts/gen/gavan-props.js}
+  receiveShadow: true
+  rotation: {pitch: 0, roll: 0, yaw: 0}
+  tags: [gavan]
+  visibleRange: {max: 140}
+g-ct8:
+  castShadow: true
+  feetPosition: {x: -40, y: 0, z: 5}
+  id: g-ct8
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {cols: gb, kind: stack, seed: 9}, script: scripts/gen/gavan-props.js}
+  receiveShadow: true
+  rotation: {pitch: 0, roll: 0, yaw: 0}
+  tags: [gavan]
+  visibleRange: {max: 140}
+g-ct9:
+  castShadow: true
+  feetPosition: {x: 20, y: 0, z: 5}
+  id: g-ct9
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {cols: rgb, kind: stack, seed: 10}, script: scripts/gen/gavan-props.js}
+  receiveShadow: true
+  rotation: {pitch: 0, roll: 0, yaw: 0}
+  tags: [gavan]
+  visibleRange: {max: 140}
 g-dispatch:
   castShadow: true
   feetPosition: {x: 24, y: 0, z: -28}
@@ -32,3 +274,113 @@ g-office:
   rotation: {pitch: 0, roll: 0, yaw: 0}
   tags: [gavan]
   visibleRange: {max: 200}
+g-pr0:
+  castShadow: true
+  feetPosition: {x: 0, y: 0, z: -20}
+  id: g-pr0
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: truck, tarp: 1}, script: scripts/gen/gavan-props.js}
+  receiveShadow: true
+  rotation: {pitch: 0, roll: 0, yaw: 10}
+  tags: [gavan]
+  visibleRange: {max: 120}
+g-pr1:
+  castShadow: true
+  feetPosition: {x: -3, y: 0, z: 30}
+  id: g-pr1
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: van}, script: scripts/gen/gavan-props.js}
+  receiveShadow: true
+  rotation: {pitch: 0, roll: 0, yaw: -160}
+  tags: [gavan]
+  visibleRange: {max: 120}
+g-pr2:
+  castShadow: false
+  feetPosition: {x: -8, y: 0, z: -30}
+  id: g-pr2
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: forklift}, script: scripts/gen/gavan-props.js}
+  receiveShadow: true
+  rotation: {pitch: 0, roll: 0, yaw: 40}
+  tags: [gavan]
+  visibleRange: {max: 120}
+g-pr3:
+  castShadow: false
+  feetPosition: {x: 6, y: 0, z: 0}
+  id: g-pr3
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: bags, len: 5, rows: 3, wing: 1.5}, script: scripts/gen/gavan-props.js}
+  receiveShadow: true
+  rotation: {pitch: 0, roll: 0, yaw: 0}
+  tags: [gavan]
+  visibleRange: {max: 120}
+g-pr4:
+  castShadow: false
+  feetPosition: {x: -10, y: 0, z: 14}
+  id: g-pr4
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: bags, len: 4, rows: 3, wing: 1.2}, script: scripts/gen/gavan-props.js}
+  receiveShadow: true
+  rotation: {pitch: 0, roll: 0, yaw: 180}
+  tags: [gavan]
+  visibleRange: {max: 120}
+g-pr5:
+  castShadow: false
+  feetPosition: {x: 10, y: 0, z: -35}
+  id: g-pr5
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: junk, variant: 0}, script: scripts/gen/gavan-props.js}
+  receiveShadow: true
+  rotation: {pitch: 0, roll: 0, yaw: 0}
+  tags: [gavan]
+  visibleRange: {max: 120}
+g-pr6:
+  castShadow: false
+  feetPosition: {x: -32, y: 0, z: 32}
+  id: g-pr6
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: junk, variant: 1}, script: scripts/gen/gavan-props.js}
+  receiveShadow: true
+  rotation: {pitch: 0, roll: 0, yaw: 60}
+  tags: [gavan]
+  visibleRange: {max: 120}
+g-pr7:
+  castShadow: false
+  feetPosition: {x: 30, y: 0, z: 20}
+  id: g-pr7
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: junk, variant: 2}, script: scripts/gen/gavan-props.js}
+  receiveShadow: true
+  rotation: {pitch: 0, roll: 0, yaw: 0}
+  tags: [gavan]
+  visibleRange: {max: 120}
+g-pr8:
+  castShadow: false
+  feetPosition: {x: 12, y: 0, z: -50}
+  id: g-pr8
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: booth, lit: 1}, script: scripts/gen/gavan-props.js}
+  receiveShadow: true
+  rotation: {pitch: 0, roll: 0, yaw: 0}
+  tags: [gavan]
+  visibleRange: {max: 120}
+g-pr9:
+  castShadow: false
+  feetPosition: {x: 6, y: 0, z: -58}
+  id: g-pr9
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: barrier, len: 6}, script: scripts/gen/gavan-props.js}
+  receiveShadow: true
+  rotation: {pitch: 0, roll: 0, yaw: 0}
+  tags: [gavan]
+  visibleRange: {max: 120}
