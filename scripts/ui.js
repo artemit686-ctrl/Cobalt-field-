@@ -387,8 +387,8 @@ function renderHud(ctx, player) {
     h += lobbyBoard(ctx, player, s);
     h += ashenAd(player);
     if (!s.topOpen && !s.emoteMenu) { // СОБЫТИЯ CONFLICT ZONE (creator 2026-12-01 «в метро тоже плашку в углу, о событиях»): left column under НЕДЕЛЯ
-      const wk = weekend(), c = wk.on ? "#4ade80" : "#7fb2ff", row = (ic, t, sub) => `<div style="display:flex;gap:6px;align-items:baseline;margin-top:3px"><span style="width:14px">${ic}</span><span style="flex:1"><b style="font-size:11px">${t}</b> <span style="font-size:10px;color:#b8c2d4">${sub}</span></span></div>`;
-      h += `<div style="pointer-events:none;position:absolute;left:14px;top:322px;width:min(230px,42vw);background:#0a1430e6;border:2px solid #c8a24a;border-radius:6px;padding:6px 9px;font-size:11px">
+      const wk = weekend(), c = wk.on ? "#4ade80" : "#7fb2ff", row = (ic, t, sub) => `<div style="display:flex;gap:6px;align-items:baseline;margin-top:2px;white-space:nowrap;overflow:hidden"><span style="width:14px">${ic}</span><span style="flex:1;overflow:hidden;text-overflow:ellipsis"><b style="font-size:11px">${t}</b> <span style="font-size:10px;color:#b8c2d4">${sub}</span></span></div>`;
+      h += `<div style="pointer-events:none;position:absolute;left:14px;top:322px;width:min(230px,58vw);background:#0a1430e6;border:2px solid #c8a24a;border-radius:6px;padding:6px 9px;font-size:11px">
         <div style="font-size:10px;font-weight:900;letter-spacing:2px;color:#ffd27a">СОБЫТИЯ CONFLICT ZONE</div>
         <div style="margin-top:4px;padding:3px 5px;border-left:3px solid ${c};background:${c}18"><b style="color:${c};font-size:11px">🍀 ВЫХОДНЫЕ УДАЧИ ×2</b><div style="font-size:10px;color:#dfe6f0">${wk.on ? "идёт · ещё " : "до выходных "}<b>${span(wk.left)}</b></div><div style="font-size:9px;color:#b8c2d4">редкое падает вдвое чаще</div></div>
         ${row("🦂", "РОБОТ-СКОРПИОН", "СЕВЕР-9 · 1200 hp")}${row("🎫", "ЗОЛОТОЕ ВООРУЖЕНИЕ", "билет со скорпиона")}${row("📦", "АИРДРОП", "в каждом рейде")}</div>`;
