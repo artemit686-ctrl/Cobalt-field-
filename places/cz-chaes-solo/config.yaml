@@ -1,0 +1,33 @@
+# ЧАЭС (CONFLICT ZONE raid, creator 2026-12-01 «новую карту: ЧАЭС, доступна только в мультиплеере»). A copy per Spawn party.
+# The station under its sarcophagus, the parked arch, the stack, the turbine hall; Pripyat's blocks and the wheel; the red forest;
+# the vehicle graveyard; «Дуга». The map is clean; three hot spots burn (zones/chaes.yml rad).
+instance: party
+persistence: ephemeral
+mode: 3d
+gravity: { x: 0, y: -24, z: 0 }
+defaultSpawnPoint: { x: -135, y: { terrain: 0.3 }, z: -130 }
+defaultSpawnRotation: { yaw: -135 }
+worldBounds: { bottom: -30 }
+terrain:
+  kind: heightmap
+  generator: scripts/terrain-chaes.js
+  materials:
+    - { id: grass, albedo: cdn/texture-terrain-dry-dead-grass-realistic-albedo.png, textureScale: 3, tint: oklch(0.7 0.05 110) }
+    - { id: asphalt, albedo: cdn/texture-terrain-cracked-old-asphalt-realistic-albedo.png, textureScale: 3, tint: oklch(0.62 0.005 80) }
+    - { id: conc, albedo: cdn/texture-terrain-gravel-realistic-albedo.png, textureScale: 2, tint: oklch(0.68 0.01 80) }
+    - { id: red, albedo: cdn/texture-terrain-dry-dead-grass-realistic-albedo.png, textureScale: 3, tint: oklch(0.6 0.12 45) }
+    - { id: mud, albedo: cdn/texture-terrain-wet-mud-realistic-albedo.png, textureScale: 3, tint: oklch(0.55 0.03 80) }
+  marks:
+    pond: { kind: lake, at: { x: 10, z: 100 }, radius: 40, level: -1.2, depth: 0, bedMaterial: mud }
+atmosphere:
+  timeOfDay: 16.2
+  sky: { kind: realistic, model: hosek }
+  clouds: { enabled: true, density: 0.75, speed: 3, color: "#8f948f" }
+  sun: { light: { color: "#ffd2a0", intensity: 1.5 } }
+  ambient: { light: { color: "#a8ae9e", intensity: 1.0 } }
+  hemisphere: { skyColor: "#a3aa98", groundColor: "#4d4636", intensity: 1.0 }
+  fog: { kind: linear, near: 40, far: 240, color: oklch(0.72 0.02 110) }
+  wind: { direction: 220, speed: 5 }
+  look:
+    script: scripts/look-ultra.js
+    params: { bloomStrength: 0, vignette: 0.3 }
