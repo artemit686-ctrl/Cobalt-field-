@@ -24,7 +24,7 @@ atmosphere:
   clouds: { enabled: true, density: 0.8, speed: 1.5, color: "#59626e", altitude: 380, thickness: 400 }
   fog: { kind: linear, near: 10, far: 115, color: oklch(0.5 0.03 245) }
   ambient: { light: { color: "#8ea2c4", intensity: 0.55 } }
-  hemisphere: { sky: "#7d93b8", ground: "#2e2a26", intensity: 0.5 }
+  hemisphere: { skyColor: "#7d93b8", groundColor: "#2e2a26", intensity: 0.5 }
   wind: { direction: 200, speed: 4 }
   wet: 0.85
   look:
