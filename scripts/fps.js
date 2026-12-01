@@ -1444,7 +1444,7 @@ export function update(ctx, dt) {
   { const hid = !!s.holstered; if (hid || m.holsterHid) { for (const id of [m.gunId, m.armT, m.handId, m.magId, m.rArmId]) { const o = id && ctx.getObject(id); if (o && o.visible === hid) o.visible = !hid; } m.holsterHid = hid; } // УБРАНО: the first-person gun and arms put away too
   }
   { // CONFLICT ZONE: third person in the raid: the eye's rifle and arms go, the soldier's own rifle shows in his hands
-    const tpv = !!(s.raid?.at && !s.scoped && !(s.ads && SCOPED(s.weapon)) && !s.dead && isRaid(ctx)); // ПРИЦЕЛ (creator 2026-11-30 «прицеливание у винтовок без первого лица, только снайперки от первого»): rifles aim over the shoulder, СВД/АВП down the scope
+    const tpv = !!(!isHub(ctx) && (!isRaid(ctx) || s.raid?.at) && !s.scoped && !(s.ads && SCOPED(s.weapon)) && !s.dead); /* creator 2026-12-01 «переведи полностью игру в третье лицо»: every place over the shoulder, the bunker keeps its still shot */ // ПРИЦЕЛ (creator 2026-11-30 «прицеливание у винтовок без первого лица, только снайперки от первого»): rifles aim over the shoulder, СВД/АВП down the scope
     if (!!s.tpv !== tpv) s.tpv = tpv; // camera.js reads it: the eye over the shoulder
     { // ХОДЬБА ЛИЦОМ ВПЕРЁД (creator 2026-11-30: «бежал туда куда ведёт джойстик, а то ... ходит и бегает боком»): over the shoulder the body
       // faces its walk; a shot (or ~0.8 s after one) turns it to the crosshair. Elsewhere it keeps facing the camera
@@ -1823,7 +1823,7 @@ const qrot = (q, v) => { const { x, y, z, w } = q, ix = w * v.x + y * v.z - z * 
 const wrapD = (a) => ((((a + 180) % 360) + 360) % 360) - 180;
 function tpvAim(ctx, s, m, now) {
   const Bn = ctx.self.bones;
-  if (!s.tpv || !Bn || !isRaid(ctx) || s.dead || m.tpAnim === "i") return;
+  if (!s.tpv || !Bn || s.dead || m.tpAnim === "i") return;
   if (now < (m.aimAt ?? 0)) return; m.aimAt = now + AIM.everyMs;
   if (m.aimW !== s.weapon) { m.aimW = s.weapon; m.aimT = 0; m.aimP = 0; m.aimPin = 0; } // a new gun starts square
   const gq = ctx.getObject(ctx.self.id + "/gun")?.worldRotation; if (!gq || gq.w == null) return;
