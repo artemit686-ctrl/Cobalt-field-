@@ -1463,7 +1463,7 @@ export function update(ctx, dt) {
       const al = hub ? (s.mr?.kit?.armor ?? 0) : raid ? (s.mrArmor?.lvl ?? 0) : 0, hl = hub ? (s.mr?.kit?.helmet ?? 0) : raid ? (s.mrHelmet?.lvl ?? 0) : 0;
       const key = al + "|" + hl + "|" + bl;
       if (m.a45 !== key) { m.a45 = key;
-        const want = { a4h: hl === 4, a4v: al === 4, a4b: bl === 4, a5h: hl === 5, a5v: al === 5, a5pL: al === 5, a5pR: al === 5, a5b: bl === 5 };
+        const want = { a4h: hl === 4, a4v: al === 4, a4b: bl === 4, a5h: hl === 5, a5v: al === 5, a5b: bl === 5 };
         for (const k in want) { const o = ctx.getObject(ctx.self.id + "/" + k); if (o && o.visible !== want[k]) o.visible = want[k]; } } }
   }
   if (isHub(ctx)) { // the bunker menu: no gun in the eye, nothing of the fight runs
