@@ -47,6 +47,7 @@ import QC from "./lib/data/quickchat.yml";
 import C from "./lib/data/combat.yml";
 import SHOP from "./lib/data/shop.yml";
 import { hurt } from "./lib/armor.js";
+import { bossHit, isBoss, WEAK_Y } from "./lib/boss.js"; // РОБОТ-СКОРПИОН
 import { mrInput, mrRaidInput, mrTick, isRaid, isHub, HUB_PLACE, ROYALE, mrGift, bagW } from "./lib/royale.js"; // CONFLICT ZONE
 const SP_TWIST = 0; // creator 2026-11-30 «тогда так радовался новым анимациям»: no bone twist at all, the pack clips play clean as in the raid before 18:35
 const SP_SQUARE = {}; // 2026-11-30: per-clip squaring measured on the heavy CT model bent the spetsnaz in the raid; off until measured on the spetsnaz rig
@@ -1451,6 +1452,7 @@ function strike(ctx, s, m, W, ray, dir, ign, sniper, now, first, pass = null) {
   if (!hit) return;
   const mul = pass?.mul ?? 1;
   const t = hit.id ? ctx.getObject(hit.id) : null;
+  if (isBoss(t)) { bossHit(ctx, t, hit.position, dir, Math.round(W.dmg * mul), hit.position.y - t.feetPosition.y > WEAK_Y); s.hm = now; return; } // РОБОТ-СКОРПИОН: armour sparks, the sting ×2
   const soldier = t && (t.tags?.includes("bot") || t.tags?.includes("player") || t.tags?.includes("cbot")) && !t.state.dead;
   if (soldier) {
     if ((t.state.hp ?? 100) <= 0) return; // a pellet after the kill
