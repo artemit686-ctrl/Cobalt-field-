@@ -1,0 +1,71 @@
+# spawn-scene v2 yaml x1z1
+c-crate11:
+  overrides:
+    feetPosition: {x: 110, y: {terrain: 0}, z: 84}
+    rotation: {yaw: 440}
+  template: templates/mr-loot.js#crate
+c-safe3:
+  overrides:
+    feetPosition: {x: 88, y: {terrain: 0}, z: 76}
+    rotation: {yaw: 0}
+  template: templates/mr-loot.js#safe
+c-sign16:
+  castShadow: false
+  feetPosition: {x: 121.74942169551697, y: {terrain: 0}, z: 78.27456578651751}
+  id: c-sign16
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: sign}, script: scripts/gen/chaes.js}
+  receiveShadow: true
+  rotation: {yaw: 72.81}
+  tags: [chaes]
+  visibleRange: {max: 90}
+c-sign17:
+  castShadow: false
+  feetPosition: {x: 108.06426954892345, y: {terrain: 0}, z: 94.76539644651527}
+  id: c-sign17
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: sign}, script: scripts/gen/chaes.js}
+  receiveShadow: true
+  rotation: {yaw: 27.808012500000004}
+  tags: [chaes]
+  visibleRange: {max: 90}
+c-sign18:
+  castShadow: false
+  feetPosition: {x: 86.72667343733386, y: {terrain: 0}, z: 96.74980500092445}
+  id: c-sign18
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: sign}, script: scripts/gen/chaes.js}
+  receiveShadow: true
+  rotation: {yaw: -17.19397500000001}
+  tags: [chaes]
+  visibleRange: {max: 90}
+c-sign19:
+  castShadow: false
+  feetPosition: {x: 70.23520880579578, y: {terrain: 0}, z: 83.06541683634568}
+  id: c-sign19
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: sign}, script: scripts/gen/chaes.js}
+  receiveShadow: true
+  rotation: {yaw: -62.19596249999998}
+  tags: [chaes]
+  visibleRange: {max: 90}
+c-wb2:
+  overrides:
+    feetPosition: {x: 96, y: {terrain: 0}, z: 66}
+    rotation: {yaw: 0}
+  template: templates/mr-loot.js#weaponbox
+c-wrecks:
+  castShadow: true
+  feetPosition: {x: 95, y: {terrain: 0}, z: 70}
+  id: c-wrecks
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: wrecks, seed: 3}, script: scripts/gen/chaes.js}
+  receiveShadow: true
+  rotation: {yaw: 8}
+  tags: [chaes]
+  visibleRange: {max: 260}

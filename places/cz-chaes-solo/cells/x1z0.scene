@@ -1,0 +1,66 @@
+# spawn-scene v2 yaml x1z0
+c-crate10:
+  overrides:
+    feetPosition: {x: 80, y: {terrain: 0}, z: 56}
+    rotation: {yaw: 400}
+  template: templates/mr-loot.js#crate
+c-kpp2:
+  castShadow: true
+  feetPosition: {x: 130, y: {terrain: 0}, z: 4}
+  id: c-kpp2
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: kpp}, script: scripts/gen/chaes.js}
+  receiveShadow: true
+  rotation: {yaw: -90}
+  tags: [chaes]
+  visibleRange: {max: 160}
+c-med3:
+  overrides:
+    feetPosition: {x: 135, y: {terrain: 0}, z: 6}
+    rotation: {yaw: 0}
+  template: templates/mr-loot.js#medbox
+c-sign20:
+  castShadow: false
+  feetPosition: {x: 68.24981175107774, y: {terrain: 0}, z: 61.72791267894121}
+  id: c-sign20
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: sign}, script: scripts/gen/chaes.js}
+  receiveShadow: true
+  rotation: {yaw: -107.19794999999999}
+  tags: [chaes]
+  visibleRange: {max: 90}
+c-sign21:
+  castShadow: false
+  feetPosition: {x: 81.93343590427276, y: {terrain: 0}, z: 45.23581411125632}
+  id: c-sign21
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: sign}, script: scripts/gen/chaes.js}
+  receiveShadow: true
+  rotation: {yaw: -152.19993750000003}
+  tags: [chaes]
+  visibleRange: {max: 90}
+c-sign22:
+  castShadow: false
+  feetPosition: {x: 103.27084806169812, y: {terrain: 0}, z: 43.24942856049044}
+  id: c-sign22
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: sign}, script: scripts/gen/chaes.js}
+  receiveShadow: true
+  rotation: {yaw: -197.20192499999996}
+  tags: [chaes]
+  visibleRange: {max: 90}
+c-sign23:
+  castShadow: false
+  feetPosition: {x: 119.76358053013493, y: {terrain: 0}, z: 56.932288672934256}
+  id: c-sign23
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: sign}, script: scripts/gen/chaes.js}
+  receiveShadow: true
+  rotation: {yaw: -242.2039125}
+  tags: [chaes]
+  visibleRange: {max: 90}

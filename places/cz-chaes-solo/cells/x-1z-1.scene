@@ -1,0 +1,83 @@
+# spawn-scene v2 yaml x-1z-1
+c-forest1:
+  castShadow: false
+  feetPosition: {x: -95, y: {terrain: 0}, z: -85}
+  id: c-forest1
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: forest, n: 46, r: 30, seed: 2}, script: scripts/gen/chaes.js}
+  receiveShadow: true
+  rotation: {yaw: 0}
+  tags: [chaes]
+  visibleRange: {max: 260}
+c-safe2:
+  overrides:
+    feetPosition: {x: -95, y: {terrain: 0}, z: -80}
+    rotation: {yaw: 0}
+  template: templates/mr-loot.js#safe
+c-sign11:
+  castShadow: false
+  feetPosition: {x: -123.30261850766198, y: {terrain: 0}, z: -70.06809504417637}
+  id: c-sign11
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: sign}, script: scripts/gen/chaes.js}
+  receiveShadow: true
+  rotation: {yaw: -62.19596249999998}
+  tags: [chaes]
+  visibleRange: {max: 90}
+c-sign12:
+  castShadow: false
+  feetPosition: {x: -125.57164371305402, y: {terrain: 0}, z: -94.45381408121004}
+  id: c-sign12
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: sign}, script: scripts/gen/chaes.js}
+  receiveShadow: true
+  rotation: {yaw: -107.19794999999999}
+  tags: [chaes]
+  visibleRange: {max: 90}
+c-sign13:
+  castShadow: false
+  feetPosition: {x: -109.93321610940257, y: {terrain: 0}, z: -113.30192672999279}
+  id: c-sign13
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: sign}, script: scripts/gen/chaes.js}
+  receiveShadow: true
+  rotation: {yaw: -152.19993750000003}
+  tags: [chaes]
+  visibleRange: {max: 90}
+c-sign14:
+  castShadow: false
+  feetPosition: {x: -85.54760221520215, y: {terrain: 0}, z: -115.57208164515379}
+  id: c-sign14
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: sign}, script: scripts/gen/chaes.js}
+  receiveShadow: true
+  rotation: {yaw: -197.20192499999996}
+  tags: [chaes]
+  visibleRange: {max: 90}
+c-sign15:
+  castShadow: false
+  feetPosition: {x: -66.69876510841723, y: {terrain: 0}, z: -99.93452723093228}
+  id: c-sign15
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: sign}, script: scripts/gen/chaes.js}
+  receiveShadow: true
+  rotation: {yaw: -242.2039125}
+  tags: [chaes]
+  visibleRange: {max: 90}
+c-sign8:
+  castShadow: false
+  feetPosition: {x: -64.42923234798062, y: {terrain: 0}, z: -75.54335338683714}
+  id: c-sign8
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: sign}, script: scripts/gen/chaes.js}
+  receiveShadow: true
+  rotation: {yaw: 72.81}
+  tags: [chaes]
+  visibleRange: {max: 90}

@@ -1,0 +1,44 @@
+# spawn-scene v2 yaml x-1z1
+c-blkP:
+  castShadow: false
+  feetPosition: {x: -95, y: {terrain: 0}, z: 70}
+  id: c-blkP
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: blocks, n: 7, seed: 41}, script: scripts/gen/chaes.js}
+  receiveShadow: true
+  rotation: {yaw: 10}
+  tags: [chaes]
+  visibleRange: {max: 120}
+c-crate8:
+  overrides:
+    feetPosition: {x: -95, y: {terrain: 0}, z: 75}
+    rotation: {yaw: 320}
+  template: templates/mr-loot.js#crate
+c-crate9:
+  overrides:
+    feetPosition: {x: -120, y: {terrain: 0}, z: 85}
+    rotation: {yaw: 360}
+  template: templates/mr-loot.js#crate
+c-panel3:
+  castShadow: true
+  feetPosition: {x: -118, y: {terrain: 0}, z: 92}
+  id: c-panel3
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {floors: 12, kind: panel, seed: 3}, script: scripts/gen/chaes.js}
+  receiveShadow: true
+  rotation: {yaw: 180}
+  tags: [chaes]
+  visibleRange: {max: 500}
+c-wheel:
+  castShadow: true
+  feetPosition: {x: -78, y: {terrain: 0}, z: 96}
+  id: c-wheel
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: wheel}, script: scripts/gen/chaes.js}
+  receiveShadow: true
+  rotation: {yaw: 20}
+  tags: [chaes]
+  visibleRange: {max: 500}

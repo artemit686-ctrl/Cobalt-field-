@@ -1,0 +1,297 @@
+# spawn-scene v2 yaml x0z0
+c-arch:
+  castShadow: true
+  feetPosition: {x: 40, y: {terrain: 0}, z: -25}
+  id: c-arch
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: arch}, script: scripts/gen/chaes.js}
+  receiveShadow: true
+  rotation: {yaw: 0}
+  tags: [chaes]
+  visibleRange: {max: 600}
+c-blk0:
+  castShadow: false
+  feetPosition: {x: -30, y: {terrain: 0}, z: -50}
+  id: c-blk0
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: blocks, n: 6, seed: 3}, script: scripts/gen/chaes.js}
+  receiveShadow: true
+  rotation: {yaw: 0}
+  tags: [chaes]
+  visibleRange: {max: 120}
+c-blk1:
+  castShadow: false
+  feetPosition: {x: 5, y: {terrain: 0}, z: -50}
+  id: c-blk1
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: blocks, n: 5, seed: 14}, script: scripts/gen/chaes.js}
+  receiveShadow: true
+  rotation: {yaw: 37}
+  tags: [chaes]
+  visibleRange: {max: 120}
+c-blk2:
+  castShadow: false
+  feetPosition: {x: 25, y: {terrain: 0}, z: 0}
+  id: c-blk2
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: blocks, n: 6, seed: 25}, script: scripts/gen/chaes.js}
+  receiveShadow: true
+  rotation: {yaw: 74}
+  tags: [chaes]
+  visibleRange: {max: 120}
+c-blk3:
+  castShadow: false
+  feetPosition: {x: 55, y: {terrain: 0}, z: -2}
+  id: c-blk3
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: blocks, n: 5, seed: 36}, script: scripts/gen/chaes.js}
+  receiveShadow: true
+  rotation: {yaw: 111}
+  tags: [chaes]
+  visibleRange: {max: 120}
+c-blk4:
+  castShadow: false
+  feetPosition: {x: -55, y: {terrain: 0}, z: 5}
+  id: c-blk4
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: blocks, n: 6, seed: 47}, script: scripts/gen/chaes.js}
+  receiveShadow: true
+  rotation: {yaw: 148}
+  tags: [chaes]
+  visibleRange: {max: 120}
+c-blk5:
+  castShadow: false
+  feetPosition: {x: 62, y: {terrain: 0}, z: -45}
+  id: c-blk5
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: blocks, n: 4, seed: 58}, script: scripts/gen/chaes.js}
+  receiveShadow: true
+  rotation: {yaw: 185}
+  tags: [chaes]
+  visibleRange: {max: 120}
+c-blkH:
+  castShadow: false
+  feetPosition: {x: 55, y: {terrain: 0}, z: 30}
+  id: c-blkH
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: blocks, n: 5, seed: 77}, script: scripts/gen/chaes.js}
+  receiveShadow: true
+  rotation: {yaw: 0}
+  tags: [chaes]
+  visibleRange: {max: 120}
+c-cab1:
+  overrides:
+    feetPosition: {x: -34, y: {terrain: 0.3}, z: 18}
+    rotation: {yaw: 90}
+  template: templates/mr-loot.js#cabinet
+c-crate0:
+  overrides:
+    feetPosition: {x: -30, y: {terrain: 0.3}, z: 8}
+    rotation: {yaw: 0}
+  template: templates/mr-loot.js#crate
+c-crate1:
+  overrides:
+    feetPosition: {x: -2, y: {terrain: 0.3}, z: 8}
+    rotation: {yaw: 40}
+  template: templates/mr-loot.js#crate
+c-crate15:
+  overrides:
+    feetPosition: {x: 52, y: {terrain: 0}, z: 34}
+    rotation: {yaw: 600}
+  template: templates/mr-loot.js#crate
+c-crate16:
+  overrides:
+    feetPosition: {x: -60, y: {terrain: 0}, z: 20}
+    rotation: {yaw: 640}
+  template: templates/mr-loot.js#crate
+c-crate17:
+  overrides:
+    feetPosition: {x: 10, y: {terrain: 0}, z: -52}
+    rotation: {yaw: 680}
+  template: templates/mr-loot.js#crate
+c-crate2:
+  overrides:
+    feetPosition: {x: 20, y: {terrain: 0.3}, z: 16}
+    rotation: {yaw: 80}
+  template: templates/mr-loot.js#crate
+c-crate3:
+  overrides:
+    feetPosition: {x: 35, y: {terrain: 0}, z: -10}
+    rotation: {yaw: 120}
+  template: templates/mr-loot.js#crate
+c-crate4:
+  overrides:
+    feetPosition: {x: 48, y: {terrain: 0}, z: -38}
+    rotation: {yaw: 160}
+  template: templates/mr-loot.js#crate
+c-crate5:
+  overrides:
+    feetPosition: {x: -50, y: {terrain: 0}, z: -15}
+    rotation: {yaw: 200}
+  template: templates/mr-loot.js#crate
+c-fence-s:
+  castShadow: false
+  feetPosition: {x: -62, y: {terrain: 0}, z: -55}
+  id: c-fence-s
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {L: 60, kind: fence}, script: scripts/gen/chaes.js}
+  receiveShadow: true
+  rotation: {yaw: 0}
+  tags: [chaes]
+  visibleRange: {max: 120}
+c-fence-s2:
+  castShadow: false
+  feetPosition: {x: 10, y: {terrain: 0}, z: -55}
+  id: c-fence-s2
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {L: 60, kind: fence}, script: scripts/gen/chaes.js}
+  receiveShadow: true
+  rotation: {yaw: 0}
+  tags: [chaes]
+  visibleRange: {max: 120}
+c-med1:
+  overrides:
+    feetPosition: {x: 15, y: {terrain: 0.3}, z: 6}
+    rotation: {yaw: 0}
+  template: templates/mr-loot.js#medbox
+c-reactor:
+  castShadow: true
+  feetPosition: {x: -15, y: {terrain: 0}, z: -25}
+  id: c-reactor
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: reactor}, script: scripts/gen/chaes.js}
+  receiveShadow: true
+  rotation: {yaw: 0}
+  tags: [chaes]
+  visibleRange: {max: 600}
+c-safe1:
+  overrides:
+    feetPosition: {x: -4, y: {terrain: 0}, z: -46}
+    rotation: {yaw: 0}
+  template: templates/mr-loot.js#safe
+c-sign0:
+  castShadow: false
+  feetPosition: {x: 17.481440630270605, y: {terrain: 0}, z: -14.952312973514456}
+  id: c-sign0
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: sign}, script: scripts/gen/chaes.js}
+  receiveShadow: true
+  rotation: {yaw: 72.81}
+  tags: [chaes]
+  visibleRange: {max: 90}
+c-sign1:
+  castShadow: false
+  feetPosition: {x: 0.8637558808356207, y: {terrain: 0}, z: 5.072267113625692}
+  id: c-sign1
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: sign}, script: scripts/gen/chaes.js}
+  receiveShadow: true
+  rotation: {yaw: 27.808012500000004}
+  tags: [chaes]
+  visibleRange: {max: 90}
+c-sign2:
+  castShadow: false
+  feetPosition: {x: -25.046182254666032, y: {terrain: 0}, z: 7.481906072551119}
+  id: c-sign2
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: sign}, script: scripts/gen/chaes.js}
+  receiveShadow: true
+  rotation: {yaw: -17.19397500000001}
+  tags: [chaes]
+  visibleRange: {max: 90}
+c-sign3:
+  castShadow: false
+  feetPosition: {x: -45.071532164390845, y: {terrain: 0}, z: -9.1348509844374}
+  id: c-sign3
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: sign}, script: scripts/gen/chaes.js}
+  receiveShadow: true
+  rotation: {yaw: -62.19596249999998}
+  tags: [chaes]
+  visibleRange: {max: 90}
+c-sign4:
+  castShadow: false
+  feetPosition: {x: -47.48237144511988, y: {terrain: 0}, z: -35.04467746128567}
+  id: c-sign4
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: sign}, script: scripts/gen/chaes.js}
+  receiveShadow: true
+  rotation: {yaw: -107.19794999999999}
+  tags: [chaes]
+  visibleRange: {max: 90}
+c-sign5:
+  castShadow: false
+  feetPosition: {x: -30.86654211624022, y: {terrain: 0}, z: -55.07079715061733}
+  id: c-sign5
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: sign}, script: scripts/gen/chaes.js}
+  receiveShadow: true
+  rotation: {yaw: -152.19993750000003}
+  tags: [chaes]
+  visibleRange: {max: 90}
+c-sign6:
+  castShadow: false
+  feetPosition: {x: -4.956827353652288, y: {terrain: 0}, z: -57.482836747975895}
+  id: c-sign6
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: sign}, script: scripts/gen/chaes.js}
+  receiveShadow: true
+  rotation: {yaw: -197.20192499999996}
+  tags: [chaes]
+  visibleRange: {max: 90}
+c-sign7:
+  castShadow: false
+  feetPosition: {x: 15.070062072306698, y: {terrain: 0}, z: -40.86793518286555}
+  id: c-sign7
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: sign}, script: scripts/gen/chaes.js}
+  receiveShadow: true
+  rotation: {yaw: -242.2039125}
+  tags: [chaes]
+  visibleRange: {max: 90}
+c-stack:
+  castShadow: true
+  feetPosition: {x: -48, y: {terrain: 0}, z: -25}
+  id: c-stack
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: stack}, script: scripts/gen/chaes.js}
+  receiveShadow: true
+  rotation: {yaw: 0}
+  tags: [chaes]
+  visibleRange: {max: 700}
+c-turbine:
+  castShadow: true
+  feetPosition: {x: -5, y: {terrain: 0}, z: 12}
+  id: c-turbine
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: turbine}, script: scripts/gen/chaes.js}
+  receiveShadow: true
+  rotation: {yaw: 0}
+  tags: [chaes]
+  visibleRange: {max: 400}
+c-wb1:
+  overrides:
+    feetPosition: {x: 8, y: {terrain: 0}, z: -44}
+    rotation: {yaw: 20}
+  template: templates/mr-loot.js#weaponbox

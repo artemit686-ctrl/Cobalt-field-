@@ -1,0 +1,17 @@
+# spawn-scene v2 yaml x1z-1
+c-crate13:
+  overrides:
+    feetPosition: {x: 118, y: {terrain: 0}, z: -94}
+    rotation: {yaw: 520}
+  template: templates/mr-loot.js#crate
+c-radar:
+  castShadow: true
+  feetPosition: {x: 90, y: {terrain: 0}, z: -100}
+  id: c-radar
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: radar}, script: scripts/gen/chaes.js}
+  receiveShadow: true
+  rotation: {yaw: 0}
+  tags: [chaes]
+  visibleRange: {max: 700}
