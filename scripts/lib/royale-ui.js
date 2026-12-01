@@ -98,9 +98,10 @@ function play(mr) {
   return h;
 }
 function market(s, mr) {
-  const cat = s.mrCat ?? "armor", cats = [["armor", "БРОНЯ"], ["helmet", "ШЛЕМЫ"], ["bag", "РЮКЗАКИ"], ["sup", "РАСХОДНИКИ"], ["gun", "ОРУЖИЕ"], ["acc", "АКСЕССУАРЫ"]];
+  const cat = s.mrCat ?? "armor", cats = [["armor", "БРОНЯ"], ["helmet", "ШЛЕМЫ"], ["bag", "РЮКЗАКИ"], ["sup", "РАСХОДНИКИ"], ["gun", "ОРУЖИЕ"], ["acc", "АКСЕССУАРЫ"], ["box", "КОНТЕЙНЕРЫ"]];
   let h = `<div style="display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap">${cats.map(([k, t]) => btn(act({ op: "cat", cat: k }), t, "", `background:${cat === k ? "#3a2f1c" : "transparent"};border:1px solid ${cat === k ? ACC : LINE};color:${cat === k ? ACC : INK};padding:5px 14px;font-size:12px;border-radius:3px`)).join("")}</div>`;
   if (cat === "acc") return h + accView(mr);
+  if (cat === "box") return h + boxView(s, mr);
   h += `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px">`;
   const rows = cat === "sup" ? Object.entries(R.supplies ?? {}).map(([k, v]) => ({ v: k, price: v.price, lvl: 2, row: v })) : cat === "gun" ? Object.entries(R.guns).map(([w, v]) => ({ v: w, price: v.price, lvl: v.price > 40000 ? 6 : v.price > 20000 ? 5 : v.price > 9000 ? 4 : v.price > 3000 ? 3 : 2 })) : Object.entries(R[cat]).map(([l, v]) => ({ v: +l, price: v.price, lvl: +l, row: v }));
   for (const r of rows) {
@@ -113,6 +114,20 @@ function market(s, mr) {
       ${btn(act({ op: "buy", g: cat, v: r.v }), `${MC}${money(r.price)}`, poor ? "disabled" : "", `width:100%;margin-top:2px;background:${poor ? "#221d16" : "#2e3a1e"};border:1px solid ${poor ? LINE : CASH};color:${poor ? "#7a5a4a" : CASH};padding:5px;font-size:13px;border-radius:3px`)}</div>`;
   }
   return h + `</div><div style="font-size:11px;color:${DIM};margin-top:8px">купленное сразу надевается в пустой слот, остальное ложится на склад</div>`;
+}
+// КОНТЕЙНЕР ВИДОВ (creator 2026-12-01): 2 млн, выбивает вид на броню, шлем или рюкзак (4–6 ур.); выбитое надевается и снимается здесь
+const SKN = { cobra: ["КОБРА", "#f2b81c"], steel: ["СТАЛЬНОЙ ФРОНТ", "#7f9bd6"] }, SLT = { armor: "БРОНЯ", helmet: "ШЛЕМ", bag: "РЮКЗАК" };
+function boxView(s, mr) {
+  const own = mr.skins ?? {}, wear = mr.wearSkin ?? {}, price = R.skinBox?.price ?? 2000000, left = 6 - Object.keys(own).length, poor = mr.cash < price || left <= 0;
+  let h = `<div style="display:flex;gap:10px;align-items:center;background:${PANEL};border:1px solid ${ACC};border-top:3px solid #e85fb0;border-radius:3px;padding:10px">
+    <div style="width:74px;height:74px;flex:none;border-radius:4px;background:linear-gradient(135deg,#2a2418,#14110b);border:1px solid ${LINE};display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden"><div style="position:absolute;inset:14px 10px;background:linear-gradient(#5a5040,#3a3226);border:2px solid #8a7a5a;border-radius:3px"></div><div style="position:absolute;left:10px;right:10px;top:34px;height:4px;background:#f2b81c"></div><div style="position:absolute;left:30px;top:28px;width:14px;height:14px;background:#14110b;border:2px solid #f2b81c;border-radius:2px"></div></div>
+    <div style="flex:1;min-width:0"><div style="font-size:14px;font-weight:900;letter-spacing:1px">КОНТЕЙНЕР ВИДОВ</div><div style="font-size:10px;color:${DIM};line-height:1.35;margin:2px 0 6px">случайный вид КОБРА или СТАЛЬНОЙ ФРОНТ на броню, шлем или рюкзак 4–6 ур. · повторов нет · осталось ${left} из 6</div>
+    ${btn(act({ op: "skinBox" }), left <= 0 ? "ВСЁ СОБРАНО" : `ОТКРЫТЬ · ${MC}${money(price)}`, poor ? "disabled" : "", `width:100%;background:${poor ? "#221d16" : "#2e3a1e"};border:1px solid ${poor ? LINE : CASH};color:${poor ? "#7a5a4a" : CASH};padding:6px;font-size:13px;font-weight:800;border-radius:3px`)}</div></div>`;
+  const W = s.mrBoxWon; if (W && SKN[W.v]) h += `<div style="margin-top:8px;text-align:center;background:#1c1810;border:1px solid ${SKN[W.v][1]};border-radius:3px;padding:8px"><div style="font-size:10px;letter-spacing:3px;color:${DIM}">ВЫПАЛО</div><div style="font-size:18px;font-weight:900;color:${SKN[W.v][1]}">${SKN[W.v][0]} · ${SLT[W.g]}</div><div style="font-size:10px;color:${DIM}">уже надето</div></div>`;
+  h += `<div style="font-size:11px;letter-spacing:3px;color:${DIM};margin:10px 0 5px">ТВОИ ВИДЫ</div><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:6px">`;
+  for (const g of ["armor", "helmet", "bag"]) for (const v of ["cobra", "steel"]) { const k = g + ":" + v, has = own[k], on = wear[g] === v;
+    h += `<div style="background:${PANEL};border:1px solid ${on ? SKN[v][1] : LINE};border-radius:3px;padding:6px;opacity:${has ? 1 : .45};display:flex;flex-direction:column;gap:4px;align-items:center">${gearPic(g, 40, 6)}<div style="font-size:11px;font-weight:900;color:${SKN[v][1]};text-align:center">${SKN[v][0]}</div><div style="font-size:10px;color:${DIM}">${SLT[g]}</div>${has ? btn(act({ op: "skinWear", g, v: on ? "base" : v }), on ? "СНЯТЬ ВИД" : "НАДЕТЬ ВИД", "", `width:100%;background:${on ? "#2a241a" : "#1e2a18"};border:1px solid ${on ? SKN[v][1] : CASH};color:${on ? SKN[v][1] : CASH};padding:4px;font-size:11px;font-weight:800;border-radius:3px`) : `<div style="font-size:10px;color:${DIM}">нет</div>`}</div>`; }
+  return h + `</div>`;
 }
 // АКСЕССУАРЫ К БРОНЕЖИЛЕТУ (creator 2026-12-01): slots by the vest on you (ур.4: 1, ур.5: 2, ур.6: 3, ниже: нет)
 function accView(mr) {
@@ -222,10 +237,6 @@ export function mrHub(s, team = [], metro = []) {
   if (kitBox) for (const g of ["gun", "gun2", "armor", "helmet", "bag"]) { const v = mr.kit?.[g]; h += `<div style="position:relative;background:${PANEL};border:1px solid ${v ? tierCol((g === "gun" || g === "gun2") ? 4 : v) : LINE};border-radius:3px;padding:4px;display:flex;align-items:center;gap:4px">${gearPic(g, 34, v)}<div style="min-width:0;flex:1"><div style="font-size:9px;letter-spacing:2px;color:${DIM}">${GN[g]}</div><div style="font-size:11px;font-weight:800;color:${v ? INK : DIM};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${v ? label(g, v) : g === "gun" ? "ПМ (выдадут)" : "пусто"}</div></div>${(g === "armor" || g === "helmet") && v && mr.dur?.[g] != null ? (() => { const full = R[g]?.[v]?.dur || 1, p = Math.max(0, Math.min(1, mr.dur[g] / full)), c = repairCost(g, v, mr.dur[g]); return `<div style="position:absolute;left:4px;right:4px;bottom:2px;height:3px;background:#000a"><div style="height:100%;width:${Math.round(p * 100)}%;background:${p > 0.5 ? "#8fe08a" : p > 0.2 ? "#e8c766" : "#e0503a"}"></div></div>${btn(act({ op: "repair", g }), `🔧${p <= 0 ? " СЛОМАНО" : ""} ${MC}${money(c)}`, mr.cash < c ? "disabled" : "", `position:absolute;right:34px;top:2px;background:#1e2a1a;border:1px solid ${p <= 0 ? "#e0503a" : CASH};color:${p <= 0 ? "#f0b8a8" : CASH};padding:2px 6px;font-size:10px;border-radius:3px;min-height:24px`)}`; })() : ""}${v ? btn(act({ op: "off", g }), "✕", "", `position:absolute;right:2px;top:2px;background:#2a1a14;border:1px solid #e0503a;color:#f0b8a8;padding:2px 7px;font-size:12px;border-radius:3px;min-width:26px;min-height:24px`) : ""}</div>`; }
   if (kitBox) { const S = mr.sup ?? {};
     h += `<div style="grid-column:1/3;display:flex;gap:8px;align-items:center;font-size:12px;font-weight:800;padding:3px 2px">${S.ammo ? `<span>🔸 ${S.ammo}</span>` : `<span style="color:#e0503a">🔸 без патронов</span>`}<span style="color:${S.meds ? INK : DIM}">🩹 ${S.meds ?? 0}</span><span style="color:${S.he ? INK : DIM}">💣 ${S.he ?? 0}</span><span style="flex:1"></span><span style="font-size:9px;color:${DIM};font-weight:400">✕ снять на склад</span></div>`; }
-  if (kitBox) { const cur = mr.skin ?? "base"; // ВИД ур.4–6: КОБРА / СТАЛЬНОЙ ФРОНТ на броне, шлеме и рюкзаке 4–6 ур.
-    h += `<div style="grid-column:1/3;font-size:9px;letter-spacing:2px;color:${DIM};margin-top:2px">ВИД СНАРЯЖЕНИЯ 4–6 УР.</div><div style="grid-column:1/3;display:flex;gap:4px">`;
-    for (const [k, t, c] of [["base", "ОБЫЧНЫЙ", INK], ["cobra", "КОБРА", "#f2b81c"], ["steel", "СТАЛЬНОЙ ФРОНТ", "#7f9bd6"]]) h += btn(act({ op: "skin", v: k }), t, "", `flex:1;background:${cur === k ? "#2a241a" : PANEL};border:1px solid ${cur === k ? c : LINE};color:${c};padding:5px 2px;font-size:10px;font-weight:800;border-radius:3px;white-space:nowrap`);
-    h += `</div>`; }
   h += kitBox ? `</div></div><div style="flex:1"></div>` : `<div style="flex:1"></div>`;
   // ВЫБОР КАРТЫ (creator 2026-12-01): the plate over НАЧАТЬ; a tap opens the zones, the mode and автоподбор
   { const zk = ZONES[s.mrZone]?.open ? s.mrZone : "blockade", Z = ZONES[zk];

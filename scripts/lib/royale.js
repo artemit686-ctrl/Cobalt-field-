@@ -92,7 +92,14 @@ export function mrInput(ctx, d, h) {
     s.mr = mr; me(ctx, SND.sell, 0.7); return;
   }
   if (op === "sellAll") { let n = 0; for (const [k, c] of Object.entries(mr.loot)) if (R.items[k]) { n += R.items[k].value * c; if (R.items[k].trophy) { mr.coll = { ...(mr.coll ?? {}) }; put(mr.coll, k, c); s.mrNewTrophy = { k, at: ctx.now() }; } } if (!n) return; mr.cash += n; mr.loot = {}; s.mr = mr; me(ctx, SND.sell, 0.9); return; } // a trophy sold goes into the cabinet (creator 2026-12-01)
-  if (op === "skin") { if (!["base", "cobra", "steel"].includes(d.v)) return; mr.skin = d.v; s.mr = mr; me(ctx, SND.wear, 0.6); return; } // ВИД ур.4–6 (creator 2026-12-01)
+  if (op === "skinBox") { // КОНТЕЙНЕР ВИДОВ (creator 2026-12-01): 2 млн, случайный вид без повторов, сразу надевается
+    const price = R.skinBox?.price ?? 2000000, own = { ...(mr.skins ?? {}) }, pool = [];
+    for (const g of ["armor", "helmet", "bag"]) for (const v of ["cobra", "steel"]) if (!own[g + ":" + v]) pool.push({ g, v });
+    if (!pool.length || mr.cash < price) { me(ctx, SND.deny, 0.6); return; }
+    const w = pool[Math.floor(ctx.random() * pool.length)]; mr.cash -= price; own[w.g + ":" + w.v] = true; mr.skins = own;
+    mr.wearSkin = { ...(mr.wearSkin ?? {}), [w.g]: w.v }; s.mr = mr; s.mrBoxWon = { ...w, at: ctx.now() }; me(ctx, SND.trophy ?? SND.buy, 0.9); return; }
+  if (op === "skinWear") { const g = d.g, v = d.v; if (!["armor", "helmet", "bag"].includes(g)) return; if (v !== "base" && !mr.skins?.[g + ":" + v]) return;
+    mr.wearSkin = { ...(mr.wearSkin ?? {}), [g]: v }; s.mr = mr; me(ctx, SND.wear, 0.6); return; }
   if (op === "metro") { s.mrMetro = !s.mrMetro; return; }
   if (op === "zone") { if (zoneOk(ctx, d.k)) s.mrZone = d.k; else if (ZONES[d.k]?.mpOnly) { s.mrZoneNo = { k: d.k, at: ctx.now() }; me(ctx, SND.deny ?? SND.sell, 0.5); } return; } // ВЫБОР КАРТЫ (creator 2026-12-01): the plate over НАЧАТЬ
   if (op === "zones") { s.mrZones = d.open !== false && !s.mrZones; return; }
