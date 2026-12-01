@@ -5,6 +5,8 @@ acc:
   steel: /cdn/value.7837a0eaff38348fba6cd8c0b949103953d53e569f0894bf9c37b94766fd2e7a.png
   strap: /cdn/value.92a301f36ad16d1c483fbee8f7aacbaa4664b73461f1092bd0b59819e63f16fe.png
 sup:
+  ammo: /cdn/value.a4e6522322e18375ef1b23fabfbd1c0b4e4ebcc65f18c16ec58fd4b596d31bdd.png
+  he: /cdn/value.318e6581cfaaa373e019562d29299cb92dfe62e36aada2533c5bba34e423c8f3.png
   meds: /cdn/value.7145ebf89092085e5901976441fbd328c3bc3683d7780158c812a0dc3f02f429.png
 items:
   battery: /cdn/value.86209bc2d26db78888e8b02deccf37dc5f83699e64e2495a52a0d4ef4a5e69fc.png
