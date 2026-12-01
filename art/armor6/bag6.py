@@ -53,7 +53,7 @@ for zz in np.linspace(z0 + .1 * (z1 - z0), z1 - .1 * (z1 - z0), 7):
         h = bvS.ray_cast(Vector((xx, 1.5, zz)), Vector((0, -1, 0)), 2.0)
         if h[0] is not None: hits.append(h[0].y)
 print("HITS", np.round(hits, 3))
-back = float(np.percentile(hits, 80)) if hits else .2
+back = float(np.percentile(hits, 50)) if hits else .2
 dy = (back + .01) - V[:, 1].min()
 # keep the pack's top under his shoulders/helmet: no higher than suit shoulder line
 G.data.transform(Matrix.Translation((0, dy, 0)))
@@ -69,7 +69,7 @@ w = bpy.data.worlds.new("w"); sc.world = w; w.use_nodes = True; w.node_tree.node
 for loc, e in (((2, -3, 3), 500), ((-2, 3, 2.5), 400), ((3, 2, 1.5), 200)):
     bpy.ops.object.light_add(type="AREA", location=loc); L = bpy.context.object; L.data.energy = e; L.data.size = 2
     L.rotation_euler = (Vector((0, 0, 1.2)) - Vector(loc)).to_track_quat("-Z", "Y").to_euler()
-for v, loc in (("back", (-1.0, 3.0, 1.4)), ("side", (3.1, .3, 1.4))):
+for v, loc in (("back", (-1.0, 3.0, 1.4)), ("side", (3.6, .4, 1.3))):
     bpy.ops.object.camera_add(location=loc); c = bpy.context.object; c.data.lens = 42
-    c.rotation_euler = (Vector((0, 0, 1.0)) - Vector(loc)).to_track_quat("-Z", "Y").to_euler(); sc.camera = c
+    c.rotation_euler = (Vector((0, .3, 1.0)) - Vector(loc)).to_track_quat("-Z", "Y").to_euler(); sc.camera = c
     sc.render.filepath = f"{OUT}/bag_{v}.png"; bpy.ops.render.render(write_still=True)
