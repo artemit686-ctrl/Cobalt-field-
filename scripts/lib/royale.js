@@ -72,15 +72,18 @@ export function mrInput(ctx, d, h) {
   if (op === "wear") { // from the stash into the loadout; what was there goes back
     let g = d.g; const v = d.v; if (!SLOTS.includes(g) || !(mr.inv[key(g, v)] > 0)) return;
     if (g === "gun" && mr.kit.gun && !mr.kit.gun2) g = "gun2"; // a second gun fills the free slot
+    const worn = g === "armor" || g === "helmet"; if (worn) stowWear(mr, g);
     if (mr.kit[g]) put(mr.inv, key(g, mr.kit[g]));
-    put(mr.inv, key(g, v), -1); mr.kit[g] = v; s.mr = mr; me(ctx, SND.wear, 0.6); return;
+    put(mr.inv, key(g, v), -1); mr.kit[g] = v; if (worn) takeWear(mr, g, v); if (g === "armor") accFit(mr); s.mr = mr; me(ctx, SND.wear, 0.6); return;
   }
   // АКСЕССУАРЫ: mr.acc = owned stock { id: n }, mr.kit.acc = mounted ids, as many as the vest's level allows
   if (op === "accBuy") { const A = R.acc?.items?.[d.v]; if (!A) return; if (mr.cash < A.price) { me(ctx, SND.deny, 0.6); return; }
-    mr.cash -= A.price; mr.acc = { ...(mr.acc ?? {}) }; put(mr.acc, d.v); mr.kit = { ...mr.kit }; accFit(mr); if (accFree(mr) > 0) { mr.kit.acc = [...(mr.kit.acc ?? []), d.v]; put(mr.acc, d.v, -1); } s.mr = mr; me(ctx, SND.buy, 0.7); return; }
-  if (op === "accOn") { if (!(mr.acc?.[d.v] > 0)) return; mr.kit = { ...mr.kit }; accFit(mr); if (accFree(mr) <= 0) { me(ctx, SND.deny, 0.5); return; } mr.acc = { ...mr.acc }; put(mr.acc, d.v, -1); mr.kit.acc = [...(mr.kit.acc ?? []), d.v]; s.mr = mr; me(ctx, SND.wear, 0.5); return; }
+    mr.cash -= A.price; mr.acc = { ...(mr.acc ?? {}) }; put(mr.acc, d.v); mr.kit = { ...mr.kit }; accFit(mr); if (accFree(mr) > 0 && !accKindOn(mr, d.v)) { mr.kit.acc = [...(mr.kit.acc ?? []), d.v]; put(mr.acc, d.v, -1); } s.mr = mr; me(ctx, SND.buy, 0.7); return; }
+  if (op === "accOn") { if (!(mr.acc?.[d.v] > 0)) return; mr.kit = { ...mr.kit }; accFit(mr); if (accFree(mr) <= 0 || accKindOn(mr, d.v)) { me(ctx, SND.deny, 0.5); return; } mr.acc = { ...mr.acc }; put(mr.acc, d.v, -1); mr.kit.acc = [...(mr.kit.acc ?? []), d.v]; s.mr = mr; me(ctx, SND.wear, 0.5); return; }
+  if (op === "repair") { const g = d.g; if (g !== "armor" && g !== "helmet") return; const lvl = mr.kit[g], dur = mr.dur?.[g]; if (!lvl || dur == null) return; // ПОЧИНИТЬ за метровалюту
+    const c = repairCost(g, lvl, dur); if (mr.cash < c) { me(ctx, SND.deny, 0.6); return; } mr.cash -= c; mr.dur = { ...mr.dur }; delete mr.dur[g]; s.mr = mr; me(ctx, SND.wear, 0.8); return; }
   if (op === "accOff") { const L = [...(mr.kit.acc ?? [])], i = L.indexOf(d.v); if (i < 0) return; L.splice(i, 1); mr.kit = { ...mr.kit, acc: L }; mr.acc = { ...(mr.acc ?? {}) }; put(mr.acc, d.v); s.mr = mr; me(ctx, SND.wear, 0.5); return; }
-  if (op === "off") { const g = d.g; if (!mr.kit[g]) return; put(mr.inv, key(g, mr.kit[g])); mr.kit[g] = g === "gun" || g === "gun2" ? null : 0; if (g === "armor") accFit(mr); if (g === "gun" && mr.kit.gun2) { mr.kit.gun = mr.kit.gun2; mr.kit.gun2 = null; } s.mr = mr; me(ctx, SND.wear, 0.5); return; } // СНЯТЬ: броня, шлем, рюкзак и оружие (creator 2026-12-01) на склад
+  if (op === "off") { const g = d.g; if (!mr.kit[g]) return; if (g === "armor" || g === "helmet") stowWear(mr, g); put(mr.inv, key(g, mr.kit[g])); mr.kit[g] = g === "gun" || g === "gun2" ? null : 0; if (g === "armor") accFit(mr); if (g === "gun" && mr.kit.gun2) { mr.kit.gun = mr.kit.gun2; mr.kit.gun2 = null; } s.mr = mr; me(ctx, SND.wear, 0.5); return; } // СНЯТЬ: броня, шлем, рюкзак и оружие (creator 2026-12-01) на склад
   if (op === "sell") { // a found thing, or a piece of gear, for cash
     if (d.k && mr.loot[d.k] > 0 && R.items[d.k]) { mr.cash += R.items[d.k].value; put(mr.loot, d.k, -1); if (R.items[d.k].trophy) { mr.coll = { ...(mr.coll ?? {}) }; put(mr.coll, d.k); s.mrNewTrophy = { k: d.k, at: ctx.now() }; } }
     else if (d.g && mr.inv[key(d.g, d.v)] > 0) { mr.cash += Math.round(priceOf(d.g, d.v) * R.cashBack); put(mr.inv, key(d.g, d.v), -1); }
@@ -119,6 +122,13 @@ export function mrGift(ctx, g) {
 
 const SQUAD_X = [0, -1.6, 1.6, -3.2]; // the bunker plinth: leader in the middle, mates beside (her pick)
 export const accSlots = (lvl) => R.acc?.slots?.[lvl] ?? 0;
+export const accPlus = (kit, f) => (kit?.acc ?? []).reduce((n, v) => n + (R.acc?.items?.[v]?.[f] ?? 0), 0); // a sum over the mounted accessories
+const accKindOn = (mr, v) => (mr.kit.acc ?? []).some((x) => R.acc?.items?.[x]?.kind === R.acc?.items?.[v]?.kind);
+// ПОЛОМКА (creator 2026-12-01): mr.dur = { armor, helmet } on the worn ones (absent = new), mr.dmg = { "armor:6": dur } the stash's worn copy
+const FULL = (g, lvl) => R[g]?.[lvl]?.dur ?? 0;
+export const repairCost = (g, lvl, dur) => Math.ceil((R[g]?.[lvl]?.price ?? 0) * (R.repair ?? 0.3) * Math.max(0, 1 - (dur ?? FULL(g, lvl)) / Math.max(1, FULL(g, lvl))));
+function stowWear(mr, g) { const lvl = mr.kit[g], dur = mr.dur?.[g]; if (!lvl || dur == null) return; mr.dur = { ...mr.dur }; delete mr.dur[g]; if (dur < FULL(g, lvl)) { const k = key(g, lvl); mr.dmg = { ...(mr.dmg ?? {}) }; mr.dmg[k] = Math.min(mr.dmg[k] ?? 1e9, dur); } }
+function takeWear(mr, g, lvl) { const k = key(g, lvl); if (mr.dmg?.[k] == null) return; mr.dmg = { ...mr.dmg }; mr.dur = { ...(mr.dur ?? {}), [g]: mr.dmg[k] }; delete mr.dmg[k]; }
 const accFree = (mr) => accSlots(mr.kit.armor) - (mr.kit.acc?.length ?? 0);
 function accFit(mr) { const L = [...(mr.kit.acc ?? [])], n = accSlots(mr.kit.armor); if (L.length <= n) return; mr.acc = { ...(mr.acc ?? {}) }; for (const v of L.splice(n)) put(mr.acc, v); mr.kit.acc = L; } // a lighter vest sheds what it can't hold back to the stash
 export const squad = (ctx) => [...(ctx.place.players ?? [])].sort((a, b) => (b.party?.leader ? 1 : 0) - (a.party?.leader ? 1 : 0) || String(a.id).localeCompare(String(b.id))).slice(0, 4);
@@ -126,11 +136,12 @@ function goRaid(ctx, mr, h, ins = null, mm = null) { // mm: { place, followers }
   const s = ctx.self.state, lent = !mr.kit.gun, kit = { ...mr.kit, gun: mr.kit.gun || "pm" }; // no gun bought: the market lends a ПМ
   ctx.self.session.mr = { going: ctx.now() }; s.raidGo = ctx.now(); // mates in the bunker follow this stamp
   const sup = { ...(mr.sup ?? {}) }; mr.sup = {}; // the supplies go in with you, used or lost there
+  kit.dur = { ...(mr.dur ?? {}) }; mr.dur = {};
   mr.kit = { armor: 0, helmet: 0, bag: 0, gun: null, gun2: null, acc: [] }; mr.raids = (mr.raids ?? 0) + 1; mr.last = null;
   s.mr = mr;
   const mp = squad(ctx).length > 1 || !!mm; // с отрядом живых игроков рейд мультиплеерный: смерть забирает всё
   const zk = zoneOk(ctx, s.mrZone, mm) ? s.mrZone : "blockade", Z = zoneOf(zk);
-  s.raid = { at: null, kit, sup, slots: kit.bag ? R.bag[kit.bag].slots : R.pockets, bag: [], open: null, lent, mp, zone: zk, ins: ins ?? Math.floor(ctx.random() * Z.inserts.length), mm: mm?.followers?.length ? mm.followers : null }; // the squad lands together at one point
+  s.raid = { at: null, kit, sup, slots: (kit.bag ? R.bag[kit.bag].slots : R.pockets) + accPlus(kit, "slots"), bag: [], open: null, lent, mp, zone: zk, ins: ins ?? Math.floor(ctx.random() * Z.inserts.length), mm: mm?.followers?.length ? mm.followers : null }; // the squad lands together at one point
   s.mrMenu = null; s.emote = null; ctx.self.anim.emote = null;
   s.pick = { map: Z.map, mode: "royale", online: false, at: ctx.now() };
   s.menu = false; s.use = false; s.team = null;
@@ -189,7 +200,7 @@ export function mrRaidInput(ctx, d, h) {
       rd.kit = { ...rd.kit, [t.g]: t.lvl };
       if (t.g === "armor") s.mrArmor = { lvl: t.lvl, dur: R.armor[t.lvl].dur };
       if (t.g === "helmet") s.mrHelmet = { lvl: t.lvl, dur: R.helmet[t.lvl].dur };
-      if (t.g === "bag") rd.slots = R.bag[t.lvl].slots;
+      if (t.g === "bag") rd.slots = R.bag[t.lvl].slots + accPlus(rd.kit, "slots");
       o.state.items = items; s.raid = rd; me(ctx, SND.wear, 0.7); return;
     }
     if (op === "wear" && t.g === "gun") { // В РУКИ: a free second slot takes it; else the gun in your hands goes into the box
@@ -271,8 +282,8 @@ export function mrTick(ctx, now, h) {
     if (!(ctx.place.players ?? []).some((p) => p.id !== ctx.self.id && p.state?.raid?.at)) { for (const o of ctx.query({ tags: ["mr-loot"], radius: 1000, center: { x: 0, y: 0, z: 0 } })) if (o.state?.items) delete o.state.items; }
     const y = (ctx.place.terrain.heightAt(ins.x, ins.z) ?? 0) + 0.4;
     ctx.self.feetPosition = { x: ins.x + (ctx.random() - 0.5) * 4, y, z: ins.z + (ctx.random() - 0.5) * 4 }; ctx.self.velocity = { x: 0, y: 0, z: 0 };
-    s.mrArmor = raid.kit.armor ? { lvl: raid.kit.armor, dur: R.armor[raid.kit.armor].dur } : null;
-    s.mrHelmet = raid.kit.helmet ? { lvl: raid.kit.helmet, dur: R.helmet[raid.kit.helmet].dur } : null;
+    s.mrArmor = raid.kit.armor ? { lvl: raid.kit.armor, dur: raid.kit.dur?.armor ?? R.armor[raid.kit.armor].dur } : null; // износ едет с бронёй
+    s.mrHelmet = raid.kit.helmet ? { lvl: raid.kit.helmet, dur: raid.kit.dur?.helmet ?? R.helmet[raid.kit.helmet].dur } : null;
     s.armor = 0; s.helmet = false;
     const sup = raid.sup ?? {};
     s.raid = { ...raid, at: now, ends: now + R.raidSec * 1000, opens: now + R.exitOpenSec * 1000, meds: sup.meds ?? 0, k0: s.kills ?? 0 };
@@ -343,7 +354,10 @@ function finish(ctx, ok, why, h) { // the end of a raid: an exit keeps it all, a
   if (ok) {
     mr.sup = { ...(mr.sup ?? {}) }; for (const [k, n] of Object.entries(left)) if (n > 0) mr.sup[k] = (mr.sup[k] ?? 0) + n;
     for (const t of raid.bag) { if (t.k) put(mr.loot, t.k); else put(mr.inv, key(t.g, t.g === "gun" ? t.w : t.lvl)); }
-    for (const g of SLOTS) { const v = raid.kit[g]; if (!v || (g === "gun" && raid.lent)) continue; if (!mr.kit[g]) mr.kit[g] = v; else put(mr.inv, key(g, v)); }
+    const left = { armor: s.mrArmor, helmet: s.mrHelmet }; // what's left of the worn vest and helmet
+    for (const g of SLOTS) { const v = raid.kit[g]; if (!v || (g === "gun" && raid.lent)) continue; const w = left[g]?.lvl === v && left[g].dur < FULL(g, v) ? left[g].dur : null;
+      if (!mr.kit[g]) { mr.kit[g] = v; if (w != null) mr.dur = { ...(mr.dur ?? {}), [g]: w }; } else { put(mr.inv, key(g, v)); if (w != null) { mr.dmg = { ...(mr.dmg ?? {}) }; mr.dmg[key(g, v)] = Math.min(mr.dmg[key(g, v)] ?? 1e9, w); } } }
+    for (const t of raid.bag) if ((t.g === "armor" || t.g === "helmet") && t.dur != null && t.dur < FULL(t.g, t.lvl)) { mr.dmg = { ...(mr.dmg ?? {}) }; mr.dmg[key(t.g, t.lvl)] = Math.min(mr.dmg[key(t.g, t.lvl)] ?? 1e9, t.dur); }
     if (raid.kit.acc?.length) { mr.acc = { ...(mr.acc ?? {}) }; for (const v of raid.kit.acc) put(mr.acc, v); } // аксессуары вынесены: back to the stash
     mr.outs = (mr.outs ?? 0) + 1;
     me(ctx, SND.exit, 1);
