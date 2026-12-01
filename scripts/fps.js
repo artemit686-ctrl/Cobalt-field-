@@ -1594,6 +1594,7 @@ export function update(ctx, dt) {
       if (m.tirWalls) tirFree(ctx, m);
       for (const id of [m.gunId, m.handId, m.magId, m.rArmId]) if (id && ctx.getObject(id)) ctx.destroy(id); m.gunId = m.handId = m.magId = m.rArmId = null;
       const tp = ctx.getObject(ctx.self.id + "/gun"); if (tp && tp.visible !== false) tp.visible = false;
+      const bgn = ctx.getObject(ctx.self.id + "/backgun"); if (bgn && bgn.visible !== false) bgn.visible = false; m.backW = null; // creator 2026-12-01 «убери у меня за спиной ствол»: the metro is unarmed, the sling empties too
       if (!m.lobbyHands || m.tirArmed || (!s.tir && ctx.self.bones?.RightHand)) { m.lobbyHands = true; m.tirArmed = false; ctx.self.bones = null; } m.tpWeapon = null; // the rifle hold never outlives the rifle: a respawn's hold pose is let go here too
     }
     if (s.dead) { s.dead = false; s.hp = C.hp; standUp(ctx.self); }
