@@ -250,4 +250,4 @@ weekend: { mult: 2, tz: 3, title: ВЫХОДНЫЕ УДАЧИ, desc: "суббо
 # ВСКРЫТИЕ ЯЩИКА (creator 2026-12-01): seconds to open a sealed container the first time
 openSec: 8
 # АНОМАЛИИ после ВЫБРОСА (ЧАЭС): how many glow where the lightning struck, and an artifact's chance in each (her picks)
-anomaly: { count: 3, chance: 0.3, reachSec: 240 }
+anomaly: { count: 3, chance: 0.1, reachSec: 240 }   # creator 2026-12-02 «с малым шансом»: 10% her pick (was 30%)
