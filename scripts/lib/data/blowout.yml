@@ -1,0 +1,9 @@
+# ВЫБРОС на ЧАЭС (creator 2026-12-02 «Выброс будет на ЧАЭС»). All numbers her picks.
+startMin: 240      # s after the first raider lands: earliest siren
+startMax: 480      # latest siren (raid is 900 s)
+warnSec: 60        # siren to the wave: time to find a roof
+hitSec: 22         # the wave itself
+fadeSec: 18        # the sky clears
+dps: 12            # hp a second to whoever stands under open sky during the wave
+roof: 40           # m: anything solid above your head within this counts as cover
+strikeEvery: [1.2, 3.0]  # s between red lightning strikes during the wave

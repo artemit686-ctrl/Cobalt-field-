@@ -195,6 +195,13 @@ export function mrRaidHud(ctx, s, now, me) {
   if (s.rad) { const R2 = s.rad, hot = R2.lead ? "#8fe08a" : R2.l > 5 ? "#ff5a3a" : "#ffd23a"; // ДОЗИМЕТР
     if (!R2.lead) h += `<div style="position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 ${80 + R2.l * 14}px ${20 + R2.l * 5}px rgba(150,190,20,${Math.min(0.45, 0.12 + R2.l * 0.04)})"></div>`;
     h += `<div style="position:absolute;top:64px;left:50%;transform:translateX(-50%);pointer-events:none;background:#14120bdd;border:2px solid ${hot};color:${hot};padding:3px 12px;border-radius:3px;font-weight:900;font-size:13px;letter-spacing:1px;white-space:nowrap">☢ ${R2.n} · ${R2.lead ? "СВИНЦОВАЯ ПЛАСТИНА ДЕРЖИТ" : `−${R2.l} ЗД/С`}</div>`; }
+  { const b = ctx.place.state?.blow; // ВЫБРОС (ЧАЭС): the sky's tint on screen, the countdown, the cover word
+    if (b && now >= b.warn - 0 && now < b.end + 18000) {
+      const warn = now < b.hit, hit = !warn && now < b.end, k = warn ? (now - b.warn) / (b.hit - b.warn) : hit ? 1 : Math.max(0, 1 - (now - b.end) / 18000);
+      h += `<div style="position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 20%,rgba(255,60,20,${(0.08 + k * 0.22).toFixed(3)}),rgba(90,0,0,${(0.12 + k * 0.33).toFixed(3)}));mix-blend-mode:multiply"></div>`;
+      if (hit && s.blowOpen) h += `<div style="position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 140px 50px rgba(255,40,10,.55)"></div>`;
+      if (warn || hit) h += `<div style="position:absolute;top:30%;left:50%;transform:translateX(-50%);pointer-events:none;text-align:center;background:#1a0606e6;border:2px solid #ff3a1a;padding:8px 22px;border-radius:3px"><div style="font-size:11px;letter-spacing:5px;color:#ff8a6a">${warn ? "ПРИБЛИЖАЕТСЯ" : "ИДЁТ"}</div><div style="font-size:26px;font-weight:900;letter-spacing:3px;color:#ffd0c0">ВЫБРОС${warn ? ` · ${Math.ceil((b.hit - now) / 1000)} с` : ""}</div><div style="font-size:12px;font-weight:800;letter-spacing:1px;color:${hit ? (s.blowOpen ? "#ff5a3a" : "#8fe08a") : "#ffb08a"}">${warn ? "ИЩИ УКРЫТИЕ ПОД КРЫШЕЙ" : s.blowOpen ? "ТЫ ПОД ОТКРЫТЫМ НЕБОМ · −12 ЗД/С" : "ТЫ В УКРЫТИИ"}</div></div>`;
+    } }
   // exits: name, how far, open or not
   const f = me ?? { x: 0, z: 0 };
   { const B = ctx.place.state?.boss, sc = ctx.place.objects?.scorpion; // РОБОТ-СКОРПИОН (creator 2026-12-01): the event banner, then its health bar when you're near

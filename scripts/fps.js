@@ -2,6 +2,7 @@ import { petsTick, PETS, petBuyable, SIZE_MIN, SIZE_MAX } from "./lib/pets.js";
 import { GEAR_SKINS } from "./lib/data/skins.js";
 import PRELOAD from "./lib/data/preload.yml"; // ЗАГРУЗКА: what the lobby load menu warms
 import { ZONES as PZONES } from "./lib/royale.js";
+import { BLOW, phaseOf as blowPhase } from "./lib/blowout.js"; // ВЫБРОС на ЧАЭС
 // АВТОПРОГРЕВ (creator 2026-12-01: «чтоб уже при игре всё было загружено»): the next place's assets warm while you stand in the metro or bunker
 let PL = null, PLwant = false; const PLdone = new Set();
 function warmNext(ctx) {
@@ -1940,6 +1941,14 @@ export function update(ctx, dt) {
       if (now >= (m.geigerAt ?? 0)) { m.geigerAt = now + Math.max(90, 700 - lvl * 70); ctx.emit("playSound", { clip: "cdn/moodboard-realistic-gritty/sfx-geiger-counter-single-sharp-click.mp3", position: { x: f.x, y: f.y + 1.2, z: f.z }, volume: 0.35 + Math.min(0.4, lvl * 0.05), pitch: 0.9 + ctx.random() * 0.25 }, { audience: { player: ctx.self.id } }); }
     }
   } else if (s.rad && (!s.raid || s.dead)) s.rad = null;
+  // ВЫБРОС (creator 2026-12-02): during the wave, open sky burns; a roof within BLOW.roof m over the head is cover. Judged here 2× a second
+  { const bp = s.raid?.at && isRaid(ctx) ? blowPhase(ctx.place.state?.blow, now) : null;
+    if (bp === "hit" && !s.dead && now >= (m.blowAt ?? 0)) {
+      m.blowAt = now + 500; const f = ctx.self.feetPosition;
+      const roof = !!raycast(ctx, { x: f.x, y: f.y + 1.9, z: f.z }, { x: 0, y: 1, z: 0 }, { distance: BLOW.roof, bodies: "static", physicsOnly: true });
+      if (s.blowOpen !== !roof) s.blowOpen = !roof;
+      if (!roof && !s.downed && !s.adminGod) { s.hp = (s.hp ?? C.hp) - BLOW.dps * 0.5; s.lastBy = { id: null, name: "ВЫБРОС", team: null, head: false, w: "rad" }; ctx.emit("screenShake", { intensity: 0.15, duration: 0.2 }, { audience: { player: ctx.self.id } }); }
+    } else if (bp !== "hit" && s.blowOpen != null) s.blowOpen = null; }
   // ПОДНЯТЬ: a downed teammate within reach shows the button; held, my machine fills his bar 4× a second
   if (!s.dead && !s.downed && now >= (m.revAt ?? 0)) {
     m.revAt = now + 250; const f = ctx.self.feetPosition;
