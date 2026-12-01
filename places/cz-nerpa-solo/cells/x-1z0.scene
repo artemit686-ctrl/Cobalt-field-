@@ -184,6 +184,12 @@ n-statue:
   rotation: {pitch: 0, roll: 0, yaw: 180}
   tags: [nerpa]
   visibleRange: {max: 160}
+n-txRoad:
+  feetPosition: {x: -121.935, y: 2.8, z: -52.11258330249198}
+  id: n-txRoad
+  rotation: {pitch: 0, roll: 0, yaw: -30}
+  vector: "<svg viewBox='0 0 300 110' width='2.8m'><rect x='3' y='3' width='294' height='104' fill='#e2dccb' stroke='#8a1f17' stroke-width='7'/><text x='150' y='32' font-family='sans-serif' font-size='22' font-weight='bold' fill='#3a3a3a' text-anchor='middle'>ЭВАКУАЦИЯ ➜</text><text x='150' y='80' font-family='sans-serif' font-size='27' font-weight='bold' fill='#8a1f17' text-anchor='middle'>ДОРОГА НА БОЛОТА</text></svg>"
+  visibleRange: {max: 90}
 n-uazRoad:
   castShadow: true
   feetPosition: {x: -118, y: 0.7832345214070474, z: -44}

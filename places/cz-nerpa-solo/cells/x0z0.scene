@@ -421,7 +421,7 @@ nl-crate12--21:
   template: templates/mr-loot.js#crate
 nl-crate13--24:
   overrides:
-    feetPosition: {x: -22.5, y: 1, z: 14}
+    feetPosition: {x: -22.5, y: 1.1, z: 14}
     rotation: {pitch: 0, roll: 0, yaw: 90}
   template: templates/mr-loot.js#crate
 nl-crate4-0:
