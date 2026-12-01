@@ -1506,9 +1506,9 @@ export function update(ctx, dt) {
     if (ctx.self.ragdoll) { ctx.self.ragdoll = null; m.hubArmed = false; } // back from a lost raid: on his feet, not lying on the mark
     // СТОЙКА В БУНКЕРЕ (creator 2026-11-30: «нормальную стойку, оружие в руках, как на скриншотах»): the rifle at low ready across his chest
     const tg = ctx.getObject(ctx.self.id + "/gun");
-    if (tg && (!m.hubArmed || !tg.attachment || m.hubGunV !== 10)) { m.hubGunV = 10; m.gunHold = null; m.hubArmed = true; /* a session armed before the chest-bone hold re-arms once */ const w = s.mr?.kit?.gun && !["pm", "glock"].includes(s.mr.kit.gun) ? s.mr.kit.gun : "m4";
+    if (tg && (!m.hubArmed || !tg.attachment || m.hubGunV !== 11)) { m.hubGunV = 11; m.gunHold = null; m.hubArmed = true; /* a session armed before the chest-bone hold re-arms once */ const w = s.mr?.kit?.gun && !["pm", "glock"].includes(s.mr.kit.gun) ? s.mr.kit.gun : "m4";
       showWeapon(ctx, ctx.self.id, w, null); tg.attachment = { bone: "RightHand" }; tg.feetPosition = { x: -0.056, y: 0.28, z: -0.094 }; tg.rotation = { x: -0.615, y: -0.178, z: 0.2, w: -0.742 }; tg.visible = true; // creator 2026-12-01: the pack's calm stand in the bunker, the rifle in his right hand as in the raid
-      ctx.self.bones = {}; ctx.self.anim.emote = null; m.tpWeapon = null; }
+      { const hh = handsFor(w); ctx.self.bones = { LeftHand: handReach(ctx.self.id, "L", hh.L, hh.LP) }; } ctx.self.anim.emote = null; m.tpWeapon = null; } // creator 2026-12-01 «поправь положение оружия под эту стойку»: the left hand reaches the handguard
     { const yw = 180 + (s.hubYaw ?? 0); if (m.hubYawShown !== yw) { m.hubYawShown = yw; ctx.self.rotation = { yaw: yw }; } } // ⟲ the drag in the bunker turns him
     if (m.hubPoseV !== 4) { m.hubPoseV = 4; // creator 2026-12-01 «её замени вместо обычной стойки в главном меню»: the pack's rifle stand replaces the frozen idle and its breath
       ctx.self.anim.hubPose = { clip: SP.rest, loop: "loop", weight: 100, blendIn: 0.3 }; ctx.self.anim.hubBreath = null; ctx.self.anim.walk = null; ctx.self.anim.run = null; ctx.self.anim.sprint = null; ctx.self.anim.crouchArms = null; }
