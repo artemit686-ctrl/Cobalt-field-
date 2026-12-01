@@ -2,7 +2,7 @@
 # The loop: buy gear at the black market → go into the raid with it → loot → reach an exit and wait out its timer → keep
 # everything in the backpack. Die in the raid → what you carried in and what you found stays there.
 startCash: 120000       # МЕТРО-КЭШ a new player begins with
-tutorialVideo: null      # ОБУЧЕНИЕ: the training video for the CONFLICT ZONE window (creator 2026-12-01: «скоро заснимем»); a /cdn/ .mp4 address goes here
+tutorialVideo: "/cdn/value.9105385643e3acfbfeeec38b2543e9bf8f12d0e415e36bcffbb4b50c23749878.mp4"   # ОБУЧЕНИЕ: 2 мин, голос создателя (XTTS по его записи), субтитры, 2026-12-01
 raidSec: 900            # 15 minutes, then the zone closes on whoever is left
 exitSec: 8              # stand in an exit this long
 exitOpenSec: 120        # exits open two minutes into the raid
