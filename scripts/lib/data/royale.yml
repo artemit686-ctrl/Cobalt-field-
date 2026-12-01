@@ -88,6 +88,7 @@ guns:
   m4:     { price: 75000 }
   val:    { price: 102000 }
   svd:    { price: 126000 }
+  mk14:   { price: 148000 }   # МК14 (her pick)
   pkm:    { price: 165000 }
   sniper: { price: 90000 }
   ksvk:   { price: 285000 }

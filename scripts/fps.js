@@ -705,6 +705,7 @@ const INSPECT = {
   m4:     { ms: 3200, k: [[0, 0, 0, 0, 0, 0, 0], [.18, -.06, .05, -.03, 55, 10, 35], [.42, -.06, .05, -.03, 60, 8, 40], [.55, -.04, .07, -.04, -20, 25, -70], [.78, -.04, .06, -.04, -25, 20, -75], [1, 0, 0, 0, 0, 0, 0]] }, // turns it to read the left side, then flips to the ejection port
   ak74:   { ms: 3400, k: [[0, 0, 0, 0, 0, 0, 0], [.15, -.05, .06, -.02, 40, 15, 60], [.35, -.05, .07, -.02, 45, 10, 75], [.5, -.02, .02, 0, 0, -25, 0], [.6, -.02, .03, 0, 0, -20, 0], [.75, -.05, .06, -.03, -35, 20, -55], [1, 0, 0, 0, 0, 0, 0]] }, // rolls it over on its side, a tug at the mag, then the right side
   svd:    { ms: 3400, k: [[0, 0, 0, 0, 0, 0, 0], [.15, -.05, .06, -.02, 40, 15, 60], [.35, -.05, .07, -.02, 45, 10, 75], [.5, -.02, .02, 0, 0, -25, 0], [.6, -.02, .03, 0, 0, -20, 0], [.75, -.05, .06, -.03, -35, 20, -55], [1, 0, 0, 0, 0, 0, 0]] }, // rolls it over on its side, a tug at the mag, then the right side
+  mk14:   { ms: 3400, k: [[0, 0, 0, 0, 0, 0, 0], [.15, -.05, .06, -.02, 40, 15, 60], [.35, -.05, .07, -.02, 45, 10, 75], [.5, -.02, .02, 0, 0, -25, 0], [.6, -.02, .03, 0, 0, -20, 0], [.75, -.05, .06, -.03, -35, 20, -55], [1, 0, 0, 0, 0, 0, 0]] },
   val:    { ms: 3000, k: [[0, 0, 0, 0, 0, 0, 0], [.15, -.05, .06, -.02, 40, 15, 60], [.35, -.05, .07, -.02, 45, 10, 75], [.5, -.02, .02, 0, 0, -25, 0], [.6, -.02, .03, 0, 0, -20, 0], [.75, -.05, .06, -.03, -35, 20, -55], [1, 0, 0, 0, 0, 0, 0]] }, // rolls it over on its side, a tug at the mag, then the right side
   mp5:    { ms: 2600, k: [[0, 0, 0, 0, 0, 0, 0], [.2, -.04, .06, -.04, 30, 30, 20], [.4, -.04, .07, -.04, -30, 30, -20], [.6, -.04, .07, -.04, 30, 30, 20], [.8, -.02, .04, -.02, 0, 10, 0], [1, 0, 0, 0, 0, 0, 0]] }, // a quick swing left-right-left, muzzle up
   bizon:  { ms: 2600, k: [[0, 0, 0, 0, 0, 0, 0], [.2, -.04, .06, -.04, 30, 30, 20], [.4, -.04, .07, -.04, -30, 30, -20], [.6, -.04, .07, -.04, 30, 30, 20], [.8, -.02, .04, -.02, 0, 10, 0], [1, 0, 0, 0, 0, 0, 0]] }, // a quick swing left-right-left, muzzle up
@@ -876,12 +877,13 @@ RIFLES.val = LONG({ id: "/cdn/value.edbd888a3a55225483960dd9bcb85dbd015e811b05a5
 RIFLES.aps = PISTOL({ id: "/cdn/value.0572a30857f2b13e3178286960deb5d40a11cf2b82e4da7b75e8f1593089df15.glb", offset: [0, -0.133, -0.053] }, { id: "/cdn/value.fada8b4be1ff46d3dbac6ba057adf164f44c9349ea92e34e03ff65f8067e9510.glb", offset: [0, -0.142, 0.025] }, 0.051, [0, 0.026, -0.176]); // АПС СТЕЧКИН (art/weapons/aps)
 RIFLES.bizon = LONG({ id: "/cdn/value.6aeac606c5977bf6ceb9cf8a180c06cf2560b40429c206da246bbaedb39d16f3.glb", offset: [0, -0.113, -0.009] }, { id: "/cdn/value.98d0d8c54aa6afbaa6eeecf6f0877d88b1c86c12a0a104a64f6811f93c4a59f5.glb", offset: [0, -0.048, -0.24] }, [0, 0.073, -0.15], [0, 0.035, -0.395]); // ПП-19 БИЗОН (art/weapons/bizon)
 RIFLES.svd = LONG({ id: "/cdn/value.746c3c4affb93ccd16c2c29f1326e3ffdf6526a09929fb0e8fe9b8232c1203e9.glb", offset: [0, -0.1, -0.277] }, { id: "/cdn/value.1fe2898c9c22f5325c537b548933f227dd9a1288326d5e755b7498346e86a8a0.glb", offset: [0, -0.14, -0.1] }, [0, 0.12, 0.12], [0, 0.035, -0.9]); // СВД (art/weapons/svd): the eye at the scope
+RIFLES.mk14 = LONG({ id: "/cdn/value.4227dcc5e2ac6e70310cdbc55fa1bcc2eee435b4feb358c733bf838a502ef3f0.glb", offset: [0, -0.1, -0.277] }, { id: "/cdn/value.c8fbe6cfe554937685ecfcf960a46e356e1b52a68d01ed436f7a2a748a3d47e2.glb", offset: [0, -0.14, -0.1] }, [0, 0.12, 0.12], [0, 0.035, -0.9]); // МК14 (art/weapons/mk14): built in the СВД's frame, grip at the origin
 // the three new guns' arms were rigged around their own eye point (art/fp-arms-rig/<w>.json hip): the gun stands there, or the shoulders and the eye disagree
 RIFLES.pkm.ADS = { ...RIFLES.pkm.ADS, depth: 0.32 }; RIFLES.obrez.ADS = { ...RIFLES.obrez.ADS, depth: 0.3 }; // the eye a hand further back down the sights: the receiver no longer fills the screen (her pick)
 RIFLES.pkm.HIP = { x: 0.165, y: -0.185, depth: 0.38 }; RIFLES.obrez.HIP = { x: 0.12, y: -0.092, depth: 0.3 }; RIFLES.ksvk.HIP = { x: 0.14, y: -0.19, depth: 0.6 };
 const VM_KICK = { m4: { push: 1, flip: 1, snap: 1 }, ak74: { push: 1.2, flip: 1.15, snap: 0.9 }, mp5: { push: 0.65, flip: 0.7, snap: 1.35 },
   saiga: { push: 1.9, flip: 1.6, snap: 0.75 }, pm: { push: 0.8, flip: 2.2, snap: 1.2 }, glock: { push: 0.75, flip: 2, snap: 1.25 }, sniper: { push: 1, flip: 1, snap: 0.8 },
-  pkm: { push: 1.3, flip: 0.9, snap: 0.85 }, obrez: { push: 2.4, flip: 2.2, snap: 0.6 }, ksvk: { push: 1.6, flip: 1.4, snap: 0.6 }, val: { push: 0.8, flip: 0.85, snap: 1.2 }, aps: { push: 0.7, flip: 1.8, snap: 1.3 }, bizon: { push: 0.6, flip: 0.65, snap: 1.4 }, svd: { push: 1.4, flip: 1.3, snap: 0.7 } };
+  pkm: { push: 1.3, flip: 0.9, snap: 0.85 }, obrez: { push: 2.4, flip: 2.2, snap: 0.6 }, ksvk: { push: 1.6, flip: 1.4, snap: 0.6 }, val: { push: 0.8, flip: 0.85, snap: 1.2 }, aps: { push: 0.7, flip: 1.8, snap: 1.3 }, bizon: { push: 0.6, flip: 0.65, snap: 1.4 }, svd: { push: 1.4, flip: 1.3, snap: 0.7 }, mk14: { push: 1.2, flip: 1.3, snap: 0.7 } };
 const BACK_GUN = { feetPosition: { x: 0, y: -0.05, z: -0.24 }, rotation: { yaw: 90, pitch: -55, roll: 0 } }; // her pick, tuned on a range dummy
 // the spetsnaz (CONFLICT ZONE) wears it at a flatter slant, stock over the right shoulder, muzzle down to the left hip (creator 2026-11-30 «и на спине тоже»; fitted on her body in the raid)
 // creator 2026-12-01 «оружие за спиной по бокам рюкзака, а когда рюкзака нет, то на спину»: the CZ fighter slings on Spine1 (below the aiming chest); with the pack the gun stands upright on the pack's right side, without it lies across the back (values measured on his body)
@@ -889,7 +891,7 @@ const czBag = (ctx) => !!ctx.getObject(ctx.self.id + "/bag")?.visible;
 const backBone = (ctx) => (isCZ(ctx) ? "Spine1" : "Spine2");
 const backRot = (ctx) => (isCZ(ctx) ? (czBag(ctx) ? { yaw: 0, pitch: -60, roll: 0 } : { yaw: 0, pitch: 0, roll: 0 }) : bodyFor(ctx) === SPETSNAZ ? { yaw: 90, pitch: -40, roll: 0 } : BACK_GUN.rotation);
 const backPos = (ctx) => (isCZ(ctx) ? (czBag(ctx) ? { x: -0.35, y: -0.05, z: 0.14 } /* seen beside the vest, moved ~14 cm back onto the pack side */ : { x: 0, y: 0, z: 0 }) : bodyFor(ctx) === SPETSNAZ ? { x: 0, y: 0, z: -0.58 } : BACK_GUN.feetPosition); // creator 2026-11-30 «на спине тоже»: out over the backpack, muzzle above the shoulder (her pick, tried on the twin)
-const ORDER = ["m4", "ak74", "val", "bizon", "svd", "aps", "mp5", "saiga", "pm", "glock", "sniper", "pkm", "obrez", "ksvk"];
+const ORDER = ["m4", "ak74", "val", "bizon", "svd", "mk14", "aps", "mp5", "saiga", "pm", "glock", "sniper", "pkm", "obrez", "ksvk"];
 const SCOPED = (w) => w === "sniper" || w === "ksvk"; // the guns that look through glass (КСВК: creator's new guns, 2026-11-29)
 const REST = { gx: 0, gy: 0, gz: 0, yaw: 0, pitch: 0, roll: 0, hx: 0, hy: 0, hz: 0, mx: 0, my: 0, mz: 0, mr: 0, mp: 0, mv: true };
 function reloadPose(u, on, m, ctx) {
@@ -1326,7 +1328,7 @@ function tirShot(ctx, input) {
   ctx.emit("playSound", { clip: SND.impact, position: hit.position, volume: 0.35, pitch: 1.6 });
 }
 // ПРОБИТИЕ (creator's pick #20): how thick a wall each round goes through, m (her picks); the round keeps part of its punch
-const PEN = { pm: 0.08, glock: 0.08, aps: 0.1, mp5: 0.1, bizon: 0.1, obrez: 0.05, saiga: 0.06, val: 0.18, m4: 0.22, ak74: 0.25, pkm: 0.35, svd: 0.35, sniper: 0.45, ksvk: 0.6 };
+const PEN = { pm: 0.08, glock: 0.08, aps: 0.1, mp5: 0.1, bizon: 0.1, obrez: 0.05, saiga: 0.06, val: 0.18, m4: 0.22, ak74: 0.25, pkm: 0.35, svd: 0.35, mk14: 0.33, sniper: 0.45, ksvk: 0.6 };
 const SPARK = `fx
 pop spark burst=?low:8|16 life=.12..0.3 v=<%normal|0,1,0>*(2..5)+sdir()*3.5 size=.012..0.025 acc=grav()*.8 col=hdr(8,5,1.6)>hdr(3,1.2,.2) a=1>0 floor=bounce(.3) r=sprite(ember,add,velocity,.03)
 pop flash burst=1 life=.05 size=.14 col=hdr(9,7,3) a=1>0 r=sprite(soft-disc,add)`;
