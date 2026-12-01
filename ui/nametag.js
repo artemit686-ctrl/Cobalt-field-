@@ -43,7 +43,20 @@ const STYLE = `<style>
   @keyframes nametag-say { 0% { opacity: 0; transform: translate(-50%, 6px); } 4% { opacity: 1; transform: translate(-50%, 0); } 75% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, 0); } }
 </style>`;
 
+// РЕЙД (creator 2026-12-01 «скрытие ника игроков в рейдах, и чтоб было видны только товарищей»): in a CONFLICT ZONE raid a tag stands
+// only over a squad mate: your Spawn party, or a fighter matched into the same raid (one leader's raid.mm lists you both).
+const RAID_SET = new Set(["royale-solo", "cz-sever-solo", "cz-gavan-solo", "cz-nerpa-solo", "cz-chaes-solo"]);
+function mate(ctx, tag) {
+  if (tag.party || tag.agent) return true;
+  const ps = ctx.place?.players ?? [], me = ps.find((p) => p.isLocal);
+  if (!me) return false;
+  const has = (p, id) => Array.isArray(p?.state?.raid?.mm) && p.state.raid.mm.includes(id);
+  const them = ps.find((p) => p.id === tag.id);
+  if (has(me, tag.id) || has(them, me.id)) return true;
+  return ps.some((p) => has(p, me.id) && has(p, tag.id));
+}
 export default function (ctx, tag) {
+  if (RAID_SET.has(String(ctx.place?.mintedFrom ?? ctx.place?.id ?? "")) && !mate(ctx, tag)) return "";
   const states = [
     "named",
     "earshot",
