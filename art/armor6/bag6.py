@@ -58,7 +58,21 @@ dy = (back + .03) - float(np.percentile(V[:, 1], 12))  # the pack body, not its 
 # keep the pack's top under his shoulders/helmet: no higher than suit shoulder line
 G.data.transform(Matrix.Translation((0, dy, 0)))
 print("BAG shift cm", round(dy * 100, 1), "back", round(back, 3))
-G.vertex_groups.new(name="Spine2").add(list(range(len(G.data.vertices))), 1.0, "REPLACE")
+# the pack takes the suit back's own weights (trunk bones alone), so it bends with the back it rests on (creator 2026-12-01 «ты уверена что рюкзак прижат?»)
+SRC = max(sm, key=lambda o: len(o.data.vertices))
+for x in bpy.context.view_layer.objects: x.select_set(False)
+md = G.modifiers.new("dt", "DATA_TRANSFER"); md.object = SRC; md.use_vert_data = True; md.data_types_verts = {"VGROUP_WEIGHTS"}
+md.vert_mapping = "NEAREST"; md.layers_vgroup_select_src = "ALL"; md.layers_vgroup_select_dst = "NAME"
+G.select_set(True); bpy.context.view_layer.objects.active = G
+bpy.ops.object.datalayout_transfer(modifier="dt"); bpy.ops.object.modifier_apply(modifier="dt")
+trunk = ("Hips", "Spine", "Spine1", "Spine2", "Neck"); idx = {g.index: g.name for g in G.vertex_groups}
+for v in G.data.vertices:
+    ws = {idx[g.group]: g.weight for g in v.groups}; t = sum(w for n, w in ws.items() if n in trunk)
+    for n, w in ws.items():
+        if n not in trunk: G.vertex_groups[n].remove([v.index])
+        elif t > 0: G.vertex_groups[n].add([v.index], w / t, "REPLACE")
+    if t == 0: (G.vertex_groups.get("Spine2") or G.vertex_groups.new(name="Spine2")).add([v.index], 1.0, "REPLACE")
+print("BAG groups", [g.name for g in G.vertex_groups])
 G.parent = rig; G.matrix_parent_inverse = rig.matrix_world.inverted(); G.modifiers.new("skin", "ARMATURE").object = rig
 for x in bpy.context.view_layer.objects: x.select_set(False)
 G.select_set(True); rig.select_set(True); bpy.context.view_layer.objects.active = rig
@@ -69,6 +83,11 @@ w = bpy.data.worlds.new("w"); sc.world = w; w.use_nodes = True; w.node_tree.node
 for loc, e in (((2, -3, 3), 500), ((-2, 3, 2.5), 400), ((3, 2, 1.5), 200)):
     bpy.ops.object.light_add(type="AREA", location=loc); L = bpy.context.object; L.data.energy = e; L.data.size = 2
     L.rotation_euler = (Vector((0, 0, 1.2)) - Vector(loc)).to_track_quat("-Z", "Y").to_euler()
+pb = rig.pose.bones
+for b in ("Spine", "Spine1", "Spine2"):
+    pb[b].rotation_mode = "XYZ"; pb[b].rotation_euler = (__import__("math").radians(12), 0, 0)
+S2 = [o for o in sm]
+bpy.context.view_layer.update()
 for v, loc in (("back", (-1.0, 3.0, 1.4)), ("side", (3.6, .4, 1.3))):
     bpy.ops.object.camera_add(location=loc); c = bpy.context.object; c.data.lens = 42
     c.rotation_euler = (Vector((0, .3, 1.0)) - Vector(loc)).to_track_quat("-Z", "Y").to_euler(); sc.camera = c
