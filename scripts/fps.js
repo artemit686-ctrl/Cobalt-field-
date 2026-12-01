@@ -1628,7 +1628,8 @@ export function update(ctx, dt) {
       const model = bk ? (bk === "sniper" ? SNIPER_TP : bk === "ak74" ? AK_TP : LONG_TP[bk] ?? M4_MODEL) : null;
       if (!bk) { if (o) o.visible = false; }
       else if (o) { o.model = model; o.visible = true; if (o.attachment?.bone !== backBone(ctx)) o.attachment = { bone: backBone(ctx) }; o.rotation = backRot(ctx); o.feetPosition = backPos(ctx); }
-      else ctx.spawn("backgun", { parent: ctx.self.id, attachment: { bone: backBone(ctx) }, feetPosition: backPos(ctx), rotation: backRot(ctx), model, visibleInFirstPerson: false, castShadow: true, visibleRange: { max: 40 }, interpolation: null }); } }
+      else ctx.spawn("backgun", { parent: ctx.self.id, attachment: { bone: backBone(ctx) }, feetPosition: backPos(ctx), rotation: backRot(ctx), model, visibleInFirstPerson: false, castShadow: true, visibleRange: { max: 40 }, interpolation: null }); }
+    else if (!bk && now >= (m.backChk ?? 0)) { m.backChk = now + 1000; const o = ctx.getObject(ctx.self.id + "/backgun"); if (o && o.visible) o.visible = false; } } // creator 2026-12-01 «убери у меня за спиной ствол»: no slung rifle in the metro, whatever showed it again
   // the viewmodel, mine alone
   // a viewmodel from an older build (left hand baked into the gun) is replaced once
   const VM = 11 + ({ sniper: 100, ak74: 200, pm: 300, glock: 400, mp5: 500, saiga: 600, pkm: 700, obrez: 800, ksvk: 900 }[s.weapon] ?? 0) + "|" + skin, RF = RIFLES[s.weapon] ?? RIFLES.m4;
