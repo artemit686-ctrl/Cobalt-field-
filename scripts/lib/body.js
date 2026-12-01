@@ -9,4 +9,6 @@ export const bodyFor = (ctx) => KEEP.has(String(ctx.place.mintedFrom ?? ctx.plac
 export const CZ = "/cdn/value.787bb2935cd82fddb237e0b5f2c59a8615e71b85ea6f3263b9dcf621e73053fc.glb";
 const CZ_PLACES = new Set(["royale-hub", "royale-solo"]);
 export const isCZ = (ctx) => CZ_PLACES.has(String(ctx.place.mintedFrom ?? ctx.place.id ?? ""));
-export const playerBody = (ctx) => (isCZ(ctx) ? { id: CZ, forward: "+z" } : bodyFor(ctx));
+// МЕТРО (creator 2026-12-01: «надень на меня модель штурмовика в метро»): players in the lobby wear the heavy agent; lobby NPCs/bots keep bodyFor
+const inMetro = (ctx) => String(ctx.place.mintedFrom ?? ctx.place.id ?? "") === "lobby";
+export const playerBody = (ctx) => (isCZ(ctx) ? { id: CZ, forward: "+z" } : inMetro(ctx) ? HEAVY : bodyFor(ctx));
