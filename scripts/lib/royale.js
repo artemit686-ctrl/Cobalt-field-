@@ -212,7 +212,8 @@ export const raidValue = (bag) => (bag ?? []).reduce((a, t) => a + valueOf(t), 0
 
 function nearLoot(ctx) { // the nearest thing to search: a container or a fallen raider
   const f = ctx.self.feetPosition;
-  const c = ctx.query({ tags: ["mr-loot"], radius: R.lootReach }).find((o) => o.state?.kind !== "airdrop" || o.state?.landed); // a crate still under its parachute is out of reach
+  const c = ctx.query({ tags: ["mr-loot"], radius: R.lootReach }).find((o) => o.state?.kind !== "airdrop" || o.state?.landed)
+    ?? ctx.query({ tags: ["scorpion-wreck"], radius: 7 })[0]; // the boss's hull is 6 m long: its wreck searches from anywhere beside it // a crate still under its parachute is out of reach
   const b = ctx.query({ tags: ["bot"], radius: R.lootReach }).find((o) => o.state?.dead || (o.state?.hp ?? 1) <= 0);
   const pick = [c, b].filter(Boolean).sort((a, z) => Math.hypot(a.feetPosition.x - f.x, a.feetPosition.z - f.z) - Math.hypot(z.feetPosition.x - f.x, z.feetPosition.z - f.z))[0];
   if (!pick) return null;

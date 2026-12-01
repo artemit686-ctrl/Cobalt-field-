@@ -121,6 +121,6 @@ function die(ctx) {
   o.fx = { script: SMOLDER };
   animate(ctx, o.id, { "feetPosition.y": f.y - 0.45 }, { duration: 1.6, easing: "easeInQuad" });
   // the wreck to search: its own boss loot (royale.yml containers.scorpion), the tail and the golden ticket rolled in royale.js
-  ctx.spawn("scorpion-wreck", { tags: ["mr-loot", "scorpion-wreck"], feetPosition: { x: f.x, y: f.y, z: f.z }, state: { kind: "scorpion", name: "ОБЛОМКИ СКОРПИОНА" } });
+  ctx.spawn("scorpion-wreck", { tags: ["mr-loot", "scorpion-wreck"], feetPosition: { x: f.x, y: f.y, z: f.z }, state: { kind: "scorpion", reach: 7, name: "ОБЛОМКИ СКОРПИОНА" } });
   ctx.place.state.boss = { ...(ctx.place.state.boss ?? {}), dead: true, by: st.lastBy?.name ?? null, byId: st.lastBy?.id ?? null, at: ctx.now() };
 }
