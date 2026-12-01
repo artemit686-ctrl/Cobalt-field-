@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "basedOnSpecVersion": 1441,
-  "updatedAt": "2026-12-01T13:31:02.604Z",
+  "basedOnSpecVersion": 1445,
+  "updatedAt": "2026-12-01T13:37:24.752Z",
   "summary": "Cobalt Field is a first-person team shooter built around a shared metro lobby, shared combat maps, solo bot arenas, a firing range, and party-shared CONFLICT ZONE raids. scripts/fps.js owns combat and player routing, scripts/referee.js and scripts/bots.js run matches, and scripts/lib/royale.js coordinates raid state and matchmaking.",
   "scriptPaths": [],
   "places": [
@@ -45,8 +45,8 @@
     "scripts/gen/hub-quarters.js, hub-trophies.js, sever-props.js and zone building generators export geometry/collider; templates/mr-loot.js exports crate, cabinet, medbox, weaponbox and safe."
   ],
   "ownership": [
-    "scripts/fps.js - player combat, weapons/ammo, movement/actions, travel and progression; owns holstered/swap timing, /backgun, gear visibility, shot resolution and local self.model except when s.benchModel is set; applies hub gun/bone presentation.",
-    "scripts/lib/body.js - canonical model identifiers and avatar selection: playerBody uses HEAVY in lobby, CZ in Royale hub/raid, otherwise bodyFor; bots use bodyFor.",
+    "scripts/fps.js - player combat, weapons/ammo, movement/actions, travel and progression; owns holstered/swap timing, /backgun, gear visibility, shot resolution, local self.model except when s.benchModel is set, and local CONFLICT ZONE soundtrack playback.",
+    "scripts/lib/body.js - canonical model identifiers and avatar selection: playerBody uses HEAVY in lobby, CZ in Royale hub/raid and all cz-* places, otherwise bodyFor; bots use bodyFor.",
     "scripts/lib/royale.js - player.state.mr account, player.state.raid run/loadout/backpack/exit progress, mrSearch/mrPeers matchmaking and mrJoin handoff; coordinates zone selection, transitions, squad slots, searches and completion.",
     "scripts/referee.js - place.state match/round phase, teams, bot seats, bomb, feed and match flow; in Royale mode red bot seats use zone-configured raider posts.",
     "scripts/bots.js - bot tactical memory and decisions; spawns match bots using bodyFor(ctx), retaining SPETSNAZ for lobby and raid bots.",
@@ -55,7 +55,7 @@
     "scripts/player.js - player.state.pad button layout and player.state.hud window offsets/scales; owns player.js session movement intent/autorun latch; ui.js owns editor interaction and rendering."
   ],
   "flows": [
-    "world.config.yaml defaultPlace lobby and templates/player.js → fps.js onSpawn/update: players arrive in metro; fps routes lobby, hub and arenas; arrival.js handles place arrival/leave.",
+    "world.config.yaml defaultPlace lobby and templates/player.js → fps.js onSpawn/update: players arrive in metro; fps routes lobby, hub and arenas; arrival.js handles place arrival/leave; fps update spawns local soundtrack in CONFLICT ZONE hub/raid.",
     "world.config.yaml actions/axes → player scripts and scripts/ui.js → fps.js onInput: movement, combat, menus, touch, bench and contextual actions; prone toggles player.state.prone subject to pose/movement restrictions.",
     "places/lobby/sim.js reads maps.yml/modes.yml and boards riders on trains; place.state.trains and board → fps.js/UI choose and route riders to solo/shared arena places.",
     "scripts/ui.js metro board actions write player.state.sel; go → fps.js goFight resolves map/mode and crosses to range-solo or selected combat place.",
@@ -66,7 +66,7 @@
     "royale.js mrTick scans ctx.world.players for hub searchers with mrAuto on in same zone; mrPeers feeds search UI, earliest searcher leads, and leader opens raid copy after 4 s with peers or 12 s alone (auto).",
     "leader goRaid stores follower ids in raid.mm and crosses to a zone copy; raid entry emits player.state.mrJoin with place/index; followers consume it and join the same copy.",
     "royale-hub mrHub receives lobby entries via scripts/ui.js from ctx.world.players; call emits partyAdd and records mrAsked timestamps, filtered after 10 seconds.",
-    "royale-ui zone selection writes player.state.mrZone through royale.js; ZONES maps blockade/sever/gavan/nerpa to zone yml/place; match.js uses zone raider posts for bot seats; raid completion writes player progress."
+    "royale-ui zone selection writes player.state.mrZone through royale.js; ZONES maps blockade/sever/gavan/nerpa to zone yml/place; match.js uses zone raider posts for bot seats; referee radio retains subtitle state but emits no voice, and Royale raid-entry voice is muted."
   ],
   "behaviorFamilies": [
     "scripts/lib/anims.js and scripts/humanoid-locomotion.js - authored idle, directional walk/run, sprint, crouch-walk, turn-step and prone/crawl clips; locomotion selects by speed, direction, crouch, turn and model hip offset.",
@@ -76,7 +76,7 @@
     "scripts/fps.js - Basic Shooter Pack/SP2 combat plus Pack 3 clips drive player combat stance; CZ aim distributes look pitch through Spine/Spine1/Spine2 and neck, with crouch/prone, hurt and fire overlays.",
     "scripts/fps.js and scripts/bots.js - Pack 3 prone crawl/reload and pistol idle/run/back/strafe/jump; pistol-equipped fighters use pistol locomotion; fps uses calm rifle rest after 2 s idle, un-aimed and unscoped.",
     "scripts/fps.js and scripts/lib/hold.js - one weapon-id family maps standard and CONFLICT ZONE guns to first-person rigs, third-person placements and skins; hub low-ready uses shared HUB_GUN placement and reaches for both hands.",
-    "scripts/lib/fx.js and scripts/fps.js - shared combat effect programs serve shots and impacts; TRACER is a short glowing streak (~1.3 m), not a long beam."
+    "scripts/lib/fx.js and scripts/fps.js - shared combat effect programs serve shots and impacts; TRACER is a short glowing streak (~1.3 m), not a long beam; autorun badge uses a static glow while its arm countdown fills."
   ],
   "probableOrphans": [
     "scripts/twin-demo.js - no template, place config, sim or placed entity reference found; demo callbacks are not connected in the tree.",
@@ -92,7 +92,8 @@
     "Weapon ids remain m4 and ksvk despite displayed names M4A4 and АВП; shop.yml, extras.js WNAME, HUD labels, model tables in fps.js and hold.js must agree; player M4 grip is reapplied on weapon/swap/holster changes.",
     "fps.js hub gun reads HUB_GUN placement from scripts/lib/hold.js and reaches both RightHand and LeftHand; preserve the corresponding rig hand targets when changing the bunker stance.",
     "CONFLICT ZONE map ids in maps.yml, ZONES.map and each zone yml place must agree; inserts/exits/raider posts are world coordinates that must remain walkable on matching terrain and scene layout.",
-    "Autorun latch is scripts/player.js session state, while autoArm/autoRun are player.state UI signals; it is touch-only, suppressed in lobby/hub, and cancels on combat actions or renewed stick movement."
+    "Autorun latch is scripts/player.js session state, while autoArm/autoRun are player.state UI signals; it is touch-only, suppressed in lobby/hub, and cancels on combat actions or renewed stick movement.",
+    "fps.js plays world.assets/e5/...mp3 on the Music bus as local non-spatial loop: gain 0.5 in royale-hub, 0.18 in raid, destroyed elsewhere; avoid duplicating playback when adjusting place ambience."
   ],
-  "basedOnManifest": "af2eede99ab8f0989879fc641e3670b49832a821a5b2d8c8d959ccc8630c6b0d"
+  "basedOnManifest": "292e4018b0fbb0e16dfaf8fc6d55a62f086e984a24ad0f51a631705c77a1d7d2"
 }
