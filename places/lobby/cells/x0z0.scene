@@ -21,7 +21,7 @@ duty-woman:
 lobby-0:
   feetPosition: {x: 0, y: -1.2, z: 0}
   id: lobby-0
-  material: {color: oklch(0.38 0.02 30), metalness: 0.1, repeat: [0.5, 0.5], roughness: 0.4, texture: cdn/texture-cracked-stained-concrete-floor.png, wrap: repeat}
+  material: {color: oklch(0.38 0.02 30), metalness: 0.1, repeat: [0.5, 0.5], roughness: 0.4, texture: cdn/texture-wet-cracked-dark-concrete-floor-grime-oil-stains-debris.png, wrap: repeat}
   physics: static
   primitive: {depth: 10, height: 1.2, kind: box, width: 64}
   rotation: {w: 1, x: 0, y: -5.551115123125783e-17, z: 0}
@@ -32,59 +32,59 @@ lobby-1:
   physics: none
   primitive: {depth: 0.35, height: 0.02, kind: box, width: 64}
 lobby-109:
-  feetPosition: {x: 0, y: -1.5, z: 10.4}
+  feetPosition: {x: 0, y: -1.5, z: 12.4}
   id: lobby-109
-  material: {color: oklch(0.42 0.08 250), repeat: [0.5, 0.5], roughness: 0.5, texture: cdn/texture-dirty-cracked-white-subway-wall-tiles.png, wrap: repeat}
+  material: {color: oklch(0.3 0.04 240), repeat: [0.5, 0.5], roughness: 0.5, texture: cdn/texture-abandoned-subway-wall-tiles-missing-tiles-black-mold-rust-water-streaks.png, wrap: repeat}
   physics: static
   primitive: {depth: 0.4, height: 2.6, kind: box, width: 64}
 lobby-110:
-  feetPosition: {x: 0, y: 1.1, z: 10.4}
+  feetPosition: {x: 0, y: 1.1, z: 12.4}
   id: lobby-110
-  material: {color: oklch(0.62 0.03 200), repeat: [0.5, 0.5], roughness: 0.55, texture: cdn/texture-dirty-cracked-white-subway-wall-tiles.png, wrap: repeat}
+  material: {color: oklch(0.46 0.02 190), repeat: [0.5, 0.5], roughness: 0.55, texture: cdn/texture-abandoned-subway-wall-tiles-missing-tiles-black-mold-rust-water-streaks.png, wrap: repeat}
   physics: static
-  primitive: {depth: 0.4, height: 5.4, kind: box, width: 64}
+  primitive: {depth: 0.4, height: 8.6, kind: box, width: 64}
 lobby-111:
   feetPosition: {x: -30.8, y: -1.2, z: 5.25}
   id: lobby-111
-  material: {color: oklch(0.5 0.01 80), repeat: [0.3, 0.3], roughness: 0.92, texture: cdn/texture-cracked-stained-concrete-floor.png, wrap: repeat}
+  material: {color: oklch(0.5 0.01 80), repeat: [0.3, 0.3], roughness: 0.92, texture: cdn/texture-wet-cracked-dark-concrete-floor-grime-oil-stains-debris.png, wrap: repeat}
   physics: static
   primitive: {depth: 0.5, height: 0.8999999999999999, kind: box, width: 1.6}
 lobby-112:
   feetPosition: {x: -30.8, y: -1.2, z: 5.75}
   id: lobby-112
-  material: {color: oklch(0.5 0.01 80), repeat: [0.3, 0.3], roughness: 0.92, texture: cdn/texture-cracked-stained-concrete-floor.png, wrap: repeat}
+  material: {color: oklch(0.5 0.01 80), repeat: [0.3, 0.3], roughness: 0.92, texture: cdn/texture-wet-cracked-dark-concrete-floor-grime-oil-stains-debris.png, wrap: repeat}
   physics: static
   primitive: {depth: 0.5, height: 0.6, kind: box, width: 1.6}
 lobby-113:
   feetPosition: {x: -30.8, y: -1.2, z: 6.25}
   id: lobby-113
-  material: {color: oklch(0.5 0.01 80), repeat: [0.3, 0.3], roughness: 0.92, texture: cdn/texture-cracked-stained-concrete-floor.png, wrap: repeat}
+  material: {color: oklch(0.5 0.01 80), repeat: [0.3, 0.3], roughness: 0.92, texture: cdn/texture-wet-cracked-dark-concrete-floor-grime-oil-stains-debris.png, wrap: repeat}
   physics: static
   primitive: {depth: 0.5, height: 0.30000000000000004, kind: box, width: 1.6}
 lobby-114:
   feetPosition: {x: 30.8, y: -1.2, z: 5.25}
   id: lobby-114
-  material: {color: oklch(0.5 0.01 80), repeat: [0.3, 0.3], roughness: 0.92, texture: cdn/texture-cracked-stained-concrete-floor.png, wrap: repeat}
+  material: {color: oklch(0.5 0.01 80), repeat: [0.3, 0.3], roughness: 0.92, texture: cdn/texture-wet-cracked-dark-concrete-floor-grime-oil-stains-debris.png, wrap: repeat}
   physics: static
   primitive: {depth: 0.5, height: 0.8999999999999999, kind: box, width: 1.6}
 lobby-115:
   feetPosition: {x: 30.8, y: -1.2, z: 5.75}
   id: lobby-115
-  material: {color: oklch(0.5 0.01 80), repeat: [0.3, 0.3], roughness: 0.92, texture: cdn/texture-cracked-stained-concrete-floor.png, wrap: repeat}
+  material: {color: oklch(0.5 0.01 80), repeat: [0.3, 0.3], roughness: 0.92, texture: cdn/texture-wet-cracked-dark-concrete-floor-grime-oil-stains-debris.png, wrap: repeat}
   physics: static
   primitive: {depth: 0.5, height: 0.6, kind: box, width: 1.6}
 lobby-116:
   feetPosition: {x: 30.8, y: -1.2, z: 6.25}
   id: lobby-116
-  material: {color: oklch(0.5 0.01 80), repeat: [0.3, 0.3], roughness: 0.92, texture: cdn/texture-cracked-stained-concrete-floor.png, wrap: repeat}
+  material: {color: oklch(0.5 0.01 80), repeat: [0.3, 0.3], roughness: 0.92, texture: cdn/texture-wet-cracked-dark-concrete-floor-grime-oil-stains-debris.png, wrap: repeat}
   physics: static
   primitive: {depth: 0.5, height: 0.30000000000000004, kind: box, width: 1.6}
 lobby-117:
   feetPosition: {x: -32.2, y: -1.5, z: 0}
   id: lobby-117
-  material: {color: oklch(0.62 0.03 200), repeat: [0.5, 0.5], roughness: 0.55, texture: cdn/texture-dirty-cracked-white-subway-wall-tiles.png, wrap: repeat}
+  material: {color: oklch(0.46 0.02 190), repeat: [0.5, 0.5], roughness: 0.55, texture: cdn/texture-abandoned-subway-wall-tiles-missing-tiles-black-mold-rust-water-streaks.png, wrap: repeat}
   physics: static
-  primitive: {depth: 10, height: 8, kind: box, width: 0.4}
+  primitive: {depth: 10, height: 11.2, kind: box, width: 0.4}
 lobby-118:
   feetPosition: {x: -32.25, y: -1.2, z: -7.6}
   id: lobby-118
@@ -94,9 +94,9 @@ lobby-118:
 lobby-119:
   feetPosition: {x: -32.2, y: 3.2, z: -7.6}
   id: lobby-119
-  material: {color: oklch(0.62 0.03 200), repeat: [0.5, 0.5], roughness: 0.55, texture: cdn/texture-dirty-cracked-white-subway-wall-tiles.png, wrap: repeat}
+  material: {color: oklch(0.46 0.02 190), repeat: [0.5, 0.5], roughness: 0.55, texture: cdn/texture-abandoned-subway-wall-tiles-missing-tiles-black-mold-rust-water-streaks.png, wrap: repeat}
   physics: static
-  primitive: {depth: 5.6, height: 3.3, kind: box, width: 0.4}
+  primitive: {depth: 5.6, height: 6.5, kind: box, width: 0.4}
 lobby-120:
   feetPosition: {x: -32.25, y: -1.2, z: 7.6}
   id: lobby-120
@@ -106,15 +106,15 @@ lobby-120:
 lobby-121:
   feetPosition: {x: -32.2, y: 3.2, z: 7.6}
   id: lobby-121
-  material: {color: oklch(0.62 0.03 200), repeat: [0.5, 0.5], roughness: 0.55, texture: cdn/texture-dirty-cracked-white-subway-wall-tiles.png, wrap: repeat}
+  material: {color: oklch(0.46 0.02 190), repeat: [0.5, 0.5], roughness: 0.55, texture: cdn/texture-abandoned-subway-wall-tiles-missing-tiles-black-mold-rust-water-streaks.png, wrap: repeat}
   physics: static
-  primitive: {depth: 5.6, height: 3.3, kind: box, width: 0.4}
+  primitive: {depth: 5.6, height: 6.5, kind: box, width: 0.4}
 lobby-122:
   feetPosition: {x: 32.2, y: -1.5, z: 0}
   id: lobby-122
-  material: {color: oklch(0.62 0.03 200), repeat: [0.5, 0.5], roughness: 0.55, texture: cdn/texture-dirty-cracked-white-subway-wall-tiles.png, wrap: repeat}
+  material: {color: oklch(0.46 0.02 190), repeat: [0.5, 0.5], roughness: 0.55, texture: cdn/texture-abandoned-subway-wall-tiles-missing-tiles-black-mold-rust-water-streaks.png, wrap: repeat}
   physics: static
-  primitive: {depth: 10, height: 8, kind: box, width: 0.4}
+  primitive: {depth: 10, height: 11.2, kind: box, width: 0.4}
 lobby-123:
   feetPosition: {x: 32.25, y: -1.2, z: -7.6}
   id: lobby-123
@@ -124,9 +124,9 @@ lobby-123:
 lobby-124:
   feetPosition: {x: 32.2, y: 3.2, z: -7.6}
   id: lobby-124
-  material: {color: oklch(0.62 0.03 200), repeat: [0.5, 0.5], roughness: 0.55, texture: cdn/texture-dirty-cracked-white-subway-wall-tiles.png, wrap: repeat}
+  material: {color: oklch(0.46 0.02 190), repeat: [0.5, 0.5], roughness: 0.55, texture: cdn/texture-abandoned-subway-wall-tiles-missing-tiles-black-mold-rust-water-streaks.png, wrap: repeat}
   physics: static
-  primitive: {depth: 5.6, height: 3.3, kind: box, width: 0.4}
+  primitive: {depth: 5.6, height: 6.5, kind: box, width: 0.4}
 lobby-125:
   feetPosition: {x: 32.25, y: -1.2, z: 7.6}
   id: lobby-125
@@ -136,19 +136,19 @@ lobby-125:
 lobby-126:
   feetPosition: {x: 32.2, y: 3.2, z: 7.6}
   id: lobby-126
-  material: {color: oklch(0.62 0.03 200), repeat: [0.5, 0.5], roughness: 0.55, texture: cdn/texture-dirty-cracked-white-subway-wall-tiles.png, wrap: repeat}
+  material: {color: oklch(0.46 0.02 190), repeat: [0.5, 0.5], roughness: 0.55, texture: cdn/texture-abandoned-subway-wall-tiles-missing-tiles-black-mold-rust-water-streaks.png, wrap: repeat}
   physics: static
-  primitive: {depth: 5.6, height: 3.3, kind: box, width: 0.4}
+  primitive: {depth: 5.6, height: 6.5, kind: box, width: 0.4}
 lobby-127:
-  feetPosition: {x: 0, y: 6.4, z: 0}
+  feetPosition: {x: 0, y: 9.6, z: 0}
   id: lobby-127
-  material: {color: oklch(0.42 0.01 80), repeat: [0.3, 0.3], roughness: 0.92, texture: cdn/texture-cracked-stained-concrete-floor.png, wrap: repeat}
+  material: {color: oklch(0.3 0.01 80), repeat: [0.3, 0.3], roughness: 0.92, texture: cdn/texture-wet-cracked-dark-concrete-floor-grime-oil-stains-debris.png, wrap: repeat}
   physics: static
-  primitive: {depth: 21.2, height: 0.5, kind: box, width: 65}
+  primitive: {depth: 25.4, height: 0.5, kind: box, width: 65}
 lobby-128:
-  feetPosition: {x: 0, y: 5.6, z: 0}
+  feetPosition: {x: 0, y: 8.8, z: 0}
   id: lobby-128
-  material: {color: oklch(0.55 0.01 80), repeat: [0.3, 0.3], roughness: 0.92, texture: cdn/texture-cracked-stained-concrete-floor.png, wrap: repeat}
+  material: {color: oklch(0.36 0.01 80), repeat: [0.3, 0.3], roughness: 0.92, texture: cdn/texture-wet-cracked-dark-concrete-floor-grime-oil-stains-debris.png, wrap: repeat}
   physics: none
   primitive: {depth: 6.5, height: 0.8, kind: box, width: 64}
 lobby-216:
@@ -159,22 +159,22 @@ lobby-216:
   primitive: {depth: 0.45, height: 0.01, kind: box, width: 0.6}
   rotation: {yaw: 20}
 lobby-217:
-  feetPosition: {x: -18, y: 3.2, z: -10.18}
+  feetPosition: {x: -18, y: 4.4, z: -12.18}
   id: lobby-217
   rotation: {yaw: 0}
   vector: "<svg viewBox='0 0 400 70' width='7m'><rect x='0' y='0' width='400' height='70' rx='6' fill='#0d2a6b'/><rect x='6' y='6' width='388' height='58' rx='4' fill='none' stroke='#e8eef8' stroke-width='2'/><text x='200' y='47' font-family='sans-serif' font-size='34' font-weight='700' fill='#f3f6fb' text-anchor='middle' letter-spacing='4'>КОБАЛЬТОВАЯ</text></svg>"
 lobby-218:
-  feetPosition: {x: 14, y: 3.2, z: -10.18}
+  feetPosition: {x: 14, y: 4.4, z: -12.18}
   id: lobby-218
   rotation: {yaw: 0}
   vector: "<svg viewBox='0 0 400 70' width='7m'><rect x='0' y='0' width='400' height='70' rx='6' fill='#0d2a6b'/><rect x='6' y='6' width='388' height='58' rx='4' fill='none' stroke='#e8eef8' stroke-width='2'/><text x='200' y='47' font-family='sans-serif' font-size='34' font-weight='700' fill='#f3f6fb' text-anchor='middle' letter-spacing='4'>КОБАЛЬТОВАЯ</text></svg>"
 lobby-219:
-  feetPosition: {x: -18, y: 3.2, z: 10.18}
+  feetPosition: {x: -18, y: 4.4, z: 12.18}
   id: lobby-219
   rotation: {yaw: 180}
   vector: "<svg viewBox='0 0 400 70' width='7m'><rect x='0' y='0' width='400' height='70' rx='6' fill='#0d2a6b'/><rect x='6' y='6' width='388' height='58' rx='4' fill='none' stroke='#e8eef8' stroke-width='2'/><text x='200' y='47' font-family='sans-serif' font-size='34' font-weight='700' fill='#f3f6fb' text-anchor='middle' letter-spacing='4'>КОБАЛЬТОВАЯ</text></svg>"
 lobby-220:
-  feetPosition: {x: 14, y: 3.2, z: 10.18}
+  feetPosition: {x: 14, y: 4.4, z: 12.18}
   id: lobby-220
   rotation: {yaw: 180}
   vector: "<svg viewBox='0 0 400 70' width='7m'><rect x='0' y='0' width='400' height='70' rx='6' fill='#0d2a6b'/><rect x='6' y='6' width='388' height='58' rx='4' fill='none' stroke='#e8eef8' stroke-width='2'/><text x='200' y='47' font-family='sans-serif' font-size='34' font-weight='700' fill='#f3f6fb' text-anchor='middle' letter-spacing='4'>КОБАЛЬТОВАЯ</text></svg>"
@@ -189,51 +189,51 @@ lobby-236:
   feetPosition: {x: 0, y: 2, z: 0}
   id: lobby-236
 lobby-51:
-  feetPosition: {x: 0, y: -1.5, z: -10.4}
+  feetPosition: {x: 0, y: -1.5, z: -12.4}
   id: lobby-51
-  material: {color: oklch(0.42 0.08 250), repeat: [0.5, 0.5], roughness: 0.5, texture: cdn/texture-dirty-cracked-white-subway-wall-tiles.png, wrap: repeat}
+  material: {color: oklch(0.3 0.04 240), repeat: [0.5, 0.5], roughness: 0.5, texture: cdn/texture-abandoned-subway-wall-tiles-missing-tiles-black-mold-rust-water-streaks.png, wrap: repeat}
   physics: static
   primitive: {depth: 0.4, height: 2.6, kind: box, width: 64}
 lobby-52:
-  feetPosition: {x: 0, y: 1.1, z: -10.4}
+  feetPosition: {x: 0, y: 1.1, z: -12.4}
   id: lobby-52
-  material: {color: oklch(0.62 0.03 200), repeat: [0.5, 0.5], roughness: 0.55, texture: cdn/texture-dirty-cracked-white-subway-wall-tiles.png, wrap: repeat}
+  material: {color: oklch(0.46 0.02 190), repeat: [0.5, 0.5], roughness: 0.55, texture: cdn/texture-abandoned-subway-wall-tiles-missing-tiles-black-mold-rust-water-streaks.png, wrap: repeat}
   physics: static
-  primitive: {depth: 0.4, height: 5.4, kind: box, width: 64}
+  primitive: {depth: 0.4, height: 8.6, kind: box, width: 64}
 lobby-53:
   feetPosition: {x: -30.8, y: -1.2, z: -5.25}
   id: lobby-53
-  material: {color: oklch(0.5 0.01 80), repeat: [0.3, 0.3], roughness: 0.92, texture: cdn/texture-cracked-stained-concrete-floor.png, wrap: repeat}
+  material: {color: oklch(0.5 0.01 80), repeat: [0.3, 0.3], roughness: 0.92, texture: cdn/texture-wet-cracked-dark-concrete-floor-grime-oil-stains-debris.png, wrap: repeat}
   physics: static
   primitive: {depth: 0.5, height: 0.8999999999999999, kind: box, width: 1.6}
 lobby-54:
   feetPosition: {x: -30.8, y: -1.2, z: -5.75}
   id: lobby-54
-  material: {color: oklch(0.5 0.01 80), repeat: [0.3, 0.3], roughness: 0.92, texture: cdn/texture-cracked-stained-concrete-floor.png, wrap: repeat}
+  material: {color: oklch(0.5 0.01 80), repeat: [0.3, 0.3], roughness: 0.92, texture: cdn/texture-wet-cracked-dark-concrete-floor-grime-oil-stains-debris.png, wrap: repeat}
   physics: static
   primitive: {depth: 0.5, height: 0.6, kind: box, width: 1.6}
 lobby-55:
   feetPosition: {x: -30.8, y: -1.2, z: -6.25}
   id: lobby-55
-  material: {color: oklch(0.5 0.01 80), repeat: [0.3, 0.3], roughness: 0.92, texture: cdn/texture-cracked-stained-concrete-floor.png, wrap: repeat}
+  material: {color: oklch(0.5 0.01 80), repeat: [0.3, 0.3], roughness: 0.92, texture: cdn/texture-wet-cracked-dark-concrete-floor-grime-oil-stains-debris.png, wrap: repeat}
   physics: static
   primitive: {depth: 0.5, height: 0.30000000000000004, kind: box, width: 1.6}
 lobby-56:
   feetPosition: {x: 30.8, y: -1.2, z: -5.25}
   id: lobby-56
-  material: {color: oklch(0.5 0.01 80), repeat: [0.3, 0.3], roughness: 0.92, texture: cdn/texture-cracked-stained-concrete-floor.png, wrap: repeat}
+  material: {color: oklch(0.5 0.01 80), repeat: [0.3, 0.3], roughness: 0.92, texture: cdn/texture-wet-cracked-dark-concrete-floor-grime-oil-stains-debris.png, wrap: repeat}
   physics: static
   primitive: {depth: 0.5, height: 0.8999999999999999, kind: box, width: 1.6}
 lobby-57:
   feetPosition: {x: 30.8, y: -1.2, z: -5.75}
   id: lobby-57
-  material: {color: oklch(0.5 0.01 80), repeat: [0.3, 0.3], roughness: 0.92, texture: cdn/texture-cracked-stained-concrete-floor.png, wrap: repeat}
+  material: {color: oklch(0.5 0.01 80), repeat: [0.3, 0.3], roughness: 0.92, texture: cdn/texture-wet-cracked-dark-concrete-floor-grime-oil-stains-debris.png, wrap: repeat}
   physics: static
   primitive: {depth: 0.5, height: 0.6, kind: box, width: 1.6}
 lobby-58:
   feetPosition: {x: 30.8, y: -1.2, z: -6.25}
   id: lobby-58
-  material: {color: oklch(0.5 0.01 80), repeat: [0.3, 0.3], roughness: 0.92, texture: cdn/texture-cracked-stained-concrete-floor.png, wrap: repeat}
+  material: {color: oklch(0.5 0.01 80), repeat: [0.3, 0.3], roughness: 0.92, texture: cdn/texture-wet-cracked-dark-concrete-floor-grime-oil-stains-debris.png, wrap: repeat}
   physics: static
   primitive: {depth: 0.5, height: 0.30000000000000004, kind: box, width: 1.6}
 lobby-59:
@@ -251,21 +251,21 @@ lobby-board:
   primitive: {depth: 1.0322931611618666, height: 0.06, kind: box, width: 1.9}
   rotation: {yaw: -90}
 lobby-lamp--20:
-  feetPosition: {x: -20, y: 4.6, z: 0}
+  feetPosition: {x: -20, y: 7.4, z: 0}
   id: lobby-lamp--20
-  light: {color: "#ffe2b8", distance: 15, intensity: 6, kind: point}
+  light: {color: "#ffe2b8", distance: 22, intensity: 11, kind: point}
 lobby-lamp--4:
-  feetPosition: {x: -4, y: 4.6, z: 0}
+  feetPosition: {x: -4, y: 7.4, z: 0}
   id: lobby-lamp--4
-  light: {color: "#ffe2b8", distance: 15, intensity: 6, kind: point}
+  light: {color: "#ffe2b8", distance: 22, intensity: 11, kind: point}
 lobby-lamp-12:
-  feetPosition: {x: 12, y: 4.6, z: 0}
+  feetPosition: {x: 12, y: 7.4, z: 0}
   id: lobby-lamp-12
-  light: {color: "#ffe2b8", distance: 15, intensity: 6, kind: point}
+  light: {color: "#ffe2b8", distance: 22, intensity: 11, kind: point}
 lobby-lamp-28:
-  feetPosition: {x: 28, y: 4.6, z: 0}
+  feetPosition: {x: 28, y: 7.4, z: 0}
   id: lobby-lamp-28
-  light: {color: "#ffe2b8", distance: 15, intensity: 6, kind: point}
+  light: {color: "#ffe2b8", distance: 22, intensity: 11, kind: point}
 metro-bench-22:
   castShadow: false
   feetPosition: {x: -22, y: 0, z: 0}
@@ -313,98 +313,98 @@ metro-column-10:
   feetPosition: {x: -18, y: 0, z: -3.2}
   id: metro-column-10
   physics: static
-  primitive: {kind: scripted, params: {kind: column}, script: scripts/gen/metro-kit.js}
+  primitive: {kind: scripted, params: {h: 9.6, kind: column}, script: scripts/gen/metro-kit.js}
   tags: [metro-kit]
 metro-column-11:
   castShadow: true
   feetPosition: {x: -18, y: 0, z: 3.2}
   id: metro-column-11
   physics: static
-  primitive: {kind: scripted, params: {kind: column}, script: scripts/gen/metro-kit.js}
+  primitive: {kind: scripted, params: {h: 9.6, kind: column}, script: scripts/gen/metro-kit.js}
   tags: [metro-kit]
 metro-column-12:
   castShadow: true
   feetPosition: {x: -10, y: 0, z: -3.2}
   id: metro-column-12
   physics: static
-  primitive: {kind: scripted, params: {kind: column}, script: scripts/gen/metro-kit.js}
+  primitive: {kind: scripted, params: {h: 9.6, kind: column}, script: scripts/gen/metro-kit.js}
   tags: [metro-kit]
 metro-column-13:
   castShadow: true
   feetPosition: {x: -10, y: 0, z: 3.2}
   id: metro-column-13
   physics: static
-  primitive: {kind: scripted, params: {kind: column}, script: scripts/gen/metro-kit.js}
+  primitive: {kind: scripted, params: {h: 9.6, kind: column}, script: scripts/gen/metro-kit.js}
   tags: [metro-kit]
 metro-column-14:
   castShadow: true
   feetPosition: {x: -2, y: 0, z: -3.2}
   id: metro-column-14
   physics: static
-  primitive: {kind: scripted, params: {kind: column}, script: scripts/gen/metro-kit.js}
+  primitive: {kind: scripted, params: {h: 9.6, kind: column}, script: scripts/gen/metro-kit.js}
   tags: [metro-kit]
 metro-column-15:
   castShadow: true
   feetPosition: {x: -2, y: 0, z: 3.2}
   id: metro-column-15
   physics: static
-  primitive: {kind: scripted, params: {kind: column}, script: scripts/gen/metro-kit.js}
+  primitive: {kind: scripted, params: {h: 9.6, kind: column}, script: scripts/gen/metro-kit.js}
   tags: [metro-kit]
 metro-column-16:
   castShadow: true
   feetPosition: {x: 6, y: 0, z: -3.2}
   id: metro-column-16
   physics: static
-  primitive: {kind: scripted, params: {kind: column}, script: scripts/gen/metro-kit.js}
+  primitive: {kind: scripted, params: {h: 9.6, kind: column}, script: scripts/gen/metro-kit.js}
   tags: [metro-kit]
 metro-column-17:
   castShadow: true
   feetPosition: {x: 6, y: 0, z: 3.2}
   id: metro-column-17
   physics: static
-  primitive: {kind: scripted, params: {kind: column}, script: scripts/gen/metro-kit.js}
+  primitive: {kind: scripted, params: {h: 9.6, kind: column}, script: scripts/gen/metro-kit.js}
   tags: [metro-kit]
 metro-column-18:
   castShadow: true
   feetPosition: {x: 14, y: 0, z: -3.2}
   id: metro-column-18
   physics: static
-  primitive: {kind: scripted, params: {kind: column}, script: scripts/gen/metro-kit.js}
+  primitive: {kind: scripted, params: {h: 9.6, kind: column}, script: scripts/gen/metro-kit.js}
   tags: [metro-kit]
 metro-column-19:
   castShadow: true
   feetPosition: {x: 14, y: 0, z: 3.2}
   id: metro-column-19
   physics: static
-  primitive: {kind: scripted, params: {kind: column}, script: scripts/gen/metro-kit.js}
+  primitive: {kind: scripted, params: {h: 9.6, kind: column}, script: scripts/gen/metro-kit.js}
   tags: [metro-kit]
 metro-column-20:
   castShadow: true
   feetPosition: {x: 22, y: 0, z: -3.2}
   id: metro-column-20
   physics: static
-  primitive: {kind: scripted, params: {kind: column}, script: scripts/gen/metro-kit.js}
+  primitive: {kind: scripted, params: {h: 9.6, kind: column}, script: scripts/gen/metro-kit.js}
   tags: [metro-kit]
 metro-column-21:
   castShadow: true
   feetPosition: {x: 22, y: 0, z: 3.2}
   id: metro-column-21
   physics: static
-  primitive: {kind: scripted, params: {kind: column}, script: scripts/gen/metro-kit.js}
+  primitive: {kind: scripted, params: {h: 9.6, kind: column}, script: scripts/gen/metro-kit.js}
   tags: [metro-kit]
 metro-column-8:
   castShadow: true
   feetPosition: {x: -26, y: 0, z: -3.2}
   id: metro-column-8
   physics: static
-  primitive: {kind: scripted, params: {kind: column}, script: scripts/gen/metro-kit.js}
+  primitive: {kind: scripted, params: {h: 9.6, kind: column}, script: scripts/gen/metro-kit.js}
   tags: [metro-kit]
 metro-column-9:
   castShadow: true
   feetPosition: {x: -26, y: 0, z: 3.2}
   id: metro-column-9
   physics: static
-  primitive: {kind: scripted, params: {kind: column}, script: scripts/gen/metro-kit.js}
+  primitive: {kind: scripted, params: {h: 9.6, kind: column}, script: scripts/gen/metro-kit.js}
   tags: [metro-kit]
 metro-kiosk-28:
   castShadow: true
@@ -415,56 +415,56 @@ metro-kiosk-28:
   tags: [metro-kit]
 metro-lamp-0:
   castShadow: false
-  feetPosition: {x: -28, y: 5.5, z: 0}
+  feetPosition: {x: -28, y: 8.3, z: 0}
   id: metro-lamp-0
   physics: none
   primitive: {kind: scripted, params: {kind: lamp}, script: scripts/gen/metro-kit.js}
   tags: [metro-kit]
 metro-lamp-1:
   castShadow: false
-  feetPosition: {x: -20, y: 5.5, z: 0}
+  feetPosition: {x: -20, y: 8.3, z: 0}
   id: metro-lamp-1
   physics: none
   primitive: {kind: scripted, params: {kind: lamp}, script: scripts/gen/metro-kit.js}
   tags: [metro-kit]
 metro-lamp-2:
   castShadow: false
-  feetPosition: {x: -12, y: 5.5, z: 0}
+  feetPosition: {x: -12, y: 8.3, z: 0}
   id: metro-lamp-2
   physics: none
   primitive: {kind: scripted, params: {kind: lamp}, script: scripts/gen/metro-kit.js}
   tags: [metro-kit]
 metro-lamp-3:
   castShadow: false
-  feetPosition: {x: -4, y: 5.5, z: 0}
+  feetPosition: {x: -4, y: 8.3, z: 0}
   id: metro-lamp-3
   physics: none
   primitive: {kind: scripted, params: {kind: lamp}, script: scripts/gen/metro-kit.js}
   tags: [metro-kit]
 metro-lamp-4:
   castShadow: false
-  feetPosition: {x: 4, y: 5.5, z: 0}
+  feetPosition: {x: 4, y: 8.3, z: 0}
   id: metro-lamp-4
   physics: none
   primitive: {kind: scripted, params: {kind: lamp}, script: scripts/gen/metro-kit.js}
   tags: [metro-kit]
 metro-lamp-5:
   castShadow: false
-  feetPosition: {x: 12, y: 5.5, z: 0}
+  feetPosition: {x: 12, y: 8.3, z: 0}
   id: metro-lamp-5
   physics: none
   primitive: {kind: scripted, params: {kind: lamp}, script: scripts/gen/metro-kit.js}
   tags: [metro-kit]
 metro-lamp-6:
   castShadow: false
-  feetPosition: {x: 20, y: 5.5, z: 0}
+  feetPosition: {x: 20, y: 8.3, z: 0}
   id: metro-lamp-6
   physics: none
   primitive: {kind: scripted, params: {kind: lamp}, script: scripts/gen/metro-kit.js}
   tags: [metro-kit]
 metro-lamp-7:
   castShadow: false
-  feetPosition: {x: 28, y: 5.5, z: 0}
+  feetPosition: {x: 28, y: 8.3, z: 0}
   id: metro-lamp-7
   physics: none
   primitive: {kind: scripted, params: {kind: lamp}, script: scripts/gen/metro-kit.js}

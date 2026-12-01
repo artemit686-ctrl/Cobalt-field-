@@ -1,10 +1,10 @@
-# ЛОББИ: an old metro station, everyone's gathering place, no weapons (creator's ask, 2026-11-29)
+# ЛОББИ: an abandoned metro station (creator 2026-12-01: bigger, grim, abandoned), everyone's gathering place, no weapons (creator's ask, 2026-11-29)
 atmosphere:
   clouds: { enabled: false }
   stars: { enabled: false }
   sky: { kind: color, color: "#05060a" }
-  fog: { kind: linear, near: 18, far: 70, color: oklch(0.12 0.01 250) }
-  ambient: { light: { color: "#9aa6c0", intensity: 1.7 } }
+  fog: { kind: linear, near: 12, far: 62, color: oklch(0.1 0.012 180) }
+  ambient: { light: { color: "#8c9c98", intensity: 1.15 } }
   sun: { light: { intensity: 0 } }
   timeOfDay: 0
   look:
@@ -12,7 +12,7 @@ atmosphere:
     params: { bloomStrength: 0, vignette: 0.35 }
   hemisphere:
     groundColor: "#2a2420"
-    intensity: 0.6
+    intensity: 0.45
     skyColor: "#b8c4dc"
 mode: 3d
 terrain:
