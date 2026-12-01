@@ -268,7 +268,7 @@ function bladeHold(ctx, m, s) {
   if (k === (m.bladeK ?? null)) return;
   if (m.bladeId && ctx.getObject(m.bladeId)) ctx.destroy(m.bladeId);
   m.bladeId = null; m.bladeK = k; if (!k) return;
-  m.bladeId = ctx.spawn({ parent: ctx.self.id, attachment: { bone: "RightHand" }, feetPosition: { x: 0, y: 0.08, z: 0.02 }, rotation: { pitch: 90, yaw: 0, roll: 0 }, scope: "session", primitive: { kind: "scripted", script: "scripts/gen/blade.js", params: { kind: k } } });
+  m.bladeId = ctx.spawn({ parent: ctx.self.id, attachment: { bone: "RightHand" }, feetPosition: { x: -0.04, y: 0.11, z: 0.02 }, rotation: { pitch: -90, yaw: 0, roll: 0 }, scope: "session", primitive: { kind: "scripted", script: "scripts/gen/blade.js", params: { kind: k } } });
 }
 function knifeSwing(ctx, input) {
   const s = ctx.self.state, m = g(ctx), now = ctx.now();
