@@ -15,6 +15,15 @@ export const crate = { ...base("crate"), primitive: P(0.9, 0.7, 0.7), material: 
     { feetPosition: { x: 0.46, y: 0.05, z: 0 }, primitive: P(0.03, 0.6, 0.72), material: plank },
     { feetPosition: { x: 0, y: 0.32, z: -0.36 }, primitive: P(0.86, 0.06, 0.02), material: plank, rotation: { yaw: 0, pitch: 0, roll: 38 } },
   ] };
+// ЯДРО СЕВЕР-9: a sealed military crate, yellow hazard band and a stencilled trefoil
+const hazard = { color: "#d8b21c", roughness: 0.6 };
+export const core = { ...base("core"), primitive: P(1.1, 0.75, 0.75), material: { color: "#3e4a36", roughness: 0.65, metalness: 0.35, texture: "cdn/texture-worn-painted-steel-plate-light-grey.png" },
+  children: [
+    { feetPosition: { x: 0, y: 0.75, z: 0 }, primitive: P(1.14, 0.06, 0.79), material: { color: "#2f3829", roughness: 0.6, metalness: 0.4 } },
+    { feetPosition: { x: 0, y: 0.3, z: 0 }, primitive: P(1.12, 0.12, 0.77), material: hazard },
+    ...[-0.5, 0.5].map((x) => ({ feetPosition: { x, y: 0.42, z: -0.385 }, primitive: P(0.08, 0.14, 0.03), material: steel })),
+    { feetPosition: { x: 0, y: 0.46, z: -0.381 }, vector: "<svg viewBox='0 0 40 40' width='0.24m'><circle cx='20' cy='20' r='19' fill='#d8b21c'/><circle cx='20' cy='20' r='4' fill='#111'/><path d='M20 20 L11 4 A18 18 0 0 1 29 4Z M20 20 L38 20 A18 18 0 0 1 29 36Z M20 20 L11 36 A18 18 0 0 1 2 20Z' fill='#111'/></svg>", rotation: { yaw: 180 } },
+  ] };
 export const cabinet = { ...base("cabinet"), primitive: P(0.6, 1.8, 0.5), material: green,
   children: [
     { feetPosition: { x: 0, y: 0.05, z: -0.255 }, primitive: P(0.56, 1.7, 0.01), material: { color: "#4d5644", roughness: 0.55, metalness: 0.5 } },

@@ -11,6 +11,9 @@ exits:
   - { id: plane,      name: ВЗЛЁТНАЯ ПОЛОСА, x: 104,  z: -96, r: 7, heli: true }
   - { id: icebreaker, name: ЛЕДОКОЛ,         x: -19,  z: 106, r: 7 }
   - { id: vent,       name: ВЕНТШАХТА,       x: -122, z: 31,  r: 6 }
+# ЯДРО (creator 2026-12-01): the walled base at the centre is hot; lead plate makes you immune
+rad:
+  - { id: core, name: ЯДРО СТАНЦИИ, x: 0, z: -2, r: 62, dps: 5 }
 raiders:
   - { x: -12.8, z: -18.6 }   # казарма 1
   - { x: -7.2,  z: 18.4 }    # казарма 2
