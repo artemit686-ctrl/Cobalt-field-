@@ -39,6 +39,18 @@ G.data.transform(G.matrix_world); G.matrix_world = Matrix()
 B = rig.matrix_world @ rig.data.bones["Spine2"].matrix_local
 C = Matrix(((1, 0, 0, 0), (0, 0, 1, 0), (0, -1, 0, 0), (0, 0, 0, 1)))
 G.data.transform(B @ Matrix.Translation((0, -.30, -.13)) @ C)
+import bmesh as _b0   # the frame's bottom bar and legs hung at his seat: every loose part lying wholly under the pack goes (creator 2026-12-01 «что за хрень у меня на жопе»)
+bb = _b0.new(); bb.from_mesh(G.data); bb.verts.ensure_lookup_table(); zmin = min(v.co.z for v in bb.verts); seen = set(); cut = []
+for v0 in bb.verts:
+    if v0 in seen: continue
+    isl, st = [], [v0]; seen.add(v0)
+    while st:
+        v = st.pop(); isl.append(v)
+        for e in v.link_edges:
+            o = e.other_vert(v)
+            if o not in seen: seen.add(o); st.append(o)
+    if max(v.co.z for v in isl) < zmin + .2: cut += isl
+_b0.ops.delete(bb, geom=cut, context="VERTS"); bb.to_mesh(G.data); bb.free(); print("CUT", len(cut), "verts")
 V = np.array([v.co[:] for v in G.data.vertices]); print("BAG0", V.min(0).round(3), V.max(0).round(3))
 # his back is +Y. find the suit's back surface over the bag's height and width, rest the pack 1 cm behind it
 z0, z1 = V[:, 2].min(), V[:, 2].max(); xm = np.abs(V[:, 0]).max()
