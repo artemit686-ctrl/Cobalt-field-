@@ -95,3 +95,42 @@ export function slab(ctx, x0, x1, z0, z1, y, th, holes = []) {
     flush(Z[Z.length - 1]);
   }
 }
+// a quad wound so its face looks along n (a hint, any outward-ish vector)
+export function qo(ctx, a, b, c, d, n) {
+  const e1 = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], e2 = [c[0] - b[0], c[1] - b[1], c[2] - b[2]];
+  const nx = e1[1] * e2[2] - e1[2] * e2[1], ny = e1[2] * e2[0] - e1[0] * e2[2], nz = e1[0] * e2[1] - e1[1] * e2[0];
+  if (nx * n[0] + ny * n[1] + nz * n[2] >= 0) ctx.quad(...a, ...b, ...c, ...d); else ctx.quad(...d, ...c, ...b, ...a);
+}
+// a square prism of half-size r between two points (girders, braces, cables)
+export function beam(ctx, a, b, r = 0.1) {
+  const d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], L = Math.hypot(...d) || 1; d[0] /= L; d[1] /= L; d[2] /= L;
+  const ref = Math.abs(d[1]) > 0.9 ? [1, 0, 0] : [0, 1, 0];
+  let u = [d[1] * ref[2] - d[2] * ref[1], d[2] * ref[0] - d[0] * ref[2], d[0] * ref[1] - d[1] * ref[0]]; const ul = Math.hypot(...u); u = u.map((v) => v / ul);
+  const v = [d[1] * u[2] - d[2] * u[1], d[2] * u[0] - d[0] * u[2], d[0] * u[1] - d[1] * u[0]];
+  const C = [[1, 1], [-1, 1], [-1, -1], [1, -1]].map(([s, t]) => [u[0] * s * r + v[0] * t * r, u[1] * s * r + v[1] * t * r, u[2] * s * r + v[2] * t * r]);
+  for (let i = 0; i < 4; i++) { const p = C[i], q = C[(i + 1) % 4]; qo(ctx, [a[0] + p[0], a[1] + p[1], a[2] + p[2]], [a[0] + q[0], a[1] + q[1], a[2] + q[2]], [b[0] + q[0], b[1] + q[1], b[2] + q[2]], [b[0] + p[0], b[1] + p[1], b[2] + p[2]], [p[0] + q[0], p[1] + q[1], p[2] + q[2]]); }
+}
+// cylinder along x
+export function cylX(ctx, cy, cz, r, x0, x1, seg = 10) {
+  for (let i = 0; i < seg; i++) {
+    const a = (i / seg) * Math.PI * 2, b = ((i + 1) / seg) * Math.PI * 2;
+    const ay = cy + Math.cos(a) * r, az = cz + Math.sin(a) * r, by = cy + Math.cos(b) * r, bz = cz + Math.sin(b) * r;
+    qo(ctx, [x0, ay, az], [x0, by, bz], [x1, by, bz], [x1, ay, az], [0, Math.cos(a) + Math.cos(b), Math.sin(a) + Math.sin(b)]);
+    ctx.tri(x1, cy, cz, x1, ay, az, x1, by, bz); ctx.tri(x0, cy, cz, x0, by, bz, x0, ay, az);
+  }
+}
+// a lattice column/girder: 4 chords along a→b (half spread s) with zigzag braces every step
+export function lattice(ctx, a, b, s, r, step, mid = true) {
+  const d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], L = Math.hypot(...d);
+  const vert = Math.abs(d[1]) / L > 0.7;
+  const U = vert ? [1, 0, 0] : [0, 1, 0], V = vert ? [0, 0, 1] : (Math.abs(d[0]) > Math.abs(d[2]) ? [0, 0, 1] : [1, 0, 0]);
+  const off = (p, su, sv) => [p[0] + (U[0] * su + V[0] * sv) * s, p[1] + (U[1] * su + V[1] * sv) * s, p[2] + (U[2] * su + V[2] * sv) * s];
+  const corners = [[1, 1], [-1, 1], [-1, -1], [1, -1]];
+  for (const [su, sv] of corners) beam(ctx, off(a, su, sv), off(b, su, sv), r);
+  if (!mid) return;
+  const n = Math.max(1, Math.round(L / step));
+  for (let i = 0; i < n; i++) {
+    const t0 = i / n, t1 = (i + 1) / n, p0 = [a[0] + d[0] * t0, a[1] + d[1] * t0, a[2] + d[2] * t0], p1 = [a[0] + d[0] * t1, a[1] + d[1] * t1, a[2] + d[2] * t1];
+    for (let k = 0; k < 4; k++) { const A = corners[k], Bc = corners[(k + 1) % 4]; beam(ctx, off(i % 2 ? p0 : p1, ...A), off(i % 2 ? p1 : p0, ...Bc), r * 0.6); }
+  }
+}
