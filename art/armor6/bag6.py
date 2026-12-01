@@ -54,7 +54,7 @@ for zz in np.linspace(z0 + .1 * (z1 - z0), z1 - .1 * (z1 - z0), 7):
         if h[0] is not None: hits.append(h[0].y)
 print("HITS", np.round(hits, 3))
 back = float(np.percentile(hits, 50)) if hits else .2
-dy = (back + .03) - float(np.percentile(V[:, 1], 12))  # the pack body, not its straps, rests on his back
+dy = (back + .03) - float(np.percentile(V[:, 1], 40))  # the pack body, not its straps, rests on his back
 # keep the pack's top under his shoulders/helmet: no higher than suit shoulder line
 G.data.transform(Matrix.Translation((0, dy, 0)))
 print("BAG shift cm", round(dy * 100, 1), "back", round(back, 3))
