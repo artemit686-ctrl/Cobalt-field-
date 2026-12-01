@@ -75,7 +75,12 @@ export function mrInput(ctx, d, h) {
     if (mr.kit[g]) put(mr.inv, key(g, mr.kit[g]));
     put(mr.inv, key(g, v), -1); mr.kit[g] = v; s.mr = mr; me(ctx, SND.wear, 0.6); return;
   }
-  if (op === "off") { const g = d.g; if (!mr.kit[g]) return; put(mr.inv, key(g, mr.kit[g])); mr.kit[g] = g === "gun" || g === "gun2" ? null : 0; if (g === "gun" && mr.kit.gun2) { mr.kit.gun = mr.kit.gun2; mr.kit.gun2 = null; } s.mr = mr; me(ctx, SND.wear, 0.5); return; } // СНЯТЬ: броня, шлем, рюкзак и оружие (creator 2026-12-01) на склад
+  // АКСЕССУАРЫ: mr.acc = owned stock { id: n }, mr.kit.acc = mounted ids, as many as the vest's level allows
+  if (op === "accBuy") { const A = R.acc?.items?.[d.v]; if (!A) return; if (mr.cash < A.price) { me(ctx, SND.deny, 0.6); return; }
+    mr.cash -= A.price; mr.acc = { ...(mr.acc ?? {}) }; put(mr.acc, d.v); mr.kit = { ...mr.kit }; accFit(mr); if (accFree(mr) > 0) { mr.kit.acc = [...(mr.kit.acc ?? []), d.v]; put(mr.acc, d.v, -1); } s.mr = mr; me(ctx, SND.buy, 0.7); return; }
+  if (op === "accOn") { if (!(mr.acc?.[d.v] > 0)) return; mr.kit = { ...mr.kit }; accFit(mr); if (accFree(mr) <= 0) { me(ctx, SND.deny, 0.5); return; } mr.acc = { ...mr.acc }; put(mr.acc, d.v, -1); mr.kit.acc = [...(mr.kit.acc ?? []), d.v]; s.mr = mr; me(ctx, SND.wear, 0.5); return; }
+  if (op === "accOff") { const L = [...(mr.kit.acc ?? [])], i = L.indexOf(d.v); if (i < 0) return; L.splice(i, 1); mr.kit = { ...mr.kit, acc: L }; mr.acc = { ...(mr.acc ?? {}) }; put(mr.acc, d.v); s.mr = mr; me(ctx, SND.wear, 0.5); return; }
+  if (op === "off") { const g = d.g; if (!mr.kit[g]) return; put(mr.inv, key(g, mr.kit[g])); mr.kit[g] = g === "gun" || g === "gun2" ? null : 0; if (g === "armor") accFit(mr); if (g === "gun" && mr.kit.gun2) { mr.kit.gun = mr.kit.gun2; mr.kit.gun2 = null; } s.mr = mr; me(ctx, SND.wear, 0.5); return; } // СНЯТЬ: броня, шлем, рюкзак и оружие (creator 2026-12-01) на склад
   if (op === "sell") { // a found thing, or a piece of gear, for cash
     if (d.k && mr.loot[d.k] > 0 && R.items[d.k]) { mr.cash += R.items[d.k].value; put(mr.loot, d.k, -1); if (R.items[d.k].trophy) { mr.coll = { ...(mr.coll ?? {}) }; put(mr.coll, d.k); s.mrNewTrophy = { k: d.k, at: ctx.now() }; } }
     else if (d.g && mr.inv[key(d.g, d.v)] > 0) { mr.cash += Math.round(priceOf(d.g, d.v) * R.cashBack); put(mr.inv, key(d.g, d.v), -1); }
@@ -113,12 +118,15 @@ export function mrGift(ctx, g) {
 }
 
 const SQUAD_X = [0, -1.6, 1.6, -3.2]; // the bunker plinth: leader in the middle, mates beside (her pick)
+export const accSlots = (lvl) => R.acc?.slots?.[lvl] ?? 0;
+const accFree = (mr) => accSlots(mr.kit.armor) - (mr.kit.acc?.length ?? 0);
+function accFit(mr) { const L = [...(mr.kit.acc ?? [])], n = accSlots(mr.kit.armor); if (L.length <= n) return; mr.acc = { ...(mr.acc ?? {}) }; for (const v of L.splice(n)) put(mr.acc, v); mr.kit.acc = L; } // a lighter vest sheds what it can't hold back to the stash
 export const squad = (ctx) => [...(ctx.place.players ?? [])].sort((a, b) => (b.party?.leader ? 1 : 0) - (a.party?.leader ? 1 : 0) || String(a.id).localeCompare(String(b.id))).slice(0, 4);
 function goRaid(ctx, mr, h, ins = null, mm = null) { // mm: { place, followers } from ПОДБОР ИГРОКОВ // В РЕЙД: the loadout goes on you; it comes back only through an exit
   const s = ctx.self.state, lent = !mr.kit.gun, kit = { ...mr.kit, gun: mr.kit.gun || "pm" }; // no gun bought: the market lends a ПМ
   ctx.self.session.mr = { going: ctx.now() }; s.raidGo = ctx.now(); // mates in the bunker follow this stamp
   const sup = { ...(mr.sup ?? {}) }; mr.sup = {}; // the supplies go in with you, used or lost there
-  mr.kit = { armor: 0, helmet: 0, bag: 0, gun: null, gun2: null }; mr.raids = (mr.raids ?? 0) + 1; mr.last = null;
+  mr.kit = { armor: 0, helmet: 0, bag: 0, gun: null, gun2: null, acc: [] }; mr.raids = (mr.raids ?? 0) + 1; mr.last = null;
   s.mr = mr;
   const mp = squad(ctx).length > 1 || !!mm; // с отрядом живых игроков рейд мультиплеерный: смерть забирает всё
   const zk = zoneOk(ctx, s.mrZone, mm) ? s.mrZone : "blockade", Z = zoneOf(zk);
@@ -336,6 +344,7 @@ function finish(ctx, ok, why, h) { // the end of a raid: an exit keeps it all, a
     mr.sup = { ...(mr.sup ?? {}) }; for (const [k, n] of Object.entries(left)) if (n > 0) mr.sup[k] = (mr.sup[k] ?? 0) + n;
     for (const t of raid.bag) { if (t.k) put(mr.loot, t.k); else put(mr.inv, key(t.g, t.g === "gun" ? t.w : t.lvl)); }
     for (const g of SLOTS) { const v = raid.kit[g]; if (!v || (g === "gun" && raid.lent)) continue; if (!mr.kit[g]) mr.kit[g] = v; else put(mr.inv, key(g, v)); }
+    if (raid.kit.acc?.length) { mr.acc = { ...(mr.acc ?? {}) }; for (const v of raid.kit.acc) put(mr.acc, v); } // аксессуары вынесены: back to the stash
     mr.outs = (mr.outs ?? 0) + 1;
     me(ctx, SND.exit, 1);
   }
