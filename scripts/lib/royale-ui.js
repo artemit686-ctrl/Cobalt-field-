@@ -5,6 +5,7 @@ import ICO from "./data/cz-icons.yml";
 const ico = (src, alt, px) => (src ? `<img src="${src}" style="width:${px}px;height:${px}px;object-fit:contain;vertical-align:middle;filter:drop-shadow(0 2px 3px #000)">` : `<span style="font-size:${Math.round(px * 0.8)}px">${alt ?? "?"}</span>`);
 import { WNAME } from "./extras.js";
 import SHOTS from "./data/mega-shots.yml";
+import { weekend, span } from "./weekend.js";
 import { ZONES, BOARD_SPANS, repairCost, bagW, contractsFor } from "./royale.js";
 
 export const ART = { vest: "/cdn/value.a3035644d883572ccdd72f4b0987cdafaca11051f398a9ed8b5ef8f645434194.png", helmet: "/cdn/value.c27c8c9977d974479c64ea038ca33e26110cc91aa1d078b80fe2c7111730688b.png", bag: "/cdn/value.172108293c138671ae83c81e7ec8c49f5632a97bac3150d61ed6d280b85604e7.png",
@@ -305,6 +306,13 @@ export function mrHub(s, team = [], metro = []) {
   h += `<div data-interactive style="pointer-events:auto;position:absolute;right:58px;bottom:12px;display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end;max-width:calc(100vw - min(290px,30vw) - 90px)">`;
   for (const [k, t] of TABS) h += btn(k === "board" ? act({ op: "board" }) : act({ op: "menu", tab: tab === k ? "play" : k }), t + (k === "coll" && s.mrNewTrophy && ctx_new(s) ? " ●" : ""), "", `background:${tab === k ? ACC : "#0d0c0ae0"};color:${tab === k ? "#14110b" : INK};border:1px solid ${tab === k ? ACC : LINE};padding:0 12px;height:min(46px,8vh);min-height:36px;font-size:12px;border-radius:3px;text-shadow:none`);
   h += `</div>`;
+  { // ВЫХОДНЫЕ УДАЧИ (creator 2026-12-01): the event's card under the gold tile: what it does, the countdown
+    const wk = weekend(), WK = R.weekend ?? {}, c = wk.on ? "#4ade80" : "#7fb2ff";
+    h += `<div style="pointer-events:none;position:absolute;right:58px;top:calc(min(52px,9vh) + min(86px,15vh));width:min(170px,22vw);border:2px solid ${c};border-radius:3px;background:linear-gradient(135deg,${wk.on ? "#0e2a17" : "#0d1a2e"},#0a0d12);box-shadow:0 0 12px ${c}44;padding:4px 6px;text-align:center">
+      <div style="font-size:10px;font-weight:900;letter-spacing:2px;color:${c}">🍀 ${WK.title ?? "ВЫХОДНЫЕ УДАЧИ"} ×${WK.mult ?? 2}</div>
+      <div style="font-size:8.5px;line-height:1.25;color:#c8d0dc;margin:2px 0">${WK.desc ?? ""}</div>
+      <div style="font-size:11px;font-weight:900;color:#fff">${wk.on ? "ИДЁТ · ещё " : "до выходных: "}${span(wk.left)}</div></div>`;
+  }
   // ЗОЛОТОЕ ВООРУЖЕНИЕ (creator 2026-12-01): the event's gold tile under the squad strip, the tickets on it
   h += `<div data-interactive ${act({ op: "gold" })} style="pointer-events:auto;cursor:pointer;position:absolute;right:58px;top:min(52px,9vh);width:min(170px,22vw);border:2px solid #e0a03a;border-radius:3px;overflow:hidden;background:linear-gradient(135deg,#3a2a0c,#120d05);box-shadow:0 0 16px #e0a03a55"><div style="display:flex;justify-content:center;gap:2px;padding:4px 4px 0">${Object.values(R.blades ?? {}).map((B) => `<img src="${B.art}" style="width:30%;height:min(44px,8vh);object-fit:contain;filter:drop-shadow(0 0 5px ${B.col}aa)">`).join("")}</div><div style="padding:2px 6px 4px;text-align:center"><div style="font-size:10px;font-weight:900;letter-spacing:2px;color:#ffd77a">ЗОЛОТОЕ ВООРУЖЕНИЕ</div><div style="font-size:9px;color:#d8c8a0">🎫 билетов: ${mr.gold ?? 0}</div></div></div>`;
   if (s.mrGold) h += goldView(s, mr);

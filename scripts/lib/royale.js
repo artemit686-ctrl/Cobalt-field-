@@ -10,6 +10,7 @@ import Z_GAVAN from "./data/zones/gavan.yml";
 import Z_NERPA from "./data/zones/nerpa.yml";
 import Z_CHAES from "./data/zones/chaes.yml";
 import AD from "./data/airdrops.yml";
+import { luck } from "./weekend.js";
 // ЗОНЫ (creator 2026-12-01: «названия карт на те, которые ты предпочитаешь», «помощники смоделируют остальные карты»): her names
 export const ZONES = { blockade: { ...R.map, name: "ГЛУХОЙ КВАРТАЛ", place: "royale-solo", map: "royale", sub: "городок за стеной · рейдеры · 3 выхода", open: true },
   sever: { ...Z_SEVER, map: "cz-sever" }, gavan: { ...Z_GAVAN, map: "cz-gavan" }, nerpa: { ...Z_NERPA, map: "cz-nerpa" }, chaes: { ...Z_CHAES, map: "cz-chaes" } };
@@ -193,15 +194,16 @@ function goRaid(ctx, mr, h, ins = null, mm = null) { // mm: { place, followers }
 function roll(ctx, kind) { // a container's contents, rolled once
   const T = /-solo$/.test(RAID_PLACE) || String(ctx.place.mintedFrom ?? ctx.place.id ?? "").endsWith("-solo") ? R.containersSolo ?? R.containers : R.containers; // solo raid: poor pickings
   const C = T[kind] ?? T.crate, out = [];
+  const L = luck(); // ВЫХОДНЫЕ УДАЧИ: ×2 on every rare roll below
   const byTier = [1, 2, 3, 4].map((t) => Object.keys(R.items).filter((k) => R.items[k].tier === t && (!C.meds || t > 1 || k === "meds" || k === "canned")));
   for (let i = 0; i < C.rolls; i++) {
-    let r = ctx.random(), t = 0; for (; t < 3 && r > C.tiers[t]; t++) r -= C.tiers[t];
+    let r = ctx.random(), t = 0; for (; t < 3 && r > C.tiers[t]; t++) r -= C.tiers[t]; if (L > 1 && t < 3 && ctx.random() < (C.tiers[3] ?? 0) * (L - 1)) t = 3;
     const pool = byTier[t].length ? byTier[t] : byTier[0];
     if (ctx.random() < 0.8 || C.meds) out.push({ k: pool[Math.floor(ctx.random() * pool.length)] });
   }
   if (C.meds) out.push({ k: "meds" });
-  if (kind === "scorpion") { if (ctx.random() < (R.scorpion?.tailChance ?? 0)) out.push({ k: "t_tail" }); if (ctx.self.state?.forceTicket || ctx.random() < (R.scorpion?.ticketChance ?? 0)) { out.push({ k: "gticket" }); if (ctx.self.state?.forceTicket) ctx.self.state.forceTicket = false; } } // the boss's own: its tail, the golden ticket
-  if (ctx.random() < (R.trophyChance?.[kind] ?? 0)) { const ts = Object.keys(R.items).filter((k) => R.items[k].trophy && !R.items[k].odds && !R.items[k].boss), rare = Object.keys(R.items).find((k) => R.items[k].odds && !R.items[k].boss && ctx.random() < R.items[k].odds); out.push({ k: rare ?? ts[Math.floor(ctx.random() * ts.length)] }); } // РЕДКИЙ ТРОФЕЙ (creator 2026-12-01): sold, it goes into the cabinet
+  if (kind === "scorpion") { if (ctx.random() < (R.scorpion?.tailChance ?? 0) * L) out.push({ k: "t_tail" }); if (ctx.self.state?.forceTicket || ctx.random() < (R.scorpion?.ticketChance ?? 0) * L) { out.push({ k: "gticket" }); if (ctx.self.state?.forceTicket) ctx.self.state.forceTicket = false; } } // the boss's own: its tail, the golden ticket
+  if (ctx.random() < (R.trophyChance?.[kind] ?? 0) * L) { const ts = Object.keys(R.items).filter((k) => R.items[k].trophy && !R.items[k].odds && !R.items[k].boss), rare = Object.keys(R.items).find((k) => R.items[k].odds && !R.items[k].boss && ctx.random() < R.items[k].odds * L); out.push({ k: rare ?? ts[Math.floor(ctx.random() * ts.length)] }); } // РЕДКИЙ ТРОФЕЙ (creator 2026-12-01): sold, it goes into the cabinet
   if (ctx.random() < (C.gear ?? 0)) { const g = ["armor", "helmet", "bag"][Math.floor(ctx.random() * 3)], lvl = 1 + Math.floor(Math.pow(ctx.random(), 1.8) * (kind === "weaponbox" || kind === "core" || kind === "airdrop" ? 6 : 4)); out.push({ g, lvl }); }
   if (ctx.random() < (C.gun ?? 0)) { const ws = Object.keys(R.guns); out.push({ g: "gun", w: ws[Math.floor(Math.pow(ctx.random(), 1.4) * ws.length)] }); }
   return out;

@@ -235,3 +235,7 @@ contracts:
   - { id: meds3,   text: "Принеси 3 аптечки из зоны",        kind: bring, k: meds, n: 3, pay: 120000 }
   - { id: drop,    text: "Вскрой аирдроп",                   kind: open,  what: airdrop, n: 1, pay: 300000 }
   - { id: boss,    text: "Уничтожь РОБОТА-СКОРПИОНА",        kind: boss,  n: 1, pay: 1500000 }
+
+# ВЫХОДНЫЕ УДАЧИ (creator 2026-12-01 «по выходным удваивать шансы выпадения всех редких предметов»): Sat 00:00 – Sun 24:00.
+# tz: hours from UTC the weekend is counted in (her pick: Moscow, +3). mult doubles trophies, the tail, the golden ticket, the dev sculpture and top-tier loot rolls
+weekend: { mult: 2, tz: 3, title: ВЫХОДНЫЕ УДАЧИ, desc: "суббота и воскресенье: трофеи, хвост скорпиона, золотые билеты и лучший лут падают вдвое чаще" }
