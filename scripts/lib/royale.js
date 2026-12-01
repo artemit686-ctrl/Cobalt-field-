@@ -340,11 +340,9 @@ function board(ctx, s) {
   const done = (r) => { const st = self.state; if (st.mrBoard?.at !== stamp) return; st.mrBoard = { by, span, at: stamp, rows: (r?.rows ?? []).map((x) => ({ n: String(x.name ?? "Боец").slice(0, 24), v: Math.round(x.v ?? 0), me: !!x.me })), total: r?.total ?? null }; };
   const fail = (e) => { ctx.log("board", e?.detail ?? String(e)); const st = self.state; if (st.mrBoard?.at === stamp) st.mrBoard = { by, span, at: stamp, rows: [] }; };
   let q;
-  if (span === "raid" || span === "all") q = by === "kills" && span === "raid"
+  if (span === "raid" || span === "all") q = by === "kills" // creator #65772: «наибольший вынос за всё время» = the single best raid ever, not a sum
     ? ctx.sql`SELECT name, MAX(kills) AS v, user_id = @caller AS me FROM cz_runs WHERE NOT test GROUP BY user_id ORDER BY v DESC LIMIT 20`
-    : by === "kills" ? ctx.sql`SELECT name, SUM(kills) AS v, user_id = @caller AS me FROM cz_runs WHERE NOT test GROUP BY user_id ORDER BY v DESC LIMIT 20`
-    : span === "raid" ? ctx.sql`SELECT name, MAX(value) AS v, user_id = @caller AS me FROM cz_runs WHERE NOT test GROUP BY user_id ORDER BY v DESC LIMIT 20`
-    : ctx.sql`SELECT name, SUM(value) AS v, user_id = @caller AS me FROM cz_runs WHERE NOT test GROUP BY user_id ORDER BY v DESC LIMIT 20`;
+    : ctx.sql`SELECT name, MAX(value) AS v, user_id = @caller AS me FROM cz_runs WHERE NOT test GROUP BY user_id ORDER BY v DESC LIMIT 20`;
   else if (span === "week") q = by === "kills" ? ctx.sql`SELECT name, SUM(kills) AS v, user_id = @caller AS me FROM cz_runs WHERE NOT test AND wk = ${weekOf(d)} GROUP BY user_id ORDER BY v DESC LIMIT 20` : ctx.sql`SELECT name, SUM(value) AS v, user_id = @caller AS me FROM cz_runs WHERE NOT test AND wk = ${weekOf(d)} GROUP BY user_id ORDER BY v DESC LIMIT 20`;
   else if (span === "day") q = by === "kills" ? ctx.sql`SELECT name, SUM(kills) AS v, user_id = @caller AS me FROM cz_runs WHERE NOT test AND day = ${d} GROUP BY user_id ORDER BY v DESC LIMIT 20` : ctx.sql`SELECT name, SUM(value) AS v, user_id = @caller AS me FROM cz_runs WHERE NOT test AND day = ${d} GROUP BY user_id ORDER BY v DESC LIMIT 20`;
   else if (span === "server") { // СЕРВЕР: the whole server's haul today, and who carried it
