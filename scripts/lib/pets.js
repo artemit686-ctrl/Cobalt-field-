@@ -77,10 +77,12 @@ function play(ctx, dt, L, o, f, keep, now) {
     if (name === "roar" || ctx.random() < (VOICED[name] ?? 0)) ctx.emit("playSound", { clip: VOICE[k], position: { x: L.x, y: L.y + leg, z: L.z }, volume: k === "puppy" || k === "kitten" ? 0.45 : 0.6, pitch: 0.9 + ctx.random() * 0.2, maxDistance: 25 }, { audience: { player: ctx.self.id } });
     return;
   }
+  if (L.fxKillAt && now >= L.fxKillAt) { for (const id of L.fxKill ?? []) if (id) try { ctx.destroy(id); } catch {} L.fxKillAt = null; }
   const t = (now - A.t0) / 1000, u = Math.min(1, t / A.secs), sm = (x) => x * x * (3 - 2 * x);
   if (L.roarAt && now >= L.roarAt) { L.roarAt = null; const pos = L.roarAtPos, me = ctx.self.feetPosition, near = me && Math.hypot(me.x - pos.x, me.z - pos.z) < 8;
-    ctx.emit("fx", { position: pos, script: ROAR_FX, params: { dir: L.roarDir, s: sz * (k === "tiger" || k === "lion" ? 1 : 0.5) } }, { audience: { player: ctx.self.id } });
-    ctx.emit("fx", { position: { x: L.x, y: L.y + 0.05, z: L.z }, script: ROAR_FX.split("\n").filter((l) => !l.startsWith("pop wave") && !l.startsWith("pop breath")).join("\n"), params: { s: sz } }, { audience: { player: ctx.self.id } });
+    const fxa = ctx.emit("fx", { position: pos, script: ROAR_FX, params: { dir: L.roarDir, s: sz * (k === "tiger" || k === "lion" ? 1 : 0.5) } }, { audience: { player: ctx.self.id } });
+    const fxb = ctx.emit("fx", { position: { x: L.x, y: L.y + 0.05, z: L.z }, script: ROAR_FX.split("\n").filter((l) => !l.startsWith("pop wave") && !l.startsWith("pop breath")).join("\n"), params: { s: sz } }, { audience: { player: ctx.self.id } });
+    L.fxKill = [fxa, fxb]; L.fxKillAt = now + 2500;
     if (near && (k === "tiger" || k === "lion" || k === "bear")) ctx.emit("screenShake", { intensity: 0.12 * sz, duration: 0.45 }, { audience: { player: ctx.self.id } }); }
   let dy = 0, roll = 0, yaw = L.yaw;
   switch (A.name) {
