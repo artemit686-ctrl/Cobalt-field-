@@ -48,10 +48,15 @@ const TRICKS = {
   kitten: [["circle", 4, 2], ["groom", 4, 3], ["stretch", 2.6, 2], ["pounce", 1.6, 2], ["sit", 4, 1.5], ["lie", 4.5, 1.5], ["roll", 2.2, 1]],
   tiger:  [["circle", 6, 3], ["roar", 2.6, 2], ["stretch", 3, 2], ["pounce", 1.8, 2], ["lie", 5, 2], ["roll", 2.8, 1], ["groom", 3.5, 1]],
   lion:   [["circle", 6, 2.5], ["roar", 3, 3], ["shake", 1.5, 2], ["lie", 5.5, 2.5], ["stretch", 3, 1.5], ["sit", 4, 1]],
-  bear:   [["circle", 5, 2], ["stand", 3.4, 3], ["sit", 4, 2], ["scratch", 3.2, 2], ["roll", 3, 1.5], ["lie", 5, 1.5]],
+  bear:   [["circle", 5, 2], ["stand", 3.4, 3], ["roar", 2.6, 1.5], ["sit", 4, 2], ["scratch", 3.2, 2], ["roll", 3, 1.5], ["lie", 5, 1.5]],
 };
 const VOICE = { puppy: "cdn/moodboard-realistic-gritty/sfx-small-puppy-happy-yip-bark.mp3", kitten: "cdn/moodboard-realistic-gritty/sfx-small-kitten-soft-meow.mp3",
   tiger: "cdn/moodboard-realistic-gritty/sfx-tiger-short-rumbling-roar.mp3", lion: "cdn/moodboard-realistic-gritty/sfx-lion-short-deep-roar.mp3", bear: "cdn/moodboard-realistic-gritty/sfx-bear-low-grunting-growl.mp3" };
+// РЫК С ЭФФЕКТАМИ (creator 2026-12-01 «он будет рычать с эффектами»): a cone of hot breath and ripples out of the mouth, a ring of dust off the floor
+const ROAR_FX = `fx
+pop wave burst=4 every=.18 life=.7 v=%dir|0,0,-1*(3.5*%s|1) size=.25*%s|1 col=<1,.95,.85> a=.35>0 sz=$size*(1>5) r=sprite(soft-ring,add)
+pop breath burst=26..34 life=.5..0.9 v=%dir|0,0,-1*(2.2..3.4)*%s|1+cone(28)*(.4..1)*%s|1 size=.08..0.16 acc=drag(2.4)+buoy(.4) col=<.92,.9,.86> a=0>.35:.4>.6:.2>0 sz=$size*%s|1*(.6>2.6) rot=spin(.4) r=sprite(smoke-puff,alpha)
+pop dust burst=30 on=ring(.5*%s|1) life=.7..1.3 v=radial(1.6..2.6)*%s|1+up(.2..0.5) size=.12..0.24 acc=drag(1.8)+buoy(.2) col=<.55,.5,.45> a=0>.3:.35>.7:.15>0 sz=$size*%s|1*(.7>2.2) rot=spin(.2) r=sprite(smoke-puff,alpha)`;
 const VOICED = { roar: 1, bow: 1, jump: 0.5, stand: 1, pounce: 0.6, sit: 0.3, groom: 0.2 };
 function pickTrick(ctx, k, last) {
   const T = TRICKS[k].filter((t) => t[0] !== last), sum = T.reduce((a, t) => a + t[2], 0); let r = ctx.random() * sum;
@@ -67,10 +72,16 @@ function play(ctx, dt, L, o, f, keep, now) {
     if (CLIP[name]) o.anim.gait = { clip: CLIP[name](secs), loop: "loop", weight: 1, blendIn: 0.25 };
     else o.anim.gait = { clip: name === "roll" ? CLIP.kick(secs) : name === "pounce" ? CLIP.crouch(secs) : WALK, loop: "loop", weight: 1, blendIn: 0.2, speed: name === "circle" || name === "spin" ? 1.6 : 1 };
     L.gait = "act"; L.rate = null;
-    if (ctx.random() < (VOICED[name] ?? 0)) ctx.emit("playSound", { clip: VOICE[k], position: { x: L.x, y: L.y + leg, z: L.z }, volume: k === "puppy" || k === "kitten" ? 0.45 : 0.6, pitch: 0.9 + ctx.random() * 0.2, maxDistance: 25 }, { audience: { player: ctx.self.id } });
+    if (name === "roar") { const r = L.yaw * Math.PI / 180, fwd = LEN[k] * sz * 0.75, dir = { x: -Math.sin(r), y: 0.35, z: -Math.cos(r) };
+      L.roarAt = now + secs * 250; L.roarDir = dir; L.roarAtPos = { x: L.x - Math.sin(r) * fwd, y: L.y + leg * 1.55, z: L.z - Math.cos(r) * fwd }; }
+    if (name === "roar" || ctx.random() < (VOICED[name] ?? 0)) ctx.emit("playSound", { clip: VOICE[k], position: { x: L.x, y: L.y + leg, z: L.z }, volume: k === "puppy" || k === "kitten" ? 0.45 : 0.6, pitch: 0.9 + ctx.random() * 0.2, maxDistance: 25 }, { audience: { player: ctx.self.id } });
     return;
   }
   const t = (now - A.t0) / 1000, u = Math.min(1, t / A.secs), sm = (x) => x * x * (3 - 2 * x);
+  if (L.roarAt && now >= L.roarAt) { L.roarAt = null; const pos = L.roarAtPos, me = ctx.self.feetPosition, near = me && Math.hypot(me.x - pos.x, me.z - pos.z) < 8;
+    ctx.emit("fx", { position: pos, script: ROAR_FX, params: { dir: L.roarDir, s: sz * (k === "tiger" || k === "lion" ? 1 : 0.5) } }, { audience: { player: ctx.self.id } });
+    ctx.emit("fx", { position: { x: L.x, y: L.y + 0.05, z: L.z }, script: ROAR_FX.split("\n").filter((l) => !l.startsWith("pop wave") && !l.startsWith("pop breath")).join("\n"), params: { s: sz } }, { audience: { player: ctx.self.id } });
+    if (near && (k === "tiger" || k === "lion" || k === "bear")) ctx.emit("screenShake", { intensity: 0.12 * sz, duration: 0.45 }, { audience: { player: ctx.self.id } }); }
   let dy = 0, roll = 0, yaw = L.yaw;
   switch (A.name) {
     case "circle": { // laps round the owner at a trot
