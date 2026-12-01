@@ -21,9 +21,12 @@ const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a
 const norm = (a) => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
 // a tube through centres P with radii R ([rx, ry]); col(p) paints each face; caps close the ends
 function tube(ctx, P, R, n, col, capA = true, capB = true) {
+  let side = null; // parallel-transported frame: no twist where a path turns vertical
   const rings = P.map((c, i) => {
     const t = norm(sub(P[Math.min(P.length - 1, i + 1)], P[Math.max(0, i - 1)]));
-    const ref = Math.abs(t[1]) > 0.95 ? [0, 0, -1] : [0, 1, 0], side = norm(cross(t, ref)), up = cross(side, t);
+    if (!side) { const ref = Math.abs(t[1]) > 0.7 ? [0, 0, -1] : [0, 1, 0]; side = norm(cross(t, ref)); }
+    else { const d = side[0] * t[0] + side[1] * t[1] + side[2] * t[2]; side = norm(sub(side, mul(t, d))); }
+    const up = cross(side, t);
     return Array.from({ length: n }, (_, k) => { const a = k / n * Math.PI * 2; return add(c, add(mul(side, Math.cos(a) * R[i][0]), mul(up, Math.sin(a) * R[i][1]))); });
   });
   let last = null; const paint = (p) => { const c = col(p); if (c !== last) { ctx.color(c); last = c; } };
@@ -44,7 +47,7 @@ function coat(S, part) {
   const sf = 6.5 / S.R;
   return (p) => {
     if (S.belly && (part === "torso" || part === "neck") && p[1] < S.by - S.ry * 0.4) return S.acc;
-    if (S.chest && part !== "head" && part !== "tail" && p[2] < -S.L * 0.3 && p[1] < S.by + S.ry * 0.2 && p[1] > S.leg * 0.6) return S.acc;
+    if (S.chest && part !== "head" && part !== "tail" && (p[2] + S.L * 0.5) ** 2 / (S.L * 0.22) ** 2 + (p[1] - S.by + S.ry * 0.2) ** 2 / (S.ry * 0.75) ** 2 + p[0] ** 2 / (S.R * 0.7) ** 2 < 1) return S.acc;
     if (S.stripes) {
       const v = Math.sin(p[2] * sf + Math.sin(p[1] * sf * 0.7) * 1.3 + Math.abs(p[0]) * sf * 0.35);
       const under = part === "torso" && p[1] < S.by - S.ry * 0.45;
