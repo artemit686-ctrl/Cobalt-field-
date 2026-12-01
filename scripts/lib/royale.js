@@ -46,6 +46,7 @@ export function mrInput(ctx, d, h) {
   mr.inv = { ...mr.inv }; mr.loot = { ...mr.loot }; mr.kit = { ...mr.kit };
   if (op === "hub") { if (!isHub(ctx)) h.goHub(); return; } // the metro window: into the mode
   if (op === "leave") { s.mrMenu = null; s.hub = false; h.goLobby(); return; } // В МЕТРО
+  if (op === "menu" && d.tab === "coll") { mr.collSeen = ctx.now(); s.mr = mr; }
   if (op === "menu") { s.mrMenu = d.tab ?? (d.open === false ? null : "play"); if (d.cat) s.mrCat = d.cat; if (d.open === false) s.mrMenu = null; if (s.mrMenu) { s.emote = null; ctx.self.anim.emote = null; } return; }
   if (op === "spin") { s.hubYaw = (((s.hubYaw ?? 0) + Math.max(-60, Math.min(60, +d.dx || 0)) * 0.7) % 360 + 360) % 360; return; } // the bunker soldier turns under your finger
   if (op === "cat") { s.mrCat = d.cat; s.mrSel = null; return; }
@@ -218,7 +219,8 @@ export function mrTick(ctx, now, h) {
   if (isHub(ctx)) { // the bunker: the menu stays up, the soldier stands on his mark facing the camera
     if (!s.hub) s.hub = true; if (!s.mrMenu) s.mrMenu = "play";
     if (s.raid && now - (m.going ?? -1e9) > 20000) abandon(ctx, "ушёл из рейда");
-    const mates = squad(ctx), slot = SQUAD_X[Math.max(0, mates.findIndex((p) => p.id === ctx.self.id))] ?? 0; // the squad stands in a row on the long plinth
+    const mates = squad(ctx); if ((s.hubN ?? 1) !== mates.length) s.hubN = mates.length; // the camera pulls back as the squad grows (creator 2026-12-01)
+    const slot = SQUAD_X[Math.max(0, mates.findIndex((p) => p.id === ctx.self.id))] ?? 0; // the squad stands in a row on the long plinth
     const f = ctx.self.feetPosition; if (Math.hypot(f.x - slot, f.z) > 0.3 || Math.abs(f.y) > 0.5) { ctx.self.feetPosition = { x: slot, y: 0.05, z: 0 }; ctx.self.velocity = { x: 0, y: 0, z: 0 }; }
     if (!s.raid && !m.going) { const go = mates.find((p) => p.id !== ctx.self.id && now - (p.state?.raidGo ?? -1e9) < 6000); if (go) { const mr = { ...mrState(s) }; mr.kit = { ...mr.kit }; if (go.state?.mrZone) s.mrZone = go.state.mrZone; return goRaid(ctx, mr, h); } } // a mate pressed НАЧАТЬ: the squad goes in together
     if (s.turnTo !== "none") s.turnTo = "none"; if (!m.faced) { m.faced = true; ctx.self.rotation = { yaw: 180, pitch: 0, roll: 0 }; } // he faces the camera
