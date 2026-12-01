@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "basedOnSpecVersion": 1457,
-  "updatedAt": "2026-12-01T14:16:54.706Z",
-  "summary": "Cobalt Field is a first-person team shooter built around a shared metro lobby, shared combat maps, solo bot arenas, a firing range, and party-shared CONFLICT ZONE raids. scripts/fps.js owns player combat and routing, scripts/referee.js and scripts/bots.js run matches, and scripts/lib/royale.js coordinates raid state and matchmaking; CONFLICT ZONE music and its tutorial video are selected from the player script and mode data respectively.",
+  "basedOnSpecVersion": 1460,
+  "updatedAt": "2026-12-01T14:27:44.082Z",
+  "summary": "Cobalt Field is a team shooter with a shared metro lobby, shared combat maps, solo bot arenas, a firing range, and party-shared CONFLICT ZONE raids. Player combat and routing live in scripts/fps.js; matches and bots live in scripts/referee.js and scripts/bots.js, with scripts/lib/royale.js coordinating raid state. Play is now generally over-the-shoulder third person, with scoped sniper aim and the Royale hub as exceptions.",
   "scriptPaths": [],
   "places": [
     "places/lobby/ (Cobalt metro) - shared lobby; platforms, trains, boards, benches, firing booth and CONFLICT ZONE booth span cells/*; sim.js owns train boarding and weekly/tir records.",
@@ -17,7 +17,7 @@
   "roots": [
     "world.config.yaml - multiplayer entry at lobby, camera/player templates, arrival behavior, UI theme and configured actions/axes, including touch autorun action.",
     "templates/player.js#player - player entry runs locomotion, player input, fps combat and footsteps; declares weapon and bone-attached gear models.",
-    "templates/camera.js#camera - scripts/camera.js first-person eye, recoil, lean, death/spectator, raid shoulder and hub-menu framing.",
+    "templates/camera.js#camera - scripts/camera.js camera entry; follows player.state.tpv for right-shoulder gameplay camera, while retaining hub and scope framing.",
     "places/<map>/config.yaml and cells/* - map terrain/material/spawn/atmosphere configuration and placed scenes; solo pairs are distinct places.",
     "places/<map>/sim.js adapters - combat maps run scripts/referee.js; train adapters add train-sim.js; lobby and range have specialized sims, cz-* re-export referee.",
     "scripts/ui.js + scripts/lib/royale-ui.js - metro/combat and CONFLICT ZONE HUD/menu presentation; ui.js post-processes rendered HTML icons.",
@@ -45,13 +45,13 @@
     "scripts/gen/hub-quarters.js, hub-trophies.js, sever-props.js and zone building generators export geometry/collider; templates/mr-loot.js exports crate, cabinet, medbox, weaponbox and safe."
   ],
   "ownership": [
-    "scripts/fps.js - player combat, weapons/ammo, movement/actions, travel and progression; owns holstered/swap timing, /backgun, gear visibility, shot resolution, local self.model except when s.benchModel is set, local CONFLICT ZONE music playback and legacy-copy cleanup.",
+    "scripts/fps.js - player combat, weapons/ammo, movement/actions, travel and progression; owns holstered/swap timing, /backgun, gear visibility, shot resolution, local self.model except when s.benchModel is set, local CONFLICT ZONE music playback.",
     "scripts/lib/body.js - canonical model identifiers and avatar selection: playerBody uses HEAVY in lobby, CZ in Royale hub/raid and all cz-* places, otherwise bodyFor; bots use bodyFor.",
     "scripts/lib/royale.js - player.state.mr account, player.state.raid run/loadout/backpack/exit progress, mrSearch/mrPeers matchmaking and mrJoin handoff; coordinates zone selection, transitions, squad slots, searches and completion.",
     "scripts/referee.js - place.state match/round phase, teams, bot seats, bomb, feed and match flow; in Royale mode red bot seats use zone-configured raider posts.",
     "scripts/bots.js - bot tactical memory and decisions; spawns match bots using bodyFor(ctx), retaining SPETSNAZ for lobby and raid bots.",
     "scripts/lib/armor.js - damage calculation; reads standard armor plus mrArmor/mrHelmet, consumes durability and applies Royale soak.",
-    "scripts/camera.js and scripts/humanoid-locomotion.js - camera self.state eye/recoil/zoom/lean and player body movement/facing/animation/crouch/prone pose; camera handles third-person raid framing.",
+    "scripts/camera.js and scripts/humanoid-locomotion.js - camera self.state eye/recoil/zoom/lean and player body movement/facing/animation/crouch/prone pose; camera frames the player in third person when fps.js sets tpv.",
     "scripts/player.js - player.state.pad button layout and player.state.hud window offsets/scales; owns player.js session movement intent/autorun latch; ui.js owns editor interaction and rendering."
   ],
   "flows": [
@@ -72,7 +72,7 @@
     "scripts/lib/anims.js and scripts/humanoid-locomotion.js - authored idle, directional walk/run, sprint, crouch-walk, turn-step and prone/crawl clips; locomotion selects by speed, direction, crouch, turn and model hip offset.",
     "scripts/humanoid-locomotion.js and scripts/fps.js - shared fighter gait/facing and crouch/prone poses; locomotion returns for tpose and hold outside lobby/hub, except holstered hold allows gait.",
     "scripts/humanoid-locomotion.js - camera-steered turns ease body rotation with speed-dependent caps and reduced Spine/Spine1 yaw; fps.js clears stale turnTo='none' when emote/bench seat ends.",
-    "scripts/camera.js and scripts/fps.js - first-person view normally; player.state.tpv selects right-shoulder raid camera; royale-hub pins its camera and pulls back with squad size, while lean shifts the eye over the corresponding shoulder.",
+    "scripts/camera.js and scripts/fps.js - player.state.tpv now selects right-shoulder framing outside royale-hub across lobby, arenas and range, and in raids once s.raid.at; hub retains its fixed camera, and scoped ADS/death suppresses tpv.",
     "scripts/fps.js - Basic Shooter Pack/SP2 combat plus Pack 3 clips drive player combat stance; CZ aim distributes look pitch through Spine/Spine1/Spine2 and neck, with crouch/prone, hurt and fire overlays.",
     "scripts/fps.js and scripts/bots.js - Pack 3 prone crawl/reload and pistol idle/run/back/strafe/jump; pistol-equipped fighters use pistol locomotion; fps uses calm rifle rest after 2 s idle, un-aimed and unscoped.",
     "scripts/fps.js and scripts/lib/hold.js - one weapon-id family maps standard and CONFLICT ZONE guns to first-person rigs, third-person placements and skins; hub low-ready uses shared HUB_GUN placement and reaches for both hands.",
@@ -92,7 +92,7 @@
     "Weapon ids remain m4 and ksvk despite displayed names M4A4 and АВП; shop.yml, extras.js WNAME, HUD labels, model tables in fps.js and hold.js must agree; player M4 grip is reapplied on weapon/swap/holster changes.",
     "fps.js hub gun reads HUB_GUN placement from scripts/lib/hold.js and reaches both RightHand and LeftHand; preserve the corresponding rig hand targets when changing the bunker stance.",
     "CONFLICT ZONE map ids in maps.yml, ZONES.map and each zone yml place must agree; inserts/exits/raider posts are world coordinates that must remain walkable on matching terrain and scene layout.",
-    "CONFLICT ZONE soundtrack is transitioned by fps.js through ctx.music: 0.5 volume in the hub, 0.18 in a raid, otherwise stopped; its one-time legacy cleanup removes prior per-player copies, and tutorialVideo in royale.yml is consumed by royale-ui aboutView."
+    "fps.js sets player.state.tpv outside royale-hub and, in raids, only once s.raid.at; dead state and scoped ADS suppress it. scripts/camera.js consumes tpv for third-person framing and hides the local body when tpv is false. CONFLICT ZONE ctx.music volumes are 0.5 in hub and 0.18 in raid; royale.yml tutorialVideo feeds royale-ui."
   ],
-  "basedOnManifest": "1ae133b20c65ae15e4b083debef15483c9c1e722143d471da36ebe705783e714"
+  "basedOnManifest": "e6a9820aecac34b5b5212e4c9052dd069c44c3244cc2e8b2b1a5d27ded0e7388"
 }
