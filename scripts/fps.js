@@ -970,6 +970,12 @@ function loadBans(ctx) { ctx.sql`SELECT user_id, name FROM bans ORDER BY at DESC
 function adminInput(ctx, d) {
   const s = ctx.self.state; if (uidOf(ctx) !== OWNER) return;
   if (d.open != null) { s.adminOpen = !!d.open; if (s.adminOpen) loadBans(ctx); return; }
+  if (d.god != null) { s.adminGod = !!d.god; if (s.adminGod) { s.hp = Math.max(s.hp ?? 0, C.hp); } return; }
+  if (d.pull) { // К СЕБЕ: the player lands a metre beside you, in your place (a raid copy too)
+    const t = (ctx.world.players ?? []).find((p) => p.userId === d.pull), me = ctx.self.worldFeetPosition ?? ctx.self.feetPosition;
+    if (t) t.state.summon = { place: String(ctx.self.place ?? ctx.place.id), x: me.x + 1.2, y: me.y + 0.3, z: me.z + 1.2, at: Date.now() };
+    return;
+  }
   const row = (ctx.world.players ?? []).find((p) => p.userId === (d.ban ?? d.unban));
   if (d.ban && d.ban !== OWNER) {
     const name = row?.displayName ?? d.name ?? "игрок";
@@ -1489,6 +1495,14 @@ function strike(ctx, s, m, W, ray, dir, ign, sniper, now, first, pass = null) {
 export function update(ctx, dt) {
   const s = ctx.self.state, m = g(ctx), now = ctx.now(), P = ctx.place.state;
   if (!ctx.self.isLocal) return;
+  if (s.summon) { // АДМИН: the creator pulled this player to them
+    const sm = s.summon; s.summon = null;
+    if (Date.now() - (sm.at ?? 0) < 60000) {
+      if (sm.place === String(ctx.self.place ?? ctx.place.id)) { ctx.self.feetPosition = { x: sm.x, y: sm.y, z: sm.z }; ctx.self.velocity = { x: 0, y: 0, z: 0 }; }
+      else { s.travelAt = ctx.now(); s.summonTo = { x: sm.x, y: sm.y, z: sm.z, place: sm.place }; ctx.cross(ctx.self, "+" + sm.place); }
+    }
+  }
+  if (s.summonTo && s.summonTo.place === String(ctx.self.place ?? ctx.place.id)) { const t = s.summonTo; s.summonTo = null; ctx.self.feetPosition = { x: t.x, y: t.y, z: t.z }; ctx.self.velocity = { x: 0, y: 0, z: 0 }; }
   if (s.banned) { const v = ctx.self.velocity; if (v && (v.x || v.z)) ctx.self.velocity = { x: 0, y: v.y + ctx.place.gravity.y * dt, z: 0 }; return; }
   if (typeof s.film === "string") { // СЪЁМКА: Savi's body as a chase camera 3 m behind a player, its own rifle out of the shot (only ever set on her body)
     const t = ctx.getObject(s.film); for (const id of [m.gunId, m.armT, m.armId, m.armsId]) { const o = id && ctx.getObject(id); if (o && o.visible !== false) o.visible = false; }
@@ -1828,7 +1842,7 @@ export function update(ctx, dt) {
     const show = lvl > 0 ? { n: hot.name, l: Math.round(lvl * 10) / 10, lead } : null;
     if (JSON.stringify(show) !== JSON.stringify(s.rad ?? null)) s.rad = show;
     if (lvl > 0) {
-      if (!lead && !s.downed) { s.hp = (s.hp ?? C.hp) - lvl * 0.25; s.lastBy = { id: null, name: "РАДИАЦИЯ", team: null, head: false, w: "rad" }; }
+      if (!lead && !s.downed && !s.adminGod) { s.hp = (s.hp ?? C.hp) - lvl * 0.25; s.lastBy = { id: null, name: "РАДИАЦИЯ", team: null, head: false, w: "rad" }; }
       if (now >= (m.geigerAt ?? 0)) { m.geigerAt = now + Math.max(90, 700 - lvl * 70); ctx.emit("playSound", { clip: "cdn/moodboard-realistic-gritty/sfx-geiger-counter-single-sharp-click.mp3", position: { x: f.x, y: f.y + 1.2, z: f.z }, volume: 0.35 + Math.min(0.4, lvl * 0.05), pitch: 0.9 + ctx.random() * 0.25 }, { audience: { player: ctx.self.id } }); }
     }
   } else if (s.rad && (!s.raid || s.dead)) s.rad = null;

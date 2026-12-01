@@ -3,7 +3,7 @@ import MR from "./data/royale.yml";
 // t: the soldier's handle; dmg: raw; head: a head hit; pierce: 0..1 armor ignored (the sniper).
 export function hurt(t, dmg, head, pierce = 0) {
   const st = t.state, ar = st.armor ?? 0;
-  if (st.god) return 0; // console: god
+  if (st.god || st.adminGod) return 0; // adminGod: the creator's БЕССМЕРТИЕ in the admin panel // console: god
   let d = dmg;
   // CONFLICT ZONE: a vest or helmet of a level soaks its share until its durability is spent (royale.yml)
   const g = head ? st.mrHelmet : st.mrArmor;
