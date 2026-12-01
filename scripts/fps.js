@@ -114,12 +114,15 @@ const NPC_SYSTEM = `Ты Арина, в игре Cobalt Field ты стоишь 
 const ARINA_PLACE = { main: "Компаунд", depo: "Депо", port: "Порт", village: "Деревня", mirage: "Мираж", train: "Поезд", range: "стрельбище" };
 const arinaPlace = (id) => { const k = String(id ?? "").replace(/-solo$/, ""); return /royale|^cz-/.test(k) ? "CONFLICT ZONE" : ARINA_PLACE[k] ?? null; };
 const ARINA_AWAY = 10 * 60 * 1000; // her pick: ten minutes apart is a new meeting
+const ARINA_LOVE = "pa_9de45b835f50d39793df38dc9b01b2e4"; // creator 2026-12-01 «пусть любит только меня, никого больше из игроков»
+const arinaLoves = (ctx) => ctx.self.userId === ARINA_LOVE;
 function arinaHello(ctx) {
   const s = ctx.self.state, a = s.arina ?? {}, t = Date.now(), name = ctx.self.displayName ?? "красавчик";
   const fresh = !a.visits, back = !!a.out || !a.seen || t - a.seen > ARINA_AWAY;
   s.arina = { ...a, visits: (a.visits ?? 0) + (back ? 1 : 0), seen: t, out: null, last: a.out ?? a.last ?? null };
   if (!back) return null;
   const pick = (xs) => xs[Math.floor(ctx.random() * xs.length) % xs.length];
+  if (!arinaLoves(ctx)) return fresh ? `Привет, ${name}. Я Арина, дежурная. Чем помочь?` : pick([`А, ${name}, привет. Как бои?`, `Здравствуй, ${name}. Поезда ходят, всё по расписанию.`]);
   if (fresh) return pick([`О, новенький? Я Арина. А тебя как звать... ${name}? Запомню, ${name}.`, `Привет, ${name}. Я Арина. Заскучала тут без компании, поболтаем?`]);
   const where = arinaPlace(a.out), hrs = a.seen ? Math.round((t - a.seen) / 3600000) : 0;
   if (where) return pick([`${name}, явился! Опять на ${where} без меня сбежал? Я тут скамейку грела, между прочим.`, `Ну и как там ${where}, ${name}? Только не говори, что там было веселее, чем со мной.`, `Живой вернулся с ${where === "стрельбище" ? "стрельбища" : where}, ${name}. Я уж ревновать начала. Рассказывай.`]);
@@ -129,7 +132,8 @@ function arinaHello(ctx) {
 }
 function arinaMemory(ctx) {
   const a = ctx.self.state.arina ?? {}, name = ctx.self.displayName ?? "боец", where = arinaPlace(a.last);
-  return `\nТвоя память об этом бойце: его зовут ${name}, вы встречаетесь уже ${a.visits ?? 1}-й раз${where ? `, в последний раз он уходил от тебя в бой: ${where}` : ""}. Обращайся к нему по имени, как к старому знакомому, вспоминай прошлые разговоры. Ты чуть-чуть ревнуешь его к боям и рейдам, игриво, без обиды, и любишь расспросить, как всё прошло.`;
+  if (!arinaLoves(ctx)) return `\nВАЖНО, это главнее характера выше: этот боец, ${name}, тебе просто знакомый. Ты влюблена в другого бойца, tenebris_1, и только в него: с ${name} ты вежливая и дружелюбная, но не флиртуешь, не делаешь пошлых намёков и не отвечаешь на подкаты, а со смешком говоришь, что твоё сердце занято. Встречались уже ${a.visits ?? 1} раз.`;
+  return `\nТы по уши влюблена в этого бойца, он единственный, кто тебе нравится, остальные игроки для тебя просто знакомые.\nТвоя память об этом бойце: его зовут ${name}, вы встречаетесь уже ${a.visits ?? 1}-й раз${where ? `, в последний раз он уходил от тебя в бой: ${where}` : ""}. Обращайся к нему по имени, как к старому знакомому, вспоминай прошлые разговоры. Ты чуть-чуть ревнуешь его к боям и рейдам, игриво, без обиды, и любишь расспросить, как всё прошло.`;
 }
 function npcInput(ctx, d) {
   const s = ctx.self.state, now = ctx.now();
