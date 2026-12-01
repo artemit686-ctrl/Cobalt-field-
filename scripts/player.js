@@ -10,6 +10,14 @@ function padEdit(ctx, d) {
   if (d.edit != null) s.padEdit = !!d.edit
   if (d.keys) ctx.emit('openSettings', { page: 'keys' })
   if (d.reset) { s.pad = {}; return }
+  const WINS = ['score', 'map', 'hp', 'feed', 'raid', 'fps'] // every window ui.js WIN wraps
+  if (d.winReset) { s.hud = {}; return }
+  if (WINS.includes(d.win)) { // ОКНА: a window's shift (vw/vh) and size
+    const hud = { ...(s.hud ?? {}) }, w = { ...(hud[d.win] ?? {}) }
+    if (typeof d.dx === 'number' && typeof d.dy === 'number') { w.dx = Math.round(Math.max(-95, Math.min(95, d.dx)) * 10) / 10; w.dy = Math.round(Math.max(-95, Math.min(95, d.dy)) * 10) / 10 }
+    if (typeof d.ds === 'number') w.s = Math.round(Math.max(0.5, Math.min(2, (w.s ?? 1) + d.ds)) * 100) / 100
+    hud[d.win] = w; s.hud = hud; return
+  }
   if (typeof d.size === 'number') pad.size = Math.max(0.6, Math.min(1.8, d.size))
   if (typeof d.alpha === 'number') pad.alpha = Math.max(0.2, Math.min(1, d.alpha))
   if (PAD_KEYS.includes(d.k) && typeof d.x === 'number' && typeof d.y === 'number') pad[d.k] = { x: Math.max(3, Math.min(97, d.x)), y: Math.max(3, Math.min(97, d.y)) }

@@ -39,6 +39,40 @@ export function padMove(e) {
 }
 export function padDrop() { if (!grab) return; sendAction("pad", { k: grab.k, x: grab.x, y: grab.y }); const g = grab; setTimeout(() => { if (grab === g) grab = null; }, 400); }
 export function padSet(v) { sendAction("pad", v); }
+// ОКНА (creator 2026-12-01 «настраивать не только кнопки, но и все окна интерфейса в матчах»): each HUD window is a layer
+// shifted and scaled about its own corner; saved per player in player.state.hud[k] = { dx, dy (vw/vh), s }
+const WIN = {
+  score: { label: "СЧЁТ", ox: 50, oy: 3 }, map: { label: "КАРТА", ox: 8, oy: 22 }, hp: { label: "ЗДОРОВЬЕ · ПАТРОНЫ", ox: 16, oy: 96 },
+  feed: { label: "УБИЙСТВА", ox: 10, oy: 62 }, raid: { label: "ЗОНА", ox: 82, oy: 14 }, fps: { label: "FPS", ox: 6, oy: 30 },
+};
+function winOf(s, k) { const L = s.hud?.[k] ?? {}; return { dx: L.dx ?? 0, dy: L.dy ?? 0, s: L.s ?? 1 }; }
+function win(s, k, html) {
+  if (!html) return "";
+  const W = WIN[k], L = winOf(s, k);
+  if (!L.dx && !L.dy && L.s === 1 && !s.padEdit) return html;
+  return `<div id="win-${k}" style="position:absolute;inset:0;pointer-events:none;transform:translate(${L.dx}vw,${L.dy}vh) scale(${L.s});transform-origin:${W.ox}% ${W.oy}%">${html}</div>`;
+}
+let wgrab = null;
+export function winGrab(e, k, dx, dy) { e.preventDefault(); e.stopPropagation(); e.currentTarget.setPointerCapture?.(e.pointerId); wgrab = { k, x0: e.clientX, y0: e.clientY, dx, dy, ndx: dx, ndy: dy }; }
+export function winMove(e) {
+  if (!wgrab) return;
+  wgrab.ndx = wgrab.dx + ((e.clientX - wgrab.x0) / innerWidth) * 100; wgrab.ndy = wgrab.dy + ((e.clientY - wgrab.y0) / innerHeight) * 100;
+  const el = document.getElementById("win-" + wgrab.k); if (el) el.style.transform = el.style.transform.replace(/translate\([^)]*\)/, `translate(${wgrab.ndx}vw,${wgrab.ndy}vh)`);
+  const hd = document.getElementById("winh-" + wgrab.k); if (hd) hd.style.translate = `${((e.clientX - wgrab.x0))}px ${((e.clientY - wgrab.y0))}px`;
+}
+export function winDrop() { if (!wgrab) return; const g = wgrab; wgrab = null; sendAction("pad", { win: g.k, dx: g.ndx, dy: g.ndy }); }
+function winHandles(s) {
+  let h = "";
+  for (const [k, W] of Object.entries(WIN)) {
+    const L = winOf(s, k), x = Math.max(4, Math.min(96, W.ox + L.dx)), y = Math.max(4, Math.min(96, W.oy + L.dy));
+    h += `<div id="winh-${k}" data-interactive style="pointer-events:auto;touch-action:none;position:absolute;left:${x}%;top:${y}%;transform:translate(-50%,-50%);display:flex;align-items:center;gap:4px;background:#0d2a3add;border:2px dashed #8fd0ff;border-radius:6px;padding:3px 5px;font-size:11px;font-weight:800;color:#e8f6ff;z-index:3">
+      <span onpointerdown="winGrab(event,'${k}',${L.dx},${L.dy})" onpointermove="winMove(event)" onpointerup="winDrop()" onpointercancel="winDrop()" style="padding:4px 6px;cursor:move">✥ ${W.label}</span>
+      <button onclick="padSet({ win: '${k}', ds: -0.1 })" style="pointer-events:auto;width:24px;height:24px;background:#1a3a4a;border:1px solid #8fd0ff;color:#fff;font-family:inherit;font-weight:900">−</button>
+      <span style="min-width:30px;text-align:center">${Math.round(L.s * 100)}%</span>
+      <button onclick="padSet({ win: '${k}', ds: 0.1 })" style="pointer-events:auto;width:24px;height:24px;background:#1a3a4a;border:1px solid #8fd0ff;color:#fff;font-family:inherit;font-weight:900">+</button></div>`;
+  }
+  return h;
+}
 // CONFLICT ZONE bunker (creator 2026-11-30: «крутить персонажа в главном меню»): a drag across the soldier turns him
 let spin = null;
 export function spinDown(e) { spin = { x: e.clientX }; try { e.currentTarget.setPointerCapture(e.pointerId); } catch {} }
@@ -64,13 +98,15 @@ function touchPad(s, bomb) {
       ${QC.lines.map((t, i) => `<button onclick="sendAction('qchat', { k: ${i} })" style="pointer-events:auto;touch-action:pan-y;text-align:left;background:#241e14;border:1px solid #c8b08a44;border-radius:7px;color:#f3ead8;font-family:inherit;font-size:13px;font-weight:700;padding:8px 9px">${t}</button>`).join("")}</div>`;
   }
   if (edit) {
+    h += winHandles(s);
     h += `<div data-interactive style="pointer-events:auto;position:absolute;left:50%;top:14px;transform:translateX(-50%);background:#1a160fee;border:2px solid #c8b08a;padding:10px 14px;display:flex;flex-direction:column;gap:8px;min-width:280px;font-size:13px">
-      <div style="font-weight:800;letter-spacing:2px;color:#ffd9a0">НАСТРОЙКА КНОПОК</div>
-      <div style="opacity:.8">тащи любую кнопку пальцем туда, где удобно</div>
+      <div style="font-weight:800;letter-spacing:2px;color:#ffd9a0">НАСТРОЙКА КНОПОК И ОКОН</div>
+      <div style="opacity:.8">тащи кнопку пальцем туда, где удобно. окно тащи за ✥, размер: − и +</div>
       <label style="display:flex;align-items:center;gap:8px">РАЗМЕР <input type="range" min="0.6" max="1.8" step="0.05" value="${size}" onchange="padSet({ size: +this.value })" style="flex:1"></label>
       <label style="display:flex;align-items:center;gap:8px">ПРОЗРАЧН. <input type="range" min="0.2" max="1" step="0.05" value="${alpha}" onchange="padSet({ alpha: +this.value })" style="flex:1"></label>
       <div style="display:flex;gap:6px">
         <button onclick="padSet({ reset: true })" style="flex:1;padding:7px;background:#3a2f22;border:1px solid #c8b08a88;color:#f3ead8;font-family:inherit">СБРОС</button>
+        <button onclick="padSet({ winReset: true })" style="flex:1;padding:7px;background:#1a3a4a;border:1px solid #8fd0ff88;color:#e8f6ff;font-family:inherit">ОКНА СБРОС</button>
         <button onclick="padSet({ keys: true })" style="flex:1;padding:7px;background:#3a2f22;border:1px solid #c8b08a88;color:#f3ead8;font-family:inherit">КЛАВИШИ</button>
         <button onclick="padSet({ edit: false })" style="flex:1;padding:7px;background:#5a7a3a;border:1px solid #c8e08a;color:#fff;font-family:inherit;font-weight:800">ГОТОВО</button>
       </div></div>`;
@@ -349,7 +385,7 @@ function renderHud(ctx, player) {
   let h = `<style>.tpad{display:none}@media (pointer:coarse){.tpad{display:block}}</style><div style="position:fixed;inset:0;pointer-events:none;font-family:inherit;color:#f3ead8;text-shadow:0 1px 2px #000a">`;
   // ЛУЧШИЙ ИГРОК (creator, 2026-11-30): the show alone on screen: no buttons, no map, no HUD, only the name
   if (phase === "over" && P.mvp && now - P.mvp.at < 7000) return h + `<div style="position:absolute;left:50%;bottom:14%;transform:translateX(-50%);text-align:center;pointer-events:none"><div style="font-size:12px;letter-spacing:5px;color:#ffd27a">★ ЛУЧШИЙ ИГРОК МАТЧА ★</div><div style="font-size:30px;font-weight:900;color:#fff;text-shadow:0 2px 10px #000">${String(P.mvp.name).replace(/[<>&]/g, "")}</div><div style="font-size:14px;color:#f3ead8;background:#000a;display:inline-block;padding:3px 12px;margin-top:4px">убийств ${P.mvp.k} · в голову ${P.mvp.h}</div></div></div>`;
-  h += minimap(ctx, player, P, s, me);
+  h += win(s, "map", minimap(ctx, player, P, s, me));
   h += rankMoments(s, now);
   if ((ctx.place.mintedFrom ?? player.place ?? "").startsWith("range")) { // ДУЭЛЬ on the range: a button, and the clock + scores while it runs
     const d = P.duel, n = ctx.now();
@@ -362,6 +398,7 @@ function renderHud(ctx, player) {
   // top: rounds, and tickets (team fights) or the clock and the bomb (bomb rounds)
   const left = P.roundEndsAt ? Math.max(0, Math.ceil((P.roundEndsAt - now) / 1000)) : null, clock = left == null ? "" : `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`;
   const side = (t) => (t === "red" ? "АТАКА" : "ЗАЩИТА");
+  const _wScore = h.length;
   if (bombMode) h += `<div style="position:absolute;top:10px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:12px;background:#1a160fcc;padding:6px 14px;border:1px solid #c8b08a55">
     <div style="font-size:11px;color:${AL}">МЫ · ${side(me)}</div>
     <div style="font-size:22px;font-weight:800;letter-spacing:2px">${wins[me]}<span style="opacity:.5"> : </span>${wins[them]}</div>
@@ -373,6 +410,7 @@ function renderHud(ctx, player) {
     <div style="font-size:22px;font-weight:800;letter-spacing:2px">${wins[me]}<span style="opacity:.5"> : </span>${wins[them]}</div>
     <div><div style="font-size:11px;color:${EN}">${tk[them]} · ПРОТИВНИК</div>${bar(tk[them], EN)}</div></div>
     <div style="position:absolute;top:64px;left:50%;transform:translateX(-50%);font-size:11px;opacity:.7">РАУНД ${P.round ?? 1} · ДО ${M.roundsToWin} ПОБЕД · ${M.name}</div>`;
+  h = h.slice(0, _wScore) + win(s, "score", h.slice(_wScore));
   // the bomb: who has it, where it is, the plant / defuse bar and the hold button
   if (bombMode && P.bomb && phase === "live" && !s.dead) {
     const B = P.bomb, mp = MAPS[String(ctx.place?.mintedFrom ?? ctx.place?.id ?? "main").replace(/-solo$/, "")] ?? MAPS.main, pos = player.position;
@@ -429,6 +467,7 @@ function renderHud(ctx, player) {
   const hk = now - (s.hitAt ?? -1e9), fresh = hk < 800 && (s.hitDmg ?? 0) > 0, k = fresh ? 1 - hk / 800 : 0;
   const shake = fresh ? `transform:translate(${(Math.sin(hk * 0.09) * 7 * k).toFixed(1)}px,${(Math.cos(hk * 0.13) * 2 * k).toFixed(1)}px);` : "";
   const lost = fresh ? Math.min(100, hp + s.hitDmg) : hp;
+  const _wHp = h.length;
   if (fresh) h += `<div style="position:absolute;left:96px;bottom:${44 + (1 - k) * 26}px;font-size:${20 + 8 * k}px;font-weight:900;color:rgba(255,80,60,${k.toFixed(2)});text-shadow:0 2px 3px #000">-${s.hitDmg}</div>`;
   h += `<style>.hud-ammo{left:min(270px,24vw)}@media (pointer:fine){.hud-ammo{left:auto;right:18px}}${low && !s.dead ? "@keyframes hpbeat{50%{opacity:.55}}.hud-hp-n{animation:hpbeat .9s infinite}" : ""}</style>
   <div style="position:absolute;left:12px;bottom:0;${plate};${shake}${fresh ? `box-shadow:0 0 ${Math.round(18 * k)}px rgba(255,60,40,${(0.8 * k).toFixed(2)});` : ""}padding:6px 12px 7px;display:flex;align-items:center;gap:12px;width:min(240px,22vw);box-sizing:border-box">
@@ -441,11 +480,14 @@ function renderHud(ctx, player) {
     ${s.reloading ? `<div style="position:absolute;left:0;right:0;top:-20px;text-align:center;font-size:12px;font-weight:800;color:#ffd27a">ПЕРЕЗАРЯДКА…</div>` : mag === 0 ? `<div style="position:absolute;left:0;right:0;top:-20px;text-align:center;font-size:12px;font-weight:800;color:#ff6a4a">ПУСТО · ПЕРЕЗАРЯДИ</div>` : ""}
     <div style="display:flex;align-items:baseline;justify-content:space-between;gap:10px"><span style="font-size:10px;letter-spacing:2px;opacity:.75">${WN[s.weapon] ?? WN.m4}${s.crouch ? " · ПРИСЕД" : ""}</span><span style="white-space:nowrap"><span style="font-size:30px;font-weight:900;line-height:1;color:${mc};font-variant-numeric:tabular-nums">${s.infAmmo ? "∞" : mag}</span><span style="font-size:15px;opacity:.7;font-variant-numeric:tabular-nums"> / ${s.infAmmo ? "∞" : res}</span></span></div>
     <div style="display:flex;gap:2px;margin-top:3px;justify-content:flex-end">${Array.from({ length: cap }, (_, i) => `<div style="width:${sn ? 9 : cap > 20 ? 3 : 5}px;height:10px;border-radius:1px 1px 0 0;background:${i < mag ? "#d8b46a" : "#ffffff22"}"></div>`).join("")}</div></div>`;
+  h = h.slice(0, _wHp) + win(s, "hp", h.slice(_wHp));
   // kill feed, left, a bit below mid-height (creator, 2026-11-29: lower, twice); wings = the killer was mid-jump: killer, the weapon's picture, a noscope and headshot badge, victim (creator's ask, 2026-11-29)
   const feed = (P.feed ?? []).filter((f) => now - f.at < 7000);
   const kfIcon = (w) => KF[w] ? `<img src="${KF[w]}" style="height:16px;width:40px;object-fit:contain;vertical-align:middle">` : KF_SVG[w] ?? `<span style="opacity:.7">▸</span>`;
+  const _wFeed = h.length;
   const badge = (src, t) => `<img src="${src}" title="${t}" style="height:16px;width:22px;object-fit:contain;vertical-align:middle">`;
   h += `<div style="position:absolute;left:14px;top:62%;transform:translateY(-50%);font-size:12px;display:flex;flex-direction:column;gap:3px">${feed.map((f) => `<div style="background:#000a;padding:2px 7px;display:flex;align-items:center;gap:5px;${f.kt === me || f.vt === me ? "" : ""}"><span style="color:${f.kt === me ? AL : EN}">${f.k}</span>${f.air ? KF_SVG.wings : ""}${kfIcon(f.w)}${f.ns ? badge(KF.noscope, "ноускоп") : ""}${f.head ? badge(KF.head, "в голову") : ""}<span style="color:${f.vt === me ? AL : EN}">${f.v}</span></div>`).join("")}</div>`;
+  h = h.slice(0, _wFeed) + win(s, "feed", h.slice(_wFeed));
   // banners
   const banner = (big, small, c = "#f3ead8") => `<div style="position:absolute;left:0;right:0;top:32%;text-align:center"><div style="display:inline-block;background:#120f0add;border-top:2px solid ${c};border-bottom:2px solid ${c};padding:12px 40px"><div style="font-size:34px;font-weight:800;letter-spacing:3px;color:${c}">${big}</div><div style="font-size:14px;opacity:.85;margin-top:4px">${small}</div></div></div>`;
   { // БЫСТРЫЙ ЧАТ: my side's picked lines, 4 s each, newest last
@@ -498,7 +540,7 @@ function renderHud(ctx, player) {
     }
   }
   // one corner button opens the main menu: the match, the buttons and the screen live there
-  if (!s.hideFps) h += fpsPanel(ctx, "top:158px;left:8px");
+  if (!s.hideFps) h += win(s, "fps", fpsPanel(ctx, "top:158px;left:8px"));
   // КОНСОЛЬ: the ~ chip by МЕНЮ opens it; a line runs on Enter or ВВОД; no ready-made lines: the player types it (creator's ask)
   h += `<button onclick="sendAction('console')" style="pointer-events:auto;touch-action:manipulation;position:absolute;top:10px;left:104px;background:#1a160fcc;border:1px solid #c8b08a88;color:${s.con ? "#ffd27a" : "#f3ead8"};font-size:12px;font-weight:800;padding:7px 11px;font-family:inherit">~</button>`;
   if (s.con) {
@@ -512,7 +554,7 @@ function renderHud(ctx, player) {
   }
   h += `<button onpointerdown="padDown(event,'menu')" onpointerup="padUp(event,'menu')" onpointercancel="padUp(event,'menu')" style="pointer-events:auto;touch-action:none;position:absolute;top:10px;left:14px;background:#1a160fcc;border:1px solid #c8b08a88;color:#f3ead8;font-size:12px;font-weight:800;letter-spacing:1px;padding:7px 12px;font-family:inherit">🚇 МЕТРО</button>`;
   if ((s.blindUntil ?? 0) > now) { const f = Math.min(1, ((s.blindUntil - now) / 1000) / Math.max(0.4, (s.blindSec ?? 2) * 0.6)); h += `<div style="position:absolute;inset:0;background:#fff;opacity:${f.toFixed(2)}"></div>`; }
-  if (s.raid) h += mrRaidHud(ctx, s, now, player.feetPosition ?? player.position); // CONFLICT ZONE: the raid's clock, exits, gear, search
+  if (s.raid) h += win(s, "raid", mrRaidHud(ctx, s, now, player.feetPosition ?? player.position)); // CONFLICT ZONE: the raid's clock, exits, gear, search
   return h + waitBanner + `</div>`;
 }
 // ---- ЗАКЛАДКА: money, armor, grenades and the shop (shop.yml) ----
