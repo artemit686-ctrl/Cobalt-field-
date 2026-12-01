@@ -192,6 +192,10 @@ function goRaid(ctx, mr, h, ins = null, mm = null) { // mm: { place, followers }
 
 // ── the raid ──
 function roll(ctx, kind) { // a container's contents, rolled once
+  if (kind === "anomaly") { // АРТЕФАКТ: only the blowout's anomalies hold one; the monolith shard is as rare as the dev sculpture
+    const L0 = luck(), A = Object.keys(R.items).filter((k) => R.items[k].art), out0 = [];
+    if (ctx.random() < (R.anomaly?.chance ?? 0.3) * L0) { const mono = A.find((k) => R.items[k].odds && ctx.random() < R.items[k].odds * L0); if (mono) out0.push({ k: mono }); else { const ws = A.filter((k) => !R.items[k].odds), tot = ws.reduce((a, k) => a + (R.items[k].w ?? 1), 0); let r = ctx.random() * tot; out0.push({ k: ws.find((k) => (r -= R.items[k].w ?? 1) < 0) ?? ws[0] }); } }
+    return out0; }
   const T = /-solo$/.test(RAID_PLACE) || String(ctx.place.mintedFrom ?? ctx.place.id ?? "").endsWith("-solo") ? R.containersSolo ?? R.containers : R.containers; // solo raid: poor pickings
   const C = T[kind] ?? T.crate, out = [];
   const L = luck(); // ВЫХОДНЫЕ УДАЧИ: ×2 on every rare roll below
@@ -203,7 +207,7 @@ function roll(ctx, kind) { // a container's contents, rolled once
   }
   if (C.meds) out.push({ k: "meds" });
   if (kind === "scorpion") { if (ctx.random() < (R.scorpion?.tailChance ?? 0) * L) out.push({ k: "t_tail" }); if (ctx.self.state?.forceTicket || ctx.random() < (R.scorpion?.ticketChance ?? 0) * L) { out.push({ k: "gticket" }); if (ctx.self.state?.forceTicket) ctx.self.state.forceTicket = false; } } // the boss's own: its tail, the golden ticket
-  if (ctx.random() < (R.trophyChance?.[kind] ?? 0) * L) { const ts = Object.keys(R.items).filter((k) => R.items[k].trophy && !R.items[k].odds && !R.items[k].boss), rare = Object.keys(R.items).find((k) => R.items[k].odds && !R.items[k].boss && ctx.random() < R.items[k].odds * L); out.push({ k: rare ?? ts[Math.floor(ctx.random() * ts.length)] }); } // РЕДКИЙ ТРОФЕЙ (creator 2026-12-01): sold, it goes into the cabinet
+  if (ctx.random() < (R.trophyChance?.[kind] ?? 0) * L) { const ts = Object.keys(R.items).filter((k) => R.items[k].trophy && !R.items[k].odds && !R.items[k].boss && !R.items[k].art), rare = Object.keys(R.items).find((k) => R.items[k].odds && !R.items[k].boss && !R.items[k].art && ctx.random() < R.items[k].odds * L); out.push({ k: rare ?? ts[Math.floor(ctx.random() * ts.length)] }); } // РЕДКИЙ ТРОФЕЙ (creator 2026-12-01): sold, it goes into the cabinet
   if (ctx.random() < (C.gear ?? 0)) { const g = ["armor", "helmet", "bag"][Math.floor(ctx.random() * 3)], lvl = 1 + Math.floor(Math.pow(ctx.random(), 1.8) * (kind === "weaponbox" || kind === "core" || kind === "airdrop" ? 6 : 4)); out.push({ g, lvl }); }
   if (ctx.random() < (C.gun ?? 0)) { const ws = Object.keys(R.guns); out.push({ g: "gun", w: ws[Math.floor(Math.pow(ctx.random(), 1.4) * ws.length)] }); }
   return out;
