@@ -1,5 +1,5 @@
 # spawn-scene v2 yaml x-1z1
-fence12:
+sv-fence12:
   castShadow: false
   feetPosition: {x: -80, y: 0, z: 66}
   material: {pbr: true}

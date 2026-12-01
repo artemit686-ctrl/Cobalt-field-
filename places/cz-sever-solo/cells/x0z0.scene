@@ -1,5 +1,5 @@
 # spawn-scene v2 yaml x0z0
-bar1:
+sv-bar1:
   castShadow: true
   feetPosition: {x: -14, y: 0, z: -18}
   material: {pbr: true}
@@ -8,7 +8,7 @@ bar1:
   receiveShadow: true
   rotation: {pitch: 0, roll: 0, yaw: 180}
   visibleRange: {max: 170}
-bar2:
+sv-bar2:
   castShadow: true
   feetPosition: {x: -14, y: 0, z: 18}
   material: {pbr: true}
@@ -17,7 +17,7 @@ bar2:
   receiveShadow: true
   rotation: {pitch: 0, roll: 0, yaw: 0}
   visibleRange: {max: 170}
-fence0:
+sv-fence0:
   castShadow: false
   feetPosition: {x: -42, y: 0, z: -26}
   material: {pbr: true}
@@ -26,7 +26,7 @@ fence0:
   receiveShadow: true
   rotation: {pitch: 0, roll: 0, yaw: 0}
   visibleRange: {max: 110}
-fence1:
+sv-fence1:
   castShadow: false
   feetPosition: {x: -46, y: 0, z: 30}
   material: {pbr: true}
@@ -35,7 +35,7 @@ fence1:
   receiveShadow: true
   rotation: {pitch: 0, roll: 0, yaw: 30}
   visibleRange: {max: 110}
-fence16:
+sv-fence16:
   castShadow: false
   feetPosition: {x: -58, y: 0, z: -40}
   material: {pbr: true}
@@ -44,7 +44,7 @@ fence16:
   receiveShadow: true
   rotation: {pitch: 0, roll: 0, yaw: 40}
   visibleRange: {max: 110}
-fence17:
+sv-fence17:
   castShadow: false
   feetPosition: {x: 56, y: 0, z: 40}
   material: {pbr: true}
@@ -53,7 +53,7 @@ fence17:
   receiveShadow: true
   rotation: {pitch: 0, roll: 0, yaw: 70}
   visibleRange: {max: 110}
-fence18:
+sv-fence18:
   castShadow: false
   feetPosition: {x: 0, y: 0, z: -60}
   material: {pbr: true}
@@ -62,7 +62,7 @@ fence18:
   receiveShadow: true
   rotation: {pitch: 0, roll: 0, yaw: 0}
   visibleRange: {max: 110}
-fence2:
+sv-fence2:
   castShadow: false
   feetPosition: {x: 44, y: 0, z: 26}
   material: {pbr: true}
@@ -71,7 +71,7 @@ fence2:
   receiveShadow: true
   rotation: {pitch: 0, roll: 0, yaw: -20}
   visibleRange: {max: 110}
-fence3:
+sv-fence3:
   castShadow: false
   feetPosition: {x: 44, y: 0, z: -30}
   material: {pbr: true}
@@ -80,7 +80,16 @@ fence3:
   receiveShadow: true
   rotation: {pitch: 0, roll: 0, yaw: 15}
   visibleRange: {max: 110}
-lab:
+sv-hq:
+  castShadow: true
+  feetPosition: {x: -38, y: 0, z: 0}
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {d: 8, doors: [[f, 2.5]], floors: 2, kind: block, room: office, w: 12}, script: scripts/gen/sever-bld.js}
+  receiveShadow: true
+  rotation: {pitch: 0, roll: 0, yaw: -90}
+  visibleRange: {max: 170}
+sv-lab:
   castShadow: true
   feetPosition: {x: 20, y: 0, z: 18}
   material: {pbr: true}
@@ -89,135 +98,9 @@ lab:
   receiveShadow: true
   rotation: {pitch: 0, roll: 0, yaw: 0}
   visibleRange: {max: 170}
-lamp-mess:
+sv-lamp-mess:
   feetPosition: {x: 20, y: 2.8, z: -18}
   light: {color: "#ffd09a", distance: 10, intensity: 1.6, kind: point, shadow: {enabled: false}}
-mess:
-  castShadow: true
-  feetPosition: {x: 20, y: 0, z: -18}
-  material: {pbr: true}
-  physics: static
-  primitive: {kind: scripted, params: {chimney: true, d: 12, doors: [[f, 0], [r, 0]], floors: 1, kind: block, roof: gable, room: mess, w: 18}, script: scripts/gen/sever-bld.js}
-  receiveShadow: true
-  rotation: {pitch: 0, roll: 0, yaw: 180}
-  visibleRange: {max: 170}
-pile0:
-  castShadow: false
-  feetPosition: {x: -4, y: 0, z: -30}
-  material: {pbr: true}
-  physics: static
-  primitive: {kind: scripted, params: {kind: pile, seed: 0}, script: scripts/gen/sever-props.js}
-  receiveShadow: true
-  rotation: {pitch: 0, roll: 0, yaw: 0}
-  visibleRange: {max: 100}
-pile1:
-  castShadow: false
-  feetPosition: {x: 10, y: 0, z: -6}
-  material: {pbr: true}
-  physics: static
-  primitive: {kind: scripted, params: {kind: pile, seed: 1}, script: scripts/gen/sever-props.js}
-  receiveShadow: true
-  rotation: {pitch: 0, roll: 0, yaw: 47}
-  visibleRange: {max: 100}
-pile2:
-  castShadow: false
-  feetPosition: {x: -24, y: 0, z: 0}
-  material: {pbr: true}
-  physics: static
-  primitive: {kind: scripted, params: {kind: pile, seed: 2}, script: scripts/gen/sever-props.js}
-  receiveShadow: true
-  rotation: {pitch: 0, roll: 0, yaw: 94}
-  visibleRange: {max: 100}
-pile24:
-  castShadow: false
-  feetPosition: {x: 58, y: 0, z: -10}
-  material: {pbr: true}
-  physics: static
-  primitive: {kind: scripted, params: {kind: pile, seed: 24}, script: scripts/gen/sever-props.js}
-  receiveShadow: true
-  rotation: {pitch: 0, roll: 0, yaw: 48}
-  visibleRange: {max: 100}
-pile25:
-  castShadow: false
-  feetPosition: {x: -58, y: 0, z: -8}
-  material: {pbr: true}
-  physics: static
-  primitive: {kind: scripted, params: {kind: pile, seed: 25}, script: scripts/gen/sever-props.js}
-  receiveShadow: true
-  rotation: {pitch: 0, roll: 0, yaw: 95}
-  visibleRange: {max: 100}
-pile26:
-  castShadow: false
-  feetPosition: {x: 4, y: 0, z: 54}
-  material: {pbr: true}
-  physics: static
-  primitive: {kind: scripted, params: {kind: pile, seed: 26}, script: scripts/gen/sever-props.js}
-  receiveShadow: true
-  rotation: {pitch: 0, roll: 0, yaw: 142}
-  visibleRange: {max: 100}
-pile27:
-  castShadow: false
-  feetPosition: {x: 10, y: 0, z: -60}
-  material: {pbr: true}
-  physics: static
-  primitive: {kind: scripted, params: {kind: pile, seed: 27}, script: scripts/gen/sever-props.js}
-  receiveShadow: true
-  rotation: {pitch: 0, roll: 0, yaw: 9}
-  visibleRange: {max: 100}
-pile3:
-  castShadow: false
-  feetPosition: {x: 6, y: 0, z: 26}
-  material: {pbr: true}
-  physics: static
-  primitive: {kind: scripted, params: {kind: pile, seed: 3}, script: scripts/gen/sever-props.js}
-  receiveShadow: true
-  rotation: {pitch: 0, roll: 0, yaw: 141}
-  visibleRange: {max: 100}
-pile4:
-  castShadow: false
-  feetPosition: {x: 30, y: 0, z: -36}
-  material: {pbr: true}
-  physics: static
-  primitive: {kind: scripted, params: {kind: pile, seed: 4}, script: scripts/gen/sever-props.js}
-  receiveShadow: true
-  rotation: {pitch: 0, roll: 0, yaw: 8}
-  visibleRange: {max: 100}
-pile5:
-  castShadow: false
-  feetPosition: {x: -30, y: 0, z: -34}
-  material: {pbr: true}
-  physics: static
-  primitive: {kind: scripted, params: {kind: pile, seed: 5}, script: scripts/gen/sever-props.js}
-  receiveShadow: true
-  rotation: {pitch: 0, roll: 0, yaw: 55}
-  visibleRange: {max: 100}
-pile6:
-  castShadow: false
-  feetPosition: {x: 46, y: 0, z: 10}
-  material: {pbr: true}
-  physics: static
-  primitive: {kind: scripted, params: {kind: pile, seed: 6}, script: scripts/gen/sever-props.js}
-  receiveShadow: true
-  rotation: {pitch: 0, roll: 0, yaw: 102}
-  visibleRange: {max: 100}
-radar:
-  castShadow: true
-  feetPosition: {x: 0, y: 0, z: 36}
-  material: {pbr: true}
-  physics: static
-  primitive: {kind: scripted, params: {kind: radar}, script: scripts/gen/sever-props.js}
-  receiveShadow: true
-  rotation: {pitch: 0, roll: 0, yaw: 0}
-  visibleRange: {max: 170}
-store:
-  castShadow: true
-  feetPosition: {x: 38, y: 0, z: -2}
-  material: {pbr: true}
-  physics: static
-  primitive: {kind: scripted, params: {d: 8, doors: [[f, 2.4]], floors: 1, kind: block, roof: gable, room: store, w: 10}, script: scripts/gen/sever-bld.js}
-  receiveShadow: true
-  rotation: {pitch: 0, roll: 0, yaw: 90}
-  visibleRange: {max: 170}
 sv-loot-0:
   overrides:
     feetPosition: {x: -6.8, y: 0.15, z: -17.4}
@@ -338,7 +221,133 @@ sv-loot-9:
     feetPosition: {x: -14, y: 3.3, z: 17.4}
     rotation: {pitch: 0, roll: 0, yaw: 0}
   template: templates/mr-loot.js#crate
-tr-core1:
+sv-mess:
+  castShadow: true
+  feetPosition: {x: 20, y: 0, z: -18}
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {chimney: true, d: 12, doors: [[f, 0], [r, 0]], floors: 1, kind: block, roof: gable, room: mess, w: 18}, script: scripts/gen/sever-bld.js}
+  receiveShadow: true
+  rotation: {pitch: 0, roll: 0, yaw: 180}
+  visibleRange: {max: 170}
+sv-pile0:
+  castShadow: false
+  feetPosition: {x: -4, y: 0, z: -30}
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: pile, seed: 0}, script: scripts/gen/sever-props.js}
+  receiveShadow: true
+  rotation: {pitch: 0, roll: 0, yaw: 0}
+  visibleRange: {max: 100}
+sv-pile1:
+  castShadow: false
+  feetPosition: {x: 10, y: 0, z: -6}
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: pile, seed: 1}, script: scripts/gen/sever-props.js}
+  receiveShadow: true
+  rotation: {pitch: 0, roll: 0, yaw: 47}
+  visibleRange: {max: 100}
+sv-pile2:
+  castShadow: false
+  feetPosition: {x: -24, y: 0, z: 0}
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: pile, seed: 2}, script: scripts/gen/sever-props.js}
+  receiveShadow: true
+  rotation: {pitch: 0, roll: 0, yaw: 94}
+  visibleRange: {max: 100}
+sv-pile24:
+  castShadow: false
+  feetPosition: {x: 58, y: 0, z: -10}
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: pile, seed: 24}, script: scripts/gen/sever-props.js}
+  receiveShadow: true
+  rotation: {pitch: 0, roll: 0, yaw: 48}
+  visibleRange: {max: 100}
+sv-pile25:
+  castShadow: false
+  feetPosition: {x: -58, y: 0, z: -8}
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: pile, seed: 25}, script: scripts/gen/sever-props.js}
+  receiveShadow: true
+  rotation: {pitch: 0, roll: 0, yaw: 95}
+  visibleRange: {max: 100}
+sv-pile26:
+  castShadow: false
+  feetPosition: {x: 4, y: 0, z: 54}
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: pile, seed: 26}, script: scripts/gen/sever-props.js}
+  receiveShadow: true
+  rotation: {pitch: 0, roll: 0, yaw: 142}
+  visibleRange: {max: 100}
+sv-pile27:
+  castShadow: false
+  feetPosition: {x: 10, y: 0, z: -60}
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: pile, seed: 27}, script: scripts/gen/sever-props.js}
+  receiveShadow: true
+  rotation: {pitch: 0, roll: 0, yaw: 9}
+  visibleRange: {max: 100}
+sv-pile3:
+  castShadow: false
+  feetPosition: {x: 6, y: 0, z: 26}
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: pile, seed: 3}, script: scripts/gen/sever-props.js}
+  receiveShadow: true
+  rotation: {pitch: 0, roll: 0, yaw: 141}
+  visibleRange: {max: 100}
+sv-pile4:
+  castShadow: false
+  feetPosition: {x: 30, y: 0, z: -36}
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: pile, seed: 4}, script: scripts/gen/sever-props.js}
+  receiveShadow: true
+  rotation: {pitch: 0, roll: 0, yaw: 8}
+  visibleRange: {max: 100}
+sv-pile5:
+  castShadow: false
+  feetPosition: {x: -30, y: 0, z: -34}
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: pile, seed: 5}, script: scripts/gen/sever-props.js}
+  receiveShadow: true
+  rotation: {pitch: 0, roll: 0, yaw: 55}
+  visibleRange: {max: 100}
+sv-pile6:
+  castShadow: false
+  feetPosition: {x: 46, y: 0, z: 10}
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: pile, seed: 6}, script: scripts/gen/sever-props.js}
+  receiveShadow: true
+  rotation: {pitch: 0, roll: 0, yaw: 102}
+  visibleRange: {max: 100}
+sv-radar:
+  castShadow: true
+  feetPosition: {x: 0, y: 0, z: 36}
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: radar}, script: scripts/gen/sever-props.js}
+  receiveShadow: true
+  rotation: {pitch: 0, roll: 0, yaw: 0}
+  visibleRange: {max: 170}
+sv-store:
+  castShadow: true
+  feetPosition: {x: 38, y: 0, z: -2}
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {d: 8, doors: [[f, 2.4]], floors: 1, kind: block, roof: gable, room: store, w: 10}, script: scripts/gen/sever-bld.js}
+  receiveShadow: true
+  rotation: {pitch: 0, roll: 0, yaw: 90}
+  visibleRange: {max: 170}
+sv-tr-core1:
   castShadow: true
   feetPosition: {x: 4, y: 0, z: -4}
   material: {pbr: true}
@@ -347,7 +356,7 @@ tr-core1:
   receiveShadow: true
   rotation: {pitch: 0, roll: 0, yaw: 30}
   visibleRange: {max: 130}
-tr-core2:
+sv-tr-core2:
   castShadow: true
   feetPosition: {x: -6, y: 0, z: 8}
   material: {pbr: true}
@@ -356,7 +365,7 @@ tr-core2:
   receiveShadow: true
   rotation: {pitch: 0, roll: 0, yaw: -70}
   visibleRange: {max: 130}
-tr-core3:
+sv-tr-core3:
   castShadow: true
   feetPosition: {x: 30, y: 0, z: 6}
   material: {pbr: true}
@@ -365,7 +374,7 @@ tr-core3:
   receiveShadow: true
   rotation: {pitch: 0, roll: 0, yaw: 10}
   visibleRange: {max: 130}
-weather:
+sv-weather:
   feetPosition: {x: 0, y: 0, z: 0}
   fx: {script: "fx follow=camera\npop flakes n=?ultra:5000|high:2400|medium:1000|mobile:500|low:260|900 on=box(40,14,40).c(7) wrap=40;14;40 life=7..10 v=<0,-1.4,0>+wind()*.45 size=.018..0.035 acc=curl(.5)*.6\n  col=oklch(.97 .01 240) a=0>.85:.1>.85:.85>0 sz=$size floor=die r=sprite(soft-disc,alpha)"}
   tags: [fx]
