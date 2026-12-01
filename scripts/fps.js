@@ -29,7 +29,8 @@ const SP = { idle: "cdn/clip-sp-rifle-aiming-idle-332c914d-loop.glb", walk: "cdn
   // ПАК 3 (creator 2026-12-01, pack-animations(1).zip): forward/back crawl, prone reload, the pistol stance and death
   crawlFwd: "cdn/clip-pack3-prone-forward-5441eded-loop.glb", crawlBack: "cdn/clip-pack3-crawl-backwards-in-prone-89226e10-loop.glb", proneReload: "cdn/clip-pack3-prone-reloading-f850046b-loop.glb",
   pIdle: "cdn/clip-pack3-pistol-idle-cffb0ef7-loop.glb", pRun: "cdn/clip-pack3-pistol-run-4da1f891-loop.glb", pBack: "cdn/clip-pack3-pistol-walk-backward-69837e67-loop.glb", pStrafe: "cdn/clip-pack3-pistol-strafe-a941578c-loop.glb", pJump: "cdn/clip-pack3-pistol-jump-bdf787a9-loop.glb",
-  death: "cdn/clip-pack3-death-from-right-9ba5c2ea.glb" };
+  death: "cdn/clip-pack3-death-from-right-9ba5c2ea.glb",
+  rest: "cdn/clip-pack3-rifle-idle-b5eed1bb-loop.glb" }; // creator 2026-12-01 «там была анимация обычной стойки»: the pack's calm rifle stand, standing still, not aiming, 2 s after the last shot
 const PISTOLS = new Set(["pm", "glock", "aps"]);
 const PBASE = { idle: "pIdle", walk: "pRun", run: "pRun", walkBack: "pBack", runBack: "pBack", left: "pStrafe", right: "pStrafe", jump: "pJump" }; // pistol in hand: the pack's pistol takes stand in
 import { holdBones, showWeapon, GUN_AT, GUN_BONE, HUB_GUN, M4_MODEL, M4_MAG, gunChild, handReach, handsFor, SNIPER_TP, AK_TP, LONG_TP, PISTOL_TP, gunPos, gunRot } from "./lib/hold.js";
@@ -1415,7 +1416,7 @@ export function update(ctx, dt) {
     if (ctx.self.anim.prone) ctx.self.anim.prone = null; // locomotion's own prone channel stays off under the pack
     const base = pr ? (crawl ? "crawl" : "prone") : cr ? (sp < 0.4 ? "crouch" : fwd >= 0 || Math.abs(side) > Math.abs(fwd) ? "crouchWalk" : "crouchBack")
       : air ? "jump" : sp < 0.4 ? "idle" : Math.abs(side) > Math.abs(fwd) * 1.2 ? (side > 0 ? "right" : "left") : fwd >= 0 ? (sp > 3.2 ? "run" : "walk") : (sp > 3.2 ? "runBack" : "walkBack"); // her picks: 3.2 m/s splits walk from run
-    { const key = base === "crawl" ? (fwd >= -0.1 ? "crawlFwd" : "crawlBack") : (PISTOLS.has(s.weapon) && PBASE[base]) || base; // ПАК 3: forward and back crawl, the pistol's own stance
+    { const key = base === "crawl" ? (fwd >= -0.1 ? "crawlFwd" : "crawlBack") : (PISTOLS.has(s.weapon) && PBASE[base]) || (base === "idle" && !s.ads && !s.scoped && now > (m.nextShotAt ?? 0) + 2000 ? "rest" : base); // ПАК 3: forward and back crawl, the pistol's own stance
       if (key !== m.spBase) { m.spBase = key; ctx.self.anim.spBase = { clip: SP[key], loop: key === "pJump" || key === "jump" ? "once" : "loop", weight: 1, blendIn: 0.2, clampWhenFinished: key === "jump" || key === "pJump", ...(key === "pRun" && sp < 3.2 ? { speed: 0.6 } : {}) }; } } // the pack has no forward crawl: the authored crawl carries it
     const gripKey = s.weapon + "|" + (m.swapAt ?? 0) + "|" + (m.tpWeapon ?? ""); if (tg && !pr && (tg.attachment?.bone !== "RightHand" || m.gripKey !== gripKey)) { m.gripKey = gripKey; /* creator 2026-12-01 «ствол М4 задран» after УБРАТЬ/достать: the grip is written again after every holster, draw, swap or re-dress, not only when the bone changed */ tg.attachment = { bone: "RightHand" }; tg.feetPosition = { x: -0.056, y: 0.28, z: -0.094 }; tg.rotation = { x: -0.615, y: -0.178, z: 0.2, w: -0.742 }; } // creator 2026-11-30 «оружие криво»: leaving the bunker put the rifle back on the chest bone after the pack stance had taken it; it rides the right hand while the pack plays
     { const B0 = ctx.self.bones; if (B0 && (B0.RightHand?.reach || B0.LeftHand?.reach)) { const B = { ...B0 }; delete B.RightHand; delete B.LeftHand; ctx.self.bones = B; } } // the old hand-to-gun reach fought the pack's own arms
