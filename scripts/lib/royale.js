@@ -110,19 +110,19 @@ export function mrGift(ctx, g) {
 
 const SQUAD_X = [0, -1.6, 1.6, -3.2]; // the bunker plinth: leader in the middle, mates beside (her pick)
 export const squad = (ctx) => [...(ctx.place.players ?? [])].sort((a, b) => (b.party?.leader ? 1 : 0) - (a.party?.leader ? 1 : 0) || String(a.id).localeCompare(String(b.id))).slice(0, 4);
-function goRaid(ctx, mr, h, ins = null) { // В РЕЙД: the loadout goes on you; it comes back only through an exit
+function goRaid(ctx, mr, h, ins = null, mm = null) { // mm: { place, followers } from ПОДБОР ИГРОКОВ // В РЕЙД: the loadout goes on you; it comes back only through an exit
   const s = ctx.self.state, lent = !mr.kit.gun, kit = { ...mr.kit, gun: mr.kit.gun || "pm" }; // no gun bought: the market lends a ПМ
   ctx.self.session.mr = { going: ctx.now() }; s.raidGo = ctx.now(); // mates in the bunker follow this stamp
   const sup = { ...(mr.sup ?? {}) }; mr.sup = {}; // the supplies go in with you, used or lost there
   mr.kit = { armor: 0, helmet: 0, bag: 0, gun: null, gun2: null }; mr.raids = (mr.raids ?? 0) + 1; mr.last = null;
   s.mr = mr;
-  const mp = squad(ctx).length > 1; // с отрядом живых игроков рейд мультиплеерный: смерть забирает всё
+  const mp = squad(ctx).length > 1 || !!mm; // с отрядом живых игроков рейд мультиплеерный: смерть забирает всё
   const zk = ZONES[s.mrZone]?.open ? s.mrZone : "blockade", Z = zoneOf(zk);
-  s.raid = { at: null, kit, sup, slots: kit.bag ? R.bag[kit.bag].slots : R.pockets, bag: [], open: null, lent, mp, zone: zk, ins: ins ?? Math.floor(ctx.random() * Z.inserts.length) }; // the squad lands together at one point
+  s.raid = { at: null, kit, sup, slots: kit.bag ? R.bag[kit.bag].slots : R.pockets, bag: [], open: null, lent, mp, zone: zk, ins: ins ?? Math.floor(ctx.random() * Z.inserts.length), mm: mm?.followers?.length ? mm.followers : null }; // the squad lands together at one point
   s.mrMenu = null; s.emote = null; ctx.self.anim.emote = null;
   s.pick = { map: Z.map, mode: "royale", online: false, at: ctx.now() };
   s.menu = false; s.use = false; s.team = null;
-  const r = ctx.cross(ctx.self, "+" + Z.place);
+  const r = ctx.cross(ctx.self, "+" + (mm?.place ?? Z.place)); // matched: straight into the leader's copy of the zone
   if (!r?.crossed) { // refused: everything back in the stash
     const back = { ...mrState(s) }; back.kit = { ...s.raid.kit }; back.sup = { ...(s.raid.sup ?? {}) }; if (s.raid.lent) back.kit.gun = null; s.mr = back; s.raid = null; ctx.log("raid cross refused", r?.verdict);
   }
@@ -215,7 +215,9 @@ export function mrRaidInput(ctx, d, h) {
 }
 
 // every frame on the player in the raid (cheap: checks at 4 Hz)
-export const SEARCH_MS = 4000; // her pick: a short search so the start reads as matchmaking, not a cut
+export const SEARCH_MS = 4000;
+const MM_WAIT = (s) => (s.mrAuto ? 12000 : SEARCH_MS); // her picks: with АВТОПОДБОР the search waits 12 s for another fighter before going alone
+const MM_GIVEUP = 25000, MM_MAX = 8; // a follower the leader never fetched goes alone after 25 s; at most 8 fighters per matched raid // her pick: a short search so the start reads as matchmaking, not a cut
 export function mrTick(ctx, now, h) {
   const s = ctx.self.state, m = ctx.self.session.mr ??= {};
   if (isHub(ctx)) { // the bunker: the menu stays up, the soldier stands on his mark facing the camera
@@ -224,7 +226,18 @@ export function mrTick(ctx, now, h) {
     const mates = squad(ctx); if ((s.hubN ?? 1) !== mates.length) s.hubN = mates.length; // the camera pulls back as the squad grows (creator 2026-12-01)
     const slot = SQUAD_X[Math.max(0, mates.findIndex((p) => p.id === ctx.self.id))] ?? 0; // the squad stands in a row on the long plinth
     const f = ctx.self.feetPosition; if (Math.hypot(f.x - slot, f.z) > 0.3 || Math.abs(f.y) > 0.5) { ctx.self.feetPosition = { x: slot, y: 0.05, z: 0 }; ctx.self.velocity = { x: 0, y: 0, z: 0 }; }
-    if (s.mrSearch && !s.raid && !m.going && now - s.mrSearch >= SEARCH_MS) { delete s.mrSearch; const mr = { ...mrState(s) }; mr.kit = { ...mr.kit }; return goRaid(ctx, mr, h); } // the search ends: solo seats at once after the countdown (multiplayer stays locked)
+    if (s.mrSearch && !s.raid && !m.going) { // ПОДБОР ИГРОКОВ (creator 2026-12-01 «ожидание подбора игроков в один рейд»): with АВТОПОДБОР on, everyone in this room searching the same zone goes into ONE raid copy
+      const zk = ZONES[s.mrZone]?.open ? s.mrZone : "blockade", mine = (ctx.place.players ?? []).map((p) => p.id);
+      const peers = !s.mrAuto ? [] : (ctx.world.players ?? []).filter((p) => !mine.includes(p.id) && p.state?.mrSearch && p.state?.mrAuto && !p.state?.raid && String(p.place ?? "").startsWith(HUB_PLACE) && ((ZONES[p.state.mrZone]?.open ? p.state.mrZone : "blockade") === zk));
+      if ((s.mrPeers ?? 0) !== peers.length) s.mrPeers = peers.length; // the search button shows who was found
+      const J = s.mrJoin; if (J && now - (J.at ?? 0) < 20000 && J.zone === zk) { delete s.mrSearch; delete s.mrJoin; s.mrPeers = 0; s.mrZone = zk; const mr = { ...mrState(s) }; mr.kit = { ...mr.kit }; return goRaid(ctx, mr, h, J.ins, { place: J.place }); } // the leader's copy stands: in we go
+      const lead = [{ id: ctx.self.id, at: s.mrSearch }, ...peers.map((p) => ({ id: p.id, at: p.state.mrSearch }))].sort((a, b) => a.at - b.at || String(a.id).localeCompare(String(b.id)))[0];
+      const waited = now - s.mrSearch;
+      if (lead.id === ctx.self.id ? waited >= (peers.length ? SEARCH_MS : MM_WAIT(s)) : waited >= MM_GIVEUP) { // the leader opens the raid; a follower nobody fetched goes alone
+        delete s.mrSearch; s.mrPeers = 0; const mr = { ...mrState(s) }; mr.kit = { ...mr.kit };
+        return goRaid(ctx, mr, h, null, lead.id === ctx.self.id && peers.length ? { followers: peers.slice(0, MM_MAX - 1).map((p) => p.id) } : null);
+      }
+    } // the search ends: solo seats at once after the countdown (multiplayer stays locked)
     if (!s.raid && !m.going) { const go = mates.find((p) => p.id !== ctx.self.id && now - (p.state?.raidGo ?? -1e9) < 6000); if (go) { const mr = { ...mrState(s) }; mr.kit = { ...mr.kit }; if (go.state?.mrZone) s.mrZone = go.state.mrZone; return goRaid(ctx, mr, h, go.state?.raid?.ins ?? null); } } // a mate pressed НАЧАТЬ: the squad goes in together
     if (s.turnTo !== "none") s.turnTo = "none"; if (!m.faced) { m.faced = true; ctx.self.rotation = { yaw: 180, pitch: 0, roll: 0 }; } // he faces the camera
     return;
@@ -251,6 +264,7 @@ export function mrTick(ctx, now, h) {
     s.armor = 0; s.helmet = false;
     const sup = raid.sup ?? {};
     s.raid = { ...raid, at: now, ends: now + R.raidSec * 1000, opens: now + R.exitOpenSec * 1000, meds: sup.meds ?? 0, k0: s.kills ?? 0 };
+    if (raid.mm?.length) { const n = Z.inserts.length; raid.mm.forEach((id, i) => { const row = (ctx.world.players ?? []).find((p) => p.id === id); if (row && row.state?.mrSearch && !row.state?.raid) row.state.mrJoin = { place: ctx.self.place, zone: raid.zone, ins: ((raid.ins ?? 0) + i + 1) % n, at: now }; }); s.raid.mm = null; } // ПОДБОР: each matched fighter lands at his own insertion point, one by one across the map
     h.arm(raid.kit.gun || "pm");
     { // only the rounds you bought: each pack is one full magazine of the gun you carry; none bought, an empty gun
       const w = s.weapon, full = s.mag ?? 0, rounds = (sup.ammo ?? 0) * full; s.raid.magSize = full || 30;
