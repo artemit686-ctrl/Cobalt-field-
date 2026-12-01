@@ -175,6 +175,17 @@ n-izS:
   rotation: {pitch: 0, roll: 0, yaw: 0}
   tags: [nerpa]
   visibleRange: {max: 160}
+n-iza:
+  castShadow: true
+  feetPosition: {x: 55, y: 3.4, z: -55}
+  id: n-iza
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: izba, seed: 10}, script: scripts/gen/nerpa-house.js}
+  receiveShadow: true
+  rotation: {pitch: 0, roll: 0, yaw: 180}
+  tags: [nerpa]
+  visibleRange: {max: 170}
 n-lamp1:
   castShadow: false
   feetPosition: {x: -30, y: 1, z: -6}
@@ -252,6 +263,17 @@ n-picS2:
   material: {pbr: true}
   physics: static
   primitive: {kind: scripted, params: {L: 16, kind: picket, paint: oklch(0.55 0.06 150)}, script: scripts/gen/nerpa-props.js}
+  receiveShadow: true
+  rotation: {pitch: 0, roll: 0, yaw: 0}
+  tags: [nerpa]
+  visibleRange: {max: 120}
+n-pka:
+  castShadow: false
+  feetPosition: {x: 47, y: 3.4, z: -48.5}
+  id: n-pka
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {L: 16, gap: 8, kind: fence, seed: 0}, script: scripts/gen/nerpa-props.js}
   receiveShadow: true
   rotation: {pitch: 0, roll: 0, yaw: 0}
   tags: [nerpa]
@@ -366,6 +388,17 @@ n-woodS:
   rotation: {pitch: 0, roll: 0, yaw: 0}
   tags: [nerpa]
   visibleRange: {max: 90}
+n-wpa:
+  castShadow: false
+  feetPosition: {x: 60, y: 3.4, z: -54}
+  id: n-wpa
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {L: 3, kind: woodpile}, script: scripts/gen/nerpa-props.js}
+  receiveShadow: true
+  rotation: {pitch: 0, roll: 0, yaw: 90}
+  tags: [nerpa]
+  visibleRange: {max: 90}
 nl-cabinet7-0:
   overrides:
     feetPosition: {x: 8, y: 4.6, z: -3.8}
@@ -446,6 +479,16 @@ nl-shcrate6:
     feetPosition: {x: 63.5, y: 1.6, z: 60.9}
     rotation: {pitch: 0, roll: 0, yaw: 0}
   template: templates/mr-loot.js#crate
+nl-slcrate0:
+  overrides:
+    feetPosition: {x: 53.5, y: 4, z: -55.9}
+    rotation: {pitch: 0, roll: 0, yaw: 180}
+  template: templates/mr-loot.js#crate
+nl-slweaponbox1:
+  overrides:
+    feetPosition: {x: 54.2, y: 6.85, z: -55}
+    rotation: {pitch: 0, roll: 0, yaw: 180}
+  template: templates/mr-loot.js#weaponbox
 nl-sqcabinet14:
   overrides:
     feetPosition: {x: -58, y: 5.5, z: 6}

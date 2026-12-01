@@ -43,6 +43,17 @@ n-fenSh:
   rotation: {pitch: 0, roll: 0, yaw: 0}
   tags: [nerpa]
   visibleRange: {max: 120}
+n-flRoad:
+  castShadow: false
+  feetPosition: {x: -126, y: 0.8, z: -63}
+  id: n-flRoad
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: flare}, script: scripts/gen/nerpa-props.js}
+  receiveShadow: true
+  rotation: {pitch: 0, roll: 0, yaw: 0}
+  tags: [nerpa]
+  visibleRange: {max: 140}
 n-lampS1:
   castShadow: false
   feetPosition: {x: -82, y: 2, z: -8}
@@ -54,6 +65,21 @@ n-lampS1:
   rotation: {pitch: 0, roll: 0, yaw: 0}
   tags: [nerpa]
   visibleRange: {max: 140}
+n-lpRoad:
+  castShadow: false
+  feetPosition: {x: -131, y: 0.8, z: -52}
+  id: n-lpRoad
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: lamp}, script: scripts/gen/nerpa-props.js}
+  receiveShadow: true
+  rotation: {pitch: 0, roll: 0, yaw: 0}
+  tags: [nerpa]
+  visibleRange: {max: 140}
+n-lroad:
+  feetPosition: {x: -130.6, y: 7, z: -52}
+  id: n-lroad
+  light: {color: "#ffc98a", distance: 16, intensity: 3, kind: point, shadow: {enabled: false}}
 n-lsovet:
   feetPosition: {x: -72, y: 4.9, z: -29}
   id: n-lsovet
@@ -102,6 +128,17 @@ n-sbS3:
   rotation: {pitch: 0, roll: 0, yaw: 0}
   tags: [nerpa]
   visibleRange: {max: 120}
+n-sgRoad:
+  castShadow: false
+  feetPosition: {x: -122, y: 0.8, z: -52}
+  id: n-sgRoad
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {W: 3, kind: sign}, script: scripts/gen/nerpa-props.js}
+  receiveShadow: true
+  rotation: {pitch: 0, roll: 0, yaw: -30}
+  tags: [nerpa]
+  visibleRange: {max: 120}
 n-sgShop:
   feetPosition: {x: -84.85, y: 5.4, z: -4}
   id: n-sgShop
@@ -147,6 +184,17 @@ n-statue:
   rotation: {pitch: 0, roll: 0, yaw: 180}
   tags: [nerpa]
   visibleRange: {max: 160}
+n-uazRoad:
+  castShadow: true
+  feetPosition: {x: -118, y: 0.7832345214070474, z: -44}
+  id: n-uazRoad
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: uaz}, script: scripts/gen/nerpa-props.js}
+  receiveShadow: true
+  rotation: {pitch: 0, roll: 0, yaw: 35}
+  tags: [nerpa]
+  visibleRange: {max: 120}
 n-uazS:
   castShadow: true
   feetPosition: {x: -86, y: 2, z: -22}

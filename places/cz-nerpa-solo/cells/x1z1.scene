@@ -10,6 +10,17 @@ n-boatC:
   rotation: {pitch: 0, roll: 0, yaw: 30}
   tags: [nerpa]
   visibleRange: {max: 110}
+n-flLight:
+  castShadow: false
+  feetPosition: {x: 114, y: 4, z: 122}
+  id: n-flLight
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: flare}, script: scripts/gen/nerpa-props.js}
+  receiveShadow: true
+  rotation: {pitch: 0, roll: 0, yaw: 0}
+  tags: [nerpa]
+  visibleRange: {max: 140}
 n-keeper:
   castShadow: true
   feetPosition: {x: 110, y: 4, z: 104}
@@ -67,6 +78,17 @@ n-sbC:
   primitive: {kind: scripted, params: {L: 5, kind: sandbags}, script: scripts/gen/nerpa-props.js}
   receiveShadow: true
   rotation: {pitch: 0, roll: 0, yaw: 90}
+  tags: [nerpa]
+  visibleRange: {max: 120}
+n-sgLight:
+  castShadow: false
+  feetPosition: {x: 112, y: 4, z: 113}
+  id: n-sgLight
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {W: 3, kind: sign}, script: scripts/gen/nerpa-props.js}
+  receiveShadow: true
+  rotation: {pitch: 0, roll: 0, yaw: 180}
   tags: [nerpa]
   visibleRange: {max: 120}
 n-woodC:

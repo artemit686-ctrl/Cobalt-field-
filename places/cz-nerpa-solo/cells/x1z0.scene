@@ -1,0 +1,76 @@
+# spawn-scene v2 yaml x1z0
+n-barSl:
+  castShadow: true
+  feetPosition: {x: 75, y: 3.6, z: -57}
+  id: n-barSl
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: barrack, seed: 12}, script: scripts/gen/nerpa-house.js}
+  receiveShadow: true
+  rotation: {pitch: 0, roll: 0, yaw: 180}
+  tags: [nerpa]
+  visibleRange: {max: 180}
+n-izb:
+  castShadow: true
+  feetPosition: {x: 100, y: 3.4, z: -54}
+  id: n-izb
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: izba, seed: 11}, script: scripts/gen/nerpa-house.js}
+  receiveShadow: true
+  rotation: {pitch: 0, roll: 0, yaw: 180}
+  tags: [nerpa]
+  visibleRange: {max: 170}
+n-pkb:
+  castShadow: false
+  feetPosition: {x: 92, y: 3.4, z: -47.5}
+  id: n-pkb
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {L: 16, kind: picket, paint: oklch(0.6 0.07 150)}, script: scripts/gen/nerpa-props.js}
+  receiveShadow: true
+  rotation: {pitch: 0, roll: 0, yaw: 0}
+  tags: [nerpa]
+  visibleRange: {max: 120}
+n-shedP4:
+  castShadow: true
+  feetPosition: {x: 121, y: 3.7, z: -57}
+  id: n-shedP4
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: shed, seed: 14}, script: scripts/gen/nerpa-house.js}
+  receiveShadow: true
+  rotation: {pitch: 0, roll: 0, yaw: 180}
+  tags: [nerpa]
+  visibleRange: {max: 160}
+n-wpb:
+  castShadow: false
+  feetPosition: {x: 105, y: 3.4, z: -53}
+  id: n-wpb
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {L: 3, kind: woodpile}, script: scripts/gen/nerpa-props.js}
+  receiveShadow: true
+  rotation: {pitch: 0, roll: 0, yaw: 90}
+  tags: [nerpa]
+  visibleRange: {max: 90}
+nl-slcabinet2:
+  overrides:
+    feetPosition: {x: 98.5, y: 4, z: -54.9}
+    rotation: {pitch: 0, roll: 0, yaw: 270}
+  template: templates/mr-loot.js#cabinet
+nl-slcrate10:
+  overrides:
+    feetPosition: {x: 79, y: 4.1, z: -58.5}
+    rotation: {pitch: 0, roll: 0, yaw: 180}
+  template: templates/mr-loot.js#crate
+nl-slcrate11:
+  overrides:
+    feetPosition: {x: 79, y: 7.1, z: -59}
+    rotation: {pitch: 0, roll: 0, yaw: 180}
+  template: templates/mr-loot.js#crate
+nl-slcrate12:
+  overrides:
+    feetPosition: {x: 118, y: 3.85, z: -59.5}
+    rotation: {pitch: 0, roll: 0, yaw: 180}
+  template: templates/mr-loot.js#crate

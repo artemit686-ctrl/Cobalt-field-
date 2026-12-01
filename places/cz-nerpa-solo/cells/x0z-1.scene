@@ -1,0 +1,119 @@
+# spawn-scene v2 yaml x0z-1
+n-bridge:
+  castShadow: true
+  feetPosition: {x: 20, y: 1.3, z: -138}
+  id: n-bridge
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {L: 32, kind: bridge}, script: scripts/gen/nerpa-plant.js}
+  receiveShadow: true
+  rotation: {pitch: 0, roll: 0, yaw: 90}
+  tags: [nerpa]
+  visibleRange: {max: 220}
+n-flBridge:
+  castShadow: false
+  feetPosition: {x: 25, y: 1.6, z: -120}
+  id: n-flBridge
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: flare}, script: scripts/gen/nerpa-props.js}
+  receiveShadow: true
+  rotation: {pitch: 0, roll: 0, yaw: 0}
+  tags: [nerpa]
+  visibleRange: {max: 140}
+n-izc:
+  castShadow: true
+  feetPosition: {x: 60, y: 5.6, z: -83}
+  id: n-izc
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: izba, seed: 12}, script: scripts/gen/nerpa-house.js}
+  receiveShadow: true
+  rotation: {pitch: 0, roll: 0, yaw: 180}
+  tags: [nerpa]
+  visibleRange: {max: 170}
+n-izg:
+  castShadow: true
+  feetPosition: {x: 45, y: 7, z: -110}
+  id: n-izg
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: izba, seed: 16}, script: scripts/gen/nerpa-house.js}
+  receiveShadow: true
+  rotation: {pitch: 0, roll: 0, yaw: 180}
+  tags: [nerpa]
+  visibleRange: {max: 170}
+n-lbridge:
+  feetPosition: {x: 25, y: 6.199999999999999, z: -120}
+  id: n-lbridge
+  light: {color: "#ff7a4a", distance: 14, intensity: 3, kind: point, shadow: {enabled: false}}
+n-pkc:
+  castShadow: false
+  feetPosition: {x: 52, y: 5.6, z: -76.5}
+  id: n-pkc
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {L: 16, gap: 8, kind: fence, seed: 2}, script: scripts/gen/nerpa-props.js}
+  receiveShadow: true
+  rotation: {pitch: 0, roll: 0, yaw: 0}
+  tags: [nerpa]
+  visibleRange: {max: 120}
+n-pkg:
+  castShadow: false
+  feetPosition: {x: 37, y: 7, z: -103.5}
+  id: n-pkg
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {L: 16, gap: 8, kind: fence, seed: 6}, script: scripts/gen/nerpa-props.js}
+  receiveShadow: true
+  rotation: {pitch: 0, roll: 0, yaw: 0}
+  tags: [nerpa]
+  visibleRange: {max: 120}
+n-sbBridge:
+  castShadow: false
+  feetPosition: {x: 14, y: 1.6, z: -127}
+  id: n-sbBridge
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {L: 4, kind: sandbags}, script: scripts/gen/nerpa-props.js}
+  receiveShadow: true
+  rotation: {pitch: 0, roll: 0, yaw: 0}
+  tags: [nerpa]
+  visibleRange: {max: 120}
+n-sgBridge:
+  castShadow: false
+  feetPosition: {x: 14, y: 1.6, z: -116}
+  id: n-sgBridge
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {W: 3, kind: sign}, script: scripts/gen/nerpa-props.js}
+  receiveShadow: true
+  rotation: {pitch: 0, roll: 0, yaw: 20}
+  tags: [nerpa]
+  visibleRange: {max: 120}
+n-wpg:
+  castShadow: false
+  feetPosition: {x: 50, y: 7, z: -109}
+  id: n-wpg
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {L: 3, kind: woodpile}, script: scripts/gen/nerpa-props.js}
+  receiveShadow: true
+  rotation: {pitch: 0, roll: 0, yaw: 90}
+  tags: [nerpa]
+  visibleRange: {max: 90}
+nl-slcabinet9:
+  overrides:
+    feetPosition: {x: 43.5, y: 7.6, z: -110.9}
+    rotation: {pitch: 0, roll: 0, yaw: 270}
+  template: templates/mr-loot.js#cabinet
+nl-slcrate3:
+  overrides:
+    feetPosition: {x: 58.5, y: 6.2, z: -83.9}
+    rotation: {pitch: 0, roll: 0, yaw: 180}
+  template: templates/mr-loot.js#crate
+nl-slcrate4:
+  overrides:
+    feetPosition: {x: 59.2, y: 9.05, z: -83}
+    rotation: {pitch: 0, roll: 0, yaw: 180}
+  template: templates/mr-loot.js#crate
