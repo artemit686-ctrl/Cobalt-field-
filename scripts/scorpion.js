@@ -34,12 +34,12 @@ pop drip rate=60 life=.3..0.5 v=sdir()*.4 size=.12..0.2 acc=grav()*.3 col=hdr(.4
 const SPLASH = `fx
 pop acid burst=22..30 life=.5..0.9 v=up(1.5..3)+sdir()*(1.5..3) size=.12..0.25 acc=grav() col=hdr(.5,2.6,.7)>hdr(.2,.8,.2) a=1>0 floor=stick r=sprite(soft-disc,add)
 pop fume burst=6 life=1.2..2 v=up(.6..1.2)+sdir()*.4 size=.6..1 acc=buoy(.4)+drag(1) sz=$size*(.6>2.2) col=<.4,.9,.35> a=0>.1:.35>.6:.2>0 r=sprite(smoke-puff,alpha)
-pop glow n=1 life=.6 r=light(<.4,1,.4>,$age<.6?8*(1-$age/.6):0,9)`;
+pop glow burst=1 life=.6 glo=8>0 r=light(<.4,1,.4>,$glo,9)`;
 const BOOM = `fx
 pop fire burst=40..55 life=.6..1.2 v=sdir()*(4..9)+up(2..5) size=.6..1.2 acc=drag(2)+buoy(1.2) sz=$size*(.6>2.6) col=hdr(5,3,1)>.3:hdr(3,1.2,.3)>hdr(.4,.3,.3) a=1>.6:.8>0 rot=spin(.4) r=sprite(flame-wisp,add)
 pop smoke burst=24 life=2..4 v=sdir()*(2..4)+up(2..4) size=1..1.8 acc=drag(1.2)+buoy(.5)+curl(.3) sz=$size*(.7>3.5) col=<.18,.17,.16> a=0>.1:.8>.6:.5>0 rot=spin(.15) r=sprite(smoke-puff,alpha)
 pop sparks burst=60..80 life=.5..1.2 v=sdir()*(6..14)+up(3..6) size=.03..0.06 acc=grav() col=hdr(6,3.5,1) a=1>0 floor=bounce(.3) r=sprite(ember,add,velocity,.03)
-pop flash n=1 life=.5 r=light(<1,.6,.3>,$age<.5?60*(1-$age/.5):0,40)`;
+pop flash burst=1 life=.5 glo=60>0 r=light(<1,.6,.3>,$glo,40)`;
 const SMOLDER = `fx
 pop smoke rate=?mobile:6|12 on=disc(1.2) life=3..5 v=up(1.2..2) size=.8..1.4 acc=buoy(.3)+curl(.3)*.5+wind()*.5 sz=$size*(.6>3) col=<.15,.15,.14> a=0>.1:.6>.6:.35>0 r=sprite(smoke-puff,alpha)
 pop arc rate=3 on=disc(1) life=.12..0.25 v=sdir()*2 size=.15..0.3 col=hdr(1,2.5,5) a=1>0 r=sprite(ember,add)`;
