@@ -1,12 +1,26 @@
 # СЕВЕР-9: полярная станция в снегу (her name for «арктическая база», 2026-12-01). The map's builder owns the posts below:
 # inserts (where a squad lands), exits (evac, r = radius m), raiders (bot posts); all on ground the terrain keeps walkable.
+# Districts: ЯДРО СТАНЦИИ (0,0), ТОПЛИВНЫЙ СКЛАД (-95,-5), АЭРОДРОМ (80,-40), МЕТЕОПОЛЕ (10,-105), ГАВАНЬ (-20,95).
+# Every post/insert/exit checked by raycast + 0.4 m capsule overlap, 2026-12-01.
 name: СЕВЕР-9
 place: cz-sever-solo
 sub: полярная станция · метель · 3 выхода
-open: false            # true once its builder walked it
-inserts: [{ x: -125, z: -110 }, { x: 125, z: 110 }, { x: -120, z: 115 }, { x: 120, z: -115 }]
+open: true
+inserts: [{ x: -130, z: -128 }, { x: 132, z: -128 }, { x: -133, z: 72 }, { x: 133, z: 80 }]
 exits:
-  - { id: plane,  name: ВЗЛЁТНАЯ ПОЛОСА,  x: 110, z: -40, r: 7 }
-  - { id: icebreaker, name: ЛЕДОКОЛ,   x: -40, z: 128, r: 7 }
-  - { id: vent,   name: ВЕНТШАХТА,     x: -118, z: 20, r: 6 }
-raiders: [{ x: 0, z: 0 }, { x: 10, z: -12 }, { x: -14, z: 8 }, { x: 60, z: -60 }, { x: -60, z: 60 }, { x: 70, z: 50 }, { x: -70, z: -50 }, { x: 0, z: 90 }, { x: 0, z: -90 }, { x: 95, z: 0 }, { x: -95, z: 0 }, { x: 30, z: 30 }]
+  - { id: plane,      name: ВЗЛЁТНАЯ ПОЛОСА, x: 104,  z: -96, r: 7 }
+  - { id: icebreaker, name: ЛЕДОКОЛ,         x: -19,  z: 106, r: 7 }
+  - { id: vent,       name: ВЕНТШАХТА,       x: -122, z: 31,  r: 6 }
+raiders:
+  - { x: -12.8, z: -18.6 }   # казарма 1
+  - { x: -7.2,  z: 18.4 }    # казарма 2
+  - { x: 21,    z: -20.5 }   # столовая
+  - { x: 22.7,  z: 18.4 }    # лаборатория
+  - { x: -38.3, z: 2.4 }     # штаб
+  - { x: 8,     z: -8.5 }    # плац, укрытие
+  - { x: -88.6, z: -12.5 }   # насосная
+  - { x: -106.4, z: 1.5 }    # склад ГСМ
+  - { x: 13.3,  z: -104.3 }  # метеостанция
+  - { x: 80,    z: -25 }     # ангар
+  - { x: -51.2, z: 78.5 }    # портовый склад
+  - { x: 23.7,  z: 70.4 }    # контора порта
