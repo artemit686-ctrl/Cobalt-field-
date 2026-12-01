@@ -267,7 +267,7 @@ export function mrHub(s, team = [], metro = []) {
   const mr = s.mr ?? { cash: R.startCash, inv: {}, loot: {}, kit: {} }, tab = s.mrMenu ?? "play";
   const L = mr.last;
   if (L?.ok && L.items?.length && !L.seen) return got(L); // «ТЫ ВЫНЕС»: what came out of the zone, before anything else
-  let h = `<style>@media (max-width:520px){.mrhub{zoom:.62;width:161.3vw;height:161.3vh}}@media (min-width:521px) and (max-width:700px){.mrhub{zoom:.8;width:125vw;height:125vh}}</style><div class="mrhub" style="position:fixed;left:0;top:0;width:100vw;height:100vh;z-index:20;pointer-events:none;color:${INK};font-family:inherit;text-shadow:0 1px 2px #000">`; // narrow phones: the whole bunker menu is laid out on a wider page and shrunk to fit, so its panels never cross
+  let h = `<style>@media (max-width:520px){.mrhub{zoom:.62;width:161.3vw;height:161.3vh}}</style><div class="mrhub" style="position:fixed;left:0;top:0;width:100vw;height:100vh;z-index:20;pointer-events:none;color:${INK};font-family:inherit;text-shadow:0 1px 2px #000">`; // narrow phones: the whole bunker menu is laid out on a wider page and shrunk to fit, so its panels never cross
   // the soldier's ground: a drag here turns him (her pick: the middle third of the screen, under the panels)
   h += `<div data-interactive onpointerdown="spinDown(event)" onpointermove="spinMove(event)" onpointerup="spinUp()" onpointercancel="spinUp()" style="pointer-events:auto;touch-action:none;position:absolute;left:32%;right:32%;top:12%;bottom:6%;cursor:grab"></div>
     <div style="position:absolute;left:50%;top:min(130px,22vh);transform:translateX(-50%);font-size:10px;letter-spacing:2px;color:${DIM};opacity:.7;pointer-events:none;white-space:nowrap">⟲ ПРОВЕДИ, ЧТОБЫ ПОВЕРНУТЬ ⟳</div>`;
