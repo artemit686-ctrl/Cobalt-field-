@@ -1,4 +1,4 @@
-# ЗАГРУЗКА (creator's ask, 2026-11-29): what the lobby's load menu warms ahead, per pick; regenerate from the cells when a map changes
+# ЗАГРУЗКА: the lobby load menu warms the short keys; place:<id> rows are warmed AUTOMATICALLY before a crossing (hub: chosen zone, metro: next train's map). regenerated from cells+configs 2026-12-01
 depo:
 - cdn/moodboard-realistic-gritty/sfx-winter-wind-distant-metal-creak-loop.mp3
 - cdn/texture-terrain-frozen-mud-realistic-albedo.png
@@ -53,18 +53,89 @@ mirage:
 - cdn/texture-terrain-cracked-dry-earth-realistic-albedo.png
 - cdn/texture-terrain-desert-sand-dust-realistic-albedo.png
 - cdn/texture-terrain-dusty-sandstone-paving-realistic-albedo.png
+place:cz-gavan-solo:
+- cdn/texture-terrain-concrete-quay-slabs-realistic-albedo.png
+- cdn/texture-terrain-dry-dead-grass-realistic-albedo.png
+- cdn/texture-terrain-rail-ballast-gravel-realistic-albedo.png
+- cdn/texture-terrain-wet-dark-asphalt-realistic-albedo.png
+- cdn/texture-terrain-wet-mud-realistic-albedo.png
+- cdn/texture-weathered-wood-planks.png
+place:cz-nerpa-solo:
+- cdn/texture-terrain-dry-dead-grass-realistic-albedo.png
+- cdn/texture-terrain-gravel-realistic-albedo.png
+- cdn/texture-terrain-wet-grey-beach-sand-realistic-albedo.png
+- cdn/texture-terrain-wet-mud-realistic-albedo.png
+- cdn/texture-weathered-wood-planks.png
+place:cz-sever-solo:
+- cdn/texture-terrain-dark-wet-rock-realistic-albedo.png
+- cdn/texture-terrain-fresh-snow-realistic-albedo.png
+- cdn/texture-terrain-frozen-sea-ice-realistic-albedo.png
+- cdn/texture-terrain-packed-snow-tire-tracks-realistic-albedo.png
+- cdn/texture-weathered-wood-planks.png
+place:depo-solo:
+- cdn/moodboard-realistic-gritty/sfx-winter-wind-distant-metal-creak-loop.mp3
+- cdn/texture-terrain-frozen-mud-realistic-albedo.png
+- cdn/texture-terrain-rail-ballast-gravel-realistic-albedo.png
+- cdn/texture-terrain-snow-patched-gravel-realistic-albedo.png
+place:lobby:
+- /cdn/value.467ce0d2a9be4d04e3b5823c71f4f21f824da8befeaa33b93e630e5a80daf77f.png
+- cdn/model-humanoid-gorgeous-voluptuous-hourglass-woman-cute-sweet-face-soft-features-big-bright-eyes-warm-smile-large-bust-wide-hips-full-rounded-buttocks-metro-station-attendant-tailored-navy-blue-uniform-jacket-pencil-skirt-red-cap-long-wavy-chestnut-hair-thirties.glb
+- cdn/moodboard-realistic-gritty/sfx-empty-metro-station-ambience-distant-train-rumble-dripping-water-loop.mp3
+- cdn/moodboard-realistic-gritty/sfx-subway-train-electric-motor-hum-and-wheels-clatter-on-rails-loop.mp3
+- cdn/texture-cracked-stained-concrete-floor.png
+- cdn/texture-dirty-cracked-white-subway-wall-tiles.png
+- cdn/texture-paper-shooting-target-red-and-white-concentric-rings.png
+- cdn/texture-weathered-wood-planks.png
+place:main-solo:
+- cdn/moodboard-realistic-gritty/sfx-desert-wind-ambience-loop.mp3
+- cdn/sfx-heavy-rain-on-stone-and-leaves-steady-downpour-loop.mp3
+- cdn/texture-terrain-desert-sand-realistic-albedo.png
+- cdn/texture-terrain-gravel-realistic-albedo.png
+- cdn/texture-terrain-rock-cliff-realistic-albedo.png
+place:mirage-solo:
+- cdn/texture-terrain-cracked-dry-earth-realistic-albedo.png
+- cdn/texture-terrain-desert-sand-dust-realistic-albedo.png
+- cdn/texture-terrain-dusty-sandstone-paving-realistic-albedo.png
+place:port-solo:
+- cdn/moodboard-realistic-gritty/sfx-night-harbour-water-lapping-distant-ship-horn-loop.mp3
+- cdn/texture-terrain-concrete-quay-slabs-realistic-albedo.png
+- cdn/texture-terrain-cracked-patched-asphalt-realistic-albedo.png
+- cdn/texture-terrain-gravel-realistic-albedo.png
+- cdn/texture-terrain-wet-dark-asphalt-realistic-albedo.png
+place:range-solo:
+- cdn/texture-terrain-desert-sand-realistic-albedo.png
+- cdn/texture-terrain-gravel-realistic-albedo.png
+- cdn/texture-terrain-rock-cliff-realistic-albedo.png
+place:royale-hub:
+- /cdn/value.63bfb59d3bc51528a1cdca99c229cec9316e76103d1c291ce5f27377c5b41708.png
+- cdn/moodboard-realistic-gritty/sfx-underground-bunker-room-tone-ventilation-hum-distant-dripping-loop.mp3
+- cdn/texture-cracked-stained-concrete-floor.png
+- cdn/texture-diamond-plate-steel-worn.png
+- cdn/texture-weathered-wood-planks.png
+place:royale-solo:
+- cdn/texture-terrain-dry-dead-grass-realistic-albedo.png
+- cdn/texture-terrain-gravel-realistic-albedo.png
+- cdn/texture-terrain-wet-mud-realistic-albedo.png
+- cdn/texture-weathered-wood-planks.png
+place:train:
+- cdn/moodboard-realistic-gritty/sfx-metro-train-interior-rumble-loop.mp3
+place:train-solo:
+- cdn/moodboard-realistic-gritty/sfx-metro-train-interior-rumble-loop.mp3
+place:village:
+- cdn/moodboard-realistic-gritty/sfx-wind-in-dry-grass-distant-crows-loop.mp3
+- cdn/texture-terrain-autumn-meadow-grass-realistic-albedo.png
+- cdn/texture-terrain-dirt-road-realistic-albedo.png
+- cdn/texture-terrain-wet-mud-realistic-albedo.png
+- cdn/texture-weathered-grey-wooden-planks.png
+place:village-solo:
+- cdn/moodboard-realistic-gritty/sfx-wind-in-dry-grass-distant-crows-loop.mp3
+- cdn/texture-terrain-autumn-meadow-grass-realistic-albedo.png
+- cdn/texture-terrain-dirt-road-realistic-albedo.png
+- cdn/texture-terrain-wet-mud-realistic-albedo.png
+- cdn/texture-weathered-grey-wooden-planks.png
 port:
 - cdn/moodboard-realistic-gritty/sfx-night-harbour-water-lapping-distant-ship-horn-loop.mp3
 - cdn/texture-terrain-concrete-quay-slabs-realistic-albedo.png
 - cdn/texture-terrain-cracked-patched-asphalt-realistic-albedo.png
 - cdn/texture-terrain-gravel-realistic-albedo.png
 - cdn/texture-terrain-wet-dark-asphalt-realistic-albedo.png
-range-solo:
-- cdn/texture-terrain-desert-sand-realistic-albedo.png
-- cdn/texture-terrain-gravel-realistic-albedo.png
-- cdn/texture-terrain-rock-cliff-realistic-albedo.png
-village:
-- cdn/moodboard-realistic-gritty/sfx-wind-in-dry-grass-distant-crows-loop.mp3
-- cdn/texture-terrain-autumn-meadow-grass-realistic-albedo.png
-- cdn/texture-terrain-dirt-road-realistic-albedo.png
-- cdn/texture-terrain-wet-mud-realistic-albedo.png
