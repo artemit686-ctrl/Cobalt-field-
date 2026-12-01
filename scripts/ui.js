@@ -587,12 +587,12 @@ function renderHud(ctx, player) {
   }
   h += `<button onpointerdown="padDown(event,'menu')" onpointerup="padUp(event,'menu')" onpointercancel="padUp(event,'menu')" style="pointer-events:auto;touch-action:none;position:absolute;top:10px;left:14px;background:#1a160fcc;border:1px solid #c8b08a88;color:#f3ead8;font-size:12px;font-weight:800;letter-spacing:1px;padding:7px 12px;font-family:inherit">🚇 МЕТРО</button>`;
   if ((s.blindUntil ?? 0) > now) { const f = Math.min(1, ((s.blindUntil - now) / 1000) / Math.max(0.4, (s.blindSec ?? 2) * 0.6)); h += `<div style="position:absolute;inset:0;background:#fff;opacity:${f.toFixed(2)}"></div>`; }
-  if (s.raid) h += win(s, "raid", mrRaidHud(ctx, s, now, player.feetPosition ?? player.position)); // CONFLICT ZONE: the raid's clock, exits, gear, search
+  if (s.raid) h += win(s, "raid", mrRaidHud(ctx, s, now, player.feetPosition ?? player.position)); if (s.raid) h += mrFindBanner(ctx, ctx.now()); // CONFLICT ZONE: the raid's clock, exits, gear, search
   return h + waitBanner + `</div>`;
 }
 // ---- ЗАКЛАДКА: money, armor, grenades and the shop (shop.yml) ----
 const CAT = [["ПИСТОЛЕТЫ", ["pm", "glock"]], ["ОРУЖИЕ", ["obrez", "mp5", "saiga", "ak74", "m4", "pkm", "sniper", "ksvk"]], ["СНАРЯЖЕНИЕ", ["vest", "helmet", "kit"]], ["ОБВЕСЫ · на оружие в руках", ["sup", "grip", "dot"]], ["ГРАНАТЫ", ["flash", "smoke", "he", "molly"]]];
-import { mrBooth, mrMenu, mrHub, setNow, mrRaidHud, mrSplash } from "./lib/royale-ui.js"; // CONFLICT ZONE
+import { mrBooth, mrMenu, mrHub, setNow, mrRaidHud, mrSplash, mrFindBanner } from "./lib/royale-ui.js"; // CONFLICT ZONE
 const NADE_ICON = { he: "💣", flash: "💥", smoke: "💨", molly: "🔥" };
 function econHud(ctx, P, s, now) {
   const buyLeft = P.phase === "live" && P.buyUntil ? Math.max(0, Math.ceil((P.buyUntil - now) / 1000)) : 0, money = s.money ?? 0;
