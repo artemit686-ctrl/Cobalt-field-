@@ -949,7 +949,7 @@ function assistTarget(ctx, ray, s, ads, range) {
   if (s.aimAssist === false || !ray) return null;
   const max = s.aimAssist === "max", A = max ? AA999 : AA, o = ray.origin, d = ray.direction; let best = null, bestA = Infinity;
   for (const r of ctx.query({ anyTags: ["bot", "player", "dummy"], center: o, radius: range })) {
-    if (r.id === ctx.self.id || r.state?.dead || (s.team && r.state?.team === s.team)) continue;
+    if (r.id === ctx.self.id || r.state?.dead || (s.team && r.state?.team === s.team) || (!s.team && ctx.self.party?.id && ctx.place.players?.find?.((p) => p.id === r.id)?.party?.id === ctx.self.party.id)) continue;
     const f = r.feetPosition; if (!f) continue;
     const c = { x: f.x - o.x, y: f.y + (max ? (r.state?.crouch ? 1.12 : 1.62) : r.state?.crouch ? 0.9 : 1.25) - o.y, z: f.z - o.z }, l = Math.hypot(c.x, c.y, c.z);
     if (l < 0.5) continue;
