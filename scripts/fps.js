@@ -1102,6 +1102,7 @@ export function onInput(ctx, input) {
     if (input.pressed.skin) { const d = input.actionData?.skin ?? {}; if (d.w && rankOf(s.xp ?? 0) >= skinRank(RANK_SKINS, d.k)) s.skins = { ...(s.skins ?? {}), [d.w]: d.k ?? null }; }
     return;
   }
+  if (s.film) { const vm = m.gunId && ctx.getObject(m.gunId); if (vm && vm.visible !== false) vm.visible = false; } // СЪЁМКА: Savi's body filming a player: its own rifle out of the shot, its camera left alone
   if (input.pressed.menu) { goLobby(ctx); return; } // ☰ in a fight: back to the metro
   if (inLobby(ctx)) { // ПУЛЬТ ОТРЯДА: the lobby board's buttons, each player's own
     { // ЭМОЦИИ: the wheel opens from the corner button; a pick plays on your body for everyone; moving ends it
@@ -1636,7 +1637,7 @@ export function update(ctx, dt) {
     if (!m.rainHidden) { m.rainHidden = true; ctx.self.hidden = [...(ctx.self.hidden ?? []), ...MENU_HIDE]; }
     const vm = m.gunId && ctx.getObject(m.gunId); if (vm && vm.visible !== false) vm.visible = false; // the rifle in your eye waits off screen
     return;
-  } else if (m.menuMusic || m.stage || ctx.view.camera) { // the menu camera never outlives the menu, even across a teleport
+  } else if (!s.film && (m.menuMusic || m.stage || ctx.view.camera)) { // the menu camera never outlives the menu, even across a teleport
     if (m.menuMusic && ctx.getObject(m.menuMusic)) ctx.destroy(m.menuMusic); m.menuMusic = null;
     for (const id of m.stage ?? []) if (ctx.getObject(id)) ctx.destroy(id); m.stage = null; m.menuSoldier = null;
     if (m.rainHidden) { m.rainHidden = false; ctx.self.hidden = (ctx.self.hidden ?? []).filter((h) => !MENU_HIDE.includes(h)); }
