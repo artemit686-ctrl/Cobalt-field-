@@ -3,12 +3,20 @@
 // mr = { cash, inv: { "armor:3": 1, "helmet:2": 1, "bag:1": 1, "gun:m4": 1 }, loot: { goldbar: 2 }, kit: { armor, helmet, bag, gun }, raids, outs, last }
 // raid = { at, slots, bag: [{ k } | { g: "armor"|"helmet"|"bag"|"gun", lvl?, w? }], kit, open: id|null }
 import R from "./data/royale.yml";
+import Z_SEVER from "./data/zones/sever.yml";
+import Z_GAVAN from "./data/zones/gavan.yml";
+import Z_NERPA from "./data/zones/nerpa.yml";
+// ЗОНЫ (creator 2026-12-01: «названия карт на те, которые ты предпочитаешь», «помощники смоделируют остальные карты»): her names
+export const ZONES = { blockade: { ...R.map, name: "ГЛУХОЙ КВАРТАЛ", place: "royale-solo", map: "royale", sub: "городок за стеной · рейдеры · 3 выхода", open: true },
+  sever: { ...Z_SEVER, map: "cz-sever" }, gavan: { ...Z_GAVAN, map: "cz-gavan" }, nerpa: { ...Z_NERPA, map: "cz-nerpa" } };
+const RAID_SET = new Set(Object.values(ZONES).map((z) => z.place));
+export const zoneOf = (k) => ZONES[k] ?? ZONES.blockade;
 
 export const ROYALE = R;
 export const RAID_PLACE = "royale-solo";
 export const HUB_PLACE = "royale-hub"; // the mode's own main menu: a bunker, your soldier in the middle (creator 2026-11-30: «отдельный режим»)
 export const isHub = (ctx) => String(ctx.place.mintedFrom ?? ctx.place.id ?? "") === HUB_PLACE;
-export const isRaid = (ctx) => String(ctx.place.mintedFrom ?? ctx.place.id ?? "") === RAID_PLACE;
+export const isRaid = (ctx) => RAID_SET.has(String(ctx.place.mintedFrom ?? ctx.place.id ?? ""));
 const SND = {
   buy: "cdn/moodboard-realistic-gritty/sfx-gun-shop-purchase-cash-click-and-gear-rattle.mp3",
   open: "cdn/moodboard-realistic-gritty/sfx-rummaging-through-wooden-crate-and-metal-locker-search.mp3",
@@ -62,15 +70,21 @@ export function mrInput(ctx, d, h) {
     if (mr.kit[g]) put(mr.inv, key(g, mr.kit[g]));
     put(mr.inv, key(g, v), -1); mr.kit[g] = v; s.mr = mr; me(ctx, SND.wear, 0.6); return;
   }
-  if (op === "off") { const g = d.g; if (!mr.kit[g]) return; put(mr.inv, key(g, mr.kit[g])); mr.kit[g] = g === "gun" || g === "gun2" ? null : 0; s.mr = mr; return; }
+  if (op === "off") { const g = d.g; if (!mr.kit[g]) return; put(mr.inv, key(g, mr.kit[g])); mr.kit[g] = g === "gun" || g === "gun2" ? null : 0; if (g === "gun" && mr.kit.gun2) { mr.kit.gun = mr.kit.gun2; mr.kit.gun2 = null; } s.mr = mr; me(ctx, SND.wear, 0.5); return; } // СНЯТЬ: броня, шлем, рюкзак и оружие (creator 2026-12-01) на склад
   if (op === "sell") { // a found thing, or a piece of gear, for cash
-    if (d.k && mr.loot[d.k] > 0 && R.items[d.k]) { mr.cash += R.items[d.k].value; put(mr.loot, d.k, -1); }
+    if (d.k && mr.loot[d.k] > 0 && R.items[d.k]) { mr.cash += R.items[d.k].value; put(mr.loot, d.k, -1); if (R.items[d.k].trophy) { mr.coll = { ...(mr.coll ?? {}) }; put(mr.coll, d.k); s.mrNewTrophy = { k: d.k, at: ctx.now() }; } }
     else if (d.g && mr.inv[key(d.g, d.v)] > 0) { mr.cash += Math.round(priceOf(d.g, d.v) * R.cashBack); put(mr.inv, key(d.g, d.v), -1); }
     else return;
     s.mr = mr; me(ctx, SND.sell, 0.7); return;
   }
-  if (op === "sellAll") { let n = 0; for (const [k, c] of Object.entries(mr.loot)) if (R.items[k]) n += R.items[k].value * c; if (!n) return; mr.cash += n; mr.loot = {}; s.mr = mr; me(ctx, SND.sell, 0.9); return; }
+  if (op === "sellAll") { let n = 0; for (const [k, c] of Object.entries(mr.loot)) if (R.items[k]) { n += R.items[k].value * c; if (R.items[k].trophy) { mr.coll = { ...(mr.coll ?? {}) }; put(mr.coll, k, c); s.mrNewTrophy = { k, at: ctx.now() }; } } if (!n) return; mr.cash += n; mr.loot = {}; s.mr = mr; me(ctx, SND.sell, 0.9); return; } // a trophy sold goes into the cabinet (creator 2026-12-01)
   if (op === "metro") { s.mrMetro = !s.mrMetro; return; }
+  if (op === "zone") { if (ZONES[d.k]?.open) s.mrZone = d.k; return; } // ВЫБОР КАРТЫ (creator 2026-12-01): the plate over НАЧАТЬ
+  if (op === "zones") { s.mrZones = d.open !== false && !s.mrZones; return; }
+  if (op === "auto") { s.mrAuto = !s.mrAuto; return; } // АВТОПОДБОР в отряд: matters in multiplayer (locked till players come)
+  if (op === "about") { s.mrAbout = d.open !== false && !s.mrAbout; s.mrVideo = false; return; } // CONFLICT ZONE: the description window
+  if (op === "video") { s.mrVideo = !!d.open; return; }
+  if (op === "board") { s.mrMenu = "board"; s.mrBoardBy = d.by ?? s.mrBoardBy ?? "value"; s.mrBoardSpan = d.span ?? s.mrBoardSpan ?? "raid"; return board(ctx, s); } // ЛИДЕРБОРД
   if (op === "call" && d.id) { ctx.emit("partyAdd", { player: d.id }); s.mrAsked = { ...(s.mrAsked ?? {}), [d.id]: ctx.now() }; me(ctx, SND.wear, 0.4); return; } // Spawn's own party ask; a yes brings them to the bunker
   if (op === "invite") { ctx.emit("openInvite", {}, { audience: { player: ctx.self.id } }); return; } // Spawn's own invite: friends join the party, the bunker fills
   if (op === "go") return goRaid(ctx, mr, h);
@@ -101,11 +115,12 @@ function goRaid(ctx, mr, h) { // В РЕЙД: the loadout goes on you; it comes 
   mr.kit = { armor: 0, helmet: 0, bag: 0, gun: null, gun2: null }; mr.raids = (mr.raids ?? 0) + 1; mr.last = null;
   s.mr = mr;
   const mp = squad(ctx).length > 1; // с отрядом живых игроков рейд мультиплеерный: смерть забирает всё
-  s.raid = { at: null, kit, sup, slots: kit.bag ? R.bag[kit.bag].slots : R.pockets, bag: [], open: null, lent, mp };
+  const zk = ZONES[s.mrZone]?.open ? s.mrZone : "blockade", Z = zoneOf(zk);
+  s.raid = { at: null, kit, sup, slots: kit.bag ? R.bag[kit.bag].slots : R.pockets, bag: [], open: null, lent, mp, zone: zk };
   s.mrMenu = null; s.emote = null; ctx.self.anim.emote = null;
-  s.pick = { map: "royale", mode: "royale", online: false, at: ctx.now() };
+  s.pick = { map: Z.map, mode: "royale", online: false, at: ctx.now() };
   s.menu = false; s.use = false; s.team = null;
-  const r = ctx.cross(ctx.self, "+" + RAID_PLACE);
+  const r = ctx.cross(ctx.self, "+" + Z.place);
   if (!r?.crossed) { // refused: everything back in the stash
     const back = { ...mrState(s) }; back.kit = { ...s.raid.kit }; back.sup = { ...(s.raid.sup ?? {}) }; if (s.raid.lent) back.kit.gun = null; s.mr = back; s.raid = null; ctx.log("raid cross refused", r?.verdict);
   }
@@ -204,7 +219,7 @@ export function mrTick(ctx, now, h) {
     if (s.raid && now - (m.going ?? -1e9) > 20000) abandon(ctx, "ушёл из рейда");
     const mates = squad(ctx), slot = SQUAD_X[Math.max(0, mates.findIndex((p) => p.id === ctx.self.id))] ?? 0; // the squad stands in a row on the long plinth
     const f = ctx.self.feetPosition; if (Math.hypot(f.x - slot, f.z) > 0.3 || Math.abs(f.y) > 0.5) { ctx.self.feetPosition = { x: slot, y: 0.05, z: 0 }; ctx.self.velocity = { x: 0, y: 0, z: 0 }; }
-    if (!s.raid && !m.going) { const go = mates.find((p) => p.id !== ctx.self.id && now - (p.state?.raidGo ?? -1e9) < 6000); if (go) { const mr = { ...mrState(s) }; mr.kit = { ...mr.kit }; return goRaid(ctx, mr, h); } } // a mate pressed НАЧАТЬ: the squad goes in together
+    if (!s.raid && !m.going) { const go = mates.find((p) => p.id !== ctx.self.id && now - (p.state?.raidGo ?? -1e9) < 6000); if (go) { const mr = { ...mrState(s) }; mr.kit = { ...mr.kit }; if (go.state?.mrZone) s.mrZone = go.state.mrZone; return goRaid(ctx, mr, h); } } // a mate pressed НАЧАТЬ: the squad goes in together
     if (s.turnTo !== "none") s.turnTo = "none"; if (!m.faced) { m.faced = true; ctx.self.rotation = { yaw: 180, pitch: 0, roll: 0 }; } // he faces the camera
     return;
   }
@@ -220,14 +235,16 @@ export function mrTick(ctx, now, h) {
   if (!raid) { if (!m.kicked) { m.kicked = true; h.goHub(); } return; } // no ticket in: back to the bunker
   if (!raid.kit) raid.kit = {};
   if (!raid.at) { // first frame in the zone: an insertion point, the loadout on your body
-    const ins = R.map.inserts[Math.floor(ctx.random() * R.map.inserts.length)];
+    const Z = zoneOf(raid.zone), ins = Z.inserts[Math.floor(ctx.random() * Z.inserts.length)];
+    // СБРОС КАРТЫ (creator 2026-12-01): the first squad into a fresh copy finds every container full again
+    if (!(ctx.place.players ?? []).some((p) => p.id !== ctx.self.id && p.state?.raid?.at)) { for (const o of ctx.query({ tags: ["mr-loot"], radius: 1000, center: { x: 0, y: 0, z: 0 } })) if (o.state?.items) delete o.state.items; }
     const y = (ctx.place.terrain.heightAt(ins.x, ins.z) ?? 0) + 0.4;
     ctx.self.feetPosition = { x: ins.x + (ctx.random() - 0.5) * 4, y, z: ins.z + (ctx.random() - 0.5) * 4 }; ctx.self.velocity = { x: 0, y: 0, z: 0 };
     s.mrArmor = raid.kit.armor ? { lvl: raid.kit.armor, dur: R.armor[raid.kit.armor].dur } : null;
     s.mrHelmet = raid.kit.helmet ? { lvl: raid.kit.helmet, dur: R.helmet[raid.kit.helmet].dur } : null;
     s.armor = 0; s.helmet = false;
     const sup = raid.sup ?? {};
-    s.raid = { ...raid, at: now, ends: now + R.raidSec * 1000, opens: now + R.exitOpenSec * 1000, meds: sup.meds ?? 0 };
+    s.raid = { ...raid, at: now, ends: now + R.raidSec * 1000, opens: now + R.exitOpenSec * 1000, meds: sup.meds ?? 0, k0: s.kills ?? 0 };
     h.arm(raid.kit.gun || "pm");
     { // only the rounds you bought: each pack is one full magazine of the gun you carry; none bought, an empty gun
       const w = s.weapon, full = s.mag ?? 0, rounds = (sup.ammo ?? 0) * full; s.raid.magSize = full || 30;
@@ -250,7 +267,7 @@ export function mrTick(ctx, now, h) {
   if (raid.open && (!n || n.id !== raid.open)) s.raid = { ...s.raid, open: null };
   // exits: open after two minutes; stand in one for exitSec
   const f = ctx.self.feetPosition, open = now >= raid.opens;
-  const ex = open ? R.map.exits.find((e) => Math.hypot(f.x - e.x, f.z - e.z) < e.r) : null;
+  const ex = open ? zoneOf(raid.zone).exits.find((e) => Math.hypot(f.x - e.x, f.z - e.z) < e.r) : null;
   if (ex) {
     const p = Math.min(1, (raid.exitP ?? 0) + 0.25 / R.exitSec);
     if (Math.floor(p * R.exitSec) !== Math.floor((raid.exitP ?? 0) * R.exitSec)) me(ctx, SND.tick, 0.5, 1 + p * 0.5);
@@ -284,7 +301,10 @@ function finish(ctx, ok, why, h) { // the end of a raid: an exit keeps it all, a
     for (const g of SLOTS) { const v = raid.kit[g]; if (!v || (g === "gun" && raid.lent)) continue; if (keep()) { put(mr.inv, key(g, v)); saved.push(g === "gun" || g === "gun2" ? { g: "gun", w: v } : { g, lvl: v }); } }
     mr.sup = { ...(mr.sup ?? {}) }; for (const [k, n] of Object.entries(left)) { let c = 0; for (let i = 0; i < n; i++) if (keep()) c++; if (c) mr.sup[k] = (mr.sup[k] ?? 0) + c; }
   }
-  mr.last = { ok, why, value, n: raid.bag.length, at: ctx.world.date, items: ok ? raid.bag.slice(0, 24) : saved ? saved.slice(0, 24) : [], saved: saved ? saved.length : null, sup: ok ? left : null };
+  const kills = Math.max(0, (s.kills ?? 0) - (raid.k0 ?? s.kills ?? 0));
+  record(ctx, ok ? value : 0, kills, raid.zone);
+  mr.best = Math.max(mr.best ?? 0, ok ? value : 0); mr.frags = (mr.frags ?? 0) + kills;
+  mr.last = { ok, why, value, kills, n: raid.bag.length, at: ctx.world.date, items: ok ? raid.bag.slice(0, 24) : saved ? saved.slice(0, 24) : [], saved: saved ? saved.length : null, sup: ok ? left : null };
   s.mr = mr; s.raid = null; s.mrArmor = null; s.mrHelmet = null; s.nearLoot = null; s.nades = {}; s.nadeSel = null; s.mrBag = false;
   s.mrMenu = "play";
   ctx.self.session.mr = {};
@@ -294,4 +314,38 @@ function abandon(ctx, why) { // left the zone some other way (☰, a reload): th
   const s = ctx.self.state, mr = { ...mrState(s) };
   mr.last = { ok: false, why, value: raidValue(s.raid?.bag), n: s.raid?.bag?.length ?? 0 };
   s.mr = mr; s.raid = null; s.mrArmor = null; s.mrHelmet = null; s.nearLoot = null; s.nades = {}; s.nadeSel = null;
+}
+
+// ── ЛИДЕРБОРД (creator 2026-12-01): вынос (what an exit carried out, in metro-cash) and frags, per raid ──
+// one row per finished raid in cz_runs (scripts/db.js); boards read it by span. Friends: none (the game cannot know them);
+// ОТРЯД is the squad in your bunker; РЕГИОН is Spawn's connection region of the player.
+const weekOf = (d) => { const t = Date.parse(d + "T00:00:00Z"), day = (new Date(t).getUTCDay() + 6) % 7; return new Date(t - day * 864e5).toISOString().slice(0, 10); };
+function record(ctx, value, kills, zone) {
+  const me_ = ctx.self, d = ctx.world.date;
+  ctx.sql`INSERT INTO cz_runs (user_id, name, value, kills, zone, day, wk, region, test) VALUES (@caller, ${me_.displayName ?? "Боец"}, ${Math.round(value)}, ${kills}, ${zone ?? "blockade"}, ${d}, ${weekOf(d)}, ${me_.region ?? null}, ${me_.isTestAccount ? 1 : 0})`.catch?.((e) => ctx.log("cz_runs", e?.detail ?? String(e)));
+}
+export const BOARD_SPANS = [["raid", "ЗА МАТЧ"], ["all", "ВСЁ ВРЕМЯ"], ["week", "НЕДЕЛЯ"], ["day", "ДЕНЬ"], ["server", "СЕРВЕР"], ["region", "РЕГИОН"], ["squad", "ОТРЯД"]];
+function board(ctx, s) {
+  const by = s.mrBoardBy === "kills" ? "kills" : "value", span = s.mrBoardSpan, d = ctx.world.date, self = ctx.self;
+  const col = by === "kills" ? "kills" : "value";
+  const agg = span === "raid" ? `MAX(${col})` : `SUM(${col})`;
+  const squadIds = JSON.stringify(squad(ctx).map((p) => p.userId).filter(Boolean));
+  const stamp = `${by}:${span}:${ctx.now()}`; s.mrBoard = { by, span, rows: null, at: stamp };
+  const done = (r) => { const st = self.state; if (st.mrBoard?.at !== stamp) return; st.mrBoard = { by, span, at: stamp, rows: (r?.rows ?? []).map((x) => ({ n: String(x.name ?? "Боец").slice(0, 24), v: Math.round(x.v ?? 0), me: !!x.me })), total: r?.total ?? null }; };
+  const fail = (e) => { ctx.log("board", e?.detail ?? String(e)); const st = self.state; if (st.mrBoard?.at === stamp) st.mrBoard = { by, span, at: stamp, rows: [] }; };
+  let q;
+  if (span === "raid" || span === "all") q = by === "kills" && span === "raid"
+    ? ctx.sql`SELECT name, MAX(kills) AS v, user_id = @caller AS me FROM cz_runs WHERE NOT test GROUP BY user_id ORDER BY v DESC LIMIT 20`
+    : by === "kills" ? ctx.sql`SELECT name, SUM(kills) AS v, user_id = @caller AS me FROM cz_runs WHERE NOT test GROUP BY user_id ORDER BY v DESC LIMIT 20`
+    : span === "raid" ? ctx.sql`SELECT name, MAX(value) AS v, user_id = @caller AS me FROM cz_runs WHERE NOT test GROUP BY user_id ORDER BY v DESC LIMIT 20`
+    : ctx.sql`SELECT name, SUM(value) AS v, user_id = @caller AS me FROM cz_runs WHERE NOT test GROUP BY user_id ORDER BY v DESC LIMIT 20`;
+  else if (span === "week") q = by === "kills" ? ctx.sql`SELECT name, SUM(kills) AS v, user_id = @caller AS me FROM cz_runs WHERE NOT test AND wk = ${weekOf(d)} GROUP BY user_id ORDER BY v DESC LIMIT 20` : ctx.sql`SELECT name, SUM(value) AS v, user_id = @caller AS me FROM cz_runs WHERE NOT test AND wk = ${weekOf(d)} GROUP BY user_id ORDER BY v DESC LIMIT 20`;
+  else if (span === "day") q = by === "kills" ? ctx.sql`SELECT name, SUM(kills) AS v, user_id = @caller AS me FROM cz_runs WHERE NOT test AND day = ${d} GROUP BY user_id ORDER BY v DESC LIMIT 20` : ctx.sql`SELECT name, SUM(value) AS v, user_id = @caller AS me FROM cz_runs WHERE NOT test AND day = ${d} GROUP BY user_id ORDER BY v DESC LIMIT 20`;
+  else if (span === "server") { // СЕРВЕР: the whole server's haul today, and who carried it
+    q = (by === "kills" ? ctx.sql`SELECT name, SUM(kills) AS v, user_id = @caller AS me FROM cz_runs WHERE NOT test AND day = ${d} GROUP BY user_id ORDER BY v DESC LIMIT 20; SELECT SUM(kills) AS t FROM cz_runs WHERE NOT test AND day = ${d}` : ctx.sql`SELECT name, SUM(value) AS v, user_id = @caller AS me FROM cz_runs WHERE NOT test AND day = ${d} GROUP BY user_id ORDER BY v DESC LIMIT 20; SELECT SUM(value) AS t FROM cz_runs WHERE NOT test AND day = ${d}`);
+  }
+  else if (span === "region") { const rg = self.region ?? null; if (!rg) { s.mrBoard = { by, span, at: stamp, rows: [], noRegion: true }; return; }
+    q = by === "kills" ? ctx.sql`SELECT name, SUM(kills) AS v, user_id = @caller AS me FROM cz_runs WHERE NOT test AND region = ${rg} GROUP BY user_id ORDER BY v DESC LIMIT 20` : ctx.sql`SELECT name, SUM(value) AS v, user_id = @caller AS me FROM cz_runs WHERE NOT test AND region = ${rg} GROUP BY user_id ORDER BY v DESC LIMIT 20`; }
+  else q = by === "kills" ? ctx.sql`SELECT name, SUM(kills) AS v, user_id = @caller AS me FROM cz_runs WHERE user_id IN (SELECT value FROM json_each(${squadIds})) GROUP BY user_id ORDER BY v DESC LIMIT 20` : ctx.sql`SELECT name, SUM(value) AS v, user_id = @caller AS me FROM cz_runs WHERE user_id IN (SELECT value FROM json_each(${squadIds})) GROUP BY user_id ORDER BY v DESC LIMIT 20`;
+  q?.then?.(done, fail);
 }
