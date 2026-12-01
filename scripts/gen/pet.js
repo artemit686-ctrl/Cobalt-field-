@@ -84,8 +84,8 @@ export function skeleton(ctx) {
   return out;
 }
 export function geometry(ctx) {
-  const S = spec(ctx), lod = ctx.lod ?? 1, n = lod >= 4 ? 6 : lod >= 3 ? 10 : 18, R = S.R, ry = S.ry, H = S.H;
-  SUB = lod >= 3 ? 1 : 4;
+  const S = spec(ctx), lod = ctx.lod ?? 1, n = lod >= 4 ? 6 : lod >= 3 ? 10 : 14, R = S.R, ry = S.ry, H = S.H;
+  SUB = lod >= 3 ? 1 : lod >= 2 ? 2 : 3;
   ctx.smooth(); ctx.roughness(0.92); ctx.metalness(0);
   // ── torso: rump, haunch, waist, ribcage, shoulders, neck root ──
   ctx.bone("body");
@@ -119,10 +119,11 @@ export function geometry(ctx) {
   // ── lion's mane: a shaggy ruff of tufts round the skull and down the chest ──
   if (S.mane) {
     ball(ctx, add(hc, [0, -H * 0.15, H * 0.45]), [H * 1.6, H * 1.65, H * 1.15], n, () => S.mane);
-    if (lod < 4) for (let i = 0; i < 22; i++) {
-      const a = i / 22 * Math.PI * 2, j = Math.sin(i * 12.9898) * 0.5 + 0.5, r0 = H * 1.35, d = [Math.cos(a), Math.sin(a) * 1.05, 0.25 + j * 0.25];
-      const b = add(hc, [d[0] * r0, d[1] * r0 - H * 0.15, H * 0.45]);
-      tube(ctx, [b, add(b, mul(norm(d), H * (0.55 + j * 0.35)))], [[H * 0.3, H * 0.3], [0.001, 0.001]], 6, () => S.mane, false, false);
+    if (lod < 4) for (let ring = 0; ring < 2; ring++) for (let i = 0; i < 16; i++) { // soft locks that sweep back, two rows, two shades
+      const a = (i + ring * 0.5) / 16 * Math.PI * 2, j = Math.sin(i * 12.9898 + ring * 4.1) * 0.5 + 0.5, r0 = H * (1.25 + ring * 0.2), d = norm([Math.cos(a), Math.sin(a) * 1.05, 0.55 + ring * 0.35]);
+      const b = add(hc, [Math.cos(a) * r0, Math.sin(a) * r0 * 1.05 - H * 0.15, H * (0.35 + ring * 0.35)]), L = H * (0.45 + j * 0.3);
+      const shade = ring ? "oklch(0.36 0.08 45)" : S.mane;
+      tube(ctx, [b, add(b, mul(d, L * 0.5)), add(add(b, mul(d, L)), [0, -L * 0.25, 0])], [[H * 0.28, H * 0.2], [H * 0.2, H * 0.15], [0.002, 0.002]], 6, () => shade, false, false);
     }
   }
   // ── legs with knee and hock, and padded paws ──
