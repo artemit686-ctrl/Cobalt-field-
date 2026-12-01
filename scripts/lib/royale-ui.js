@@ -4,6 +4,7 @@ import R from "./data/royale.yml";
 import ICO from "./data/cz-icons.yml";
 const ico = (src, alt, px) => (src ? `<img src="${src}" style="width:${px}px;height:${px}px;object-fit:contain;vertical-align:middle;filter:drop-shadow(0 2px 3px #000)">` : `<span style="font-size:${Math.round(px * 0.8)}px">${alt ?? "?"}</span>`);
 import { WNAME } from "./extras.js";
+import SHOTS from "./data/mega-shots.yml";
 import { ZONES, BOARD_SPANS, repairCost, bagW } from "./royale.js";
 
 export const ART = { vest: "/cdn/value.a3035644d883572ccdd72f4b0987cdafaca11051f398a9ed8b5ef8f645434194.png", helmet: "/cdn/value.c27c8c9977d974479c64ea038ca33e26110cc91aa1d078b80fe2c7111730688b.png", bag: "/cdn/value.172108293c138671ae83c81e7ec8c49f5632a97bac3150d61ed6d280b85604e7.png",
@@ -137,6 +138,23 @@ function boxView(s, mr) {
   if (mine.length) { h += `<div style="font-size:11px;letter-spacing:3px;color:${DIM};margin:10px 0 5px">ТВОИ ВИДЫ</div><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px">`;
     for (const k of mine) { const [g, l, v] = k.split(":"); if (!SKN[v]) continue; const on = wear[`${g}:${l}`] === v;
       h += `<div style="background:${PANEL};border:1px solid ${on ? SKN[v][1] : LINE};border-radius:3px;padding:6px;display:flex;flex-direction:column;gap:3px;align-items:center">${gearPic(g, 36, +l)}<div style="font-size:11px;font-weight:900;color:${SKN[v][1]};text-align:center">${SKN[v][0]}</div><div style="font-size:10px;color:${DIM}">${SLT[g]} ${l} ур.</div><div style="font-size:9px;color:${SKN[v][1]};text-align:center">${g === "bag" && v === "steel" ? "тяжелее +40%" : SKN[v][2]}</div>${btn(act({ op: "skinWear", g, l: +l, v: on ? "base" : v }), on ? "СНЯТЬ ВИД" : "НАДЕТЬ ВИД", "", `width:100%;background:${on ? "#2a241a" : "#1e2a18"};border:1px solid ${on ? SKN[v][1] : CASH};color:${on ? SKN[v][1] : CASH};padding:4px;font-size:11px;font-weight:800;border-radius:3px`)}</div>`; }
+    h += `</div>`; }
+  return h + megaView(s, mr);
+}
+// МЕГАОРУЖИЕ (creator 2026-12-01): every gun in КОБРА and СТАЛЬНОЙ ФРОНТ; the won look goes on that gun in CONFLICT ZONE
+const GSK = { cobra: ["КОБРА", "#f2b81c", "отдача −30%, в голову +20%, легче, урон −5%"], steel: ["СТАЛЬНОЙ ФРОНТ", "#7f9bd6", "перезарядка −25%, тяжелее, урон −5%"] };
+const shot = (w, v, h) => SHOTS?.[`${w}:${v}`] ? `<img src="${SHOTS[`${w}:${v}`]}" style="width:100%;height:${h}px;object-fit:cover;border-radius:2px">` : `<div style="height:${h}px;display:flex;align-items:center;justify-content:center;font-weight:900;color:${GSK[v][1]}">${WNAME[w] ?? w}</div>`;
+function megaView(s, mr) {
+  const price = R.megaBox?.price ?? 3000000, own = mr.gunSkins ?? {}, wear = mr.wearGun ?? {}, guns = Object.keys(R.guns), left = guns.length * 2 - Object.keys(own).length, poor = mr.cash < price || left <= 0;
+  let h = `<div style="margin-top:14px;background:linear-gradient(135deg,#1d1608,#0d1220);border:1px solid #f2b81c;border-top:3px solid #f2b81c;border-radius:3px;padding:9px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+    <div style="flex:1;min-width:160px"><div style="font-size:16px;font-weight:900;letter-spacing:2px;color:#f2b81c">МЕГАОРУЖИЕ</div><div style="font-size:10px;color:${DIM};margin-top:2px">любое оружие в виде <b style="color:${GSK.cobra[1]}">КОБРА</b> или <b style="color:${GSK.steel[1]}">СТАЛЬНОЙ ФРОНТ</b>. выпадает только то, чего у тебя нет · осталось ${left}</div>
+    <div style="font-size:10px;margin-top:3px"><b style="color:${GSK.cobra[1]}">КОБРА</b>: ${GSK.cobra[2]}<br><b style="color:${GSK.steel[1]}">СТАЛЬНОЙ ФРОНТ</b>: ${GSK.steel[2]}</div></div>
+    ${btn(act({ op: "megaBox" }), left <= 0 ? "ВСЁ СОБРАНО" : `${MC}${money(price)}`, poor ? "disabled" : "", `min-width:130px;background:${poor ? "#221d16" : "#3a2e0e"};border:1px solid ${poor ? LINE : "#f2b81c"};color:${poor ? "#7a5a4a" : "#f2b81c"};padding:8px;font-size:14px;font-weight:900;border-radius:3px`)}</div>`;
+  const W = s.mrMegaWon; if (W && GSK[W.v]) h += `<div style="margin-top:8px;text-align:center;background:#1c1810;border:1px solid ${GSK[W.v][1]};border-radius:3px;padding:8px"><div style="font-size:10px;letter-spacing:3px;color:${DIM}">ВЫПАЛО</div>${shot(W.w, W.v, 90)}<div style="font-size:18px;font-weight:900;color:${GSK[W.v][1]}">${WNAME[W.w] ?? W.w} · ${GSK[W.v][0]}</div><div style="font-size:10px;color:${DIM}">вид надет, оружие на складе</div></div>`;
+  const mine = Object.keys(own).filter((k) => own[k]);
+  if (mine.length) { h += `<div style="font-size:11px;letter-spacing:3px;color:${DIM};margin:10px 0 5px">ТВОЁ МЕГАОРУЖИЕ</div><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px">`;
+    for (const k of mine) { const [w, v] = k.split(":"); if (!GSK[v]) continue; const on = wear[w] === v;
+      h += `<div style="background:${PANEL};border:1px solid ${on ? GSK[v][1] : LINE};border-radius:3px;padding:5px;display:flex;flex-direction:column;gap:3px;align-items:center">${shot(w, v, 54)}<div style="font-size:11px;font-weight:900;color:${GSK[v][1]};text-align:center">${WNAME[w] ?? w} · ${GSK[v][0]}</div>${btn(act({ op: "gunWear", w, v: on ? "base" : v }), on ? "СНЯТЬ ВИД" : "НАДЕТЬ ВИД", "", `width:100%;background:transparent;border:1px solid ${on ? GSK[v][1] : LINE};color:${INK};padding:4px;font-size:11px;border-radius:3px`)}</div>`; }
     h += `</div>`; }
   return h;
 }

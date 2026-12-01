@@ -9,6 +9,9 @@ export const SKINS = {
   ocean:  { name: "ВОЛНА",      swatch: "linear-gradient(135deg,#0a3a8a,#7ad8ff)", metal: { texture: T("japanese-great-wave-ocean-pattern-blue-white"), color: "oklch(0.97 0.01 240)", metalness: 0.3, roughness: 0.35 }, poly: { color: "oklch(0.3 0.08 250)", roughness: 0.5 } },
   candy:  { name: "КОНФЕТА",    swatch: "linear-gradient(135deg,#ff8ad8,#9a6aff)", metal: { texture: T("pink-purple-candy-marble-swirl-glossy"), color: "oklch(0.97 0.02 330)", metalness: 0.2, roughness: 0.2 }, poly: { color: "oklch(0.96 0.02 330)", roughness: 0.35 } },
 };
+// МЕГАОРУЖИЕ (creator 2026-12-01): not in the free menu; won from the container, worn in CONFLICT ZONE
+SKINS.cobra = { name: "КОБРА", metal: { texture: T("black-snake-scales-with-thin-gold-lines-gunmetal"), color: "oklch(0.92 0.02 85)", metalness: 0.7, roughness: 0.32 }, poly: { color: "oklch(0.2 0.01 80)", roughness: 0.5 } };
+SKINS.steel = { name: "СТАЛЬНОЙ ФРОНТ", metal: { texture: T("dark-navy-blued-steel-brushed-plates-rivets"), color: "oklch(0.9 0.02 255)", metalness: 0.85, roughness: 0.38 }, poly: { color: "oklch(0.27 0.05 255)", roughness: 0.55 } };
 export const SKIN_ORDER = ["neon", "inferno", "gold", "jade", "ocean", "candy"];
 // which slots a skin paints: the body's metal and the furniture; others (ports, bores, glass, gold trim of the sniper) stay
 const METAL = /^(M4_D|steel|steel_worn|steel_blued|steel_tenifer|Barrely-Dark|DarkPlastic(\.\d+)?|DarkerPlastic)$/;

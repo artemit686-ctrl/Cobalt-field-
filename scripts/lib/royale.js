@@ -103,6 +103,16 @@ export function mrInput(ctx, d, h) {
     if (v === "base") { put(mr.inv, key(g, L)); if (!mr.kit[g]) { mr.kit[g] = L; put(mr.inv, key(g, L), -1); } }
     else { own[`${g}:${L}:${v}`] = true; mr.skins = own; mr.wearSkin = { ...(mr.wearSkin ?? {}), [`${g}:${L}`]: v }; }
     s.mr = mr; s.mrBoxWon = { g, l: L, v, at: ctx.now() }; me(ctx, v === "base" ? SND.buy : (SND.trophy ?? SND.buy), 0.9); return; }
+  if (op === "megaBox") { // МЕГАОРУЖИЕ (creator 2026-12-01): a gun in КОБРА or СТАЛЬНОЙ ФРОНТ you don't own yet; the gun lands in the stash, the look on it
+    const price = R.megaBox?.price ?? 3000000, own = { ...(mr.gunSkins ?? {}) };
+    const pool = []; for (const w of Object.keys(R.guns)) for (const v of ["cobra", "steel"]) if (!own[`${w}:${v}`]) pool.push([w, v]);
+    if (!pool.length || mr.cash < price) { me(ctx, SND.deny, 0.6); return; }
+    const [w, v] = pool[Math.floor(ctx.random() * pool.length)];
+    mr.cash -= price; own[`${w}:${v}`] = true; mr.gunSkins = own; mr.wearGun = { ...(mr.wearGun ?? {}), [w]: v };
+    if (mr.kit.gun !== w && mr.kit.gun2 !== w) { put(mr.inv, key("gun", w)); if (!mr.kit.gun) { mr.kit.gun = w; put(mr.inv, key("gun", w), -1); } }
+    s.mr = mr; s.mrMegaWon = { w, v, at: ctx.now() }; me(ctx, SND.trophy ?? SND.buy, 0.9); return; }
+  if (op === "gunWear") { const w = d.w, v = d.v; if (!R.guns[w] || !["base", "cobra", "steel"].includes(v) || (v !== "base" && !mr.gunSkins?.[`${w}:${v}`])) return;
+    mr.wearGun = { ...(mr.wearGun ?? {}), [w]: v }; s.mr = mr; me(ctx, SND.wear, 0.6); return; }
   if (op === "skinWear") { const g = d.g, l = d.l, v = d.v; if (!["armor", "helmet", "bag"].includes(g) || ![4, 5, 6].includes(l)) return; if (v !== "base" && !mr.skins?.[`${g}:${l}:${v}`]) return;
     mr.wearSkin = { ...(mr.wearSkin ?? {}), [`${g}:${l}`]: v }; s.mr = mr; me(ctx, SND.wear, 0.6); return; }
   if (op === "metro") { s.mrMetro = !s.mrMetro; return; }
