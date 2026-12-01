@@ -198,7 +198,6 @@ function lobbyBoard(ctx, player, s) {
   }
   if (!near) return `<div data-world-anchor="${BOARD.id}" data-anchor-offset="0 2.75 0" style="background:#0d2a6bcc;border:1px solid #e8eef8;padding:3px 10px;font-size:11px;font-weight:800;letter-spacing:2px;white-space:nowrap">⚙ ПУЛЬТ ОТРЯДА</div>`;
   // the buttons themselves are on the board now (creator's ask): only the full-screen switch stays a screen button, a browser rule wants a real tap for it
-  h += `<button onclick="sendAction('comp',{menu:true})" data-world-anchor="${BOARD.id}" data-anchor-offset="1.5 2.1 0" style="pointer-events:auto;touch-action:manipulation;background:linear-gradient(180deg,#6a4a12f0,#3d2a08f0);border:2px solid #ffd27a;color:#fff3d0;font-family:inherit;font-size:14px;font-weight:900;letter-spacing:3px;padding:7px 18px;border-radius:4px;box-shadow:0 0 12px #ffb84a66">💎 ДОНАТ</button>`;
   h += `<button ${FS} style="pointer-events:auto;touch-action:manipulation;position:absolute;left:14px;top:196px;background:#0a1430ee;border:1px solid #9fb4e0aa;color:#f3ead8;font-family:inherit;font-size:12px;font-weight:800;letter-spacing:1px;padding:6px 10px">⛶ ЭКРАН</button>`;
   return h;
 }
@@ -370,7 +369,7 @@ function renderHud(ctx, player) {
     }
     { // ТОЧКА (creator's ask): the centre dot aims at the board's buttons; over one it turns gold and says what it does
       const hk = s.boardHover, aa = s.aimAssist === false ? "ВЫКЛ" : s.aimAssist === "max" ? "999 🔥" : "ВКЛ";
-      const NAME = { skins: "🎨 СКИНЫ", aim: `🎯 ПОМОЩЬ В ПРИЦЕЛЕ: ${aa}`, pads: "⚙ НАСТРОИТЬ КНОПКИ", keys: "⌨ КЛАВИШИ", range: "🔫 НА СТРЕЛЬБИЩЕ", load: "⬇ ЗАГРУЗКА", knife: s.knifeOff ? "🔪 ДОСТАТЬ НОЖ" : "🔪 УБРАТЬ НОЖ" };
+      const NAME = { skins: "🎨 СКИНЫ", aim: `🎯 ПОМОЩЬ В ПРИЦЕЛЕ: ${aa}`, pads: "⚙ НАСТРОИТЬ КНОПКИ", keys: "⌨ КЛАВИШИ", range: "🔫 НА СТРЕЛЬБИЩЕ", load: "⬇ ЗАГРУЗКА", donat: "💎 ДОНАТ · КОМПАНЬОНЫ" };
       h += `<div style="position:absolute;left:50%;top:50%;width:${hk ? 12 : 6}px;height:${hk ? 12 : 6}px;transform:translate(-50%,-50%);border-radius:50%;background:${hk ? "#ffd27a" : "#f3ead8"};box-shadow:0 0 0 2px #000a${hk ? ",0 0 10px #ffb84a" : ""}"></div>`;
       if (hk) {
         h += `<div style="position:absolute;left:50%;top:calc(50% + 16px);transform:translateX(-50%);background:#0d2a6bdd;border:1px solid #e8eef8;padding:3px 10px;font-size:12px;font-weight:800;letter-spacing:1px;white-space:nowrap">${NAME[hk] ?? ""}<span class="lb-k" style="opacity:.7"> · ЛКМ / E</span></div><style>@media (pointer:coarse){.lb-k{display:none}#lb-press{display:flex!important}#lb-knife{display:none!important}}</style>`;
