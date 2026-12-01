@@ -1500,6 +1500,11 @@ export function update(ctx, dt) {
         const want = { a4h: hl === 4, a4v: al === 4, a4b: bl === 4, a5h: hl === 5, a5v: al === 5, a5b: bl === 5 };
         for (const k in want) { const o = ctx.getObject(ctx.self.id + "/" + k); if (o && o.visible !== want[k]) o.visible = want[k]; } } }
   }
+  { // МУЗЫКА CONFLICT ZONE (creator 2026-12-01 «поставь эту фоновую музыку в этом режиме»): his track, full in the bunker, low under a raid so steps and shots still read (her pick: 0.5 / 0.18)
+    const want = isHub(ctx) ? 0.5 : isRaid(ctx) ? 0.18 : 0, cur = m.czMusic && ctx.getObject(m.czMusic);
+    if (!want) { if (cur) ctx.destroy(m.czMusic); m.czMusic = null; m.czGain = null; }
+    else if (!cur || m.czGain !== want) { if (cur) ctx.destroy(m.czMusic); m.czGain = want; m.czMusic = ctx.spawn({ audience: "local", scope: "session", audio: { clip: CZ_MUSIC, loop: true, spatial: false, gain: want, bus: "Music" } }); }
+  }
   if (isHub(ctx)) { // the bunker menu: no gun in the eye, nothing of the fight runs
     for (const id of [m.gunId, m.armT, m.handId, m.magId, m.rArmId, m.knifeId]) if (id && ctx.getObject(id)) ctx.destroy(id);
     m.gunId = m.armT = m.handId = m.magId = m.rArmId = m.knifeId = null;
@@ -1540,11 +1545,6 @@ export function update(ctx, dt) {
   if (now >= (m.npcAt ?? 0)) { m.npcAt = now + 400; const n = inLobby(ctx) ? ctx.getObject(NPC_ID) : null, f = n?.feetPosition, me = ctx.self.feetPosition; const near = !!f && Math.hypot(f.x - me.x, f.z - me.z) < NPC_REACH; if (!!s.nearNpc !== near) s.nearNpc = near; if (!near && s.npcOpen) s.npcOpen = false; }
   if ((s.benchModel || s.benchSeat) && !inLobby(ctx)) { standBench(ctx); if (s.emote?.k === "bench") s.emote = null; ctx.self.anim.emote = null; s.turnTo = null; } // carried off a bench to a map: stand up there
   if (now >= (m.benchAt ?? 0)) { m.benchAt = now + 400; let nb = null; if (inLobby(ctx) && s.emote?.k !== "bench") { const r = ctx.query({ tags: ["metro-kit"], radius: BENCH_REACH }).find((o) => String(o.id).includes("bench")); nb = r ? r.id : null; } if ((s.nearBench ?? null) !== nb) s.nearBench = nb; }
-  { // МУЗЫКА CONFLICT ZONE (creator 2026-12-01 «поставь эту фоновую музыку в этом режиме»): his track, full in the bunker, low under a raid so steps and shots still read (her pick: 0.5 / 0.18)
-    const want = isHub(ctx) ? 0.5 : isRaid(ctx) ? 0.18 : 0, cur = m.czMusic && ctx.getObject(m.czMusic);
-    if (!want) { if (cur) ctx.destroy(m.czMusic); m.czMusic = null; m.czGain = null; }
-    else if (!cur || m.czGain !== want) { if (cur) ctx.destroy(m.czMusic); m.czGain = want; m.czMusic = ctx.spawn({ audience: "local", scope: "session", audio: { clip: CZ_MUSIC, loop: true, spatial: false, gain: want, bus: "Music" } }); }
-  }
   // the main menu: opens on every fresh visit, the camera circling the compound, its music on this screen alone
   // НЕТ ГЛАВНОГО МЕНЮ (creator's ask, 2026-11-29): every fresh visit starts in the metro; the board there holds the settings
   if (s.menu !== false) s.menu = false;
