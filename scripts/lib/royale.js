@@ -9,6 +9,7 @@ import Z_SEVER from "./data/zones/sever.yml";
 import Z_GAVAN from "./data/zones/gavan.yml";
 import Z_NERPA from "./data/zones/nerpa.yml";
 import Z_CHAES from "./data/zones/chaes.yml";
+import AD from "./data/airdrops.yml";
 // ЗОНЫ (creator 2026-12-01: «названия карт на те, которые ты предпочитаешь», «помощники смоделируют остальные карты»): her names
 export const ZONES = { blockade: { ...R.map, name: "ГЛУХОЙ КВАРТАЛ", place: "royale-solo", map: "royale", sub: "городок за стеной · рейдеры · 3 выхода", open: true },
   sever: { ...Z_SEVER, map: "cz-sever" }, gavan: { ...Z_GAVAN, map: "cz-gavan" }, nerpa: { ...Z_NERPA, map: "cz-nerpa" }, chaes: { ...Z_CHAES, map: "cz-chaes" } };
@@ -177,7 +178,7 @@ function roll(ctx, kind) { // a container's contents, rolled once
   }
   if (C.meds) out.push({ k: "meds" });
   if (ctx.random() < (R.trophyChance?.[kind] ?? 0)) { const ts = Object.keys(R.items).filter((k) => R.items[k].trophy && !R.items[k].odds), rare = Object.keys(R.items).find((k) => R.items[k].odds && ctx.random() < R.items[k].odds); out.push({ k: rare ?? ts[Math.floor(ctx.random() * ts.length)] }); } // РЕДКИЙ ТРОФЕЙ (creator 2026-12-01): sold, it goes into the cabinet
-  if (ctx.random() < (C.gear ?? 0)) { const g = ["armor", "helmet", "bag"][Math.floor(ctx.random() * 3)], lvl = 1 + Math.floor(Math.pow(ctx.random(), 1.8) * (kind === "weaponbox" || kind === "core" ? 6 : 4)); out.push({ g, lvl }); }
+  if (ctx.random() < (C.gear ?? 0)) { const g = ["armor", "helmet", "bag"][Math.floor(ctx.random() * 3)], lvl = 1 + Math.floor(Math.pow(ctx.random(), 1.8) * (kind === "weaponbox" || kind === "core" || kind === "airdrop" ? 6 : 4)); out.push({ g, lvl }); }
   if (ctx.random() < (C.gun ?? 0)) { const ws = Object.keys(R.guns); out.push({ g: "gun", w: ws[Math.floor(Math.pow(ctx.random(), 1.4) * ws.length)] }); }
   return out;
 }
@@ -187,7 +188,7 @@ export const raidValue = (bag) => (bag ?? []).reduce((a, t) => a + valueOf(t), 0
 
 function nearLoot(ctx) { // the nearest thing to search: a container or a fallen raider
   const f = ctx.self.feetPosition;
-  const c = ctx.query({ tags: ["mr-loot"], radius: R.lootReach })[0];
+  const c = ctx.query({ tags: ["mr-loot"], radius: R.lootReach }).find((o) => o.state?.kind !== "airdrop" || o.state?.landed); // a crate still under its parachute is out of reach
   const b = ctx.query({ tags: ["bot"], radius: R.lootReach }).find((o) => o.state?.dead || (o.state?.hp ?? 1) <= 0);
   const pick = [c, b].filter(Boolean).sort((a, z) => Math.hypot(a.feetPosition.x - f.x, a.feetPosition.z - f.z) - Math.hypot(z.feetPosition.x - f.x, z.feetPosition.z - f.z))[0];
   if (!pick) return null;
@@ -293,7 +294,7 @@ export function mrTick(ctx, now, h) {
   if (!raid.at) { // first frame in the zone: an insertion point, the loadout on your body
     const Z = zoneOf(raid.zone), ins = Z.inserts[(raid.ins ?? Math.floor(ctx.random() * 4)) % Z.inserts.length];
     // СБРОС КАРТЫ (creator 2026-12-01): the first squad into a fresh copy finds every container full again
-    if (!(ctx.place.players ?? []).some((p) => p.id !== ctx.self.id && p.state?.raid?.at)) { for (const o of ctx.query({ tags: ["mr-loot"], radius: 1000, center: { x: 0, y: 0, z: 0 } })) if (o.state?.items) delete o.state.items; }
+    if (!(ctx.place.players ?? []).some((p) => p.id !== ctx.self.id && p.state?.raid?.at)) { for (const o of ctx.query({ tags: ["mr-loot"], radius: 1000, center: { x: 0, y: 0, z: 0 } })) if (o.state?.items) delete o.state.items; planDrop(ctx, raid.zone, now); }
     const y = (ctx.place.terrain.heightAt(ins.x, ins.z) ?? 0) + 0.4;
     ctx.self.feetPosition = { x: ins.x + (ctx.random() - 0.5) * 4, y, z: ins.z + (ctx.random() - 0.5) * 4 }; ctx.self.velocity = { x: 0, y: 0, z: 0 };
     s.mrArmor = raid.kit.armor ? { lvl: raid.kit.armor, dur: raid.kit.dur?.armor ?? R.armor[raid.kit.armor].dur } : null; // износ едет с бронёй
@@ -319,6 +320,7 @@ export function mrTick(ctx, now, h) {
   }
   m.deadAt = null;
   if (now >= raid.ends) return finish(ctx, false, "зона закрылась", h);
+  dropTick(ctx, now);
   // loot nearby
   const n = nearLoot(ctx); if ((s.nearLoot?.id ?? null) !== (n?.id ?? null)) s.nearLoot = n;
   if (raid.open && (!n || n.id !== raid.open)) s.raid = { ...s.raid, open: null };
@@ -353,6 +355,53 @@ function callHeli(ctx, ex, secs) {
   animate(ctx, id, { "feetPosition.x": lx, "feetPosition.z": lz }, { duration: secs * 0.6, easing: "easeOutCubic" });
   animate(ctx, id, { "feetPosition.y": gy }, { duration: secs * 0.92, easing: "easeOutQuad" });
   me(ctx, SND.exit, 0.9);
+}
+// АИРДРОП (creator 2026-12-01 «аирдроп на всех картах этого режима»): once a raid a transport crosses the zone and a crate
+// comes down on a parachute at an open spot, red smoke on landing. place.state.drop = { at, x, z, phase: wait|plane|fall|landed }.
+// The first raider in the copy (lowest id) runs it; everyone's HUD reads the row.
+const AD_PLANE = "cdn/moodboard-realistic-gritty/sfx-military-cargo-plane-four-turboprop-flyover-loop.mp3";
+const AD_WARN = "cdn/moodboard-realistic-gritty/sfx-military-radio-static-airdrop-incoming-alert.mp3";
+const AD_LAND = "cdn/moodboard-realistic-gritty/sfx-heavy-supply-crate-lands-on-ground-thud-dust.mp3";
+const AD_SMOKE = `fx
+pop smoke rate=?mobile:14|26 on=disc(.35) life=4..6 v=up(3.2..4.4)+sdir()*.4 size=.7..1.2 acc=buoy(.4)+curl(.4)*.6+drag(.5)+wind()*.6 sz=$size*(.6>4.5) col=<.85,.12,.08>><.55,.1,.08> a=0>.08:.8>.6:.5>0 rot=spin(.15) r=sprite(smoke-puff,alpha)
+pop glow n=1 at=disc(.1).c(.5) r=light(<1,.25,.15>,6,10)`;
+const AD_DUST = `fx
+pop dust burst=26..34 on=disc(.9) life=.8..1.4 v=sdir()*(2..4)+up(.6..1.2) size=.5..0.9 acc=drag(2.2)+buoy(.2) sz=$size*(.6>2.4) col=<.62,.56,.46> a=0>.06:.55>.6:.3>0 rot=spin(.2) r=sprite(smoke-puff,alpha)`;
+function planDrop(ctx, zone, now) {
+  for (const id of ["airdrop", "airdrop-plane"]) if (ctx.getObject(id)) ctx.destroy(id);
+  const L = AD.spots?.[zone] ?? AD.spots?.blockade ?? []; if (!L.length) { ctx.place.state.drop = null; return; }
+  const [x, z] = L[Math.floor(ctx.random() * L.length)], [a, b] = AD.atSec ?? [240, 420];
+  ctx.place.state.drop = { at: now + (a + ctx.random() * (b - a)) * 1000, x, z, phase: "wait" };
+}
+function dropTick(ctx, now) {
+  const D = ctx.place.state.drop; if (!D || D.phase === "landed") return;
+  const host = (ctx.place.players ?? []).filter((p) => p.state?.raid?.at && !p.state?.dead).map((p) => String(p.id)).sort()[0];
+  if (host !== String(ctx.self.id)) return;
+  const gy = ctx.place.terrain?.heightAt?.(D.x, D.z) ?? 0, fall = AD.fallSec ?? 24;
+  if (D.phase === "wait" && now >= D.at - 14000) { // the plane: a straight pass over the spot, the crate leaves it overhead
+    const a = ctx.random() * Math.PI * 2, dx = Math.cos(a), dz = Math.sin(a), v = AD.planeSpeed ?? 45, half = v * 14, y = gy + (AD.dropY ?? 95) + 6;
+    ctx.spawn("airdrop-plane", { tags: ["airdrop-plane"], lifetime: 32, feetPosition: { x: D.x - dx * half, y, z: D.z - dz * half }, rotation: { yaw: Math.atan2(-dx, -dz) * 57.2958 },
+      primitive: { kind: "scripted", script: "scripts/gen/airdrop.js", params: { kind: "plane" } }, physics: "none", castShadow: false,
+      audio: { clip: AD_PLANE, loop: true, gain: 1, spatial: true, maxDistance: 900 } });
+    animate(ctx, "airdrop-plane", { "feetPosition.x": D.x + dx * half, "feetPosition.z": D.z + dz * half }, { duration: 28, easing: "linear" });
+    ctx.emit("playSound", { clip: AD_WARN, volume: 0.7 }, { audience: { place: ctx.place.id } });
+    ctx.place.state.drop = { ...D, phase: "plane" }; return;
+  }
+  if (D.phase === "plane" && now >= D.at) { // the crate leaves the ramp; the canopy opens over it
+    ctx.spawn("airdrop", { tags: ["mr-loot", "airdrop"], feetPosition: { x: D.x, y: gy + (AD.dropY ?? 95), z: D.z }, rotation: { yaw: ctx.random() * 360 },
+      primitive: { kind: "scripted", script: "scripts/gen/airdrop.js", params: { kind: "crate" } }, physics: "none", state: { kind: "airdrop", name: "АИРДРОП" },
+      children: [{ id: "chute", primitive: { kind: "scripted", script: "scripts/gen/airdrop.js", params: { kind: "chute" } } }] });
+    animate(ctx, "airdrop", { "feetPosition.y": gy }, { duration: fall, easing: "linear" });
+    animate(ctx, "airdrop/chute", { "rotation.yaw": [0, 40, 0], "rotation.roll": [-4, 4, -4] }, { duration: 6, loop: true, easing: "easeInOutSine" });
+    ctx.place.state.drop = { ...D, phase: "fall", landAt: now + fall * 1000 }; return;
+  }
+  if (D.phase === "fall" && now >= D.landAt) { // down: the canopy goes, red smoke marks it for the whole zone
+    const o = ctx.getObject("airdrop");
+    if (o) { o.feetPosition = { x: D.x, y: gy, z: D.z }; if (ctx.getObject("airdrop/chute")) ctx.destroy("airdrop/chute"); o.physics = { body: "static", collider: "box" }; o.fx = { script: AD_SMOKE }; o.state.landed = true; }
+    ctx.emit("fx", { position: { x: D.x, y: gy + 0.2, z: D.z }, script: AD_DUST }, { audience: { place: ctx.place.id } });
+    ctx.emit("playSound", { clip: AD_LAND, position: { x: D.x, y: gy, z: D.z }, volume: 1, maxDistance: 160 }, { audience: { place: ctx.place.id } });
+    ctx.place.state.drop = { ...D, phase: "landed" };
+  }
 }
 function leftovers(s, raid) { // what's still unspent: whole magazines, grenades, the bought meds
   const size = raid.magSize || 30; let rounds = 0;
