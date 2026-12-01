@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "basedOnSpecVersion": 1545,
-  "updatedAt": "2026-12-01T17:09:21.895Z",
+  "basedOnSpecVersion": 1550,
+  "updatedAt": "2026-12-01T17:15:45.847Z",
   "summary": "Cobalt Field is a multiplayer team shooter with a shared Cobalt metro, shared combat maps and solo bot counterparts, a firing range, and party-shared CONFLICT ZONE raids. scripts/fps.js routes player combat, travel and interactions; referee/bots own standard matches, while royale.js owns raid runs, market state, gear durability, backpack load and extraction.",
   "scriptPaths": [],
   "places": [
@@ -26,7 +26,7 @@
   ],
   "shared": [
     "scripts/lib/data/maps.yml, modes.yml, shop.yml and combat.yml - map/mode selection, standard shop/economy and weapon/bot tuning; cz-chaes is raid-only/hidden and identifies zone chaes.",
-    "scripts/lib/data/royale.yml and scripts/lib/data/zones/*.yml - CONFLICT ZONE market, gear, supplies, accessory bonuses, durability/repair, weighted bag capacities and zone inserts/exits/radiation/raider posts; shared by Royale logic, UI and fps.",
+    "scripts/lib/data/royale.yml and scripts/lib/data/zones/*.yml - CONFLICT ZONE market, gear, supplies, trophy odds/items, accessory bonuses, durability/repair, weighted bag capacities and zone inserts/exits/radiation/raider posts; shared by Royale logic and UI.",
     "scripts/lib/data/cz-icons.yml - painted icon URLs keyed by accessory kind, supplies, items and pets; consumed by royale-ui.js and ui.js, with emoji fallback where unset.",
     "scripts/lib/data/preload.yml and preload-places.yml - manual lobby load-menu references and per-place destination warming consumed by ui.js/fps.js.",
     "scripts/lib/match.js - map/mode lookup, online-to-solo normalization and team/raider spawn seats shared by fps.js, bots.js, referee.js and train-sim.js.",
@@ -42,12 +42,12 @@
     "scripts/lib/armor.js - exports hurt; scripts/buyables/pet.js - exports onPurchase; scripts/npc-duty.js - exports kissFx, updateSchedule, ears, onSpawn, update.",
     "places/lobby/sim.js - exports cadence, tick, onTop; Royale and cz-* sim adapters re-export referee cadence/tick; range sim exports cadence, tick.",
     "scripts/terrain-chaes.js - exports POND, ROADS, road, heightAt, materialAt; terrain-royale.js and terrain-gavan/nerpa/sever.js export terrain functions.",
-    "scripts/gen/chaes.js - exports geometry, collider; scripts/gen/heli.js - exports geometry; scripts/gen/pet.js - exports skeleton, geometry; templates/mr-loot.js exports crate, core, cabinet, medbox, weaponbox, safe."
+    "scripts/gen/chaes.js - exports geometry, collider; scripts/gen/heli.js - exports geometry; scripts/gen/pet.js - exports skeleton, geometry; templates/mr-loot.js exports crate, core, cabinet, medbox, weaponbox, safe; scripts/lib/drop-models.js exports dropSpec."
   ],
   "ownership": [
     "scripts/fps.js - player combat, weapons/ammo, movement/actions, travel/progression, downed/revive state and player.state.rad raid dosimeter; owns companion selection and Arina interaction memory.",
     "scripts/lib/body.js - canonical model identifiers and avatar choice: CZ in hub/raid/cz-* maps, HEAVY for other lobby players; Savi remains SPETSNAZ when helper-tagged or matching actor identity.",
-    "scripts/lib/royale.js - player.state.mr account/stock, raid loadout/backpack/extraction, mrSearch/mrPeers matchmaking and mrJoin handoff; owns worn armor/helmet durability and damaged stored copies in mr.dur/mr.dmg.",
+    "scripts/lib/royale.js - player.state.mr account/stock, raid loadout/backpack/extraction, mrSearch/mrPeers matchmaking and mrJoin handoff; owns worn armor/helmet durability and damaged stored copies in mr.dur/mr.dmg, and spawns dropped-bag loot objects.",
     "scripts/referee.js - place.state match/round phase, teams, bot seats, bomb, feed and match flow; Royale red raider seats use zone-configured posts.",
     "scripts/bots.js - bot tactical memory and decisions; spawns match bots using bodyFor(ctx), retaining SPETSNAZ for lobby and raid bots.",
     "scripts/lib/armor.js - damage mitigation; reads standard armor and mrArmor/mrHelmet, consumes durability, and applies Royale armor/accessory soak and wear effects.",
@@ -66,7 +66,7 @@
     "royale-ui zone picker → royale.js zone op/zoneOk: chaes mpOnly is blocked for solo selection and falls back to blockade at raid start unless a live squad/match is present; map art/banner communicates restriction.",
     "scripts/lib/royale.js reads zones/<zone>.yml exits/position; entering heli:true exit spawns scripts/gen/heli.js and holds progress for royale.yml heliSec; royale-ui renders exit countdown.",
     "fps.js raid update reads zones/<zone>.yml rad circles and royale.yml accessory radImmune: writes player.state.rad, applies radius-scaled HP loss and local Geiger clicks; royale-ui renders dose/lead protection.",
-    "royale.js transfers mr.dur into raid.kit.dur → armor.js spends armor/helmet durability and reads stacked raid.kit.acc bonuses → successful extraction returns remaining wear to mr.dur or mr.dmg; royale-ui repair op charges cash via repairCost."
+    "Bag drop op → royale.js removes raid.bag[i] and spawns dropSpec from scripts/lib/drop-models.js as a tagged mr-loot pile; nearLoot/open and take/wear in royale.js use the normal raid search flow, destroying emptied drop piles. royale.js transfers mr.dur into raid.kit.dur → armor.js spends armor/helmet durability and reads stacked raid.kit.acc bonuses → extraction returns remaining wear to mr.dur or mr.dmg; royale-ui repair op charges cash via repairCost."
   ],
   "behaviorFamilies": [
     "scripts/lib/anims.js and scripts/humanoid-locomotion.js - authored idle, directional walk/run, sprint, crouch-walk, turn-step and prone/crawl clips; locomotion selects by speed, direction, pose, turn and model hip offset.",
@@ -76,7 +76,7 @@
     "scripts/fps.js - Basic Shooter Pack/SP2 combat plus Pack 3 clips drive fighter stance; CZ aim distributes look pitch through spine/neck with crouch/prone, hurt and fire overlays.",
     "scripts/fps.js and scripts/bots.js - Pack 3 prone crawl/reload and pistol idle/run/back/strafe/jump; pistol fighters use pistol locomotion; fps uses calm rifle rest after idle.",
     "scripts/fps.js and scripts/lib/hold.js - weapon-id family maps standard and CONFLICT ZONE guns to first-person rigs, third-person placements and skins; hub low-ready shares HUB_GUN placement and two-hand reach.",
-    "scripts/lib/pets.js and scripts/gen/pet.js - five rigged companions share follower gait and local rendering; after 8s owner stillness each runs beast-specific weighted circles/tricks/clips, roar FX and voice; variation by species/size."
+    "scripts/lib/drop-models.js - dropSpec builds visible ground models for raid bag items; variants by gun (TP weapon), armor/helmet/bag gear, or named loot item, with tier-colored ring accents."
   ],
   "probableOrphans": [
     "scripts/twin-demo.js - no template, place config, sim or placed entity reference found; demo callbacks are not connected in the tree.",
@@ -94,5 +94,5 @@
     "Bag capacity and carried contents are weights, not item counts: royale.yml wt sets gun 110 and ordinary item 10 (plus gear weights); bagW is shared by loot admission, HUD and fps.js movement fill ratio.",
     "player.state.rad is a dosimeter display state; fps computes it from zone rad circles every 250ms and lead immunity suppresses damage, not the zone itself; royale-ui consumes its n/l/lead fields."
   ],
-  "basedOnManifest": "3bcbc1267ed74f12b2f47a32d7da70feba44a8cc9f4ec57d7ed0272f039b66b3"
+  "basedOnManifest": "f2df97270144a120079905dcf7d6ad84c704f0298b68bb66800af6a6acc9f214"
 }
