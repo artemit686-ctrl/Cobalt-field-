@@ -105,7 +105,7 @@ function market(s, mr) {
   const rows = cat === "sup" ? Object.entries(R.supplies ?? {}).map(([k, v]) => ({ v: k, price: v.price, lvl: 2, row: v })) : cat === "gun" ? Object.entries(R.guns).map(([w, v]) => ({ v: w, price: v.price, lvl: v.price > 40000 ? 6 : v.price > 20000 ? 5 : v.price > 9000 ? 4 : v.price > 3000 ? 3 : 2 })) : Object.entries(R[cat]).map(([l, v]) => ({ v: +l, price: v.price, lvl: +l, row: v }));
   for (const r of rows) {
     const poor = mr.cash < r.price, have = cat === "sup" ? mr.sup?.[r.v] ?? 0 : (mr.inv?.[`${cat}:${r.v}`] ?? 0) + (mr.kit?.[cat] === r.v ? 1 : 0);
-    const stat = cat === "sup" ? r.row.note : cat === "armor" || cat === "helmet" ? `−${Math.round(r.row.soak * 100)}% урона · прочность ${r.row.dur}` : cat === "bag" ? `вместимость ${r.row.cap} мест` : `${WNAME[r.v] ? "" : ""}с патронами`;
+    const stat = cat === "sup" ? r.row.note : cat === "armor" || cat === "helmet" ? `−${Math.round(r.row.soak * 100)}% урона · прочность ${r.row.dur}` : cat === "bag" ? `вместимость ${r.row.cap}` : `${WNAME[r.v] ? "" : ""}с патронами`;
     const on = s.mrSel?.g === cat && s.mrSel?.v === r.v;
     h += `<div ${act({ op: "sel", g: cat, v: r.v })} style="cursor:pointer;background:${PANEL};border:${on ? 2 : 1}px solid ${on ? ACC : LINE};border-top:3px solid ${tierCol(r.lvl)};border-radius:3px;padding:7px;display:flex;flex-direction:column;align-items:center;gap:3px">
       ${cat === "sup" ? supPic(r.v, 58) : gearPic(cat, 58, r.v)}<div style="font-size:13px;font-weight:900;text-align:center">${label(cat, r.v)}</div>
