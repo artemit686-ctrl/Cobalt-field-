@@ -1,6 +1,6 @@
 // ТУМАННАЯ ГАВАНЬ: shared emitters for the port's buildings and props (walls with openings, window dressing, stairs, rails).
-import { box, cylY, cylZ } from "./shapes.js";
-export { box, cylY, cylZ };
+import { box, cylY, cylZ, blob } from "./shapes.js";
+export { box, cylY, cylZ, blob };
 export const h01 = (i) => { const s = Math.sin(i * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
 export const T = {
   concrete: "cdn/texture-weathered-concrete-wall.png", floor: "cdn/texture-cracked-stained-concrete-floor.png",
