@@ -1,0 +1,14 @@
+# АИРДРОП (creator 2026-12-01 «аирдроп на всех картах этого режима»): once a raid, a transport flies over and a crate
+# comes down on a parachute at one of these open spots (each checked: flat ground, nothing overhead to 80 m, 2026-12-01).
+# Her numbers: the timing, the fall, the plane.
+warnSec: 60          # «АИРДРОП ЧЕРЕЗ …» shows this long before the drop
+atSec: [240, 420]    # the drop comes this far into the raid (random between)
+fallSec: 24          # under the parachute
+planeSpeed: 45       # m/s
+dropY: 95            # m above the ground where the crate leaves the plane
+spots:
+  blockade: [[-80,-40],[-60,-60],[-40,0],[-20,-80],[-20,40],[0,-100],[0,80],[20,-40],[40,60],[60,-60],[60,40],[80,-20],[80,60],[100,0],[-100,20],[-60,80]]
+  sever:    [[-80,0],[-60,-60],[-60,60],[-40,-40],[-20,60],[0,-80],[20,80],[40,-60],[40,40],[80,-60],[80,40],[100,-20]]
+  gavan:    [[-80,-60],[-80,20],[-60,100],[-40,-80],[-40,60],[0,-60],[0,80],[20,-80],[40,80],[60,-40],[60,40],[80,-60],[100,40],[-100,-100]]
+  nerpa:    [[-100,-80],[-80,20],[-60,-60],[-60,80],[-20,60],[0,-60],[20,-80],[40,0],[40,60],[80,40],[100,-80],[80,0]]
+  chaes:    [[-100,20],[-60,-60],[-60,60],[-20,40],[0,-100],[40,-80],[40,20],[60,60],[80,-40],[100,0],[100,-100],[-80,80]]

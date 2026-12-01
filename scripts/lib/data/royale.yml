@@ -123,7 +123,7 @@ items:
 
 # a trophy's chance per opened container (her picks: a safe about one in ten, a fallen raider one in twenty-five)
 # creator 2026-12-01 «уменьши шанс выпадения трофеев»: cut to about a third (her numbers)
-trophyChance: { core: 0.04, safe: 0.03, weaponbox: 0.015, raider: 0.012, cabinet: 0.006, crate: 0.003, medbox: 0 }
+trophyChance: { airdrop: 0.06, core: 0.04, safe: 0.03, weaponbox: 0.015, raider: 0.012, cabinet: 0.006, crate: 0.003, medbox: 0 }
 
 # containers the map lays (tag mr-loot, state.kind): how many rolls, and the chance of each tier per roll
 containers:
@@ -135,6 +135,8 @@ containers:
   raider:    { name: Рейдер,           rolls: 2, tiers: [0.60, 0.30, 0.10, 0.00], gear: 0.35, gun: 1.0 }
   # ЯДРО СЕВЕР-9 (creator 2026-12-01 «больше лута, не только дороже»): more rolls, richer tiers, trophy 12%. Her numbers
   core:      { name: Ящик ЯДРА,        rolls: 6, tiers: [0.25, 0.40, 0.25, 0.10], gear: 0.45, gun: 0.35 }
+  # АИРДРОП (creator 2026-12-01): the best box in the zone, one per raid. Her numbers
+  airdrop:   { name: АИРДРОП,          rolls: 5, tiers: [0.10, 0.35, 0.35, 0.20], gear: 0.95, gun: 0.95, meds: true }
 
 # the solo raid's containers: poor pickings (creator 2026-11-30: «лут с ящиков плохим, а в мультиплеере солидным»); the table above is the multiplayer raid's. Her numbers
 containersSolo:
@@ -145,6 +147,7 @@ containersSolo:
   safe:      { name: Сейф,             rolls: 2, tiers: [0.40, 0.50, 0.10, 0.00], gear: 0.00 }
   raider:    { name: Рейдер,           rolls: 1, tiers: [0.85, 0.15, 0.00, 0.00], gear: 0.15, gun: 1.0 }
   core:      { name: Ящик ЯДРА,        rolls: 5, tiers: [0.35, 0.40, 0.20, 0.05], gear: 0.35, gun: 0.25 }
+  airdrop:   { name: АИРДРОП,          rolls: 4, tiers: [0.20, 0.40, 0.30, 0.10], gear: 0.85, gun: 0.85, meds: true }
 
 # the map (scripts/terrain-royale.js keeps every district at y 0): exits, insertions, raider posts
 map:
