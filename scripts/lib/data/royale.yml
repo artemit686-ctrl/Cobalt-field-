@@ -123,11 +123,11 @@ items:
   gticket:   { name: Золотой билет,          icon: "🎫", value: 0, tier: 5, ticket: true, desc: "один прокрут в событии ЗОЛОТОЕ ВООРУЖЕНИЕ" } # creator 2026-12-01: 3% со скорпиона; не продаётся
   t_dev:     { name: Скульптура разработчика, icon: "🏎", value: 10000000, tier: 5, trophy: true, odds: 0.02, desc: "почему автомобиль? Разработчик любит автомобили :)" } # creator 2026-12-01: 10 млн, 2% — of the trophies that drop
   # АРТЕФАКТЫ (creator 2026-12-02): only in anomalies the ВЫБРОС leaves on ЧАЭС. Values and odds her picks; monolith beside the dev sculpture
-  a_compass:  { name: Артефакт «Компас»,          icon: "🧭", value: 1800000, tier: 5, trophy: true, art: true, w: 1,   desc: "крутится и всегда показывает на выход из аномалии" }
-  a_flower:   { name: Артефакт «Каменный цветок», icon: "🪨", value: 1200000, tier: 5, trophy: true, art: true, w: 2,   desc: "застывший камень в форме цветка, тёплый на ощупь" }
-  a_jelly:    { name: Артефакт «Медуза»,          icon: "🪼", value: 900000,  tier: 5, trophy: true, art: true, w: 3,   desc: "полупрозрачный, светится изнутри и тихо гудит" }
-  a_slime:    { name: Артефакт «Слизь»,           icon: "🟢", value: 700000,  tier: 5, trophy: true, art: true, w: 4,   desc: "зелёная тягучая масса, не высыхает годами" }
-  a_monolith: { name: Осколок монолита,           icon: "🔷", value: 9000000, tier: 5, trophy: true, art: true, odds: 0.02, desc: "самая редкая находка Зоны. говорят, он исполняет желания" }
+  a_compass:  { name: Артефакт «Компас»,          icon: "🧭", value: 8000000, tier: 5, trophy: true, art: true, w: 1,   desc: "крутится и всегда показывает на выход из аномалии" }
+  a_flower:   { name: Артефакт «Каменный цветок», icon: "🪨", value: 6000000, tier: 5, trophy: true, art: true, w: 2,   desc: "застывший камень в форме цветка, тёплый на ощупь" }
+  a_jelly:    { name: Артефакт «Медуза»,          icon: "🪼", value: 5000000,  tier: 5, trophy: true, art: true, w: 3,   desc: "полупрозрачный, светится изнутри и тихо гудит" }
+  a_slime:    { name: Артефакт «Слизь»,           icon: "🟢", value: 4000000,  tier: 5, trophy: true, art: true, w: 4,   desc: "зелёная тягучая масса, не высыхает годами" }
+  a_monolith: { name: Осколок монолита,           icon: "🔷", value: 30000000, tier: 5, trophy: true, art: true, odds: 0.02, desc: "самая редкая находка Зоны. говорят, он исполняет желания" }
   a_bigmono:  { name: Артефакт «МОНОЛИТ»,         icon: "⬛", value: 100000000, tier: 5, trophy: true, art: true, odds: 0.0001, desc: "редчайший артефакт за всю игру. сердце Зоны" } # creator 2026-12-02: 100 млн, 0.01% на аномалию
 
 # a trophy's chance per opened container (her picks: a safe about one in ten, a fallen raider one in twenty-five)
