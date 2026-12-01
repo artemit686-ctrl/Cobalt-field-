@@ -1599,6 +1599,7 @@ export function update(ctx, dt) {
     }
     if (s.dead) { s.dead = false; s.hp = C.hp; standUp(ctx.self); }
     if (!s.knifeOff && !s.emote && !s.tir) knifeView(ctx, m, now); else if (m.knifeId) { if (ctx.getObject(m.knifeId)) ctx.destroy(m.knifeId); m.knifeId = null; } // the knife put away: hands empty
+    if (m.knifeId && s.tpv) { const kv = ctx.getObject(m.knifeId); if (kv && kv.visible !== false) kv.visible = false; } // creator 2026-12-01: over the shoulder no first-person blade floats in the corner of the screen
     // НОЖ: someone's swing found me: shoved back and up, a little shake, no harm
     if (s.stab && s.stab.at !== m.stabSeen && now - s.stab.at < 1500) {
       m.stabSeen = s.stab.at; const f = ctx.self.feetPosition, dx = f.x - s.stab.from.x, dz = f.z - s.stab.from.z, l = Math.hypot(dx, dz) || 1;
