@@ -25,7 +25,7 @@ c-forest3:
   id: c-forest3
   material: {pbr: true}
   physics: static
-  primitive: {kind: scripted, params: {kind: forest, n: 18, r: 16, seed: 13}, script: scripts/gen/chaes.js}
+  primitive: {kind: scripted, params: {kind: forest, n: 18, r: 16, seed: 13, ys: [0.04, 0.13, 0.06, -0.14, -0.19, -0.1, -0.28, 0.3, 0.4, 2.78, -0.15, -0.24, -0.18, -0.1, -0.34, -0.34, 0.01, 0.04]}, script: scripts/gen/chaes.js}
   receiveShadow: true
   rotation: {yaw: 0}
   tags: [chaes]
