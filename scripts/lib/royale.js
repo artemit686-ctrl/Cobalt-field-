@@ -100,7 +100,8 @@ function goRaid(ctx, mr, h) { // В РЕЙД: the loadout goes on you; it comes 
   const sup = { ...(mr.sup ?? {}) }; mr.sup = {}; // the supplies go in with you, used or lost there
   mr.kit = { armor: 0, helmet: 0, bag: 0, gun: null, gun2: null }; mr.raids = (mr.raids ?? 0) + 1; mr.last = null;
   s.mr = mr;
-  s.raid = { at: null, kit, sup, slots: kit.bag ? R.bag[kit.bag].slots : R.pockets, bag: [], open: null, lent };
+  const mp = squad(ctx).length > 1; // с отрядом живых игроков рейд мультиплеерный: смерть забирает всё
+  s.raid = { at: null, kit, sup, slots: kit.bag ? R.bag[kit.bag].slots : R.pockets, bag: [], open: null, lent, mp };
   s.mrMenu = null; s.emote = null; ctx.self.anim.emote = null;
   s.pick = { map: "royale", mode: "royale", online: false, at: ctx.now() };
   s.menu = false; s.use = false; s.team = null;
@@ -229,7 +230,7 @@ export function mrTick(ctx, now, h) {
     s.raid = { ...raid, at: now, ends: now + R.raidSec * 1000, opens: now + R.exitOpenSec * 1000, meds: sup.meds ?? 0 };
     h.arm(raid.kit.gun || "pm");
     { // only the rounds you bought: each pack is one full magazine of the gun you carry; none bought, an empty gun
-      const w = s.weapon, full = s.mag ?? 0, rounds = (sup.ammo ?? 0) * full;
+      const w = s.weapon, full = s.mag ?? 0, rounds = (sup.ammo ?? 0) * full; s.raid.magSize = full || 30;
       s.mag = Math.min(full, rounds); s.reserve = Math.max(0, rounds - full); s.ammo = { ...(s.ammo ?? {}), [w]: { mag: s.mag, reserve: s.reserve } };
       s.nades = sup.he ? { he: sup.he } : {}; s.nadeSel = sup.he ? "he" : null; }
     s.hp = h.maxHp; s.dead = false;
@@ -258,17 +259,32 @@ export function mrTick(ctx, now, h) {
   } else if (raid.exitP) s.raid = { ...s.raid, exitP: 0, exitAt: null };
 }
 
+function leftovers(s, raid) { // what's still unspent: whole magazines, grenades, the bought meds
+  const size = raid.magSize || 30; let rounds = 0;
+  for (const [w, a] of Object.entries(s.ammo ?? {})) if (w !== s.weapon) rounds += (a?.mag ?? 0) + (a?.reserve ?? 0);
+  rounds += (s.mag ?? 0) + (s.reserve ?? 0);
+  return { ammo: Math.floor(rounds / size), he: s.nades?.he ?? 0, meds: raid.meds ?? 0 };
+}
 function finish(ctx, ok, why, h) { // the end of a raid: an exit keeps it all, a death loses it all
   const s = ctx.self.state, raid = s.raid ?? { bag: [], kit: {} }, mr = { ...mrState(s) };
   mr.inv = { ...mr.inv }; mr.loot = { ...mr.loot }; mr.kit = { ...mr.kit };
   const value = raidValue(raid.bag);
+  const left = leftovers(s, raid); // непотраченные патроны, гранаты, аптечки
   if (ok) {
+    mr.sup = { ...(mr.sup ?? {}) }; for (const [k, n] of Object.entries(left)) if (n > 0) mr.sup[k] = (mr.sup[k] ?? 0) + n;
     for (const t of raid.bag) { if (t.k) put(mr.loot, t.k); else put(mr.inv, key(t.g, t.g === "gun" ? t.w : t.lvl)); }
     for (const g of SLOTS) { const v = raid.kit[g]; if (!v || (g === "gun" && raid.lent)) continue; if (!mr.kit[g]) mr.kit[g] = v; else put(mr.inv, key(g, v)); }
     mr.outs = (mr.outs ?? 0) + 1;
     me(ctx, SND.exit, 1);
   }
-  mr.last = { ok, why, value, n: raid.bag.length, at: ctx.world.date, items: ok ? raid.bag.slice(0, 24) : [] };
+  let saved = null;
+  if (!ok && !raid.mp) { // соло: смерть забирает не всё, каждая вещь уцелеет с шансом
+    const P = R.soloKeep ?? 0.5, keep = () => ctx.random() < P; saved = [];
+    for (const t of raid.bag) if (keep()) { if (t.k) put(mr.loot, t.k); else put(mr.inv, key(t.g, t.g === "gun" ? t.w : t.lvl)); saved.push(t); }
+    for (const g of SLOTS) { const v = raid.kit[g]; if (!v || (g === "gun" && raid.lent)) continue; if (keep()) { put(mr.inv, key(g, v)); saved.push(g === "gun" || g === "gun2" ? { g: "gun", w: v } : { g, lvl: v }); } }
+    mr.sup = { ...(mr.sup ?? {}) }; for (const [k, n] of Object.entries(left)) { let c = 0; for (let i = 0; i < n; i++) if (keep()) c++; if (c) mr.sup[k] = (mr.sup[k] ?? 0) + c; }
+  }
+  mr.last = { ok, why, value, n: raid.bag.length, at: ctx.world.date, items: ok ? raid.bag.slice(0, 24) : saved ? saved.slice(0, 24) : [], saved: saved ? saved.length : null, sup: ok ? left : null };
   s.mr = mr; s.raid = null; s.mrArmor = null; s.mrHelmet = null; s.nearLoot = null; s.nades = {}; s.nadeSel = null; s.mrBag = false;
   s.mrMenu = "play";
   ctx.self.session.mr = {};
