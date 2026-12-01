@@ -1500,16 +1500,11 @@ export function update(ctx, dt) {
         const want = { a4h: hl === 4, a4v: al === 4, a4b: bl === 4, a5h: hl === 5, a5v: al === 5, a5b: bl === 5 };
         for (const k in want) { const o = ctx.getObject(ctx.self.id + "/" + k); if (o && o.visible !== want[k]) o.visible = want[k]; } } }
   }
-  { // МУЗЫКА CONFLICT ZONE (creator 2026-12-01 «поставь эту фоновую музыку в этом режиме»): his track, full in the bunker, low under a raid so steps and shots still read (her pick: 0.5 / 0.18)
-    // one track only: every copy is tagged, so a lost handle never stacks a second (four were playing at once, 2026-12-01)
+  { // МУЗЫКА CONFLICT ZONE (creator 2026-12-01 «поставь эту фоновую музыку в этом режиме»): his track, full in the bunker, low under a raid (her pick: 0.5 / 0.18)
+    // one jukebox (ctx.music): the same clip never restarts or stacks; creator 2026-12-01 «сразу две одинаковых песни играет»
     const want = isHub(ctx) ? 0.5 : isRaid(ctx) ? 0.18 : 0;
-    // every copy of the track on this machine, found by its clip (copies from before the tag carry none); swept twice a second
-    if (!m.czAll || ctx.now() - (m.czSweep ?? 0) > 500) { m.czSweep = ctx.now(); const objs = ctx.place.objects ?? {}; m.czAll = Object.keys(objs).filter((id) => objs[id]?.audio?.clip === CZ_MUSIC); }
-    const all = m.czAll.filter((id) => ctx.getObject(id)); let cur = m.czMusic && all.includes(m.czMusic) ? m.czMusic : all[0] ?? null;
-    for (const id of all) if (id !== cur || !want) ctx.destroy(id);
-    if (!want) { m.czMusic = null; m.czGain = null; }
-    else if (!cur || m.czGain !== want) { if (cur) ctx.destroy(cur); m.czGain = want; m.czAll = null; m.czMusic = ctx.spawn({ tags: ["cz-music"], audience: "local", scope: "session", audio: { clip: CZ_MUSIC, loop: true, spatial: false, gain: want, bus: "Music" } }); }
-    else m.czMusic = cur;
+    if (!m.czSwept) { m.czSwept = true; try { for (const o of [...ctx.place.objects]) if (o?.audio?.clip === CZ_MUSIC) ctx.destroy(o.id); } catch (e) {} } // the old per-player copies
+    if (m.czGain !== want) { m.czGain = want; if (want) ctx.music.play(CZ_MUSIC, { fade: 1.5, loop: true, volume: want }); else ctx.music.stop({ fade: 1.2 }); }
   }
   if (isHub(ctx)) { // the bunker menu: no gun in the eye, nothing of the fight runs
     for (const id of [m.gunId, m.armT, m.handId, m.magId, m.rArmId, m.knifeId]) if (id && ctx.getObject(id)) ctx.destroy(id);
