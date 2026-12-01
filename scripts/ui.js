@@ -1,3 +1,4 @@
+import { PETS, petBuyable, SIZE_MIN, SIZE_MAX } from "./lib/pets.js";
 import { MAPS, MODES } from "./lib/match.js";
 import { deemoji } from "./lib/icons.js"; // painted 2D icons in place of every emoji
 import { WNAME } from "./lib/extras.js";
@@ -165,16 +166,39 @@ function pages(ctx, s) {
 // ПУЛЬТ ОТРЯДА (creator's ask, 2026-11-29): the main menu's settings live on a board in the metro. The plate rides the board
 // (data-world-anchor), drawn by each player's own HUD from their own state: everyone sees their own picks.
 const BOARD = { id: "lobby-board", x: -4.5, z: 0 };
+// ДОНАТ (creator 2026-12-01): companions for spoins through Spawn's checkout; owned ones are picked, the size steps from 0.5× to 2×
+function compShop(player, s) {
+  const mine = s.pet?.k, own = (k) => !!s.purchases?.[petBuyable(k)] || !!player.isEditor;
+  const cards = Object.entries(PETS).map(([k, P]) => {
+    const on = mine === k, have = own(k);
+    return `<button onclick="sendAction('comp',{k:'${k}'})" style="pointer-events:auto;touch-action:manipulation;width:min(118px,17vw);padding:10px 4px;background:${on ? "#3a2c0c" : "#141a2a"};border:2px solid ${on ? "#ffd27a" : "#9fb4e055"};color:#f3ead8;font-family:inherit;border-radius:6px;text-align:center">
+      <div style="font-size:min(40px,7vh)">${P.icon}</div><div style="font-size:13px;font-weight:800;margin-top:2px">${P.name}</div>
+      <div style="font-size:12px;font-weight:800;margin-top:4px;color:${on ? "#ffd27a" : have ? "#8fe08a" : "#ffe9a8"}">${on ? "С ТОБОЙ" : have ? "ВЗЯТЬ" : "◈ " + P.price}</div></button>`;
+  }).join("");
+  const sz = s.pet?.size ?? 1, step = (d, t) => `<button onclick="sendAction('comp',{size:${d}})" style="pointer-events:auto;touch-action:manipulation;width:44px;height:38px;background:#1f2a3d;border:1px solid #9fb4e0aa;color:#fff;font-family:inherit;font-size:20px;font-weight:900;border-radius:4px">${t}</button>`;
+  return `<div data-modal style="pointer-events:auto;position:absolute;inset:0;background:#05060acc;display:flex;align-items:center;justify-content:center;padding:12px calc(var(--spawn-chrome-reservation-right-inset,50px) + 24px) 12px 12px">
+    <div style="background:#0d1424f2;border:2px solid #ffd27a;padding:12px 16px;max-height:94vh;overflow:auto;color:#f3ead8;font-family:inherit;border-radius:6px;max-width:min(680px,92vw)">
+      <div style="display:flex;justify-content:space-between;align-items:center"><div style="font-size:18px;font-weight:900;letter-spacing:4px;color:#ffd27a">💎 ДОНАТ · КОМПАНЬОНЫ</div>
+        <button onclick="sendAction('comp',{menu:false})" style="pointer-events:auto;background:none;border:none;color:#ffd27a;font-family:inherit;font-size:22px;font-weight:900">✕</button></div>
+      <div style="font-size:12px;opacity:.75;margin:3px 0 10px">бегает за тобой везде. видят только ты и твои товарищи, враги не видят. на бой не влияет. ◈ = спойны, покупка навсегда</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center">${cards}</div>
+      <div style="display:flex;align-items:center;justify-content:center;gap:10px;margin-top:12px;${mine ? "" : "opacity:.35;pointer-events:none"}">
+        <span style="font-size:13px;font-weight:800;letter-spacing:2px">РАЗМЕР</span>${step(-0.25, "−")}<span style="min-width:54px;text-align:center;font-size:18px;font-weight:900;color:#ffd27a">${sz.toFixed(2).replace(/0$/, "")}×</span>${step(0.25, "+")}
+        <button onclick="sendAction('comp',{off:true})" style="pointer-events:auto;touch-action:manipulation;margin-left:10px;background:#2a1414;border:1px solid #e0503a99;color:#f3c0b8;font-family:inherit;font-size:12px;font-weight:800;padding:8px 12px;border-radius:4px">УБРАТЬ</button></div>
+    </div></div>`;
+}
 function lobbyBoard(ctx, player, s) {
   const f = player.feetPosition ?? player.position ?? { x: 0, z: 0 }, near = Math.hypot(f.x - BOARD.x, f.z - BOARD.z) < 9;
   let h = "";
   if (s.padEdit) return touchPad(s, false);
+  if (s.compMenu) return compShop(player, s);
   if (["skins", "load"].includes((s.sel ?? {}).page)) {
     const pg = pages(ctx, s);
     return `<div data-modal style="pointer-events:auto;position:absolute;inset:0;background:#05060acc;display:flex;align-items:center;justify-content:center;overflow:auto;padding:16px calc(var(--spawn-chrome-reservation-right-inset,50px) + 24px) 16px 16px"><div style="background:#0d1a3aee;border:2px solid #e8eef8;padding:14px 18px;max-height:92vh;overflow:auto">${pg}</div></div>`;
   }
   if (!near) return `<div data-world-anchor="${BOARD.id}" data-anchor-offset="0 2.75 0" style="background:#0d2a6bcc;border:1px solid #e8eef8;padding:3px 10px;font-size:11px;font-weight:800;letter-spacing:2px;white-space:nowrap">⚙ ПУЛЬТ ОТРЯДА</div>`;
   // the buttons themselves are on the board now (creator's ask): only the full-screen switch stays a screen button, a browser rule wants a real tap for it
+  h += `<button onclick="sendAction('comp',{menu:true})" data-world-anchor="${BOARD.id}" data-anchor-offset="0 2.95 0" style="pointer-events:auto;touch-action:manipulation;background:linear-gradient(180deg,#6a4a12f0,#3d2a08f0);border:2px solid #ffd27a;color:#fff3d0;font-family:inherit;font-size:14px;font-weight:900;letter-spacing:3px;padding:7px 18px;border-radius:4px;box-shadow:0 0 12px #ffb84a66">💎 ДОНАТ</button>`;
   h += `<button ${FS} style="pointer-events:auto;touch-action:manipulation;position:absolute;left:14px;top:196px;background:#0a1430ee;border:1px solid #9fb4e0aa;color:#f3ead8;font-family:inherit;font-size:12px;font-weight:800;letter-spacing:1px;padding:6px 10px">⛶ ЭКРАН</button>`;
   return h;
 }
