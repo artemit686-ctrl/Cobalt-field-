@@ -93,6 +93,9 @@ inputs:
     npc:
       touch:
         button: false
+    comp:
+      touch:
+        button: false
     duel:
       touch:
         button: false
@@ -199,3 +202,36 @@ nametag: ui/nametag.js
 authoring:
   starter:
     id: 3d
+
+# КОМПАНЬОНЫ (creator 2026-12-01): bought once, kept forever; no effect on play
+buyables:
+  pet-puppy:
+    name: Щенок
+    description: маленький щенок, всегда бежит за тобой
+    priceSpoins: 100
+    once: true
+    onPurchase: scripts/buyables/pet.js
+  pet-kitten:
+    name: Котёнок
+    description: маленький котёнок, всегда бежит за тобой
+    priceSpoins: 100
+    once: true
+    onPurchase: scripts/buyables/pet.js
+  pet-tiger:
+    name: Тигр
+    description: тигр-компаньон, всегда рядом
+    priceSpoins: 250
+    once: true
+    onPurchase: scripts/buyables/pet.js
+  pet-lion:
+    name: Лев
+    description: лев-компаньон, всегда рядом
+    priceSpoins: 250
+    once: true
+    onPurchase: scripts/buyables/pet.js
+  pet-bear:
+    name: Медведь
+    description: медведь-компаньон, всегда рядом
+    priceSpoins: 300
+    once: true
+    onPurchase: scripts/buyables/pet.js

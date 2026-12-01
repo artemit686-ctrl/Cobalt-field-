@@ -1,3 +1,4 @@
+import { petsTick, PETS, petBuyable, SIZE_MIN, SIZE_MAX } from "./lib/pets.js";
 import PRELOAD from "./lib/data/preload.yml"; // ЗАГРУЗКА: what the lobby load menu warms
 import { ZONES as PZONES } from "./lib/royale.js";
 // АВТОПРОГРЕВ (creator 2026-12-01: «чтоб уже при игре всё было загружено»): the next place's assets warm while you stand in the metro or bunker
@@ -163,6 +164,16 @@ export function kissDone(ctx) {
   const k = s.arina?.kisses ?? 1;
   s.npcOpen = true; s.npcBusy = true;
   ctx.job("llm:chat", { conversationId: `npc:${NPC_ID}:${ctx.self.userId ?? ctx.self.id}`, system: NPC_SYSTEM + arinaMemory(ctx), message: `[Он только что поцеловал тебя, это ваш ${k}-й поцелуй. Скажи, что ты почувствовала, одной-двумя тёплыми, смущёнными фразами, без откровенностей.]`, maxHistory: 16, model: "fast" }, "npcReply");
+}
+// ДОНАТ (creator 2026-12-01): the companion shop on the squad board; spoins through Spawn's checkout, one buy per beast
+function compInput(ctx, d) {
+  const s = ctx.self.state;
+  if (d.menu != null) { s.compMenu = !!d.menu; return; }
+  if (d.off) { s.pet = null; return; }
+  if (d.size != null) { if (s.pet) s.pet = { ...s.pet, size: Math.round(Math.min(SIZE_MAX, Math.max(SIZE_MIN, (s.pet.size ?? 1) + Number(d.size))) * 100) / 100 }; return; }
+  const k = d.k; if (!PETS[k]) return;
+  if (s.purchases?.[petBuyable(k)] || ctx.self.isEditor) { s.pet = { k, size: s.pet?.size ?? 1 }; return; }
+  ctx.proposePurchase(ctx.self, petBuyable(k));
 }
 function npcInput(ctx, d) {
   const s = ctx.self.state, now = ctx.now();
@@ -1106,6 +1117,7 @@ export function onInput(ctx, input) {
     if (input.pressed.pet) petFox(ctx);
     if (input.pressed.bench && s.nearBench) sitBench(ctx, s.nearBench, now);
     if (input.pressed.npc) npcInput(ctx, input.actionData?.npc ?? {});
+    if (input.pressed.comp) compInput(ctx, input.actionData?.comp ?? {});
     if (input.pressed.pick) { const d = input.actionData?.pick ?? {}; if (d.top != null) s.topOpen = !!d.top; else if (d.aimAssist != null) s.aimAssist = d.aimAssist === "max" ? "max" : !!d.aimAssist; else s.sel = { ...(s.sel ?? {}), ...d }; }
     if (input.pressed.preload) { const k = input.actionData?.preload?.k; const refs = k === "all" ? [...new Set(Object.values(PRELOAD).flat())] : PRELOAD[k]; if (refs?.length) { ctx.emit("preload", { refs }); s.loaded = { ...(s.loaded ?? {}), ...(k === "all" ? Object.fromEntries(Object.keys(PRELOAD).map((x) => [x, 1])) : { [k]: 1 }) }; ctx.emit("playSound", { clip: "cdn/moodboard-realistic-gritty/sfx-metal-panel-button-press-click.mp3", position: ctx.self.feetPosition, volume: 0.6 }, { audience: { player: ctx.self.id } }); } }
     if (input.pressed.skin) { const d = input.actionData?.skin ?? {}; if (d.w && rankOf(s.xp ?? 0) >= skinRank(RANK_SKINS, d.k)) s.skins = { ...(s.skins ?? {}), [d.w]: d.k ?? null }; }
@@ -1446,7 +1458,8 @@ function strike(ctx, s, m, W, ray, dir, ign, sniper, now, first, pass = null) {
 export function update(ctx, dt) {
   const s = ctx.self.state, m = g(ctx), now = ctx.now(), P = ctx.place.state;
   if (!ctx.self.isLocal) return;
-  if (now >= (m.warmAt ?? 0)) { m.warmAt = now + 1000; warmNext(ctx); } // АВТОПРОГРЕВ: next place's assets
+  if (now >= (m.warmAt ?? 0)) { m.warmAt = now + 1000; warmNext(ctx); }
+  petsTick(ctx, dt, m); // КОМПАНЬОНЫ: yours and your teammates', drawn on this machine alone // АВТОПРОГРЕВ: next place's assets
   { const want = playerBody(ctx), wid = typeof want === "string" ? want : want.id, mdl = ctx.self.model, cur = typeof mdl === "string" ? mdl : mdl?.id; if (cur !== wid && !s.benchModel) ctx.self.model = want; } // CONFLICT ZONE: the balaclava soldier (lib/body.js) // ТЕЛО: heavy agent in fights, spetsnaz in metro + CONFLICT ZONE
   // T-ПОЗА (creator 2026-11-30 «убери с рук и спины оружие, и поставь персонажа в Т образную форму»): state.tpose holds the bind pose, no guns, until cleared
   if (s.tpose === true) { if (!m.tposed) { m.tposed = true; for (const k of ["gun", "backgun"]) { const o = ctx.getObject(ctx.self.id + "/" + k); if (o) o.visible = false; } for (const k of Object.keys(ctx.self.anim ?? {})) ctx.self.anim[k] = null; for (const k of Object.keys(ctx.self.bones ?? {})) ctx.self.bones[k] = { pitch: 0, yaw: 0, roll: 0 }; } return; }
