@@ -68,7 +68,7 @@ function lastRaid(L) {
   const col = L.ok ? CASH : "#e0503a";
   return `<div style="display:flex;align-items:center;gap:12px;border:2px solid ${col};background:${L.ok ? "#1a2614" : "#2a1410"};padding:8px 12px;margin-bottom:10px;border-radius:3px">
     <div style="font-size:min(20px,3.6vh);font-weight:900;letter-spacing:2px;color:${col}">${L.ok ? "ЭВАКУИРОВАН" : "РЕЙД ПРОВАЛЕН"}</div>
-    <div style="flex:1;font-size:13px;color:${INK}">${esc(L.why)} · ${L.ok ? `вынес ${L.n} предм. на ${MC}${money(L.value)}` : L.n ? `потеряно ${L.n} предм. на ${MC}${money(L.value)} и всё снаряжение` : "снаряжение осталось в зоне"}</div>
+    <div style="flex:1;font-size:13px;color:${INK}">${esc(L.why)} · ${L.ok ? `вынес ${L.n} предм. на ${MC}${money(L.value)}${L.sup && (L.sup.ammo || L.sup.he || L.sup.meds) ? ` · вернул: 🔸${L.sup.ammo} 💣${L.sup.he} 🩹${L.sup.meds}` : ""}` : L.saved != null ? `соло: уцелело ${L.saved} из снаряжения и добычи, остальное осталось в зоне` : L.n ? `потеряно ${L.n} предм. на ${MC}${money(L.value)} и всё снаряжение` : "снаряжение осталось в зоне"}</div>
     ${btn(act({ op: "seen" }), "ОК", "", `background:transparent;border:1px solid ${col};color:${col};padding:4px 12px;font-size:12px`)}</div>`;
 }
 function slot(mr, g) {
