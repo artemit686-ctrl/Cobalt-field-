@@ -167,12 +167,14 @@ function pages(ctx, s) {
 // (data-world-anchor), drawn by each player's own HUD from their own state: everyone sees their own picks.
 const BOARD = { id: "lobby-board", x: -4.5, z: 0 };
 // ДОНАТ (creator 2026-12-01): companions for spoins through Spawn's checkout; owned ones are picked, the size steps from 0.5× to 2×
+import CZ_ICO from "./lib/data/cz-icons.yml";
+const PET_ICO = CZ_ICO.pets ?? {};
 function compShop(player, s) {
   const mine = s.pet?.k, own = (k) => !!s.purchases?.[petBuyable(k)] || !!player.isEditor;
   const cards = Object.entries(PETS).map(([k, P]) => {
     const on = mine === k, have = own(k);
     return `<button onclick="sendAction('comp',{k:'${k}'})" style="pointer-events:auto;touch-action:manipulation;width:min(118px,17vw);padding:10px 4px;background:${on ? "#3a2c0c" : "#141a2a"};border:2px solid ${on ? "#ffd27a" : "#9fb4e055"};color:#f3ead8;font-family:inherit;border-radius:6px;text-align:center">
-      <div style="font-size:min(40px,7vh)">${P.icon}</div><div style="font-size:13px;font-weight:800;margin-top:2px">${P.name}</div>
+      <div style="height:min(52px,8vh);display:flex;align-items:center;justify-content:center">${PET_ICO[k] ? `<img src="${PET_ICO[k]}" style="height:100%;object-fit:contain;filter:drop-shadow(0 2px 3px #000)">` : `<span style="font-size:min(40px,7vh)">${P.icon}</span>`}</div><div style="font-size:13px;font-weight:800;margin-top:2px">${P.name}</div>
       <div style="font-size:12px;font-weight:800;margin-top:4px;color:${on ? "#ffd27a" : have ? "#8fe08a" : "#ffe9a8"}">${on ? "С ТОБОЙ" : have ? "ВЗЯТЬ" : "◈ " + P.price}</div></button>`;
   }).join("");
   const sz = s.pet?.size ?? 1, step = (d, t) => `<button onclick="sendAction('comp',{size:${d}})" style="pointer-events:auto;touch-action:manipulation;width:44px;height:38px;background:#1f2a3d;border:1px solid #9fb4e0aa;color:#fff;font-family:inherit;font-size:20px;font-weight:900;border-radius:4px">${t}</button>`;
