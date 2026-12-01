@@ -43,7 +43,17 @@ V = np.array([v.co[:] for v in G.data.vertices]); print("BAG0", V.min(0).round(3
 # his back is +Y. find the suit's back surface over the bag's height and width, rest the pack 1 cm behind it
 z0, z1 = V[:, 2].min(), V[:, 2].max(); xm = np.abs(V[:, 0]).max()
 band = SV[(SV[:, 2] > z0) & (SV[:, 2] < z1) & (np.abs(SV[:, 0]) < xm)]
-back = np.percentile(band[:, 1], 99.5) if len(band) else np.percentile(SV[:, 1], 99.5)
+import bmesh as _bm
+bmS = _bm.new()
+for o in sm:
+    t = o.data.copy(); t.transform(o.matrix_world); bmS.from_mesh(t)
+bvS = BVHTree.FromBMesh(bmS); hits = []
+for zz in np.linspace(z0 + .1 * (z1 - z0), z1 - .1 * (z1 - z0), 7):
+    for xx in (-.12, 0, .12):
+        h = bvS.ray_cast(Vector((xx, 1.5, zz)), Vector((0, -1, 0)), 2.0)
+        if h[0] is not None: hits.append(h[0].y)
+print("HITS", np.round(hits, 3))
+back = float(np.percentile(hits, 80)) if hits else .2
 dy = (back + .01) - V[:, 1].min()
 # keep the pack's top under his shoulders/helmet: no higher than suit shoulder line
 G.data.transform(Matrix.Translation((0, dy, 0)))
