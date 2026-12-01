@@ -1,4 +1,15 @@
 import PRELOAD from "./lib/data/preload.yml"; // ЗАГРУЗКА: what the lobby load menu warms
+import { ZONES as PZONES } from "./lib/royale.js";
+// АВТОПРОГРЕВ (creator 2026-12-01: «чтоб уже при игре всё было загружено»): the next place's assets warm while you stand in the metro or bunker
+let PL = null, PLwant = false; const PLdone = new Set();
+function warmNext(ctx) {
+  if (!ctx.self.isLocal && ctx.self.isLocal !== undefined) return;
+  if (!PL) { if (!PLwant) { PLwant = true; import("./lib/data/preload-places.yml").then((m) => { PL = m.default ?? m; }).catch(() => { PLwant = false; }); } return; }
+  const here = String(ctx.place.mintedFrom ?? ctx.place.id ?? ""), s = ctx.self.state, want = [];
+  if (here === "lobby") { want.push("royale-hub"); const sel = s.sel ?? {}; if (sel.map && sel.map !== "lobby") want.push(sel.map === "range" ? "range-solo" : sel.online ? sel.map : sel.map + "-solo"); }
+  if (here === "royale-hub") { const z = PZONES[s.mrZone]?.open ? s.mrZone : "blockade"; const pz = PZONES[z]?.place; if (pz) want.push(pz); else want.push("royale-solo"); }
+  for (const w of want) { if (PLdone.has(w) || !PL[w]?.length) continue; PLdone.add(w); ctx.emit("preload", { refs: PL[w] }, { audience: { player: ctx.self.id } }); ctx.log("warm", w, PL[w].length); }
+}
 import { XP, RANKS, rankOf, skinRank } from "./lib/ranks.js";
 import { SKIN_ORDER as RANK_SKINS } from "./lib/skins.js";
 import { knock, standUp, pushOf } from "./lib/ragdoll.js";
