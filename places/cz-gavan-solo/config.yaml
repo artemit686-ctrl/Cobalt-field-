@@ -3,7 +3,7 @@ instance: party
 persistence: ephemeral
 mode: 3d
 gravity: { x: 0, y: -24, z: 0 }
-defaultSpawnPoint: { x: -125, y: { terrain: 0.3 }, z: -120 }
+defaultSpawnPoint: { x: -130, y: { terrain: 0.3 }, z: -130 }
 defaultSpawnRotation: { yaw: 45 }
 worldBounds: { bottom: -30 }
 terrain:

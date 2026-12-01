@@ -1,11 +1,25 @@
 # ТУМАННАЯ ГАВАНЬ: ночной порт в тумане (her name for «туманный порт», 2026-12-01). The map's builder owns the posts.
+# Districts: КОНТЕЙНЕРНЫЙ ТЕРМИНАЛ (centre, office tower), ПРИЧАЛ (quay, two gantry cranes, pier + катер),
+# СОРТИРОВОЧНАЯ (rail yard, goods train), СКЛАДЫ (warehouse with mezzanine), СТРОЙКА (SE shell, tower crane), КПП (south gate).
 name: ТУМАННАЯ ГАВАНЬ
 place: cz-gavan-solo
 sub: порт в тумане · краны · 3 выхода
-open: false
-inserts: [{ x: -125, z: -110 }, { x: 125, z: 110 }, { x: -120, z: 115 }, { x: 120, z: -115 }]
+open: true
+inserts: [{ x: -130, z: -130 }, { x: -130, z: 100 }, { x: 130, z: 80 }, { x: 0, z: -138 }]
 exits:
-  - { id: boat,  name: КАТЕР У ПИРСА,   x: 0,   z: 128,  r: 7 }
-  - { id: rail,  name: ТОВАРНЫЙ СОСТАВ, x: -128, z: -20, r: 7 }
-  - { id: crane, name: БАШНЯ КРАНА,     x: 115, z: -110, r: 6 }
-raiders: [{ x: 0, z: 0 }, { x: 10, z: -12 }, { x: -14, z: 8 }, { x: 60, z: -60 }, { x: -60, z: 60 }, { x: 70, z: 50 }, { x: -70, z: -50 }, { x: 0, z: 90 }, { x: 0, z: -90 }, { x: 95, z: 0 }, { x: -95, z: 0 }, { x: 30, z: 30 }]
+  - { id: boat,  name: КАТЕР У ПИРСА,   x: 1,    z: 136,  r: 6 }
+  - { id: rail,  name: ТОВАРНЫЙ СОСТАВ, x: -108, z: -20,  r: 7 }
+  - { id: crane, name: БАШНЯ КРАНА,     x: 114,  z: -108, r: 6 }
+raiders:
+  - { x: -23, z: 21 }
+  - { x: 23, z: -28 }
+  - { x: 31, z: 44 }
+  - { x: 0, z: 10 }
+  - { x: 6, z: -4 }
+  - { x: 88, z: 20 }
+  - { x: 109, z: -8 }
+  - { x: 90, z: -100 }
+  - { x: -20, z: -108 }
+  - { x: -89, z: 40 }
+  - { x: -70, z: 80 }
+  - { x: -89, z: -92 }
