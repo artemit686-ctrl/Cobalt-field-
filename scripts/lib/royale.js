@@ -187,7 +187,8 @@ function roll(ctx, kind) { // a container's contents, rolled once
     if (ctx.random() < 0.8 || C.meds) out.push({ k: pool[Math.floor(ctx.random() * pool.length)] });
   }
   if (C.meds) out.push({ k: "meds" });
-  if (ctx.random() < (R.trophyChance?.[kind] ?? 0)) { const ts = Object.keys(R.items).filter((k) => R.items[k].trophy && !R.items[k].odds), rare = Object.keys(R.items).find((k) => R.items[k].odds && ctx.random() < R.items[k].odds); out.push({ k: rare ?? ts[Math.floor(ctx.random() * ts.length)] }); } // РЕДКИЙ ТРОФЕЙ (creator 2026-12-01): sold, it goes into the cabinet
+  if (kind === "scorpion") { if (ctx.random() < (R.scorpion?.tailChance ?? 0)) out.push({ k: "t_tail" }); if (ctx.random() < (R.scorpion?.ticketChance ?? 0)) out.push({ k: "gticket" }); } // the boss's own: its tail, the golden ticket
+  if (ctx.random() < (R.trophyChance?.[kind] ?? 0)) { const ts = Object.keys(R.items).filter((k) => R.items[k].trophy && !R.items[k].odds && !R.items[k].boss), rare = Object.keys(R.items).find((k) => R.items[k].odds && !R.items[k].boss && ctx.random() < R.items[k].odds); out.push({ k: rare ?? ts[Math.floor(ctx.random() * ts.length)] }); } // РЕДКИЙ ТРОФЕЙ (creator 2026-12-01): sold, it goes into the cabinet
   if (ctx.random() < (C.gear ?? 0)) { const g = ["armor", "helmet", "bag"][Math.floor(ctx.random() * 3)], lvl = 1 + Math.floor(Math.pow(ctx.random(), 1.8) * (kind === "weaponbox" || kind === "core" || kind === "airdrop" ? 6 : 4)); out.push({ g, lvl }); }
   if (ctx.random() < (C.gun ?? 0)) { const ws = Object.keys(R.guns); out.push({ g: "gun", w: ws[Math.floor(Math.pow(ctx.random(), 1.4) * ws.length)] }); }
   return out;
@@ -304,7 +305,7 @@ export function mrTick(ctx, now, h) {
   if (!raid.at) { // first frame in the zone: an insertion point, the loadout on your body
     const Z = zoneOf(raid.zone), ins = Z.inserts[(raid.ins ?? Math.floor(ctx.random() * 4)) % Z.inserts.length];
     // СБРОС КАРТЫ (creator 2026-12-01): the first squad into a fresh copy finds every container full again
-    if (!(ctx.place.players ?? []).some((p) => p.id !== ctx.self.id && p.state?.raid?.at)) { for (const o of ctx.query({ tags: ["mr-loot"], radius: 1000, center: { x: 0, y: 0, z: 0 } })) if (o.state?.items) delete o.state.items; planDrop(ctx, raid.zone, now); }
+    if (!(ctx.place.players ?? []).some((p) => p.id !== ctx.self.id && p.state?.raid?.at)) { for (const o of ctx.query({ tags: ["mr-loot"], radius: 1000, center: { x: 0, y: 0, z: 0 } })) if (o.state?.items) delete o.state.items; planDrop(ctx, raid.zone, now); planBoss(ctx, raid.zone); }
     const y = (ctx.place.terrain.heightAt(ins.x, ins.z) ?? 0) + 0.4;
     ctx.self.feetPosition = { x: ins.x + (ctx.random() - 0.5) * 4, y, z: ins.z + (ctx.random() - 0.5) * 4 }; ctx.self.velocity = { x: 0, y: 0, z: 0 };
     s.mrArmor = raid.kit.armor ? { lvl: raid.kit.armor, dur: raid.kit.dur?.armor ?? R.armor[raid.kit.armor].dur } : null; // износ едет с бронёй
@@ -377,6 +378,18 @@ pop smoke rate=?mobile:14|26 on=disc(.35) life=4..6 v=up(3.2..4.4)+sdir()*.4 siz
 pop glow n=1 at=disc(.1).c(.5) r=light(<1,.25,.15>,6,10)`;
 const AD_DUST = `fx
 pop dust burst=26..34 on=disc(.9) life=.8..1.4 v=sdir()*(2..4)+up(.6..1.2) size=.5..0.9 acc=drag(2.2)+buoy(.2) sz=$size*(.6>2.4) col=<.62,.56,.46> a=0>.06:.55>.6:.3>0 rot=spin(.2) r=sprite(smoke-puff,alpha)`;
+// РОБОТ-СКОРПИОН (creator 2026-12-01): on СЕВЕР-9 a fresh copy rolls the event once (10%); the boss stands at the ЯДРО's edge.
+function planBoss(ctx, zone) {
+  for (const id of ["scorpion", "scorpion-wreck"]) if (ctx.getObject(id)) ctx.destroy(id);
+  const B = R.scorpion; ctx.place.state.boss = null;
+  if (!B || zone !== B.zone || ctx.random() >= (ctx.self.state.forceBoss ? 1 : B.chance)) return;
+  const [x, z] = B.spots[Math.floor(ctx.random() * B.spots.length)], y = ctx.place.terrain?.heightAt?.(x, z) ?? 0;
+  ctx.spawn("scorpion", { tags: ["boss", "scorpion"], feetPosition: { x, y, z }, rotation: { yaw: Math.atan2(x, z + 2) * 57.2958 },
+    primitive: { kind: "scripted", script: "scripts/gen/scorpion.js" }, physics: { body: "kinematic", collider: "box" },
+    behavior: "scripts/scorpion.js", state: { hp: B.hp, max: B.hp, home: { x, z } } });
+  ctx.place.state.boss = { on: true, x, z, at: ctx.now() };
+  ctx.emit("playSound", { clip: AD_WARN, volume: 0.7, pitch: 0.8 }, { audience: { place: ctx.place.id } });
+}
 function planDrop(ctx, zone, now) {
   for (const id of ["airdrop", "airdrop-plane"]) if (ctx.getObject(id)) ctx.destroy(id);
   const L = AD.spots?.[zone] ?? AD.spots?.blockade ?? []; if (!L.length) { ctx.place.state.drop = null; return; }
@@ -426,7 +439,7 @@ function finish(ctx, ok, why, h) { // the end of a raid: an exit keeps it all, a
   const left = leftovers(s, raid); // непотраченные патроны, гранаты, аптечки
   if (ok) {
     mr.sup = { ...(mr.sup ?? {}) }; for (const [k, n] of Object.entries(left)) if (n > 0) mr.sup[k] = (mr.sup[k] ?? 0) + n;
-    for (const t of raid.bag) { if (t.k) put(mr.loot, t.k); else put(mr.inv, key(t.g, t.g === "gun" ? t.w : t.lvl)); }
+    for (const t of raid.bag) { if (t.k && R.items[t.k]?.ticket) mr.gold = (mr.gold ?? 0) + 1; else if (t.k) put(mr.loot, t.k); else put(mr.inv, key(t.g, t.g === "gun" ? t.w : t.lvl)); }
     const worn = { armor: s.mrArmor, helmet: s.mrHelmet }; // what's left of the worn vest and helmet
     for (const g of SLOTS) { const v = raid.kit[g]; if (!v || (g === "gun" && raid.lent)) continue; const w = worn[g]?.lvl === v && worn[g].dur < FULL(g, v) ? worn[g].dur : null;
       if (!mr.kit[g]) { mr.kit[g] = v; if (w != null) mr.dur = { ...(mr.dur ?? {}), [g]: w }; } else { put(mr.inv, key(g, v)); if (w != null) { mr.dmg = { ...(mr.dmg ?? {}) }; mr.dmg[key(g, v)] = Math.min(mr.dmg[key(g, v)] ?? 1e9, w); } } }
@@ -438,7 +451,7 @@ function finish(ctx, ok, why, h) { // the end of a raid: an exit keeps it all, a
   let saved = null;
   if (!ok && !raid.mp) { // соло: смерть забирает не всё, каждая вещь уцелеет с шансом
     const P = R.soloKeep ?? 0.5, keep = () => ctx.random() < P; saved = [];
-    for (const t of raid.bag) if (keep()) { if (t.k) put(mr.loot, t.k); else put(mr.inv, key(t.g, t.g === "gun" ? t.w : t.lvl)); saved.push(t); }
+    for (const t of raid.bag) if (keep()) { if (t.k && R.items[t.k]?.ticket) mr.gold = (mr.gold ?? 0) + 1; else if (t.k) put(mr.loot, t.k); else put(mr.inv, key(t.g, t.g === "gun" ? t.w : t.lvl)); saved.push(t); }
     for (const g of SLOTS) { const v = raid.kit[g]; if (!v || (g === "gun" && raid.lent)) continue; if (keep()) { put(mr.inv, key(g, v)); saved.push(g === "gun" || g === "gun2" ? { g: "gun", w: v } : { g, lvl: v }); } }
     mr.sup = { ...(mr.sup ?? {}) }; for (const [k, n] of Object.entries(left)) { let c = 0; for (let i = 0; i < n; i++) if (keep()) c++; if (c) mr.sup[k] = (mr.sup[k] ?? 0) + c; }
   }
