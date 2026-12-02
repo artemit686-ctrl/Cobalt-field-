@@ -6,6 +6,7 @@ import { MODES, mapOf, modeOf, isSolo } from "./lib/match.js";
 import Z_CHAES from "./lib/data/zones/chaes.yml";
 const NOBOTS = { chaes: !!Z_CHAES.noBots }; // a zone with noBots: no raiders, solo too (creator 2026-12-02)
 import { mendCovers } from "./lib/extras.js";
+import MINI from "./lib/data/mini.yml"; // МИНИ-РЕЖИМЫ (creator 2026-12-02)
 import { adminEventAt } from "./lib/royale.js"; // АДМИН: an event aimed at this map
 export const cadence = "200ms";
 const FREEZE_MS = 15000; // her pick: 15 s to buy before each bomb round
@@ -24,7 +25,8 @@ function startRound(ctx, fresh) {
   const s = ctx.place.state, M = modeOf(ctx), now = ctx.now();
   if (fresh) { s.wins = { blue: 0, red: 0 }; s.round = 0; s.score = {}; s.mvp = null; }
   s.round = (s.round ?? 0) + 1; s.roundId = (s.roundId ?? 0) + 1;
-  s.tickets = { blue: M.tickets ?? 0, red: M.tickets ?? 0 };
+  const MR = MINI[String(ctx.place.mintedFrom ?? ctx.place.id ?? "")], T = (s.mode === "mini" && MR?.tickets) || M.tickets || 0; // a mini arena's own lives
+  s.tickets = { blue: T, red: T }; s.hill = MR?.hill ? { blue: 0, red: 0, holder: null } : null;
   s.prevWinner = fresh ? null : s.winner; // each soldier pays itself its round bonus off this
   // ЗАКЛАДКА: a freeze before each round to buy in (creator's ask); the clock starts when it ends
   s.freezeUntil = s.mode === "bomb" ? now + FREEZE_MS : null;
@@ -175,7 +177,11 @@ export function tick(ctx) {
     // ПОВТОР (creator's pick #24): after the best fighter's lap of honour, his last kill again, slowed, over his shoulder, for everyone
     const mv = s.mvp;
     if (mv?.last && !s.replayed && now >= (s.waitSince ?? 0) + 7000) { s.replayed = true; if (ctx.place.objects[mv.id] || ctx.place.players.some((p) => p.id === mv.id)) ctx.emit("replay", { from: mv.last - 2500, to: mv.last + 900, scale: 0.6, camera: { parent: mv.id, eye: { x: 0.45, y: 1.85, z: 1.5 }, aim: mv.vid ?? mv.id, fov: 50 } }, { audience: "all" }); }
-    if (now >= (s.waitSince ?? 0) + (mv?.last ? 14000 : 8000)) startRound(ctx, true); return;
+    if (now >= (s.waitSince ?? 0) + (mv?.last ? 14000 : 8000)) {
+      const pid = String(ctx.place.mintedFrom ?? ctx.place.id ?? "");
+      if (MINI[pid]) { if (ctx.world.state.miniEv?.k === pid) ctx.world.state.miniEv = null; s.phase = "waiting"; for (const p of players) if (p.state.team) p.state.team = null; return; } // МИНИ-РЕЖИМ сыгран: the arena closes, fps.js walks everyone home
+      startRound(ctx, true);
+    } return;
   }
   // deaths, from people and bots alike
   const deaths = [...ctx.changed("place.players.*.state.deaths"), ...ctx.changed("place.objects.*.state.deaths")];
@@ -200,6 +206,14 @@ export function tick(ctx) {
       const champ = [...ctx.place.players.filter((p) => (p.state.ggWin ?? 0) >= s.startedAt).map((p) => ({ team: p.state.team, name: p.displayName })),
         ...ctx.query({ tags: ["bot"], center: { x: 0, y: 0, z: 0 }, radius: 600 }).filter((b) => (b.state.ggWin ?? 0) >= s.startedAt).map((b) => ({ team: b.state.team, name: b.state.name }))][0];
       if (champ?.team) endRound(ctx, champ.team, `${champ.name} прошёл все ${L.length} стволов`);
+    }
+    else if (s.hill) { // ЦАРЬ ГОРЫ: a side alone in the circle scores a point a second; first to hill.win
+      const H = MINI[String(ctx.place.mintedFrom ?? ctx.place.id ?? "")]?.hill; const inn = { blue: 0, red: 0 };
+      for (const f of fighters(ctx)) if (!f.dead && d2(f.pos, H) < H.r) inn[f.team]++;
+      const holder = inn.blue && !inn.red ? "blue" : inn.red && !inn.blue ? "red" : inn.blue && inn.red ? "contest" : null;
+      if (now >= (s.hillAt ?? 0)) { s.hillAt = now + 1000; const hl = { ...s.hill, holder }; if (holder === "blue" || holder === "red") hl[holder] = (hl[holder] ?? 0) + 1; s.hill = hl;
+        if (hl[holder] >= H.win) return endRound(ctx, holder, "держали гору " + H.win + " секунд"); }
+      else if (s.hill.holder !== holder) s.hill = { ...s.hill, holder };
     }
     else { const loser = s.tickets.blue <= 0 ? "blue" : s.tickets.red <= 0 ? "red" : null; if (loser) endRound(ctx, other(loser), "у противника кончились жизни"); }
   } else if (s.phase === "ending" && now >= s.endAt) {
