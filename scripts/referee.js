@@ -6,6 +6,7 @@ import { MODES, mapOf, modeOf, isSolo } from "./lib/match.js";
 import Z_CHAES from "./lib/data/zones/chaes.yml";
 const NOBOTS = { chaes: !!Z_CHAES.noBots }; // a zone with noBots: no raiders, solo too (creator 2026-12-02)
 import { mendCovers } from "./lib/extras.js";
+import { adminEventAt } from "./lib/royale.js"; // АДМИН: an event aimed at this map
 export const cadence = "200ms";
 const FREEZE_MS = 15000; // her pick: 15 s to buy before each bomb round
 const other = (t) => (t === "blue" ? "red" : "blue");
@@ -130,6 +131,12 @@ function bombTick(ctx, now) {
 export function tick(ctx) {
   const s = ctx.place.state, now = ctx.now();
   s.phase ??= "waiting"; s.wins ??= { blue: 0, red: 0 }; s.tickets ??= { blue: 0, red: 0 }; s.feed ??= []; s.mode ??= "tdm3";
+  { // АДМИН-ПАНЕЛЬ (creator 2026-12-02): конец раунда / рестарт матча; an event picked for this map (#84693) fires here once, beside the first fighter
+    const ar = s.adminRound; if (ar && ar.at !== s.adminRoundDone) { s.adminRoundDone = ar.at;
+      if (ar.k === "restart") startRound(ctx, true); else if (s.phase === "live") endRound(ctx, (s.score?.red ?? 0) > (s.score?.blue ?? 0) ? "red" : "blue", "админ закончил раунд"); }
+    const ev = ctx.world.state.adminEv, pid = String(ctx.place.mintedFrom ?? ctx.place.id ?? "");
+    if (ev && ev.zone === pid && s.adminEvDone !== ev.at && Date.now() - ev.at < 600000) { const p = ctx.place.players.find((q) => !q.state?.dead); if (p) { s.adminEvDone = ev.at; adminEventAt(ctx, ev.ev, p.feetPosition, p.camera?.rotation?.yaw ?? p.rotation?.yaw ?? 0); } }
+  }
   // the squad brain drives every bot here; a new map gets its own the first tick
   // (an id is one object in the whole world: each place's brain is named after the place)
   if (!s._brain) { const id = "squad-brain-" + String(ctx.place.id).replace(/[^a-z0-9-]/gi, "").slice(0, 40); if (!ctx.place.objects["squad-brain"] && !ctx.place.objects["squad-brain-s"] && !ctx.place.objects[id]) ctx.spawn(id, { behavior: "scripts/bots.js", feetPosition: { x: 0, y: 0, z: 0 }, visibleTo: "editors" }); s._brain = true; }
