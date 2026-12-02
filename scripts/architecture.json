@@ -1,17 +1,18 @@
 {
   "schemaVersion": 1,
-  "basedOnSpecVersion": 2184,
-  "updatedAt": "2026-12-02T14:39:26.485Z",
-  "summary": "Cobalt Field is a multiplayer team shooter built around the shared Cobalt metro, shared combat maps and solo bot counterparts, plus party-instance CONFLICT ZONE raids. scripts/fps.js coordinates combat, travel and interactions; referee.js/bots.js run standard matches, royale.js owns raid inventory, and scripts/ui.js renders the localized HUD and responsive overlays.",
+  "basedOnSpecVersion": 2211,
+  "updatedAt": "2026-12-02T15:04:50.618Z",
+  "summary": "Cobalt Field is a multiplayer team shooter built around the shared Cobalt metro, shared combat maps and solo bot counterparts, plus party-instance CONFLICT ZONE raids. scripts/fps.js coordinates combat, travel and player interactions; referee.js/bots.js run standard matches, royale.js owns raid inventory, and ui.js presents the localized HUD and administration tools.",
   "scriptPaths": [],
   "places": [
     "places/lobby/ (Кобальтовая) - shared, weapon-free metro; platforms, trains, boards, benches and booths span cells/*.",
     "places/main/ + places/main-solo/ (КОМПАУНД), places/depo/ + places/depo-solo/ (ДЕПО), places/port/ + places/port-solo/ (ПОРТ) - shared combat maps with solo bot counterparts; terrain and placed scenes span each cells/*.",
     "places/village/ + places/village-solo/ (ДЕРЕВНЯ), places/mirage/ + places/mirage-solo/ (МИРАЖ), places/train/ + places/train-solo/ (ПОЕЗД) - shared combat maps with solo bot counterparts; scenes span each cells/*.",
+    "places/ev-roulette/, places/ev-pistol/, places/ev-onehp/, places/ev-grenade/, places/ev-koth/ - independent hidden mini-event arenas themed on compound, depot, mirage, village and port; each has its own cells/* and match sim.",
     "places/royale-hub/ - ephemeral party bunker/menu; workshop, plinth, quarters and trophy showcase span cells/*.",
     "places/royale-solo/ - party-instance CONFLICT ZONE raid; zones/*.yml configure inserts, exits, radiation and raider posts.",
     "places/cz-sever-solo/ (СЕВЕР-9), places/cz-chaes-solo/ (ЧАЭС), places/cz-gavan-solo/, places/cz-nerpa-solo/ - ephemeral party raid maps spanning cells/*; zone configuration controls raid rules.",
-    "places/*/sim.js - match/raid tick adapters; train adds train-sim, lobby specializes train boarding/routes, and ЧАЭС wraps the tick with blowout.js."
+    "places/*/sim.js - match/raid tick adapters; train adds train-sim, lobby handles train boarding/routes, ЧАЭС wraps its tick with blowout.js, and mini arenas use the shared referee."
   ],
   "roots": [
     "world.config.yaml - lobby default entry, player/camera templates, UI theme, actions/axes and touch controls; controls.active is scripts/controls.js.",
@@ -21,16 +22,16 @@
     "scripts/fps.js - player event/update entry for combat, weapons, travel, progression, interactions, admin actions and companion ticks.",
     "scripts/ui.js + scripts/lib/royale-ui.js + ui/nametag.js - HUD, metro/raid/admin/medal presentation, language selection, responsive layout and overhead tags.",
     "scripts/gen/heli.js, pet.js, chaes.js, airdrop.js, blade.js and scorpion.js - procedural extraction, companion, raid, blade and boss geometry; scripts/flicker.js drives lobby lamps and blackout.",
-    "places/lobby/sim.js - lobby train lifecycle and boarding entry; routes riders to selected arena/mode under admin closures and capacity limits."
+    "scripts/admin-npc.js - behavior entry for admin-spawned turret and zombie targets; fps.js creates these range/solo props."
   ],
   "shared": [
-    "scripts/lib/data/maps.yml, modes.yml, shop.yml and combat.yml - map/mode selection, standard shop/economy and weapon/bot tuning.",
+    "scripts/lib/data/maps.yml, modes.yml, mini.yml, shop.yml and combat.yml - map/mode selection, creator-launched mini-event definitions, standard shop/economy and weapon/bot tuning.",
     "scripts/lib/data/royale.yml, airdrops.yml and data/zones/*.yml - CONFLICT ZONE market, loot/artifact catalog, durability, raid/boss tuning, blades, events and raid coordinates.",
     "scripts/lib/weekend.js - weekend/countdown and luck helpers reused by royale.js, royale-ui.js and ui.js.",
     "scripts/lib/data/mega-shots.yml + art/mega/build.py - Cobra/Steel weapon preview lookup and art generator; previews cover configured guns in both variants.",
     "scripts/lib/data/cz-icons.yml - painted icon URLs keyed by accessory, supplies, items and pets; consumed by royale-ui.js and ui.js with emoji fallback.",
     "scripts/lib/data/preload.yml + preload-places.yml - lobby load-menu and per-place destination assets; ui.js/fps.js warm assets before travel.",
-    "scripts/lib/match.js + scripts/db.js - shared map/mode/spawn-seat helpers for fps.js, bots.js, referee.js and train-sim.js; DB persists bans/admins/admin_log/kills.",
+    "scripts/lib/match.js + scripts/db.js - shared map/mode/spawn-seat helpers for fps.js, bots.js, referee.js and train-sim.js; DB persists bans/admins/admin_log/kills plus tbans/admin_notes.",
     "scripts/lib/i18n.js + scripts/lib/i18n/<lang>.js + art/i18n_build.py - language names/lookup and lazy-loaded translation dictionaries; builder assembles dictionaries from chunked translation output."
   ],
   "notableExports": [
@@ -41,17 +42,17 @@
     "scripts/lib/royale-ui.js - exports ART, mrSplash, mrBooth, mrScreenFx, mrRaidHud, mrHub, mrFindBanner, mrLegendBanner, kitValue; scripts/lib/weekend.js - exports weekend, luck, span.",
     "scripts/lib/medals.js - exports CAP, RARITY, CATS, MEDALS, MEDAL, medalBonus, perkText, medalImg; scripts/lib/i18n.js - exports LANGS, LANG_NAME, trText, trHtml, warm.",
     "scripts/lib/launch.js - exports LAUNCH, launchLeft, modesLocked, hms; scripts/lib/body.js - exports SPETSNAZ, HEAVY, bodyFor, CZ, isCZ, playerBody.",
-    "scripts/lib/pets.js - exports PETS, petBuyable, SIZE_MIN, LEG, CLIP, petsTick; scripts/lib/boss.js - exports bossHit, isBoss, WEAK_Y; scripts/scorpion.js exports onSpawn/update; scripts/gen/scorpion.js exports skeleton/geometry."
+    "scripts/lib/pets.js - exports PETS, petBuyable, SIZE_MIN, LEG, CLIP, petsTick; scripts/lib/boss.js - exports bossHit, isBoss, WEAK_Y; scripts/scorpion.js exports onSpawn/update; scripts/gen/scorpion.js exports skeleton/geometry; scripts/admin-npc.js exports onSpawn, update, vanish."
   ],
   "ownership": [
-    "scripts/fps.js - player combat/weapons/ammo, movement/actions, travel/progression, downed/revive, radiation, language selection and player-scoped admin powers/status; also owns saviGiftAt/saviGifts and writes place.state.adminGift for the creator gift effect.",
+    "scripts/fps.js - player combat/weapons/ammo, movement/actions, travel/progression, downed/revive, radiation, language selection and player-scoped admin powers/status; owns mini-event invite acceptance and mini-specific player effects/routing.",
     "scripts/lib/royale.js - player.state.mr account/stock, gunSkins/wearGun, gold tickets/blade ownership/contracts; raid loadout/backpack/extraction and inventory; adminGive adds catalog items into stash loot; medalBonus modifies loot sale value.",
     "scripts/lib/medals.js - generated catalog, rarity/categories, icon metadata and perk interpretation; fps.js/ui.js drive player medal collection and worn state.",
-    "scripts/db.js + scripts/fps.js - persistent bans/admins, admin_log and kills; fps.js synchronizes caller admin status, administers bans/grants and queries admin statistics.",
+    "scripts/db.js + scripts/fps.js - persistent bans/admins, admin_log, kills, temporary bans and admin notes; fps.js synchronizes caller admin status, administers bans/grants and queries admin statistics.",
     "scripts/lib/blowout.js - place.state.blow schedule/phase and lightning hit positions; royale.js rolls contents of spawned post-blowout anomaly loot.",
     "scripts/lib/body.js - canonical model identifiers and avatar choice: bots SPETSNAZ; players CZ in hub/raid/cz-*; creator HEAVY outside CZ; otherwise SPETSNAZ, with timed adminHeavy override.",
-    "scripts/referee.js - place.state match/round phase, teams, bot seats, bomb, feed and match flow; handles admin pause/resume/win/restart and consumes admin round/event directives.",
-    "scripts/bots.js - bot tactical memory/decisions and nearby raid raider pursuit of place.state.rally; scripts/camera.js + humanoid-locomotion.js own camera and body pose behavior."
+    "scripts/referee.js - place.state match/round phase, teams, bot seats, bomb, feed and match flow; mini arena tickets/hill score and one-round closure are handled here.",
+    "scripts/bots.js - bot tactical memory/decisions and nearby raid raider pursuit of place.state.rally; scripts/camera.js + humanoid-locomotion.js own camera and body pose behavior; scripts/admin-npc.js owns spawned target HP/AI and vanish lifecycle."
   ],
   "flows": [
     "world.config.yaml defaultPlace lobby + templates/player.js → fps.js onSpawn/update: metro arrival and player routing; first update reads player.state.travelAt to avoid misrouting a recent game-routed crossing.",
@@ -63,8 +64,8 @@
     "mr.wearGun → fps.js: selected gun variant dresses raid first-/third-person weapon; ROYALE.gunStats alters raid stats and carried-gun weight; outside raids variants do not alter weapon stats.",
     "Fresh entrant in an empty raid copy → royale.js resets loot, plans airdrop and may spawn scripts/gen/scorpion.js with scripts/scorpion.js behavior; boss state feeds royale-ui event/health display.",
     "ЧАЭС sim tick → scripts/lib/blowout.js schedules place.state.blow, hit points, siren/voice/lightning/all-clear; scripts/ui.js calls royale-ui.js mrScreenFx for radiation/ВЫБРОС tints separately from movable raid HUD.",
-    "Admin UI scripts/ui.js → fps.js adminInput: creator/admin commands write player/place/world state; fps.js dispatches adminCmd to target update and adminRound/adminEv to referee.js, while royale.js consumes raid directives; owner-only ПОДАРОК САВИ writes place.state.adminGift, then update emits local confetti/chime and sends the creator's gift count by DM.",
-    "scripts/ui.js language picker → sendAction('pick',{langOpen/lang}) → fps.js onInput writes player.state.lang/langOpen; ui.js render + ui/nametag.js translate HUD/tag HTML; medalNew drives ui.js toast for five seconds and #cf-fit viewport sizing.",
+    "Admin UI scripts/ui.js → fps.js adminInput: creator/admin commands write player/place/world state; fps.js dispatches adminCmd to target update and adminRound/adminEv to referee.js, while royale.js consumes raid directives and admin market controls affect transactions.",
+    "scripts/ui.js miniAdmin → fps.js creator-only admin action writes world.state.miniEv; miniInvite pick → fps.js routes accepting players to the selected ev-* arena, miniTick applies its rule/returns players, and referee.js runs the one-round match then clears event/teams.",
     "fps.js update every 2s → lobbyPuddles: low/medium device quality hides the ten placed lobby-puddle* objects and spawns local session matte stand-ins from their primitives; other qualities destroy stand-ins and reveal originals."
   ],
   "behaviorFamilies": [
@@ -74,8 +75,8 @@
     "scripts/fps.js - Basic Shooter Pack/SP2 combat plus Pack 3 clips drive fighter stance; CZ aim distributes look pitch through spine/neck with crouch/prone, hurt and fire overlays.",
     "scripts/fps.js + scripts/bots.js - Pack 3 prone crawl/reload and pistol idle/run/back/strafe/jump; pistol crouch overlays use pistol arms and pistol shots skip the rifle fire clip; rifles use hold.js HANDS reach to selected foregrip.",
     "scripts/fps.js + scripts/lib/hold.js - weapon-id family maps standard and CONFLICT ZONE guns to first-person rigs, third-person placements and skins; MK14 uses SVD frame/pose; hold.js supplies per-gun TPV, blade stance and gun-specific hand placement.",
-    "scripts/fps.js lobbyPuddles - device quality low/medium swaps ten transparent lobby puddles for local session matte primitive stand-ins; high/ultra (and other qualities) retain originals.",
-    "scripts/lib/i18n.js + scripts/ui.js + ui/nametag.js - one player.state.lang drives lazy-loaded dictionary substitution in HUD and local player's overhead-tag render; Russian remains source language and ru bypasses translation; royale-ui translates its own screens."
+    "scripts/fps.js miniTick + scripts/referee.js - five ev-* maps share the hidden mini mode but vary by mini.yml key: random gun per life, pistol restriction, one HP, grenade-only, or hill control.",
+    "scripts/lib/i18n.js + scripts/ui.js + ui/nametag.js - one player.state.lang drives lazy-loaded dictionary substitution in HUD and local player's overhead-tag render; Russian remains source language and ru bypasses translation; royale-ui translates raid UI."
   ],
   "probableOrphans": [
     "scripts/twin-demo.js - no template, place config, sim or placed entity reference found; demo callbacks are not connected in the tree.",
@@ -84,10 +85,10 @@
   "migrationNotes": [
     "scripts/lib/body.js bodyFor(ctx) returns SPETSNAZ for bots; playerBody prioritizes timed adminHeavy, then CZ outfit in hub/raid/cz-* places, then HEAVY only for creator userId pa_9de45b835f50d39793df38dc9b01b2e4 outside CZ; otherwise SPETSNAZ.",
     "CONFLICT ZONE identifiers must agree across maps.yml id, Royale ZONES key/map, and zones/<zone>.yml place; ЧАЭС mpOnly requires 2+ live players and noBots suppresses raid bot seats, except admin solo testing; blowout timing is seconds in data.",
-    "scripts/lib/launch.js uses fixed Date.UTC(2026, 11, 2, 0, 0, 0) plus five hours; modesLocked exempts exact player.userId only and gates standard mode selection, hub crossing and goRaid. Countdown display uses Date.now().",
+    "Mini event keys must agree across maps.yml, mini.yml and their places/ev-*/ ids; map/mode entries are hidden from ordinary route lists, mini mode uses one-round referee flow and events are creator-launched through world.state.miniEv.",
     "Raid inventory mr.acc is distinct from mounted mr.kit.acc; stacked accessories sum capacity/armor bonuses and carried accessories return to stash on exit; radImmune suppresses radiation damage. player.state.bagBoost floors raid slots on raid entry.",
     "Admin authority is creator userId pa_9de45b835f50d39793df38dc9b01b2e4 or SQL-backed admins.user_id; only creator grants/revokes, bans cannot target creator/admin, and medal grants/removals are creator-only.",
-    "Medals are generated by art/medals/build.py from list.json + icons.json; i18n dictionaries by art/i18n_build.py from scripts/lib/i18n/out chunks. ui.js #cf-fit wraps viewport media-query zoom/reposition; a_heart and its royale-ui trophy image are removed, as is fps.js view_model and its per-gun offset. ПОДАРОК САВИ is owner-only with a 20 s cooldown and increments player-state saviGifts."
+    "Medals are generated by art/medals/build.py from list.json + icons.json; i18n dictionaries by art/i18n_build.py from scripts/lib/i18n/out chunks. ui.js #cf-fit wraps viewport media-query zoom/reposition; adminShield is a Date.now()-based hurt immunity expiry."
   ],
-  "basedOnManifest": "86a1ee9817cd1eae9cbf77a8ed52fc34f47fc49cb68cb610512d05607c8e3de1"
+  "basedOnManifest": "13ed3303a7be5f57ab02ace7f6c9bc4405f063f370d7c49f7daeb84bb72125e4"
 }
