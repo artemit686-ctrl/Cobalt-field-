@@ -5,6 +5,7 @@ import { modesLocked } from "./launch.js"; // ЗАПУСК
 // mr = { cash, inv: { "armor:3": 1, "helmet:2": 1, "bag:1": 1, "gun:m4": 1 }, loot: { goldbar: 2 }, kit: { armor, helmet, bag, gun }, raids, outs, last }
 // raid = { at, slots, bag: [{ k } | { g: "armor"|"helmet"|"bag"|"gun", lvl?, w? }], kit, open: id|null }
 import R from "./data/royale.yml";
+import { medalBonus } from "./medals.js"; // МЕДАЛИ: +% к продаже добычи
 import { dropSpec } from "./drop-models.js";
 import Z_SEVER from "./data/zones/sever.yml";
 import Z_GAVAN from "./data/zones/gavan.yml";
@@ -91,12 +92,12 @@ export function mrInput(ctx, d, h) {
   if (op === "accOff") { const L = [...(mr.kit.acc ?? [])], i = L.indexOf(d.v); if (i < 0) return; L.splice(i, 1); mr.kit = { ...mr.kit, acc: L }; mr.acc = { ...(mr.acc ?? {}) }; put(mr.acc, d.v); s.mr = mr; me(ctx, SND.wear, 0.5); return; }
   if (op === "off") { const g = d.g; if (!mr.kit[g]) return; if (g === "armor" || g === "helmet") stowWear(mr, g); put(mr.inv, key(g, mr.kit[g])); mr.kit[g] = g === "gun" || g === "gun2" ? null : 0; if (g === "armor") accFit(mr); if (g === "gun" && mr.kit.gun2) { mr.kit.gun = mr.kit.gun2; mr.kit.gun2 = null; } s.mr = mr; me(ctx, SND.wear, 0.5); return; } // СНЯТЬ: броня, шлем, рюкзак и оружие (creator 2026-12-01) на склад
   if (op === "sell") { // a found thing, or a piece of gear, for cash
-    if (d.k && mr.loot[d.k] > 0 && R.items[d.k]) { mr.cash += R.items[d.k].value; put(mr.loot, d.k, -1); if (R.items[d.k].trophy) { mr.coll = { ...(mr.coll ?? {}) }; put(mr.coll, d.k); s.mrNewTrophy = { k: d.k, at: ctx.now() }; } }
+    if (d.k && mr.loot[d.k] > 0 && R.items[d.k]) { mr.cash += Math.round(R.items[d.k].value * (1 + medalBonus(s, "cash"))); put(mr.loot, d.k, -1); if (R.items[d.k].trophy) { mr.coll = { ...(mr.coll ?? {}) }; put(mr.coll, d.k); s.mrNewTrophy = { k: d.k, at: ctx.now() }; } }
     else if (d.g && mr.inv[key(d.g, d.v)] > 0) { mr.cash += Math.round(priceOf(d.g, d.v) * R.cashBack); put(mr.inv, key(d.g, d.v), -1); }
     else return;
     s.mr = mr; me(ctx, SND.sell, 0.7); return;
   }
-  if (op === "sellAll") { let n = 0; for (const [k, c] of Object.entries(mr.loot)) if (R.items[k]) { n += R.items[k].value * c; if (R.items[k].trophy) { mr.coll = { ...(mr.coll ?? {}) }; put(mr.coll, k, c); s.mrNewTrophy = { k, at: ctx.now() }; } } if (!n) return; mr.cash += n; mr.loot = {}; s.mr = mr; me(ctx, SND.sell, 0.9); return; } // a trophy sold goes into the cabinet (creator 2026-12-01)
+  if (op === "sellAll") { let n = 0; for (const [k, c] of Object.entries(mr.loot)) if (R.items[k]) { n += R.items[k].value * c; if (R.items[k].trophy) { mr.coll = { ...(mr.coll ?? {}) }; put(mr.coll, k, c); s.mrNewTrophy = { k, at: ctx.now() }; } } if (!n) return; mr.cash += Math.round(n * (1 + medalBonus(s, "cash"))); mr.loot = {}; s.mr = mr; me(ctx, SND.sell, 0.9); return; } // a trophy sold goes into the cabinet (creator 2026-12-01)
   if (op === "boxPeek") { s.mrBoxPeek = [4, 5, 6].includes(d.v) ? d.v : 0; return; }
   if (op === "gearBox") { // КОНТЕЙНЕРЫ СНАРЯЖЕНИЯ (creator 2026-12-01): ур.4 500к, ур.5 1 млн, ур.6 2 млн; обычная вещь или вид
     const L = d.v, B = R.gearBox ?? {}, O = B.odds ?? { base: .7, cobra: .15, steel: .15 }, price = B[L]?.price; if (![4, 5, 6].includes(L) || !price) return;

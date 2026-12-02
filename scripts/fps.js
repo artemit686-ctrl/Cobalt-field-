@@ -1,3 +1,4 @@
+import { MEDAL, medalBonus } from "./lib/medals.js"; // МЕДАЛИ
 import { modesLocked } from "./lib/launch.js"; // ЗАПУСК: modes locked till the countdown ends
 import { petsTick, PETS, petBuyable, SIZE_MIN, SIZE_MAX } from "./lib/pets.js";
 import { GEAR_SKINS } from "./lib/data/skins.js";
@@ -742,6 +743,7 @@ function freshKit(s) { s.owned = [SHOP.pistol[s.team] ?? "pm"]; s.armor = 0; s.h
 function gainXp(ctx, n, why) { // ЗВАНИЯ: experience, and the rank-up moment when it crosses a line
   const s = ctx.self.state, before = rankOf(s.xp ?? 0), AB = ctx.world.state?.adminBoost;
   if (AB?.xp && Date.now() < (AB.until ?? 0) && why !== "от админа") n *= 2; // АДМИН: двойной опыт
+  if (why !== "от админа") n = Math.round(n * (1 + medalBonus(s, "xp"))); // МЕДАЛИ: +% опыта
   s.xp = (s.xp ?? 0) + n;
   const after = rankOf(s.xp);
   if (after > before) {
@@ -1269,7 +1271,16 @@ function adminInput0(ctx, d, input) {
   if (d.mark) { const r = tgt(d.mark); if (!r) return say("игрок вышел"); const ray = input ? getInputRay(ctx, input) : null; const hit = ray && raycast(ctx, ray.origin, ray.direction, { distance: 400, ignoreEntities: [ctx.self.id] }); const at = hit ? hit.position : ctx.self.feetPosition; r.state.adminMark = { x: at.x, y: at.y, z: at.z, place: String(ctx.self.place ?? ctx.place.id), at: Date.now() }; logA(ctx, "метка беги сюда", nm(r)); return say("метка поставлена для " + nm(r)); } // МЕТКА: беги сюда (куда смотрит админ)
   if (d.only !== undefined) { if (inLobby(ctx) || isHub(ctx)) return say("только в бою"); ctx.place.state.adminOnly = d.only === "knife" || d.only === "sniper" ? d.only : null; logA(ctx, d.only === "knife" ? "раунд на ножах" : d.only === "sniper" ? "раунд снайперок" : "обычный раунд"); return say(d.only === "knife" ? "только ножи: ОГОНЬ бьёт ножом" : d.only === "sniper" ? "у всех снайперки" : "оружие как обычно"); } // НОЖИ · СНАЙПЕРКИ
   if (d.spawnHere) { if (inLobby(ctx) || isHub(ctx)) return say("только в бою"); const me = ctx.self.feetPosition, tm = d.spawnHere === "red" ? "red" : "blue"; const cur = { ...(ctx.place.state.adminSpawn ?? {}) }; if (d.clear) delete cur[tm]; else cur[tm] = { x: me.x, y: me.y, z: me.z }; ctx.place.state.adminSpawn = cur; logA(ctx, (d.clear ? "сбросил возрождение " : "возрождение тут: ") + tm); return say(d.clear ? "возрождение как было" : "команда возрождается тут"); } // ТОЧКА ВОЗРОЖДЕНИЯ
-  if (d.medal) { const r = tgt(d.medal); if (!r) return say("игрок вышел"); r.state.medals = (r.state.medals ?? 0) + 1; logA(ctx, "медаль", nm(r)); ctx.world.state.adminMedal = { who: nm(r), at: Date.now() }; return say("медаль → " + nm(r)); } // МЕДАЛЬ
+  if (d.medal !== undefined) { if (!owner) return say("медали выдаёт только создатель"); s.adminMedalFor = d.medal || null; if (!s.adminMedalCat) s.adminMedalCat = "БОЕВЫЕ"; return; } // МЕДАЛИ: открыть выбор для игрока
+  if (d.medalCat) { s.adminMedalCat = String(d.medalCat); return; }
+  if (d.medalGive || d.medalTake) { if (!owner) return say("медали выдаёт только создатель"); // МЕДАЛИ: только создатель (creator 2026-12-02 «медали могу выдавать только я»)
+    const g = d.medalGive ?? d.medalTake, r = tgt(g.u), m = MEDAL[g.id]; if (!r || !m) return say("игрок вышел");
+    const set = { ...(r.state.medalSet ?? {}) }, c = Math.max(0, (set[m.id] ?? 0) + (d.medalGive ? 1 : -1)); if (c) set[m.id] = c; else delete set[m.id];
+    r.state.medalSet = set; r.state.medals = Object.values(set).reduce((a, b) => a + b, 0);
+    if (d.medalGive) { if (!r.state.medalWorn) r.state.medalWorn = m.id; r.state.medalNew = { id: m.id, at: Date.now() }; ctx.emit("playSound", { clip: "cdn/moodboard-realistic-gritty/sfx-military-rank-promotion-brass-fanfare-short.mp3", position: r.feetPosition, volume: 0.8 }, { audience: { player: r.id } }); }
+    else if (!set[m.id] && r.state.medalWorn === m.id) r.state.medalWorn = Object.keys(set)[0] ?? null;
+    logA(ctx, (d.medalGive ? "медаль " : "забрал медаль ") + m.name, nm(r)); if (d.medalGive) ctx.world.state.adminMedal = { who: nm(r), at: Date.now() };
+    return say((d.medalGive ? "медаль «" : "забрал «") + m.name + "» → " + nm(r)); }
   if (d.cap) { const k = String(d.cap.k ?? ""), n = Math.floor(+d.cap.n || 0); if (!MAPS[k]) return; const c = { ...(ctx.world.state.adminCap ?? {}) }; if (n > 0) c[k] = n; else delete c[k]; ctx.world.state.adminCap = c; logA(ctx, "лимит " + (MAPS[k].name ?? k) + ": " + (n || "нет")); return say((MAPS[k].name ?? k) + ": " + (n ? "до " + n + " игроков" : "без лимита")); } // ЛИМИТ ИГРОКОВ
   if (d.watch !== undefined) { s.adminWatch = d.watch || null; if (!d.watch) ctx.view.camera = null; return say(d.watch ? "слежу за " + nm(tgt(d.watch)) : "камера вернулась"); } // СЛЕЖКА
   if (d.peek !== undefined) { s.adminPeek = d.peek || null; return; } // СХРОН ИГРОКА
@@ -1420,6 +1431,8 @@ export function onInput(ctx, input) {
   if (input.pressed.admin) adminInput(ctx, input.actionData?.admin ?? {}, input);
   if (s.banned) return; // забанен создателем: the game answers no press
   if (s.adminFrozen && !input.pressed.admin) return; // заморожен админом
+  if (input.pressed.pick && input.actionData?.pick?.medals !== undefined) { const d = input.actionData.pick; // МЕДАЛИ: окно коллекции, выбрать какую носить
+    if (d.medals === "wear") { if ((s.medalSet ?? {})[d.id] > 0) s.medalWorn = d.id; } else if (d.medals === "see") s.medalSee = d.id ?? null; else s.medalsOpen = !!d.medals; return; }
   if (input.pressed.pick && input.actionData?.pick?.welcome) { s.welcomed = true; return; } // ПРИВЕТСТВИЕ: the newcomer closed the welcome window
   m.mvZ = a.moveZ ?? 0; // ХОД ЗАДОМ: the stick's lower half backs up (read by the turn below)
   const yaw = Math.atan2(a.aimYawSin ?? 0, a.aimYawCos ?? 1), pitch = (a.aimPitchN ?? 0) * 1.2;
