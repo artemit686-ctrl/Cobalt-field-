@@ -50,11 +50,11 @@ import C from "./lib/data/combat.yml";
 import SHOP from "./lib/data/shop.yml";
 import { hurt } from "./lib/armor.js";
 import { bossHit, isBoss, WEAK_Y } from "./lib/boss.js"; // РОБОТ-СКОРПИОН
-import { mrInput, mrRaidInput, mrTick, isRaid, isHub, HUB_PLACE, ROYALE, mrGift, bagW, adminEvent } from "./lib/royale.js"; // CONFLICT ZONE
+import { mrInput, mrRaidInput, mrTick, isRaid, isHub, HUB_PLACE, ROYALE, mrGift, bagW, adminEvent, adminGive } from "./lib/royale.js"; // CONFLICT ZONE
 const SP_TWIST = 0; // creator 2026-11-30 «тогда так радовался новым анимациям»: no bone twist at all, the pack clips play clean as in the raid before 18:35
 const SP_SQUARE = {}; // 2026-11-30: per-clip squaring measured on the heavy CT model bent the spetsnaz in the raid; off until measured on the spetsnaz rig
 const SP_FACE = 0; // creator 2026-11-30 «почему я опять боком»: the pack's aiming idle blades him ~35° right of the look; standing, the body turns that much left so chest and barrel face the crosshair (her pick, eased; walking keeps the plain heading)
-export const ears = { mrGift: (ctx, g) => mrGift(ctx, g) }; // ТРЕЙД: a squadmate's cash arrives here
+export const ears = { mrGift: (ctx, g) => mrGift(ctx, { ...g, admin: false }) }; // an ear never carries admin money: that rides the admin command below // ТРЕЙД: a squadmate's cash arrives here
 import { skinned } from "./lib/skins.js";
 import { bodyFor, SPETSNAZ, playerBody, isCZ } from "./lib/body.js";
 import { proneFor } from "./lib/anims.js";
@@ -1084,17 +1084,60 @@ const OWNER = "pa_9de45b835f50d39793df38dc9b01b2e4"; // АДМИН-ПАНЕЛЬ 
 const uidOf = (ctx) => ctx.self.userId ?? (ctx.world.players ?? []).find((p) => p.id === ctx.self.id)?.userId;
 function loadBans(ctx) { ctx.sql`SELECT user_id, name FROM bans ORDER BY at DESC LIMIT 50`.then((r) => { ctx.self.state.adminBans = (r?.rows ?? []).map((b) => ({ u: b.user_id, n: b.name })); }).catch(() => {}); }
 function loadAdmins(ctx) { ctx.sql`SELECT user_id, name FROM admins ORDER BY at DESC LIMIT 50`.then((r) => { ctx.self.state.adminList = (r?.rows ?? []).map((b) => ({ u: b.user_id, n: b.name })); }).catch(() => {}); }
+// ОБЪЯВЛЕНИЯ (creator 2026-12-02 «делай всё»): her pick of set lines, so the banner only ever says the game's words
+export const ANN = ["ОБНОВЛЕНИЕ ЧЕРЕЗ 5 МИНУТ", "РЕСТАРТ СЕРВЕРА ЧЕРЕЗ 1 МИНУТУ", "ИВЕНТ: ВСЕ В CONFLICT ZONE", "ВСЕ В МЕТРО", "ДВОЙНОЙ ЛУТ ВКЛЮЧЁН", "СОЗДАТЕЛЬ НА СЕРВЕРЕ"];
+// ЖУРНАЛ: every admin act, kept across rooms; only the creator and admins can write it
+function logA(ctx, act, target) { const by = ctx.self.displayName ?? (ctx.world.players ?? []).find((p) => p.id === ctx.self.id)?.displayName ?? "админ"; ctx.sql`INSERT INTO admin_log (at, by_name, act, target) SELECT ${new Date().toISOString()}, ${by}, ${act}, ${target ?? null} WHERE (@caller = 'pa_9de45b835f50d39793df38dc9b01b2e4' OR EXISTS (SELECT 1 FROM admins WHERE user_id = @caller))`.then(() => { if (ctx.self.state.adminOpen) loadLog(ctx); }).catch(() => {}); }
+function loadLog(ctx) { ctx.sql`SELECT at, by_name, act, target FROM admin_log ORDER BY id DESC LIMIT 25`.then((r) => { ctx.self.state.adminLog = (r?.rows ?? []).map((x) => ({ at: x.at, b: x.by_name, a: x.act, t: x.target })); }).catch(() => {}); }
+// what an admin's press does on the target's own machine
+function adminApply(ctx, c) {
+  const s = ctx.self.state;
+  if (c.k === "cash") mrGift(ctx, { n: c.n, set: c.set, admin: true });
+  else if (c.k === "give") adminGive(ctx, c.it);
+  else if (c.k === "heal") { if (s.dead) return; s.hp = C.hp; s.downed = null; s.rev = 0; if (s.raid) s.rad = 0; ctx.emit("playSound", { clip: "cdn/moodboard-realistic-gritty/sfx-medkit-bandage-heal.mp3", position: ctx.self.feetPosition, volume: 0.7 }, { audience: { player: ctx.self.id } }); }
+  else if (c.k === "kick") { if (inLobby(ctx)) return; s.flying = false; s.travelAt = ctx.now(); s.summonTo = null; ctx.cross(ctx.self, "+lobby"); }
+}
+const RAIN_FX = `fx follow=camera
+pop rain rate=?low:500|mobile:900|1800 on=box(<14,0,14>).c(9) life=.7..0.9 v=<0,-16,0>+<1.5,0,.6> size=.012..0.02 col=<.7,.75,.8> a=.45 r=sprite(stalk,alpha,velocity,.05)`;
+function skyApply(ctx, m) { // ПОГОДА: every machine in the place dresses its own sky from place.state.adminSky
+  const A = ctx.place.state.adminSky ?? null, key = A ? `${A.hour ?? ""}|${A.rain ? 1 : 0}` : "";
+  if (key === (m.skyKey ?? "")) return; m.skyKey = key;
+  const at = ctx.place.atmosphere; if (at) { if (m.skyOrig === undefined) m.skyOrig = at.timeOfDay ?? null; const h = A?.hour ?? m.skyOrig; if (h != null && at.timeOfDay !== h) at.timeOfDay = h; }
+  const wantRain = !!A?.rain, has = m.rainId && ctx.getObject(m.rainId);
+  if (wantRain && !has) m.rainId = ctx.spawn({ audience: "local", scope: "session", feetPosition: { x: 0, y: 0, z: 0 }, fx: { script: RAIN_FX }, audio: { clip: "cdn/moodboard-realistic-gritty/sfx-steady-rain-loop.mp3", gain: 0.25, loop: true, spatial: false } });
+  else if (!wantRain && has) { ctx.destroy(m.rainId); m.rainId = null; }
+}
 function adminInput(ctx, d) {
   const s = ctx.self.state, owner = uidOf(ctx) === OWNER; if (!owner && !s.isAdmin) return; // the creator, and whoever the creator made an admin
   const players = ctx.world.players ?? [], say = (t) => { s.adminMsg = { t, at: Date.now() }; };
-  if (d.open != null) { s.adminOpen = !!d.open; if (s.adminOpen) { loadBans(ctx); if (owner) loadAdmins(ctx); } return; }
+  if (d.open != null) { s.adminOpen = !!d.open; if (s.adminOpen) { loadBans(ctx); loadLog(ctx); if (owner) loadAdmins(ctx); } return; }
+  const tgt = (u) => players.find((p) => p.userId === u), nm = (r) => r?.displayName ?? "игрок";
+  if (d.invis != null) { s.adminInvis = !!d.invis; logA(ctx, s.adminInvis ? "невидимка вкл" : "невидимка выкл"); return say(s.adminInvis ? "тебя никто не видит" : "тебя снова видно"); } // НЕВИДИМКА
+  if (d.tab) { s.adminTab = d.tab === "give" ? "give" : "loot"; return; }
+  if (d.pickGive !== undefined) { s.adminGivePick = d.pickGive || null; return; }
+  if (d.give) { // ВЫДАТЬ ПРЕДМЕТ: the pick of the ВЫДАЧА grid, into the stash
+    const it = s.adminGivePick; if (!it) return say("выбери предмет во вкладке ВЫДАЧА");
+    if (d.give === uidOf(ctx)) { adminGive(ctx, it); logA(ctx, "предмет себе"); return say("предмет в твоём схроне"); }
+    const r = tgt(d.give); if (!r) return say("игрок вышел");
+    r.state.adminCmd = { k: "give", it, at: Date.now() }; logA(ctx, "выдал предмет", nm(r)); return say("предмет → " + nm(r));
+  }
+  if (d.heal) { // ВЫЛЕЧИТЬ / ПОДНЯТЬ
+    if (d.heal === uidOf(ctx)) { adminApply(ctx, { k: "heal" }); return say("ты здоров"); }
+    const r = tgt(d.heal); if (!r) return say("игрок вышел"); r.state.adminCmd = { k: "heal", at: Date.now() }; logA(ctx, "вылечил", nm(r)); return say("вылечен: " + nm(r));
+  }
+  if (d.freeze) { const r = tgt(d.freeze.u); if (!r || r.userId === OWNER) return; r.state.adminFrozen = !!d.freeze.on; logA(ctx, d.freeze.on ? "заморозил" : "разморозил", nm(r)); return say((d.freeze.on ? "заморожен: " : "разморожен: ") + nm(r)); } // ЗАМОРОЗИТЬ
+  if (d.kick) { const r = tgt(d.kick); if (!r || r.userId === OWNER) return; r.state.adminCmd = { k: "kick", at: Date.now() }; logA(ctx, "выкинул в метро", nm(r)); return say(nm(r) + " летит в метро"); } // В МЕТРО
+  if (d.ann != null) { const i = +d.ann; if (!ANN[i]) return; ctx.world.state.adminAnn = { i, at: Date.now() }; logA(ctx, "объявление: " + ANN[i]); return say("объявление ушло всем"); } // ОБЪЯВЛЕНИЕ: set lines, everyone in the room
+  if (d.sky) { const cur = ctx.place.state.adminSky ?? {}; const nx = { ...cur }; if ("hour" in d.sky) nx.hour = d.sky.hour; if ("rain" in d.sky) nx.rain = !!d.sky.rain; ctx.place.state.adminSky = nx; logA(ctx, "погода: " + (nx.hour ?? "своё") + (nx.rain ? ", дождь" : "")); return say("погода на этой карте сменилась"); } // ПОГОДА
+  if (d.round) { if (inLobby(ctx) || isHub(ctx) || isRaid(ctx)) return say("только в бою"); ctx.place.state.adminRound = { k: d.round === "restart" ? "restart" : "end", at: Date.now() }; logA(ctx, d.round === "restart" ? "рестарт матча" : "конец раунда"); return say(d.round === "restart" ? "матч начинается заново" : "раунд закончен"); } // РАУНД
+  if (d.mapEv) { const z = String(d.mapEv.zone ?? ""), ev = d.mapEv.ev; if (!/^(royale|cz-)/.test(z) || !["drop", "boss", "blow"].includes(ev)) return; ctx.world.state.adminEv = { zone: z, ev, at: Date.now() }; logA(ctx, "событие " + ev + " на " + z); return say("событие ждёт на карте: сработает там, где есть бойцы, в течение 10 минут"); } // СОБЫТИЕ НА ВЫБРАННОЙ КАРТЕ (creator #84693)
   if (d.fly != null) { s.flying = !!d.fly; if (s.flying) { s.crouch = false; s.prone = false; } say(s.flying ? "полёт: ПРЫЖОК вверх, ПРИСЕД вниз" : "полёт выключен"); return; } // ПОЛЁТ (creator 2026-12-02): admins alone
   if (d.money) { // ДЕНЬГИ (creator 2026-12-02): any amount, to yourself or anyone in the room
     const n = Math.floor(+d.money.n || 0); if (!Number.isFinite(n) || (!n && !d.money.set)) return say("впиши сумму");
     const g = { n, admin: true, set: !!d.money.set };
     if (!d.money.u || d.money.u === uidOf(ctx)) { mrGift(ctx, g); return say((g.set ? "баланс = " : "+") + n.toLocaleString("ru") + " себе"); }
     const t = players.find((p) => p.userId === d.money.u); if (!t) return say("игрок вышел");
-    ctx.emit("mrGift", g, { to: t.id }); return say((g.set ? "баланс = " : "+") + n.toLocaleString("ru") + " → " + (t.displayName ?? "игрок"));
+    t.state.adminCmd = { k: "cash", n, set: g.set, at: Date.now() }; logA(ctx, (g.set ? "баланс = " : "+") + n.toLocaleString("ru"), t.displayName); return say((g.set ? "баланс = " : "+") + n.toLocaleString("ru") + " → " + (t.displayName ?? "игрок"));
   }
   if (d.go) { // К НЕМУ: you land beside that player, in their place (a match or a raid copy too)
     const t = players.find((p) => p.userId === d.go); if (!t) return say("игрок вышел");
@@ -1250,6 +1293,7 @@ export function onInput(ctx, input) {
   const s = ctx.self.state, m = g(ctx), a = input.axes, now = ctx.now(), P = ctx.place.state;
   if (input.pressed.admin) adminInput(ctx, input.actionData?.admin ?? {});
   if (s.banned) return; // забанен создателем: the game answers no press
+  if (s.adminFrozen && !input.pressed.admin) return; // заморожен админом
   if (input.pressed.pick && input.actionData?.pick?.welcome) { s.welcomed = true; return; } // ПРИВЕТСТВИЕ: the newcomer closed the welcome window
   m.mvZ = a.moveZ ?? 0; // ХОД ЗАДОМ: the stick's lower half backs up (read by the turn below)
   const yaw = Math.atan2(a.aimYawSin ?? 0, a.aimYawCos ?? 1), pitch = (a.aimPitchN ?? 0) * 1.2;
@@ -1655,6 +1699,10 @@ export function update(ctx, dt) {
       else { s.travelAt = ctx.now(); s.summonTo = { x: sm.x, y: sm.y, z: sm.z, place: sm.place }; ctx.cross(ctx.self, "+" + sm.place); }
     }
   }
+  if (s.adminCmd) { const c = s.adminCmd; s.adminCmd = null; if (Date.now() - (c.at ?? 0) < 60000) adminApply(ctx, c); } // АДМИН: a press aimed at this player
+  { const inv = !!s.adminInvis && (uidOf(ctx) === OWNER || s.isAdmin); if ((ctx.self.visible !== false) === inv) ctx.self.visible = !inv; } // НЕВИДИМКА: the whole body and all it wears
+  skyApply(ctx, m);
+  if (s.adminFrozen) { const v = ctx.self.velocity; if (v && (v.x || v.z || v.y > 0)) ctx.self.velocity = { x: 0, y: Math.min(0, (v.y ?? 0) + ctx.place.gravity.y * dt), z: 0 }; return; } // ЗАМОРОЖЕН админом
   if (s.summonTo && s.summonTo.place === String(ctx.self.place ?? ctx.place.id)) { const t = s.summonTo; s.summonTo = null; ctx.self.feetPosition = { x: t.x, y: t.y, z: t.z }; ctx.self.velocity = { x: 0, y: 0, z: 0 }; }
   if (s.banned) { const v = ctx.self.velocity; if (v && (v.x || v.z)) ctx.self.velocity = { x: 0, y: v.y + ctx.place.gravity.y * dt, z: 0 }; return; }
   if (typeof s.film === "string") { // СЪЁМКА: Savi's body as a chase camera 3 m behind a player, its own rifle out of the shot (only ever set on her body)
