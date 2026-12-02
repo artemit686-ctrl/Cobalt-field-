@@ -404,6 +404,7 @@ export function mrTick(ctx, now, h) {
     return;
   }
   m.deadAt = null;
+  { const AR = ctx.place.state?.adminRaid; if (AR && AR.at !== s.raid.adminAt && Date.now() - AR.at < 60000) { s.raid = { ...s.raid, adminAt: AR.at, ends: AR.end ? now + 3000 : raid.ends + AR.add * 1000 }; return; } } // АДМИН: таймер рейда
   if (now >= raid.ends) return finish(ctx, false, "зона закрылась", h);
   dropTick(ctx, now);
   // loot nearby
@@ -411,7 +412,7 @@ export function mrTick(ctx, now, h) {
   if (s.mrPry) { const P = s.mrPry; if (s.dead || !n || n.id !== P.id || s.raid?.open) s.mrPry = null; else if (now - P.at >= (R.openSec ?? 8) * 1000) { s.mrPry = null; mrRaidInput(ctx, { op: "open", now: true }); } } // walk off, die or open something else: the pry resets
   if (raid.open && (!n || n.id !== raid.open)) s.raid = { ...s.raid, open: null };
   // exits: open after two minutes; stand in one for exitSec
-  const f = ctx.self.feetPosition, open = now >= raid.opens;
+  const f = ctx.self.feetPosition, open = now >= raid.opens && !ctx.place.state?.adminExitsShut; // АДМИН: эвакуация закрыта
   const ex = open ? zoneOf(raid.zone).exits.find((e) => Math.hypot(f.x - e.x, f.z - e.z) < e.r) : null;
   if (ex) {
     const secs = ex.heli ? (R.heliSec ?? 20) : R.exitSec;
