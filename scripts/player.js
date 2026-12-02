@@ -27,7 +27,7 @@ export function onInput(ctx, input) {
   const s = ctx.self.state
   if (input.pressed.pad && input.actionData?.pad) padEdit(ctx, input.actionData.pad)
   if (s.menu !== false) { const w0 = walkOf(ctx); w0.moveIntent = { x: 0, z: 0 }; if (w0.auto || s.autoRun) { w0.auto = false; s.autoRun = false } return } // the main menu holds the body still
-  if (s.flying) s.flying = false // flight removed (creator, 2026-11-28)
+  if (s.flying && !s.isAdmin && ctx.self.userId !== 'pa_9de45b835f50d39793df38dc9b01b2e4') s.flying = false // flight removed (creator, 2026-11-28); admins fly from the panel (creator 2026-12-02)
   const facingSin = input.axes.aimYawSin ?? 0, facingCos = input.axes.aimYawCos ?? 1
   let moveX = input.axes.moveX ?? 0, moveZ = input.axes.moveZ ?? 0
   const touch = input.axes.touchActive === 1, w = walkOf(ctx)
@@ -57,7 +57,7 @@ export function onInput(ctx, input) {
   if (want) w.puffUntil = ctx.now() + 3000
   const br = null // breathing cut at the creator's word (2026-11-29: «Убери дыхание персонажа»)
   if (w.breath !== br) { w.breath = br; ctx.self.audio = br ? { clip: BREATH[br], gain: br === 'heavy' ? 0.35 : 0.14, loop: true, spatial: true, maxDistance: 12, bus: 'sfx' } : null }
-  const k = s.dead ? 0 : want ? PLAYER.runSpeed / PLAYER.walkSpeed : s.crouch ? C.crouchSpeed : s.ads ? C.adsSpeed : 1
+  const k = s.dead ? 0 : want ? PLAYER.runSpeed / PLAYER.walkSpeed : s.crouch ? C.crouchSpeed : s.ads ? C.adsSpeed : 1 * ((s.isAdmin || ctx.self.userId === 'pa_9de45b835f50d39793df38dc9b01b2e4') ? (s.adminSpeed || 1) : 1) // АДМИН: СКОРОСТЬ ×2 ×3
   walkOf(ctx).moveIntent = { x: (facingCos * nx - facingSin * nz) * PLAYER.walkSpeed * k, z: -(facingSin * nx + facingCos * nz) * PLAYER.walkSpeed * k }
   // flight: stick flies where you look, ПРЫЖОК held climbs, ПРИСЕД held sinks (her pick: 9 m/s level, 6 m/s up/down)
   if (s.flying) {
@@ -68,7 +68,7 @@ export function onInput(ctx, input) {
   }
   if (input.pressed.jump && ctx.self.grounded && !ctx.self.parent && !s.dead) {
     const v = ctx.self.velocity
-    ctx.self.velocity = { x: v.x, y: PLAYER.jumpSpeed, z: v.z }
+    ctx.self.velocity = { x: v.x, y: PLAYER.jumpSpeed * (s.adminSpeed > 1 && (s.isAdmin || ctx.self.userId === 'pa_9de45b835f50d39793df38dc9b01b2e4') ? 1 + (s.adminSpeed - 1) * 0.35 : 1), z: v.z }
   }
 }
 export function update(ctx, dt) {
@@ -84,7 +84,8 @@ export function update(ctx, dt) {
     ctx.self.velocity = { x: v.x + (intent.x - v.x) * a, y: v.y + (fy - v.y) * a, z: v.z + (intent.z - v.z) * a }
     return
   }
-  if (ctx.now() < (ctx.place.state?.freezeUntil ?? 0)) { ctx.self.velocity = { x: 0, y: v.y + ctx.place.gravity.y * dt, z: 0 }; return } // bomb round's buy freeze
+  const gy = ctx.place.gravity.y * (Date.now() < (ctx.place.state?.adminGrav?.until ?? 0) ? 0.22 : 1) // ЛУННАЯ ГРАВИТАЦИЯ (admin)
+  if (ctx.now() < (ctx.place.state?.freezeUntil ?? 0)) { ctx.self.velocity = { x: 0, y: v.y + gy * dt, z: 0 }; return } // bomb round's buy freeze
   const vx = v.x + dx * k, vz = v.z + dz * k
-  ctx.self.velocity = { x: vx, y: v.y + ctx.place.gravity.y * dt, z: vz }
+  ctx.self.velocity = { x: vx, y: v.y + gy * dt, z: vz }
 }
