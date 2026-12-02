@@ -1218,7 +1218,7 @@ export function onInput(ctx, input) {
   const onRange = String(ctx.place.mintedFrom ?? ctx.place.id ?? "") === "range-solo"; // консоль только на стрельбище (creator 2026-12-01)
   { // ЧИТЫ СОЗДАТЕЛЯ (creator 2026-12-01 «выдай мне читы в этот режим: вх, аим 999»): in CONFLICT ZONE, for the world's creator alone
     const uid = ctx.self.userId ?? (ctx.place.players ?? []).find((p) => p.id === ctx.self.id)?.userId, cz = isRaid(ctx) || isHub(ctx), owner = uid === "pa_9de45b835f50d39793df38dc9b01b2e4";
-    const sm = ctx.self.session; if (cz && owner) { if (!s.wh) s.wh = true; if (s.aimAssist !== "max") s.aimAssist = "max"; sm.czCheat = true; } else if (sm.czCheat) { sm.czCheat = false; s.wh = false; s.aimAssist = true; } }
+    const sm = ctx.self.session; if (owner) { /* creator 2026-12-02 «Выдай читы вх и аим 999» … «Мне»: every mode, the creator alone */ if (!s.wh) s.wh = true; if (s.aimAssist !== "max") s.aimAssist = "max"; sm.czCheat = true; } else if (sm.czCheat) { sm.czCheat = false; s.wh = false; s.aimAssist = true; } }
   if (!onRange && !ctx.self.session.czCheat && (s.con || s.wh || s.infAmmo || s.god)) { s.con = false; if (s.wh) s.wh = false; if (s.infAmmo) s.infAmmo = false; if (s.god) s.god = false; }
   if (onRange && input.pressed.console) { s.con = !s.con; if (s.con && !s.conLog?.length) conSay(s, "консоль. введи команду"); }
   if (onRange && input.pressed.cmd) { const d = input.actionData?.cmd ?? {}; if (d.close) s.con = false; else runCmd(ctx, d.line); }
