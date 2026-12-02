@@ -1,5 +1,6 @@
 {
 "cats": [
+"ГЛАВНАЯ",
 "БОЕВЫЕ",
 "ОРУЖИЕ",
 "ЗОНА",
@@ -11,6 +12,14 @@
 "ЗАБАВНЫЕ"
 ],
 "rows": [
+{
+"id": "trust",
+"name": "Медаль доверия",
+"rarity": "pink",
+"desc": "Главная награда Cobalt Field. Создатель лично доверяет этому бойцу",
+"draw": "single supreme gold order star with clasped hands",
+"cat": "ГЛАВНАЯ"
+},
 {
 "id": "first_blood",
 "name": "Первая кровь",

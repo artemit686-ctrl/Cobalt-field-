@@ -1,5 +1,7 @@
 # id | name | rarity (pink purple blue green grey) | description | what to draw
 S = """
+ГЛАВНАЯ
+trust|Медаль доверия|pink|Главная награда Cobalt Field. Создатель лично доверяет этому бойцу|single supreme gold order star with clasped hands
 БОЕВЫЕ
 first_blood|Первая кровь|grey|Первое убийство в бою|round bronze medal with a single drop of red enamel
 assault|Штурмовик|green|За решительный штурм позиции|bronze medal with two crossed assault rifles
@@ -123,11 +125,12 @@ cats, rows = [], []
 for line in S.strip().split("\n"):
     if "|" not in line: cats.append(line.strip()); continue
     i, n, r, d, v = line.split("|"); rows.append(dict(id=i, name=n, rarity=r, desc=d, draw=v, cat=cats[-1]))
-assert len(rows) == 108 and len({r["id"] for r in rows}) == 108
+assert len(rows) == 109 and len({r["id"] for r in rows}) == 109
+PR = [r for r in rows if r["cat"] != "ГЛАВНАЯ"]
 json.dump(dict(cats=cats, rows=rows), open("art/medals/list.json", "w"), ensure_ascii=False, indent=0)
 RIM = dict(pink="hot pink", purple="violet", blue="cobalt blue", green="green", grey="plain grey steel")
 for k in range(9):
-    part = rows[k*12:(k+1)*12]
+    part = PR[k*12:(k+1)*12]
     items = " ".join(f"{j+1}) {r['draw']}, {RIM[r['rarity']]} enamel rim and {RIM[r['rarity']]} ribbon." for j, r in enumerate(part))
     p = ("A sheet of exactly 12 separate military medals for a gritty post-Soviet underground metro shooter game, laid out in an exact grid of 4 columns and 3 rows, "
          "each medal centered in its own equal square cell with wide empty space between them, nothing touching, on a fully transparent background. "

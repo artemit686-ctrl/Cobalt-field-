@@ -94,7 +94,7 @@ export default function (ctx, tag) {
     : "";
   const ms = ctx.getObject?.(tag.id)?.state ?? {}, wm = MEDAL[ms.medalWorn], pinks = Object.keys(ms.medalSet ?? {}).filter((k) => MEDAL[k]?.perk?.glow);
   const md = wm ? `<span style="display:inline-block;vertical-align:middle;margin-right:3px">${medalImg(wm, 18)}</span>` : "";
-  const glow = pinks.length ? ` style="color:#ffe3f6;text-shadow:0 0 6px ${RARITY.pink.col},0 0 12px ${RARITY.pink.col}"` : "";
+  const glow = ms.medalSet?.trust ? ` style="color:#fff4d0;text-shadow:0 0 6px #ffd27a,0 0 14px #ffb020"` : pinks.length ? ` style="color:#ffe3f6;text-shadow:0 0 6px ${RARITY.pink.col},0 0 12px ${RARITY.pink.col}"` : "";
   const row = tag.named
     ? `<div class="row"><span class="head">${face}${moon}</span>${crew}${md}<span class="name"${glow}>${tag.name}</span>${handle}${doing}${bars}</div>`
     : `<div class="dot"></div>`;
