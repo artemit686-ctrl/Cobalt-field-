@@ -16,7 +16,9 @@ import { luck } from "./weekend.js";
 export const ZONES = { blockade: { ...R.map, name: "ГЛУХОЙ КВАРТАЛ", place: "royale-solo", map: "royale", sub: "городок за стеной · рейдеры · 3 выхода", open: true },
   sever: { ...Z_SEVER, map: "cz-sever" }, gavan: { ...Z_GAVAN, map: "cz-gavan" }, nerpa: { ...Z_NERPA, map: "cz-nerpa" }, chaes: { ...Z_CHAES, map: "cz-chaes" } };
 // ЧАЭС (creator 2026-12-01 «доступна будет только в мультиплеере»): mpOnly zones open to a squad of live players (2+ in the bunker or matched)
-export const zoneOk = (ctx, k, mm) => !!ZONES[k]?.open && (!ZONES[k].mpOnly || !!mm || (ctx.place.players ?? []).length > 1);
+const isAdm = (ctx) => !!ctx.self?.state?.isAdmin || ctx.self?.userId === "pa_9de45b835f50d39793df38dc9b01b2e4";
+// АДМИН: closed zones stay shut to players (НА ОБСЛУЖИВАНИИ); admins walk into ЧАЭС alone to test it
+export const zoneOk = (ctx, k, mm) => !!ZONES[k]?.open && (isAdm(ctx) || !ctx.world.state?.adminClosed?.[ZONES[k].map ?? k]) && (!ZONES[k].mpOnly || !!mm || (ctx.place.players ?? []).length > 1 || isAdm(ctx));
 const RAID_SET = new Set(Object.values(ZONES).map((z) => z.place));
 export const zoneOf = (k) => ZONES[k] ?? ZONES.blockade;
 

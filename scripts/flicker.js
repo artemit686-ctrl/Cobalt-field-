@@ -3,6 +3,7 @@ export function update(ctx) {
   const s = ctx.self.session, L = ctx.self.light;
   if (!L) return;
   s.base ??= L.intensity || 6;
+  if (Date.now() < (ctx.place.state?.adminDark ?? 0)) { if (L.intensity !== 0) ctx.self.light = { ...L, intensity: 0 }; ctx.sleep(1); return; } // БЛЭКАУТ (admin)
   s.n ??= 0;
   if (s.n <= 0) { // a calm stretch, then a fit of 3–8 stutters
     ctx.self.light = { ...L, intensity: s.base };

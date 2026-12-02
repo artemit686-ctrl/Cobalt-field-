@@ -9,7 +9,8 @@ import MODES from "../../scripts/lib/data/modes.yml";
 import { weekOf } from "../../scripts/lib/extras.js";
 // КУДА: each arrival rolls a fresh route: any fighting map (not the range), any mode; МИРАЖ only takes БОМБА (creator's ask, 2026-11-29)
 function roll(ctx) {
-  const maps = Object.keys(MAPS).filter((k) => MAPS[k]?.ready && !MAPS[k]?.hidden);
+  const shut = ctx.world.state?.adminClosed ?? {}; // НА ОБСЛУЖИВАНИИ (admin): a closed map is never rolled
+  const all = Object.keys(MAPS).filter((k) => MAPS[k]?.ready && !MAPS[k]?.hidden), open = all.filter((k) => !shut[k]), maps = open.length ? open : all;
   const map = maps[Math.floor(ctx.random() * maps.length)];
   const modes = MAPS[map].bombOnly ? ["bomb"] : MODES.order;
   return { map, mode: modes[Math.floor(ctx.random() * modes.length)] };
@@ -37,6 +38,7 @@ function run(ctx, T, now) {
   const t = st[T.id];
   if (t.phase === "hidden" && st.turn !== T.id) return; // waits in the tunnel till the other has left
   if (now < t.until) return;
+  if (ctx.place.state.adminTrainsStop && (t.phase === "stand" || t.phase === "hidden")) return; // ПОЕЗДА СТОЯТ (admin): one waits at the platform, none rolls in
   const from = -FAR * t.dir, to = FAR * t.dir, at = { x: 0, y: 1, z: T.z };
   if (t.phase === "hidden") {
     tr.feetPosition = { x: from, y: -0.85, z: T.z };
