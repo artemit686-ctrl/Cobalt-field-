@@ -336,21 +336,31 @@ const KF_SVG = {
 };
 // the controls' skin: worn gunmetal plates, chamfered corners, stencil-ish lettering (creator: "more human, not AI-looking")
 const STEEL = "/cdn/value.f0579741e9b74a4a9424ee369d8cf43af748b78c843c5d427beaafeaeb3dcfcf.png";
+const PLATE = "/cdn/value.ee6d6afd5146165c467b1bf9b3bb415248b5c2d5ce8023a03771a0d1d4357c26.png"; // ui-plate-worn: chipped olive paint over scratched gunmetal, rust at the chips
+const SCREW = "radial-gradient(circle,#9a9385 0 1.4px,#57524a 1.6px 2.2px,#1c1a17 2.4px 3px,transparent 3.3px)"; // a flat-head bolt: worn crown, dark ring, shadow
 const SKIN = `<style>
 @font-face{font-family:"Russo";src:url(/cdn/value.ae0eadf1b084ac50848e104486c8e929b4b702d8103a1ee064aa3d223dca7ed5.woff2) format("woff2");unicode-range:U+0400-045F,U+0490-0491,U+2116}
 @font-face{font-family:"Russo";src:url(/cdn/value.8a6b754cd3bc5ad2bf0d0308bbd9c1b7f6b4ecdd915982ffedf50ed18fed4a46.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F,U+2191,U+2193}
 button{font-family:"Russo",sans-serif!important;font-weight:400!important;letter-spacing:.06em!important;text-transform:uppercase;
- background-image:linear-gradient(180deg,#ffffff14,#0000 40%,#00000059),url(${STEEL})!important;background-size:100% 100%,180px 180px!important;background-blend-mode:normal,overlay!important;
- border-radius:0!important;clip-path:polygon(7px 0,calc(100% - 7px) 0,100% 7px,100% calc(100% - 7px),calc(100% - 7px) 100%,7px 100%,0 calc(100% - 7px),0 7px);
- box-shadow:inset 0 1px 0 #ffffff26,inset 0 -2px 0 #0000008c,inset 0 0 0 1px #0000004d!important;text-shadow:0 1px 0 #000,0 -1px 0 #ffffff1a!important;transition:transform .06s,filter .06s}
+ background-image:${SCREW},${SCREW},linear-gradient(180deg,#ffffff12,#0000 35%,#0000006b),url(${PLATE})!important;
+ background-size:8px 8px,8px 8px,100% 100%,210px 210px!important;background-position:4px 50%,calc(100% - 4px) 50%,0 0,var(--px,0) var(--py,0)!important;background-repeat:no-repeat,no-repeat,no-repeat,repeat!important;background-blend-mode:normal,normal,normal,luminosity!important;
+ border-radius:0!important;clip-path:polygon(7px 0,calc(100% - 5px) 0,100% 5px,100% calc(100% - 8px),calc(100% - 8px) 100%,4px 100%,0 calc(100% - 4px),0 7px);
+ box-shadow:inset 0 1px 0 #ffffff22,inset 0 -3px 0 #00000099,inset 2px 0 0 #ffffff0a,inset 0 0 0 1px #00000080!important;text-shadow:1px 1px 0 #000!important;transition:transform .05s,filter .05s}
+button:nth-of-type(3n+1){--px:-63px;--py:-121px}button:nth-of-type(3n+2){--px:-148px;--py:-37px}button:nth-of-type(4n){--px:-17px;--py:-171px}
+button[style*="border-radius:50%"],button[id^="pad-"]{background-image:linear-gradient(180deg,#ffffff12,#0000 35%,#0000006b),url(${PLATE})!important;background-size:100% 100%,180px 180px!important;background-position:0 0,var(--px,0) var(--py,0)!important;background-repeat:no-repeat,repeat!important}
 div[style*="#c8b08a"],div[style*="#15120c"],div[style*="#1a160f"],div[style*="#12161f"],div[style*="#0d0b08"]{border-radius:0!important;
- background-image:linear-gradient(180deg,#ffffff0d,#0000 30%,#00000040),url(${STEEL})!important;background-size:100% 100%,220px 220px!important;background-blend-mode:normal,overlay!important;
- clip-path:polygon(6px 0,calc(100% - 6px) 0,100% 6px,100% calc(100% - 6px),calc(100% - 6px) 100%,6px 100%,0 calc(100% - 6px),0 6px);box-shadow:inset 0 1px 0 #ffffff1f,inset 0 0 0 1px #00000066!important}
+ background-image:${SCREW},${SCREW},${SCREW},${SCREW},linear-gradient(180deg,#00000052,#000000a3),url(${PLATE})!important;
+ background-size:9px 9px,9px 9px,9px 9px,9px 9px,100% 100%,280px 280px!important;background-position:7px 7px,calc(100% - 7px) 7px,7px calc(100% - 7px),calc(100% - 7px) calc(100% - 7px),0 0,-40px -90px!important;background-repeat:no-repeat,no-repeat,no-repeat,no-repeat,no-repeat,repeat!important;
+ clip-path:polygon(9px 0,calc(100% - 6px) 0,100% 6px,100% calc(100% - 10px),calc(100% - 10px) 100%,5px 100%,0 calc(100% - 5px),0 9px);box-shadow:inset 0 1px 0 #ffffff1c,inset 0 -2px 0 #0000008c,inset 0 0 0 1px #00000080!important}
 div[style*="#c8b08a"] b,div[style*="letter-spacing:2px"],div[style*="letter-spacing:1px"]{font-family:"Russo",sans-serif}
-button:active{transform:translateY(1px);filter:brightness(1.25)}
+div[style*="letter-spacing:2px"][style*="font-weight:900"],div[style*="letter-spacing:3px"][style*="font-weight:900"]{text-shadow:1px 1px 0 #000,-1px 0 0 #0006!important}
+[style*="box-shadow:0 0"]{box-shadow:2px 3px 0 #000000b3!important}
+[style*="text-shadow:0 0"]{text-shadow:1px 1px 0 #000!important}
+div[style*="border-radius"]:not([style*="50%"]){border-radius:1px!important}
+button:active{transform:translateY(2px);filter:brightness(1.2) contrast(1.05)}
 button[id^="pad-"]{clip-path:polygon(30% 0,70% 0,100% 30%,100% 70%,70% 100%,30% 100%,0 70%,0 30%)}
 button[id^="pad-"]:active{transform:translate(-50%,-50%) scale(.95)!important}
-button[id^="pad-"] img{filter:drop-shadow(0 1px 0 #000) sepia(.25)}
+button[id^="pad-"] img{filter:drop-shadow(1px 1px 0 #000) sepia(.3)}
 </style>`;
 // ТУРНИРНАЯ ТРАНСЛЯЦИЯ (creator's ask, 2026-11-29): Savi's filming page draws a broadcast overlay, no soldier HUD: the score bug on top, the kill feed big at the right
 function directorHud(ctx, P, now) {
