@@ -320,7 +320,8 @@ function knifeSwing(ctx, input) {
   const s = ctx.self.state, m = g(ctx), now = ctx.now();
   if (now < (m.knifeAt ?? 0)) return;
   m.knifeAt = now + KNIFE.cooldownMs; m.knifeSwing = now; m.knifeSide = !m.knifeSide;
-  ctx.self.anim.knife = { clip: "cdn/clip-attack.glb", weight: 3, mask: { from: "Spine" }, loop: false };
+  if (isDevP(ctx) && inLobby(ctx)) { const SL = m.knifeSide ? BLADE_CLIP.inward : BLADE_CLIP.outward; ctx.self.anim.devStance = null; m.devStance = null; ctx.self.anim.devSword = { clip: SL.clip, loop: "once", time: SL.from, speed: SL.speed, weight: 8, blend: "override", blendIn: 0.06 }; m.devAnimEnd = now + SL.ms; m.knifeAt = now + Math.max(KNIFE.cooldownMs, 650); ctx.emit("playSound", { clip: BLADE_SND.swing, position: ctx.self.feetPosition, volume: 0.8, pitch: 0.9 + ctx.random() * 0.2 }); } // МЕЧ РАЗРАБОТЧИКА: the sword's own slashes, inward and outward by turns
+  else ctx.self.anim.knife = { clip: "cdn/clip-attack.glb", weight: 3, mask: { from: "Spine" }, loop: false };
   const ray = getInputRay(ctx, input), me = ctx.self.feetPosition;
   const fw = ray ? { x: ray.direction.x, z: ray.direction.z } : { x: 0, z: -1 }, fl = Math.hypot(fw.x, fw.z) || 1;
   let best = null, bd = Infinity;
@@ -420,10 +421,20 @@ function callMortar(ctx, s, m, at) {
 // МЕЧ РАЗРАБОТЧИКА (creator 2026-12-02 «замени только мне вместо ножа на этот меч»): in the metro tenebris_1 holds the Грозовой вершитель in the right hand instead of the knife; a harmless shove as the knife, nobody else
 const isDevP = (ctx) => ctx.self.userId === "pa_9de45b835f50d39793df38dc9b01b2e4" && !ctx.self.tags?.includes?.("helper");
 function lobbySword(ctx, m, s) {
-  const want = isDevP(ctx) && inLobby(ctx) && !s.knifeOff && !s.emote && !s.tir && !s.dead;
+  const want = isDevP(ctx) && inLobby(ctx) && !s.knifeOff && !s.emote && !s.tir && !s.dead, now = ctx.now();
+  // creator 2026-12-02 «я его не доставал а он у меня в руке»: a sword spawned before a reload lost its handle and stayed in the hand; every orphan goes
+  if (now >= (m.swordScan ?? 0)) { m.swordScan = now + 1000; for (const c of ctx.self.children ?? []) { const h = ctx.getObject(c.id ?? c); if (h && h.id !== m.swordId && h.id !== m.bladeId && h.primitive?.script === "scripts/gen/blade.js" && h.attachment?.bone === "RightHand") ctx.destroy(h.id); } }
+  if (m.devAnimEnd && now >= m.devAnimEnd) { m.devAnimEnd = null; ctx.self.anim.devSword = null; }
+  { // creator 2026-12-02 «используй анимации ходьбы и атаки с этим мечом»: guard standing, the sword run moving (slowed to a walk), the pack's slashes on a press
+    const v = ctx.self.velocity ?? {}, sp = Math.hypot(v.x ?? 0, v.z ?? 0), st = want && !m.devAnimEnd ? (sp > 0.6 ? "move" : "idle") : null, spd = st === "move" ? Math.max(0.55, Math.min(1.3, sp / 4.5)) : 0;
+    if (st !== (m.devStance ?? null) || (st === "move" && Math.abs(spd - (m.devSpd ?? 0)) > 0.15)) { m.devStance = st; m.devSpd = spd;
+      ctx.self.anim.devStance = st === "move" ? { clip: "cdn/clip-run-with-sword-44cd2dcd.glb", loop: "loop", speed: spd, weight: 5, blend: "override", blendIn: 0.15 }
+        : st === "idle" ? { clip: "cdn/clip-sword-guard-upright-f0eefa32-loop.glb", loop: "loop", weight: 5, blend: "override", blendIn: 0.2 } : null; }
+  }
   if (want && m.swordId && ctx.getObject(m.swordId)) return;
-  if (!want) { if (m.swordId) { if (ctx.getObject(m.swordId)) ctx.destroy(m.swordId); m.swordId = null; } return; }
+  if (!want) { if (m.swordId) { if (ctx.getObject(m.swordId)) ctx.destroy(m.swordId); m.swordId = null; if (!s.dead && isDevP(ctx) && inLobby(ctx)) { const T = BLADE_CLIP.sheathe; ctx.self.anim.devSword = { clip: T.clip, loop: "once", time: T.from, speed: T.speed, weight: 4, blend: "override", blendIn: 0.08, mask: { from: "Spine" } }; m.devAnimEnd = now + T.ms; } } return; }
   m.swordId = ctx.spawn({ parent: ctx.self.id, attachment: { bone: "RightHand" }, feetPosition: { x: -0.04, y: 0.11, z: 0.02 }, rotation: { pitch: -90, yaw: 0, roll: 0 }, scope: "session", primitive: { kind: "scripted", script: "scripts/gen/blade.js", params: { kind: "thunder" } }, fx: BLADE_AURA.thunder ? { script: BLADE_AURA.thunder } : null });
+  { const T = BLADE_CLIP.draw; ctx.self.anim.devSword = { clip: T.clip, loop: "once", time: T.from, speed: T.speed, weight: 4, blend: "override", blendIn: 0.08, mask: { from: "Spine" } }; m.devAnimEnd = now + T.ms; m.devStance = null; ctx.self.anim.devStance = null; }
 }
 // the knife in your eye, the metro alone: blade, guard, grip; it slashes across on each swing
 function knifeView(ctx, m, now) {
