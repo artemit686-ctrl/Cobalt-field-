@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "basedOnSpecVersion": 1757,
-  "updatedAt": "2026-12-02T07:36:11.720Z",
-  "summary": "Cobalt Field is a multiplayer team shooter built around the shared Cobalt metro, shared combat maps with ephemeral solo bot counterparts, and party-instance CONFLICT ZONE raids. scripts/fps.js coordinates player combat, travel, administration and interactions; referee.js and bots.js own standard matches, while royale.js owns raid accounts, loot and events.",
+  "basedOnSpecVersion": 1774,
+  "updatedAt": "2026-12-02T08:01:27.740Z",
+  "summary": "Cobalt Field is a multiplayer team shooter built around the shared Cobalt metro, shared combat maps with ephemeral solo bot counterparts, and party-instance CONFLICT ZONE raids. scripts/fps.js coordinates combat, travel and a substantial creator/admin control plane; referee.js and bots.js own standard matches, while royale.js owns raid accounts, loot and events.",
   "scriptPaths": [],
   "places": [
     "places/lobby/ (Кобальтовая) - shared, weapon-free metro; platforms, trains, boards, benches and booths span cells/*.",
@@ -10,9 +10,9 @@
     "places/village/ + places/village-solo/ (ДЕРЕВНЯ), places/mirage/ + places/mirage-solo/ (МИРАЖ), places/train/ + places/train-solo/ (ПОЕЗД) - shared combat maps and solo bot counterparts, spanning cells/*.",
     "places/royale-hub/ - ephemeral party bunker/menu; workshop, plinth, quarters and trophy showcase span cells/*.",
     "places/royale-solo/ - party-instance CONFLICT ZONE raid; zones/*.yml define inserts, exits, radiation and raider posts.",
-    "places/cz-sever-solo/ (СЕВЕР-9), places/cz-chaes-solo/ (ЧАЭС), places/cz-gavan-solo/ and places/cz-nerpa-solo/ - party/ephemeral raid maps spanning cells/*; zones/*.yml configure raids; ЧАЭС requires 2+ live players and disables bots.",
+    "places/cz-sever-solo/ (СЕВЕР-9), places/cz-chaes-solo/ (ЧАЭС), places/cz-gavan-solo/ and places/cz-nerpa-solo/ - party/ephemeral raid maps spanning cells/*; zones/*.yml configure raids; ЧАЭС requires 2+ live players and disables bots except admin testing bypass.",
     "places/<map>/config.yaml + cells/* - place configuration and placed scenes; shared and solo arena copies are distinct places.",
-    "places/*/sim.js - referee adapters run combat ticks; train adds train-sim, lobby specializes, and ЧАЭС wraps the tick with blowout.js."
+    "places/*/sim.js - referee adapters run combat ticks; train adds train-sim, lobby specializes train boarding/route rolls and admin train/map caps, and ЧАЭС wraps the tick with blowout.js."
   ],
   "roots": [
     "world.config.yaml - lobby default entry, player/camera templates, UI theme, actions/axes and touch controls; controls.active is scripts/controls.js.",
@@ -21,7 +21,8 @@
     "places/<map>/config.yaml + cells/* - place terrain/material/spawn/atmosphere and placed scenes; place sims connect match/raid logic.",
     "scripts/fps.js - player event/update entry for combat, weapons, travel, progression, interactions, admin actions and companion ticks.",
     "scripts/ui.js + scripts/lib/royale-ui.js + ui/nametag.js - metro/combat and CONFLICT ZONE presentation, creator/admin UI, overhead tags and raid sword touch control.",
-    "scripts/gen/heli.js, pet.js, chaes.js, airdrop.js, blade.js and scorpion.js - procedural extraction, companion, raid, blade and boss geometry; scripts/flicker.js drives lobby lamp behavior."
+    "scripts/gen/heli.js, pet.js, chaes.js, airdrop.js, blade.js and scorpion.js - procedural extraction, companion, raid, blade and boss geometry; scripts/flicker.js drives lobby lamp behavior, including place blackout.",
+    "places/lobby/sim.js - lobby train lifecycle and boarding entry; trains route riders to selected arena/mode, respecting world admin closures and capacities."
   ],
   "shared": [
     "scripts/lib/data/maps.yml, modes.yml, shop.yml and combat.yml - map/mode selection, standard shop/economy and weapon/bot tuning.",
@@ -31,7 +32,7 @@
     "scripts/lib/data/cz-icons.yml - painted icon URLs keyed by accessory, supplies, items and pets; consumed by royale-ui.js and ui.js with emoji fallback.",
     "scripts/lib/data/preload.yml + preload-places.yml - lobby load-menu references and per-place destination assets; ui.js/fps.js warm assets before travel.",
     "scripts/lib/match.js - map/mode lookup, online-to-solo normalization and team/raider spawn seats shared by fps.js, bots.js, referee.js and train-sim.js.",
-    "scripts/db.js - migrate creates persistent bans, admins and admin_log tables; fps.js reads/writes cross-room moderation and admin-action records."
+    "scripts/db.js - migrate creates persistent bans, admins, admin_log and kills tables; fps.js uses these for moderation/action audit, admin kill history and weekly player-stat queries."
   ],
   "notableExports": [
     "scripts/fps.js - exports ears, kissDone, npcReply, onSpawn, onInput, update, ANN, onAnnSent, onAnnHist, annRetry.",
@@ -41,31 +42,31 @@
     "scripts/lib/royale-ui.js - exports ART, mrSplash, mrBooth, mrMenu, mrScreenFx, mrRaidHud, mrHub, mrFindBanner, mrLegendBanner, kitValue; scripts/lib/weekend.js - exports weekend, luck, span.",
     "scripts/lib/launch.js - exports LAUNCH, launchLeft, modesLocked, hms; scripts/lib/body.js - exports SPETSNAZ, HEAVY, bodyFor, CZ, isCZ, playerBody.",
     "scripts/lib/pets.js - exports PETS, petBuyable, SIZE_MIN, LEG, CLIP, petsTick; scripts/lib/boss.js - exports bossHit, isBoss, WEAK_Y.",
-    "scripts/scorpion.js - exports onSpawn, update; scripts/gen/scorpion.js - exports skeleton, geometry; scripts/gen/blade.js - exports geometry; scripts/lib/data/skins.js - exports GEAR_SKINS, SKIN_NAMES; scripts/lib/armor.js - exports hurt; scripts/lib/extras.js and scripts/lib/blowout.js expose combat/raid helpers."
+    "scripts/scorpion.js - exports onSpawn, update; scripts/gen/scorpion.js - exports skeleton, geometry; scripts/gen/blade.js - exports geometry; scripts/lib/data/skins.js - exports GEAR_SKINS, SKIN_NAMES; scripts/lib/armor.js - exports hurt; …"
   ],
   "ownership": [
-    "scripts/fps.js - player combat/weapons/ammo, movement/actions, travel/progression, downed/revive and radiation; admin UI/status, invisibility, freeze, command handoff, announcement and event dispatch state.",
-    "scripts/lib/royale.js - player.state.mr account/stock, gunSkins/wearGun, gold tickets/blade ownership/contracts; raid loadout/backpack/extraction, search/peer/join handoff, worn gear durability and raid inventory; adminGive credits selected stash items.",
-    "scripts/db.js + scripts/fps.js - persistent bans/admins and admin_log; fps.js synchronizes caller admin status, administers bans/grants and records authorized actions.",
+    "scripts/fps.js - player combat/weapons/ammo, movement/actions, travel/progression, downed/revive and radiation; player-scoped admin powers/status, command handoff and announcements; consumes shared place/world admin settings.",
+    "scripts/lib/royale.js - player.state.mr account/stock, gunSkins/wearGun, gold tickets/blade ownership/contracts; raid loadout/backpack/extraction, search/peer/join handoff, worn gear durability and raid inventory; adminGive and raid admin modifiers.",
+    "scripts/db.js + scripts/fps.js - persistent bans/admins, admin_log and kills; fps.js synchronizes caller admin status, administers bans/grants, records kills/actions and queries admin statistics.",
     "scripts/lib/blowout.js - place.state.blow schedule/phase and lightning hit positions; spawns/destroys post-blowout mr-loot anomaly entities, whose artifact contents are rolled by royale.js.",
-    "scripts/lib/body.js - canonical model identifiers and avatar choice: bots use SPETSNAZ; players use CZ outfit in hub/raid/cz-* places, creator gets HEAVY outside CZ, others and helper-tagged Savi use SPETSNAZ.",
-    "scripts/referee.js - place.state match/round phase, teams, bot seats, bomb, feed and match flow; consumes adminRound/adminEv and raid seats honor zone noBots (ЧАЭС).",
+    "scripts/lib/body.js - canonical model identifiers and avatar choice: bots use SPETSNAZ; players use CZ outfit in hub/raid/cz-* places, creator gets HEAVY outside CZ, others and helper-tagged Savi use SPETSNAZ; timed adminHeavy overrides choice.",
+    "scripts/referee.js - place.state match/round phase, teams, bot seats, bomb, feed and match flow; consumes adminRound/adminEv and raid seats honor zone noBots (ЧАЭС); handles admin pause/resume/win/restart directives.",
     "scripts/bots.js - bot tactical memory and decisions; spawns match bots using bodyFor(ctx), moves nearby raid raiders toward active place.state.rally.",
     "scripts/camera.js + scripts/humanoid-locomotion.js - camera self.state eye/recoil/zoom/lean and player body movement/facing/animation/crouch/prone pose; fps.js sets tpv."
   ],
   "flows": [
     "world.config.yaml defaultPlace lobby + templates/player.js → fps.js onSpawn/update: metro arrival and player routing; first update reads player.state.travelAt to avoid misrouting a recent game-routed crossing.",
     "world.config.yaml actions/axes + controls.active scripts/controls.js → player scripts and scripts/ui.js → fps.js onInput: movement, combat, touch, menus and contextual actions; controls.js returns menu action for royale-hub.",
-    "places/lobby/sim.js reads maps.yml/modes.yml and boards riders; place.state.trains/board → fps.js/UI route riders to solo/shared arenas; UI board actions write player.state.sel.",
-    "scripts/ui.js lobby renderer → ashenAd(player) checks feetPosition/position within 4.5m of (6,0), then its button calls openLink for t.me/ASHEN_FIELD; lobby cells/x0z0.scene places the matching board at x6.",
+    "places/lobby/sim.js reads maps.yml/modes.yml and boards riders; place.state.trains/board → fps.js/UI route riders to solo/shared arenas; UI board actions write player.state.sel. Lobby UI ashenAd checks distance from (6,0) and opens t.me/ASHEN_FIELD; lobby cells/x0z0.scene places its board at x6.",
     "Touch move axes → scripts/player.js: sustained full-forward input latches session autorun and player.state.autoArm/autoRun; badge action or renewed stick/aim/fire/crouch/prone cancels it.",
     "Lobby booth proximity → fps.js sets player.state.nearMR; UI renders mrBooth and sends hub op → fps.js mrInput → royale.js crosses party to royale-hub.",
     "royale-hub UI actions → fps.js onInput → royale.js: market, loadout, squad, zone, contract claim, gold event and blade selection mutate player.state.mr/UI state; royale-ui.js kitValue prices selected guns/gear/accessories/supplies.",
     "mr.wearGun → fps.js: selected gun variant dresses raid first-/third-person weapon; ROYALE.gunStats alters raid stats and carried-gun weight; outside raids variants do not alter weapon stats.",
     "Fresh entrant in an empty raid copy → royale.js resets loot, plans airdrop and may spawn scripts/gen/scorpion.js with scripts/scorpion.js behavior; boss state feeds royale-ui event/health display.",
     "ЧАЭС sim tick → scripts/lib/blowout.js schedules place.state.blow, hit points, siren/voice/lightning/all-clear; scripts/ui.js calls royale-ui.js mrScreenFx for fixed radiation/ВЫБРОС tints separately from movable raid HUD.",
-    "Admin panel scripts/ui.js → fps.js adminInput: creator/admin actions write player/place/world state; fps.js sends adminCmd to target-local update and routes adminRound/adminEv to referee.js; royale.js adminGive/adminEventAt applies stash grants and map events.",
-    "fps.js custom announcement → Spawn chat:send (moderated) → onAnnSent writes world.state.adminAnn; each player's update fetches chat:history into session.ann and scripts/ui.js annBanner shows the escaped line to all for 8s; preset announcements also use world.state.adminAnn."
+    "Admin panel scripts/ui.js → fps.js adminInput: permission-gated creator/admin commands write player/place/world state; fps.js dispatches adminCmd to target update and adminRound/adminEv to referee.js, while royale.js consumes admin raid/loot/zone settings.",
+    "Admin settings → consumers: world.state.adminClosed/adminCap shape lobby route rolls, boarding and royale zone access; place.state adminRound/adminOnly/adminSpawn/adminSky/adminGrav/adminExitsShut are read by referee/fps/player/royale; adminUndo in caller state snapshots/restores selected place/world keys.",
+    "fps.js kill and weekly-stat activity → SQL kills/week tables via scripts/db.js migration; UI admin kill/stat tabs query those records. Kill at a place bounty target → fps.js grants shooter reward and publishes world.state.adminBountyDone; ui/nametag.js reads place.state.bounty to mark target."
   ],
   "behaviorFamilies": [
     "scripts/lib/anims.js + scripts/humanoid-locomotion.js - authored idle, directional walk/run, sprint, crouch-walk, turn-step and prone/crawl clips; locomotion selects by speed, direction, pose, turn and model hip offset.",
@@ -75,23 +76,23 @@
     "scripts/fps.js - Basic Shooter Pack/SP2 combat plus Pack 3 clips drive fighter stance; CZ aim distributes look pitch through spine/neck with crouch/prone, hurt and fire overlays.",
     "scripts/fps.js + scripts/bots.js - Pack 3 prone crawl/reload and pistol idle/run/back/strafe/jump; pistol fighters use pistol locomotion; rifle calm rest begins after 5 seconds still and not aiming/scoped or firing.",
     "scripts/fps.js + scripts/lib/hold.js - weapon-id family maps standard and CONFLICT ZONE guns to first-person rigs, third-person placements and skins; MK14 uses SVD frame/pose; hold.js supplies per-gun TPV and blade stance.",
-    "scripts/fps.js + scripts/gen/blade.js + scripts/ui.js - owned blades mount at hip/in hand; creator-only lobby Thunder blade has draw/slash/guard/run behavior; admin weather applies place-wide time/rain with local particle/audio effect."
+    "Admin UI controls → place/world/player state consumers across fps.js, player.js, referee.js, royale.js, places/lobby/sim.js and scripts/flicker.js; repeated effects include sky/rain/fog/moon, train controls, round restrictions, boosts and raid event/loot overrides."
   ],
   "probableOrphans": [
     "scripts/twin-demo.js - no template, place config, sim or placed entity reference found; demo callbacks are not connected in the tree.",
     "scripts/gen/rifle.js - procedural third-person rifle geometry has no active caller; player/bot children use authored weapon models.",
-    "world.assets/1a/~2fcdn~2fvalue.e479adcb9865259209476cb3c7c312b434ab4dd1df9e57ddb5e522f4ec9c1cac.glb.yaml and world.assets/d7/~2fcdn~2fvalue.a76957ab393c906d326da7e68a7d8a36c7f04712603d40e97fe063299a9f06d8.glb.yaml - uploaded Savi fox bodies are not referenced by active scripts or scenes.",
+    "world.assets/1a/~2fcdn~2fvalue.e479adcb9865259209476cb3c7c312b434ab4dd1df9e57ddb5e522f4ec9c1cac.glb.yaml and world.assets/d7/~2fcdn~2fvalue.a76957ab393c906d326da7e68a7d8a36c7f04712603d40e97fe063299a9f06d8.glb.yaml - uploaded Savi fox bodies have no active placement/caller.",
     "world.assets/ab/~2fcdn~2fvalue.a3c8154a21af8d7d4b7134c25df7a8d69b782dd7abff562d51899f9cf146cbe9.mp4.yaml (twin8) - uploaded video with no code or place reference found.",
-    "world.assets/02/~2fcdn~2fvalue.915728f74484a9890b19cba375ea5934af7afd6828799f67db943c8811e47e1b.jpg.yaml (cd-still) and world.assets/41/~2fcdn~2fvalue.c123da0463117bc6d9266cbf563453dec9f7b378a32f3764f088ebc2e5897ce4.mp4.yaml (countdown) - unused media uploads.",
+    "world.assets/02/~2fcdn~2fvalue.915728f74484a9890b19cba375ea5934af7afd6828799f67db943c8811e47e1b.jpg.yaml (cd-still) and world.assets/41/~2fcdn~2fvalue.c123da0463117bc6d9266cbf563453dec9f7b378a32f3764f088ebc2e5897ce4.mp4.yaml (countdown) - media uploads have no active code/place reference found.",
     "world.assets/94/~2fcdn~2fclip-sword-idle-stance-9afd9637-loop.glb.yaml and world.assets/c7/~2fcdn~2fclip-sword-guard-stance-f08f30bb-loop.glb.yaml - sword idle/previous guard clips are not the upright guard clip selected by fps.js."
   ],
   "migrationNotes": [
-    "scripts/lib/body.js bodyFor(ctx) returns SPETSNAZ for bots; playerBody prioritizes CZ outfit in hub/raid/cz-* places, then gives HEAVY only to creator userId pa_9de45b835f50d39793df38dc9b01b2e4 outside CZ; helper-tagged Savi remains SPETSNAZ.",
-    "CONFLICT ZONE identifiers must agree across maps.yml id, Royale ZONES key/map, and zones/<zone>.yml place; ЧАЭС mpOnly requires 2+ live players and noBots suppresses raid bot seats; blowout timing is seconds in data/blowout.yml.",
+    "scripts/lib/body.js bodyFor(ctx) returns SPETSNAZ for bots; playerBody prioritizes timed adminHeavy, then CZ outfit in hub/raid/cz-* places, then HEAVY only for creator userId pa_9de45b835f50d39793df38dc9b01b2e4 outside CZ; helper-tagged Savi remains SPETSNAZ.",
+    "CONFLICT ZONE identifiers must agree across maps.yml id, Royale ZONES key/map, and zones/<zone>.yml place; ЧАЭС mpOnly requires 2+ live players and noBots suppresses raid bot seats, except admin solo testing; blowout timing is seconds in data/blowout.yml.",
     "scripts/lib/launch.js uses fixed Date.UTC(2026, 11, 2, 0, 0, 0) plus five hours; modesLocked exempts exact player.userId only and gates standard mode selection, hub crossing and goRaid. Countdown display uses Date.now().",
     "Raid inventory mr.acc is distinct from mounted mr.kit.acc; stacked accessories sum capacity/armor bonuses and carried accessories return to stash on exit; radImmune suppresses radiation damage. Worn durability travels as raid.kit.dur → player state.",
     "Admin authority is creator userId pa_9de45b835f50d39793df38dc9b01b2e4 or SQL-backed admins.user_id; only creator grants/revokes, bans cannot target creator/admin; admin gifts use target-local adminCmd, not the public mrGift ear.",
-    "Admin announcement world.state.adminAnn stores author/time or preset index, not custom text; custom text is recovered from Spawn chat history into each session before annBanner can display it. Admin sky/round/event state is place-scoped and referee consumes pending round/map events."
+    "Admin place/world state is shared across local consumers, while adminUndo belongs to the issuing player's state and only snapshots listed keys (last ten); the SQL week table is one player/week with additive kills and wins, flushed by fps.js at most every 20 seconds."
   ],
-  "basedOnManifest": "1177003c8e5dde3789fb87d0042850774c3a206046291162ced8b615012f4aea"
+  "basedOnManifest": "3fb2ad3a0e9e585e02a53fb5941f77b962eb24d58fdc1b02b9cc6e2f82df665f"
 }
