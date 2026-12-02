@@ -486,6 +486,7 @@ const FIT = `<style>#cf-fit{position:fixed;inset:0;pointer-events:none}
 @media (max-height:300px){#cf-fit{zoom:.56}}
 @media (max-width:560px) and (orientation:portrait){#cf-fit{zoom:.78}}
 @media (max-width:400px) and (orientation:portrait){#cf-fit{zoom:.7}}
+@media (max-width:820px) and (orientation:portrait){#cf-fit{right:calc(var(--spawn-chrome-reservation-right-inset, 50px) + 4px)}}
 @media (min-width:1700px) and (min-height:850px){#cf-fit{zoom:1.2}}
 @media (min-width:2300px) and (min-height:1200px){#cf-fit{zoom:1.5}}
 @media (min-width:3200px) and (min-height:1700px){#cf-fit{zoom:2}}
