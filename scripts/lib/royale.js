@@ -201,7 +201,7 @@ function goRaid(ctx, mr, h, ins = null, mm = null) { // mm: { place, followers }
   s.mr = mr;
   const mp = squad(ctx).length > 1 || !!mm; // с отрядом живых игроков рейд мультиплеерный: смерть забирает всё
   const zk = zoneOk(ctx, s.mrZone, mm) ? s.mrZone : "blockade", Z = zoneOf(zk);
-  s.raid = { at: null, kit, sup, slots: (kit.bag ? R.bag[kit.bag].cap : R.pockets) + accPlus(kit, "slots"), bag: [], open: null, lent, mp, zone: zk, ins: ins ?? Math.floor(ctx.random() * Z.inserts.length), mm: mm?.followers?.length ? mm.followers : null }; // the squad lands together at one point
+  s.raid = { at: null, kit, sup, slots: Math.max(s.bagBoost ?? 0, (kit.bag ? R.bag[kit.bag].cap : R.pockets) + accPlus(kit, "slots")), bag: [], /* АДМИН-РЮКЗАК (creator 2026-12-02 «10000 места в рюкзаке»): player.state.bagBoost floors the raid capacity */ open: null, lent, mp, zone: zk, ins: ins ?? Math.floor(ctx.random() * Z.inserts.length), mm: mm?.followers?.length ? mm.followers : null }; // the squad lands together at one point
   s.mrMenu = null; s.emote = null; ctx.self.anim.emote = null;
   s.pick = { map: Z.map, mode: "royale", online: false, at: ctx.now() };
   s.menu = false; s.use = false; s.team = null;
@@ -304,7 +304,7 @@ export function mrRaidInput(ctx, d, h) {
       rd.kit = { ...rd.kit, [t.g]: t.lvl };
       if (t.g === "armor") s.mrArmor = { lvl: t.lvl, dur: R.armor[t.lvl].dur };
       if (t.g === "helmet") s.mrHelmet = { lvl: t.lvl, dur: R.helmet[t.lvl].dur };
-      if (t.g === "bag") rd.slots = R.bag[t.lvl].cap + accPlus(rd.kit, "slots");
+      if (t.g === "bag") rd.slots = Math.max(s.bagBoost ?? 0, R.bag[t.lvl].cap + accPlus(rd.kit, "slots"));
       o.state.items = items; if (o.state.kind === "drop" && !items.length) { rd.open = null; ctx.destroy(o.id); } s.raid = rd; me(ctx, SND.wear, 0.7); return;
     }
     if (op === "wear" && t.g === "gun") { // В РУКИ: a free second slot takes it; else the gun in your hands goes into the box
