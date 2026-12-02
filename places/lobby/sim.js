@@ -51,7 +51,8 @@ function run(ctx, T, now) {
     st[T.id] = { ...t, phase: "stand", until: now + STAND * 1000 };
   } else if (t.phase === "stand") {
     // ПОСАДКА: whoever stands at this train's doors when they close rides it into the fight (creator's ok, 2026-11-29)
-    const sz = Math.sign(T.z), riders = (ctx.place.players ?? []).filter((p) => { const f = p.feetPosition; return f && Math.abs(f.x) < 27 && f.z * sz > 3.6 && f.z * sz < 6.2; }).map((p) => p.id);
+    const sz = Math.sign(T.z); const riders = (ctx.place.players ?? []).filter((p) => { const f = p.feetPosition; return f && Math.abs(f.x) < 27 && f.z * sz > 3.6 && f.z * sz < 6.2; }).map((p) => p.id);
+    { const cap = ctx.world.state?.adminCap?.[t.map ?? T.map]; if (cap && riders.length > cap) riders.length = cap; } // ЛИМИТ ИГРОКОВ (admin): the first ones at the doors ride
     if (riders.length) ctx.place.state.board = { id: T.id, map: t.map ?? T.map, mode: t.mode ?? "tdm3", at: now, riders, online: riders.length > 1 };
     ctx.emit("playSound", { clip: SND.chime, position: at, volume: 0.8, maxDistance: 60 });
     ctx.emit("playSound", { clip: SND.depart, position: at, volume: 0.9, maxDistance: 80 });
