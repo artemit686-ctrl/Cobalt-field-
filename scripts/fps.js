@@ -432,7 +432,7 @@ function lobbySword(ctx, m, s) {
       ctx.self.anim.devStance = st === "move" ? { clip: "cdn/clip-run-with-sword-44cd2dcd.glb", loop: "loop", speed: spd, weight: 5, blend: "override", blendIn: 0.15 }
         : st === "idle" ? { clip: "cdn/clip-sword-guard-upright-f0eefa32-loop.glb", loop: "loop", weight: 5, blend: "override", blendIn: 0.2 } : null; }
   }
-  if (want && m.swordId && ctx.getObject(m.swordId)) return;
+  if (want && m.swordId && ctx.getObject(m.swordId)) { if (m.swordRot !== HAND_BLADE.rot.pitch) { const sw = ctx.getObject(m.swordId); sw.rotation = HAND_BLADE.rot; m.swordRot = HAND_BLADE.rot.pitch; } return; } // a sword already in the hand takes the new grip too
   if (!want) { if (m.swordId) { if (ctx.getObject(m.swordId)) ctx.destroy(m.swordId); m.swordId = null; if (!s.dead && isDevP(ctx) && inLobby(ctx)) { const T = BLADE_CLIP.sheathe; ctx.self.anim.devSword = { clip: T.clip, loop: "once", time: T.from, speed: T.speed, weight: 4, blend: "override", blendIn: 0.08, mask: { from: "Spine" } }; m.devAnimEnd = now + T.ms; } } return; }
   m.swordId = ctx.spawn({ parent: ctx.self.id, attachment: { bone: "RightHand" }, feetPosition: HAND_BLADE.at, rotation: HAND_BLADE.rot, scope: "session", primitive: { kind: "scripted", script: "scripts/gen/blade.js", params: { kind: "thunder" } }, fx: BLADE_AURA.thunder ? { script: BLADE_AURA.thunder } : null });
   { const T = BLADE_CLIP.draw; ctx.self.anim.devSword = { clip: T.clip, loop: "once", time: T.from, speed: T.speed, weight: 4, blend: "override", blendIn: 0.08, mask: { from: "Spine" } }; m.devAnimEnd = now + T.ms; m.devStance = null; ctx.self.anim.devStance = null; }
