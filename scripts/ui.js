@@ -424,7 +424,7 @@ function adminPanel(ctx, player) {
   const s = player.state ?? {};
   if (s.banned && player.userId !== ADMIN) return `<div style="position:fixed;inset:0;z-index:99;display:flex;align-items:center;justify-content:center;background:#0b0806f2;pointer-events:auto"><div style="text-align:center;color:#f3ead8;font-weight:800"><div style="font-size:26px;color:#ff5a4a;letter-spacing:2px">ВЫ ЗАБЛОКИРОВАНЫ</div><div style="font-size:13px;opacity:.75;margin-top:8px">создатель игры закрыл вам доступ</div></div></div>`;
   const owner = player.userId === ADMIN; if (!owner && !s.isAdmin) return ""; // the creator, and whoever the creator made an admin
-  const btn = `<button onclick="sendAction('admin',{open:${!s.adminOpen}})" style="pointer-events:auto;touch-action:manipulation;position:absolute;top:86px;left:50%;transform:translateX(-50%);z-index:60;background:#1a160fcc;border:1px solid #ff5a4a88" class="cf-adm" style=";color:${s.adminOpen ? "#ff8a7a" : "#f3ead8"};font-size:11px;font-weight:800;padding:6px 10px;font-family:inherit;letter-spacing:1px">АДМИН</button>`;
+  const btn = `<button class="cf-adm" onclick="sendAction('admin',{open:${!s.adminOpen}})" style="pointer-events:auto;touch-action:manipulation;position:absolute;top:86px;left:50%;transform:translateX(-50%);z-index:60;background:#1a160fcc;border:1px solid #ff5a4a88;color:${s.adminOpen ? "#ff8a7a" : "#f3ead8"};font-size:11px;font-weight:800;padding:6px 10px;font-family:inherit;letter-spacing:1px">АДМИН</button>`;
   if (!s.adminOpen) return btn;
   const bans = s.adminBans ?? [], banned = new Set(bans.map((b) => b.u));
   const ps = (ctx.world.players ?? []).filter((p) => p.userId && p.userId !== player.userId && !(p.tags ?? []).includes?.("helper"));
@@ -486,7 +486,7 @@ const FIT = `<style>#cf-fit{position:fixed;inset:0;pointer-events:none;contain:l
 @media (max-height:300px){#cf-fit{zoom:.56}}
 @media (max-width:560px) and (orientation:portrait){#cf-fit{zoom:.78}}
 @media (max-width:400px) and (orientation:portrait){#cf-fit{zoom:.7}}
-@media (max-width:820px) and (orientation:portrait){#cf-fit{right:calc(var(--spawn-chrome-reservation-right-inset, 50px) + 4px)}}
+@media (max-width:820px) and (orientation:portrait){#cf-fit{right:calc((var(--spawn-chrome-reservation-right-inset, 50px) + 6px) * 1.45)}}
 @media (min-width:1700px) and (min-height:850px){#cf-fit{zoom:1.2}}
 @media (min-width:2300px) and (min-height:1200px){#cf-fit{zoom:1.5}}
 @media (min-width:3200px) and (min-height:1700px){#cf-fit{zoom:2}}
@@ -572,7 +572,7 @@ function renderHud(ctx, player) {
       } else if (s.nearTir) h += `<button onpointerdown="padDown(event,'tir')" onpointerup="padUp(event,'tir')" onpointercancel="padUp(event,'tir')" style="pointer-events:auto;touch-action:none;position:absolute;left:50%;top:66%;transform:translateX(-50%);background:#0d1a3aee;border:2px solid #c8a24a;color:#ffd27a;font-family:inherit;font-weight:900;font-size:15px;padding:10px 18px;border-radius:10px">🎯 ТИР · 30 СЕКУНД${s.tirLast ? ` · прошлый ${s.tirLast.n}` : ""}${s.tirBest ? ` · твой рекорд ${s.tirBest}` : ""}</button>`;
     }
     if (s.nearBench && !s.nearFox) h += `<button onpointerdown="padDown(event,'bench')" onpointerup="padUp(event,'bench')" onpointercancel="padUp(event,'bench')" style="pointer-events:auto;touch-action:none;position:absolute;left:50%;top:66%;transform:translateX(-50%);background:oklch(0.35 0.06 60 / 0.88);border:2px solid oklch(0.75 0.1 70);border-radius:22px;color:#fff;font-size:15px;font-weight:800;letter-spacing:1px;padding:10px 22px;font-family:inherit">🪑 СЕСТЬ</button>`;
-    if (s.nearFox) h += `<button onpointerdown="padDown(event,'pet')" onpointerup="padUp(event,'pet')" onpointercancel="padUp(event,'pet')" style="pointer-events:auto;touch-action:none;position:absolute;left:50%;top:66%;transform:translateX(-50%);background:oklch(0.62 0.16 350 / 0.85)" class="cf-pet;border:2px solid #ffd6e6;border-radius:22px;color:#fff;font-size:15px;font-weight:800;padding:10px 22px;font-family:inherit">🦊 ПОГЛАДИТЬ ЛИСИЧКУ</button>`;
+    if (s.nearFox) h += `<button class="cf-pet" onpointerdown="padDown(event,'pet')" onpointerup="padUp(event,'pet')" onpointercancel="padUp(event,'pet')" style="pointer-events:auto;touch-action:none;position:absolute;left:50%;top:66%;transform:translateX(-50%);background:oklch(0.62 0.16 350 / 0.85);border:2px solid #ffd6e6;border-radius:22px;color:#fff;font-size:15px;font-weight:800;padding:10px 22px;font-family:inherit">🦊 ПОГЛАДИТЬ ЛИСИЧКУ</button>`;
     h += npcPanel(s);
     h += mrBooth(s); // CONFLICT ZONE: the window's button
     if (!s.hideFps) h += fpsPanel(ctx, "top:196px;right:56px");
@@ -726,7 +726,7 @@ function renderHud(ctx, player) {
   if (!(s.shop && bombMode && (P.buyUntil ?? 0) > now)) h += touchPad(s, bombMode); // the shop has the screen while it is open
   // the fox is near: one pink button to pat her (F on a keyboard)
   if (s.nearBench && !s.nearFox) h += `<button onpointerdown="padDown(event,'bench')" onpointerup="padUp(event,'bench')" onpointercancel="padUp(event,'bench')" style="pointer-events:auto;touch-action:none;position:absolute;left:50%;top:66%;transform:translateX(-50%);background:oklch(0.35 0.06 60 / 0.88);border:2px solid oklch(0.75 0.1 70);border-radius:22px;color:#fff;font-size:15px;font-weight:800;letter-spacing:1px;padding:10px 22px;font-family:inherit">🪑 СЕСТЬ</button>`;
-  if (s.nearFox) h += `<button onpointerdown="padDown(event,'pet')" onpointerup="padUp(event,'pet')" onpointercancel="padUp(event,'pet')" style="pointer-events:auto;touch-action:none;position:absolute;left:50%;top:66%;transform:translateX(-50%);background:oklch(0.62 0.16 350 / 0.85)" class="cf-pet;border:2px solid #ffd6e6;border-radius:22px;color:#fff;font-size:15px;font-weight:800;letter-spacing:1px;padding:10px 18px;font-family:inherit">🦊 ПОГЛАДИТЬ ЛИСИЧКУ</button>`;
+  if (s.nearFox) h += `<button class="cf-pet" onpointerdown="padDown(event,'pet')" onpointerup="padUp(event,'pet')" onpointercancel="padUp(event,'pet')" style="pointer-events:auto;touch-action:none;position:absolute;left:50%;top:66%;transform:translateX(-50%);background:oklch(0.62 0.16 350 / 0.85);border:2px solid #ffd6e6;border-radius:22px;color:#fff;font-size:15px;font-weight:800;letter-spacing:1px;padding:10px 18px;font-family:inherit">🦊 ПОГЛАДИТЬ ЛИСИЧКУ</button>`;
   // ВХ (console wh): over each foe, seen through walls, his health bar and the gun in his hands
   if (s.wh && s.whFoes?.length && !s.dead && ctx.worldToScreen) {
     const WN3 = { m4: "M4A4", ak74: "АК-74М", mp5: "MP5", saiga: "САЙГА-12", pm: "ПМ", glock: "GLOCK 17", sniper: "СНАЙПЕРКА", pkm: "ПКМ", obrez: "ОБРЕЗ", ksvk: "АВП", knife: "НОЖ", mortar: "МИНОМЁТ" };
