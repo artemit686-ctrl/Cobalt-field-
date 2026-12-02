@@ -1086,6 +1086,17 @@ function loadBans(ctx) { ctx.sql`SELECT user_id, name FROM bans ORDER BY at DESC
 function loadAdmins(ctx) { ctx.sql`SELECT user_id, name FROM admins ORDER BY at DESC LIMIT 50`.then((r) => { ctx.self.state.adminList = (r?.rows ?? []).map((b) => ({ u: b.user_id, n: b.name })); }).catch(() => {}); }
 // ОБЪЯВЛЕНИЯ (creator 2026-12-02 «делай всё»): her pick of set lines, so the banner only ever says the game's words
 export const ANN = ["ОБНОВЛЕНИЕ ЧЕРЕЗ 5 МИНУТ", "РЕСТАРТ СЕРВЕРА ЧЕРЕЗ 1 МИНУТУ", "ИВЕНТ: ВСЕ В CONFLICT ZONE", "ВСЕ В МЕТРО", "ДВОЙНОЙ ЛУТ ВКЛЮЧЁН", "СОЗДАТЕЛЬ НА СЕРВЕРЕ"];
+const ANN_PRE = "ОБЪЯВЛЕНИЕ: ";
+export function onAnnSent(ctx, r, p) {
+  const s = ctx.self.state; if (!r?.ok) { s.adminMsg = { t: "чат не пропустил: " + (r?.error?.message ?? "ошибка"), at: Date.now() }; return; }
+  ctx.world.state.adminAnn = { custom: true, by: ctx.self.userId ?? uidOf(ctx), at: Date.now() }; logA(ctx, "своё объявление: " + (p?.t ?? "")); s.adminMsg = { t: "объявление ушло всем", at: Date.now() };
+}
+export function onAnnHist(ctx, r, p) { // every machine reads the admin's line back out of Spawn's chat
+  const lines = (r?.ok ? r.data?.lines : null) ?? [], hit = lines.filter((l) => l?.by?.userId === p.by && String(l.text ?? "").startsWith(ANN_PRE)).pop();
+  if (hit) ctx.session.ann = { at: p.at, t: String(hit.text).slice(ANN_PRE.length) };
+  else if ((p.n ?? 0) < 2) ctx.after(1, "annRetry", { ...p, n: (p.n ?? 0) + 1 });
+}
+export function annRetry(ctx, p) { ctx.job("chat:history", { scope: "say" }, "onAnnHist", p); }
 // ЖУРНАЛ: every admin act, kept across rooms; only the creator and admins can write it
 function logA(ctx, act, target) { const by = ctx.self.displayName ?? (ctx.world.players ?? []).find((p) => p.id === ctx.self.id)?.displayName ?? "админ"; ctx.sql`INSERT INTO admin_log (at, by_name, act, target) SELECT ${new Date().toISOString()}, ${by}, ${act}, ${target ?? null} WHERE (@caller = 'pa_9de45b835f50d39793df38dc9b01b2e4' OR EXISTS (SELECT 1 FROM admins WHERE user_id = @caller))`.then(() => { if (ctx.self.state.adminOpen) loadLog(ctx); }).catch(() => {}); }
 function loadLog(ctx) { ctx.sql`SELECT at, by_name, act, target FROM admin_log ORDER BY id DESC LIMIT 25`.then((r) => { ctx.self.state.adminLog = (r?.rows ?? []).map((x) => ({ at: x.at, b: x.by_name, a: x.act, t: x.target })); }).catch(() => {}); }
@@ -1127,6 +1138,10 @@ function adminInput(ctx, d) {
   }
   if (d.freeze) { const r = tgt(d.freeze.u); if (!r || r.userId === OWNER) return; r.state.adminFrozen = !!d.freeze.on; logA(ctx, d.freeze.on ? "заморозил" : "разморозил", nm(r)); return say((d.freeze.on ? "заморожен: " : "разморожен: ") + nm(r)); } // ЗАМОРОЗИТЬ
   if (d.kick) { const r = tgt(d.kick); if (!r || r.userId === OWNER) return; r.state.adminCmd = { k: "kick", at: Date.now() }; logA(ctx, "выкинул в метро", nm(r)); return say(nm(r) + " летит в метро"); } // В МЕТРО
+  if (d.annText != null) { // СВОЁ ОБЪЯВЛЕНИЕ: the words go through Spawn's chat (moderated, kept under the writer); the banner shows that chat line
+    const txt = String(d.annText).replace(/\s+/g, " ").trim().slice(0, 120); if (!txt) return say("впиши текст");
+    ctx.job("chat:send", { text: ANN_PRE + txt, scope: "say" }, "onAnnSent", { t: txt }); return say("отправляю…");
+  }
   if (d.ann != null) { const i = +d.ann; if (!ANN[i]) return; ctx.world.state.adminAnn = { i, at: Date.now() }; logA(ctx, "объявление: " + ANN[i]); return say("объявление ушло всем"); } // ОБЪЯВЛЕНИЕ: set lines, everyone in the room
   if (d.sky) { const cur = ctx.place.state.adminSky ?? {}; const nx = { ...cur }; if ("hour" in d.sky) nx.hour = d.sky.hour; if ("rain" in d.sky) nx.rain = !!d.sky.rain; ctx.place.state.adminSky = nx; logA(ctx, "погода: " + (nx.hour ?? "своё") + (nx.rain ? ", дождь" : "")); return say("погода на этой карте сменилась"); } // ПОГОДА
   if (d.round) { if (inLobby(ctx) || isHub(ctx) || isRaid(ctx)) return say("только в бою"); ctx.place.state.adminRound = { k: d.round === "restart" ? "restart" : "end", at: Date.now() }; logA(ctx, d.round === "restart" ? "рестарт матча" : "конец раунда"); return say(d.round === "restart" ? "матч начинается заново" : "раунд закончен"); } // РАУНД
@@ -1699,6 +1714,7 @@ export function update(ctx, dt) {
       else { s.travelAt = ctx.now(); s.summonTo = { x: sm.x, y: sm.y, z: sm.z, place: sm.place }; ctx.cross(ctx.self, "+" + sm.place); }
     }
   }
+  { const a = ctx.world.state?.adminAnn; if (a?.custom && a.at !== m.annSeen && Date.now() - a.at < 8000) { m.annSeen = a.at; ctx.job("chat:history", { scope: "say" }, "onAnnHist", { by: a.by, at: a.at }); } } // СВОЁ ОБЪЯВЛЕНИЕ
   if (s.adminCmd) { const c = s.adminCmd; s.adminCmd = null; if (Date.now() - (c.at ?? 0) < 60000) adminApply(ctx, c); } // АДМИН: a press aimed at this player
   { const inv = !!s.adminInvis && (uidOf(ctx) === OWNER || s.isAdmin); if ((ctx.self.visible !== false) === inv) ctx.self.visible = !inv; } // НЕВИДИМКА: the whole body and all it wears
   skyApply(ctx, m);
