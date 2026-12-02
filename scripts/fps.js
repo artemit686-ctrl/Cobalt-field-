@@ -311,7 +311,7 @@ function bladeHold(ctx, m, s) {
 const BELT = { x: -0.17, y: 0.02, z: 0.03, pitch: 155, yaw: 0, roll: 8 }; // creator 2026-12-02 «меч должен быть с левого боку»: x mirrored to the left hip // her pick: Hips bone frame, blade down and back along the thigh
 function beltBlade(ctx, m, s) {
   const k = (isRaid(ctx) || isHub(ctx)) && !s.dead && !m.bladeK && ROYALE.blades?.[s.mr?.blade] ? s.mr.blade : null;
-  if (ctx.now() >= (m.beltScan ?? 0)) { m.beltScan = ctx.now() + 2000; for (const c of ctx.self.children ?? []) { const h = ctx.getObject(c.id ?? c); if (h && h.id !== m.swordId && h.id !== m.devBeltId && h.id !== m.beltId && h.primitive?.script === "scripts/gen/blade.js" && h.attachment?.bone === "Hips") ctx.destroy(h.id); } } // creator 2026-12-02 «убери торчащий меч»: a hip blade left from the bunker never rides into the metro; creator 2026-12-02 «на мне висит два меча»: a hip blade orphaned by a reload is swept while the worn one stays too
+  if (ctx.now() >= (m.beltScan ?? 0)) { m.beltScan = ctx.now() + 2000; for (const c of ctx.self.children ?? []) { const h = ctx.getObject(c.id ?? c); if (h && h.id !== m.swordId && (h.id !== m.devBeltId || !inLobby(ctx)) && h.id !== m.beltId && h.primitive?.script === "scripts/gen/blade.js" && h.attachment?.bone === "Hips") ctx.destroy(h.id); } } // creator 2026-12-02 «убери торчащий меч»: a hip blade left from the bunker never rides into the metro; creator 2026-12-02 «на мне висит два меча»: a hip blade orphaned by a reload is swept while the worn one stays too
   if (k === (m.beltK ?? null) && (!k || (m.beltId && ctx.getObject(m.beltId)))) return;
   if (m.beltId && ctx.getObject(m.beltId)) ctx.destroy(m.beltId);
   m.beltId = null; m.beltK = k; if (!k) return;
