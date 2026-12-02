@@ -18,6 +18,17 @@ duty-woman:
   scale: {x: 0.9654621, y: 0.9901419, z: 0.9654621}
   state: {homeYaw: -90, name: "Арина"}
   tags: [npc, duty]
+gate-new-planet:
+  behavior: scripts/gate.js
+  children: [{id: frame, material: {color: oklch(0.32 0.02 230), metalness: 0.7, roughness: 0.45}, physics: static, primitive: {depth: 0.35, height: 2.55, kind: archway, thickness: 0.25, width: 1.9}}, {feetPosition: {x: 0, y: 1.2, z: -0.4}, id: glow, light: {color: "#7fd8ff", distance: 4, intensity: 1.5, kind: point}}]
+  feetPosition: {x: -34.9, y: 0.02, z: 2.7}
+  id: gate-new-planet
+  material: {kind: scripted, script: engine/portal-starfield, view: {link: "@tenebris_1/game-4", sound: 1, spill: 2}}
+  physics: {body: static, trigger: true}
+  primitive: {depth: 0.2, height: 2.3, kind: arch, width: 1.4}
+  rotation: 0
+  state: {link: "@tenebris_1/game-4"}
+  tags: [portal]
 lobby-0:
   feetPosition: {x: 0, y: -1.2, z: 0}
   id: lobby-0
