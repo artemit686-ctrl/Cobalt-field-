@@ -220,7 +220,7 @@ function roll(ctx, kind) { // a container's contents, rolled once
     return out0; }
   const T = /-solo$/.test(RAID_PLACE) || String(ctx.place.mintedFrom ?? ctx.place.id ?? "").endsWith("-solo") ? R.containersSolo ?? R.containers : R.containers; // solo raid: poor pickings
   const C = T[kind] ?? T.crate, out = [];
-  const L = luck(); // ВЫХОДНЫЕ УДАЧИ: ×2 on every rare roll below
+  const AB = ctx.world.state?.adminBoost, L = luck() * (AB?.loot && Date.now() < (AB.until ?? 0) ? 2 : 1); // ВЫХОДНЫЕ УДАЧИ: ×2 on every rare roll below; АДМИН: двойной лут
   const byTier = [1, 2, 3, 4].map((t) => Object.keys(R.items).filter((k) => R.items[k].tier === t && (!C.meds || t > 1 || k === "meds" || k === "canned")));
   for (let i = 0; i < C.rolls; i++) {
     let r = ctx.random(), t = 0; for (; t < 3 && r > C.tiers[t]; t++) r -= C.tiers[t]; if (L > 1 && t < 3 && ctx.random() < (C.tiers[3] ?? 0) * (L - 1)) t = 3;

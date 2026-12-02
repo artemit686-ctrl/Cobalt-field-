@@ -739,7 +739,8 @@ const BUY_SND = "cdn/moodboard-realistic-gritty/sfx-gun-shop-purchase-cash-click
 const NADES = ["he", "flash", "smoke", "molly"];
 function freshKit(s) { s.owned = [SHOP.pistol[s.team] ?? "pm"]; s.armor = 0; s.helmet = false; s.kit = false; s.att = {}; s.nades = {}; s.nadeSel = null; }
 function gainXp(ctx, n, why) { // ЗВАНИЯ: experience, and the rank-up moment when it crosses a line
-  const s = ctx.self.state, before = rankOf(s.xp ?? 0);
+  const s = ctx.self.state, before = rankOf(s.xp ?? 0), AB = ctx.world.state?.adminBoost;
+  if (AB?.xp && Date.now() < (AB.until ?? 0) && why !== "от админа") n *= 2; // АДМИН: двойной опыт
   s.xp = (s.xp ?? 0) + n;
   const after = rankOf(s.xp);
   if (after > before) {
@@ -1236,6 +1237,9 @@ function adminInput(ctx, d, input) {
     if (d.look === "decoy") { const mdl = ctx.self.model; ctx.spawn({ tags: ["adminProp"], lifetime: 180, feetPosition: { ...me }, rotation: ctx.self.rotation, model: mdl, physics: "static" }); s.adminInvis = true; logA(ctx, "двойник"); return say("двойник стоит, ты невидимка"); }
     return;
   }
+  if (d.boost) { const b = d.boost; if (b.off) { ctx.world.state.adminBoost = null; logA(ctx, "бусты выкл"); return say("бусты выключены"); } const cur = ctx.world.state.adminBoost ?? {}, mins = +b.mins || 30; ctx.world.state.adminBoost = { xp: b.k === "xp" ? true : !!cur.xp && Date.now() < (cur.until ?? 0), loot: b.k === "loot" ? true : !!cur.loot && Date.now() < (cur.until ?? 0), until: Date.now() + mins * 60000 }; ctx.world.state.adminAnn = { i: ANN.indexOf("ДВОЙНОЙ ЛУТ ВКЛЮЧЁН") >= 0 && b.k === "loot" ? ANN.indexOf("ДВОЙНОЙ ЛУТ ВКЛЮЧЁН") : ctx.world.state.adminAnn?.i ?? 0, at: b.k === "loot" ? Date.now() : 0 }; logA(ctx, (b.k === "xp" ? "двойной опыт " : "двойной лут ") + mins + " мин"); return say((b.k === "xp" ? "двойной опыт" : "двойной лут") + " на " + mins + " мин"); } // ДВОЙНОЙ ОПЫТ · ЛУТ
+  if (d.heavy) { const mine = d.heavy === uidOf(ctx), r = mine ? null : tgt(d.heavy); if (!mine && !r) return say("игрок вышел"); (mine ? s : r.state).adminHeavy = Date.now() + 600000; logA(ctx, "облик штурмовика", mine ? null : nm(r)); return say("штурмовик на 10 минут"); } // ОБЛИК ШТУРМОВИКА
+  if (d.nv != null) { s.adminNV = !!d.nv; return say(s.adminNV ? "ночное зрение" : "обычное зрение"); } // НОЧНОЕ ЗРЕНИЕ
   if (d.kill) { const r = tgt(d.kill); if (!r || r.userId === OWNER) return; r.state.adminCmd = { k: "kill", at: Date.now() }; logA(ctx, "убил", nm(r)); return say("убит: " + nm(r)); } // УБИТЬ
   if (d.dance) { const r = tgt(d.dance); if (!r) return; r.state.adminCmd = { k: "dance", at: Date.now() }; logA(ctx, "заставил танцевать", nm(r)); return say(nm(r) + " танцует"); } // ТАНЦУЙ
   if (d.xp) { const n = Math.floor(+d.xp.n || 1000); if (d.xp.u === uidOf(ctx)) { gainXp(ctx, n, "от админа"); return say("+" + n + " опыта себе"); } const r = tgt(d.xp.u); if (!r) return say("игрок вышел"); r.state.adminCmd = { k: "xp", n, at: Date.now() }; logA(ctx, "+" + n + " опыта", nm(r)); return say("+" + n + " опыта → " + nm(r)); } // +ОПЫТ
