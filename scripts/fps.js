@@ -1787,7 +1787,7 @@ export function update(ctx, dt) {
   // the main menu: opens on every fresh visit, the camera circling the compound, its music on this screen alone
   // НЕТ ГЛАВНОГО МЕНЮ (creator's ask, 2026-11-29): every fresh visit starts in the metro; the board there holds the settings
   if (s.menu !== false) s.menu = false;
-  if (!ctx.session.menuSeen) { ctx.session.menuSeen = true; const sent = ctx.now() - (s.travelAt ?? -1e12) < 120000; if (!inLobby(ctx) && !sent) goLobby(ctx); } // a crossing the game itself made (raid start, a train, the bunker) can land on a fresh session: that is no fresh visit, so it stays (bug 2026-12-01: raids bounced to the metro)
+  if (!ctx.session.menuSeen) { ctx.session.menuSeen = true; const sent = ctx.now() - (s.travelAt ?? -1e12) < 120000; if (!inLobby(ctx) && !sent && ctx.world.mode !== "dev") goLobby(ctx); } // the build room keeps a direct arrival (trailer takes open each map straight) // a crossing the game itself made (raid start, a train, the bunker) can land on a fresh session: that is no fresh visit, so it stays (bug 2026-12-01: raids bounced to the metro)
   if (s.menu !== false) {
     if (!m.menuMusic || !ctx.getObject(m.menuMusic)) m.menuMusic = ctx.spawn({ audience: "local", scope: "session", audio: { clip: MENU_MUSIC, loop: true, spatial: false, gain: 0.55, bus: "Music" } });
     menuStage(ctx, m, now);
