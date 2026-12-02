@@ -1,11 +1,13 @@
 import json,glob,os,re
-src=json.load(open("scripts/lib/i18n/src.json")); N=110
+SRCS=[("src",""),("src2","src2-")]; N=110
 langs="en es pt fr de it tr pl uk kk uz ar hi id vi th zh ja ko".split()
 rep={}
 for L in langs:
     d={}; have=0
-    for b in range((len(src)+N-1)//N):
-        f=f"scripts/lib/i18n/out/{L}-{b}.json"
+    for name,pre in SRCS:
+     src=json.load(open(f"scripts/lib/i18n/{name}.json"))
+     for b in range((len(src)+N-1)//N):
+        f=f"scripts/lib/i18n/out/{pre}{L}-{b}.json"
         if not os.path.exists(f): continue
         have+=1; t=json.load(open(f))
         for s,v in zip(src[b*N:b*N+N],t):

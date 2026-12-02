@@ -19,14 +19,14 @@ const packs = {}; // lang -> { re, dict, memo } | "loading"
 function pack(lang) {
   const p = packs[lang];
   if (p && p !== "loading") return p;
-  if (!p && LOAD[lang]) { packs[lang] = "loading"; LOAD[lang]().then((m) => { const dict = m.default ?? {}; const keys = Object.keys(dict).sort((a, b) => b.length - a.length).map((k) => k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")); packs[lang] = { dict, memo: new Map(), re: new RegExp(`(?<![${CY}])(?:${keys.join("|")})(?![${CY}])`, "g") }; }).catch(() => { delete packs[lang]; }); }
+  if (!p && LOAD[lang]) { packs[lang] = "loading"; LOAD[lang]().then((m) => { const dict = m.default ?? {}; const keys = Object.keys(dict).sort((a, b) => b.length - a.length).map((k) => k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")); const low = {}; for (const k in dict) low[k.toLowerCase()] ??= dict[k]; packs[lang] = { dict, low, memo: new Map(), re: new RegExp(`(?<![${CY}])(?:${keys.join("|")})(?![${CY}])`, "giu") }; }).catch(() => { delete packs[lang]; }); }
   return null;
 }
 export function trText(t, lang) {
   if (!lang || lang === "ru" || !t || !/[А-Яа-яЁё]/.test(t)) return t;
   const p = pack(lang); if (!p) return t;
   let o = p.memo.get(t); if (o !== undefined) return o;
-  o = t.replace(p.re, (k) => p.dict[k] ?? k);
+  o = t.replace(p.re, (k) => p.dict[k] ?? p.low[k.toLowerCase()] ?? k);
   if (p.memo.size > 4000) p.memo.clear();
   p.memo.set(t, o); return o;
 }
