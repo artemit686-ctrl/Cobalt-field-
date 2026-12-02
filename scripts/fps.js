@@ -1126,6 +1126,7 @@ export function onAnnHist(ctx, r, p) { // every machine reads the admin's line b
   if (hit) ctx.session.ann = { at: p.at, t: String(hit.text).slice(ANN_PRE.length) };
   else if ((p.n ?? 0) < 2) ctx.after(1, "annRetry", { ...p, n: (p.n ?? 0) + 1 });
 }
+export function onChatLog(ctx, r, p) { const lines = (r?.ok ? r.data?.lines : null) ?? []; ctx.self.state.adminChat = { u: p.u, n: p.n, at: Date.now(), lines: lines.filter((l) => l?.by?.userId === p.u).slice(-15).map((l) => String(l.text ?? "").slice(0, 160)) }; } // ЧАТ ИГРОКА: for reading a complaint
 export function annRetry(ctx, p) { ctx.job("chat:history", { scope: "say" }, "onAnnHist", p); }
 // ЖУРНАЛ: every admin act, kept across rooms; only the creator and admins can write it
 function logA(ctx, act, target) { const by = ctx.self.displayName ?? (ctx.world.players ?? []).find((p) => p.id === ctx.self.id)?.displayName ?? "админ"; ctx.sql`INSERT INTO admin_log (at, by_name, act, target) SELECT ${new Date().toISOString()}, ${by}, ${act}, ${target ?? null} WHERE (@caller = 'pa_9de45b835f50d39793df38dc9b01b2e4' OR EXISTS (SELECT 1 FROM admins WHERE user_id = @caller))`.then(() => { if (ctx.self.state.adminOpen) loadLog(ctx); }).catch(() => {}); }
@@ -1193,6 +1194,10 @@ function adminFxTick(ctx, m) { // СИРЕНА · САЛЮТ · ЗАМЕДЛЕН
   { const s = ctx.self.state; if (inLobby(ctx) && (P.adminCoins?.until ?? 0) > now && now >= (m.coinAt ?? 0)) { m.coinAt = now + 250; for (const c of ctx.query({ tags: ["adminCoin"], radius: 1.4 })) { ctx.destroy(c.id); mrGift(ctx, { n: 10000, admin: true }); ctx.emit("playSound", { clip: "cdn/moodboard-toon-vibrant/sfx-coin-pickup-bright-chime.mp3", volume: 0.7 }, { audience: { player: ctx.self.id } }); s.xpPop = { at: ctx.now(), text: "+10 000" }; } } } // ДОЖДЬ ИЗ МОНЕТ
   { const s = ctx.self.state; if (s.perfAsk && s.perfAsk !== m.perfAsk) { m.perfAsk = s.perfAsk; s.perf = { fps: Math.round(ctx.view?.fps ?? 0), ms: Math.round(ctx.view?.cpuMs ?? 0), at: Date.now() }; } } // ПИНГ И ФПС: answered once per ask
   { const A = ctx.world.state?.adminAnn; if (A?.voice && A.at !== m.annVoiceAt) { m.annVoiceAt = A.at; if (now - A.at < 8000 && ANN[A.i]) ctx.emit("playSound", { clip: "/cdn/voice-gruff-russian-male-military-commander-on-a-crackling-radio-saying-" + encodeURIComponent(ANN[A.i]) + ".mp3", volume: 1 }, { audience: { player: ctx.self.id } }); } } // ГОЛОСОВОЕ ОБЪЯВЛЕНИЕ
+  { const s = ctx.self.state, adm = uidOf(ctx) === OWNER || s.isAdmin;
+    if (adm && s.adminHeat && now >= (m.heatAt ?? 0)) { m.heatAt = now + 8000; for (const [x, y, z] of (P.deathPts ?? []).slice(-80)) ctx.spawn({ audience: "local", lifetime: 8.2, feetPosition: { x, y: y + 0.05, z }, rotation: { pitch: -90 }, primitive: { kind: "circle", radius: 0.6, segments: 12 }, material: { color: "#ff2a1a", emissive: "#ff2a1a", emissiveIntensity: 1.5, transparent: true, opacity: 0.45, depthWrite: false } }); } // КАРТА СМЕРТЕЙ
+    if (adm && s.adminTrails && now >= (m.trailAt ?? 0)) { m.trailAt = now + 700; for (const p of ctx.place.players ?? []) { if (p.id === ctx.self.id) continue; const f = p.feetPosition; ctx.spawn({ audience: "local", lifetime: 20, feetPosition: { x: f.x, y: f.y + 0.04, z: f.z }, rotation: { pitch: -90 }, primitive: { kind: "circle", radius: 0.14, segments: 8 }, material: { color: p.state?.team === "red" ? "#ff6a5a" : "#6ab0ff", emissive: p.state?.team === "red" ? "#ff6a5a" : "#6ab0ff", emissiveIntensity: 2, transparent: true, opacity: 0.8, depthWrite: false } }); } } // СЛЕДЫ
+    if (adm && s.adminDrone) { const h = s.adminDrone; if (m.droneH !== h) { m.droneH = h; ctx.view.camera = { parent: ctx.self.id, eye: { x: 0, y: h, z: h * 0.45 }, aim: ctx.self.id, fov: 60 }; } } else if (m.droneH) { m.droneH = 0; ctx.view.camera = null; } }
   const sm = P.adminSlow; if (sm && sm.at !== m.slowAt) { m.slowAt = sm.at; if (now - sm.at < 3000) ctx.emit("slowMo", { scale: 0.35, duration: 10 }, { audience: { player: ctx.self.id } }); }
 }
 const RAIN_FX = `fx follow=camera
@@ -1265,6 +1270,14 @@ function adminInput0(ctx, d, input) {
   if (d.perf) { s.adminPerfAsk = Date.now(); for (const p of players) p.state.perfAsk = Date.now(); return say("собираю фпс и пинг…"); } // ПИНГ И ФПС ИГРОКОВ
   if (d.annVoice != null) { const i = +d.annVoice; if (!ANN[i]) return; ctx.world.state.adminAnn = { i, at: Date.now(), voice: true }; logA(ctx, "голосом: " + ANN[i]); return say("объявление голосом ушло всем"); } // ГОЛОСОВОЕ ОБЪЯВЛЕНИЕ
   if (d.huntMe) { const n = Math.max(1, Math.floor(+d.huntMe || 500000)); if (inLobby(ctx) || isHub(ctx)) return say("охота только в бою"); ctx.place.state.bounty = { u: uidOf(ctx), id: ctx.self.id, name: ctx.self.displayName ?? "СОЗДАТЕЛЬ", n, at: Date.now() }; logA(ctx, "охота на админа: " + n); return say("на тебя открыта охота: " + n.toLocaleString("ru")); } // ОХОТА НА АДМИНА
+  if (d.chatLog) { const r = tgt(d.chatLog); ctx.job("chat:history", { scope: "say" }, "onChatLog", { u: d.chatLog, n: nm(r) }); return say("читаю чат " + nm(r) + "…"); } // ЧАТ ИГРОКА
+  if (d.chatLog === null || d.chatClose) { s.adminChat = null; return; }
+  if (d.replay) { const r = tgt(d.replay); if (!r) return say("игрок вышел"); if (String(r.place ?? "") !== String(ctx.self.place ?? ctx.place.id)) return say("он на другой карте: зайди к нему"); const at = r.state.deadAt; if (!at || ctx.now() - at > 25000) return say("свежей смерти нет"); // ПОВТОР СМЕРТИ
+    ctx.emit("replay", { from: at - 3500, to: at + 600, scale: 0.5, camera: { parent: r.id, eye: { x: 0.5, y: 2.2, z: 3.2 }, aim: r.state.killedBy?.id ?? r.id, fov: 55 } }, { audience: { player: ctx.self.id } }); s.adminOpen = false; return say("повтор смерти " + nm(r)); }
+  if (d.heat != null) { s.adminHeat = !!d.heat; return say(d.heat ? "карта смертей: красные точки" : "карта смертей скрыта"); } // КАРТА СМЕРТЕЙ
+  if (d.trails != null) { s.adminTrails = !!d.trails; return say(d.trails ? "следы игроков видишь только ты" : "следы скрыты"); } // СЛЕДЫ
+  if (d.drone != null) { s.adminDrone = d.drone ? 30 : 0; if (!d.drone) ctx.view.camera = null; return say(d.drone ? "камера-дрон над тобой" : "камера вернулась"); } // КАМЕРА-ДРОН
+  if (d.droneH) { s.adminDrone = Math.max(10, Math.min(120, (s.adminDrone || 30) + (+d.droneH || 0))); return; }
   if (d.mini !== undefined) { if (!owner) return say("мини-режимы запускает только создатель"); // МИНИ-РЕЖИМЫ: the creator alone
     if (!d.mini) { ctx.world.state.miniEv = null; logA(ctx, "мини-режим закрыт"); return say("мини-режим закрыт, все возвращаются в метро"); }
     const k = String(d.mini); if (!MINI[k]) return; const now = Date.now();
@@ -2356,7 +2369,7 @@ export function update(ctx, dt) {
   }
   // death and the quick way back
   if (!s.dead && (s.hp ?? C.hp) <= 0) {
-    s.streak = 0; s.mortar = false; s.stabTarget = null; s.use = false; s.dead = true; s.deaths = (s.deaths ?? 0) + 1; s.killedBy = s.lastBy ?? null; s.deadAt = now; s.ads = false; s.reloading = false;
+    s.streak = 0; s.mortar = false; s.stabTarget = null; s.use = false; s.dead = true; s.deaths = (s.deaths ?? 0) + 1; s.killedBy = s.lastBy ?? null; s.deadAt = now; { const f = ctx.self.feetPosition; ctx.place.state.deathPts = [...(ctx.place.state.deathPts ?? []), [Math.round(f.x * 2) / 2, Math.round(f.y * 2) / 2, Math.round(f.z * 2) / 2]].slice(-150); } /* КАРТА СМЕРТЕЙ (admin) */ s.ads = false; s.reloading = false;
     m.adsOn = false;
     if (!ladder(ctx) && !String(ctx.place.mintedFrom ?? ctx.place.id ?? "").startsWith("range")) dropWeapon(ctx, ctx.self.feetPosition, s.weapon, s.mag, s.reserve); // ДРОП: the gun falls where you fall
     // ПОВТОР УБИЙСТВА: after the fall, the last seconds again over the killer's shoulder, looking at you
