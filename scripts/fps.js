@@ -1147,7 +1147,7 @@ function adminApply(ctx, c) {
   else if (c.k === "strip") { if (!s.raid) return; const R2 = { ...s.raid, kit: { ...(s.raid.kit ?? {}), gun: null, gun2: null, armor: 0, helmet: 0 }, bag: [] }; s.raid = R2; s.weapon = "pm"; fullAmmo(s); s.nades = {}; } // СНЯТЬ СНАРЯГУ В РЕЙДЕ
   else if (c.k === "megaFree") { const mr = { ...(s.mr ?? {}) }; mr.megaFree = (mr.megaFree ?? 0) + 1; s.mr = mr; s.mrGot = { from: "АДМИН", n: 0, item: "ящик МЕГАОРУЖИЕ: открой в бункере бесплатно", at: ctx.now() }; } // МЕГАЯЩИК В ПОДАРОК
   else if (c.k === "goldT") { const mr = { ...(s.mr ?? {}) }; mr.gold = (mr.gold ?? 0) + 1; s.mr = mr; s.mrGot = { from: "АДМИН", n: 0, item: "золотой билет", at: ctx.now() }; } // ЗОЛОТОЙ БИЛЕТ
-  else if (c.k === "glow") { s.adminGlow = Date.now() + 60000; } // ПОДСВЕТКА СКВОЗЬ СТЕНЫ
+  else if (c.k === "glow") { s.adminGlow = Date.now() + 60000; ctx.emit("highlightSet", { target: ctx.self.id, color: "#ff4a3a", style: "xray", duration: 60, intensity: 1.4 }, { audience: "all" }); } // ПОДСВЕТКА СКВОЗЬ СТЕНЫ
   else if (c.k === "dance") { if (s.dead) return; const E = EMOTES.find((e) => e.k === "dance"); s.emote = { k: E.k, until: ctx.now() + 8000 }; s.turnTo = "none"; ctx.self.anim.emote = { clip: E.clip, loop: "loop", weight: 6, blendIn: 0.25 }; } // ТАНЦУЙ: 8 s, a move ends it sooner
 }
 const ADM_BOLT = `fx
@@ -1217,8 +1217,10 @@ function adminInput0(ctx, d, input) {
     a.state.summon = { place: pl, x: pb.x, y: pb.y + 0.3, z: pb.z, at: Date.now() }; b.state.summon = { place: pl, x: pa.x, y: pa.y + 0.3, z: pa.z, at: Date.now() };
     logA(ctx, "поменяла местами", nm(a) + " ⇄ " + nm(b)); return say(nm(a) + " ⇄ " + nm(b)); }
   if (d.copyKit) { const r = tgt(d.copyKit); if (!r) return say("игрок вышел"); if (s.raid) return say("не в рейде"); const w = r.state.weapon; if (!w) return say("у него пусто"); adminApply(ctx, { k: "kit", w }); s.nades = { ...(r.state.nades ?? {}) }; logA(ctx, "скопировала снаряжение", nm(r)); return say("снаряжение как у " + nm(r)); } // СКОПИРОВАТЬ СНАРЯЖЕНИЕ
-  if (d.pullAll) { const me = ctx.self.worldFeetPosition ?? ctx.self.feetPosition, here = String(ctx.self.place ?? ctx.place.id); let n = 0; for (const p of others()) if (String(p.place ?? "") === here) { const a = (n++ * 2.4) / 6; p.state.summon = { place: here, x: me.x + Math.cos(a) * 2, y: me.y + 0.3, z: me.z + Math.sin(a) * 2, at: Date.now() }; } logA(ctx, "позвала всех к себе: " + n); return say("к тебе летят: " + n); } // ВСЕХ НА КАРТЕ КО МНЕ
-  if (d.shield) { s.adminShield = Date.now() + 30000; logA(ctx, "щит-купол"); return say("щит на 30 секунд: пули не берут"); } // ЩИТ-КУПОЛ
+  if (d.pullAll) { const me = ctx.self.worldFeetPosition ?? ctx.self.feetPosition, here = String(ctx.self.place ?? ctx.place.id); let n = 0; for (const p of players.filter((q) => q.userId && q.userId !== OWNER && q.id !== ctx.self.id && !(q.tags ?? []).includes?.("helper"))) if (String(p.place ?? "") === here) { const a = (n++ * 2.4) / 6; p.state.summon = { place: here, x: me.x + Math.cos(a) * 2, y: me.y + 0.3, z: me.z + Math.sin(a) * 2, at: Date.now() }; } logA(ctx, "позвала всех к себе: " + n); return say("к тебе летят: " + n); } // ВСЕХ НА КАРТЕ КО МНЕ
+  if (d.shield) { s.adminShield = Date.now() + 30000;
+    ctx.spawn({ parent: ctx.self.id, lifetime: 30, audience: "all", feetPosition: { x: 0, y: -0.4, z: 0 }, primitive: { kind: "sphere", radius: 1.5, widthSegments: 24, heightSegments: 16 }, material: { color: "#7fd8ff", emissive: "#3aa8ff", emissiveIntensity: 1.2, transparent: true, opacity: 0.16, roughness: 0.1, depthWrite: false }, castShadow: false, light: { kind: "point", color: "#7fd8ff", intensity: 1.2, distance: 6 } });
+    ctx.emit("playSound", { clip: "cdn/moodboard-realistic-gritty/sfx-energy-shield-power-up-hum.mp3", position: ctx.self.feetPosition, volume: 0.8 }); logA(ctx, "щит-купол"); return say("щит на 30 секунд: пули не берут"); } // ЩИТ-КУПОЛ
   if (d.quiet != null) { s.adminQuiet = !!d.quiet; return say(d.quiet ? "шаги не слышно" : "шаги снова слышно"); } // ТИХИЕ ШАГИ
   if (d.fastRel != null) { s.adminFastRel = !!d.fastRel; return say(d.fastRel ? "перезарядка мгновенная" : "перезарядка обычная"); }
   if (d.noRecoil != null) { s.adminNoRecoil = !!d.noRecoil; return say(d.noRecoil ? "отдачи нет" : "отдача вернулась"); }
