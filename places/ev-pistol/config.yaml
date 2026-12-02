@@ -1,0 +1,55 @@
+# МИНИ-РЕЖИМ (creator 2026-12-02): its own arena, built from depo; open only while the creator runs it
+# ДЕПО: an abandoned Soviet railway depot, grey winter morning, light snow.
+atmosphere:
+  clouds:
+    enabled: false
+  fog:
+    kind: linear
+    near: 30
+    far: 200
+    color: oklch(0.72 0.02 245)
+  look:
+    script: scripts/look-ultra.js
+    params:
+      bloomStrength: 0 # no glow pass: the tablet's GPU keeps the time
+  moon:
+    intensity: 1
+  sky:
+    kind: gradient # overcast: a flat grey lid, no blue, no sun disc
+    horizon: oklch(0.76 0.015 240)
+    zenith: oklch(0.6 0.02 248)
+  stars:
+    enabled: false
+  sun:
+    orbit: { noonYaw: 180, maxElevation: 22 }
+  timeOfDay: 9
+  wind:
+    direction: 320
+    speed: 5
+  rain: 0
+  wet: 0 # off for the tablet: wet ground cost ~12 ms of GPU a frame on its Mali (2026-11-29)
+defaultSpawnPoint:
+  x: 0
+  y:
+    terrain: 0
+  z: 62
+defaultSpawnRotation: 180
+gravity:
+  x: 0
+  y: -24
+  z: 0
+mode: 3d
+terrain:
+  generator: scripts/terrain-depo.js
+  kind: heightmap
+  material: {kind: scripted, script: scripts/ground-material.js}
+  materials:
+    - {albedo: cdn/texture-terrain-snow-patched-gravel-realistic-albedo.png, id: snow, textureScale: 3, tint: oklch(0.9 0.01 240)}
+    - {albedo: cdn/texture-terrain-rail-ballast-gravel-realistic-albedo.png, id: ballast, textureScale: 2, tint: oklch(0.78 0.01 250)}
+    - {albedo: cdn/texture-terrain-frozen-mud-realistic-albedo.png, id: mud, textureScale: 2.5, tint: oklch(0.72 0.02 60)}
+  seed: 11
+  marks:
+    cutNorth: {kind: hole, points: [[-3000, -80], [3000, -80], [3000, -3000], [-3000, -3000]]}
+    cutEast: {kind: hole, points: [[60, -80], [3000, -80], [3000, 80], [60, 80]]}
+    cutSouth: {kind: hole, points: [[-3000, 3000], [3000, 3000], [3000, 80], [-3000, 80]]}
+    cutWest: {kind: hole, points: [[-3000, -80], [-60, -80], [-60, 80], [-3000, 80]]}

@@ -1,0 +1,8 @@
+# spawn-scene v2 yaml x0z1
+perimeter-wall-1-rou:
+  feetPosition: {x: 0, y: -2, z: 78}
+  id: perimeter-wall-1-rou
+  material: {kind: scripted, params: {scale: 0.5, tint: 4289831569}, script: scripts/concrete-material.js}
+  physics: static
+  primitive: {kind: scripted, params: {axis: x, cap: [116.9, 0.25, 0.9], h: 7, in: -1, kind: wall, len: 116.6, "off": 0.45, pd: 0.4, ph: 7.1, posts: [-53, -43, -33, -23, -13, -3, 7, 17, 27, 37, 47], pw: 0.7, t: 0.6}, script: scripts/gen/props.js}
+  tags: [perimeter]

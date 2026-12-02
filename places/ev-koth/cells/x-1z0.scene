@@ -1,0 +1,6 @@
+# spawn-scene v2 yaml x-1z0
+port-water-kot:
+  feetPosition: {x: -108.5, y: -1.5, z: 0}
+  id: port-water-kot
+  material: {color: oklch(0.22 0.04 240), kind: water, opacity: 0.95, waveIntensity: 0.4}
+  primitive: {depth: 400, height: 0.2, kind: box, width: 103}

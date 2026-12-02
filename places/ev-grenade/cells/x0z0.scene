@@ -1,0 +1,1006 @@
+# spawn-scene v2 yaml x0z0
+barn-gre:
+  feetPosition: {x: 35, y: {terrain: 0}, z: 14}
+  id: barn-gre
+  physics: static
+  primitive: {kind: scripted, params: {}, script: scripts/gen/village-barn.js}
+  rotation: 0
+  tags: [building]
+barrel-1-gre:
+  feetPosition: {x: 31, y: {terrain: 0}, z: 2}
+  id: barrel-1-gre
+  physics: static
+  primitive: {kind: scripted, params: {h: 0.9, kind: barrel, r: 0.3}, script: scripts/gen/props.js}
+  rotation: 0
+  tags: [cover-hard]
+  visibleRange: {max: 60}
+barrel-2-gre:
+  feetPosition: {x: 32, y: {terrain: 0}, z: 3.2}
+  id: barrel-2-gre
+  physics: static
+  primitive: {kind: scripted, params: {h: 0.9, kind: barrel, r: 0.3}, script: scripts/gen/props.js}
+  rotation: 0
+  tags: [cover-hard]
+  visibleRange: {max: 60}
+barrel-3-gre:
+  feetPosition: {x: -28, y: {terrain: 0}, z: -2}
+  id: barrel-3-gre
+  physics: static
+  primitive: {kind: scripted, params: {h: 0.9, kind: barrel, r: 0.3}, script: scripts/gen/props.js}
+  rotation: 0
+  tags: [cover-hard]
+  visibleRange: {max: 60}
+birch-10-gre:
+  feetPosition: {x: -24, y: {terrain: 0}, z: -62}
+  id: birch-10-gre
+  physics: static
+  primitive: {kind: scripted, params: {h: 9.5, kind: birch}, script: scripts/gen/village-props.js}
+  rotation: -168
+  tags: [tree]
+birch-11-gre:
+  feetPosition: {x: 14, y: {terrain: 0}, z: -58}
+  id: birch-11-gre
+  physics: static
+  primitive: {kind: scripted, params: {h: 8, kind: birch}, script: scripts/gen/village-props.js}
+  rotation: 158
+  tags: [tree]
+birch-2-gre:
+  feetPosition: {x: -38, y: {terrain: 0}, z: -56}
+  id: birch-2-gre
+  physics: static
+  primitive: {kind: scripted, params: {h: 8, kind: birch}, script: scripts/gen/village-props.js}
+  rotation: -326
+  tags: [tree]
+birch-3-gre:
+  feetPosition: {x: 48, y: {terrain: 0}, z: -62}
+  id: birch-3-gre
+  physics: static
+  primitive: {kind: scripted, params: {h: 10, kind: birch}, script: scripts/gen/village-props.js}
+  rotation: 336
+  tags: [tree]
+birch-4-gre:
+  feetPosition: {x: 52, y: {terrain: 0}, z: -20}
+  id: birch-4-gre
+  physics: static
+  primitive: {kind: scripted, params: {h: 9, kind: birch}, script: scripts/gen/village-props.js}
+  rotation: 124
+  tags: [tree]
+birch-5-gre:
+  feetPosition: {x: -52, y: {terrain: 0}, z: 2}
+  id: birch-5-gre
+  physics: static
+  primitive: {kind: scripted, params: {h: 8.5, kind: birch}, script: scripts/gen/village-props.js}
+  rotation: -124
+  tags: [tree]
+birch-6-gre:
+  feetPosition: {x: -50, y: {terrain: 0}, z: 28}
+  id: birch-6-gre
+  physics: static
+  primitive: {kind: scripted, params: {h: 9, kind: birch}, script: scripts/gen/village-props.js}
+  rotation: -50
+  tags: [tree]
+birch-7-gre:
+  feetPosition: {x: 50, y: {terrain: 0}, z: 54}
+  id: birch-7-gre
+  physics: static
+  primitive: {kind: scripted, params: {h: 10, kind: birch}, script: scripts/gen/village-props.js}
+  rotation: 50
+  tags: [tree]
+church-gre:
+  feetPosition: {x: -31, y: {terrain: 0}, z: 10}
+  id: church-gre
+  physics: static
+  primitive: {kind: scripted, params: {}, script: scripts/gen/village-church.js}
+  rotation: 0
+  tags: [building]
+crate-a1-gre:
+  feetPosition: {x: -23.5, y: {terrain: 0}, z: 13}
+  id: crate-a1-gre
+  physics: static
+  primitive: {kind: scripted, params: {kind: crate, s: 1.1}, script: scripts/gen/village-props.js}
+  rotation: -35.5
+  tags: [cover-hard]
+  visibleRange: {max: 60}
+crate-a2-gre:
+  feetPosition: {x: -16.5, y: {terrain: 0}, z: 7}
+  id: crate-a2-gre
+  physics: static
+  primitive: {kind: scripted, params: {kind: crate, s: 1}, script: scripts/gen/village-props.js}
+  rotation: -34.5
+  tags: [cover-hard]
+  visibleRange: {max: 60}
+crate-b1-gre:
+  feetPosition: {x: 19, y: {terrain: 0}, z: 16.5}
+  id: crate-b1-gre
+  physics: static
+  primitive: {kind: scripted, params: {kind: crate, s: 1.1}, script: scripts/gen/village-props.js}
+  rotation: 67
+  tags: [cover-hard]
+  visibleRange: {max: 60}
+crate-b2-gre:
+  feetPosition: {x: 25.5, y: {terrain: 0}, z: 11}
+  id: crate-b2-gre
+  physics: static
+  primitive: {kind: scripted, params: {kind: crate, s: 1}, script: scripts/gen/village-props.js}
+  rotation: 61.5
+  tags: [cover-hard]
+  visibleRange: {max: 60}
+crate-n1-gre:
+  feetPosition: {x: -9, y: {terrain: 0}, z: -52}
+  id: crate-n1-gre
+  physics: static
+  primitive: {kind: scripted, params: {kind: crate, s: 1}, script: scripts/gen/village-props.js}
+  rotation: -27
+  tags: [cover-hard]
+  visibleRange: {max: 60}
+crate-s1-gre:
+  feetPosition: {x: 10, y: {terrain: 0}, z: 52}
+  id: crate-s1-gre
+  physics: static
+  primitive: {kind: scripted, params: {kind: crate, s: 1}, script: scripts/gen/village-props.js}
+  rotation: 40
+  tags: [cover-hard]
+  visibleRange: {max: 60}
+cv-a-f1-gre:
+  feetPosition: {x: -20, y: {terrain: 0}, z: 17.5}
+  id: cv-a-f1-gre
+  physics: static
+  primitive: {kind: scripted, params: {kind: fence, len: 5}, script: scripts/gen/village-props.js}
+  rotation: 0
+  state: {axis: x, len: 5}
+  tags: [cover]
+  visibleRange: {max: 60}
+cv-a-h1-gre:
+  feetPosition: {x: -24.5, y: {terrain: 0}, z: 6}
+  id: cv-a-h1-gre
+  physics: static
+  primitive: {kind: scripted, params: {kind: hay, len: 3, rows: 2}, script: scripts/gen/village-props.js}
+  rotation: 90
+  state: {axis: z, len: 3}
+  tags: [cover]
+  visibleRange: {max: 60}
+cv-a-h2-gre:
+  feetPosition: {x: -15.5, y: {terrain: 0}, z: 14}
+  id: cv-a-h2-gre
+  physics: static
+  primitive: {kind: scripted, params: {kind: hay, len: 3, rows: 2}, script: scripts/gen/village-props.js}
+  rotation: 0
+  state: {axis: x, len: 3}
+  tags: [cover]
+  visibleRange: {max: 60}
+cv-a-s1-gre:
+  feetPosition: {x: -14.5, y: {terrain: 0}, z: 4}
+  id: cv-a-s1-gre
+  physics: static
+  primitive: {kind: scripted, params: {len: 3, rows: 5}, script: scripts/gen/sandbags.js}
+  rotation: 90
+  state: {axis: z, len: 3}
+  tags: [cover]
+cv-b-h1-gre:
+  feetPosition: {x: 17.5, y: {terrain: 0}, z: 10}
+  id: cv-b-h1-gre
+  physics: static
+  primitive: {kind: scripted, params: {kind: hay, len: 3, rows: 2}, script: scripts/gen/village-props.js}
+  rotation: 90
+  state: {axis: z, len: 3}
+  tags: [cover]
+  visibleRange: {max: 60}
+cv-b-h2-gre:
+  feetPosition: {x: 26, y: {terrain: 0}, z: 18.5}
+  id: cv-b-h2-gre
+  physics: static
+  primitive: {kind: scripted, params: {kind: hay, len: 3, rows: 2}, script: scripts/gen/village-props.js}
+  rotation: 0
+  state: {axis: x, len: 3}
+  tags: [cover]
+  visibleRange: {max: 60}
+cv-b-h3-gre:
+  feetPosition: {x: 22, y: {terrain: 0}, z: 8.5}
+  id: cv-b-h3-gre
+  physics: static
+  primitive: {kind: scripted, params: {kind: hay, len: 3, rows: 2}, script: scripts/gen/village-props.js}
+  rotation: 0
+  state: {axis: x, len: 3}
+  tags: [cover]
+  visibleRange: {max: 60}
+cv-b-h4-gre:
+  feetPosition: {x: 33, y: {terrain: 0}, z: 10}
+  id: cv-b-h4-gre
+  physics: static
+  primitive: {kind: scripted, params: {kind: hay, len: 3, rows: 2}, script: scripts/gen/village-props.js}
+  rotation: 90
+  state: {axis: z, len: 3}
+  tags: [cover]
+  visibleRange: {max: 60}
+cv-b-h5-gre:
+  feetPosition: {x: 37, y: {terrain: 0}, z: 18}
+  id: cv-b-h5-gre
+  physics: static
+  primitive: {kind: scripted, params: {kind: hay, len: 3, rows: 2}, script: scripts/gen/village-props.js}
+  rotation: 0
+  state: {axis: x, len: 3}
+  tags: [cover]
+  visibleRange: {max: 60}
+cv-bsp-e-gre:
+  feetPosition: {x: 6, y: {terrain: 0}, z: 56}
+  id: cv-bsp-e-gre
+  physics: static
+  primitive: {kind: scripted, params: {len: 4, rows: 5}, script: scripts/gen/sandbags.js}
+  rotation: 0
+  state: {axis: x, len: 4}
+  tags: [cover]
+cv-bsp-w-gre:
+  feetPosition: {x: -6, y: {terrain: 0}, z: 56}
+  id: cv-bsp-w-gre
+  physics: static
+  primitive: {kind: scripted, params: {len: 4, rows: 5}, script: scripts/gen/sandbags.js}
+  rotation: 0
+  state: {axis: x, len: 4}
+  tags: [cover]
+cv-m-s1-gre:
+  feetPosition: {x: -4, y: {terrain: 0}, z: 4}
+  id: cv-m-s1-gre
+  physics: static
+  primitive: {kind: scripted, params: {len: 4, rows: 5}, script: scripts/gen/sandbags.js}
+  rotation: 0
+  state: {axis: x, len: 4}
+  tags: [cover]
+cv-m-s2-gre:
+  feetPosition: {x: 6, y: {terrain: 0}, z: 8}
+  id: cv-m-s2-gre
+  physics: static
+  primitive: {kind: scripted, params: {len: 4, rows: 5}, script: scripts/gen/sandbags.js}
+  rotation: 0
+  state: {axis: x, len: 4}
+  tags: [cover]
+cv-n-f1-gre:
+  feetPosition: {x: -20, y: {terrain: 0}, z: -44}
+  id: cv-n-f1-gre
+  physics: static
+  primitive: {kind: scripted, params: {kind: fence, len: 6}, script: scripts/gen/village-props.js}
+  rotation: 0
+  state: {axis: x, len: 6}
+  tags: [cover]
+  visibleRange: {max: 60}
+cv-n-f2-gre:
+  feetPosition: {x: 20, y: {terrain: 0}, z: -40}
+  id: cv-n-f2-gre
+  physics: static
+  primitive: {kind: scripted, params: {kind: fence, len: 6}, script: scripts/gen/village-props.js}
+  rotation: 0
+  state: {axis: x, len: 6}
+  tags: [cover]
+  visibleRange: {max: 60}
+cv-n-f3-gre:
+  feetPosition: {x: -30, y: {terrain: 0}, z: -20}
+  id: cv-n-f3-gre
+  physics: static
+  primitive: {kind: scripted, params: {kind: fence, len: 6}, script: scripts/gen/village-props.js}
+  rotation: 90
+  state: {axis: z, len: 6}
+  tags: [cover]
+  visibleRange: {max: 60}
+cv-n-f4-gre:
+  feetPosition: {x: 28, y: {terrain: 0}, z: -18}
+  id: cv-n-f4-gre
+  physics: static
+  primitive: {kind: scripted, params: {kind: fence, len: 6}, script: scripts/gen/village-props.js}
+  rotation: 90
+  state: {axis: z, len: 6}
+  tags: [cover]
+  visibleRange: {max: 60}
+cv-n-f5-gre:
+  feetPosition: {x: -46, y: {terrain: 0}, z: -10}
+  id: cv-n-f5-gre
+  physics: static
+  primitive: {kind: scripted, params: {kind: fence, len: 6}, script: scripts/gen/village-props.js}
+  rotation: 90
+  state: {axis: z, len: 6}
+  tags: [cover]
+  visibleRange: {max: 60}
+cv-n-f6-gre:
+  feetPosition: {x: 46, y: {terrain: 0}, z: -6}
+  id: cv-n-f6-gre
+  physics: static
+  primitive: {kind: scripted, params: {kind: fence, len: 6}, script: scripts/gen/village-props.js}
+  rotation: 90
+  state: {axis: z, len: 6}
+  tags: [cover]
+  visibleRange: {max: 60}
+cv-n-h1-gre:
+  feetPosition: {x: -4, y: {terrain: 0}, z: -34}
+  id: cv-n-h1-gre
+  physics: static
+  primitive: {kind: scripted, params: {kind: hay, len: 3, rows: 2}, script: scripts/gen/village-props.js}
+  rotation: 0
+  state: {axis: x, len: 3}
+  tags: [cover]
+  visibleRange: {max: 60}
+cv-n-h2-gre:
+  feetPosition: {x: 5, y: {terrain: 0}, z: -16}
+  id: cv-n-h2-gre
+  physics: static
+  primitive: {kind: scripted, params: {kind: hay, len: 3, rows: 2}, script: scripts/gen/village-props.js}
+  rotation: 0
+  state: {axis: x, len: 3}
+  tags: [cover]
+  visibleRange: {max: 60}
+cv-n-s1-gre:
+  feetPosition: {x: -44, y: {terrain: 0}, z: -46}
+  id: cv-n-s1-gre
+  physics: static
+  primitive: {kind: scripted, params: {len: 4, rows: 5}, script: scripts/gen/sandbags.js}
+  rotation: 0
+  state: {axis: x, len: 4}
+  tags: [cover]
+cv-n-s2-gre:
+  feetPosition: {x: 46, y: {terrain: 0}, z: -44}
+  id: cv-n-s2-gre
+  physics: static
+  primitive: {kind: scripted, params: {len: 4, rows: 5}, script: scripts/gen/sandbags.js}
+  rotation: 0
+  state: {axis: x, len: 4}
+  tags: [cover]
+cv-rsp-e-gre:
+  feetPosition: {x: 6, y: {terrain: 0}, z: -56}
+  id: cv-rsp-e-gre
+  physics: static
+  primitive: {kind: scripted, params: {len: 4, rows: 5}, script: scripts/gen/sandbags.js}
+  rotation: 0
+  state: {axis: x, len: 4}
+  tags: [cover]
+cv-rsp-w-gre:
+  feetPosition: {x: -6, y: {terrain: 0}, z: -56}
+  id: cv-rsp-w-gre
+  physics: static
+  primitive: {kind: scripted, params: {len: 4, rows: 5}, script: scripts/gen/sandbags.js}
+  rotation: 0
+  state: {axis: x, len: 4}
+  tags: [cover]
+cv-s-f1-gre:
+  feetPosition: {x: -20, y: {terrain: 0}, z: 40}
+  id: cv-s-f1-gre
+  physics: static
+  primitive: {kind: scripted, params: {kind: fence, len: 6}, script: scripts/gen/village-props.js}
+  rotation: 0
+  state: {axis: x, len: 6}
+  tags: [cover]
+  visibleRange: {max: 60}
+cv-s-f2-gre:
+  feetPosition: {x: 20, y: {terrain: 0}, z: 40}
+  id: cv-s-f2-gre
+  physics: static
+  primitive: {kind: scripted, params: {kind: fence, len: 6}, script: scripts/gen/village-props.js}
+  rotation: 0
+  state: {axis: x, len: 6}
+  tags: [cover]
+  visibleRange: {max: 60}
+cv-s-f3-gre:
+  feetPosition: {x: -34, y: {terrain: 0}, z: 30}
+  id: cv-s-f3-gre
+  physics: static
+  primitive: {kind: scripted, params: {kind: fence, len: 6}, script: scripts/gen/village-props.js}
+  rotation: 90
+  state: {axis: z, len: 6}
+  tags: [cover]
+  visibleRange: {max: 60}
+cv-s-f4-gre:
+  feetPosition: {x: 34, y: {terrain: 0}, z: 34}
+  id: cv-s-f4-gre
+  physics: static
+  primitive: {kind: scripted, params: {kind: fence, len: 6}, script: scripts/gen/village-props.js}
+  rotation: 90
+  state: {axis: z, len: 6}
+  tags: [cover]
+  visibleRange: {max: 60}
+cv-s-f5-gre:
+  feetPosition: {x: -46, y: {terrain: 0}, z: 20}
+  id: cv-s-f5-gre
+  physics: static
+  primitive: {kind: scripted, params: {kind: fence, len: 6}, script: scripts/gen/village-props.js}
+  rotation: 90
+  state: {axis: z, len: 6}
+  tags: [cover]
+  visibleRange: {max: 60}
+cv-s-f6-gre:
+  feetPosition: {x: 46, y: {terrain: 0}, z: 24}
+  id: cv-s-f6-gre
+  physics: static
+  primitive: {kind: scripted, params: {kind: fence, len: 6}, script: scripts/gen/village-props.js}
+  rotation: 90
+  state: {axis: z, len: 6}
+  tags: [cover]
+  visibleRange: {max: 60}
+cv-s-h1-gre:
+  feetPosition: {x: -4, y: {terrain: 0}, z: 22}
+  id: cv-s-h1-gre
+  physics: static
+  primitive: {kind: scripted, params: {kind: hay, len: 3, rows: 2}, script: scripts/gen/village-props.js}
+  rotation: 0
+  state: {axis: x, len: 3}
+  tags: [cover]
+  visibleRange: {max: 60}
+cv-s-s1-gre:
+  feetPosition: {x: 5, y: {terrain: 0}, z: 42}
+  id: cv-s-s1-gre
+  physics: static
+  primitive: {kind: scripted, params: {len: 4, rows: 5}, script: scripts/gen/sandbags.js}
+  rotation: 0
+  state: {axis: x, len: 4}
+  tags: [cover]
+cv-s-s2-gre:
+  feetPosition: {x: -44, y: {terrain: 0}, z: 40}
+  id: cv-s-s2-gre
+  physics: static
+  primitive: {kind: scripted, params: {len: 4, rows: 5}, script: scripts/gen/sandbags.js}
+  rotation: 0
+  state: {axis: x, len: 4}
+  tags: [cover]
+cv-s-s3-gre:
+  feetPosition: {x: 46, y: {terrain: 0}, z: 44}
+  id: cv-s-s3-gre
+  physics: static
+  primitive: {kind: scripted, params: {len: 4, rows: 5}, script: scripts/gen/sandbags.js}
+  rotation: 0
+  state: {axis: x, len: 4}
+  tags: [cover]
+haystack-1-gre:
+  feetPosition: {x: 45, y: {terrain: 0}, z: 2}
+  id: haystack-1-gre
+  physics: static
+  primitive: {kind: scripted, params: {h: 3.6, kind: haystack, r: 2}, script: scripts/gen/village-props.js}
+  rotation: 0
+  tags: [cover-hard]
+haystack-2-gre:
+  feetPosition: {x: 50, y: {terrain: 0}, z: 30}
+  id: haystack-2-gre
+  physics: static
+  primitive: {kind: scripted, params: {h: 3.9600000000000004, kind: haystack, r: 2.2}, script: scripts/gen/village-props.js}
+  rotation: 0
+  tags: [cover-hard]
+haystack-3-gre:
+  feetPosition: {x: 26, y: {terrain: 0}, z: 30}
+  id: haystack-3-gre
+  physics: static
+  primitive: {kind: scripted, params: {h: 3.24, kind: haystack, r: 1.8}, script: scripts/gen/village-props.js}
+  rotation: 0
+  tags: [cover-hard]
+haystack-4-gre:
+  feetPosition: {x: -46, y: {terrain: 0}, z: -60}
+  id: haystack-4-gre
+  physics: static
+  primitive: {kind: scripted, params: {h: 3.6, kind: haystack, r: 2}, script: scripts/gen/village-props.js}
+  rotation: 0
+  tags: [cover-hard]
+izba-e1-door-gre:
+  castShadow: true
+  feetPosition: {x: 11.68, y: 1.0571728037078911, z: -46}
+  id: izba-e1-door-gre
+  material: {color: oklch(0.42 0.06 60), roughness: 0.9, texture: cdn/texture-weathered-grey-wooden-planks.png}
+  physics: static
+  primitive: {depth: 0.06, height: 2.2, kind: box, width: 1.16}
+  rotation: -90.00000000000001
+  tags: [prop, village-break]
+izba-e1-door2-gre:
+  castShadow: true
+  feetPosition: {x: 6.319999999999999, y: 1.0571728037078911, z: -44.45}
+  id: izba-e1-door2-gre
+  material: {color: oklch(0.42 0.06 60), roughness: 0.9, texture: cdn/texture-weathered-grey-wooden-planks.png}
+  physics: static
+  primitive: {depth: 0.06, height: 2.15, kind: box, width: 1.06}
+  rotation: -90.00000000000001
+  tags: [prop, village-break]
+izba-e1-gre:
+  feetPosition: {x: 9, y: {terrain: 0}, z: -46}
+  id: izba-e1-gre
+  physics: static
+  primitive: {kind: scripted, params: {d: 5.4, hue: 120, roof: tin, state: whole, w: 6}, script: scripts/gen/village-izba.js}
+  rotation: -90
+  tags: [building]
+izba-e1-pane-fa-gre:
+  castShadow: true
+  feetPosition: {x: 11.670000000000002, y: 2.107172803707891, z: -47.85}
+  id: izba-e1-pane-fa-gre
+  material: {color: oklch(0.82 0.03 220 / 0.35), metalness: 0.1, opacity: 0.35, roughness: 0.05, transparent: true}
+  physics: static
+  primitive: {depth: 0.02, height: 0.76, kind: box, width: 0.8}
+  rotation: -90.00000000000001
+  tags: [prop, village-break]
+izba-e1-pane-fb-gre:
+  castShadow: true
+  feetPosition: {x: 11.670000000000002, y: 2.107172803707891, z: -44.15}
+  id: izba-e1-pane-fb-gre
+  material: {color: oklch(0.82 0.03 220 / 0.35), metalness: 0.1, opacity: 0.35, roughness: 0.05, transparent: true}
+  physics: static
+  primitive: {depth: 0.02, height: 0.76, kind: box, width: 0.8}
+  rotation: -90.00000000000001
+  tags: [prop, village-break]
+izba-e1-pane-r-gre:
+  castShadow: true
+  feetPosition: {x: 6.329999999999999, y: 2.107172803707891, z: -47.6}
+  id: izba-e1-pane-r-gre
+  material: {color: oklch(0.82 0.03 220 / 0.35), metalness: 0.1, opacity: 0.35, roughness: 0.05, transparent: true}
+  physics: static
+  primitive: {depth: 0.02, height: 0.76, kind: box, width: 0.8}
+  rotation: -90.00000000000001
+  tags: [prop, village-break]
+izba-e2-gre:
+  feetPosition: {x: 9, y: {terrain: 0}, z: -28}
+  id: izba-e2-gre
+  physics: static
+  primitive: {kind: scripted, params: {d: 5.4, hue: 230, roof: plank, state: collapsed, w: 6.2}, script: scripts/gen/village-izba.js}
+  rotation: -90
+  tags: [building]
+izba-e3-door-gre:
+  castShadow: true
+  feetPosition: {x: 11.780000000000001, y: 0.08306245485514832, z: 32}
+  id: izba-e3-door-gre
+  material: {color: oklch(0.42 0.06 60), roughness: 0.9, texture: cdn/texture-weathered-grey-wooden-planks.png}
+  physics: static
+  primitive: {depth: 0.06, height: 2.2, kind: box, width: 1.16}
+  rotation: -90.00000000000001
+  tags: [prop, village-break]
+izba-e3-door2-gre:
+  castShadow: true
+  feetPosition: {x: 6.22, y: 0.08306245485514832, z: 33.55}
+  id: izba-e3-door2-gre
+  material: {color: oklch(0.42 0.06 60), roughness: 0.9, texture: cdn/texture-weathered-grey-wooden-planks.png}
+  physics: static
+  primitive: {depth: 0.06, height: 2.15, kind: box, width: 1.06}
+  rotation: -90.00000000000001
+  tags: [prop, village-break]
+izba-e3-gre:
+  feetPosition: {x: 9, y: {terrain: 0}, z: 32}
+  id: izba-e3-gre
+  physics: static
+  primitive: {kind: scripted, params: {d: 5.6, hue: 260, roof: tin, state: whole, w: 6}, script: scripts/gen/village-izba.js}
+  rotation: -90
+  tags: [building]
+izba-e3-pane-fa-gre:
+  castShadow: true
+  feetPosition: {x: 11.77, y: 1.1330624548551482, z: 30.15}
+  id: izba-e3-pane-fa-gre
+  material: {color: oklch(0.82 0.03 220 / 0.35), metalness: 0.1, opacity: 0.35, roughness: 0.05, transparent: true}
+  physics: static
+  primitive: {depth: 0.02, height: 0.76, kind: box, width: 0.8}
+  rotation: -90.00000000000001
+  tags: [prop, village-break]
+izba-e3-pane-fb-gre:
+  castShadow: true
+  feetPosition: {x: 11.77, y: 1.1330624548551482, z: 33.85}
+  id: izba-e3-pane-fb-gre
+  material: {color: oklch(0.82 0.03 220 / 0.35), metalness: 0.1, opacity: 0.35, roughness: 0.05, transparent: true}
+  physics: static
+  primitive: {depth: 0.02, height: 0.76, kind: box, width: 0.8}
+  rotation: -90.00000000000001
+  tags: [prop, village-break]
+izba-e3-pane-r-gre:
+  castShadow: true
+  feetPosition: {x: 6.2299999999999995, y: 1.1330624548551482, z: 30.4}
+  id: izba-e3-pane-r-gre
+  material: {color: oklch(0.82 0.03 220 / 0.35), metalness: 0.1, opacity: 0.35, roughness: 0.05, transparent: true}
+  physics: static
+  primitive: {depth: 0.02, height: 0.76, kind: box, width: 0.8}
+  rotation: -90.00000000000001
+  tags: [prop, village-break]
+izba-e4-door-gre:
+  castShadow: true
+  feetPosition: {x: 11.68, y: 0.2723309239815896, z: 46}
+  id: izba-e4-door-gre
+  material: {color: oklch(0.42 0.06 60), roughness: 0.9, texture: cdn/texture-weathered-grey-wooden-planks.png}
+  physics: static
+  primitive: {depth: 0.06, height: 2.2, kind: box, width: 1.16}
+  rotation: -90.00000000000001
+  tags: [prop, village-break]
+izba-e4-door2-gre:
+  castShadow: true
+  feetPosition: {x: 6.32, y: 0.2723309239815896, z: 47.75}
+  id: izba-e4-door2-gre
+  material: {color: oklch(0.42 0.06 60), roughness: 0.9, texture: cdn/texture-weathered-grey-wooden-planks.png}
+  physics: static
+  primitive: {depth: 0.06, height: 2.15, kind: box, width: 1.06}
+  rotation: -90.00000000000001
+  tags: [prop, village-break]
+izba-e4-gre:
+  feetPosition: {x: 9, y: {terrain: 0}, z: 46}
+  id: izba-e4-gre
+  physics: static
+  primitive: {kind: scripted, params: {d: 5.4, hue: 30, roof: plank, state: burnt, w: 6.4}, script: scripts/gen/village-izba.js}
+  rotation: -90
+  tags: [building]
+izba-e4-pane-fa-gre:
+  castShadow: true
+  feetPosition: {x: 11.670000000000002, y: 1.3223309239815895, z: 43.95}
+  id: izba-e4-pane-fa-gre
+  material: {color: oklch(0.82 0.03 220 / 0.35), metalness: 0.1, opacity: 0.35, roughness: 0.05, transparent: true}
+  physics: static
+  primitive: {depth: 0.02, height: 0.76, kind: box, width: 0.8}
+  rotation: -90.00000000000001
+  tags: [prop, village-break]
+izba-e4-pane-fb-gre:
+  castShadow: true
+  feetPosition: {x: 11.670000000000002, y: 1.3223309239815895, z: 48.05}
+  id: izba-e4-pane-fb-gre
+  material: {color: oklch(0.82 0.03 220 / 0.35), metalness: 0.1, opacity: 0.35, roughness: 0.05, transparent: true}
+  physics: static
+  primitive: {depth: 0.02, height: 0.76, kind: box, width: 0.8}
+  rotation: -90.00000000000001
+  tags: [prop, village-break]
+izba-e4-pane-r-gre:
+  castShadow: true
+  feetPosition: {x: 6.33, y: 1.3223309239815895, z: 44.2}
+  id: izba-e4-pane-r-gre
+  material: {color: oklch(0.82 0.03 220 / 0.35), metalness: 0.1, opacity: 0.35, roughness: 0.05, transparent: true}
+  physics: static
+  primitive: {depth: 0.02, height: 0.76, kind: box, width: 0.8}
+  rotation: -90.00000000000001
+  tags: [prop, village-break]
+izba-m1-door-gre:
+  castShadow: true
+  feetPosition: {x: -13, y: -0.6351630778037537, z: -3.68}
+  id: izba-m1-door-gre
+  material: {color: oklch(0.42 0.06 60), roughness: 0.9, texture: cdn/texture-weathered-grey-wooden-planks.png}
+  physics: static
+  primitive: {depth: 0.06, height: 2.2, kind: box, width: 1.16}
+  rotation: 0
+  tags: [prop, village-break]
+izba-m1-door2-gre:
+  castShadow: true
+  feetPosition: {x: -11.45, y: -0.6351630778037537, z: 1.6800000000000002}
+  id: izba-m1-door2-gre
+  material: {color: oklch(0.42 0.06 60), roughness: 0.9, texture: cdn/texture-weathered-grey-wooden-planks.png}
+  physics: static
+  primitive: {depth: 0.06, height: 2.15, kind: box, width: 1.06}
+  rotation: 0
+  tags: [prop, village-break]
+izba-m1-gre:
+  feetPosition: {x: -13, y: {terrain: 0}, z: -1}
+  id: izba-m1-gre
+  physics: static
+  primitive: {kind: scripted, params: {d: 5.4, hue: 210, roof: plank, state: whole, w: 6}, script: scripts/gen/village-izba.js}
+  rotation: 0
+  tags: [building]
+izba-m1-pane-fa-gre:
+  castShadow: true
+  feetPosition: {x: -14.85, y: 0.41483692219624624, z: -3.6700000000000004}
+  id: izba-m1-pane-fa-gre
+  material: {color: oklch(0.82 0.03 220 / 0.35), metalness: 0.1, opacity: 0.35, roughness: 0.05, transparent: true}
+  physics: static
+  primitive: {depth: 0.02, height: 0.76, kind: box, width: 0.8}
+  rotation: 0
+  tags: [prop, village-break]
+izba-m1-pane-fb-gre:
+  castShadow: true
+  feetPosition: {x: -11.15, y: 0.41483692219624624, z: -3.6700000000000004}
+  id: izba-m1-pane-fb-gre
+  material: {color: oklch(0.82 0.03 220 / 0.35), metalness: 0.1, opacity: 0.35, roughness: 0.05, transparent: true}
+  physics: static
+  primitive: {depth: 0.02, height: 0.76, kind: box, width: 0.8}
+  rotation: 0
+  tags: [prop, village-break]
+izba-m1-pane-r-gre:
+  castShadow: true
+  feetPosition: {x: -14.6, y: 0.41483692219624624, z: 1.6700000000000004}
+  id: izba-m1-pane-r-gre
+  material: {color: oklch(0.82 0.03 220 / 0.35), metalness: 0.1, opacity: 0.35, roughness: 0.05, transparent: true}
+  physics: static
+  primitive: {depth: 0.02, height: 0.76, kind: box, width: 0.8}
+  rotation: 0
+  tags: [prop, village-break]
+izba-m2-door-gre:
+  castShadow: true
+  feetPosition: {x: 13, y: 0.31963211272799325, z: -3.68}
+  id: izba-m2-door-gre
+  material: {color: oklch(0.42 0.06 60), roughness: 0.9, texture: cdn/texture-weathered-grey-wooden-planks.png}
+  physics: static
+  primitive: {depth: 0.06, height: 2.2, kind: box, width: 1.16}
+  rotation: 0
+  tags: [prop, village-break]
+izba-m2-door2-gre:
+  castShadow: true
+  feetPosition: {x: 14.55, y: 0.31963211272799325, z: 1.6800000000000002}
+  id: izba-m2-door2-gre
+  material: {color: oklch(0.42 0.06 60), roughness: 0.9, texture: cdn/texture-weathered-grey-wooden-planks.png}
+  physics: static
+  primitive: {depth: 0.06, height: 2.15, kind: box, width: 1.06}
+  rotation: 0
+  tags: [prop, village-break]
+izba-m2-gre:
+  feetPosition: {x: 13, y: {terrain: 0}, z: -1}
+  id: izba-m2-gre
+  physics: static
+  primitive: {kind: scripted, params: {d: 5.4, hue: 140, roof: tin, state: whole, w: 6}, script: scripts/gen/village-izba.js}
+  rotation: 0
+  tags: [building]
+izba-m2-pane-fa-gre:
+  castShadow: true
+  feetPosition: {x: 11.15, y: 1.3696321127279931, z: -3.6700000000000004}
+  id: izba-m2-pane-fa-gre
+  material: {color: oklch(0.82 0.03 220 / 0.35), metalness: 0.1, opacity: 0.35, roughness: 0.05, transparent: true}
+  physics: static
+  primitive: {depth: 0.02, height: 0.76, kind: box, width: 0.8}
+  rotation: 0
+  tags: [prop, village-break]
+izba-m2-pane-fb-gre:
+  castShadow: true
+  feetPosition: {x: 14.85, y: 1.3696321127279931, z: -3.6700000000000004}
+  id: izba-m2-pane-fb-gre
+  material: {color: oklch(0.82 0.03 220 / 0.35), metalness: 0.1, opacity: 0.35, roughness: 0.05, transparent: true}
+  physics: static
+  primitive: {depth: 0.02, height: 0.76, kind: box, width: 0.8}
+  rotation: 0
+  tags: [prop, village-break]
+izba-m2-pane-r-gre:
+  castShadow: true
+  feetPosition: {x: 11.4, y: 1.3696321127279931, z: 1.6700000000000004}
+  id: izba-m2-pane-r-gre
+  material: {color: oklch(0.82 0.03 220 / 0.35), metalness: 0.1, opacity: 0.35, roughness: 0.05, transparent: true}
+  physics: static
+  primitive: {depth: 0.02, height: 0.76, kind: box, width: 0.8}
+  rotation: 0
+  tags: [prop, village-break]
+izba-w1-door-gre:
+  castShadow: true
+  feetPosition: {x: -11.68, y: 0.7853904652149309, z: -40}
+  id: izba-w1-door-gre
+  material: {color: oklch(0.42 0.06 60), roughness: 0.9, texture: cdn/texture-weathered-grey-wooden-planks.png}
+  physics: static
+  primitive: {depth: 0.06, height: 2.2, kind: box, width: 1.16}
+  rotation: 90.00000000000001
+  tags: [prop, village-break]
+izba-w1-door2-gre:
+  castShadow: true
+  feetPosition: {x: -6.319999999999999, y: 0.7853904652149309, z: -41.55}
+  id: izba-w1-door2-gre
+  material: {color: oklch(0.42 0.06 60), roughness: 0.9, texture: cdn/texture-weathered-grey-wooden-planks.png}
+  physics: static
+  primitive: {depth: 0.06, height: 2.15, kind: box, width: 1.06}
+  rotation: 90.00000000000001
+  tags: [prop, village-break]
+izba-w1-gre:
+  feetPosition: {x: -9, y: {terrain: 0}, z: -40}
+  id: izba-w1-gre
+  physics: static
+  primitive: {kind: scripted, params: {d: 5.4, hue: 230, roof: plank, state: whole, w: 6}, script: scripts/gen/village-izba.js}
+  rotation: 90
+  tags: [building]
+izba-w1-pane-fa-gre:
+  castShadow: true
+  feetPosition: {x: -11.670000000000002, y: 1.8353904652149309, z: -38.15}
+  id: izba-w1-pane-fa-gre
+  material: {color: oklch(0.82 0.03 220 / 0.35), metalness: 0.1, opacity: 0.35, roughness: 0.05, transparent: true}
+  physics: static
+  primitive: {depth: 0.02, height: 0.76, kind: box, width: 0.8}
+  rotation: 90.00000000000001
+  tags: [prop, village-break]
+izba-w1-pane-fb-gre:
+  castShadow: true
+  feetPosition: {x: -11.670000000000002, y: 1.8353904652149309, z: -41.85}
+  id: izba-w1-pane-fb-gre
+  material: {color: oklch(0.82 0.03 220 / 0.35), metalness: 0.1, opacity: 0.35, roughness: 0.05, transparent: true}
+  physics: static
+  primitive: {depth: 0.02, height: 0.76, kind: box, width: 0.8}
+  rotation: 90.00000000000001
+  tags: [prop, village-break]
+izba-w1-pane-r-gre:
+  castShadow: true
+  feetPosition: {x: -6.329999999999999, y: 1.8353904652149309, z: -38.4}
+  id: izba-w1-pane-r-gre
+  material: {color: oklch(0.82 0.03 220 / 0.35), metalness: 0.1, opacity: 0.35, roughness: 0.05, transparent: true}
+  physics: static
+  primitive: {depth: 0.02, height: 0.76, kind: box, width: 0.8}
+  rotation: 90.00000000000001
+  tags: [prop, village-break]
+izba-w2-door-gre:
+  castShadow: true
+  feetPosition: {x: -11.780000000000001, y: -0.2318453852080613, z: -22}
+  id: izba-w2-door-gre
+  material: {color: oklch(0.42 0.06 60), roughness: 0.9, texture: cdn/texture-weathered-grey-wooden-planks.png}
+  physics: static
+  primitive: {depth: 0.06, height: 2.2, kind: box, width: 1.16}
+  rotation: 90.00000000000001
+  tags: [prop, village-break]
+izba-w2-door2-gre:
+  castShadow: true
+  feetPosition: {x: -6.22, y: -0.2318453852080613, z: -23.75}
+  id: izba-w2-door2-gre
+  material: {color: oklch(0.42 0.06 60), roughness: 0.9, texture: cdn/texture-weathered-grey-wooden-planks.png}
+  physics: static
+  primitive: {depth: 0.06, height: 2.15, kind: box, width: 1.06}
+  rotation: 90.00000000000001
+  tags: [prop, village-break]
+izba-w2-gre:
+  feetPosition: {x: -9, y: {terrain: 0}, z: -22}
+  id: izba-w2-gre
+  physics: static
+  primitive: {kind: scripted, params: {d: 5.6, hue: 150, roof: tin, state: burnt, w: 6.4}, script: scripts/gen/village-izba.js}
+  rotation: 90
+  tags: [building]
+izba-w2-pane-fa-gre:
+  castShadow: true
+  feetPosition: {x: -11.77, y: 0.8181546147919386, z: -19.95}
+  id: izba-w2-pane-fa-gre
+  material: {color: oklch(0.82 0.03 220 / 0.35), metalness: 0.1, opacity: 0.35, roughness: 0.05, transparent: true}
+  physics: static
+  primitive: {depth: 0.02, height: 0.76, kind: box, width: 0.8}
+  rotation: 90.00000000000001
+  tags: [prop, village-break]
+izba-w2-pane-fb-gre:
+  castShadow: true
+  feetPosition: {x: -11.77, y: 0.8181546147919386, z: -24.05}
+  id: izba-w2-pane-fb-gre
+  material: {color: oklch(0.82 0.03 220 / 0.35), metalness: 0.1, opacity: 0.35, roughness: 0.05, transparent: true}
+  physics: static
+  primitive: {depth: 0.02, height: 0.76, kind: box, width: 0.8}
+  rotation: 90.00000000000001
+  tags: [prop, village-break]
+izba-w2-pane-r-gre:
+  castShadow: true
+  feetPosition: {x: -6.2299999999999995, y: 0.8181546147919386, z: -20.2}
+  id: izba-w2-pane-r-gre
+  material: {color: oklch(0.82 0.03 220 / 0.35), metalness: 0.1, opacity: 0.35, roughness: 0.05, transparent: true}
+  physics: static
+  primitive: {depth: 0.02, height: 0.76, kind: box, width: 0.8}
+  rotation: 90.00000000000001
+  tags: [prop, village-break]
+izba-w3-door-gre:
+  castShadow: true
+  feetPosition: {x: -11.68, y: -0.09167730210958967, z: 30}
+  id: izba-w3-door-gre
+  material: {color: oklch(0.42 0.06 60), roughness: 0.9, texture: cdn/texture-weathered-grey-wooden-planks.png}
+  physics: static
+  primitive: {depth: 0.06, height: 2.2, kind: box, width: 1.16}
+  rotation: 90.00000000000001
+  tags: [prop, village-break]
+izba-w3-door2-gre:
+  castShadow: true
+  feetPosition: {x: -6.319999999999999, y: -0.09167730210958967, z: 28.45}
+  id: izba-w3-door2-gre
+  material: {color: oklch(0.42 0.06 60), roughness: 0.9, texture: cdn/texture-weathered-grey-wooden-planks.png}
+  physics: static
+  primitive: {depth: 0.06, height: 2.15, kind: box, width: 1.06}
+  rotation: 90.00000000000001
+  tags: [prop, village-break]
+izba-w3-gre:
+  feetPosition: {x: -9, y: {terrain: 0}, z: 30}
+  id: izba-w3-gre
+  physics: static
+  primitive: {kind: scripted, params: {d: 5.4, hue: 200, roof: plank, state: whole, w: 6}, script: scripts/gen/village-izba.js}
+  rotation: 90
+  tags: [building]
+izba-w3-pane-fa-gre:
+  castShadow: true
+  feetPosition: {x: -11.670000000000002, y: 0.9583226978904102, z: 31.85}
+  id: izba-w3-pane-fa-gre
+  material: {color: oklch(0.82 0.03 220 / 0.35), metalness: 0.1, opacity: 0.35, roughness: 0.05, transparent: true}
+  physics: static
+  primitive: {depth: 0.02, height: 0.76, kind: box, width: 0.8}
+  rotation: 90.00000000000001
+  tags: [prop, village-break]
+izba-w3-pane-fb-gre:
+  castShadow: true
+  feetPosition: {x: -11.670000000000002, y: 0.9583226978904102, z: 28.15}
+  id: izba-w3-pane-fb-gre
+  material: {color: oklch(0.82 0.03 220 / 0.35), metalness: 0.1, opacity: 0.35, roughness: 0.05, transparent: true}
+  physics: static
+  primitive: {depth: 0.02, height: 0.76, kind: box, width: 0.8}
+  rotation: 90.00000000000001
+  tags: [prop, village-break]
+izba-w3-pane-r-gre:
+  castShadow: true
+  feetPosition: {x: -6.329999999999999, y: 0.9583226978904102, z: 31.6}
+  id: izba-w3-pane-r-gre
+  material: {color: oklch(0.82 0.03 220 / 0.35), metalness: 0.1, opacity: 0.35, roughness: 0.05, transparent: true}
+  physics: static
+  primitive: {depth: 0.02, height: 0.76, kind: box, width: 0.8}
+  rotation: 90.00000000000001
+  tags: [prop, village-break]
+izba-w4-gre:
+  feetPosition: {x: -9, y: {terrain: 0}, z: 44}
+  id: izba-w4-gre
+  physics: static
+  primitive: {kind: scripted, params: {d: 5.2, hue: 20, roof: tin, state: collapsed, w: 5.6}, script: scripts/gen/village-izba.js}
+  rotation: 90
+  tags: [building]
+perim-e-gre:
+  feetPosition: {x: 58, y: {terrain: 0}, z: 0}
+  id: perim-e-gre
+  physics: static
+  primitive: {kind: scripted, params: {h: 3.4, kind: palisade, len: 157}, script: scripts/gen/village-props.js}
+  rotation: -90
+  tags: [perimeter]
+perim-w-gre:
+  feetPosition: {x: -58, y: {terrain: 0}, z: 0}
+  id: perim-w-gre
+  physics: static
+  primitive: {kind: scripted, params: {h: 3.4, kind: palisade, len: 157}, script: scripts/gen/village-props.js}
+  rotation: 90
+  tags: [perimeter]
+plot-1-gre:
+  feetPosition: {x: -22, y: {terrain: 0}, z: -32}
+  id: plot-1-gre
+  primitive: {kind: scripted, params: {kind: plot, len: 8, w: 5}, script: scripts/gen/village-props.js}
+  rotation: 0
+  visibleRange: {max: 60}
+plot-2-gre:
+  feetPosition: {x: 22, y: {terrain: 0}, z: -32}
+  id: plot-2-gre
+  primitive: {kind: scripted, params: {kind: plot, len: 8, w: 5}, script: scripts/gen/village-props.js}
+  rotation: 90
+  visibleRange: {max: 60}
+plot-3-gre:
+  feetPosition: {x: -22, y: {terrain: 0}, z: 50}
+  id: plot-3-gre
+  primitive: {kind: scripted, params: {kind: plot, len: 8, w: 5}, script: scripts/gen/village-props.js}
+  rotation: 90
+  visibleRange: {max: 60}
+plot-4-gre:
+  feetPosition: {x: 22, y: {terrain: 0}, z: 52}
+  id: plot-4-gre
+  primitive: {kind: scripted, params: {kind: plot, len: 8, w: 5}, script: scripts/gen/village-props.js}
+  rotation: 0
+  visibleRange: {max: 60}
+ruin-e-gre:
+  feetPosition: {x: 40, y: {terrain: 0}, z: -32}
+  id: ruin-e-gre
+  physics: static
+  primitive: {kind: scripted, params: {d: 7, h: 3.4, stairs: true, w: 9}, script: scripts/gen/building.js}
+  rotation: 0
+  tags: [building]
+ruin-w-gre:
+  feetPosition: {x: -40, y: {terrain: 0}, z: -30}
+  id: ruin-w-gre
+  physics: static
+  primitive: {kind: scripted, params: {d: 8, h: 3.4, ruined: true, w: 10}, script: scripts/gen/building.js}
+  rotation: 0
+  tags: [building]
+site-letter-a-gre:
+  feetPosition: {x: -20, y: {terrain: 0.05}, z: 10}
+  id: site-letter-a-gre
+  rotation: {pitch: -90, roll: 0, yaw: 0}
+  tags: [site-letter]
+  vector: "<svg viewBox='0 0 100 100' width='3.2m'><path d='M15 92 L42 8 L58 8 L85 92 L67 92 L61 72 L39 72 L33 92 Z M44 58 L56 58 L50 34 Z' fill='#ece4cc' fill-opacity='0.78' fill-rule='evenodd'/><path d='M30 30 L46 26' stroke='#5a4a32' stroke-opacity='0.55' stroke-width='3' stroke-linecap='round'/><path d='M60 64 L72 70' stroke='#5a4a32' stroke-opacity='0.55' stroke-width='3' stroke-linecap='round'/><path d='M40 80 L52 84' stroke='#5a4a32' stroke-opacity='0.55' stroke-width='3' stroke-linecap='round'/><path d='M24 60 L30 52' stroke='#5a4a32' stroke-opacity='0.55' stroke-width='3' stroke-linecap='round'/><path d='M64 20 L70 30' stroke='#5a4a32' stroke-opacity='0.55' stroke-width='3' stroke-linecap='round'/></svg>"
+site-letter-b-gre:
+  feetPosition: {x: 22, y: {terrain: 0.05}, z: 14}
+  id: site-letter-b-gre
+  rotation: {pitch: -90, roll: 0, yaw: 0}
+  tags: [site-letter]
+  vector: "<svg viewBox='0 0 100 100' width='3.2m'><path d='M22 8 H58 C80 8 84 44 64 48 C88 52 84 92 58 92 H22 Z M38 22 V42 H56 C66 42 66 22 56 22 Z M38 56 V78 H58 C70 78 70 56 58 56 Z' fill='#ece4cc' fill-opacity='0.78' fill-rule='evenodd'/><path d='M30 30 L46 26' stroke='#5a4a32' stroke-opacity='0.55' stroke-width='3' stroke-linecap='round'/><path d='M60 64 L72 70' stroke='#5a4a32' stroke-opacity='0.55' stroke-width='3' stroke-linecap='round'/><path d='M40 80 L52 84' stroke='#5a4a32' stroke-opacity='0.55' stroke-width='3' stroke-linecap='round'/><path d='M24 60 L30 52' stroke='#5a4a32' stroke-opacity='0.55' stroke-width='3' stroke-linecap='round'/><path d='M64 20 L70 30' stroke='#5a4a32' stroke-opacity='0.55' stroke-width='3' stroke-linecap='round'/></svg>"
+tractor-gre:
+  feetPosition: {x: -24, y: {terrain: 0}, z: -6}
+  id: tractor-gre
+  physics: static
+  primitive: {kind: scripted, params: {kind: tractor}, script: scripts/gen/village-props.js}
+  rotation: 30
+  tags: [cover-hard]
+village-leaves-gre:
+  feetPosition: {x: 0, z: 0}
+  fx: {script: "fx follow=camera\npop leaves n=?ultra:420|high:220|medium:90|low:30|120 on=box(40,10,40).c(6) wrap=40;12;40 life=6..9 v=<0,-.7,0>+wind()*.5 size=.06..0.11 acc=curl(.6)*.8 col=<.72,.34,.1>..<.86,.6,.18> a=0>.9:.1>.9:.9>0 sz=$size rot=spin(2) r=sprite(leaf,alpha)\npop motes n=?ultra:120|high:60|0 on=box(30,4,30).c(1.5) wrap=30;4;30 life=4..7 v=wind()*.2 size=.015..0.03 acc=curl(.3)*.3 col=hdr(2,1.5,.8) a=0>.5:.5>0 sz=$size r=sprite(mote,add)"}
+  id: village-leaves-gre
+  tags: [weather]
+village-wind-gre:
+  audio: {bus: Ambience, clip: cdn/moodboard-realistic-gritty/sfx-wind-in-dry-grass-distant-crows-loop.mp3, gain: 0.15, loop: true, spatial: false}
+  feetPosition: {x: 0, y: 2, z: 0}
+  id: village-wind-gre
+well-gre:
+  feetPosition: {x: 5, y: {terrain: 0}, z: -13}
+  id: well-gre
+  physics: static
+  primitive: {kind: scripted, params: {kind: well}, script: scripts/gen/village-props.js}
+  rotation: 0
+  tags: [cover-hard]
+  visibleRange: {max: 60}
+wreck-1-gre:
+  feetPosition: {x: 24, y: {terrain: 0}, z: -26}
+  id: wreck-1-gre
+  physics: static
+  primitive: {kind: scripted, params: {kind: wreck}, script: scripts/gen/props.js}
+  rotation: 70
+  tags: [cover-hard]
+wreck-2-gre:
+  feetPosition: {x: -36, y: {terrain: 0}, z: 44}
+  id: wreck-2-gre
+  physics: static
+  primitive: {kind: scripted, params: {kind: wreck}, script: scripts/gen/props.js}
+  rotation: -20
+  tags: [cover-hard]
