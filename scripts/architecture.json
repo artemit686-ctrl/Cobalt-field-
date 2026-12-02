@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "basedOnSpecVersion": 2170,
-  "updatedAt": "2026-12-02T10:26:59.041Z",
+  "basedOnSpecVersion": 2172,
+  "updatedAt": "2026-12-02T10:37:19.436Z",
   "summary": "Cobalt Field is a multiplayer team shooter built around the shared Cobalt metro, shared combat maps and solo bot counterparts, plus party-instance CONFLICT ZONE raids. scripts/fps.js coordinates combat, travel and interactions; referee.js/bots.js run standard matches, royale.js owns raid inventory, and scripts/ui.js renders the localized HUD and responsive overlays.",
   "scriptPaths": [],
   "places": [
@@ -44,7 +44,7 @@
     "scripts/lib/pets.js - exports PETS, petBuyable, SIZE_MIN, LEG, CLIP, petsTick; scripts/lib/boss.js - exports bossHit, isBoss, WEAK_Y; scripts/scorpion.js exports onSpawn/update; scripts/gen/scorpion.js exports skeleton/geometry."
   ],
   "ownership": [
-    "scripts/fps.js - player combat/weapons/ammo, movement/actions, travel/progression, downed/revive, radiation, lang/langOpen selection and player-scoped admin powers/status.",
+    "scripts/fps.js - player combat/weapons/ammo, movement/actions, travel/progression, downed/revive, radiation, lang/langOpen selection and player-scoped admin powers/status; m.pudIds/pudCheap/pudAt and self.hidden track local lobby puddle quality overrides.",
     "scripts/lib/royale.js - player.state.mr account/stock, gunSkins/wearGun, gold tickets/blade ownership/contracts; raid loadout/backpack/extraction and inventory; medalBonus modifies loot sale value.",
     "scripts/lib/medals.js - generated catalog, rarity/categories, icon metadata and perk interpretation; fps.js/ui.js drive player medal collection and worn state.",
     "scripts/db.js + scripts/fps.js - persistent bans/admins, admin_log and kills; fps.js synchronizes caller admin status, administers bans/grants and queries admin statistics.",
@@ -64,17 +64,17 @@
     "Fresh entrant in an empty raid copy → royale.js resets loot, plans airdrop and may spawn scripts/gen/scorpion.js with scripts/scorpion.js behavior; boss state feeds royale-ui event/health display.",
     "ЧАЭС sim tick → scripts/lib/blowout.js schedules place.state.blow, hit points, siren/voice/lightning/all-clear; scripts/ui.js calls royale-ui.js mrScreenFx for radiation/ВЫБРОС tints separately from movable raid HUD.",
     "Admin UI scripts/ui.js → fps.js adminInput: creator/admin commands write player/place/world state; fps.js dispatches adminCmd to target update and adminRound/adminEv to referee.js, while royale.js consumes raid admin directives.",
-    "scripts/ui.js language picker → sendAction('pick',{langOpen/lang}) → fps.js onInput writes player.state.lang/langOpen; ui.js render translates Russian HTML via trHtml; ui/nametag.js translates the local player's overhead-tag HTML via the same selected language dictionary.",
-    "fps.js sets player.state.medalNew → scripts/ui.js medalsHud renders the new-medal toast and automatically hides it after five seconds; ui.js wraps rendered HUD in #cf-fit, whose media queries scale/reposition UI for screen size/orientation and reserve Spawn chrome."
+    "scripts/ui.js language picker → sendAction('pick',{langOpen/lang}) → fps.js onInput writes player.state.lang/langOpen; ui.js render + ui/nametag.js translate HUD/tag HTML; medalNew drives ui.js toast for five seconds and #cf-fit viewport scaling.",
+    "fps.js update every 2s → lobbyPuddles: low/medium device quality hides the ten placed lobby-puddle* objects and spawns local session matte stand-ins from their primitives; other qualities destroy stand-ins and reveal originals."
   ],
   "behaviorFamilies": [
     "scripts/lib/anims.js + scripts/humanoid-locomotion.js - authored idle, directional walk/run, sprint, crouch-walk, turn-step and prone/crawl clips; locomotion selects by speed, direction, pose, turn and model hip offset.",
-    "scripts/humanoid-locomotion.js + scripts/fps.js - shared fighter gait/facing and crouch/prone poses; locomotion returns for tpose/hold outside lobby/hub except holstered hold allows gait; downed forces prone crawl.",
-    "scripts/humanoid-locomotion.js - camera-steered turns ease body rotation with speed-dependent caps and reduced Spine/Spine1 yaw; fps.js clears stale turnTo='none' when emote/bench seat ends.",
+    "scripts/humanoid-locomotion.js + scripts/fps.js - shared fighter gait/facing and crouch/prone poses; locomotion returns for tpose/hold outside lobby/hub except holstered hold allows gait; downed forces prone crawl; fps.js clears stale turnTo='none' after emote/bench seat.",
     "scripts/camera.js + scripts/fps.js - player.state.tpv selects right-shoulder framing outside royale-hub across lobby and arenas, and in raids once s.raid.at; hub fixed, scoped ADS/death suppress tpv; film mode drives chase camera.",
     "scripts/fps.js - Basic Shooter Pack/SP2 combat plus Pack 3 clips drive fighter stance; CZ aim distributes look pitch through spine/neck with crouch/prone, hurt and fire overlays.",
     "scripts/fps.js + scripts/bots.js - Pack 3 prone crawl/reload and pistol idle/run/back/strafe/jump; pistol fighters use pistol locomotion; rifle calm rest begins after 5 seconds still and not aiming/scoped or firing.",
     "scripts/fps.js + scripts/lib/hold.js - weapon-id family maps standard and CONFLICT ZONE guns to first-person rigs, third-person placements and skins; MK14 uses SVD frame/pose; hold.js supplies per-gun TPV and blade stance.",
+    "scripts/fps.js lobbyPuddles - device quality low/medium swaps ten transparent lobby puddles for local session matte primitive stand-ins; high/ultra (and other qualities) retain originals.",
     "scripts/lib/i18n.js + scripts/ui.js + ui/nametag.js - one player.state.lang drives lazy-loaded dictionary substitution in HUD and local player's overhead-tag render; Russian remains source language and ru bypasses translation."
   ],
   "probableOrphans": [
@@ -82,12 +82,12 @@
     "scripts/gen/rifle.js - procedural third-person rifle geometry has no active caller; player/bot children use authored weapon models."
   ],
   "migrationNotes": [
-    "scripts/lib/body.js bodyFor(ctx) returns SPETSNAZ for bots; playerBody prioritizes timed adminHeavy, then CZ outfit in hub/raid/cz-* places, then HEAVY only for creator userId pa_9de45b835f50d39793df38dc9b01b2e4 outside CZ; helper-tagged SPETSNAZ elsewhere.",
-    "CONFLICT ZONE identifiers must agree across maps.yml id, Royale ZONES key/map, and zones/<zone>.yml place; ЧАЭС mpOnly requires 2+ live players and noBots suppresses raid bot seats, except admin solo testing; blowout timing is seconds in data.",
+    "scripts/lib/body.js bodyFor(ctx) returns SPETSNAZ for bots; playerBody prioritizes timed adminHeavy, then CZ outfit in hub/raid/cz-* places, then HEAVY only for creator userId pa_9de45b835f50d39793df38dc9b01b2e4 outside CZ; helper-tagged S…",
+    "CONFLICT ZONE identifiers must agree across maps.yml id, Royale ZONES key/map, and zones/<zone>.yml place; ЧАЭС mpOnly requires 2+ live players and noBots suppresses raid bot seats, except admin solo testing; blowout timing is seconds in d…",
     "scripts/lib/launch.js uses fixed Date.UTC(2026, 11, 2, 0, 0, 0) plus five hours; modesLocked exempts exact player.userId only and gates standard mode selection, hub crossing and goRaid. Countdown display uses Date.now().",
-    "Raid inventory mr.acc is distinct from mounted mr.kit.acc; stacked accessories sum capacity/armor bonuses and carried accessories return to stash on exit; radImmune suppresses radiation damage. Worn durability travels as raid.kit.dur → player inventory.",
+    "Raid inventory mr.acc is distinct from mounted mr.kit.acc; stacked accessories sum capacity/armor bonuses and carried accessories return to stash on exit; radImmune suppresses radiation damage. Worn durability travels as raid.kit.dur → pla…",
     "Admin authority is creator userId pa_9de45b835f50d39793df38dc9b01b2e4 or SQL-backed admins.user_id; only creator grants/revokes, bans cannot target creator/admin, and medal grants/removals are creator-only.",
-    "Medals are generated by art/medals/build.py from list.json + icons.json; i18n dictionaries by art/i18n_build.py from scripts/lib/i18n/out chunks. ui.js #cf-fit is the wrapper for its viewport media-query zoom/reposition rules; medalNew toast timing is five seconds."
+    "Medals are generated by art/medals/build.py from list.json + icons.json; i18n dictionaries by art/i18n_build.py from scripts/lib/i18n/out chunks. ui.js #cf-fit is the wrapper for its viewport media-query zoom/reposition rules; medalNew toa…"
   ],
-  "basedOnManifest": "13603e5c275241f56bb027611ddcfce8a5e551a5bfbfb6d572d112b0162189d8"
+  "basedOnManifest": "7797efce88d97a65981f752ea00da6a555bda52708d4c93437a9a8609353af7e"
 }
