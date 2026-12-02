@@ -1841,6 +1841,23 @@ function strike(ctx, s, m, W, ray, dir, ign, sniper, now, first, pass = null) {
     }
   }
 }
+// ЛУЖИ (perf 2026-12-02): the ten glassy see-through puddles in the metro cost ~8 ms of a weak tablet's GPU a frame (measured:
+// 43 -> 35 ms with them hidden). On low and medium this screen hides them and lays matte stand-ins in the same shape; high and ultra keep the originals.
+const PUDDLES = [0, 1, 2, 3, 4].flatMap((i) => [`lobby-puddle${i}`, `lobby-puddle${i}b`]);
+function lobbyPuddles(ctx, m) {
+  const q = inLobby(ctx) ? (ctx.device?.quality ?? ctx.quality ?? "high") : null, cheap = q === "low" || q === "medium";
+  if (m.pudCheap === cheap && (!cheap || (m.pudIds ?? []).every((id) => ctx.getObject(id)))) return;
+  for (const id of m.pudIds ?? []) if (ctx.getObject(id)) ctx.destroy(id);
+  m.pudIds = []; m.pudCheap = cheap;
+  const hid = (ctx.self.hidden ?? []).filter((h) => !PUDDLES.includes(h));
+  if (!cheap) { ctx.self.hidden = hid; return; }
+  for (const id of PUDDLES) {
+    const o = ctx.place.objects[id]; if (!o?.primitive) continue;
+    m.pudIds.push(ctx.spawn({ audience: "local", scope: "session", interpolation: null, castShadow: false, feetPosition: o.feetPosition, rotation: o.rotation, scale: o.scale,
+      primitive: o.primitive, material: { color: "oklch(0.2 0.015 225)", emissive: "oklch(0.3 0.03 215)", emissiveIntensity: 0.1, roughness: 0.12, metalness: 0.2 } }));
+  }
+  ctx.self.hidden = [...hid, ...PUDDLES];
+}
 export function update(ctx, dt) {
   const s = ctx.self.state, m = g(ctx), now = ctx.now(), P = ctx.place.state;
   if (!ctx.self.isLocal) return;
@@ -2038,6 +2055,7 @@ export function update(ctx, dt) {
   if (!inLobby(ctx) && s.arina?.visits) { const pl = String(ctx.place.mintedFrom ?? ctx.place.id ?? ""); if (s.arina.out !== pl && arinaPlace(pl)) s.arina = { ...s.arina, out: pl, outAt: Date.now() }; } // where you went, for Арина
   if ((s.benchModel || s.benchSeat) && !inLobby(ctx)) { standBench(ctx); if (s.emote?.k === "bench") s.emote = null; ctx.self.anim.emote = null; s.turnTo = null; } // carried off a bench to a map: stand up there
   if (now >= (m.benchAt ?? 0)) { m.benchAt = now + 400; let nb = null; if (inLobby(ctx) && s.emote?.k !== "bench") { const r = ctx.query({ tags: ["metro-kit"], radius: BENCH_REACH }).find((o) => String(o.id).includes("bench")); nb = r ? r.id : null; } if ((s.nearBench ?? null) !== nb) s.nearBench = nb; }
+  if (now >= (m.pudAt ?? 0)) { m.pudAt = now + 2000; lobbyPuddles(ctx, m); } // ЛУЖИ: low/medium screens draw matte stand-ins
   // the main menu: opens on every fresh visit, the camera circling the compound, its music on this screen alone
   // НЕТ ГЛАВНОГО МЕНЮ (creator's ask, 2026-11-29): every fresh visit starts in the metro; the board there holds the settings
   if (s.menu !== false) s.menu = false;
