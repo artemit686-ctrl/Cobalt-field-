@@ -147,6 +147,16 @@ export function mrInput(ctx, d, h) {
   }
 }
 // ТРЕЙД: the cash lands on the receiver's own machine, in their own account
+// ВЫДАТЬ ПРЕДМЕТ (admin, creator 2026-12-02): a pick of the loot grid lands in the stash: { k } loot/trophy/artifact, { g: "gun", w }, { g, lvl }
+export function adminGive(ctx, it) {
+  const s = ctx.self.state; if (!it) return false;
+  const mr = { ...mrState(s) }; mr.inv = { ...mr.inv }; mr.loot = { ...mr.loot };
+  if (it.k && R.items?.[it.k]) { if (R.items[it.k].ticket) mr.gold = (mr.gold ?? 0) + 1; else put(mr.loot, it.k); }
+  else if (it.g === "gun" && R.guns?.[it.w]) put(mr.inv, key("gun", it.w));
+  else if (it.g && it.lvl) put(mr.inv, key(it.g, it.lvl));
+  else return false;
+  s.mr = mr; s.mrGot = { from: "АДМИН", n: 0, item: it.k ? R.items[it.k]?.name : it.g === "gun" ? String(it.w).toUpperCase() : gearName(it.g, it.lvl), at: ctx.now() }; me(ctx, SND.wear, 0.8); return true;
+}
 export function mrGift(ctx, g) {
   const s = ctx.self.state, n = Math.floor(+g?.n || 0);
   if (g?.admin) { // АДМИН (creator 2026-12-02 «любое количество денег»): no cap; set = поставить ровно столько
@@ -587,7 +597,12 @@ const ADMIN_UID = "pa_9de45b835f50d39793df38dc9b01b2e4";
 export const ADMIN_LOOT = { items: Object.keys(R.items).map((k) => ({ k, name: R.items[k].name, tier: R.items[k].tier })), guns: Object.keys(R.guns) };
 export function adminEvent(ctx, ev) {
   if (!isRaid(ctx)) return false; // only fps.js adminInput calls it, after its creator check
-  const now = ctx.now(), f = ctx.self.feetPosition, yaw = ((ctx.self.rotation?.yaw ?? 0) * Math.PI) / 180;
+  return adminEventAt(ctx, ev, ctx.self.feetPosition, ctx.self.rotation?.yaw ?? 0);
+}
+// СОБЫТИЕ НА ВЫБРАННОЙ КАРТЕ (creator #84693): the referee of a raid copy fires it around a raider there; the player path above uses its own feet
+export function adminEventAt(ctx, ev, f, yawDeg) {
+  if (!isRaid(ctx) || !f) return false;
+  const now = ctx.now(), yaw = ((yawDeg ?? 0) * Math.PI) / 180;
   const ahead = (d) => ({ x: f.x - Math.sin(yaw) * d, z: f.z - Math.cos(yaw) * d });
   if (ev === "drop") { // the plane in 14 s, the crate 40 m ahead
     for (const id of ["airdrop", "airdrop-plane"]) if (ctx.getObject(id)) ctx.destroy(id);
