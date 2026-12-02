@@ -275,7 +275,7 @@ function minimap(ctx, player, P, s, me) {
 function medalTag(s) { return (s.medals ?? 0) > 0 ? `<span style="color:#ffd27a;font-weight:800;margin-left:6px">★${s.medals}</span>` : ""; } // МЕДАЛИ ОТ АДМИНА
 function rankBadge(s, pos) {
   const xp = s.xp ?? 0, i = rankOf(xp), R = RANKS[i], N = RANKS[i + 1], pct = N ? ((xp - R.xp) / (N.xp - R.xp)) * 100 : 100;
-  return `<div style="position:absolute;${pos};pointer-events:none;background:#1a160fcc;border:1px solid #c8b08a88;padding:4px 10px;min-width:118px;font-family:inherit;color:#f3ead8;text-shadow:0 1px 2px #000"><div style="font-size:11px;font-weight:900;letter-spacing:1px"><span style="color:#ffd27a">${R.mark}</span> ${R.name}</div><div style="height:4px;background:#0008;margin-top:3px"><div style="height:100%;width:${pct.toFixed(0)}%;background:#ffd27a"></div></div><div style="font-size:9px;opacity:.75;margin-top:2px">${N ? `${xp} / ${N.xp} опыта` : `${xp} опыта · высшее звание`}</div></div>`;
+  return `<div style="position:absolute;${pos};pointer-events:none;background:#1a160fcc;border:1px solid #c8b08a88;padding:4px 10px;min-width:118px;font-family:inherit;color:#f3ead8;text-shadow:0 1px 2px #000"><div style="font-size:11px;font-weight:900;letter-spacing:1px"><span style="color:#ffd27a">${R.mark}</span> ${R.name}${medalTag(s)}</div><div style="height:4px;background:#0008;margin-top:3px"><div style="height:100%;width:${pct.toFixed(0)}%;background:#ffd27a"></div></div><div style="font-size:9px;opacity:.75;margin-top:2px">${N ? `${xp} / ${N.xp} опыта` : `${xp} опыта · высшее звание`}</div></div>`;
 }
 // ЕЖЕДНЕВНЫЕ ЗАДАНИЯ: the day's three, each with its progress (fps.js keeps s.daily)
 function dailyPanel(s, pos) {
