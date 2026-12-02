@@ -690,11 +690,11 @@ function npcPanel(s) {
 // ПРИВЕТСТВИЕ (creator 2026-12-02): a newcomer's first metro visit opens the creator's own words, once; closed by the button
 function welcome(ctx, player) {
   const s = player.state ?? {}; if (s.welcomed || String(ctx.place.mintedFrom ?? ctx.place.id) !== "lobby") return "";
-  return `<div style="position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:rgba(4,5,7,.62);pointer-events:auto">
-  <div style="width:min(440px,86vw);background:linear-gradient(#26282a,#181a1b);border:2px solid #5a5f5c;box-shadow:inset 0 0 0 1px #0008,0 10px 40px #000c;border-radius:4px;padding:18px 20px 16px;font-family:inherit;color:#d8d4c8;position:relative">
+  return `<div style="position:fixed;inset:0;z-index:60;display:flex;align-items:flex-start;justify-content:center;padding:max(14px,7vh) 66px 14px 14px;box-sizing:border-box;background:rgba(4,5,7,.62);pointer-events:auto">
+  <div style="width:min(440px,100%);max-height:calc(100vh - 28px);overflow:auto;box-sizing:border-box;background:linear-gradient(#26282a,#181a1b);border:2px solid #5a5f5c;box-shadow:inset 0 0 0 1px #0008,0 10px 40px #000c;border-radius:4px;padding:18px 20px 16px;font-family:inherit;color:#d8d4c8;position:relative">
     <div style="position:absolute;top:6px;left:6px;width:6px;height:6px;border-radius:50%;background:#6b6e6a;box-shadow:inset 0 1px 1px #000"></div><div style="position:absolute;top:6px;right:6px;width:6px;height:6px;border-radius:50%;background:#6b6e6a;box-shadow:inset 0 1px 1px #000"></div>
     <div style="font-size:12px;letter-spacing:5px;color:#9a9a8a;text-align:center">ДОБРО ПОЖАЛОВАТЬ!</div>
-    <div style="font-size:30px;font-weight:900;letter-spacing:3px;color:#7fb2e0;text-align:center;margin:4px 0 12px;text-shadow:0 2px 0 #000">COBALT FIELD</div>
+    <div style="font-size:clamp(20px,6vh,30px);font-weight:900;letter-spacing:3px;color:#7fb2e0;text-align:center;margin:4px 0 clamp(4px,2vh,12px);text-shadow:0 2px 0 #000">COBALT FIELD</div>
     <div style="font-size:14px;line-height:1.5;color:#d8d4c8">Данная игра пока ещё сырая, на неё я потратил всего лишь несколько дней. Прошу оставлять отзывы и идеи, что добавить в игру.</div>
     <div style="font-size:14px;line-height:1.5;margin-top:10px;color:#e8c27a">Приятной игры!</div>
     <div style="font-size:13px;margin-top:4px;color:#9a9a8a;text-align:right">С вами tenebris_1</div>
