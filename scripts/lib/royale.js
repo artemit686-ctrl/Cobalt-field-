@@ -63,8 +63,10 @@ export function mrInput(ctx, d, h) {
   if (op === "cat") { s.mrCat = d.cat; s.mrSel = null; return; }
   if (op === "sel") { s.mrSel = { g: d.g, v: d.v }; return; } // ЧЁРНЫЙ РЫНОК: the card on the left
   if (op === "seen") { mr.last = mr.last ? { ...mr.last, seen: true, items: [] } : null; s.mr = mr; return; }
+  if ((op === "buy" || op === "sell" || op === "megaBox") && Date.now() < (ctx.world.state?.adminMarket?.lockUntil ?? 0)) { s.mrGot = { from: "РЫНОК", n: 0, item: "рынок закрыт админом", at: ctx.now() }; me(ctx, SND.deny, 0.6); return; } // АДМИН: РЫНОК ЗАМОРОЖЕН
   if (op === "buy") { // ЧЁРНЫЙ РЫНОК
-    const g = d.g, v = d.v, pr = priceOf(g, v);
+    const SALE = Date.now() < (ctx.world.state?.adminMarket?.saleUntil ?? 0) ? 0.5 : 1; // АДМИН: РАСПРОДАЖА −50%
+    const g = d.g, v = d.v, pr = Math.round(priceOf(g, v) * SALE);
     if (g === "sup") { // РАСХОДНИКИ: they wait in the stash and all go with you into the next raid
       if (!pr || !R.supplies?.[v]) return; if (mr.cash < pr) { me(ctx, SND.deny, 0.6); return; }
       mr.cash -= pr; mr.sup = { ...(mr.sup ?? {}), [v]: (mr.sup?.[v] ?? 0) + 1 }; s.mr = mr; me(ctx, SND.buy, 0.6); return;
