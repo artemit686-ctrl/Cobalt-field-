@@ -1064,8 +1064,34 @@ function pullLook(m, d0, to, k) { // the eye's recoil channel (camera.js adds cl
 const OWNER = "pa_9de45b835f50d39793df38dc9b01b2e4"; // АДМИН-ПАНЕЛЬ (creator 2026-12-01): the world's creator alone opens it
 const uidOf = (ctx) => ctx.self.userId ?? (ctx.world.players ?? []).find((p) => p.id === ctx.self.id)?.userId;
 function loadBans(ctx) { ctx.sql`SELECT user_id, name FROM bans ORDER BY at DESC LIMIT 50`.then((r) => { ctx.self.state.adminBans = (r?.rows ?? []).map((b) => ({ u: b.user_id, n: b.name })); }).catch(() => {}); }
+function loadAdmins(ctx) { ctx.sql`SELECT user_id, name FROM admins ORDER BY at DESC LIMIT 50`.then((r) => { ctx.self.state.adminList = (r?.rows ?? []).map((b) => ({ u: b.user_id, n: b.name })); }).catch(() => {}); }
 function adminInput(ctx, d) {
-  const s = ctx.self.state; if (uidOf(ctx) !== OWNER) return;
+  const s = ctx.self.state, owner = uidOf(ctx) === OWNER; if (!owner && !s.isAdmin) return; // the creator, and whoever the creator made an admin
+  const players = ctx.world.players ?? [], say = (t) => { s.adminMsg = { t, at: Date.now() }; };
+  if (d.open != null) { s.adminOpen = !!d.open; if (s.adminOpen) { loadBans(ctx); if (owner) loadAdmins(ctx); } return; }
+  if (d.fly != null) { s.flying = !!d.fly; if (s.flying) { s.crouch = false; s.prone = false; } say(s.flying ? "полёт: ПРЫЖОК вверх, ПРИСЕД вниз" : "полёт выключен"); return; } // ПОЛЁТ (creator 2026-12-02): admins alone
+  if (d.money) { // ДЕНЬГИ (creator 2026-12-02): any amount, to yourself or anyone in the room
+    const n = Math.floor(+d.money.n || 0); if (!Number.isFinite(n) || (!n && !d.money.set)) return say("впиши сумму");
+    const g = { n, admin: true, set: !!d.money.set };
+    if (!d.money.u || d.money.u === uidOf(ctx)) { mrGift(ctx, g); return say((g.set ? "баланс = " : "+") + n.toLocaleString("ru") + " себе"); }
+    const t = players.find((p) => p.userId === d.money.u); if (!t) return say("игрок вышел");
+    ctx.emit("mrGift", g, { to: t.id }); return say((g.set ? "баланс = " : "+") + n.toLocaleString("ru") + " → " + (t.displayName ?? "игрок"));
+  }
+  if (d.go) { // К НЕМУ: you land beside that player, in their place (a match or a raid copy too)
+    const t = players.find((p) => p.userId === d.go); if (!t) return say("игрок вышел");
+    const tp = t.worldFeetPosition ?? t.feetPosition, to = { x: tp.x + 1.2, y: tp.y + 0.3, z: tp.z + 1.2, place: String(t.place ?? "") };
+    if (to.place === String(ctx.self.place ?? ctx.place.id)) { ctx.self.feetPosition = { x: to.x, y: to.y, z: to.z }; ctx.self.velocity = { x: 0, y: 0, z: 0 }; }
+    else { s.travelAt = ctx.now(); s.summonTo = to; ctx.cross(ctx.self, "+" + to.place); }
+    return say("лечу к " + (t.displayName ?? "игроку"));
+  }
+  if (d.join) { if (d.join === String(ctx.self.place ?? ctx.place.id)) return; s.travelAt = ctx.now(); s.summonTo = null; ctx.cross(ctx.self, "+" + d.join); return say("вхожу в матч"); } // ВОЙТИ В МАТЧ: straight into a running one
+  if ((d.grant || d.revoke) && owner) { // ВЫДАТЬ АДМИНКУ: the creator alone hands it out or takes it back
+    const u = d.grant ?? d.revoke, row = players.find((p) => p.userId === u); if (u === OWNER) return;
+    if (d.grant) ctx.sql`INSERT OR REPLACE INTO admins (user_id, name, at) VALUES (${u}, ${row?.displayName ?? d.name ?? "игрок"}, ${new Date().toISOString()})`.then(() => loadAdmins(ctx)).catch(() => {});
+    else ctx.sql`DELETE FROM admins WHERE user_id = ${u}`.then(() => loadAdmins(ctx)).catch(() => {});
+    if (row) { row.state.isAdmin = !!d.grant; if (!d.grant) { row.state.flying = false; row.state.adminGod = false; row.state.adminOpen = false; } }
+    return say((d.grant ? "админка выдана: " : "админка снята: ") + (row?.displayName ?? d.name ?? "игрок"));
+  }
   if (d.open != null) { s.adminOpen = !!d.open; if (s.adminOpen) loadBans(ctx); return; }
   if (d.loot !== undefined) { s.adminLoot = d.loot || null; s.adminOK = !!d.loot; return; } // ЛУТ ИЗ ЯЩИКА (creator 2026-12-02): { k } | { g: "gun", w } | { g, lvl } | null = как обычно
   if (d.event) { const ok = adminEvent(ctx, d.event); s.adminMsg = ok ? { t: { drop: "аирдроп летит, 40 м впереди", boss: "скорпион 30 м впереди", blow: "выброс: сирена пошла" }[d.event], at: Date.now() } : { t: "только в рейде", at: Date.now() }; return; }
@@ -1076,11 +1102,11 @@ function adminInput(ctx, d) {
     return;
   }
   const row = (ctx.world.players ?? []).find((p) => p.userId === (d.ban ?? d.unban));
-  if (d.ban && d.ban !== OWNER) {
+  if (d.ban && d.ban !== OWNER && (owner || !row?.state?.isAdmin)) {
     const name = row?.displayName ?? d.name ?? "игрок";
     ctx.sql`INSERT OR REPLACE INTO bans (user_id, name, at) VALUES (${d.ban}, ${name}, ${new Date().toISOString()})`.then(() => loadBans(ctx)).catch(() => {});
     if (row) row.state.banned = true; // lands on that player in any place of this room: their game stops at once
-    ctx.notifyDm?.(`админ-панель: создатель забанил ${name} (${d.ban}). закрепи баном spawn`, { wake: true });
+    ctx.notifyDm?.(`админ-панель: ${owner ? "создатель" : "админ " + (ctx.self.displayName ?? "")} забанил ${name} (${d.ban}). закрепи баном spawn`, { wake: true });
   } else if (d.unban) {
     ctx.sql`DELETE FROM bans WHERE user_id = ${d.unban}`.then(() => loadBans(ctx)).catch(() => {});
     if (row) row.state.banned = false;
@@ -1091,6 +1117,7 @@ export function onSpawn(ctx) {
   const s = ctx.self.state;
   if (uidOf(ctx) !== OWNER) ctx.sql`SELECT 1 AS b FROM bans WHERE user_id = @caller`.then((r) => { const b = !!r?.rows?.length; if (!!s.banned !== b) s.banned = b; }).catch(() => {});
   else if (s.banned) s.banned = false;
+  if (uidOf(ctx) !== OWNER) ctx.sql`SELECT 1 AS a FROM admins WHERE user_id = @caller`.then((r) => { const a = !!r?.rows?.length; if (!!s.isAdmin !== a) s.isAdmin = a; if (!a && s.flying) s.flying = false; }).catch(() => {}); // ВЫДАННАЯ АДМИНКА
   s.hp ??= C.hp; s.weapon ??= "m4"; s.mag ??= stats(s).mag; s.reserve ??= stats(s).reserve; s.deaths ??= 0;
   s.turnTo = "camera";
   // the creator alone wears the fox (her ask, 2026-11-29: «надень на меня … только на меня»); everyone else stays the spetsnaz

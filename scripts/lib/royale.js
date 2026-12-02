@@ -148,7 +148,12 @@ export function mrInput(ctx, d, h) {
 }
 // ТРЕЙД: the cash lands on the receiver's own machine, in their own account
 export function mrGift(ctx, g) {
-  const s = ctx.self.state, n = Math.floor(+g?.n || 0); if (n <= 0 || n > 10000000) return;
+  const s = ctx.self.state, n = Math.floor(+g?.n || 0);
+  if (g?.admin) { // АДМИН (creator 2026-12-02 «любое количество денег»): no cap; set = поставить ровно столько
+    const mr = { ...mrState(s) }; mr.cash = Math.max(0, Math.min(1e15, g.set ? n : mr.cash + n)); s.mr = mr;
+    s.mrGot = { from: "АДМИН", n, at: ctx.now() }; me(ctx, SND.sell, 1); return;
+  }
+  if (n <= 0 || n > 10000000) return;
   const mr = { ...mrState(s) }; mr.cash += n; s.mr = mr;
   s.mrGot = { from: String(g.from ?? "боец"), n, at: ctx.now() };
   me(ctx, SND.sell, 1);
