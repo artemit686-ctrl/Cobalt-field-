@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "basedOnSpecVersion": 1720,
-  "updatedAt": "2026-12-01T23:53:13.249Z",
-  "summary": "Cobalt Field is a multiplayer team shooter centered on the shared Cobalt metro, combat maps with solo bot counterparts, a firing range, and party-instance CONFLICT ZONE raids. scripts/fps.js coordinates player combat and travel; referee/bots run standard matches, while royale.js owns raid accounts and flow. ЧАЭС is now multiplayer-only (requires at least two live squad/matched players), with local-cover ВЫБРОС hazards and searchable artifact anomalies.",
+  "basedOnSpecVersion": 1728,
+  "updatedAt": "2026-12-02T00:04:13.835Z",
+  "summary": "Cobalt Field is a multiplayer team shooter centered on the shared Cobalt metro, combat maps with solo bot counterparts, a firing range, and party-instance CONFLICT ZONE raids. scripts/fps.js coordinates player combat and travel; referee/bots run standard matches, while royale.js owns raid accounts and flow. scripts/lib/launch.js gates modes and raid entry through a fixed UTC launch countdown; fighter model selection lives in body.js.",
   "scriptPaths": [],
   "places": [
     "places/lobby/ (Кобальтовая) - shared, weapon-free gathering metro; platforms, trains, boards, benches, firing/CONFLICT ZONE booths span cells/*; x0z0 is the taller abandoned station with service passages, wet concrete and faulty buzz.",
@@ -11,8 +11,8 @@
     "places/range-solo/ (СТРЕЛЬБИЩЕ) - solo firing range with dynamic props and local duel scoreboard.",
     "places/royale-hub/ - ephemeral party bunker/menu; workshop, plinth, quarters and trophy showcase span cells/*.",
     "places/royale-solo/ - party-instance CONFLICT ZONE raid destination; zones/*.yml define inserts, exits, radiation and raider posts.",
-    "places/cz-sever-solo/ (СЕВЕР-9), places/cz-chaes-solo/ (ЧАЭС), places/cz-gavan-solo/, places/cz-nerpa-solo/ - party/ephemeral raid maps; terrain/roads span cells/* and zones/*.yml hold raid setup; ЧАЭС is gated to multiplayer with no bots and includes the procedural Рыжий лес.",
-    "places/lobby/cells/x0z0.scene - the four narrow tunnel-side barriers lobby-118, lobby-120, lobby-123 and lobby-125 use static physics to block falling into the track tunnel."
+    "places/cz-sever-solo/ (СЕВЕР-9), places/cz-chaes-solo/ (ЧАЭС), places/cz-gavan-solo/, places/cz-nerpa-solo/ - party/ephemeral raid maps; terrain/roads span cells/* and zones/*.yml hold raid setup; ЧАЭС requires 2+ live squad/matched players and suppresses bots.",
+    "places/lobby/cells/x0z0.scene - tunnel-side barriers lobby-118, lobby-120, lobby-123 and lobby-125 use static physics to block falling into the track tunnel."
   ],
   "roots": [
     "world.config.yaml - lobby entry, player/camera templates, UI theme, actions/axes and touch controls; controls.active is scripts/controls.js.",
@@ -39,36 +39,34 @@
     "scripts/player.js - exports onInput, update; scripts/ui.js - exports padDown, padUp, padGrab, padMove, padDrop, padSet, winGrab, winMove, winDrop, spinDown, spinMove, spinUp.",
     "scripts/lib/royale.js - exports ZONES, zoneOk, zoneOf, ROYALE, RAID_PLACE, HUB_PLACE, isHub, isRaid, gearName, priceOf, mrState, mrInput.",
     "scripts/lib/royale-ui.js - exports ART, mrSplash, mrBooth, mrMenu, mrScreenFx, mrRaidHud, mrHub, mrFindBanner, mrLegendBanner, kitValue; scripts/lib/weekend.js - exports weekend, luck, span.",
+    "scripts/lib/launch.js - exports LAUNCH, launchLeft, modesLocked, hms; scripts/lib/body.js - exports SPETSNAZ, HEAVY, bodyFor, CZ, isCZ, playerBody.",
     "scripts/lib/pets.js - exports PETS, petBuyable, SIZE_MIN, LEG, CLIP, petsTick; scripts/lib/boss.js - exports bossHit, isBoss, WEAK_Y.",
-    "scripts/scorpion.js - exports onSpawn, update; scripts/gen/scorpion.js - exports skeleton, geometry; scripts/gen/blade.js - exports geometry.",
-    "scripts/lib/data/skins.js - exports GEAR_SKINS, SKIN_NAMES; scripts/lib/armor.js - exports hurt; scripts/lib/extras.js - exports WNAME, TP, statsOf, DROP_REACH, dropWeapon, DAILY_XP, dailyFor, bumpDaily, ROW_HP, PROP_HP, hitProp, XBARREL.",
-    "places/lobby/sim.js - exports cadence, tick, onTop; CZ adapters re-export referee cadence/tick (cz-chaes-solo wraps tick); scripts/lib/blowout.js exports BLOW, phaseOf, blowTick; scripts/flicker.js exports update; ui/nametag.js exports default."
+    "scripts/scorpion.js - exports onSpawn, update; scripts/gen/scorpion.js - exports skeleton, geometry; scripts/gen/blade.js - exports geometry; scripts/lib/data/skins.js - exports GEAR_SKINS, SKIN_NAMES.",
+    "scripts/lib/armor.js - exports hurt; scripts/lib/extras.js - exports WNAME, TP, statsOf, DROP_REACH, dropWeapon, DAILY_XP, dailyFor, bumpDaily, ROW_HP, PROP_HP, hitProp, XBARREL; scripts/lib/blowout.js exports BLOW, phaseOf, blowTick; places/lobby/sim.js exports cadence, tick, onTop."
   ],
   "ownership": [
-    "scripts/fps.js - player combat/weapons/ammo, movement/actions, travel/progression, downed/revive and radiation state, admin actions, bladeOut/holstered and player-side weapon/blade handling; writes cumulative recoil player.state.rk and player.state.welcomed.",
-    "scripts/lib/royale.js - player.state.mr account/stock, gunSkins/wearGun, gold tickets/blade ownership/contracts; raid loadout/backpack/extraction, search/peer/join handoff (including transient mrPry/mrSearch/mrJoin), worn gear durability and solo crash/reload retention.",
+    "scripts/fps.js - player combat/weapons/ammo, movement/actions, travel/progression, downed/revive and radiation state, admin actions, bladeOut/holstered and player-side weapon/blade handling; writes cumulative recoil player.state.rk and player.state.launchLock on denied mode travel.",
+    "scripts/lib/royale.js - player.state.mr account/stock, gunSkins/wearGun, gold tickets/blade ownership/contracts; raid loadout/backpack/extraction, search/peer/join handoff (including transient mrPry/mrSearch/mrJoin), worn gear durability and raid state.",
     "scripts/lib/blowout.js - place.state.blow schedule/phase and lightning hit positions; spawns/destroys post-blowout mr-loot anomaly entities, whose artifact contents are rolled by royale.js.",
-    "scripts/lib/body.js - canonical model identifiers and avatar choice: CZ in hub/raid/cz-* maps, HEAVY for other lobby players; Savi remains SPETSNAZ when helper-tagged or matching actor identity.",
+    "scripts/lib/body.js - canonical model identifiers and avatar choice: bots use SPETSNAZ everywhere; players use CZ outfit in hub/raid/cz-* places, creator gets HEAVY outside CZ, others and helper-tagged Savi use SPETSNAZ.",
     "scripts/referee.js - place.state match/round phase, teams, bot seats, bomb, feed and match flow; raid seats honor zone noBots (ЧАЭС).",
     "scripts/bots.js - bot tactical memory and decisions; spawns match bots using bodyFor(ctx), moves nearby raid raiders toward active place.state.rally.",
     "scripts/scorpion.js + scripts/lib/boss.js - scorpion combat AI and boss hp/death; boss state and searchable wreck are created here, while bossHit applies armor/weak-point damage.",
     "scripts/camera.js + scripts/humanoid-locomotion.js - camera self.state eye/recoil/zoom/lean and player body movement/facing/animation/crouch/prone pose; fps.js sets tpv."
   ],
   "flows": [
-    "world.config.yaml defaultPlace lobby + templates/player.js → fps.js onSpawn/update: metro arrival and player routing; first update reads player.state.travelAt to avoid misrouting a recent game-routed crossing. scripts/lib/data/preload-places.yml supplies warm-up assets.",
+    "world.config.yaml defaultPlace lobby + templates/player.js → fps.js onSpawn/update: metro arrival and player routing; first update reads player.state.travelAt to avoid misrouting a recent game-routed crossing. scripts/lib/data/preload-places.yml supplies destination warmup assets.",
     "world.config.yaml actions/axes + controls.active scripts/controls.js → player scripts and scripts/ui.js → fps.js onInput: movement, combat, touch, menus and contextual actions; controls.js returns menu action for royale-hub.",
     "places/lobby/sim.js reads maps.yml/modes.yml and boards riders; place.state.trains/board → fps.js/UI route riders to solo/shared arenas; UI board actions write player.state.sel.",
     "scripts/ui.js lobby renderer → ashenAd(player) checks feetPosition/position within 4.5m of (6,0), then its button calls openLink for t.me/ASHEN_FIELD; lobby cells/x0z0.scene places the matching board at x6.",
     "Touch move axes → scripts/player.js: sustained full-forward input latches session autorun and player.state.autoArm/autoRun; badge action or renewed stick/aim/fire/crouch/prone cancels it.",
     "Lobby booth proximity → fps.js sets player.state.nearMR; UI renders mrBooth and sends hub op → fps.js mrInput → royale.js crosses party to royale-hub.",
-    "royale-hub UI actions → fps.js onInput → royale.js: market, loadout, squad, zone, contract claim, gold event and blade selection mutate player.state.mr/UI state; royale-ui.js kitValue prices selected guns/gear/accessories/supplies in the raid kit.",
+    "royale-hub UI actions → fps.js onInput → royale.js: market, loadout, squad, zone, contract claim, gold event and blade selection mutate player.state.mr/UI state; royale-ui.js kitValue prices selected guns/gear/accessories/supplies.",
     "mr.wearGun → fps.js: selected gun variant dresses raid first-/third-person weapon; ROYALE.gunStats alters raid stats and carried-gun weight; outside raids variants do not alter weapon stats.",
     "Fresh entrant in an empty raid copy → royale.js resets loot, plans airdrop and may spawn scripts/gen/scorpion.js with scripts/scorpion.js behavior; boss state feeds royale-ui event/health display.",
-    "ЧАЭС sim tick → scripts/lib/blowout.js schedules place.state.blow and hit points, emits siren/voice/lightning/all-clear; scripts/ui.js calls royale-ui.js mrScreenFx for fixed full-screen radiation/ВЫБРОС tints separately from movable raid UI.",
-    "Search/take anomaly → royale.js roll(kind='anomaly') uses royale.yml anomaly chance 0.1 and artifact weights/odds (including a_bigmono's 0.01% roll); artifact trophies enter raid bag and ordinary finds update place.state.mrFind.",
-    "Taking a_bigmono → royale.js writes ctx.world.state.mrLegend; scripts/ui.js and royale-ui.js mrLegendBanner read that shared timestamp for the 12-second МОНОЛИТ announcement on all screens; sound is emitted to the raid place.",
-    "ЧАЭС mpOnly in zones/chaes.yml → royale.js zoneOk gates launch on 2+ live squad/matched players; royale-ui.js displays a locked-map message and blockade fallback when alone; noBots prevents raider seats.",
-    "scripts/fps.js accumulates recoil deltas in player.state.rk → scripts/camera.js recoilOf keeps camera-local last sums and applies new punch/climb to the eye; ui.js welcome renders in lobby until pick welcome sets player.state.welcomed, while devHere scans place.players for developer userId and briefly banners entry."
+    "ЧАЭС sim tick → scripts/lib/blowout.js schedules place.state.blow, hit points, siren/voice/lightning/all-clear; scripts/ui.js calls royale-ui.js mrScreenFx for fixed radiation/ВЫБРОС tints separately from movable raid HUD.",
+    "Search/take anomaly → royale.js roll(kind='anomaly') uses royale.yml anomaly chance 0.1 and artifact weights/odds (including a_bigmono's 0.01% roll); ordinary finds update place.state.mrFind. Taking a_bigmono writes ctx.world.state.mrLegend → ui.js/royale-ui.js shared 12-second МОНОЛИТ banner and raid sound.",
+    "scripts/lib/launch.js LAUNCH (00:00–05:00 UTC on 2026-12-02) → ui.js launchBoard countdown outside royale-hub; fps.js mode selection/goHub and royale.js goRaid call modesLocked, exempting creator userId; denials write launchLock for UI feedback."
   ],
   "behaviorFamilies": [
     "scripts/lib/anims.js + scripts/humanoid-locomotion.js - authored idle, directional walk/run, sprint, crouch-walk, turn-step and prone/crawl clips; locomotion selects by speed, direction, pose, turn and model hip offset.",
@@ -83,18 +81,19 @@
   "probableOrphans": [
     "scripts/twin-demo.js - no template, place config, sim or placed entity reference found; demo callbacks are not connected in the tree.",
     "scripts/gen/rifle.js - procedural third-person rifle geometry has no active caller; player/bot children use authored weapon models.",
-    "world.assets/1a/~2fcdn~2fvalue.e479adcb9865259209476cb3c7c312b434ab4dd1df9e57ddb5e522f4ec9c1cac.glb.yaml and world.assets/d7/~2fcdn~2fvalue.a76957ab393c906d326da7e68a7d8a36c7f04712603d40e97fe063299a9f06d8.glb.yaml - uploaded Savi fox bodies have no active reference.",
+    "world.assets/1a/~2fcdn~2fvalue.e479adcb9865259209476cb3c7c312b434ab4dd1df9e57ddb5e522f4ec9c1cac.glb.yaml and world.assets/d7/~2fcdn~2fvalue.a76957ab393c906d326da7e68a7d8a36c7f04712603d40e97fe063299a9f06d8.glb.yaml - uploaded Savi fox bodies have no active references.",
     "world.assets/ab/~2fcdn~2fvalue.a3c8154a21af8d7d4b7134c25df7a8d69b782dd7abff562d51899f9cf146cbe9.mp4.yaml - uploaded video asset twin8; no code or place reference found.",
+    "world.assets/02/~2fcdn~2fvalue.915728f74484a9890b19cba375ea5934af7afd6828799f67db943c8811e47e1b.jpg.yaml (cd-still) and world.assets/41/~2fcdn~2fvalue.c123da0463117bc6d9266cbf563453dec9f7b378a32f3764f088ebc2e5897ce4.mp4.yaml (countdown) - uploaded assets not referenced in code.",
     "world.assets/94/~2fcdn~2fclip-sword-idle-stance-9afd9637-loop.glb.yaml - generated sword-idle-stance clip is not currently referenced; fps.js selects the upright guard clip.",
     "world.assets/c7/~2fcdn~2fclip-sword-guard-stance-f08f30bb-loop.glb.yaml - previous sword guard animation asset; current fps.js selects sword-guard-upright instead."
   ],
   "migrationNotes": [
-    "scripts/lib/body.js resolves place via ctx.place.mintedFrom ?? ctx.place.id; keep cz-chaes-solo in both KEEP and CZ_PLACES so player/bot model selection matches raid convention.",
+    "scripts/lib/body.js bodyFor(ctx) now always returns SPETSNAZ for bots; playerBody keeps CZ outfit priority in hub/raid/cz-* places, then gives HEAVY only to creator userId pa_9de45b835f50d39793df38dc9b01b2e4 outside CZ; Savi/helper remains SPETSNAZ.",
     "CONFLICT ZONE identifiers must agree across maps.yml id, Royale ZONES key/map, and zones/<zone>.yml place; ЧАЭС mpOnly requires 2+ live players and noBots suppresses raid bot seats; blowout timing is seconds in data/blowout.yml and phase timing is place state.",
+    "scripts/lib/launch.js uses fixed Date.UTC(2026, 11, 2, 0, 0, 0) plus five hours; modesLocked exempts exact player.userId only, and gates standard mode selection, hub crossing and goRaid. Countdown display uses Date.now(), denial feedback uses ctx.now().",
     "Raid inventory mr.acc is distinct from mounted mr.kit.acc; capacity/armor bonuses from stacked accessories sum, exiting returns carried accessories to stash, and radImmune suppresses radiation damage.",
     "Worn durability travels as raid.kit.dur → player.state.mrArmor/mrHelmet and back; mr.dur stores equipped wear while mr.dmg stores damaged spare copies; bag capacity and carried contents are weights shared by loot admission, HUD and fps.js.",
-    "Airdrop/helicopter rallies are place.state.rally world x/z + until; bosses are planned once by first entrant into a fresh raid copy; scorpion wreck is mr-loot kind=scorpion with reach=7 and 7m search fallback for its 6m hull.",
-    "ЧАЭС forest params.ys are per-tree baked ground elevations in local generator space, shared by generated tree geometry and collider; anomaly odds come from royale.yml. Solo abandon/reload samples soloKeep separately per carried/bag item; recoil sums in player.state.rk are consumed incrementally by camera.js."
+    "Airdrop/helicopter rallies are place.state.rally world x/z + until; bosses are planned once by first entrant into a fresh raid copy; scorpion wreck is mr-loot kind=scorpion with reach=7 and 7m search fallback for its 6m hull. ЧАЭС forest params.ys are baked per-tree ground elevations; solo abandon/reload samples soloKeep separately per carried/bag item."
   ],
-  "basedOnManifest": "523cb96fe91f81f65134ed14e9b4a684eb5e9d069d66df1886a9eff1d3a05ee4"
+  "basedOnManifest": "9d2a127c5704772536eab22dd10fd716df7165c27f46979b4a53c13fc49a5670"
 }
