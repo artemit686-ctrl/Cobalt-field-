@@ -1112,6 +1112,7 @@ function pullLook(m, d0, to, k) { // the eye's recoil channel (camera.js adds cl
 const OWNER = "pa_9de45b835f50d39793df38dc9b01b2e4"; // АДМИН-ПАНЕЛЬ (creator 2026-12-01): the world's creator alone opens it
 const uidOf = (ctx) => ctx.self.userId ?? (ctx.world.players ?? []).find((p) => p.id === ctx.self.id)?.userId;
 function loadBans(ctx) { ctx.sql`SELECT user_id, name FROM bans ORDER BY at DESC LIMIT 50`.then((r) => { ctx.self.state.adminBans = (r?.rows ?? []).map((b) => ({ u: b.user_id, n: b.name })); }).catch(() => {}); }
+function loadNotes(ctx) { ctx.sql`SELECT user_id, text FROM admin_notes ORDER BY at DESC LIMIT 100`.then((r) => { ctx.self.state.adminNotes = Object.fromEntries((r?.rows ?? []).map((b) => [b.user_id, b.text])); }).catch(() => { ctx.self.state.adminNotes = {}; }); }
 function loadAdmins(ctx) { ctx.sql`SELECT user_id, name FROM admins ORDER BY at DESC LIMIT 50`.then((r) => { ctx.self.state.adminList = (r?.rows ?? []).map((b) => ({ u: b.user_id, n: b.name })); }).catch(() => {}); }
 // ОБЪЯВЛЕНИЯ (creator 2026-12-02 «делай всё»): her pick of set lines, so the banner only ever says the game's words
 export const ANN = ["ОБНОВЛЕНИЕ ЧЕРЕЗ 5 МИНУТ", "РЕСТАРТ СЕРВЕРА ЧЕРЕЗ 1 МИНУТУ", "ИВЕНТ: ВСЕ В CONFLICT ZONE", "ВСЕ В МЕТРО", "ДВОЙНОЙ ЛУТ ВКЛЮЧЁН", "СОЗДАТЕЛЬ НА СЕРВЕРЕ"];
@@ -1245,6 +1246,23 @@ function adminInput0(ctx, d, input) {
   if (d.quiet != null) { s.adminQuiet = !!d.quiet; return say(d.quiet ? "шаги не слышно" : "шаги снова слышно"); } // ТИХИЕ ШАГИ
   if (d.fastRel != null) { s.adminFastRel = !!d.fastRel; return say(d.fastRel ? "перезарядка мгновенная" : "перезарядка обычная"); }
   if (d.noRecoil != null) { s.adminNoRecoil = !!d.noRecoil; return say(d.noRecoil ? "отдачи нет" : "отдача вернулась"); }
+  if (d.market) { const k = d.market, now = Date.now(), cur = { ...(ctx.world.state.adminMarket ?? {}) }; // РЫНОК: распродажа · заморозка
+    if (k === "sale") { cur.saleUntil = now < (cur.saleUntil ?? 0) ? 0 : now + 3600000; ctx.world.state.adminMarket = cur; logA(ctx, cur.saleUntil ? "распродажа −50% на час" : "распродажа выкл"); return say(cur.saleUntil ? "всё за полцены на час" : "распродажа закончена"); }
+    if (k === "lock") { cur.lockUntil = now < (cur.lockUntil ?? 0) ? 0 : now + 1800000; ctx.world.state.adminMarket = cur; logA(ctx, cur.lockUntil ? "рынок заморожен" : "рынок открыт"); return say(cur.lockUntil ? "рынок закрыт на 30 минут" : "рынок снова работает"); } return; }
+  if (d.bm) { const B = [...(s.adminBm ?? [])], here = String(ctx.self.place ?? ctx.place.id); // ЗАКЛАДКИ ТЕЛЕПОРТА
+    if (d.bm === "save") { const f = ctx.self.feetPosition; B.push({ n: (MAPS[mapKey(ctx)]?.name ?? here) + " " + (B.length + 1), place: here, x: f.x, y: f.y + 0.3, z: f.z }); s.adminBm = B.slice(-8); return say("точка сохранена"); }
+    if (d.bm.del != null) { B.splice(+d.bm.del, 1); s.adminBm = B; return say("точка удалена"); }
+    const b = B[+d.bm.go]; if (!b) return; if (b.place === here) { ctx.self.feetPosition = { x: b.x, y: b.y, z: b.z }; ctx.self.velocity = { x: 0, y: 0, z: 0 }; } else { s.travelAt = ctx.now(); s.summonTo = { place: b.place, x: b.x, y: b.y, z: b.z }; ctx.cross(ctx.self, "+" + b.place); } return say("прыжок: " + b.n); }
+  if (d.trainGo) { if (!inLobby(ctx)) return say("только в метро"); ctx.place.state.adminTrainTo = null; ctx.place.state.adminTrainsStop = false; ctx.place.state.adminTrainGo = Date.now(); logA(ctx, "поезд сейчас"); return say("поезд пошёл"); } // ПОЕЗД СЕЙЧАС
+  if (d.tban) { const r = tgt(d.tban.u), h = +d.tban.h || 1; if (d.tban.u === OWNER || (!owner && r?.state?.isAdmin)) return; const until = new Date(Date.now() + h * 3600000).toISOString(), name = r?.displayName ?? "игрок"; // ВРЕМЕННЫЙ БАН
+    ctx.sql`CREATE TABLE IF NOT EXISTS tbans (user_id TEXT PRIMARY KEY, name TEXT, until TEXT); INSERT OR REPLACE INTO tbans (user_id, name, until) SELECT ${d.tban.u}, ${name}, ${until} WHERE (@caller = 'pa_9de45b835f50d39793df38dc9b01b2e4' OR EXISTS (SELECT 1 FROM admins WHERE user_id = @caller))`.catch(() => {});
+    if (r) r.state.banned = true; logA(ctx, "бан на " + h + " ч", name); return say(name + ": бан на " + (h >= 24 ? "сутки" : h + " ч")); }
+  if (d.note) { const u = String(d.note.u ?? ""), txt = String(d.note.t ?? "").replace(/\s+/g, " ").trim().slice(0, 200); if (!u) return; // ЗАМЕТКА ОБ ИГРОКЕ: видна только админам
+    ctx.sql`CREATE TABLE IF NOT EXISTS admin_notes (user_id TEXT PRIMARY KEY, text TEXT, by TEXT, at TEXT); INSERT OR REPLACE INTO admin_notes (user_id, text, by, at) SELECT ${u}, ${txt}, ${ctx.self.displayName ?? "админ"}, ${new Date().toISOString()} WHERE (@caller = 'pa_9de45b835f50d39793df38dc9b01b2e4' OR EXISTS (SELECT 1 FROM admins WHERE user_id = @caller))`.then(() => loadNotes(ctx)).catch(() => {}); return say("заметка сохранена"); }
+  if (d.notes) { loadNotes(ctx); return; }
+  if (d.perf) { s.adminPerfAsk = Date.now(); for (const p of players) p.state.perfAsk = Date.now(); return say("собираю фпс и пинг…"); } // ПИНГ И ФПС ИГРОКОВ
+  if (d.annVoice != null) { const i = +d.annVoice; if (!ANN[i]) return; ctx.world.state.adminAnn = { i, at: Date.now(), voice: true }; logA(ctx, "голосом: " + ANN[i]); return say("объявление голосом ушло всем"); } // ГОЛОСОВОЕ ОБЪЯВЛЕНИЕ
+  if (d.huntMe) { const n = Math.max(1, Math.floor(+d.huntMe || 500000)); if (inLobby(ctx) || isHub(ctx)) return say("охота только в бою"); ctx.place.state.bounty = { u: uidOf(ctx), id: ctx.self.id, name: ctx.self.displayName ?? "СОЗДАТЕЛЬ", n, at: Date.now() }; logA(ctx, "охота на админа: " + n); return say("на тебя открыта охота: " + n.toLocaleString("ru")); } // ОХОТА НА АДМИНА
   if (d.mini !== undefined) { if (!owner) return say("мини-режимы запускает только создатель"); // МИНИ-РЕЖИМЫ: the creator alone
     if (!d.mini) { ctx.world.state.miniEv = null; logA(ctx, "мини-режим закрыт"); return say("мини-режим закрыт, все возвращаются в метро"); }
     const k = String(d.mini); if (!MINI[k]) return; const now = Date.now();
@@ -1404,7 +1422,7 @@ function adminInput0(ctx, d, input) {
 }
 export function onSpawn(ctx) {
   const s = ctx.self.state;
-  if (uidOf(ctx) !== OWNER) ctx.sql`SELECT 1 AS b FROM bans WHERE user_id = @caller`.then((r) => { const b = !!r?.rows?.length; if (!!s.banned !== b) s.banned = b; }).catch(() => {});
+  if (uidOf(ctx) !== OWNER) ctx.sql`SELECT 1 AS b FROM bans WHERE user_id = @caller`.then((r) => { let b = !!r?.rows?.length; if (b) { if (!!s.banned !== b) s.banned = b; return; } return ctx.sql`SELECT until FROM tbans WHERE user_id = @caller`.then((q) => { const u = q?.rows?.[0]?.until; b = !!u && u > new Date().toISOString(); if (!!s.banned !== b) s.banned = b; }); }).catch(() => {}); // + ВРЕМЕННЫЙ БАН (tbans)
   else if (s.banned) s.banned = false;
   if (uidOf(ctx) !== OWNER) ctx.sql`SELECT 1 AS a FROM admins WHERE user_id = @caller`.then((r) => { const a = !!r?.rows?.length; if (!!s.isAdmin !== a) s.isAdmin = a; if (!a && s.flying) s.flying = false; }).catch(() => {}); // ВЫДАННАЯ АДМИНКА
   s.hp ??= C.hp; s.weapon ??= "m4"; s.mag ??= stats(s).mag; s.reserve ??= stats(s).reserve; s.deaths ??= 0;

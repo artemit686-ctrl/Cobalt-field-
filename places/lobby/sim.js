@@ -35,6 +35,7 @@ function run(ctx, T, now) {
     for (const k of TRAINS) { st[k.id] = { phase: "hidden", dir: k.dir, until: now + 2000 }; const o = ctx.place.objects[k.id]; if (o) o.visible = false; }
     st.turn = TRAINS[0].id; st.v = 2;
   }
+  { const go = ctx.place.state.adminTrainGo, cur = st[T.id]; if (go && st["go_" + T.id] !== go && Date.now() - go < 20000 && (cur.phase === "stand" || (cur.phase === "hidden" && st.turn === T.id))) { st["go_" + T.id] = go; st[T.id] = { ...cur, until: now }; } } // ПОЕЗД СЕЙЧАС (admin)
   const t = st[T.id];
   if (t.phase === "hidden" && st.turn !== T.id) return; // waits in the tunnel till the other has left
   if (now < t.until) return;
