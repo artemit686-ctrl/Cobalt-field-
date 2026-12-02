@@ -1067,7 +1067,7 @@ function loadBans(ctx) { ctx.sql`SELECT user_id, name FROM bans ORDER BY at DESC
 function adminInput(ctx, d) {
   const s = ctx.self.state; if (uidOf(ctx) !== OWNER) return;
   if (d.open != null) { s.adminOpen = !!d.open; if (s.adminOpen) loadBans(ctx); return; }
-  if (d.loot !== undefined) { s.adminLoot = d.loot || null; return; } // ЛУТ ИЗ ЯЩИКА (creator 2026-12-02): { k } | { g: "gun", w } | { g, lvl } | null = как обычно
+  if (d.loot !== undefined) { s.adminLoot = d.loot || null; s.adminOK = !!d.loot; return; } // ЛУТ ИЗ ЯЩИКА (creator 2026-12-02): { k } | { g: "gun", w } | { g, lvl } | null = как обычно
   if (d.event) { const ok = adminEvent(ctx, d.event); s.adminMsg = ok ? { t: { drop: "аирдроп летит, 40 м впереди", boss: "скорпион 30 м впереди", blow: "выброс: сирена пошла" }[d.event], at: Date.now() } : { t: "только в рейде", at: Date.now() }; return; }
   if (d.god != null) { s.adminGod = !!d.god; if (s.adminGod) { s.hp = Math.max(s.hp ?? 0, C.hp); } return; }
   if (d.pull) { // К СЕБЕ: the player lands a metre beside you, in your place (a raid copy too)

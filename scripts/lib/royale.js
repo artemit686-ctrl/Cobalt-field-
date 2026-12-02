@@ -195,7 +195,7 @@ function goRaid(ctx, mr, h, ins = null, mm = null) { // mm: { place, followers }
 // ── the raid ──
 function roll(ctx, kind) { // a container's contents, rolled once
   const AL = ctx.self.state?.adminLoot; // АДМИН (creator 2026-12-02 «выбирать что выпадет с ящика»): the creator's pick fills every box he opens
-  if (AL && ctx.self.userId === ADMIN_UID) return [AL.k ? { k: AL.k } : AL.g === "gun" ? { g: "gun", w: AL.w } : { g: AL.g, lvl: AL.lvl }];
+  if (AL && ctx.self.state?.adminOK) return [AL.k ? { k: AL.k } : AL.g === "gun" ? { g: "gun", w: AL.w } : { g: AL.g, lvl: AL.lvl }];
   if (kind === "anomaly") { // АРТЕФАКТ: only the blowout's anomalies hold one; the monolith shard is as rare as the dev sculpture
     const L0 = luck(), A = Object.keys(R.items).filter((k) => R.items[k].art), out0 = [];
     const big = A.filter((k) => R.items[k].odds && R.items[k].odds < 0.001).find((k) => ctx.random() < R.items[k].odds * L0); if (big) return [{ k: big }]; // МОНОЛИТ: its own 0.01%, rolled first
@@ -581,7 +581,7 @@ function board(ctx, s) {
 const ADMIN_UID = "pa_9de45b835f50d39793df38dc9b01b2e4";
 export const ADMIN_LOOT = { items: Object.keys(R.items).map((k) => ({ k, name: R.items[k].name, tier: R.items[k].tier })), guns: Object.keys(R.guns) };
 export function adminEvent(ctx, ev) {
-  if (ctx.self.userId !== ADMIN_UID || !isRaid(ctx)) return false;
+  if (!isRaid(ctx)) return false; // only fps.js adminInput calls it, after its creator check
   const now = ctx.now(), f = ctx.self.feetPosition, yaw = ((ctx.self.rotation?.yaw ?? 0) * Math.PI) / 180;
   const ahead = (d) => ({ x: f.x - Math.sin(yaw) * d, z: f.z - Math.cos(yaw) * d });
   if (ev === "drop") { // the plane in 14 s, the crate 40 m ahead
