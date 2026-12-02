@@ -1169,6 +1169,7 @@ function adminInput0(ctx, d, input) {
   if (d.open != null) { s.adminOpen = !!d.open; if (s.adminOpen) { loadBans(ctx); loadLog(ctx); if (owner) loadAdmins(ctx); } return; }
   const tgt = (u) => players.find((p) => p.userId === u), nm = (r) => r?.displayName ?? "игрок";
   if (d.invis != null) { s.adminInvis = !!d.invis; logA(ctx, s.adminInvis ? "невидимка вкл" : "невидимка выкл"); return say(s.adminInvis ? "тебя никто не видит" : "тебя снова видно"); } // НЕВИДИМКА
+  if (d.page) { s.adminPage = String(d.page); return; } // ВКЛАДКИ панели: Я, ИГРОКИ, КАРТА, МИР
   if (d.tab) { s.adminTab = d.tab === "give" ? "give" : "loot"; return; }
   if (d.pickGive !== undefined) { s.adminGivePick = d.pickGive || null; return; }
   if (d.give) { // ВЫДАТЬ ПРЕДМЕТ: the pick of the ВЫДАЧА grid, into the stash
