@@ -50,7 +50,7 @@ import C from "./lib/data/combat.yml";
 import SHOP from "./lib/data/shop.yml";
 import { hurt } from "./lib/armor.js";
 import { bossHit, isBoss, WEAK_Y } from "./lib/boss.js"; // РОБОТ-СКОРПИОН
-import { mrInput, mrRaidInput, mrTick, isRaid, isHub, HUB_PLACE, ROYALE, mrGift, bagW } from "./lib/royale.js"; // CONFLICT ZONE
+import { mrInput, mrRaidInput, mrTick, isRaid, isHub, HUB_PLACE, ROYALE, mrGift, bagW, adminEvent } from "./lib/royale.js"; // CONFLICT ZONE
 const SP_TWIST = 0; // creator 2026-11-30 «тогда так радовался новым анимациям»: no bone twist at all, the pack clips play clean as in the raid before 18:35
 const SP_SQUARE = {}; // 2026-11-30: per-clip squaring measured on the heavy CT model bent the spetsnaz in the raid; off until measured on the spetsnaz rig
 const SP_FACE = 0; // creator 2026-11-30 «почему я опять боком»: the pack's aiming idle blades him ~35° right of the look; standing, the body turns that much left so chest and barrel face the crosshair (her pick, eased; walking keeps the plain heading)
@@ -1067,6 +1067,8 @@ function loadBans(ctx) { ctx.sql`SELECT user_id, name FROM bans ORDER BY at DESC
 function adminInput(ctx, d) {
   const s = ctx.self.state; if (uidOf(ctx) !== OWNER) return;
   if (d.open != null) { s.adminOpen = !!d.open; if (s.adminOpen) loadBans(ctx); return; }
+  if (d.loot !== undefined) { s.adminLoot = d.loot || null; return; } // ЛУТ ИЗ ЯЩИКА (creator 2026-12-02): { k } | { g: "gun", w } | { g, lvl } | null = как обычно
+  if (d.event) { const ok = adminEvent(ctx, d.event); s.adminMsg = ok ? { t: { drop: "аирдроп летит, 40 м впереди", boss: "скорпион 30 м впереди", blow: "выброс: сирена пошла" }[d.event], at: Date.now() } : { t: "только в рейде", at: Date.now() }; return; }
   if (d.god != null) { s.adminGod = !!d.god; if (s.adminGod) { s.hp = Math.max(s.hp ?? 0, C.hp); } return; }
   if (d.pull) { // К СЕБЕ: the player lands a metre beside you, in your place (a raid copy too)
     const t = (ctx.world.players ?? []).find((p) => p.userId === d.pull), me = ctx.self.worldFeetPosition ?? ctx.self.feetPosition;
