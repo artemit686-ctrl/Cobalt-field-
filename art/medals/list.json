@@ -1,0 +1,879 @@
+{
+"cats": [
+"БОЕВЫЕ",
+"ОРУЖИЕ",
+"ЗОНА",
+"ЧАЭС",
+"ОТРЯД",
+"МЕТРО",
+"ВЫЖИВАНИЕ",
+"ОСОБЫЕ",
+"ЗАБАВНЫЕ"
+],
+"rows": [
+{
+"id": "first_blood",
+"name": "Первая кровь",
+"rarity": "grey",
+"desc": "Первое убийство в бою",
+"draw": "round bronze medal with a single drop of red enamel",
+"cat": "БОЕВЫЕ"
+},
+{
+"id": "assault",
+"name": "Штурмовик",
+"rarity": "green",
+"desc": "За решительный штурм позиции",
+"draw": "bronze medal with two crossed assault rifles",
+"cat": "БОЕВЫЕ"
+},
+{
+"id": "iron_wall",
+"name": "Железная стена",
+"rarity": "blue",
+"desc": "Удержал точку в одиночку",
+"draw": "riveted steel shield-shaped medal",
+"cat": "БОЕВЫЕ"
+},
+{
+"id": "ace",
+"name": "Ас перестрелки",
+"rarity": "purple",
+"desc": "Пять убийств за один раунд",
+"draw": "silver five-ray star with a red enamel center",
+"cat": "БОЕВЫЕ"
+},
+{
+"id": "sapper",
+"name": "Сапёр",
+"rarity": "blue",
+"desc": "Заложил или обезвредил бомбу под огнём",
+"draw": "round medal with a bomb and burning fuse",
+"cat": "БОЕВЫЕ"
+},
+{
+"id": "silent_blade",
+"name": "Тихий клинок",
+"rarity": "purple",
+"desc": "Убийство ножом",
+"draw": "dark blackened steel medal with a combat knife",
+"cat": "БОЕВЫЕ"
+},
+{
+"id": "headhunter",
+"name": "Охотник за головами",
+"rarity": "blue",
+"desc": "Десять попаданий в голову",
+"draw": "medal with a crosshair over a soldier helmet",
+"cat": "БОЕВЫЕ"
+},
+{
+"id": "clutch",
+"name": "Один против всех",
+"rarity": "pink",
+"desc": "Выиграл раунд последним живым",
+"draw": "gold medal with a lone soldier silhouette inside a laurel wreath",
+"cat": "БОЕВЫЕ"
+},
+{
+"id": "grenadier",
+"name": "Гренадёр",
+"rarity": "green",
+"desc": "Убийство гранатой",
+"draw": "bronze medal with a hand grenade",
+"cat": "БОЕВЫЕ"
+},
+{
+"id": "berserk",
+"name": "Берсерк",
+"rarity": "purple",
+"desc": "Длинная серия без смерти",
+"draw": "red enamel medal with a skull wreathed in flames",
+"cat": "БОЕВЫЕ"
+},
+{
+"id": "defender",
+"name": "Защитник Кобальта",
+"rarity": "blue",
+"desc": "За оборону своих",
+"draw": "blue enamel shield with a metro tunnel arch",
+"cat": "БОЕВЫЕ"
+},
+{
+"id": "hero",
+"name": "Герой Кобальта",
+"rarity": "pink",
+"desc": "Высшая боевая награда",
+"draw": "gold five-pointed hero star hanging from a red ribbon bar",
+"cat": "БОЕВЫЕ"
+},
+{
+"id": "marksman",
+"name": "Меткий стрелок",
+"rarity": "grey",
+"desc": "Первая сотня попаданий",
+"draw": "bronze medal shaped like a target with rings",
+"cat": "ОРУЖИЕ"
+},
+{
+"id": "sniper",
+"name": "Снайпер",
+"rarity": "green",
+"desc": "Убийство из снайперской винтовки",
+"draw": "medal with a scope reticle cross",
+"cat": "ОРУЖИЕ"
+},
+{
+"id": "longshot",
+"name": "Дальний выстрел",
+"rarity": "blue",
+"desc": "Попадание с огромной дистанции",
+"draw": "medal with a bullet trail across mountain peaks",
+"cat": "ОРУЖИЕ"
+},
+{
+"id": "ghost_scope",
+"name": "Призрачный прицел",
+"rarity": "purple",
+"desc": "Невидимый для врага снайпер",
+"draw": "sniper rifle silhouette in front of a pale moon",
+"cat": "ОРУЖИЕ"
+},
+{
+"id": "heavy_caliber",
+"name": "Тяжёлый калибр",
+"rarity": "purple",
+"desc": "Победа с КСВК в руках",
+"draw": "medal with one huge heavy-caliber cartridge",
+"cat": "ОРУЖИЕ"
+},
+{
+"id": "pistolero",
+"name": "Пистолетчик",
+"rarity": "green",
+"desc": "Раунд, выигранный с пистолетом",
+"draw": "medal with two crossed pistols",
+"cat": "ОРУЖИЕ"
+},
+{
+"id": "storm_fire",
+"name": "Шквал огня",
+"rarity": "blue",
+"desc": "Опустошил магазин до последнего",
+"draw": "medal with three bullets fanning out",
+"cat": "ОРУЖИЕ"
+},
+{
+"id": "recoil",
+"name": "Укротитель отдачи",
+"rarity": "green",
+"desc": "Ровная очередь без разброса",
+"draw": "medal with a coiled steel spring and rifle",
+"cat": "ОРУЖИЕ"
+},
+{
+"id": "cobra",
+"name": "Кобра",
+"rarity": "purple",
+"desc": "Владелец оружия вида КОБРА",
+"draw": "green enamel medal with a hooded cobra head",
+"cat": "ОРУЖИЕ"
+},
+{
+"id": "steel_front",
+"name": "Стальной фронт",
+"rarity": "purple",
+"desc": "Владелец оружия вида СТАЛЬНОЙ ФРОНТ",
+"draw": "grey steel medal with a fortress wall and gear",
+"cat": "ОРУЖИЕ"
+},
+{
+"id": "armorer",
+"name": "Оружейник",
+"rarity": "blue",
+"desc": "Собрал коллекцию стволов",
+"draw": "medal with a wrench crossed over a rifle",
+"cat": "ОРУЖИЕ"
+},
+{
+"id": "golden_gun",
+"name": "Золотой ствол",
+"rarity": "pink",
+"desc": "Особая награда стрелку",
+"draw": "gleaming golden rifle with small inset gems",
+"cat": "ОРУЖИЕ"
+},
+{
+"id": "first_raid",
+"name": "Первый рейд",
+"rarity": "grey",
+"desc": "Сходил в КОНФЛИКТ ЗОНУ",
+"draw": "bronze medal with a gas mask",
+"cat": "ЗОНА"
+},
+{
+"id": "extract",
+"name": "Эвакуирован",
+"rarity": "green",
+"desc": "Вышел живым с добычей",
+"draw": "medal with a helicopter silhouette",
+"cat": "ЗОНА"
+},
+{
+"id": "heavy_bag",
+"name": "Тяжёлый рюкзак",
+"rarity": "green",
+"desc": "Вынес полный рюкзак",
+"draw": "medal with a large framed tactical backpack",
+"cat": "ЗОНА"
+},
+{
+"id": "looter",
+"name": "Мародёр",
+"rarity": "blue",
+"desc": "Обчистил сотню ящиков",
+"draw": "medal with an open wooden crate glowing inside",
+"cat": "ЗОНА"
+},
+{
+"id": "airdrop",
+"name": "Хозяин неба",
+"rarity": "blue",
+"desc": "Первым забрал аирдроп",
+"draw": "medal with a supply crate under a parachute",
+"cat": "ЗОНА"
+},
+{
+"id": "scorpion",
+"name": "Убийца скорпиона",
+"rarity": "pink",
+"desc": "Добил робота-скорпиона",
+"draw": "gold medal with a mechanical scorpion emblem",
+"cat": "ЗОНА"
+},
+{
+"id": "zone_veteran",
+"name": "Ветеран зоны",
+"rarity": "purple",
+"desc": "Полсотни рейдов за плечами",
+"draw": "medal with a watchtower and barbed wire",
+"cat": "ЗОНА"
+},
+{
+"id": "last_survivor",
+"name": "Последний выживший",
+"rarity": "purple",
+"desc": "Ушёл из рейда последним",
+"draw": "medal with an hourglass and gas mask",
+"cat": "ЗОНА"
+},
+{
+"id": "zone_rich",
+"name": "Богач зоны",
+"rarity": "blue",
+"desc": "Миллионы на счету",
+"draw": "medal with a tall stack of coins",
+"cat": "ЗОНА"
+},
+{
+"id": "contractor",
+"name": "Контрактник",
+"rarity": "green",
+"desc": "Выполнил контракт",
+"draw": "medal with a sealed envelope and red wax seal",
+"cat": "ЗОНА"
+},
+{
+"id": "trader",
+"name": "Торговец",
+"rarity": "grey",
+"desc": "Первая сделка на рынке",
+"draw": "bronze medal with balance scales",
+"cat": "ЗОНА"
+},
+{
+"id": "legend_kit",
+"name": "Легендарный комплект",
+"rarity": "pink",
+"desc": "Полный комплект шестого уровня",
+"draw": "pink enamel medal with a heavy armored helmet",
+"cat": "ЗОНА"
+},
+{
+"id": "stalker",
+"name": "Сталкер",
+"rarity": "grey",
+"desc": "Ступил на землю ЧАЭС",
+"draw": "bronze medal with a radiation trefoil",
+"cat": "ЧАЭС"
+},
+{
+"id": "blowout",
+"name": "Переживший выброс",
+"rarity": "purple",
+"desc": "Пережил выброс под открытым небом",
+"draw": "medal with red lightning splitting a dark sky",
+"cat": "ЧАЭС"
+},
+{
+"id": "artifact",
+"name": "Искатель артефактов",
+"rarity": "blue",
+"desc": "Нашёл артефакт",
+"draw": "medal with a glowing floating crystal",
+"cat": "ЧАЭС"
+},
+{
+"id": "monolith",
+"name": "Монолит",
+"rarity": "pink",
+"desc": "Добрался до Монолита",
+"draw": "black stone monolith slab with a glowing aura",
+"cat": "ЧАЭС"
+},
+{
+"id": "red_forest",
+"name": "Красный лес",
+"rarity": "green",
+"desc": "Прошёл Красный лес",
+"draw": "medal with rusty red pine trees",
+"cat": "ЧАЭС"
+},
+{
+"id": "reactor",
+"name": "Четвёртый энергоблок",
+"rarity": "purple",
+"desc": "Дошёл до реактора",
+"draw": "medal with a reactor building and tall striped chimney",
+"cat": "ЧАЭС"
+},
+{
+"id": "rad_immune",
+"name": "Иммунитет",
+"rarity": "blue",
+"desc": "Выжил в радиации",
+"draw": "shield medal with a radiation trefoil",
+"cat": "ЧАЭС"
+},
+{
+"id": "anomaly",
+"name": "Тропа аномалий",
+"rarity": "green",
+"desc": "Обошёл аномалии",
+"draw": "medal with a swirling vortex",
+"cat": "ЧАЭС"
+},
+{
+"id": "geiger",
+"name": "Счётчик Гейгера",
+"rarity": "grey",
+"desc": "Всегда слушает треск",
+"draw": "medal with an old geiger counter",
+"cat": "ЧАЭС"
+},
+{
+"id": "sarcophagus",
+"name": "Саркофаг",
+"rarity": "blue",
+"desc": "Побывал у саркофага",
+"draw": "medal with a huge concrete arch",
+"cat": "ЧАЭС"
+},
+{
+"id": "zone_guide",
+"name": "Проводник",
+"rarity": "purple",
+"desc": "Провёл отряд через ЧАЭС",
+"draw": "medal with an old brass compass",
+"cat": "ЧАЭС"
+},
+{
+"id": "heart_of_zone",
+"name": "Сердце Зоны",
+"rarity": "pink",
+"desc": "Высшая награда ЧАЭС",
+"draw": "glowing heart-shaped green artifact in a gold frame",
+"cat": "ЧАЭС"
+},
+{
+"id": "shoulder",
+"name": "Плечом к плечу",
+"rarity": "grey",
+"desc": "Первый бой в отряде",
+"draw": "medal with two clasped gloved hands",
+"cat": "ОТРЯД"
+},
+{
+"id": "medic",
+"name": "Полевой медик",
+"rarity": "green",
+"desc": "Лечил товарищей аптечками",
+"draw": "medal with a medkit and red cross",
+"cat": "ОТРЯД"
+},
+{
+"id": "lifeline",
+"name": "С того света",
+"rarity": "blue",
+"desc": "Поднял раненого товарища",
+"draw": "medal with one hand pulling another up",
+"cat": "ОТРЯД"
+},
+{
+"id": "commander",
+"name": "Командир отряда",
+"rarity": "purple",
+"desc": "Вёл отряд за собой",
+"draw": "officer star medal with chevrons",
+"cat": "ОТРЯД"
+},
+{
+"id": "cover",
+"name": "Прикрытие",
+"rarity": "green",
+"desc": "Прикрыл своего огнём",
+"draw": "medal with a shield over a kneeling soldier",
+"cat": "ОТРЯД"
+},
+{
+"id": "scout",
+"name": "Разведчик",
+"rarity": "blue",
+"desc": "Первым увидел врага",
+"draw": "medal with binoculars",
+"cat": "ОТРЯД"
+},
+{
+"id": "signal",
+"name": "Связист",
+"rarity": "grey",
+"desc": "Держал отряд на связи",
+"draw": "medal with a field radio and antenna",
+"cat": "ОТРЯД"
+},
+{
+"id": "tactician",
+"name": "Тактик",
+"rarity": "blue",
+"desc": "Выиграл хитростью",
+"draw": "medal with a map and arrows",
+"cat": "ОТРЯД"
+},
+{
+"id": "brothers",
+"name": "Братья по оружию",
+"rarity": "purple",
+"desc": "Сотня боёв вместе",
+"draw": "medal with three helmets side by side",
+"cat": "ОТРЯД"
+},
+{
+"id": "team_win",
+"name": "Победа команды",
+"rarity": "green",
+"desc": "Победный матч",
+"draw": "medal with a laurel wreath",
+"cat": "ОТРЯД"
+},
+{
+"id": "mvp",
+"name": "Лучший в матче",
+"rarity": "pink",
+"desc": "Самый ценный боец матча",
+"draw": "gold crown with a star on top",
+"cat": "ОТРЯД"
+},
+{
+"id": "loyal",
+"name": "Верность",
+"rarity": "blue",
+"desc": "Ни разу не бросил своих",
+"draw": "medal with a wolf head",
+"cat": "ОТРЯД"
+},
+{
+"id": "passenger",
+"name": "Пассажир",
+"rarity": "grey",
+"desc": "Первая поездка на поезде",
+"draw": "medal with a subway train front",
+"cat": "МЕТРО"
+},
+{
+"id": "driver",
+"name": "Машинист",
+"rarity": "green",
+"desc": "Сотня поездок",
+"draw": "medal with a train headlamp",
+"cat": "МЕТРО"
+},
+{
+"id": "arina",
+"name": "Друг Арины",
+"rarity": "purple",
+"desc": "Арина о тебе тепло отзывается",
+"draw": "red enamel medal with a single red rose",
+"cat": "МЕТРО"
+},
+{
+"id": "dancer",
+"name": "Танцор",
+"rarity": "green",
+"desc": "Отжёг на платформе",
+"draw": "medal with dancing boots and music notes",
+"cat": "МЕТРО"
+},
+{
+"id": "regular",
+"name": "Завсегдатай",
+"rarity": "grey",
+"desc": "Свой человек на станции",
+"draw": "medal with a tea glass in a metal holder",
+"cat": "МЕТРО"
+},
+{
+"id": "night_shift",
+"name": "Ночная смена",
+"rarity": "blue",
+"desc": "Дежурил ночью",
+"draw": "medal with a crescent moon over a tunnel",
+"cat": "МЕТРО"
+},
+{
+"id": "tunnel_rat",
+"name": "Крыса тоннелей",
+"rarity": "green",
+"desc": "Знает каждый тоннель",
+"draw": "medal with a rat silhouette",
+"cat": "МЕТРО"
+},
+{
+"id": "fireworks",
+"name": "Праздник",
+"rarity": "blue",
+"desc": "Был на салюте",
+"draw": "medal with bursting fireworks",
+"cat": "МЕТРО"
+},
+{
+"id": "soul",
+"name": "Душа компании",
+"rarity": "blue",
+"desc": "С ним веселее всем",
+"draw": "medal with a guitar",
+"cat": "МЕТРО"
+},
+{
+"id": "tiger_master",
+"name": "Хозяин тигра",
+"rarity": "purple",
+"desc": "Ходит с тигром",
+"draw": "medal with a tiger head",
+"cat": "МЕТРО"
+},
+{
+"id": "beast_friend",
+"name": "Друг зверей",
+"rarity": "green",
+"desc": "Завёл компаньона",
+"draw": "medal with a paw print",
+"cat": "МЕТРО"
+},
+{
+"id": "cobalt_citizen",
+"name": "Кобальтовый житель",
+"rarity": "purple",
+"desc": "Коренной житель станции",
+"draw": "cobalt-blue gem set in a metro arch",
+"cat": "МЕТРО"
+},
+{
+"id": "medkit",
+"name": "Аптечка",
+"rarity": "grey",
+"desc": "Первая аптечка",
+"draw": "medal with a small medkit",
+"cat": "ВЫЖИВАНИЕ"
+},
+{
+"id": "on_edge",
+"name": "На волоске",
+"rarity": "purple",
+"desc": "Выжил с последней каплей здоровья",
+"draw": "medal with a cracked heart",
+"cat": "ВЫЖИВАНИЕ"
+},
+{
+"id": "marathon",
+"name": "Марафонец",
+"rarity": "green",
+"desc": "Пробежал десятки километров",
+"draw": "medal with a winged running boot",
+"cat": "ВЫЖИВАНИЕ"
+},
+{
+"id": "iron",
+"name": "Железный",
+"rarity": "blue",
+"desc": "Выдержал град пуль",
+"draw": "medal with a dented steel helmet",
+"cat": "ВЫЖИВАНИЕ"
+},
+{
+"id": "no_loss",
+"name": "Без потерь",
+"rarity": "purple",
+"desc": "Рейд без единой смерти",
+"draw": "medal with an unbroken steel chain ring",
+"cat": "ВЫЖИВАНИЕ"
+},
+{
+"id": "frost",
+"name": "Стойкость",
+"rarity": "blue",
+"desc": "Не сдался ни разу",
+"draw": "medal with a snowflake",
+"cat": "ВЫЖИВАНИЕ"
+},
+{
+"id": "owl",
+"name": "Ночное зрение",
+"rarity": "green",
+"desc": "Воюет в темноте",
+"draw": "medal with an owl",
+"cat": "ВЫЖИВАНИЕ"
+},
+{
+"id": "canteen",
+"name": "Выносливость",
+"rarity": "grey",
+"desc": "Долгий бой без отдыха",
+"draw": "medal with a military canteen flask",
+"cat": "ВЫЖИВАНИЕ"
+},
+{
+"id": "phoenix",
+"name": "Феникс",
+"rarity": "pink",
+"desc": "Восстал из пепла",
+"draw": "medal with a phoenix bird in flames",
+"cat": "ВЫЖИВАНИЕ"
+},
+{
+"id": "scar",
+"name": "Шрам",
+"rarity": "green",
+"desc": "Ранен, но не сломлен",
+"draw": "medal with a slash scar across it",
+"cat": "ВЫЖИВАНИЕ"
+},
+{
+"id": "bunker_keeper",
+"name": "Хранитель бункера",
+"rarity": "blue",
+"desc": "Свой в бункере",
+"draw": "medal with a round bunker hatch door",
+"cat": "ВЫЖИВАНИЕ"
+},
+{
+"id": "unbreakable",
+"name": "Несокрушимый",
+"rarity": "pink",
+"desc": "Его не сломать",
+"draw": "medal with a diamond-faceted shield",
+"cat": "ВЫЖИВАНИЕ"
+},
+{
+"id": "founder",
+"name": "Основатель",
+"rarity": "pink",
+"desc": "Стоял у истоков Cobalt Field",
+"draw": "gold medal with a cobalt crystal and laurel",
+"cat": "ОСОБЫЕ"
+},
+{
+"id": "pioneer",
+"name": "Первопроходец",
+"rarity": "purple",
+"desc": "Играл с самых первых дней",
+"draw": "medal with a planted flag",
+"cat": "ОСОБЫЕ"
+},
+{
+"id": "tester",
+"name": "Тестировщик",
+"rarity": "blue",
+"desc": "Нашёл баг и сообщил",
+"draw": "medal with a beetle under a magnifying glass",
+"cat": "ОСОБЫЕ"
+},
+{
+"id": "creator_choice",
+"name": "Выбор создателя",
+"rarity": "pink",
+"desc": "Лично отмечен создателем",
+"draw": "gold gloved hand holding a star",
+"cat": "ОСОБЫЕ"
+},
+{
+"id": "weekend_luck",
+"name": "Удача выходных",
+"rarity": "green",
+"desc": "Поймал удачу на выходных",
+"draw": "medal with a four-leaf clover",
+"cat": "ОСОБЫЕ"
+},
+{
+"id": "golden_arms",
+"name": "Золотое вооружение",
+"rarity": "pink",
+"desc": "Участник события ЗОЛОТОЕ ВООРУЖЕНИЕ",
+"draw": "medal with a golden sword",
+"cat": "ОСОБЫЕ"
+},
+{
+"id": "thunder",
+"name": "Грозовой вершитель",
+"rarity": "purple",
+"desc": "Носитель грозового клинка",
+"draw": "medal with a sword wrapped in lightning",
+"cat": "ОСОБЫЕ"
+},
+{
+"id": "sun",
+"name": "Палящее солнце",
+"rarity": "purple",
+"desc": "Носитель солнечного керамбита",
+"draw": "medal with a karambit and a blazing sun",
+"cat": "ОСОБЫЕ"
+},
+{
+"id": "ice",
+"name": "Ледяной арбитр",
+"rarity": "purple",
+"desc": "Носитель ледяного ножа",
+"draw": "ice-blue medal with a butterfly knife",
+"cat": "ОСОБЫЕ"
+},
+{
+"id": "legend",
+"name": "Легенда сервера",
+"rarity": "pink",
+"desc": "О нём знает каждый",
+"draw": "winged gold star",
+"cat": "ОСОБЫЕ"
+},
+{
+"id": "honor",
+"name": "Почётный гражданин",
+"rarity": "blue",
+"desc": "Почёт и уважение",
+"draw": "medal with an ornate key",
+"cat": "ОСОБЫЕ"
+},
+{
+"id": "order_cobalt",
+"name": "Орден Кобальта",
+"rarity": "pink",
+"desc": "Высший орден игры",
+"draw": "large many-rayed order star with cobalt blue enamel center",
+"cat": "ОСОБЫЕ"
+},
+{
+"id": "potato",
+"name": "Картошка",
+"rarity": "grey",
+"desc": "Сегодня явно не твой день",
+"draw": "medal with a potato",
+"cat": "ЗАБАВНЫЕ"
+},
+{
+"id": "black_cat",
+"name": "Неудачник дня",
+"rarity": "grey",
+"desc": "Всё пошло не так",
+"draw": "medal with a black cat",
+"cat": "ЗАБАВНЫЕ"
+},
+{
+"id": "chicken",
+"name": "Курица",
+"rarity": "green",
+"desc": "Убегал от боя",
+"draw": "medal with a chicken",
+"cat": "ЗАБАВНЫЕ"
+},
+{
+"id": "camper",
+"name": "Кемпер",
+"rarity": "green",
+"desc": "Просидел весь раунд в углу",
+"draw": "medal with a small tent",
+"cat": "ЗАБАВНЫЕ"
+},
+{
+"id": "jester",
+"name": "Шут",
+"rarity": "blue",
+"desc": "Насмешил всю комнату",
+"draw": "medal with a jester hat with bells",
+"cat": "ЗАБАВНЫЕ"
+},
+{
+"id": "sleepy",
+"name": "Соня",
+"rarity": "grey",
+"desc": "Уснул на платформе",
+"draw": "medal with a pillow and crescent moon",
+"cat": "ЗАБАВНЫЕ"
+},
+{
+"id": "no_chute",
+"name": "Полёт без парашюта",
+"rarity": "blue",
+"desc": "Эффектно упал",
+"draw": "medal with a torn parachute",
+"cat": "ЗАБАВНЫЕ"
+},
+{
+"id": "teapot",
+"name": "Чайник",
+"rarity": "green",
+"desc": "Новичок, но старается",
+"draw": "medal with a teapot",
+"cat": "ЗАБАВНЫЕ"
+},
+{
+"id": "troll",
+"name": "Тролль",
+"rarity": "purple",
+"desc": "Мастер подколов",
+"draw": "medal with a grinning troll mask",
+"cat": "ЗАБАВНЫЕ"
+},
+{
+"id": "snail",
+"name": "Улитка",
+"rarity": "grey",
+"desc": "Пришёл последним",
+"draw": "medal with a snail",
+"cat": "ЗАБАВНЫЕ"
+},
+{
+"id": "lucky",
+"name": "Везунчик",
+"rarity": "blue",
+"desc": "Повезло там, где не должно",
+"draw": "medal with a horseshoe",
+"cat": "ЗАБАВНЫЕ"
+},
+{
+"id": "fail_king",
+"name": "Король фейлов",
+"rarity": "purple",
+"desc": "Легендарный провал",
+"draw": "medal with a cracked crooked crown",
+"cat": "ЗАБАВНЫЕ"
+}
+]
+}
