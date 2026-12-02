@@ -479,7 +479,19 @@ function adminPanel(ctx, player) {
   const pgWorld = `${glob}${info}${log}`;
   return btn + `<div style="pointer-events:auto;position:absolute;top:118px;left:50%;transform:translateX(-50%);z-index:60;width:min(320px,86vw);max-height:60vh;overflow:auto;background:#120e0af0;border:1px solid #c8b08a55;color:#f3ead8;padding:10px 12px;font-family:inherit"><div style="display:flex;gap:4px;margin-bottom:4px"><button onclick="sendAction('admin',{undo:true})" style="${SB("#2a1a3a", "#d08aff")};flex:1;font-size:11px;padding:8px 4px">↶ ОТМЕНИТЬ${(s.adminUndo ?? []).length ? " · " + s.adminUndo.length : ""}</button>${s.adminWatch ? `<button onclick="sendAction('admin',{watch:null})" style="${SB("#1f2a3a", "#7fb0e0")};flex:1;font-size:11px">ХВАТИТ СЛЕДИТЬ</button>` : ""}<button onclick="sendAction('admin',{dummy:true})" style="${SB("#1f1a14", "#c8b08a55")};flex:1;font-size:10px">МАНЕКЕН</button></div>${tabs}${amsg}${PG === "me" ? pgMe : PG === "players" ? pgPlayers : PG === "map" ? pgMap : pgWorld}</div>`;
 }
-export default function render(ctx, player) { return trHtml(renderAll(ctx, player), player.state?.lang); }
+// АДАПТАЦИЯ (creator 2026-12-02 «под все устройства»): one scale for the whole HUD by the screen it lands on; the tablet at ~1270×580 stays 1:1
+const FIT = `<style>#cf-fit{position:fixed;inset:0;pointer-events:none}
+@media (max-height:500px){#cf-fit{zoom:.8}}
+@media (max-height:400px){#cf-fit{zoom:.68}}
+@media (max-height:300px){#cf-fit{zoom:.56}}
+@media (max-width:560px) and (orientation:portrait){#cf-fit{zoom:.78}}
+@media (max-width:400px) and (orientation:portrait){#cf-fit{zoom:.7}}
+@media (min-width:1700px) and (min-height:850px){#cf-fit{zoom:1.2}}
+@media (min-width:2300px) and (min-height:1200px){#cf-fit{zoom:1.5}}
+@media (min-width:3200px) and (min-height:1700px){#cf-fit{zoom:2}}
+#cf-fit button,#cf-fit [data-interactive]{touch-action:manipulation}
+@media (pointer:coarse){#cf-fit button{min-height:28px}}</style>`;
+export default function render(ctx, player) { return FIT + `<div id="cf-fit">` + trHtml(renderAll(ctx, player), player.state?.lang) + `</div>`; }
 function renderAll(ctx, player) { return deemoji(SKIN + renderHud(ctx, player) + medalsHud(player.state ?? {}, String(ctx.place?.id ?? "") === "lobby" && player.state?.menu === false) + langHud(player.state ?? {}, String(ctx.place?.id ?? "") === "lobby" && player.state?.menu === false, String(ctx.place?.id ?? "") === "lobby") + autoRunBadge(player.state ?? {}) + mrSplash(player.state ?? {}, ctx.now()) + mrLegendBanner(ctx, ctx.now()) + ((player.state?.adminNV && (player.userId === ADMIN || player.state?.isAdmin)) ? `<div style="position:fixed;inset:0;z-index:1;pointer-events:none;backdrop-filter:brightness(3.2) contrast(1.2) grayscale(1) sepia(1) hue-rotate(70deg) saturate(2.2);-webkit-backdrop-filter:brightness(3.2) contrast(1.2) grayscale(1) sepia(1) hue-rotate(70deg) saturate(2.2);box-shadow:inset 0 0 140px 40px #000c"></div>` : "") + adminPanel(ctx, player) + annBanner(ctx) + bountyBanner(ctx) + markHud(ctx, player) + launchBoard(ctx, player) + welcome(ctx, player) + devHere(ctx)); } // CONFLICT ZONE: the launch screen rides over everything
 // the creator's diagnostic panel: FPS, frame, draws, triangles, objects, script time
 function fpsPanel(ctx, at) {
