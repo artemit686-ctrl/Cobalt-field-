@@ -851,6 +851,15 @@ svc-wing:
   physics: static
   primitive: {depth: 9.6, height: 0.2, kind: box, width: 11.8}
   tags: [metro-interior]
+svc-wing/desklamp:
+  castShadow: false
+  feetPosition: {x: 3.75, y: 0.98, z: 4.15}
+  id: svc-wing/desklamp
+  light: {color: "#ffc070", distance: 3.5, intensity: 0.8, kind: point}
+  material: {color: oklch(0.35 0.08 150), emissive: "#ffcf80", emissiveIntensity: 1.5}
+  parent: svc-wing
+  primitive: {height: 0.14, kind: cone, radius: 0.1}
+  visibleRange: {max: 24}
 tir-backstop:
   feetPosition: {x: -31.3, y: 0, z: 0}
   id: tir-backstop
