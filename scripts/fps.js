@@ -1108,6 +1108,8 @@ function adminApply(ctx, c) {
   else if (c.k === "heal") { if (s.dead) return; s.hp = C.hp; s.downed = null; s.rev = 0; if (s.raid) s.rad = 0; ctx.emit("playSound", { clip: "cdn/moodboard-realistic-gritty/sfx-medkit-bandage-heal.mp3", position: ctx.self.feetPosition, volume: 0.7 }, { audience: { player: ctx.self.id } }); }
   else if (c.k === "kick") { if (inLobby(ctx)) return; s.flying = false; s.travelAt = ctx.now(); s.summonTo = null; ctx.cross(ctx.self, "+lobby"); }
   else if (c.k === "kill") { if (s.dead || s.adminGod) return; s.lastBy = { id: null, name: "АДМИН", team: null, head: false, w: "rad" }; s.hp = 0; } // УБИТЬ
+  else if (c.k === "size") { const v = [0.5, 1, 1.6].includes(c.v) ? c.v : 1; ctx.self.scale = v; s.adminSize = v; } // ВЕЛИКАН · КРОШКА
+  else if (c.k === "dmg") s.adminDmg = Date.now() + 60000; // УРОН ×2 на минуту
   else if (c.k === "xp") gainXp(ctx, Math.max(1, Math.floor(c.n || 0)), "от админа"); // +ОПЫТ
   else if (c.k === "dance") { if (s.dead) return; const E = EMOTES.find((e) => e.k === "dance"); s.emote = { k: E.k, until: ctx.now() + 8000 }; s.turnTo = "none"; ctx.self.anim.emote = { clip: E.clip, loop: "loop", weight: 6, blendIn: 0.25 }; } // ТАНЦУЙ: 8 s, a move ends it sooner
 }
@@ -1125,8 +1127,14 @@ function adminFxTick(ctx, m) { // СИРЕНА · САЛЮТ · ЗАМЕДЛЕН
 const RAIN_FX = `fx follow=camera
 pop rain rate=?low:500|mobile:900|1800 on=box(<14,0,14>).c(9) life=.7..0.9 v=<0,-16,0>+<1.5,0,.6> size=.012..0.02 col=<.7,.75,.8> a=.45 r=sprite(stalk,alpha,velocity,.05)`;
 function skyApply(ctx, m) { // ПОГОДА: every machine in the place dresses its own sky from place.state.adminSky
-  const A = ctx.place.state.adminSky ?? null, key = A ? `${A.hour ?? ""}|${A.rain ? 1 : 0}` : "";
+  const A = ctx.place.state.adminSky ?? null, key = A ? `${A.hour ?? ""}|${A.rain ? 1 : 0}|${A.fog ? 1 : 0}|${A.moon ? 1 : 0}` : "";
   if (key === (m.skyKey ?? "")) return; m.skyKey = key;
+  { const at = ctx.place.atmosphere; if (at) { // ТУМАН · КРАСНАЯ ЛУНА (admin)
+    if (m.fogOrig === undefined) m.fogOrig = at.fog ? JSON.parse(JSON.stringify(at.fog)) : null;
+    if (m.moonOrig === undefined) m.moonOrig = at.moon ? JSON.parse(JSON.stringify(at.moon)) : null;
+    at.fog = A?.fog ? { kind: "exp2", color: "oklch(0.42 0.012 240)", density: 0.05 } : m.fogOrig;
+    at.moon = A?.moon ? { ...(m.moonOrig ?? {}), enabled: true, phase: 0.5, size: 4, color: "oklch(0.62 0.24 27)", intensity: 2.5 } : m.moonOrig;
+  } }
   const at = ctx.place.atmosphere; if (at) { if (m.skyOrig === undefined) m.skyOrig = at.timeOfDay ?? null; const h = A?.hour ?? m.skyOrig; if (h != null && at.timeOfDay !== h) at.timeOfDay = h; }
   const wantRain = !!A?.rain, has = m.rainId && ctx.getObject(m.rainId);
   if (wantRain && !has) m.rainId = ctx.spawn({ audience: "local", scope: "session", feetPosition: { x: 0, y: 0, z: 0 }, fx: { script: RAIN_FX }, audio: { clip: "cdn/moodboard-realistic-gritty/sfx-steady-rain-loop.mp3", gain: 0.25, loop: true, spatial: false } });
@@ -1157,7 +1165,7 @@ function adminInput(ctx, d) {
     ctx.job("chat:send", { text: ANN_PRE + txt, scope: "say" }, "onAnnSent", { t: txt }); return say("отправляю…");
   }
   if (d.ann != null) { const i = +d.ann; if (!ANN[i]) return; ctx.world.state.adminAnn = { i, at: Date.now() }; logA(ctx, "объявление: " + ANN[i]); return say("объявление ушло всем"); } // ОБЪЯВЛЕНИЕ: set lines, everyone in the room
-  if (d.sky) { const cur = ctx.place.state.adminSky ?? {}; const nx = { ...cur }; if ("hour" in d.sky) nx.hour = d.sky.hour; if ("rain" in d.sky) nx.rain = !!d.sky.rain; ctx.place.state.adminSky = nx; logA(ctx, "погода: " + (nx.hour ?? "своё") + (nx.rain ? ", дождь" : "")); return say("погода на этой карте сменилась"); } // ПОГОДА
+  if (d.sky) { const cur = ctx.place.state.adminSky ?? {}; const nx = { ...cur }; if ("hour" in d.sky) nx.hour = d.sky.hour; if ("rain" in d.sky) nx.rain = !!d.sky.rain; if ("fog" in d.sky) nx.fog = !!d.sky.fog; if ("moon" in d.sky) { nx.moon = !!d.sky.moon; if (nx.moon && nx.hour == null) nx.hour = 1; } ctx.place.state.adminSky = nx; logA(ctx, "погода: " + (nx.hour ?? "своё") + (nx.rain ? ", дождь" : "") + (nx.fog ? ", туман" : "") + (nx.moon ? ", красная луна" : "")); return say("погода на этой карте сменилась"); } // ПОГОДА
   if (d.round) { if (inLobby(ctx) || isHub(ctx) || isRaid(ctx)) return say("только в бою"); ctx.place.state.adminRound = { k: d.round === "restart" ? "restart" : "end", at: Date.now() }; logA(ctx, d.round === "restart" ? "рестарт матча" : "конец раунда"); return say(d.round === "restart" ? "матч начинается заново" : "раунд закончен"); } // РАУНД
   if (d.mapEv) { const z = String(d.mapEv.zone ?? ""), ev = d.mapEv.ev; if (!/^(royale|cz-)/.test(z) || !["drop", "boss", "blow"].includes(ev)) return; ctx.world.state.adminEv = { zone: z, ev, at: Date.now() }; logA(ctx, "событие " + ev + " на " + z); return say("событие ждёт на карте: сработает там, где есть бойцы, в течение 10 минут"); } // СОБЫТИЕ НА ВЫБРАННОЙ КАРТЕ (creator #84693)
   if (d.fly != null) { s.flying = !!d.fly; if (s.flying) { s.crouch = false; s.prone = false; } say(s.flying ? "полёт: ПРЫЖОК вверх, ПРИСЕД вниз" : "полёт выключен"); return; } // ПОЛЁТ (creator 2026-12-02): admins alone
@@ -1193,6 +1201,9 @@ function adminInput(ctx, d) {
     return;
   }
   const others = () => players.filter((p) => p.userId && p.userId !== OWNER && p.id !== ctx.self.id && !(p.tags ?? []).includes?.("helper"));
+  if (d.size) { const v = +d.size.v; if (d.size.u === uidOf(ctx)) adminApply(ctx, { k: "size", v }); else { const r = tgt(d.size.u); if (!r) return say("игрок вышел"); r.state.adminCmd = { k: "size", v, at: Date.now() }; } logA(ctx, v > 1 ? "великан" : v < 1 ? "крошка" : "обычный рост", d.size.u === uidOf(ctx) ? null : nm(tgt(d.size.u))); return say(v > 1 ? "великан!" : v < 1 ? "крошка!" : "обычный рост"); } // ВЕЛИКАН · КРОШКА
+  if (d.dmg) { if (d.dmg === uidOf(ctx)) { s.adminDmg = Date.now() + 60000; return say("урон ×2 на минуту"); } const r = tgt(d.dmg); if (!r) return say("игрок вышел"); r.state.adminCmd = { k: "dmg", at: Date.now() }; logA(ctx, "урон ×2", nm(r)); return say("урон ×2 на минуту → " + nm(r)); } // УРОН ×2
+  if (d.rad) { if (inLobby(ctx) || isHub(ctx)) return say("радиация только в бою и рейде"); ctx.place.state.adminRad = { until: Date.now() + 60000 }; logA(ctx, "радиация на карте"); return say("радиация на всей карте минуту"); } // РАДИАЦИЯ ВСЕМ
   if (d.kill) { const r = tgt(d.kill); if (!r || r.userId === OWNER) return; r.state.adminCmd = { k: "kill", at: Date.now() }; logA(ctx, "убил", nm(r)); return say("убит: " + nm(r)); } // УБИТЬ
   if (d.dance) { const r = tgt(d.dance); if (!r) return; r.state.adminCmd = { k: "dance", at: Date.now() }; logA(ctx, "заставил танцевать", nm(r)); return say(nm(r) + " танцует"); } // ТАНЦУЙ
   if (d.xp) { const n = Math.floor(+d.xp.n || 1000); if (d.xp.u === uidOf(ctx)) { gainXp(ctx, n, "от админа"); return say("+" + n + " опыта себе"); } const r = tgt(d.xp.u); if (!r) return say("игрок вышел"); r.state.adminCmd = { k: "xp", n, at: Date.now() }; logA(ctx, "+" + n + " опыта", nm(r)); return say("+" + n + " опыта → " + nm(r)); } // +ОПЫТ
@@ -1693,7 +1704,7 @@ function strike(ctx, s, m, W, ray, dir, ign, sniper, now, first, pass = null) {
     const rel = hit.position.y - t.feetPosition.y;
     if (t.state.crouch && rel > 1.25) { ctx.emit("fx", { position: hit.position, script: DUST, params: { normal: hit.normal ?? { x: 0, y: 1, z: 0 } } }); return; }
     if (t.state.team === s.team) return; // no friendly fire
-    const head = rel > 1.5, dmg = Math.round((head ? W.headDmg : W.dmg) * mul * (s.att?.[s.weapon]?.sup ? 0.9 : 1));
+    const head = rel > 1.5, dmg = Math.round((head ? W.headDmg : W.dmg) * mul * (Date.now() < (s.adminDmg ?? 0) ? 2 : 1) * (s.att?.[s.weapon]?.sup ? 0.9 : 1));
     if (head) helmetHit(ctx, t, hit.position, dir);
     const was = t.state.hp ?? 100; t.state.hp = was; hurt(t, dmg, head, sniper ? 0.35 : 0);
     const kill = t.state.hp <= 0;
@@ -1746,6 +1757,7 @@ export function update(ctx, dt) {
   if (s.adminCmd) { const c = s.adminCmd; s.adminCmd = null; if (Date.now() - (c.at ?? 0) < 60000) adminApply(ctx, c); } // АДМИН: a press aimed at this player
   { const inv = !!s.adminInvis && (uidOf(ctx) === OWNER || s.isAdmin); if ((ctx.self.visible !== false) === inv) ctx.self.visible = !inv; } // НЕВИДИМКА: the whole body and all it wears
   skyApply(ctx, m); adminFxTick(ctx, m);
+  if (Date.now() < (P.adminRad?.until ?? 0) && !s.dead && !s.downed && !s.adminGod && now >= (m.aRadAt ?? 0) && !inLobby(ctx)) { m.aRadAt = now + 500; s.hp = (s.hp ?? C.hp) - 1.5; s.lastBy = { id: null, name: "РАДИАЦИЯ", team: null, head: false, w: "rad" }; s.hitAt = now; if (!m.aRadSnd || now - m.aRadSnd > 3000) { m.aRadSnd = now; ctx.emit("playSound", { clip: "cdn/moodboard-realistic-gritty/sfx-geiger-counter-crackling-fast.mp3", volume: 0.6 }, { audience: { player: ctx.self.id } }); } } // РАДИАЦИЯ ВСЕМ (admin): 3 hp/s for a minute
   if (s.adminFrozen) { const v = ctx.self.velocity; if (v && (v.x || v.z || v.y > 0)) ctx.self.velocity = { x: 0, y: Math.min(0, (v.y ?? 0) + ctx.place.gravity.y * dt), z: 0 }; return; } // ЗАМОРОЖЕН админом
   if (s.summonTo && s.summonTo.place === String(ctx.self.place ?? ctx.place.id)) { const t = s.summonTo; s.summonTo = null; ctx.self.feetPosition = { x: t.x, y: t.y, z: t.z }; ctx.self.velocity = { x: 0, y: 0, z: 0 }; }
   if (s.banned) { const v = ctx.self.velocity; if (v && (v.x || v.z)) ctx.self.velocity = { x: 0, y: v.y + ctx.place.gravity.y * dt, z: 0 }; return; }
