@@ -555,7 +555,7 @@ function renderHud(ctx, player) {
         const t = T[id]; if (!t) continue;
         const map = MAPS[t.map]?.name ?? "КОМПАУНД", modeName = MODES[t.mode]?.name ?? "3 НА 3";
         const left = Math.ceil((t.until - now) / 1000), sz = Math.sign(z), at = Math.abs(f.x) < 27 && f.z * sz > 3.6 && f.z * sz < 6.2;
-        if (t.phase === "in" && f.z * sz > 0) h += `<div style="position:absolute;top:70px;left:50%;transform:translateX(-50%);background:#0d2a6bcc;border:1px solid #e8eef8;padding:6px 14px;font-size:13px;font-weight:800;letter-spacing:1px;white-space:nowrap">🚇 прибывает поезд → ${map} · ${modeName}</div>`;
+        if (t.phase === "in" && f.z * sz > 0) h += `<div class="cf-board" style="position:absolute;top:70px;left:50%;transform:translateX(-50%);background:#0d2a6bcc;border:1px solid #e8eef8;padding:6px 14px;font-size:13px;font-weight:800;letter-spacing:1px;white-space:nowrap">🚇 прибывает поезд → ${map} · ${modeName}</div>`;
         if (t.phase === "stand" && left > 0 && (at || f.z * sz > 0)) h += `<div class="cf-board" style="position:absolute;top:70px;left:50%;transform:translateX(-50%);background:${at ? "#1f5a2acc" : "#0d2a6bcc"};border:2px solid ${at ? "#7ee08a" : "#e8eef8"};padding:8px 18px;text-align:center;white-space:nowrap"><div style="font-size:15px;font-weight:900;letter-spacing:2px">🚇 → ${map} · ${modeName}</div><div style="font-size:12px;margin-top:2px">${at ? `ты у дверей · отправление через ${left} с` : `встань у дверей поезда · ${left} с`}</div>${(t.count ?? 0) > 0 ? `<div style="font-size:12px;margin-top:2px;color:${t.count > 1 ? "#7ee08a" : "#ffd27a"}">у дверей: ${t.count} · ${t.count > 1 ? "онлайн, без ботов" : "один, с ботами"}</div>` : ""}</div>`;
       }
     }
