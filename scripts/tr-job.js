@@ -10,13 +10,13 @@ export function onSpawn(ctx) {
   const SRC = ctx.self.state.src ?? "src", PRE = SRC === "src" ? "" : SRC + "-"; const total = Math.ceil(JSON.parse(ctx.files.read(`scripts/lib/i18n/${SRC}.json`)).length / N);
   const langs = ctx.self.state.langs ?? Object.keys(LANGS);
   let i = 0;
-  for (const lang of langs) for (let b = 0; b < total; b++) { if (ctx.files.read(`scripts/lib/i18n/out/${PRE}${lang}-${b}.json`)) continue; ctx.after(0.3 * i++, "kick", { lang, b }); }
+  for (const lang of langs) for (let b = 0; b < total; b++) { if (ctx.files.read(`scripts/lib/i18n/out/${PRE}${lang}-${b}.json`)) continue; ctx.after(1.2 * i++, "kick", { lang, b }); }
 }
 export function kick(ctx, p) { ask(ctx, p.lang, p.b, 0); }
 export function got(ctx, r, p) {
   const t = r?.data?.object?.t;
   if (r?.ok && Array.isArray(t) && t.length === p.n) { ctx.files.write(`scripts/lib/i18n/out/${(ctx.self.state.src ?? "src") === "src" ? "" : ctx.self.state.src + "-"}${p.lang}-${p.b}.json`, JSON.stringify(t)); ctx.self.state.done = (ctx.self.state.done ?? 0) + 1; return; }
   ctx.log("retry", p.lang, p.b, r?.error?.code, t?.length, p.n);
-  if (p.tries < 4) ctx.after(((r?.error?.retryAfterMs ?? 3000) / 1000) + 2, "kick2", { ...p, tries: p.tries + 1 });
+  if (p.tries < 15) ctx.after(((r?.error?.retryAfterMs ?? 5000) / 1000) + 3 + ctx.random() * 10, "kick2", { ...p, tries: p.tries + 1 });
 }
 export function kick2(ctx, p) { ask(ctx, p.lang, p.b, p.tries); }
