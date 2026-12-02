@@ -192,6 +192,7 @@ export const squad = (ctx) => [...(ctx.place.players ?? [])].sort((a, b) => (b.p
 function goRaid(ctx, mr, h, ins = null, mm = null) { // mm: { place, followers } from ПОДБОР ИГРОКОВ // В РЕЙД: the loadout goes on you; it comes back only through an exit
   if (modesLocked(ctx.self)) { ctx.self.state.launchLock = ctx.now(); return; } // ЗАПУСК: no raid till the countdown ends
   const s = ctx.self.state, lent = !mr.kit.gun, kit = { ...mr.kit, gun: mr.kit.gun || "pm" }; // no gun bought: the market lends a ПМ
+  s.mrPrev = { mr: JSON.parse(JSON.stringify(mr)), at: Date.now() }; // ОТКАТ (admin): the account as it stood at the raid's door
   ctx.self.session.mr = { going: ctx.now() }; s.raidGo = ctx.now(); // mates in the bunker follow this stamp
   const sup = { ...(mr.sup ?? {}) }; mr.sup = {}; // the supplies go in with you, used or lost there
   kit.dur = { ...(mr.dur ?? {}) }; mr.dur = {};

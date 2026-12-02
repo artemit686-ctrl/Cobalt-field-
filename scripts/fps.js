@@ -1113,6 +1113,9 @@ function adminApply(ctx, c) {
   else if (c.k === "kill") { if (s.dead || s.adminGod) return; s.lastBy = { id: null, name: "АДМИН", team: null, head: false, w: "rad" }; s.hp = 0; } // УБИТЬ
   else if (c.k === "size") { const v = [0.5, 1, 1.6].includes(c.v) ? c.v : 1; ctx.self.scale = v; s.adminSize = v; } // ВЕЛИКАН · КРОШКА
   else if (c.k === "dmg") s.adminDmg = Date.now() + 60000; // УРОН ×2 на минуту
+  else if (c.k === "take") { const mr = { ...(s.mr ?? {}) }; mr.loot = { ...(mr.loot ?? {}) }; if (mr.loot[c.item] > 0) { mr.loot[c.item]--; if (!mr.loot[c.item]) delete mr.loot[c.item]; s.mr = mr; } }
+  else if (c.k === "kit") { if (s.raid || s.dead) return; s.weapon = c.w; s.mag = stats(s).mag; s.reserve = stats(s).reserve; s.reloading = false; if (Array.isArray(s.owned) && !s.owned.includes(c.w)) s.owned = [...s.owned, c.w]; }
+  else if (c.k === "rollback") { if (s.mrPrev?.mr && !s.raid) { s.mr = s.mrPrev.mr; s.mrGot = { from: "АДМИН", n: 0, item: "откат к началу рейда", at: ctx.now() }; } }
   else if (c.k === "xp") gainXp(ctx, Math.max(1, Math.floor(c.n || 0)), "от админа"); // +ОПЫТ
   else if (c.k === "dance") { if (s.dead) return; const E = EMOTES.find((e) => e.k === "dance"); s.emote = { k: E.k, until: ctx.now() + 8000 }; s.turnTo = "none"; ctx.self.anim.emote = { clip: E.clip, loop: "loop", weight: 6, blendIn: 0.25 }; } // ТАНЦУЙ: 8 s, a move ends it sooner
 }
@@ -1148,7 +1151,19 @@ function skyApply(ctx, m) { // ПОГОДА: every machine in the place dresses 
   if (wantRain && !has) m.rainId = ctx.spawn({ audience: "local", scope: "session", feetPosition: { x: 0, y: 0, z: 0 }, fx: { script: RAIN_FX }, audio: { clip: "cdn/moodboard-realistic-gritty/sfx-steady-rain-loop.mp3", gain: 0.25, loop: true, spatial: false } });
   else if (!wantRain && has) { ctx.destroy(m.rainId); m.rainId = null; }
 }
-function adminInput(ctx, d, input) {
+const UNDO_P = ["adminSky", "adminGrav", "adminFF", "adminOnly", "adminSpawn", "adminExitsShut", "adminTrainsStop", "bounty", "adminRad", "adminDark"], UNDO_W = ["adminClosed", "adminCap", "adminBoost", "adminAnnEvery"];
+function adminInput(ctx, d, input) { // ОТМЕНИТЬ: every toggle of the place or the world is remembered, the last ten undo one by one
+  const s = ctx.self.state; if (uidOf(ctx) !== OWNER && !s.isAdmin) return;
+  if (d.undo) { const L = [...(s.adminUndo ?? [])], u = L.pop(); if (!u) { s.adminMsg = { t: "отменять нечего", at: Date.now() }; return; } if (u.place === String(ctx.place.id)) for (const [k, v] of Object.entries(u.p)) ctx.place.state[k] = v; for (const [k, v] of Object.entries(u.w)) ctx.world.state[k] = v; s.adminUndo = L; logA(ctx, "отменил: " + u.what); s.adminMsg = { t: "отменено: " + u.what, at: Date.now() }; return; }
+  const snap = (keys, o) => Object.fromEntries(keys.map((k) => [k, o[k] === undefined ? null : JSON.parse(JSON.stringify(o[k]))]));
+  const p0 = snap(UNDO_P, ctx.place.state), w0 = snap(UNDO_W, ctx.world.state);
+  adminInput0(ctx, d, input);
+  const p1 = snap(UNDO_P, ctx.place.state), w1 = snap(UNDO_W, ctx.world.state), dp = {}, dw = {};
+  for (const k of UNDO_P) if (JSON.stringify(p0[k]) !== JSON.stringify(p1[k])) dp[k] = p0[k];
+  for (const k of UNDO_W) if (JSON.stringify(w0[k]) !== JSON.stringify(w1[k])) dw[k] = w0[k];
+  if (Object.keys(dp).length || Object.keys(dw).length) s.adminUndo = [...(s.adminUndo ?? []), { place: String(ctx.place.id), p: dp, w: dw, what: Object.keys(d).join(",") }].slice(-10);
+}
+function adminInput0(ctx, d, input) {
   const s = ctx.self.state, owner = uidOf(ctx) === OWNER; if (!owner && !s.isAdmin) return; // the creator, and whoever the creator made an admin
   const players = ctx.world.players ?? [], say = (t) => { s.adminMsg = { t, at: Date.now() }; };
   if (d.open != null) { s.adminOpen = !!d.open; if (s.adminOpen) { loadBans(ctx); loadLog(ctx); if (owner) loadAdmins(ctx); } return; }
@@ -1255,6 +1270,12 @@ function adminInput(ctx, d, input) {
   if (d.spawnHere) { if (inLobby(ctx) || isHub(ctx)) return say("только в бою"); const me = ctx.self.feetPosition, tm = d.spawnHere === "red" ? "red" : "blue"; const cur = { ...(ctx.place.state.adminSpawn ?? {}) }; if (d.clear) delete cur[tm]; else cur[tm] = { x: me.x, y: me.y, z: me.z }; ctx.place.state.adminSpawn = cur; logA(ctx, (d.clear ? "сбросил возрождение " : "возрождение тут: ") + tm); return say(d.clear ? "возрождение как было" : "команда возрождается тут"); } // ТОЧКА ВОЗРОЖДЕНИЯ
   if (d.medal) { const r = tgt(d.medal); if (!r) return say("игрок вышел"); r.state.medals = (r.state.medals ?? 0) + 1; logA(ctx, "медаль", nm(r)); ctx.world.state.adminMedal = { who: nm(r), at: Date.now() }; return say("медаль → " + nm(r)); } // МЕДАЛЬ
   if (d.cap) { const k = String(d.cap.k ?? ""), n = Math.floor(+d.cap.n || 0); if (!MAPS[k]) return; const c = { ...(ctx.world.state.adminCap ?? {}) }; if (n > 0) c[k] = n; else delete c[k]; ctx.world.state.adminCap = c; logA(ctx, "лимит " + (MAPS[k].name ?? k) + ": " + (n || "нет")); return say((MAPS[k].name ?? k) + ": " + (n ? "до " + n + " игроков" : "без лимита")); } // ЛИМИТ ИГРОКОВ
+  if (d.watch !== undefined) { s.adminWatch = d.watch || null; if (!d.watch) ctx.view.camera = null; return say(d.watch ? "слежу за " + nm(tgt(d.watch)) : "камера вернулась"); } // СЛЕЖКА
+  if (d.peek !== undefined) { s.adminPeek = d.peek || null; return; } // СХРОН ИГРОКА
+  if (d.take) { const r = tgt(d.take.u), k = String(d.take.k ?? ""); if (!r || !(r.state?.mr?.loot?.[k] > 0)) return say("уже нет"); r.state.adminCmd = { k: "take", item: k, at: Date.now() }; adminGive(ctx, { k }); logA(ctx, "забрал " + k, nm(r)); return say("забрала себе"); } // ЗАБРАТЬ ВЕЩЬ
+  if (d.dummy) { const pid = String(ctx.place.mintedFrom ?? ctx.place.id ?? ""); if (!/-solo$|^range/.test(pid)) return say("манекен только в одиночке и на полигоне"); const ray = input ? getInputRay(ctx, input) : null, me = ctx.self.feetPosition, f = ray ? { x: me.x + ray.direction.x * 6, z: me.z + ray.direction.z * 6 } : { x: me.x, z: me.z - 6 }; ctx.spawn({ tags: ["bot", "adminProp", "dummy"], feetPosition: { x: f.x, y: (ctx.place.terrain.heightAt(f.x, f.z) ?? me.y) + 0.05, z: f.z }, rotation: { lookAt: me }, model: SPETSNAZ, physics: { body: "kinematic", collider: "capsule" }, state: { hp: 1e6, team: "dummy", dummy: true } }); return say("манекен стоит, стреляй"); } // МАНЕКЕН
+  if (d.kit) { const r = d.kit.u === uidOf(ctx) ? null : tgt(d.kit.u), w = String(d.kit.w ?? ""); if (!stats({ weapon: w })) return; if (r) { r.state.adminCmd = { k: "kit", w, at: Date.now() }; logA(ctx, "выдал в руки " + w, nm(r)); return say(w + " в руках у " + nm(r)); } adminApply(ctx, { k: "kit", w }); return say(w + " в руках"); } // ОРУЖИЕ В РУКИ
+  if (d.rollback) { const r = tgt(d.rollback); if (!r) return say("игрок вышел"); if (!r.state.mrPrev) return say("у него нет сохранения рейда"); r.state.adminCmd = { k: "rollback", at: Date.now() }; logA(ctx, "откат к началу рейда", nm(r)); return say("откат: " + nm(r)); } // ОТКАТ
   if (d.kill) { const r = tgt(d.kill); if (!r || r.userId === OWNER) return; r.state.adminCmd = { k: "kill", at: Date.now() }; logA(ctx, "убил", nm(r)); return say("убит: " + nm(r)); } // УБИТЬ
   if (d.dance) { const r = tgt(d.dance); if (!r) return; r.state.adminCmd = { k: "dance", at: Date.now() }; logA(ctx, "заставил танцевать", nm(r)); return say(nm(r) + " танцует"); } // ТАНЦУЙ
   if (d.xp) { const n = Math.floor(+d.xp.n || 1000); if (d.xp.u === uidOf(ctx)) { gainXp(ctx, n, "от админа"); return say("+" + n + " опыта себе"); } const r = tgt(d.xp.u); if (!r) return say("игрок вышел"); r.state.adminCmd = { k: "xp", n, at: Date.now() }; logA(ctx, "+" + n + " опыта", nm(r)); return say("+" + n + " опыта → " + nm(r)); } // +ОПЫТ
@@ -1811,6 +1832,7 @@ export function update(ctx, dt) {
   if (s.adminCmd) { const c = s.adminCmd; s.adminCmd = null; if (Date.now() - (c.at ?? 0) < 60000) adminApply(ctx, c); } // АДМИН: a press aimed at this player
   { const inv = !!s.adminInvis && (uidOf(ctx) === OWNER || s.isAdmin); if ((ctx.self.visible !== false) === inv) ctx.self.visible = !inv; } // НЕВИДИМКА: the whole body and all it wears
   skyApply(ctx, m); adminFxTick(ctx, m);
+  if (s.adminWatch) { const w = (ctx.world.players ?? []).find((p) => p.userId === s.adminWatch); if (w && String(w.place ?? "") === String(ctx.self.place ?? ctx.place.id)) { if (m.watchId !== w.id) { m.watchId = w.id; ctx.view.camera = { parent: w.id, eye: { x: 0.6, y: 2.4, z: 3.6 }, aim: w.id, fov: 70 }; } } else if (w && w.place && !m.watchGo) { m.watchGo = true; s.travelAt = ctx.now(); ctx.cross(ctx.self, "+" + w.place); } else if (!w) { s.adminWatch = null; ctx.view.camera = null; m.watchId = null; } } else if (m.watchId) { m.watchId = null; m.watchGo = false; ctx.view.camera = null; } // СЛЕЖКА: the camera rides behind the watched player
   if (P.adminOnly === "sniper" && !inLobby(ctx) && !isHub(ctx) && !s.dead && s.weapon !== "sniper") { s.weapon = "sniper"; s.mag = stats(s).mag; s.reserve = stats(s).reserve; s.reloading = false; } // РАУНД СНАЙПЕРОК
   { const E = ctx.world.state?.adminAnnEvery; if (E && E.by === uidOf(ctx) && Date.now() >= E.next && ANN[E.i]) { ctx.world.state.adminAnnEvery = { ...E, next: Date.now() + E.mins * 60000 }; ctx.world.state.adminAnn = { i: E.i, at: Date.now() }; } } // ОБЪЯВЛЕНИЕ ПО РАСПИСАНИЮ: rings from the admin who set it while they play
   if (Date.now() < (P.adminRad?.until ?? 0) && !s.dead && !s.downed && !s.adminGod && now >= (m.aRadAt ?? 0) && !inLobby(ctx)) { m.aRadAt = now + 500; s.hp = (s.hp ?? C.hp) - 1.5; s.lastBy = { id: null, name: "РАДИАЦИЯ", team: null, head: false, w: "rad" }; s.hitAt = now; if (!m.aRadSnd || now - m.aRadSnd > 3000) { m.aRadSnd = now; ctx.emit("playSound", { clip: "cdn/moodboard-realistic-gritty/sfx-geiger-counter-crackling-fast.mp3", volume: 0.6 }, { audience: { player: ctx.self.id } }); } } // РАДИАЦИЯ ВСЕМ (admin): 3 hp/s for a minute
