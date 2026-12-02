@@ -421,6 +421,7 @@ function callMortar(ctx, s, m, at) {
 // МЕЧ РАЗРАБОТЧИКА (creator 2026-12-02 «замени только мне вместо ножа на этот меч»): in the metro tenebris_1 holds the Грозовой вершитель in the right hand instead of the knife; a harmless shove as the knife, nobody else
 const isDevP = (ctx) => ctx.self.userId === "pa_9de45b835f50d39793df38dc9b01b2e4" && !ctx.self.tags?.includes?.("helper");
 const HAND_BLADE = { at: { x: -0.04, y: 0.11, z: 0.02 }, rot: { pitch: 90, yaw: 0, roll: 0 } }; // creator 2026-12-02 «переверни меч в руке»: pitch -90 → 90, the edge up out of the fist (metro and raid alike)
+const DEV_BELT = { at: { x: 0.17, y: 0.02, z: 0.03 }, rot: { pitch: -25, yaw: 0, roll: -8 } }; // her pick: the bunker's BELT turned 180° so the blade hangs down the thigh, grip up at the hip
 function lobbySword(ctx, m, s) {
   const want = isDevP(ctx) && inLobby(ctx) && !s.knifeOff && !s.emote && !s.tir && !s.dead, now = ctx.now();
   // creator 2026-12-02 «я его не доставал а он у меня в руке»: a sword spawned before a reload lost its handle and stayed in the hand; every orphan goes
@@ -428,8 +429,9 @@ function lobbySword(ctx, m, s) {
   if (m.devAnimEnd && now >= m.devAnimEnd) { m.devAnimEnd = null; ctx.self.anim.devSword = null; }
   { // creator 2026-12-02 «чтобы меч был у меня сбоку на поясе»: put away, the sword hangs on the left hip (the bunker's belt spot), shown once the sheathe ends
     const belt = isDevP(ctx) && inLobby(ctx) && !want && !s.dead && !m.devAnimEnd, has = m.devBeltId && ctx.getObject(m.devBeltId);
-    if (belt && !has) m.devBeltId = ctx.spawn({ parent: ctx.self.id, attachment: { bone: "Hips" }, feetPosition: { x: BELT.x, y: BELT.y, z: BELT.z }, rotation: { pitch: BELT.pitch, yaw: BELT.yaw, roll: BELT.roll }, scope: "session", primitive: { kind: "scripted", script: "scripts/gen/blade.js", params: { kind: "thunder" } } });
+    if (belt && !has) { m.devBeltId = ctx.spawn({ parent: ctx.self.id, attachment: { bone: "Hips" }, feetPosition: DEV_BELT.at, rotation: DEV_BELT.rot, scope: "session", primitive: { kind: "scripted", script: "scripts/gen/blade.js", params: { kind: "thunder" } } }); m.devBeltRot = DEV_BELT.rot.pitch; }
     else if (!belt && has) { ctx.destroy(m.devBeltId); m.devBeltId = null; }
+    else if (has && m.devBeltRot !== DEV_BELT.rot.pitch) { const b = ctx.getObject(m.devBeltId); b.feetPosition = DEV_BELT.at; b.rotation = DEV_BELT.rot; m.devBeltRot = DEV_BELT.rot.pitch; }
   }
   { // creator 2026-12-02 «используй анимации ходьбы и атаки с этим мечом»: guard standing, the sword run moving (slowed to a walk), the pack's slashes on a press
     const v = ctx.self.velocity ?? {}, sp = Math.hypot(v.x ?? 0, v.z ?? 0), st = want && !m.devAnimEnd ? (sp > 0.6 ? "move" : "idle") : null, spd = st === "move" ? Math.max(0.55, Math.min(1.3, sp / 4.5)) : 0;
