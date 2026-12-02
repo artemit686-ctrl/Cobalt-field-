@@ -3,7 +3,10 @@
 export const SPETSNAZ = "cdn/model-humanoid-spetsnaz-soldier-gas-mask-helmet-tactical-vest.glb";
 export const HEAVY = "/cdn/model-humanoid-heavy-ct-agent-green-armor-zxiesuwz.glb";
 const KEEP = new Set(["lobby", "royale-hub", "royale-solo", "cz-sever-solo", "cz-gavan-solo", "cz-nerpa-solo", "cz-chaes-solo"]);
-export const bodyFor = (ctx) => KEEP.has(String(ctx.place.mintedFrom ?? ctx.place.id ?? "")) ? SPETSNAZ : HEAVY;
+// ВСЕМ СПЕЦНАЗ (creator 2026-12-02: «поставь всем модельки спецназовцев, только в меня будет модель штурмовика»): bots and players everywhere wear the spetsnaz; the heavy stormtrooper is the creator's alone
+export const bodyFor = (ctx) => SPETSNAZ;
+const DEV = "pa_9de45b835f50d39793df38dc9b01b2e4";
+const isDev = (ctx) => ctx.self?.userId === DEV || String(ctx.self?.id ?? "").includes(DEV);
 // БОЕЦ ЗОНЫ КОНФЛИКТА (creator 2026-11-30: «в этом режиме удали эту модель, сделай мужика в штанах, куртке, перчатках, балаклаве и очках»):
 // players in the bunker and the raid wear art/cz-soldier/build.py; raiders (bots) keep the spetsnaz
 export const CZ = "/cdn/value.787bb2935cd82fddb237e0b5f2c59a8615e71b85ea6f3263b9dcf621e73053fc.glb";
@@ -14,4 +17,4 @@ const inMetro = (ctx) => String(ctx.place.mintedFrom ?? ctx.place.id ?? "") === 
 const SAVI = "pa_e5bb114d69ad3e7912b2510389b7df13"; // Savi's own actor: tagged "helper" while she watches, "player" while she plays
 const isSavi = (ctx) => !!ctx.self?.tags?.includes?.("helper") || String(ctx.self?.id ?? "").includes(SAVI);
 // Savi's own body (tag "helper") keeps the spetsnaz in the metro: the stormtrooper is the creator's (creator 2026-12-01 «зачем нарядила моего штурмовика, надень обратно спецназовца»)
-export const playerBody = (ctx) => (isCZ(ctx) ? { id: CZ, forward: "+z" } : inMetro(ctx) ? (isSavi(ctx) ? SPETSNAZ : HEAVY) : bodyFor(ctx));
+export const playerBody = (ctx) => (isCZ(ctx) ? { id: CZ, forward: "+z" } : isDev(ctx) && !isSavi(ctx) ? HEAVY : SPETSNAZ);
