@@ -1,6 +1,6 @@
 # name: the game's name: fill it once you know what this is. description: one line for the box art.
 name: "Cobalt Field"
-description: ""
+description: "Заброшенное метро, бои 3 на 3 и 5 на 5, рейды в Зону Конфликта с лутом, выбросами и боссом."
 camera: templates/camera.js#camera
 # lighting: scripts/lighting.js
 defaultPlace: lobby
