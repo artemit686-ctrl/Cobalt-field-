@@ -1354,7 +1354,7 @@ const NAMES = { m4: "m4", ak: "ak74", ak74: "ak74", mp5: "mp5", saiga: "saiga", 
 // КОМАНДЫ: no list in the game (creator's ask, 2026-11-29): whoever doesn't know them goes to the creator's Telegram channel
 const TG = "https://t.me/SPIRITofficialCHANNEL"; // the creator's channel (#2026-11-29)
 const TG_HINT = () => "команды знают в телеграм-канале автора" + (TG ? ": " + TG : " (ссылка скоро)");
-const HELP = ["help · clear · ammo · infammo · god · heal · hp N", "give m4|ak|mp5|saiga|pm|glock|sniper|pkm|obrez|ksvk", "aim on|off|999 · money N · kill · fps 0|1 · wh · reset", "bot стоя|присед|сидя|лёжа|танец|привет|руки · bot_kick [all]", "view_model X Y Z (см: вправо вверх вперёд) · view_model reset"];
+const HELP = ["help · clear · ammo · infammo · god · heal · hp N", "give m4|ak|mp5|saiga|pm|glock|sniper|pkm|obrez|ksvk", "aim on|off|999 · money N · kill · fps 0|1 · wh · reset", "bot стоя|присед|сидя|лёжа|танец|привет|руки · bot_kick [all]"];
 function conSay(s, ...lines) { s.conLog = [...(s.conLog ?? []), ...lines].slice(-10); }
 function runCmd(ctx, raw) {
   const s = ctx.self.state, line = String(raw ?? "").trim().toLowerCase().slice(0, 60);
@@ -1369,14 +1369,6 @@ function runCmd(ctx, raw) {
   const flag = (cur) => (arg == null ? !cur : arg === "1" || arg === "on");
   switch (cmd) {
     case "help": return conSay(s, TG_HINT());
-    case "view_model": { // VIEW_MODEL (creator's ask, 2026-11-29): "view_model X Y Z" in cm moves this gun in your eye: right, up, forward; "view_model reset" puts it back; each gun keeps its own
-      const w = s.weapon ?? "m4", v = { ...(s.vmOff ?? {}) };
-      if (arg === "reset" || arg === "0" && line.split(/\s+/).length === 2) { delete v[w]; s.vmOff = v; return conSay(s, "view_model " + w + ": как было"); }
-      const xyz = line.split(/\s+/).slice(1, 4).map(Number);
-      if (xyz.length < 3 || xyz.some((q) => !Number.isFinite(q))) { const c = v[w] ?? [0, 0, 0]; return conSay(s, `view_model ${w}: ${c.join(" ")} см`, "view_model X Y Z: вправо, вверх, вперёд в см (−15..15) · view_model reset"); }
-      v[w] = xyz.map((q) => Math.max(-15, Math.min(15, Math.round(q * 10) / 10))); s.vmOff = v;
-      return conSay(s, `view_model ${w}: ${v[w].join(" ")} см`);
-    }
     case "clear": s.conLog = []; return;
     case "reset": { // СБРОС: everything a command switched on goes back to normal (creator's ask, 2026-11-29); weapons and money stay
       s.infAmmo = false; s.god = false; s.wh = false; s.aimAssist = true; s.hideFps = false;
@@ -2320,11 +2312,10 @@ export function update(ctx, dt) {
   // a swap: the old rifle is gone, the new one rises into the hands
   const up = Math.min(1, (now - (m.swapAt ?? -1e9)) / 420), drop = (1 - ss(up)) * 0.28, swing = drop * 110; // rises rolled in from the right
   const gv = !s.scoped && !s.dead; if (gun.visible !== gv) gun.visible = gv; // dead: the death cam shows the body, not the rifle in your eye
-  const VO = s.vmOff?.[w ?? s.weapon ?? "m4"] ?? s.vmOff?.[s.weapon ?? "m4"] ?? null, vo = VO ? (1 - m.ads) / 100 : 0; // view_model: the player's own nudge, eased out at the sight
-  gun.feetPosition = { attach: "camera",
-    x: lerp(H.x, A.x, m.ads) + (VO ? VO[0] * vo : 0) + (m.swayX + bobX) * sw + S * 0.06 + R.gx,
-    y: lerp(H.y, A.y, m.ads) + (VO ? VO[1] * vo : 0) + (m.swayY + bobY + breathe) * sw + m.kick * (0.03 - m.ads * 0.02) + R.gy - S * 0.07 + m.land * 0.05 - air * 0.02 - drop,
-    depth: Math.max(0.065, lerp(H.depth, A.depth, m.ads) - (VO ? VO[2] * vo : 0) - m.kick * 0.2 + R.gz - S * 0.04), // never inside the camera's near plane (the АК at the sight sat at 0.03)
+    gun.feetPosition = { attach: "camera",
+    x: lerp(H.x, A.x, m.ads) + (m.swayX + bobX) * sw + S * 0.06 + R.gx,
+    y: lerp(H.y, A.y, m.ads) + (m.swayY + bobY + breathe) * sw + m.kick * (0.03 - m.ads * 0.02) + R.gy - S * 0.07 + m.land * 0.05 - air * 0.02 - drop,
+    depth: Math.max(0.065, lerp(H.depth, A.depth, m.ads) - m.kick * 0.2 + R.gz - S * 0.04), // never inside the camera's near plane (the АК at the sight sat at 0.03)
     fov: lerp(52, 40, m.ads) };
   gun.rotation = {
     yaw: HIP_ROT.yaw * (1 - m.ads) + RF.ADS_ROT.yaw * m.ads - m.swayX * 140 * sw + S * 38 + R.yaw + Math.sin(m.ph) * 3 * S - m.kick * (m.kickSide ?? 0) * 6 * (1 - m.ads * 0.7),

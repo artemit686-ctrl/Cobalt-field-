@@ -129,7 +129,6 @@ items:
   a_slime:    { name: Артефакт «Слизь»,           icon: "🟢", value: 4000000,  tier: 5, trophy: true, art: true, w: 4,   desc: "зелёная тягучая масса, не высыхает годами" }
   a_monolith: { name: Осколок монолита,           icon: "🔷", value: 30000000, tier: 5, trophy: true, art: true, odds: 0.02, desc: "самая редкая находка Зоны. говорят, он исполняет желания" }
   a_bigmono:  { name: Артефакт «МОНОЛИТ»,         icon: "⬛", value: 100000000, tier: 5, trophy: true, art: true, odds: 0.0001, desc: "редчайший артефакт за всю игру. сердце Зоны" } # creator 2026-12-02: 100 млн, 0.01% на аномалию
-  a_heart:    { name: Артефакт «Сердце вселенной», icon: "💜", value: 99999999999999999999, tier: 5, trophy: true, art: true, odds: 0.0000000000000000000001, desc: "в нём крутится целая галактика. никто не видел его дважды" } # creator 2026-12-02: ~99999999999999999999, 0.00000000000000000001%; «может позже удалим»
 
 # a trophy's chance per opened container (her picks: a safe about one in ten, a fallen raider one in twenty-five)
 # creator 2026-12-01 «уменьши шанс выпадения трофеев»: cut to about a third (her numbers)
