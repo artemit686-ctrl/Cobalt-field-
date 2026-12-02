@@ -12,5 +12,7 @@ export async function migrate(sql) {
   // ВЫДАЧА АДМИНКИ (creator 2026-12-02): one row per player the creator made an admin
   // ЖУРНАЛ АДМИНОВ (creator 2026-12-02): who did what
   await sql`CREATE TABLE IF NOT EXISTS admin_log (id INTEGER PRIMARY KEY AUTOINCREMENT, at TEXT, by_name TEXT, act TEXT, target TEXT)`;
+  // ЖУРНАЛ УБИЙСТВ (admin panel): who killed whom, read for the last hour
+  await sql`CREATE TABLE IF NOT EXISTS kills (id INTEGER PRIMARY KEY AUTOINCREMENT, at TEXT, killer TEXT, victim TEXT, w TEXT, place TEXT)`;
   await sql`CREATE TABLE IF NOT EXISTS admins (user_id TEXT PRIMARY KEY, name TEXT, at TEXT)`;
 }
