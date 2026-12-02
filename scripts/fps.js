@@ -1087,8 +1087,8 @@ function adminInput(ctx, d) {
   if (d.join) { if (d.join === String(ctx.self.place ?? ctx.place.id)) return; s.travelAt = ctx.now(); s.summonTo = null; ctx.cross(ctx.self, "+" + d.join); return say("вхожу в матч"); } // ВОЙТИ В МАТЧ: straight into a running one
   if ((d.grant || d.revoke) && owner) { // ВЫДАТЬ АДМИНКУ: the creator alone hands it out or takes it back
     const u = d.grant ?? d.revoke, row = players.find((p) => p.userId === u); if (u === OWNER) return;
-    if (d.grant) ctx.sql`INSERT OR REPLACE INTO admins (user_id, name, at) VALUES (${u}, ${row?.displayName ?? d.name ?? "игрок"}, ${new Date().toISOString()})`.then(() => loadAdmins(ctx)).catch(() => {});
-    else ctx.sql`DELETE FROM admins WHERE user_id = ${u}`.then(() => loadAdmins(ctx)).catch(() => {});
+    if (d.grant) ctx.sql`INSERT OR REPLACE INTO admins (user_id, name, at) SELECT ${u}, ${row?.displayName ?? d.name ?? "игрок"}, ${new Date().toISOString()} WHERE (@caller = 'pa_9de45b835f50d39793df38dc9b01b2e4')`.then(() => loadAdmins(ctx)).catch(() => {});
+    else ctx.sql`DELETE FROM admins WHERE user_id = ${u} AND (@caller = 'pa_9de45b835f50d39793df38dc9b01b2e4')`.then(() => loadAdmins(ctx)).catch(() => {});
     if (row) { row.state.isAdmin = !!d.grant; if (!d.grant) { row.state.flying = false; row.state.adminGod = false; row.state.adminOpen = false; } }
     return say((d.grant ? "админка выдана: " : "админка снята: ") + (row?.displayName ?? d.name ?? "игрок"));
   }
@@ -1104,11 +1104,11 @@ function adminInput(ctx, d) {
   const row = (ctx.world.players ?? []).find((p) => p.userId === (d.ban ?? d.unban));
   if (d.ban && d.ban !== OWNER && (owner || !row?.state?.isAdmin)) {
     const name = row?.displayName ?? d.name ?? "игрок";
-    ctx.sql`INSERT OR REPLACE INTO bans (user_id, name, at) VALUES (${d.ban}, ${name}, ${new Date().toISOString()})`.then(() => loadBans(ctx)).catch(() => {});
+    ctx.sql`INSERT OR REPLACE INTO bans (user_id, name, at) SELECT ${d.ban}, ${name}, ${new Date().toISOString()} WHERE (@caller = 'pa_9de45b835f50d39793df38dc9b01b2e4' OR EXISTS (SELECT 1 FROM admins WHERE user_id = @caller))`.then(() => loadBans(ctx)).catch(() => {});
     if (row) row.state.banned = true; // lands on that player in any place of this room: their game stops at once
     ctx.notifyDm?.(`админ-панель: ${owner ? "создатель" : "админ " + (ctx.self.displayName ?? "")} забанил ${name} (${d.ban}). закрепи баном spawn`, { wake: true });
   } else if (d.unban) {
-    ctx.sql`DELETE FROM bans WHERE user_id = ${d.unban}`.then(() => loadBans(ctx)).catch(() => {});
+    ctx.sql`DELETE FROM bans WHERE user_id = ${d.unban} AND (@caller = 'pa_9de45b835f50d39793df38dc9b01b2e4' OR EXISTS (SELECT 1 FROM admins WHERE user_id = @caller))`.then(() => loadBans(ctx)).catch(() => {});
     if (row) row.state.banned = false;
     ctx.notifyDm?.(`админ-панель: создатель разбанил ${d.unban}. сними бан spawn`, { wake: true });
   }
