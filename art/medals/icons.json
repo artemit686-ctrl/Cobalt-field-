@@ -1,0 +1,542 @@
+{
+"first_blood": {
+"s": "/cdn/value.a4db01730edf8066750fa4e1248a95c58008bedf06a9437f57bf0746fa413c47.png",
+"c": 0,
+"r": 0
+},
+"assault": {
+"s": "/cdn/value.a4db01730edf8066750fa4e1248a95c58008bedf06a9437f57bf0746fa413c47.png",
+"c": 1,
+"r": 0
+},
+"iron_wall": {
+"s": "/cdn/value.a4db01730edf8066750fa4e1248a95c58008bedf06a9437f57bf0746fa413c47.png",
+"c": 2,
+"r": 0
+},
+"ace": {
+"s": "/cdn/value.a4db01730edf8066750fa4e1248a95c58008bedf06a9437f57bf0746fa413c47.png",
+"c": 3,
+"r": 0
+},
+"sapper": {
+"s": "/cdn/value.a4db01730edf8066750fa4e1248a95c58008bedf06a9437f57bf0746fa413c47.png",
+"c": 0,
+"r": 1
+},
+"silent_blade": {
+"s": "/cdn/value.a4db01730edf8066750fa4e1248a95c58008bedf06a9437f57bf0746fa413c47.png",
+"c": 1,
+"r": 1
+},
+"headhunter": {
+"s": "/cdn/value.a4db01730edf8066750fa4e1248a95c58008bedf06a9437f57bf0746fa413c47.png",
+"c": 2,
+"r": 1
+},
+"clutch": {
+"s": "/cdn/value.a4db01730edf8066750fa4e1248a95c58008bedf06a9437f57bf0746fa413c47.png",
+"c": 3,
+"r": 1
+},
+"grenadier": {
+"s": "/cdn/value.a4db01730edf8066750fa4e1248a95c58008bedf06a9437f57bf0746fa413c47.png",
+"c": 0,
+"r": 2
+},
+"berserk": {
+"s": "/cdn/value.a4db01730edf8066750fa4e1248a95c58008bedf06a9437f57bf0746fa413c47.png",
+"c": 1,
+"r": 2
+},
+"defender": {
+"s": "/cdn/value.a4db01730edf8066750fa4e1248a95c58008bedf06a9437f57bf0746fa413c47.png",
+"c": 2,
+"r": 2
+},
+"hero": {
+"s": "/cdn/value.a4db01730edf8066750fa4e1248a95c58008bedf06a9437f57bf0746fa413c47.png",
+"c": 3,
+"r": 2
+},
+"marksman": {
+"s": "/cdn/value.566f1e7c8f9515aeb0e3b0bb94e9ce34160d1674adabe4118cba2381caac8592.png",
+"c": 0,
+"r": 0
+},
+"sniper": {
+"s": "/cdn/value.566f1e7c8f9515aeb0e3b0bb94e9ce34160d1674adabe4118cba2381caac8592.png",
+"c": 1,
+"r": 0
+},
+"longshot": {
+"s": "/cdn/value.566f1e7c8f9515aeb0e3b0bb94e9ce34160d1674adabe4118cba2381caac8592.png",
+"c": 2,
+"r": 0
+},
+"ghost_scope": {
+"s": "/cdn/value.566f1e7c8f9515aeb0e3b0bb94e9ce34160d1674adabe4118cba2381caac8592.png",
+"c": 3,
+"r": 0
+},
+"heavy_caliber": {
+"s": "/cdn/value.566f1e7c8f9515aeb0e3b0bb94e9ce34160d1674adabe4118cba2381caac8592.png",
+"c": 0,
+"r": 1
+},
+"pistolero": {
+"s": "/cdn/value.566f1e7c8f9515aeb0e3b0bb94e9ce34160d1674adabe4118cba2381caac8592.png",
+"c": 1,
+"r": 1
+},
+"storm_fire": {
+"s": "/cdn/value.566f1e7c8f9515aeb0e3b0bb94e9ce34160d1674adabe4118cba2381caac8592.png",
+"c": 2,
+"r": 1
+},
+"recoil": {
+"s": "/cdn/value.566f1e7c8f9515aeb0e3b0bb94e9ce34160d1674adabe4118cba2381caac8592.png",
+"c": 3,
+"r": 1
+},
+"cobra": {
+"s": "/cdn/value.566f1e7c8f9515aeb0e3b0bb94e9ce34160d1674adabe4118cba2381caac8592.png",
+"c": 0,
+"r": 2
+},
+"steel_front": {
+"s": "/cdn/value.566f1e7c8f9515aeb0e3b0bb94e9ce34160d1674adabe4118cba2381caac8592.png",
+"c": 1,
+"r": 2
+},
+"armorer": {
+"s": "/cdn/value.566f1e7c8f9515aeb0e3b0bb94e9ce34160d1674adabe4118cba2381caac8592.png",
+"c": 2,
+"r": 2
+},
+"golden_gun": {
+"s": "/cdn/value.566f1e7c8f9515aeb0e3b0bb94e9ce34160d1674adabe4118cba2381caac8592.png",
+"c": 3,
+"r": 2
+},
+"first_raid": {
+"s": "/cdn/value.4b2266c49bae13ff5e378fdb0db69b6ea9fe01927cee99575063028bda3c3ac7.png",
+"c": 0,
+"r": 0
+},
+"extract": {
+"s": "/cdn/value.4b2266c49bae13ff5e378fdb0db69b6ea9fe01927cee99575063028bda3c3ac7.png",
+"c": 1,
+"r": 0
+},
+"heavy_bag": {
+"s": "/cdn/value.4b2266c49bae13ff5e378fdb0db69b6ea9fe01927cee99575063028bda3c3ac7.png",
+"c": 2,
+"r": 0
+},
+"looter": {
+"s": "/cdn/value.4b2266c49bae13ff5e378fdb0db69b6ea9fe01927cee99575063028bda3c3ac7.png",
+"c": 3,
+"r": 0
+},
+"airdrop": {
+"s": "/cdn/value.4b2266c49bae13ff5e378fdb0db69b6ea9fe01927cee99575063028bda3c3ac7.png",
+"c": 0,
+"r": 1
+},
+"scorpion": {
+"s": "/cdn/value.4b2266c49bae13ff5e378fdb0db69b6ea9fe01927cee99575063028bda3c3ac7.png",
+"c": 1,
+"r": 1
+},
+"zone_veteran": {
+"s": "/cdn/value.4b2266c49bae13ff5e378fdb0db69b6ea9fe01927cee99575063028bda3c3ac7.png",
+"c": 2,
+"r": 1
+},
+"last_survivor": {
+"s": "/cdn/value.4b2266c49bae13ff5e378fdb0db69b6ea9fe01927cee99575063028bda3c3ac7.png",
+"c": 3,
+"r": 1
+},
+"zone_rich": {
+"s": "/cdn/value.4b2266c49bae13ff5e378fdb0db69b6ea9fe01927cee99575063028bda3c3ac7.png",
+"c": 0,
+"r": 2
+},
+"contractor": {
+"s": "/cdn/value.4b2266c49bae13ff5e378fdb0db69b6ea9fe01927cee99575063028bda3c3ac7.png",
+"c": 1,
+"r": 2
+},
+"trader": {
+"s": "/cdn/value.4b2266c49bae13ff5e378fdb0db69b6ea9fe01927cee99575063028bda3c3ac7.png",
+"c": 2,
+"r": 2
+},
+"legend_kit": {
+"s": "/cdn/value.4b2266c49bae13ff5e378fdb0db69b6ea9fe01927cee99575063028bda3c3ac7.png",
+"c": 3,
+"r": 2
+},
+"stalker": {
+"s": "/cdn/value.440796c9c114d01e75e8eb0f3f1b4536dcb28483b3b23595afb8f656b30b869d.png",
+"c": 0,
+"r": 0
+},
+"blowout": {
+"s": "/cdn/value.440796c9c114d01e75e8eb0f3f1b4536dcb28483b3b23595afb8f656b30b869d.png",
+"c": 1,
+"r": 0
+},
+"artifact": {
+"s": "/cdn/value.440796c9c114d01e75e8eb0f3f1b4536dcb28483b3b23595afb8f656b30b869d.png",
+"c": 2,
+"r": 0
+},
+"monolith": {
+"s": "/cdn/value.440796c9c114d01e75e8eb0f3f1b4536dcb28483b3b23595afb8f656b30b869d.png",
+"c": 3,
+"r": 0
+},
+"red_forest": {
+"s": "/cdn/value.440796c9c114d01e75e8eb0f3f1b4536dcb28483b3b23595afb8f656b30b869d.png",
+"c": 0,
+"r": 1
+},
+"reactor": {
+"s": "/cdn/value.440796c9c114d01e75e8eb0f3f1b4536dcb28483b3b23595afb8f656b30b869d.png",
+"c": 1,
+"r": 1
+},
+"rad_immune": {
+"s": "/cdn/value.440796c9c114d01e75e8eb0f3f1b4536dcb28483b3b23595afb8f656b30b869d.png",
+"c": 2,
+"r": 1
+},
+"anomaly": {
+"s": "/cdn/value.440796c9c114d01e75e8eb0f3f1b4536dcb28483b3b23595afb8f656b30b869d.png",
+"c": 3,
+"r": 1
+},
+"geiger": {
+"s": "/cdn/value.440796c9c114d01e75e8eb0f3f1b4536dcb28483b3b23595afb8f656b30b869d.png",
+"c": 0,
+"r": 2
+},
+"sarcophagus": {
+"s": "/cdn/value.440796c9c114d01e75e8eb0f3f1b4536dcb28483b3b23595afb8f656b30b869d.png",
+"c": 1,
+"r": 2
+},
+"zone_guide": {
+"s": "/cdn/value.440796c9c114d01e75e8eb0f3f1b4536dcb28483b3b23595afb8f656b30b869d.png",
+"c": 2,
+"r": 2
+},
+"heart_of_zone": {
+"s": "/cdn/value.440796c9c114d01e75e8eb0f3f1b4536dcb28483b3b23595afb8f656b30b869d.png",
+"c": 3,
+"r": 2
+},
+"shoulder": {
+"s": "/cdn/value.15a7ef84a2730f407745e6976208f0db4d873ebb94865e059c1811f680f12ae3.png",
+"c": 0,
+"r": 0
+},
+"medic": {
+"s": "/cdn/value.15a7ef84a2730f407745e6976208f0db4d873ebb94865e059c1811f680f12ae3.png",
+"c": 1,
+"r": 0
+},
+"lifeline": {
+"s": "/cdn/value.15a7ef84a2730f407745e6976208f0db4d873ebb94865e059c1811f680f12ae3.png",
+"c": 2,
+"r": 0
+},
+"commander": {
+"s": "/cdn/value.15a7ef84a2730f407745e6976208f0db4d873ebb94865e059c1811f680f12ae3.png",
+"c": 3,
+"r": 0
+},
+"cover": {
+"s": "/cdn/value.15a7ef84a2730f407745e6976208f0db4d873ebb94865e059c1811f680f12ae3.png",
+"c": 0,
+"r": 1
+},
+"scout": {
+"s": "/cdn/value.15a7ef84a2730f407745e6976208f0db4d873ebb94865e059c1811f680f12ae3.png",
+"c": 1,
+"r": 1
+},
+"signal": {
+"s": "/cdn/value.15a7ef84a2730f407745e6976208f0db4d873ebb94865e059c1811f680f12ae3.png",
+"c": 2,
+"r": 1
+},
+"tactician": {
+"s": "/cdn/value.15a7ef84a2730f407745e6976208f0db4d873ebb94865e059c1811f680f12ae3.png",
+"c": 3,
+"r": 1
+},
+"brothers": {
+"s": "/cdn/value.15a7ef84a2730f407745e6976208f0db4d873ebb94865e059c1811f680f12ae3.png",
+"c": 0,
+"r": 2
+},
+"team_win": {
+"s": "/cdn/value.15a7ef84a2730f407745e6976208f0db4d873ebb94865e059c1811f680f12ae3.png",
+"c": 1,
+"r": 2
+},
+"mvp": {
+"s": "/cdn/value.15a7ef84a2730f407745e6976208f0db4d873ebb94865e059c1811f680f12ae3.png",
+"c": 2,
+"r": 2
+},
+"loyal": {
+"s": "/cdn/value.15a7ef84a2730f407745e6976208f0db4d873ebb94865e059c1811f680f12ae3.png",
+"c": 3,
+"r": 2
+},
+"passenger": {
+"s": "/cdn/value.937db99c7332c0c6b289f4ac6374a27a3d0b2838f686d705959d79a65e0420a3.png",
+"c": 0,
+"r": 0
+},
+"driver": {
+"s": "/cdn/value.937db99c7332c0c6b289f4ac6374a27a3d0b2838f686d705959d79a65e0420a3.png",
+"c": 1,
+"r": 0
+},
+"arina": {
+"s": "/cdn/value.937db99c7332c0c6b289f4ac6374a27a3d0b2838f686d705959d79a65e0420a3.png",
+"c": 2,
+"r": 0
+},
+"dancer": {
+"s": "/cdn/value.937db99c7332c0c6b289f4ac6374a27a3d0b2838f686d705959d79a65e0420a3.png",
+"c": 3,
+"r": 0
+},
+"regular": {
+"s": "/cdn/value.937db99c7332c0c6b289f4ac6374a27a3d0b2838f686d705959d79a65e0420a3.png",
+"c": 0,
+"r": 1
+},
+"night_shift": {
+"s": "/cdn/value.937db99c7332c0c6b289f4ac6374a27a3d0b2838f686d705959d79a65e0420a3.png",
+"c": 1,
+"r": 1
+},
+"tunnel_rat": {
+"s": "/cdn/value.937db99c7332c0c6b289f4ac6374a27a3d0b2838f686d705959d79a65e0420a3.png",
+"c": 2,
+"r": 1
+},
+"fireworks": {
+"s": "/cdn/value.937db99c7332c0c6b289f4ac6374a27a3d0b2838f686d705959d79a65e0420a3.png",
+"c": 3,
+"r": 1
+},
+"soul": {
+"s": "/cdn/value.937db99c7332c0c6b289f4ac6374a27a3d0b2838f686d705959d79a65e0420a3.png",
+"c": 0,
+"r": 2
+},
+"tiger_master": {
+"s": "/cdn/value.937db99c7332c0c6b289f4ac6374a27a3d0b2838f686d705959d79a65e0420a3.png",
+"c": 1,
+"r": 2
+},
+"beast_friend": {
+"s": "/cdn/value.937db99c7332c0c6b289f4ac6374a27a3d0b2838f686d705959d79a65e0420a3.png",
+"c": 2,
+"r": 2
+},
+"cobalt_citizen": {
+"s": "/cdn/value.937db99c7332c0c6b289f4ac6374a27a3d0b2838f686d705959d79a65e0420a3.png",
+"c": 3,
+"r": 2
+},
+"medkit": {
+"s": "/cdn/value.fed9f683e1164486382214435ba7fc6357665cbf4adf3b928085d952bd03c2e5.png",
+"c": 0,
+"r": 0
+},
+"on_edge": {
+"s": "/cdn/value.fed9f683e1164486382214435ba7fc6357665cbf4adf3b928085d952bd03c2e5.png",
+"c": 1,
+"r": 0
+},
+"marathon": {
+"s": "/cdn/value.fed9f683e1164486382214435ba7fc6357665cbf4adf3b928085d952bd03c2e5.png",
+"c": 2,
+"r": 0
+},
+"iron": {
+"s": "/cdn/value.fed9f683e1164486382214435ba7fc6357665cbf4adf3b928085d952bd03c2e5.png",
+"c": 3,
+"r": 0
+},
+"no_loss": {
+"s": "/cdn/value.fed9f683e1164486382214435ba7fc6357665cbf4adf3b928085d952bd03c2e5.png",
+"c": 0,
+"r": 1
+},
+"frost": {
+"s": "/cdn/value.fed9f683e1164486382214435ba7fc6357665cbf4adf3b928085d952bd03c2e5.png",
+"c": 1,
+"r": 1
+},
+"owl": {
+"s": "/cdn/value.fed9f683e1164486382214435ba7fc6357665cbf4adf3b928085d952bd03c2e5.png",
+"c": 2,
+"r": 1
+},
+"canteen": {
+"s": "/cdn/value.fed9f683e1164486382214435ba7fc6357665cbf4adf3b928085d952bd03c2e5.png",
+"c": 3,
+"r": 1
+},
+"phoenix": {
+"s": "/cdn/value.fed9f683e1164486382214435ba7fc6357665cbf4adf3b928085d952bd03c2e5.png",
+"c": 0,
+"r": 2
+},
+"scar": {
+"s": "/cdn/value.fed9f683e1164486382214435ba7fc6357665cbf4adf3b928085d952bd03c2e5.png",
+"c": 1,
+"r": 2
+},
+"bunker_keeper": {
+"s": "/cdn/value.fed9f683e1164486382214435ba7fc6357665cbf4adf3b928085d952bd03c2e5.png",
+"c": 2,
+"r": 2
+},
+"unbreakable": {
+"s": "/cdn/value.fed9f683e1164486382214435ba7fc6357665cbf4adf3b928085d952bd03c2e5.png",
+"c": 3,
+"r": 2
+},
+"founder": {
+"s": "/cdn/value.772396d31fb16339aa0964749becb4a291f4d207087241b2c46c19f6b64663eb.png",
+"c": 0,
+"r": 0
+},
+"pioneer": {
+"s": "/cdn/value.772396d31fb16339aa0964749becb4a291f4d207087241b2c46c19f6b64663eb.png",
+"c": 1,
+"r": 0
+},
+"tester": {
+"s": "/cdn/value.772396d31fb16339aa0964749becb4a291f4d207087241b2c46c19f6b64663eb.png",
+"c": 2,
+"r": 0
+},
+"creator_choice": {
+"s": "/cdn/value.772396d31fb16339aa0964749becb4a291f4d207087241b2c46c19f6b64663eb.png",
+"c": 3,
+"r": 0
+},
+"weekend_luck": {
+"s": "/cdn/value.772396d31fb16339aa0964749becb4a291f4d207087241b2c46c19f6b64663eb.png",
+"c": 0,
+"r": 1
+},
+"golden_arms": {
+"s": "/cdn/value.772396d31fb16339aa0964749becb4a291f4d207087241b2c46c19f6b64663eb.png",
+"c": 1,
+"r": 1
+},
+"thunder": {
+"s": "/cdn/value.772396d31fb16339aa0964749becb4a291f4d207087241b2c46c19f6b64663eb.png",
+"c": 2,
+"r": 1
+},
+"sun": {
+"s": "/cdn/value.772396d31fb16339aa0964749becb4a291f4d207087241b2c46c19f6b64663eb.png",
+"c": 3,
+"r": 1
+},
+"ice": {
+"s": "/cdn/value.772396d31fb16339aa0964749becb4a291f4d207087241b2c46c19f6b64663eb.png",
+"c": 0,
+"r": 2
+},
+"legend": {
+"s": "/cdn/value.772396d31fb16339aa0964749becb4a291f4d207087241b2c46c19f6b64663eb.png",
+"c": 1,
+"r": 2
+},
+"honor": {
+"s": "/cdn/value.772396d31fb16339aa0964749becb4a291f4d207087241b2c46c19f6b64663eb.png",
+"c": 2,
+"r": 2
+},
+"order_cobalt": {
+"s": "/cdn/value.772396d31fb16339aa0964749becb4a291f4d207087241b2c46c19f6b64663eb.png",
+"c": 3,
+"r": 2
+},
+"potato": {
+"s": "/cdn/value.fa707600b8e5c4b3228d62b4473d64c95b8fceade80c156a7c5200a6d5e05d4c.png",
+"c": 0,
+"r": 0
+},
+"black_cat": {
+"s": "/cdn/value.fa707600b8e5c4b3228d62b4473d64c95b8fceade80c156a7c5200a6d5e05d4c.png",
+"c": 1,
+"r": 0
+},
+"chicken": {
+"s": "/cdn/value.fa707600b8e5c4b3228d62b4473d64c95b8fceade80c156a7c5200a6d5e05d4c.png",
+"c": 2,
+"r": 0
+},
+"camper": {
+"s": "/cdn/value.fa707600b8e5c4b3228d62b4473d64c95b8fceade80c156a7c5200a6d5e05d4c.png",
+"c": 3,
+"r": 0
+},
+"jester": {
+"s": "/cdn/value.fa707600b8e5c4b3228d62b4473d64c95b8fceade80c156a7c5200a6d5e05d4c.png",
+"c": 0,
+"r": 1
+},
+"sleepy": {
+"s": "/cdn/value.fa707600b8e5c4b3228d62b4473d64c95b8fceade80c156a7c5200a6d5e05d4c.png",
+"c": 1,
+"r": 1
+},
+"no_chute": {
+"s": "/cdn/value.fa707600b8e5c4b3228d62b4473d64c95b8fceade80c156a7c5200a6d5e05d4c.png",
+"c": 2,
+"r": 1
+},
+"teapot": {
+"s": "/cdn/value.fa707600b8e5c4b3228d62b4473d64c95b8fceade80c156a7c5200a6d5e05d4c.png",
+"c": 3,
+"r": 1
+},
+"troll": {
+"s": "/cdn/value.fa707600b8e5c4b3228d62b4473d64c95b8fceade80c156a7c5200a6d5e05d4c.png",
+"c": 0,
+"r": 2
+},
+"snail": {
+"s": "/cdn/value.fa707600b8e5c4b3228d62b4473d64c95b8fceade80c156a7c5200a6d5e05d4c.png",
+"c": 1,
+"r": 2
+},
+"lucky": {
+"s": "/cdn/value.fa707600b8e5c4b3228d62b4473d64c95b8fceade80c156a7c5200a6d5e05d4c.png",
+"c": 2,
+"r": 2
+},
+"fail_king": {
+"s": "/cdn/value.fa707600b8e5c4b3228d62b4473d64c95b8fceade80c156a7c5200a6d5e05d4c.png",
+"c": 3,
+"r": 2
+}
+}
