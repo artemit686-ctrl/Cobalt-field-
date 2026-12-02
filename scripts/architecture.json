@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "basedOnSpecVersion": 2160,
-  "updatedAt": "2026-12-02T09:54:27.568Z",
-  "summary": "Cobalt Field is a multiplayer team shooter built around the shared Cobalt metro, shared combat maps and solo bot counterparts, plus party-instance CONFLICT ZONE raids. scripts/fps.js coordinates player combat, travel, progression and interactions; referee.js/bots.js run standard matches, royale.js owns raid inventory, and scripts/ui.js now localizes the interface using the player's selected language.",
+  "basedOnSpecVersion": 2170,
+  "updatedAt": "2026-12-02T10:26:59.041Z",
+  "summary": "Cobalt Field is a multiplayer team shooter built around the shared Cobalt metro, shared combat maps and solo bot counterparts, plus party-instance CONFLICT ZONE raids. scripts/fps.js coordinates combat, travel and interactions; referee.js/bots.js run standard matches, royale.js owns raid inventory, and scripts/ui.js renders the localized HUD and responsive overlays.",
   "scriptPaths": [],
   "places": [
     "places/lobby/ (Кобальтовая) - shared, weapon-free metro; platforms, trains, boards, benches and booths span cells/*.",
@@ -10,8 +10,7 @@
     "places/village/ + places/village-solo/ (ДЕРЕВНЯ), places/mirage/ + places/mirage-solo/ (МИРАЖ), places/train/ + places/train-solo/ (ПОЕЗД) - shared combat maps with solo bot counterparts; scenes span each cells/*.",
     "places/royale-hub/ - ephemeral party bunker/menu; workshop, plinth, quarters and trophy showcase span cells/*.",
     "places/royale-solo/ - party-instance CONFLICT ZONE raid; zones/*.yml configure inserts, exits, radiation and raider posts.",
-    "places/cz-sever-solo/ (СЕВЕР-9), places/cz-chaes-solo/ (ЧАЭС), places/cz-gavan-solo/, places/cz-nerpa-solo/ - ephemeral party raid maps spanning cells/*; zone configuration controls raid rules (ЧАЭС requires 2+ live players and suppresses bots except admin solo testing).",
-    "places/range-solo/ - 3D solo practice range; places/depo-solo/, main-solo/, mirage-solo/ and train-solo/ are ephemeral solo instances; place scenes span cells/*.",
+    "places/cz-sever-solo/ (СЕВЕР-9), places/cz-chaes-solo/ (ЧАЭС), places/cz-gavan-solo/, places/cz-nerpa-solo/ - ephemeral party raid maps spanning cells/*; zone configuration controls raid rules.",
     "places/*/sim.js - match/raid tick adapters; train adds train-sim, lobby specializes train boarding/routes, and ЧАЭС wraps the tick with blowout.js."
   ],
   "roots": [
@@ -20,7 +19,7 @@
     "templates/camera.js#camera - scripts/camera.js entry; frames player.state.tpv in right-shoulder gameplay view with hub/scope-specific framing.",
     "places/<map>/config.yaml + cells/* - terrain/material/spawn/atmosphere and placed scenes; place sims connect match and raid logic.",
     "scripts/fps.js - player event/update entry for combat, weapons, travel, progression, interactions, admin actions and companion ticks.",
-    "scripts/ui.js + scripts/lib/royale-ui.js + ui/nametag.js - HUD, metro/raid/admin/medal presentation, language selection and overhead tags.",
+    "scripts/ui.js + scripts/lib/royale-ui.js + ui/nametag.js - HUD, metro/raid/admin/medal presentation, language selection, responsive layout and overhead tags.",
     "scripts/gen/heli.js, pet.js, chaes.js, airdrop.js, blade.js and scorpion.js - procedural extraction, companion, raid, blade and boss geometry; scripts/flicker.js drives lobby lamps and blackout.",
     "places/lobby/sim.js - lobby train lifecycle and boarding entry; routes riders to selected arena/mode under admin closures and capacity limits."
   ],
@@ -40,8 +39,8 @@
     "scripts/ui.js - exports padDown, padUp, padGrab, padMove, padDrop, padSet, winGrab, winMove, winDrop, spinDown, spinMove, spinUp.",
     "scripts/lib/royale.js - exports ZONES, zoneOk, zoneOf, ROYALE, RAID_PLACE, HUB_PLACE, isHub, isRaid, gearName, priceOf, mrState, mrInput, adminGive, adminEventAt.",
     "scripts/lib/royale-ui.js - exports ART, mrSplash, mrBooth, mrScreenFx, mrRaidHud, mrHub, mrFindBanner, mrLegendBanner, kitValue; scripts/lib/weekend.js - exports weekend, luck, span.",
-    "scripts/lib/medals.js - exports CAP, RARITY, CATS, MEDALS, MEDAL, medalBonus, perkText, medalImg.",
-    "scripts/lib/i18n.js - exports LANGS, LANG_NAME, trText, trHtml, warm; scripts/lib/launch.js - exports LAUNCH, launchLeft, modesLocked, hms; scripts/lib/body.js - exports SPETSNAZ, HEAVY, bodyFor, CZ, isCZ, playerBody.",
+    "scripts/lib/medals.js - exports CAP, RARITY, CATS, MEDALS, MEDAL, medalBonus, perkText, medalImg; scripts/lib/i18n.js - exports LANGS, LANG_NAME, trText, trHtml, warm.",
+    "scripts/lib/launch.js - exports LAUNCH, launchLeft, modesLocked, hms; scripts/lib/body.js - exports SPETSNAZ, HEAVY, bodyFor, CZ, isCZ, playerBody.",
     "scripts/lib/pets.js - exports PETS, petBuyable, SIZE_MIN, LEG, CLIP, petsTick; scripts/lib/boss.js - exports bossHit, isBoss, WEAK_Y; scripts/scorpion.js exports onSpawn/update; scripts/gen/scorpion.js exports skeleton/geometry."
   ],
   "ownership": [
@@ -65,8 +64,8 @@
     "Fresh entrant in an empty raid copy → royale.js resets loot, plans airdrop and may spawn scripts/gen/scorpion.js with scripts/scorpion.js behavior; boss state feeds royale-ui event/health display.",
     "ЧАЭС sim tick → scripts/lib/blowout.js schedules place.state.blow, hit points, siren/voice/lightning/all-clear; scripts/ui.js calls royale-ui.js mrScreenFx for radiation/ВЫБРОС tints separately from movable raid HUD.",
     "Admin UI scripts/ui.js → fps.js adminInput: creator/admin commands write player/place/world state; fps.js dispatches adminCmd to target update and adminRound/adminEv to referee.js, while royale.js consumes raid admin directives.",
-    "scripts/ui.js language picker → sendAction('pick',{langOpen/lang}) → fps.js onInput writes player.state.lang/langOpen; ui.js render translates Russian HTML via trHtml. First lobby visit without lang opens the picker, and choosing a language closes it.",
-    "ui/nametag.js reads the local player's state.lang and translates displayed overhead-tag HTML; scripts/lib/i18n.js lazily imports the chosen dictionary and trHtml translates text nodes and placeholder/title attributes, not onclick commands."
+    "scripts/ui.js language picker → sendAction('pick',{langOpen/lang}) → fps.js onInput writes player.state.lang/langOpen; ui.js render translates Russian HTML via trHtml; ui/nametag.js translates the local player's overhead-tag HTML via the same selected language dictionary.",
+    "fps.js sets player.state.medalNew → scripts/ui.js medalsHud renders the new-medal toast and automatically hides it after five seconds; ui.js wraps rendered HUD in #cf-fit, whose media queries scale/reposition UI for screen size/orientation and reserve Spawn chrome."
   ],
   "behaviorFamilies": [
     "scripts/lib/anims.js + scripts/humanoid-locomotion.js - authored idle, directional walk/run, sprint, crouch-walk, turn-step and prone/crawl clips; locomotion selects by speed, direction, pose, turn and model hip offset.",
@@ -83,12 +82,12 @@
     "scripts/gen/rifle.js - procedural third-person rifle geometry has no active caller; player/bot children use authored weapon models."
   ],
   "migrationNotes": [
-    "scripts/lib/body.js bodyFor(ctx) returns SPETSNAZ for bots; playerBody prioritizes timed adminHeavy, then CZ outfit in hub/raid/cz-* places, then HEAVY only for creator userId pa_9de45b835f50d39793df38dc9b01b2e4 outside CZ; helper-tagged Savi uses SPETSNAZ.",
+    "scripts/lib/body.js bodyFor(ctx) returns SPETSNAZ for bots; playerBody prioritizes timed adminHeavy, then CZ outfit in hub/raid/cz-* places, then HEAVY only for creator userId pa_9de45b835f50d39793df38dc9b01b2e4 outside CZ; helper-tagged SPETSNAZ elsewhere.",
     "CONFLICT ZONE identifiers must agree across maps.yml id, Royale ZONES key/map, and zones/<zone>.yml place; ЧАЭС mpOnly requires 2+ live players and noBots suppresses raid bot seats, except admin solo testing; blowout timing is seconds in data.",
     "scripts/lib/launch.js uses fixed Date.UTC(2026, 11, 2, 0, 0, 0) plus five hours; modesLocked exempts exact player.userId only and gates standard mode selection, hub crossing and goRaid. Countdown display uses Date.now().",
-    "Raid inventory mr.acc is distinct from mounted mr.kit.acc; stacked accessories sum capacity/armor bonuses and carried accessories return to stash on exit; radImmune suppresses radiation damage. Worn durability travels as raid.kit.dur → player account on exit.",
+    "Raid inventory mr.acc is distinct from mounted mr.kit.acc; stacked accessories sum capacity/armor bonuses and carried accessories return to stash on exit; radImmune suppresses radiation damage. Worn durability travels as raid.kit.dur → player inventory.",
     "Admin authority is creator userId pa_9de45b835f50d39793df38dc9b01b2e4 or SQL-backed admins.user_id; only creator grants/revokes, bans cannot target creator/admin, and medal grants/removals are creator-only.",
-    "Medals are generated by art/medals/build.py from list.json + icons.json, not by editing scripts/lib/medals.js. i18n dictionary modules are generated by art/i18n_build.py from scripts/lib/i18n/out chunks; preserve two-letter language keys shared by LANGS and LOAD."
+    "Medals are generated by art/medals/build.py from list.json + icons.json; i18n dictionaries by art/i18n_build.py from scripts/lib/i18n/out chunks. ui.js #cf-fit is the wrapper for its viewport media-query zoom/reposition rules; medalNew toast timing is five seconds."
   ],
-  "basedOnManifest": "40b3c22b87289d06d2f05d41424040fd08c6cade9cbb17be9b7612527e914e5f"
+  "basedOnManifest": "13603e5c275241f56bb027611ddcfce8a5e551a5bfbfb6d572d112b0162189d8"
 }
