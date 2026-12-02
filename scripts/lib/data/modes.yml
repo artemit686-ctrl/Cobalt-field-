@@ -1,6 +1,8 @@
 # The modes (creator's list, 2026-11-28; numbers her picks). teamSize: seats a side, bots fill what people leave.
 # respawn false: one life a round (bomb). tickets: lives a side has in a round of team deathmatch.
 order: [bomb, tdm5, tdm3, tdm1, tdm20, gungame]
+# МИНИ-РЕЖИМ (creator 2026-12-02): one round in a mini arena; tickets come from mini.yml per arena
+mini: { name: МИНИ-РЕЖИМ, short: МИНИ, teamSize: 10, respawn: true, tickets: 40, roundsToWin: 1, hidden: true }
 bomb:  { name: ЗАКЛАДКА БОМБЫ, short: БОМБА, teamSize: 5, respawn: false, roundsToWin: 7, maxRounds: 12, roundSec: 120, plantSec: 3, defuseSec: 5, fuseSec: 40 }
 tdm5:  { name: 5 НА 5, short: 5×5, teamSize: 5, respawn: true, tickets: 30, roundsToWin: 3 }
 tdm3:  { name: 3 НА 3, short: 3×3, teamSize: 3, respawn: true, tickets: 20, roundsToWin: 3 }

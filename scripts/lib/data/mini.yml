@@ -1,0 +1,9 @@
+# МИНИ-РЕЖИМЫ (creator 2026-12-02): each its own arena; only the creator starts one, every player gets an invite (ПРИНЯТЬ / ОТКЛОНИТЬ)
+# one round, team vs team, no bots (multiplayer rule); invite stays up inviteSec, the arena closes when the round is over
+inviteSec: 90          # her pick
+order: [ev-roulette, ev-pistol, ev-onehp, ev-grenade, ev-koth]
+ev-roulette: { name: РУЛЕТКА, blurb: "каждое возрождение — случайный ствол", icon: "🎲", tickets: 40 }
+ev-pistol:   { name: ПИСТОЛЕТЫ, blurb: "только пистолеты, депо в снегу", icon: "🔫", tickets: 40, guns: [pm, aps, glock] }
+ev-onehp:    { name: ОДИН ВЫСТРЕЛ, blurb: "у всех 1 хп: любая пуля убивает", icon: "💀", tickets: 30 }
+ev-grenade:  { name: ГРАНАТЫ, blurb: "стволы молчат, гранаты бесконечные", icon: "💣", tickets: 40 }
+ev-koth:     { name: ЦАРЬ ГОРЫ, blurb: "держи круг в центре порта: 100 очков — победа", icon: "👑", tickets: 9999, hill: { x: 0, z: 0, r: 7, win: 100 } }
