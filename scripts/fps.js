@@ -916,7 +916,7 @@ function launchDrone(ctx, now) {
 
 // МИНИ-РЕЖИМЫ (creator 2026-12-02 «устраивать может только я… приглашение, принять или отклонить»): world.state.miniEv = { k, id, inviteUntil }
 const miniKey = (ctx) => { const k = String(ctx.place.mintedFrom ?? ctx.place.id ?? ""); return MINI[k] ? k : null; };
-const MINI_GUNS = ORDER.filter((w) => w !== "ksvk"); // рулетка: every gun but the anti-materiel rifle (her pick)
+const miniGuns = () => ORDER.filter((w) => w !== "ksvk"); // рулетка: every gun but the anti-materiel rifle (her pick); read lazily, ORDER is declared further down
 function miniAnswer(ctx, a) {
   const s = ctx.self.state, ev = ctx.world.state?.miniEv; if (!ev || !MINI[ev.k]) return;
   s.miniSeen = ev.id; if (a !== "yes" || isRaid(ctx)) return;
@@ -932,7 +932,7 @@ function miniTick(ctx, s, m) {
   const ev = ctx.world.state?.miniEv;
   if (!ev || ev.k !== k) { if (ctx.now() - (m.miniOut ?? -1e9) > 4000) { m.miniOut = ctx.now(); s.xpPop = { at: ctx.now(), text: "МИНИ-РЕЖИМ ЗАКРЫТ" }; goLobby(ctx); } return; } // закрыт: back to the metro
   if (s.dead) return;
-  if (k === "ev-roulette" && m.miniLife !== (s.deaths ?? 0) + ":" + ev.id) { m.miniLife = (s.deaths ?? 0) + ":" + ev.id; s.weapon = MINI_GUNS[Math.floor(ctx.random() * MINI_GUNS.length) % MINI_GUNS.length]; fullAmmo(s); s.reloading = false; s.xpPop = { at: ctx.now(), text: "РУЛЕТКА: " + s.weapon.toUpperCase() }; }
+  if (k === "ev-roulette" && m.miniLife !== (s.deaths ?? 0) + ":" + ev.id) { m.miniLife = (s.deaths ?? 0) + ":" + ev.id; const L = miniGuns(); s.weapon = L[Math.floor(ctx.random() * L.length) % L.length]; fullAmmo(s); s.reloading = false; s.xpPop = { at: ctx.now(), text: "РУЛЕТКА: " + s.weapon.toUpperCase() }; }
   if (k === "ev-pistol" && !PISTOLS.has(s.weapon)) { s.weapon = "pm"; fullAmmo(s); s.reloading = false; }
   if (k === "ev-onehp" && (s.hp ?? 0) > 1) s.hp = 1;
   if (k === "ev-grenade") { if (!((s.nades?.he ?? 0) >= 2)) s.nades = { ...(s.nades ?? {}), he: 3 }; if (s.nadeSel !== "he") s.nadeSel = "he"; }
