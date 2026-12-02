@@ -1114,7 +1114,7 @@ function adminApply(ctx, c) {
 const ADM_SIREN = "cdn/moodboard-realistic-gritty/sfx-soviet-air-raid-siren-wailing-distant-echo.mp3";
 const ADM_FW = `fx
 pop shell burst=6 on=disc(4).c(1) life=1.1..1.5 v=up(16..20)+sdir()*2 size=.12 acc=grav()*.9+drag(.3) col=hdr(4,3,1.5) a=1 r=sprite(ember,add,velocity,.05)
-pop star on=@shell burst=60 life=1.2..2 v=sdir()*(6..9) size=.06..0.1 hue=0..1 acc=grav()*.35+drag(1.4) col=<1,.35,.2>><1,.85,.3> a=(1>.6:1>0)*flick(9,.4) r=sprite(ember,add,velocity,.03)
+pop star on=@shell burst=60 life=1.2..2 v=sdir()*(6..9) size=.06..0.1 acc=grav()*.35+drag(1.4) col=<1,.35,.2>><1,.85,.3> a=(1>.6:1>0)*flick(9,.4) r=sprite(ember,add,velocity,.03)
 pop flash on=@shell burst=1 life=.35 r=light(<1,.7,.4>,40,30)`;
 function adminFxTick(ctx, m) { // СИРЕНА · САЛЮТ · ЗАМЕДЛЕНИЕ: place-wide beats each machine plays once
   const P = ctx.place.state ?? {}, now = Date.now();
