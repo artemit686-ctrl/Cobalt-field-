@@ -492,9 +492,9 @@ const FIT = `<style>#cf-fit{position:fixed;inset:0;pointer-events:none;contain:l
 @media (min-width:3200px) and (min-height:1700px){#cf-fit{zoom:2}}
 #cf-fit button,#cf-fit [data-interactive]{touch-action:manipulation}
 @media (pointer:coarse){#cf-fit button{min-height:28px}}
-@media (max-width:820px) and (orientation:portrait){#cf-fit .cf-board{left:auto!important;right:10px;top:66px!important;transform:none!important;white-space:normal!important;max-width:52%}
+@media (max-width:820px) and (orientation:portrait){#cf-fit .cf-board{left:auto!important;right:10px;top:66px!important;transform:none!important;white-space:normal!important;max-width:min(44%,240px);box-sizing:border-box;padding:6px 10px!important}
 #cf-fit .cf-adm{left:auto!important;right:10px;top:auto!important;bottom:44%;transform:none!important}
-#cf-fit .cf-pet{top:54%!important}}
+#cf-fit .cf-pet{top:58%!important;white-space:nowrap}}
 @media (max-height:420px){#cf-fit .cf-pet{top:30%!important}}
 @media (max-height:500px){#cf-fit{right:calc((var(--spawn-chrome-reservation-right-inset, 50px) + 6px) * 1.4)}}
 @media (max-height:420px){#cf-fit .cf-ev{display:none}
