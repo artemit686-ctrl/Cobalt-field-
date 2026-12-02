@@ -194,6 +194,8 @@ function goRaid(ctx, mr, h, ins = null, mm = null) { // mm: { place, followers }
 
 // ── the raid ──
 function roll(ctx, kind) { // a container's contents, rolled once
+  const AL = ctx.self.state?.adminLoot; // АДМИН (creator 2026-12-02 «выбирать что выпадет с ящика»): the creator's pick fills every box he opens
+  if (AL && ctx.self.userId === ADMIN_UID) return [AL.k ? { k: AL.k } : AL.g === "gun" ? { g: "gun", w: AL.w } : { g: AL.g, lvl: AL.lvl }];
   if (kind === "anomaly") { // АРТЕФАКТ: only the blowout's anomalies hold one; the monolith shard is as rare as the dev sculpture
     const L0 = luck(), A = Object.keys(R.items).filter((k) => R.items[k].art), out0 = [];
     const big = A.filter((k) => R.items[k].odds && R.items[k].odds < 0.001).find((k) => ctx.random() < R.items[k].odds * L0); if (big) return [{ k: big }]; // МОНОЛИТ: its own 0.01%, rolled first
@@ -573,4 +575,31 @@ function board(ctx, s) {
     q = by === "kills" ? ctx.sql`SELECT name, SUM(kills) AS v, user_id = @caller AS me FROM cz_runs WHERE NOT test AND region = ${rg} GROUP BY user_id ORDER BY v DESC LIMIT 20` : ctx.sql`SELECT name, SUM(value) AS v, user_id = @caller AS me FROM cz_runs WHERE NOT test AND region = ${rg} GROUP BY user_id ORDER BY v DESC LIMIT 20`; }
   else q = by === "kills" ? ctx.sql`SELECT name, SUM(kills) AS v, user_id = @caller AS me FROM cz_runs WHERE user_id IN (SELECT value FROM json_each(${squadIds})) GROUP BY user_id ORDER BY v DESC LIMIT 20` : ctx.sql`SELECT name, SUM(value) AS v, user_id = @caller AS me FROM cz_runs WHERE user_id IN (SELECT value FROM json_each(${squadIds})) GROUP BY user_id ORDER BY v DESC LIMIT 20`;
   q?.then?.(done, fail);
+}
+
+// ── АДМИН-ПАНЕЛЬ (creator 2026-12-02 «заспавнить событие определенной карты»): the creator starts a map's event where he stands
+const ADMIN_UID = "pa_9de45b835f50d39793df38dc9b01b2e4";
+export const ADMIN_LOOT = { items: Object.keys(R.items).map((k) => ({ k, name: R.items[k].name, tier: R.items[k].tier })), guns: Object.keys(R.guns) };
+export function adminEvent(ctx, ev) {
+  if (ctx.self.userId !== ADMIN_UID || !isRaid(ctx)) return false;
+  const now = ctx.now(), f = ctx.self.feetPosition, yaw = ((ctx.self.rotation?.yaw ?? 0) * Math.PI) / 180;
+  const ahead = (d) => ({ x: f.x - Math.sin(yaw) * d, z: f.z - Math.cos(yaw) * d });
+  if (ev === "drop") { // the plane in 14 s, the crate 40 m ahead
+    for (const id of ["airdrop", "airdrop-plane"]) if (ctx.getObject(id)) ctx.destroy(id);
+    const a = ahead(40); ctx.place.state.drop = { at: now + 16000, x: a.x, z: a.z, phase: "wait" }; return true;
+  }
+  if (ev === "boss") { // РОБОТ-СКОРПИОН 30 m ahead, any raid map
+    for (const id of ["scorpion", "scorpion-wreck"]) if (ctx.getObject(id)) ctx.destroy(id);
+    const B = R.scorpion, a = ahead(30), y = ctx.place.terrain?.heightAt?.(a.x, a.z) ?? f.y;
+    ctx.spawn("scorpion", { tags: ["boss", "scorpion"], feetPosition: { x: a.x, y, z: a.z }, rotation: { yaw: Math.atan2(f.x - a.x, f.z - a.z) * 57.2958 },
+      primitive: { kind: "scripted", script: "scripts/gen/scorpion.js" }, physics: { body: "kinematic", collider: "box" },
+      behavior: "scripts/scorpion.js", state: { hp: B.hp, max: B.hp, home: { x: a.x, z: a.z } } });
+    ctx.place.state.boss = { on: true, x: a.x, z: a.z, at: now };
+    ctx.emit("playSound", { clip: AD_WARN, volume: 0.7, pitch: 0.8 }, { audience: { place: ctx.place.id } }); return true;
+  }
+  if (ev === "blow") { // ВЫБРОС: the siren now, the wave after the usual minute (ЧАЭС's sim runs it)
+    const BW = R.blowAdmin ?? { warnSec: 60, hitSec: 22 }; const t0 = now + 1000;
+    ctx.place.state.blow = { warn: t0, hit: t0 + BW.warnSec * 1000, end: t0 + (BW.warnSec + BW.hitSec) * 1000, ph: "idle" }; return true;
+  }
+  return false;
 }
