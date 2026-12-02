@@ -15,4 +15,7 @@ export async function migrate(sql) {
   // ЖУРНАЛ УБИЙСТВ (admin panel): who killed whom, read for the last hour
   await sql`CREATE TABLE IF NOT EXISTS kills (id INTEGER PRIMARY KEY AUTOINCREMENT, at TEXT, killer TEXT, victim TEXT, w TEXT, place TEXT)`;
   await sql`CREATE TABLE IF NOT EXISTS admins (user_id TEXT PRIMARY KEY, name TEXT, at TEXT)`;
+  // ВРЕМЕННЫЙ БАН и ЗАМЕТКИ (admin panel, creator 2026-12-02)
+  await sql`CREATE TABLE IF NOT EXISTS tbans (user_id TEXT PRIMARY KEY, name TEXT, until TEXT)`;
+  await sql`CREATE TABLE IF NOT EXISTS admin_notes (user_id TEXT PRIMARY KEY, text TEXT, by TEXT, at TEXT)`;
 }
