@@ -304,7 +304,7 @@ function bladeHold(ctx, m, s) {
   if (!s.dead) { const T = k ? BLADE_CLIP.draw : BLADE_CLIP.sheathe; ctx.self.anim.blade = { clip: T.clip, loop: "once", time: T.from, speed: T.speed, weight: 4, blend: "override", blendIn: 0.08, mask: { from: "Spine" } }; m.bladeAnimEnd = now + T.ms; }
   if (m.bladeId && ctx.getObject(m.bladeId)) ctx.destroy(m.bladeId);
   m.bladeId = null; m.bladeK = k; if (!k) return;
-  m.bladeId = ctx.spawn({ parent: ctx.self.id, attachment: { bone: "RightHand" }, feetPosition: { x: -0.04, y: 0.11, z: 0.02 }, rotation: { pitch: -90, yaw: 0, roll: 0 }, scope: "session", primitive: { kind: "scripted", script: "scripts/gen/blade.js", params: { kind: k } }, fx: BLADE_AURA[k] ? { script: BLADE_AURA[k] } : null });
+  m.bladeId = ctx.spawn({ parent: ctx.self.id, attachment: { bone: "RightHand" }, feetPosition: HAND_BLADE.at, rotation: HAND_BLADE.rot, scope: "session", primitive: { kind: "scripted", script: "scripts/gen/blade.js", params: { kind: k } }, fx: BLADE_AURA[k] ? { script: BLADE_AURA[k] } : null });
 }
 // creator 2026-12-01 «чтобы холодное оружие показывалось сбоку на поясе»: the owned blade hangs on the left hip, grip forward, while it is not in the hand
 const BELT = { x: 0.17, y: 0.02, z: 0.03, pitch: 155, yaw: 0, roll: -8 }; // her pick: Hips bone frame, blade down and back along the thigh
@@ -420,6 +420,7 @@ function callMortar(ctx, s, m, at) {
 }
 // МЕЧ РАЗРАБОТЧИКА (creator 2026-12-02 «замени только мне вместо ножа на этот меч»): in the metro tenebris_1 holds the Грозовой вершитель in the right hand instead of the knife; a harmless shove as the knife, nobody else
 const isDevP = (ctx) => ctx.self.userId === "pa_9de45b835f50d39793df38dc9b01b2e4" && !ctx.self.tags?.includes?.("helper");
+const HAND_BLADE = { at: { x: -0.04, y: 0.11, z: 0.02 }, rot: { pitch: 90, yaw: 0, roll: 0 } }; // creator 2026-12-02 «переверни меч в руке»: pitch -90 → 90, the edge up out of the fist (metro and raid alike)
 function lobbySword(ctx, m, s) {
   const want = isDevP(ctx) && inLobby(ctx) && !s.knifeOff && !s.emote && !s.tir && !s.dead, now = ctx.now();
   // creator 2026-12-02 «я его не доставал а он у меня в руке»: a sword spawned before a reload lost its handle and stayed in the hand; every orphan goes
@@ -433,7 +434,7 @@ function lobbySword(ctx, m, s) {
   }
   if (want && m.swordId && ctx.getObject(m.swordId)) return;
   if (!want) { if (m.swordId) { if (ctx.getObject(m.swordId)) ctx.destroy(m.swordId); m.swordId = null; if (!s.dead && isDevP(ctx) && inLobby(ctx)) { const T = BLADE_CLIP.sheathe; ctx.self.anim.devSword = { clip: T.clip, loop: "once", time: T.from, speed: T.speed, weight: 4, blend: "override", blendIn: 0.08, mask: { from: "Spine" } }; m.devAnimEnd = now + T.ms; } } return; }
-  m.swordId = ctx.spawn({ parent: ctx.self.id, attachment: { bone: "RightHand" }, feetPosition: { x: -0.04, y: 0.11, z: 0.02 }, rotation: { pitch: -90, yaw: 0, roll: 0 }, scope: "session", primitive: { kind: "scripted", script: "scripts/gen/blade.js", params: { kind: "thunder" } }, fx: BLADE_AURA.thunder ? { script: BLADE_AURA.thunder } : null });
+  m.swordId = ctx.spawn({ parent: ctx.self.id, attachment: { bone: "RightHand" }, feetPosition: HAND_BLADE.at, rotation: HAND_BLADE.rot, scope: "session", primitive: { kind: "scripted", script: "scripts/gen/blade.js", params: { kind: "thunder" } }, fx: BLADE_AURA.thunder ? { script: BLADE_AURA.thunder } : null });
   { const T = BLADE_CLIP.draw; ctx.self.anim.devSword = { clip: T.clip, loop: "once", time: T.from, speed: T.speed, weight: 4, blend: "override", blendIn: 0.08, mask: { from: "Spine" } }; m.devAnimEnd = now + T.ms; m.devStance = null; ctx.self.anim.devStance = null; }
 }
 // the knife in your eye, the metro alone: blade, guard, grip; it slashes across on each swing
