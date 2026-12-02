@@ -20,10 +20,11 @@ export function phaseOf(b, now) {
   if (now < b.end + B.fadeSec * 1000) return "fade";
   return "done";
 }
-export function blowTick(ctx) {
+export function blowTick(ctx, forcedOnly = false) { // forcedOnly: a map with no blowout of its own runs one only when the admin starts it
   const now = ctx.now(), P = ctx.place, raiders = (P.players ?? []).filter((p) => p.state?.raid?.at);
   if (!raiders.length) { if (P.state.blow) { delete P.state.blow; for (const o of ctx.query({ tags: ["anomaly"], radius: 2000, center: { x: 0, y: 0, z: 0 } })) ctx.destroy(o.id); } return; } // the copy empties: the next raid gets its own blowout
   let b = P.state.blow;
+  if (!b && forcedOnly) return;
   if (!b) { const t = now + (B.startMin + ctx.random() * (B.startMax - B.startMin)) * 1000; b = P.state.blow = { warn: t, hit: t + B.warnSec * 1000, end: t + (B.warnSec + B.hitSec) * 1000, ph: "idle" }; return; }
   const ph = phaseOf(b, now), all = { audience: { place: P.id } };
   if (ph !== b.ph) {
