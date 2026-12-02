@@ -61,6 +61,7 @@ import { bodyFor, SPETSNAZ, playerBody, isCZ } from "./lib/body.js";
 import { proneFor } from "./lib/anims.js";
 import { MAPS, MODES, mapOf, mapKey, modeOf, isSolo } from "./lib/match.js";
 import { MUZZLE, TRACER, DUST, STRIKE, SND, GUN_SND, GUN_VOL, GUN_PITCH, GUN_TAIL } from "./lib/fx.js";
+import MINI from "./lib/data/mini.yml"; // МИНИ-РЕЖИМЫ (creator 2026-12-02)
 import { weekOf, dropWeapon, DROP_REACH, dailyFor, bumpDaily, DAILY_XP, hitCover, KNIFE, KNIFE_SND, KNIFE_HIT } from "./lib/extras.js";
 // ДРОП: take the gun at your feet: its ammo, into your hands (bomb mode: it takes that slot, yours drops in its place)
 function pickDrop(ctx) {
@@ -913,6 +914,29 @@ function launchDrone(ctx, now) {
   ctx.self.session.drone = id;
 }
 
+// МИНИ-РЕЖИМЫ (creator 2026-12-02 «устраивать может только я… приглашение, принять или отклонить»): world.state.miniEv = { k, id, inviteUntil }
+const miniKey = (ctx) => { const k = String(ctx.place.mintedFrom ?? ctx.place.id ?? ""); return MINI[k] ? k : null; };
+const MINI_GUNS = ORDER.filter((w) => w !== "ksvk"); // рулетка: every gun but the anti-materiel rifle (her pick)
+function miniAnswer(ctx, a) {
+  const s = ctx.self.state, ev = ctx.world.state?.miniEv; if (!ev || !MINI[ev.k]) return;
+  s.miniSeen = ev.id; if (a !== "yes" || isRaid(ctx)) return;
+  s.sel = { ...(s.sel ?? {}), page: null }; s.menu = false; s.use = false; s.shop = false;
+  s.pick = { map: ev.k, mode: "mini", online: true, at: ctx.now() };
+  if (String(ctx.place.mintedFrom ?? ctx.place.id ?? "") === ev.k) return;
+  const m = g(ctx); s.team = null; m.placedTeam = null; m.round = null;
+  s.travelAt = ctx.now(); const r = ctx.cross(ctx.self, "+" + ev.k);
+  if (!r?.crossed) ctx.log("cross refused", ev.k, r?.verdict);
+}
+function miniTick(ctx, s, m) {
+  const k = miniKey(ctx); if (!k) return;
+  const ev = ctx.world.state?.miniEv;
+  if (!ev || ev.k !== k) { if (ctx.now() - (m.miniOut ?? -1e9) > 4000) { m.miniOut = ctx.now(); s.xpPop = { at: ctx.now(), text: "МИНИ-РЕЖИМ ЗАКРЫТ" }; goLobby(ctx); } return; } // закрыт: back to the metro
+  if (s.dead) return;
+  if (k === "ev-roulette" && m.miniLife !== (s.deaths ?? 0) + ":" + ev.id) { m.miniLife = (s.deaths ?? 0) + ":" + ev.id; s.weapon = MINI_GUNS[Math.floor(ctx.random() * MINI_GUNS.length) % MINI_GUNS.length]; fullAmmo(s); s.reloading = false; s.xpPop = { at: ctx.now(), text: "РУЛЕТКА: " + s.weapon.toUpperCase() }; }
+  if (k === "ev-pistol" && !PISTOLS.has(s.weapon)) { s.weapon = "pm"; fullAmmo(s); s.reloading = false; }
+  if (k === "ev-onehp" && (s.hp ?? 0) > 1) s.hp = 1;
+  if (k === "ev-grenade") { if (!((s.nades?.he ?? 0) >= 2)) s.nades = { ...(s.nades ?? {}), he: 3 }; if (s.nadeSel !== "he") s.nadeSel = "he"; }
+}
 function goFight(ctx) {
   const s = ctx.self.state, m = g(ctx), sel = s.sel ?? {};
   if (sel.map === "lobby") return goLobby(ctx);
@@ -1175,6 +1199,11 @@ function adminInput0(ctx, d, input) {
   const players = ctx.world.players ?? [], say = (t) => { s.adminMsg = { t, at: Date.now() }; };
   if (d.open != null) { s.adminOpen = !!d.open; if (s.adminOpen) { loadBans(ctx); loadLog(ctx); if (owner) loadAdmins(ctx); } return; }
   const tgt = (u) => players.find((p) => p.userId === u), nm = (r) => r?.displayName ?? "игрок";
+  if (d.mini !== undefined) { if (!owner) return say("мини-режимы запускает только создатель"); // МИНИ-РЕЖИМЫ: the creator alone
+    if (!d.mini) { ctx.world.state.miniEv = null; logA(ctx, "мини-режим закрыт"); return say("мини-режим закрыт, все возвращаются в метро"); }
+    const k = String(d.mini); if (!MINI[k]) return; const now = Date.now();
+    ctx.world.state.miniEv = { k, id: now, at: now, inviteUntil: now + (MINI.inviteSec ?? 90) * 1000 };
+    logA(ctx, "мини-режим: " + MINI[k].name); s.adminOpen = false; miniAnswer(ctx, "yes"); return say(MINI[k].name + ": приглашения ушли всем"); }
   if (d.invis != null) { s.adminInvis = !!d.invis; logA(ctx, s.adminInvis ? "невидимка вкл" : "невидимка выкл"); return say(s.adminInvis ? "тебя никто не видит" : "тебя снова видно"); } // НЕВИДИМКА
   if (d.page) { s.adminPage = String(d.page); return; } // ВКЛАДКИ панели: Я, ИГРОКИ, КАРТА, МИР
   if (d.tab) { s.adminTab = d.tab === "give" ? "give" : "loot"; return; }
@@ -1433,6 +1462,7 @@ export function onInput(ctx, input) {
     if (d.medals === "wear") { if ((s.medalSet ?? {})[d.id] > 0) s.medalWorn = d.id; } else if (d.medals === "see") s.medalSee = d.id ?? null; else s.medalsOpen = !!d.medals; return; }
   if (input.pressed.pick && input.actionData?.pick?.langOpen !== undefined) { s.langOpen = !!input.actionData.pick.langOpen; if (s.langOpen) s.medalsOpen = false; else if (!s.lang) s.lang = "ru"; return; } // ЯЗЫК
   if (input.pressed.pick && typeof input.actionData?.pick?.lang === "string") { const L = input.actionData.pick.lang; if (/^[a-z]{2}$/.test(L)) { s.lang = L; s.langOpen = false; } return; }
+  if (input.pressed.pick && input.actionData?.pick?.ev) { miniAnswer(ctx, input.actionData.pick.ev); return; } // МИНИ-РЕЖИМ: ПРИНЯТЬ / ОТКЛОНИТЬ
   if (input.pressed.pick && input.actionData?.pick?.welcome) { s.welcomed = true; return; } // ПРИВЕТСТВИЕ: the newcomer closed the welcome window
   m.mvZ = a.moveZ ?? 0; // ХОД ЗАДОМ: the stick's lower half backs up (read by the turn below)
   const yaw = Math.atan2(a.aimYawSin ?? 0, a.aimYawCos ?? 1), pitch = (a.aimPitchN ?? 0) * 1.2;
@@ -1560,7 +1590,8 @@ export function onInput(ctx, input) {
   if (!warm && (P.phase !== "live" || now < (P.freezeUntil ?? 0))) return; // the buy freeze: no shots yet
   if (s.downed) return; // РАНЕН: no shots from the floor
   if (Date.now() < (s.adminNoFire ?? 0)) return; // АДМИН: НЕ СТРЕЛЯТЬ
-  if (P.adminOnly === "knife") { if (input.pressed.fire) knifeSwing(ctx, input); return; } // РАУНД НА НОЖАХ: огонь = удар ножом
+  if (P.adminOnly === "knife") { if (input.pressed.fire) knifeSwing(ctx, input); return; }
+  if (miniKey(ctx) === "ev-grenade") { if (input.pressed.fire) knifeSwing(ctx, input); return; } // МИНИ ГРАНАТЫ: стволы молчат, огонь = нож // РАУНД НА НОЖАХ: огонь = удар ножом
   const W = stats(s), sniper = SCOPED(s.weapon), semi = sniper || s.weapon === "obrez";
   if (!(semi ? input.pressed.fire : input.held.fire) || s.reloading || now < (m.nextShotAt ?? 0) || now < (m.cycleUntil ?? 0)) return;
   if (s.mag <= 0) {
@@ -1872,6 +1903,7 @@ export function update(ctx, dt) {
   { const inv = !!s.adminInvis && (uidOf(ctx) === OWNER || s.isAdmin); if ((ctx.self.visible !== false) === inv) ctx.self.visible = !inv; } // НЕВИДИМКА: the whole body and all it wears
   skyApply(ctx, m); adminFxTick(ctx, m);
   if (s.adminWatch) { const w = (ctx.world.players ?? []).find((p) => p.userId === s.adminWatch); if (w && String(w.place ?? "") === String(ctx.self.place ?? ctx.place.id)) { if (m.watchId !== w.id) { m.watchId = w.id; ctx.view.camera = { parent: w.id, eye: { x: 0.6, y: 2.4, z: 3.6 }, aim: w.id, fov: 70 }; } } else if (w && w.place && !m.watchGo) { m.watchGo = true; s.travelAt = ctx.now(); ctx.cross(ctx.self, "+" + w.place); } else if (!w) { s.adminWatch = null; ctx.view.camera = null; m.watchId = null; } } else if (m.watchId) { m.watchId = null; m.watchGo = false; ctx.view.camera = null; } // СЛЕЖКА: the camera rides behind the watched player
+  miniTick(ctx, s, m);
   if (P.adminOnly === "sniper" && !inLobby(ctx) && !isHub(ctx) && !s.dead && s.weapon !== "sniper") { s.weapon = "sniper"; s.mag = stats(s).mag; s.reserve = stats(s).reserve; s.reloading = false; } // РАУНД СНАЙПЕРОК
   { const E = ctx.world.state?.adminAnnEvery; if (E && E.by === uidOf(ctx) && Date.now() >= E.next && ANN[E.i]) { ctx.world.state.adminAnnEvery = { ...E, next: Date.now() + E.mins * 60000 }; ctx.world.state.adminAnn = { i: E.i, at: Date.now() }; } } // ОБЪЯВЛЕНИЕ ПО РАСПИСАНИЮ: rings from the admin who set it while they play
   if (Date.now() < (P.adminRad?.until ?? 0) && !s.dead && !s.downed && !s.adminGod && now >= (m.aRadAt ?? 0) && !inLobby(ctx)) { m.aRadAt = now + 500; s.hp = (s.hp ?? C.hp) - 1.5; s.lastBy = { id: null, name: "РАДИАЦИЯ", team: null, head: false, w: "rad" }; s.hitAt = now; if (!m.aRadSnd || now - m.aRadSnd > 3000) { m.aRadSnd = now; ctx.emit("playSound", { clip: "cdn/moodboard-realistic-gritty/sfx-geiger-counter-crackling-fast.mp3", volume: 0.6 }, { audience: { player: ctx.self.id } }); } } // РАДИАЦИЯ ВСЕМ (admin): 3 hp/s for a minute
@@ -2287,7 +2319,7 @@ export function update(ctx, dt) {
   if (!!s.scoped !== scoped) s.scoped = scoped;
   // no self-healing (creator 2026-12-01 «убрать самолечение, лечение только аптечками»): health comes back only from a medkit or a respawn
   // hurt: a pulse that rises as you bleed
-  const hurt = Math.max(0, (70 - s.hp) / 70) * 0.32 + (now - (s.hitAt ?? -1e9) < 220 ? 0.14 : 0);
+  const hurt = (miniKey(ctx) === "ev-onehp" ? 0 : Math.max(0, (70 - s.hp) / 70) * 0.32) + (now - (s.hitAt ?? -1e9) < 220 ? 0.14 : 0);
   if (Math.abs((m.vig ?? 0) - hurt) > 0.01) { m.vig = hurt; ctx.self.vignette = hurt; }
   // the gun's pose
   const gun = ctx.getObject(m.gunId); if (!gun) return;
