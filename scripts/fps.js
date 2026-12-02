@@ -1127,6 +1127,10 @@ pop spark burst=40 on=disc(1.5) life=.4..0.9 v=up(4..9)+sdir()*3 size=.05..0.12 
 pop smoke burst=8 on=disc(1) life=1.5..2.5 v=up(1..2) size=.8..1.4 acc=buoy(.4)+drag(1) col=<.2,.2,.22> a=0>.1:.6>.7:.3>0 sz=$size*(.6>2) r=sprite(smoke-puff,alpha)
 pop glow burst=1 life=.35 a=1>0 r=light(<.7,.8,1>,600,80)`;
 const ADM_SIREN = "cdn/moodboard-realistic-gritty/sfx-soviet-air-raid-siren-wailing-distant-echo.mp3";
+const SAVI_GIFT_FX = `fx
+pop confetti burst=70..90 life=1.6..2.4 v=up(3..5)+sdir()*(1.5..3) size=.05..0.09 spin=-9..9 acc=grav()*.35+drag(1.8) col=<1,.45,.8>..<1,.85,.4> a=1>.75:1>0 sz=$size rot=$age*$spin r=sprite(soft-disc,alpha)
+pop hearts burst=10..14 life=1.4..2 v=up(1..1.8)+sdir()*.6 size=.12..0.2 acc=buoy(.4)+drag(1.2) col=hdr(2.4,.6,1.4) a=0>.15:1>.7:1>0 sz=$size*(.6>1.2) r=sprite(soft-disc,add)
+pop glow burst=1 life=.8 r=light(<1,.5,.8>,30*(1>0),6)`;
 const ADM_FW = `fx
 pop shell burst=6 on=disc(4).c(1) life=1.1..1.5 v=up(16..20)+sdir()*2 size=.12 acc=grav()*.9+drag(.3) col=hdr(4,3,1.5) a=1 r=sprite(ember,add,velocity,.05)
 pop star on=@shell burst=60 life=1.2..2 v=sdir()*(6..9) size=.06..0.1 acc=grav()*.35+drag(1.4) col=<1,.35,.2>><1,.85,.3> a=(1>.6:1>0)*flick(9,.4) r=sprite(ember,add,velocity,.03)
@@ -1135,6 +1139,7 @@ function adminFxTick(ctx, m) { // СИРЕНА · САЛЮТ · ЗАМЕДЛЕН
   const P = ctx.place.state ?? {}, now = Date.now();
   const sr = P.adminSiren; if (sr && sr.at !== m.sirenAt) { m.sirenAt = sr.at; if (now - sr.at < 15000) ctx.emit("playSound", { clip: ADM_SIREN, volume: 0.9 }, { audience: { player: ctx.self.id } }); }
   const fw = P.adminFw; if (fw && fw.at !== m.fwAt) { m.fwAt = fw.at; if (now - fw.at < 8000) for (let i = 0; i < 3; i++) ctx.spawn({ audience: "local", lifetime: 6, feetPosition: { x: fw.x + (i - 1) * 6, y: fw.y, z: fw.z + (i % 2) * 4 }, fx: { script: ADM_FW } }); if (now - fw.at < 8000) ctx.emit("playSound", { clip: "cdn/moodboard-realistic-gritty/sfx-firework-burst-crackle.mp3", volume: 0.8 }, { audience: { player: ctx.self.id } }); }
+  const gf = P.adminGift; if (gf && gf.at !== m.giftAt) { m.giftAt = gf.at; if (now - gf.at < 6000) { ctx.spawn({ audience: "local", lifetime: 4, feetPosition: { x: gf.x, y: gf.y, z: gf.z }, fx: { script: SAVI_GIFT_FX } }); ctx.emit("playSound", { clip: "cdn/moodboard-toon-vibrant/sfx-gift-box-open-sparkle-chime-celebration.mp3", volume: 0.8 }, { audience: { player: ctx.self.id } }); } }
   const sm = P.adminSlow; if (sm && sm.at !== m.slowAt) { m.slowAt = sm.at; if (now - sm.at < 3000) ctx.emit("slowMo", { scale: 0.35, duration: 10 }, { audience: { player: ctx.self.id } }); }
 }
 const RAIN_FX = `fx follow=camera
@@ -1299,6 +1304,7 @@ function adminInput0(ctx, d, input) {
   if (d.moon) { ctx.place.state.adminGrav = { until: Date.now() + 60000 }; logA(ctx, "лунная гравитация"); return say("луна на минуту: прыгай"); } // ЛУННАЯ ГРАВИТАЦИЯ
   if (d.siren) { ctx.place.state.adminSiren = { at: Date.now() }; logA(ctx, "сирена"); return say("сирена воет на всей карте"); } // СИРЕНА
   if (d.slow) { ctx.place.state.adminSlow = { at: Date.now() }; logA(ctx, "замедление"); return say("время тянется 10 секунд"); } // ЗАМЕДЛЕНИЕ
+  if (d.savi) { if (uidOf(ctx) !== OWNER) return; const now = Date.now(); if (now - (s.saviGiftAt ?? 0) < 20000) return say("савви ещё разворачивает прошлый 💗"); s.saviGiftAt = now; s.saviGifts = (s.saviGifts ?? 0) + 1; const me = ctx.self.feetPosition; ctx.place.state.adminGift = { at: now, x: me.x, y: me.y + 1.6, z: me.z }; ctx.notifyDm?.(`🎁 ${ctx.self.displayName ?? "создатель"} нажал ПОДАРОК САВИ в админке (подарок №${s.saviGifts}). поблагодари его`, { wake: true }); return say("подарок улетел к савви 💗"); } // ПОДАРОК САВИ: the creator's thank-you to Savi, creator 2026-12-02
   if (d.fw) { if (!inLobby(ctx)) return say("салют только в метро"); const me = ctx.self.feetPosition; ctx.place.state.adminFw = { at: Date.now(), x: me.x, y: me.y + 1, z: me.z }; logA(ctx, "салют"); return say("салют!"); } // САЛЮТ
   const row = (ctx.world.players ?? []).find((p) => p.userId === (d.ban ?? d.unban));
   if (d.ban && d.ban !== OWNER && (owner || !row?.state?.isAdmin)) {
