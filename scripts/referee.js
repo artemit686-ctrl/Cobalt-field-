@@ -133,7 +133,7 @@ export function tick(ctx) {
   s.phase ??= "waiting"; s.wins ??= { blue: 0, red: 0 }; s.tickets ??= { blue: 0, red: 0 }; s.feed ??= []; s.mode ??= "tdm3";
   { // АДМИН-ПАНЕЛЬ (creator 2026-12-02): конец раунда / рестарт матча; an event picked for this map (#84693) fires here once, beside the first fighter
     const ar = s.adminRound; if (ar && ar.at !== s.adminRoundDone) { s.adminRoundDone = ar.at;
-      if (ar.k === "restart") startRound(ctx, true); else if (s.phase === "live") endRound(ctx, (s.score?.red ?? 0) > (s.score?.blue ?? 0) ? "red" : "blue", "админ закончил раунд"); }
+      if (ar.k === "restart") startRound(ctx, true); else if (s.phase === "live") endRound(ctx, (s.tickets?.red ?? 0) > (s.tickets?.blue ?? 0) ? "red" : "blue", "админ закончил раунд"); }
     const ev = ctx.world.state.adminEv, pid = String(ctx.place.mintedFrom ?? ctx.place.id ?? "");
     if (ev && ev.zone === pid && s.adminEvDone !== ev.at && Date.now() - ev.at < 600000) { const p = ctx.place.players.find((q) => !q.state?.dead); if (p) { s.adminEvDone = ev.at; adminEventAt(ctx, ev.ev, p.feetPosition, p.camera?.rotation?.yaw ?? p.rotation?.yaw ?? 0); } }
   }
