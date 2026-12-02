@@ -1226,7 +1226,7 @@ function adminInput(ctx, d, input) { // ОТМЕНИТЬ: every toggle of the pl
 function adminInput0(ctx, d, input) {
   const s = ctx.self.state, owner = uidOf(ctx) === OWNER; if (!owner && !s.isAdmin) return; // the creator, and whoever the creator made an admin
   const players = ctx.world.players ?? [], say = (t) => { s.adminMsg = { t, at: Date.now() }; };
-  if (d.open != null) { s.adminOpen = !!d.open; if (s.adminOpen) { loadBans(ctx); loadLog(ctx); if (owner) loadAdmins(ctx); } return; }
+  if (d.open != null) { s.adminOpen = !!d.open; if (s.adminOpen) { loadBans(ctx); loadLog(ctx); loadNotes(ctx); if (owner) loadAdmins(ctx); } return; }
   const tgt = (u) => players.find((p) => p.userId === u), nm = (r) => r?.displayName ?? "игрок";
   { const pk = ["launch", "strip", "megaFree", "goldT", "glow"].find((k) => d[k]); if (pk) { // ПОДБРОСИТЬ · СНЯТЬ СНАРЯГУ · МЕГАЯЩИК · БИЛЕТ · ПОДСВЕТКА: aimed at one player
     const u = d[pk], mine = u === uidOf(ctx), r = mine ? null : tgt(u); if (!mine && !r) return say("игрок вышел");
