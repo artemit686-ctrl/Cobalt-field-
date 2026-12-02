@@ -1212,6 +1212,8 @@ function adminInput(ctx, d) {
   if (d.dark) { if (!inLobby(ctx)) return say("только в метро"); ctx.place.state.adminDark = Date.now() + 60000; ctx.place.state.adminSiren = { at: Date.now() }; logA(ctx, "блэкаут в метро"); return say("свет погас на минуту"); } // БЛЭКАУТ
   if (d.close) { const k = String(d.close.k ?? ""); if (!MAPS[k]) return; ctx.world.state.adminClosed = { ...(ctx.world.state.adminClosed ?? {}), [k]: !!d.close.on }; if (!d.close.on) delete ctx.world.state.adminClosed[k]; logA(ctx, (d.close.on ? "закрыл на обслуживание: " : "открыл: ") + (MAPS[k].name ?? k)); return say((MAPS[k].name ?? k) + (d.close.on ? " на обслуживании" : " открыта")); } // НА ОБСЛУЖИВАНИИ
   if (d.annEvery) { const i = +d.annEvery.i, mins = +d.annEvery.mins; if (!mins) { ctx.world.state.adminAnnEvery = null; logA(ctx, "автообъявление выкл"); return say("автообъявление выключено"); } if (!ANN[i]) return; ctx.world.state.adminAnnEvery = { i, mins, by: uidOf(ctx), next: Date.now() + mins * 60000 }; logA(ctx, "автообъявление каждые " + mins + " мин: " + ANN[i]); return say("каждые " + mins + " мин: " + ANN[i]); } // ПО РАСПИСАНИЮ
+  if (d.ff != null) { if (inLobby(ctx) || isHub(ctx)) return say("только в бою"); ctx.place.state.adminFF = !!d.ff; logA(ctx, d.ff ? "урон по своим ВКЛ" : "урон по своим ВЫКЛ"); return say(d.ff ? "свои ранят своих" : "по своим урона нет"); } // УРОН ПО СВОИМ
+  if (d.bounty) { if (d.bounty === "off") { ctx.place.state.bounty = null; return say("метка снята"); } const r = tgt(d.bounty.u); if (!r) return say("игрок вышел"); if (String(r.place ?? "") !== String(ctx.self.place ?? ctx.place.id)) return say("он на другой карте: зайди к нему"); const n = Math.max(1, Math.floor(+d.bounty.n || 100000)); ctx.place.state.bounty = { id: r.id, name: nm(r), n, at: Date.now() }; ctx.world.state.adminAnn = null; logA(ctx, "РАЗЫСКИВАЕТСЯ, награда " + n.toLocaleString("ru"), nm(r)); return say("за " + nm(r) + " награда " + n.toLocaleString("ru")); } // РАЗЫСКИВАЕТСЯ
   if (d.kill) { const r = tgt(d.kill); if (!r || r.userId === OWNER) return; r.state.adminCmd = { k: "kill", at: Date.now() }; logA(ctx, "убил", nm(r)); return say("убит: " + nm(r)); } // УБИТЬ
   if (d.dance) { const r = tgt(d.dance); if (!r) return; r.state.adminCmd = { k: "dance", at: Date.now() }; logA(ctx, "заставил танцевать", nm(r)); return say(nm(r) + " танцует"); } // ТАНЦУЙ
   if (d.xp) { const n = Math.floor(+d.xp.n || 1000); if (d.xp.u === uidOf(ctx)) { gainXp(ctx, n, "от админа"); return say("+" + n + " опыта себе"); } const r = tgt(d.xp.u); if (!r) return say("игрок вышел"); r.state.adminCmd = { k: "xp", n, at: Date.now() }; logA(ctx, "+" + n + " опыта", nm(r)); return say("+" + n + " опыта → " + nm(r)); } // +ОПЫТ
@@ -1711,12 +1713,13 @@ function strike(ctx, s, m, W, ray, dir, ign, sniper, now, first, pass = null) {
     if ((t.state.hp ?? 100) <= 0) return; // a pellet after the kill
     const rel = hit.position.y - t.feetPosition.y;
     if (t.state.crouch && rel > 1.25) { ctx.emit("fx", { position: hit.position, script: DUST, params: { normal: hit.normal ?? { x: 0, y: 1, z: 0 } } }); return; }
-    if (t.state.team === s.team) return; // no friendly fire
+    if (t.state.team === s.team && !ctx.place.state?.adminFF) return; // no friendly fire (an admin can switch it on)
     const head = rel > 1.5, dmg = Math.round((head ? W.headDmg : W.dmg) * mul * (Date.now() < (s.adminDmg ?? 0) ? 2 : 1) * (s.att?.[s.weapon]?.sup ? 0.9 : 1));
     if (head) helmetHit(ctx, t, hit.position, dir);
     const was = t.state.hp ?? 100; t.state.hp = was; hurt(t, dmg, head, sniper ? 0.35 : 0);
     const kill = t.state.hp <= 0;
     if (kill && kit(ctx)) pay(s, SHOP.killReward);
+    if (kill && ctx.place.state?.bounty?.id === t.id) { const b = ctx.place.state.bounty; ctx.place.state.bounty = null; mrGift(ctx, { n: b.n }); ctx.world.state.adminBountyDone = { by: ctx.self.displayName ?? "Игрок", who: b.name, n: b.n, at: Date.now() }; } // РАЗЫСКИВАЕТСЯ: the reward goes to the shooter
     t.state.hitAt = now; t.state.hitDmg = Math.max(0, Math.round(was - Math.max(0, t.state.hp))); // the bar flinches by this much on their screen
     t.state.hitFrom = { x: ctx.self.feetPosition.x, z: ctx.self.feetPosition.z }; t.state.hitPow = pushOf(dmg);
     t.state.lastBy = { id: ctx.self.id, name: ctx.self.displayName ?? "Игрок", team: s.team, head, w: s.weapon ?? "m4", ns: sniper && !s.scoped, air: !ctx.self.grounded, wall: !!pass }; // air: the shooter was mid-jump (wings in the feed) // wall: through a wall // килфид: what killed and how (noscope = the sniper fired without the scope)

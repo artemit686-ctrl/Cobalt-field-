@@ -94,5 +94,6 @@ export default function (ctx, tag) {
   const row = tag.named
     ? `<div class="row"><span class="head">${face}${moon}</span>${crew}<span class="name">${tag.name}</span>${handle}${doing}${bars}</div>`
     : `<div class="dot"></div>`;
-  return `${STYLE}<div class="${classes}" style="${vars}">${said}${row}</div>`;
+  const B = ctx.place?.state?.bounty, wanted = B && B.id === tag.id ? `<div style="background:#4a1610;border:1px solid #ff5a4a;color:#ffd27a;font:800 11px/1.2 ui-monospace,monospace;letter-spacing:1px;padding:3px 7px;margin-bottom:3px;text-align:center">РАЗЫСКИВАЕТСЯ<br><span style="color:#fff">${Number(B.n).toLocaleString("ru")}</span></div>` : ""; // АДМИН: метка с наградой
+  return `${STYLE}<div class="${classes}" style="${vars}">${said}${wanted}${row}</div>`;
 }
