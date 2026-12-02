@@ -1,3 +1,4 @@
+import { trHtml } from "../scripts/lib/i18n.js";
 import { MEDAL, medalImg, RARITY } from "../scripts/lib/medals.js"; // МЕДАЛИ: носимая медаль у ника, розовая — ник светится
 // THE NAMETAG (spawn-nametag.dc.html): the tag over another player's head, written the way ui.js is: the engine calls the default export
 // for every tag whose facts moved, or whose reads through ctx moved, and paints the string; "" paints no tag over that body; <style> rides
@@ -99,5 +100,6 @@ export default function (ctx, tag) {
     ? `<div class="row"><span class="head">${face}${moon}</span>${crew}${md}<span class="name"${glow}>${tag.name}</span>${handle}${doing}${bars}</div>`
     : `<div class="dot"></div>`;
   const B = ctx.place?.state?.bounty, wanted = B && B.id === tag.id ? `<div style="background:#4a1610;border:1px solid #ff5a4a;color:#ffd27a;font:800 11px/1.2 ui-monospace,monospace;letter-spacing:1px;padding:3px 7px;margin-bottom:3px;text-align:center">РАЗЫСКИВАЕТСЯ<br><span style="color:#fff">${Number(B.n).toLocaleString("ru")}</span></div>` : ""; // АДМИН: метка с наградой
-  return `${STYLE}<div class="${classes}" style="${vars}">${said}${wanted}${row}</div>`;
+  const L = (ctx.place?.players ?? []).find((p) => p.isLocal)?.state?.lang;
+  return trHtml(`${STYLE}<div class="${classes}" style="${vars}">${said}${wanted}${row}</div>`, L);
 }
