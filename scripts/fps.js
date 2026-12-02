@@ -310,7 +310,7 @@ function bladeHold(ctx, m, s) {
 const BELT = { x: 0.17, y: 0.02, z: 0.03, pitch: 155, yaw: 0, roll: -8 }; // her pick: Hips bone frame, blade down and back along the thigh
 function beltBlade(ctx, m, s) {
   const k = (isRaid(ctx) || isHub(ctx)) && !s.dead && !m.bladeK && ROYALE.blades?.[s.mr?.blade] ? s.mr.blade : null;
-  if (!k && ctx.now() >= (m.beltScan ?? 0)) { m.beltScan = ctx.now() + 2000; for (const c of ctx.self.children ?? []) { const h = ctx.getObject(c.id ?? c); if (h && h.id !== m.swordId && h.primitive?.script === "scripts/gen/blade.js" && h.attachment?.bone === "Hips") ctx.destroy(h.id); } } // creator 2026-12-02 «убери торчащий меч»: a hip blade left from the bunker never rides into the metro
+  if (!k && ctx.now() >= (m.beltScan ?? 0)) { m.beltScan = ctx.now() + 2000; for (const c of ctx.self.children ?? []) { const h = ctx.getObject(c.id ?? c); if (h && h.id !== m.swordId && h.id !== m.devBeltId && h.primitive?.script === "scripts/gen/blade.js" && h.attachment?.bone === "Hips") ctx.destroy(h.id); } } // creator 2026-12-02 «убери торчащий меч»: a hip blade left from the bunker never rides into the metro
   if (k === (m.beltK ?? null) && (!k || (m.beltId && ctx.getObject(m.beltId)))) return;
   if (m.beltId && ctx.getObject(m.beltId)) ctx.destroy(m.beltId);
   m.beltId = null; m.beltK = k; if (!k) return;
@@ -426,6 +426,11 @@ function lobbySword(ctx, m, s) {
   // creator 2026-12-02 «я его не доставал а он у меня в руке»: a sword spawned before a reload lost its handle and stayed in the hand; every orphan goes
   if (now >= (m.swordScan ?? 0)) { m.swordScan = now + 1000; for (const c of ctx.self.children ?? []) { const h = ctx.getObject(c.id ?? c); if (h && h.id !== m.swordId && h.id !== m.bladeId && h.primitive?.script === "scripts/gen/blade.js" && h.attachment?.bone === "RightHand") ctx.destroy(h.id); } }
   if (m.devAnimEnd && now >= m.devAnimEnd) { m.devAnimEnd = null; ctx.self.anim.devSword = null; }
+  { // creator 2026-12-02 «чтобы меч был у меня сбоку на поясе»: put away, the sword hangs on the left hip (the bunker's belt spot), shown once the sheathe ends
+    const belt = isDevP(ctx) && inLobby(ctx) && !want && !s.dead && !m.devAnimEnd, has = m.devBeltId && ctx.getObject(m.devBeltId);
+    if (belt && !has) m.devBeltId = ctx.spawn({ parent: ctx.self.id, attachment: { bone: "Hips" }, feetPosition: { x: BELT.x, y: BELT.y, z: BELT.z }, rotation: { pitch: BELT.pitch, yaw: BELT.yaw, roll: BELT.roll }, scope: "session", primitive: { kind: "scripted", script: "scripts/gen/blade.js", params: { kind: "thunder" } } });
+    else if (!belt && has) { ctx.destroy(m.devBeltId); m.devBeltId = null; }
+  }
   { // creator 2026-12-02 «используй анимации ходьбы и атаки с этим мечом»: guard standing, the sword run moving (slowed to a walk), the pack's slashes on a press
     const v = ctx.self.velocity ?? {}, sp = Math.hypot(v.x ?? 0, v.z ?? 0), st = want && !m.devAnimEnd ? (sp > 0.6 ? "move" : "idle") : null, spd = st === "move" ? Math.max(0.55, Math.min(1.3, sp / 4.5)) : 0;
     if (st !== (m.devStance ?? null) || (st === "move" && Math.abs(spd - (m.devSpd ?? 0)) > 0.15)) { m.devStance = st; m.devSpd = spd;
