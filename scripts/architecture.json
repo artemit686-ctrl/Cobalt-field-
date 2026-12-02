@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "basedOnSpecVersion": 1785,
-  "updatedAt": "2026-12-02T08:45:24.605Z",
-  "summary": "Cobalt Field is a multiplayer team shooter built around the shared Cobalt metro, shared combat maps with ephemeral solo bot counterparts, and party-instance CONFLICT ZONE raids. scripts/fps.js coordinates combat, travel, progression and creator/admin controls; referee.js and bots.js own standard matches, royale.js owns raid accounts and loot, and medals.js defines a creator-awarded collection whose perks feed XP, raid loot sales and player presentation.",
+  "basedOnSpecVersion": 1789,
+  "updatedAt": "2026-12-02T09:04:58.638Z",
+  "summary": "Cobalt Field is a multiplayer team shooter built around the shared Cobalt metro, shared combat maps with ephemeral solo bot counterparts, and party-instance CONFLICT ZONE raids. scripts/fps.js coordinates combat, travel, progression and creator/admin controls; referee.js and bots.js own standard matches, royale.js owns raid accounts and loot, and medals.js defines creator-awarded medals whose perks affect XP, raid loot sales and player presentation.",
   "scriptPaths": [],
   "places": [
     "places/lobby/ (Кобальтовая) - shared, weapon-free metro; platforms, trains, boards, benches and booths span cells/*.",
@@ -39,7 +39,7 @@
     "scripts/bots.js - exports decided, update; scripts/player.js - exports onInput, update; scripts/referee.js - exports cadence, tick.",
     "scripts/ui.js - exports padDown, padUp, padGrab, padMove, padDrop, padSet, winGrab, winMove, winDrop, spinDown, spinMove, spinUp.",
     "scripts/lib/royale.js - exports ZONES, zoneOk, zoneOf, ROYALE, RAID_PLACE, HUB_PLACE, isHub, isRaid, gearName, priceOf, mrState, mrInput, adminGive, adminEventAt.",
-    "scripts/lib/royale-ui.js - exports ART, mrSplash, mrBooth, mrMenu, mrScreenFx, mrRaidHud, mrHub, mrFindBanner, mrLegendBanner, kitValue; scripts/lib/weekend.js - exports weekend, luck, span.",
+    "scripts/lib/royale-ui.js - exports ART, mrSplash, mrBooth, mrScreenFx, mrRaidHud, mrHub, mrFindBanner, mrLegendBanner, kitValue; scripts/lib/weekend.js - exports weekend, luck, span.",
     "scripts/lib/medals.js - exports CAP, RARITY, CATS, MEDALS, MEDAL, medalBonus, perkText, medalImg.",
     "scripts/lib/launch.js - exports LAUNCH, launchLeft, modesLocked, hms; scripts/lib/body.js - exports SPETSNAZ, HEAVY, bodyFor, CZ, isCZ, playerBody.",
     "scripts/lib/pets.js - exports PETS, petBuyable, SIZE_MIN, LEG, CLIP, petsTick; scripts/lib/boss.js - exports bossHit, isBoss, WEAK_Y; scripts/scorpion.js exports onSpawn/update; scripts/gen/scorpion.js exports skeleton/geometry."
@@ -47,7 +47,7 @@
   "ownership": [
     "scripts/fps.js - player combat/weapons/ammo, movement/actions, travel/progression, downed/revive and radiation; player-scoped admin powers/status and medal admin handoff; consumes shared place/world admin settings.",
     "scripts/lib/royale.js - player.state.mr account/stock, gunSkins/wearGun, gold tickets/blade ownership/contracts; raid loadout/backpack/extraction and inventory; medalBonus modifies sale value of raid loot.",
-    "scripts/lib/medals.js - catalog, rarity/categories, icon metadata and perk interpretation; player.state.medalSet/medalWorn/medalSee and collection UI are driven by fps.js and ui.js.",
+    "scripts/lib/medals.js - generated catalog, rarity/categories, icon metadata and perk interpretation; player.state.medalSet/medalWorn/medalSee and collection UI are driven by fps.js and ui.js. trust is the featured main medal with gold glow and special perk metadata.",
     "scripts/db.js + scripts/fps.js - persistent bans/admins, admin_log and kills; fps.js synchronizes caller admin status, administers bans/grants, records kills/actions and queries admin statistics.",
     "scripts/lib/blowout.js - place.state.blow schedule/phase and lightning hit positions; spawns/destroys post-blowout mr-loot anomaly entities, whose artifact contents are rolled by royale.js.",
     "scripts/lib/body.js - canonical model identifiers and avatar choice: bots use SPETSNAZ; players use CZ outfit in hub/raid/cz-* places, creator gets HEAVY outside CZ, others and helper-tagged Savi use SPETSNAZ; timed adminHeavy overrides choice.",
@@ -64,9 +64,9 @@
     "mr.wearGun → fps.js: selected gun variant dresses raid first-/third-person weapon; ROYALE.gunStats alters raid stats and carried-gun weight; outside raids variants do not alter weapon stats.",
     "Fresh entrant in an empty raid copy → royale.js resets loot, plans airdrop and may spawn scripts/gen/scorpion.js with scripts/scorpion.js behavior; boss state feeds royale-ui event/health display.",
     "ЧАЭС sim tick → scripts/lib/blowout.js schedules place.state.blow, hit points, siren/voice/lightning/all-clear; scripts/ui.js calls royale-ui.js mrScreenFx for fixed radiation/ВЫБРОС tints separately from movable raid HUD.",
-    "Admin UI scripts/ui.js → fps.js adminInput: creator/admin commands write player/place/world state; fps.js dispatches adminCmd to target update and adminRound/adminEv to referee.js, while royale.js consumes raid admin directives; medal grants/removals are creator-only and update target player.state.medalSet/medalWorn.",
-    "Admin settings → consumers: world.state.adminClosed/adminCap shape lobby route rolls, boarding and royale zone access; place.state adminRound/adminOnly/adminSpawn/adminSky/adminGrav/adminExitsShut are read by referee/fps/player/royale; admin boost and restriction values feed progression and match rules.",
-    "fps.js xp gain → medals.js medalBonus → capped +% XP; royale.js single/sellAll loot proceeds → medalBonus cash perk. scripts/ui.js collection/wear/new-medal banner reads player medal state; ui/nametag.js reads medalWorn/glow perks for overhead tag."
+    "Admin UI scripts/ui.js → fps.js adminInput: creator/admin commands write player/place/world state; fps.js dispatches adminCmd to target update and adminRound/adminEv to referee.js, while royale.js consumes raid admin directives; medal grants/removals are creator-only and medal category selection defaults to ГЛАВНАЯ.",
+    "Admin settings → consumers: world.state.adminClosed/adminCap shape lobby route rolls, boarding and royale zone access; place.state adminRound/adminOnly/adminSpawn/adminSky/adminGrav/adminExitsShut are read by referee/fps/player/royale; admin directives may also target bots and bosses.",
+    "fps.js XP gain → medals.js medalBonus → capped +% XP; royale.js loot sale proceeds → medalBonus cash perk. scripts/ui.js collection/wear/new-medal banner reads player medal state (banner is bottom-aligned); ui/nametag.js reads medalWorn and glow perks, with trust taking gold-glow precedence."
   ],
   "behaviorFamilies": [
     "scripts/lib/anims.js + scripts/humanoid-locomotion.js - authored idle, directional walk/run, sprint, crouch-walk, turn-step and prone/crawl clips; locomotion selects by speed, direction, pose, turn and model hip offset.",
@@ -76,23 +76,23 @@
     "scripts/fps.js - Basic Shooter Pack/SP2 combat plus Pack 3 clips drive fighter stance; CZ aim distributes look pitch through spine/neck with crouch/prone, hurt and fire overlays.",
     "scripts/fps.js + scripts/bots.js - Pack 3 prone crawl/reload and pistol idle/run/back/strafe/jump; pistol fighters use pistol locomotion; rifle calm rest begins after 5 seconds still and not aiming/scoped or firing.",
     "scripts/fps.js + scripts/lib/hold.js - weapon-id family maps standard and CONFLICT ZONE guns to first-person rigs, third-person placements and skins; MK14 uses SVD frame/pose; hold.js supplies per-gun TPV and blade stance.",
-    "scripts/lib/medals.js + scripts/ui.js + ui/nametag.js - catalog medals are creator-awarded, worn by the player, rendered by rarity/icon and may stack XP/sale bonuses or glowing-name presentation; icon sheets share atlas coordinates."
+    "scripts/lib/medals.js + scripts/ui.js + ui/nametag.js - catalog medals are creator-awarded, worn by the player, rendered by rarity/icon and may stack XP/sale bonuses or glowing-name presentation; trust has a featured collection treatment and gold name glow."
   ],
   "probableOrphans": [
     "scripts/twin-demo.js - no template, place config, sim or placed entity reference found; demo callbacks are not connected in the tree.",
     "scripts/gen/rifle.js - procedural third-person rifle geometry has no active caller; player/bot children use authored weapon models.",
-    "world.assets/1a/~2fcdn~2fvalue.e479adcb9865259209476cb3c7c312b434ab4dd1df9e57ddb5e522f4ec9c1cac.glb.yaml and world.assets/d7/~2fcdn~2fvalue.a76957ab393c906d326da7e68a7d8a36c7f04712603d40e97fe063299a9f06d8.glb.yaml - uploaded Savi fox bodies have no active reference found.",
+    "world.assets/1a/~2fcdn~2fvalue.e479adcb9865259209476cb3c7c312b434ab4dd1df9e57ddb5e522f4ec9c1cac.glb.yaml and world.assets/d7/~2fcdn~2fvalue.a76957ab393c906d326da7e68a7d8a36c7f04712603d40e97fe063299a9f06d8.glb.yaml - uploaded Savi fox bodies with no active reference found.",
     "world.assets/ab/~2fcdn~2fvalue.a3c8154a21af8d7d4b7134c25df7a8d69b782dd7abff562d51899f9cf146cbe9.mp4.yaml (twin8) - uploaded video with no code or place reference found.",
-    "world.assets/02/~2fcdn~2fvalue.915728f74484a9890b19cba375ea5934af7afd6828799f67db943c8811e47e1b.jpg.yaml (cd-still) and world.assets/41/~2fcdn~2fvalue.c123da0463117bc6d9266cbf563453dec9f7b378a32f3764f088ebc2e5897ce4.mp4.yaml (countdown) - no active code/place reference found.",
+    "world.assets/02/~2fcdn~2fvalue.915728f74484a9890b19cba375ea5934af7afd6828799f67db943c8811e47e1b.jpg.yaml (cd-still) and world.assets/41/~2fcdn~2fvalue.c123da0463117bc6d9266cbf563453dec9f7b378a32f3764f088ebc2e5897ce4.mp4.yaml (countdown) - uploaded media without active code/place reference found.",
     "world.assets/94/~2fcdn~2fclip-sword-idle-stance-9afd9637-loop.glb.yaml and world.assets/c7/~2fcdn~2fclip-sword-guard-stance-f08f30bb-loop.glb.yaml - sword idle/previous guard clips are not the upright guard clip selected by fps.js."
   ],
   "migrationNotes": [
-    "scripts/lib/body.js bodyFor(ctx) returns SPETSNAZ for bots; playerBody prioritizes timed adminHeavy, then CZ outfit in hub/raid/cz-* places, then HEAVY only for creator userId pa_9de45b835f50d39793df38dc9b01b2e4 outside CZ; helper-tagged Savi uses SPETSNAZ.",
+    "scripts/lib/body.js bodyFor(ctx) returns SPETSNAZ for bots; playerBody prioritizes timed adminHeavy, then CZ outfit in hub/raid/cz-* places, then HEAVY only for creator userId pa_9de45b835f50d39793df38dc9b01b2e4 outside CZ; helper-tagged Savi remains SPETSNAZ.",
     "CONFLICT ZONE identifiers must agree across maps.yml id, Royale ZONES key/map, and zones/<zone>.yml place; ЧАЭС mpOnly requires 2+ live players and noBots suppresses raid bot seats, except admin solo testing; blowout timing is seconds in data.",
     "scripts/lib/launch.js uses fixed Date.UTC(2026, 11, 2, 0, 0, 0) plus five hours; modesLocked exempts exact player.userId only and gates standard mode selection, hub crossing and goRaid. Countdown display uses Date.now().",
     "Raid inventory mr.acc is distinct from mounted mr.kit.acc; stacked accessories sum capacity/armor bonuses and carried accessories return to stash on exit; radImmune suppresses radiation damage. Worn durability travels as raid.kit.dur → player state.",
     "Admin authority is creator userId pa_9de45b835f50d39793df38dc9b01b2e4 or SQL-backed admins.user_id; only creator grants/revokes, bans cannot target creator/admin, and medal grants/removals are creator-only.",
-    "Medals are generated by art/medals/build.py from list.json + icons.json; do not edit generated scripts/lib/medals.js as source. Distinct owned medals stack perk percentages up to CAP=50; medalSet counts, medalWorn selects presentation, and admin grants/removals update both set and total count."
+    "Medals are generated by art/medals/build.py from list.json + icons.json; do not edit generated scripts/lib/medals.js as source. Trust is the special main medal (+15% XP, +15% sale, gold glow); perk percentages across owned medals cap at 50%, while medalSet counts, medalWorn selects the worn icon and medalNew drives the timed banner."
   ],
-  "basedOnManifest": "ffddcc3590e749c94883a2b7b74d26ed93213a4c21a74b32232ba5de3783aa81"
+  "basedOnManifest": "6d98ab8ff8b401540c1de085862cd1b6ad079b3a028ca96163147d4e1ef17e3f"
 }
