@@ -310,6 +310,7 @@ function bladeHold(ctx, m, s) {
 const BELT = { x: 0.17, y: 0.02, z: 0.03, pitch: 155, yaw: 0, roll: -8 }; // her pick: Hips bone frame, blade down and back along the thigh
 function beltBlade(ctx, m, s) {
   const k = (isRaid(ctx) || isHub(ctx)) && !s.dead && !m.bladeK && ROYALE.blades?.[s.mr?.blade] ? s.mr.blade : null;
+  if (!k && ctx.now() >= (m.beltScan ?? 0)) { m.beltScan = ctx.now() + 2000; for (const c of ctx.self.children ?? []) { const h = ctx.getObject(c.id ?? c); if (h && h.id !== m.swordId && h.primitive?.script === "scripts/gen/blade.js" && h.attachment?.bone === "Hips") ctx.destroy(h.id); } } // creator 2026-12-02 «убери торчащий меч»: a hip blade left from the bunker never rides into the metro
   if (k === (m.beltK ?? null) && (!k || (m.beltId && ctx.getObject(m.beltId)))) return;
   if (m.beltId && ctx.getObject(m.beltId)) ctx.destroy(m.beltId);
   m.beltId = null; m.beltK = k; if (!k) return;
@@ -416,16 +417,25 @@ function callMortar(ctx, s, m, at) {
   m.strike = { y: at.y, shells }; s.mortar = false; s.mortarCall = { at: now, x: Math.round(at.x), z: Math.round(at.z) };
   ctx.emit("playSound", { clip: MARK_SND, position: ctx.self.feetPosition, volume: 0.9, pitch: 0.7 }, { audience: { player: ctx.self.id } });
 }
+// МЕЧ РАЗРАБОТЧИКА (creator 2026-12-02 «замени только мне вместо ножа на этот меч»): in the metro tenebris_1 holds the Грозовой вершитель in the right hand instead of the knife; a harmless shove as the knife, nobody else
+const isDevP = (ctx) => ctx.self.userId === "pa_9de45b835f50d39793df38dc9b01b2e4" && !ctx.self.tags?.includes?.("helper");
+function lobbySword(ctx, m, s) {
+  const want = isDevP(ctx) && inLobby(ctx) && !s.knifeOff && !s.emote && !s.tir && !s.dead;
+  if (want && m.swordId && ctx.getObject(m.swordId)) return;
+  if (!want) { if (m.swordId) { if (ctx.getObject(m.swordId)) ctx.destroy(m.swordId); m.swordId = null; } return; }
+  m.swordId = ctx.spawn({ parent: ctx.self.id, attachment: { bone: "RightHand" }, feetPosition: { x: -0.04, y: 0.11, z: 0.02 }, rotation: { pitch: -90, yaw: 0, roll: 0 }, scope: "session", primitive: { kind: "scripted", script: "scripts/gen/blade.js", params: { kind: "thunder" } }, fx: BLADE_AURA.thunder ? { script: BLADE_AURA.thunder } : null });
+}
 // the knife in your eye, the metro alone: blade, guard, grip; it slashes across on each swing
 function knifeView(ctx, m, now) {
   if (!m.knifeId || !ctx.getObject(m.knifeId)) {
     const L = { audience: "local", scope: "session", interpolation: null, castShadow: false };
     m.knifeId = ctx.spawn({ ...L, feetPosition: { attach: "camera", x: 0.2, y: -0.22, depth: 0.42, fov: 52 } });
+    if (isDevP(ctx)) { ctx.spawn({ ...L, parent: m.knifeId, feetPosition: { x: 0, y: -0.02, z: 0 }, scale: 0.6, primitive: { kind: "scripted", script: "scripts/gen/blade.js", params: { kind: "thunder" } } }); ctx.spawn({ ...L, parent: m.knifeId, feetPosition: { x: 0.03, y: -0.04, z: 0.12 }, rotation: R_ARM.rot, model: R_ARM.model }); } else {
     ctx.spawn({ ...L, parent: m.knifeId, feetPosition: { x: 0, y: -0.06, z: 0 }, primitive: { kind: "cylinder", radiusTop: 0.015, radiusBottom: 0.018, height: 0.11, radialSegments: 10 }, material: { color: "#1c1d1a", roughness: 0.85 } });
     ctx.spawn({ ...L, parent: m.knifeId, feetPosition: { x: 0, y: 0.05, z: 0 }, primitive: { kind: "box", width: 0.055, height: 0.01, depth: 0.026 }, material: { color: "#3a3b38", metalness: 0.8, roughness: 0.4 } });
     ctx.spawn({ ...L, parent: m.knifeId, feetPosition: { x: 0, y: 0.06, z: 0 }, primitive: { kind: "box", width: 0.03, height: 0.13, depth: 0.005 }, material: { color: "#b8bcc0", metalness: 0.95, roughness: 0.25 } });
     ctx.spawn({ ...L, parent: m.knifeId, feetPosition: { x: 0, y: 0.19, z: 0 }, rotation: { yaw: 45 }, primitive: { kind: "cone", radius: 0.021, height: 0.05, radialSegments: 4 }, scale: { x: 1, y: 1, z: 0.17 }, material: { color: "#b8bcc0", metalness: 0.95, roughness: 0.25 } });
-    ctx.spawn({ ...L, parent: m.knifeId, feetPosition: { x: 0.03, y: -0.04, z: 0.12 }, rotation: R_ARM.rot, model: R_ARM.model });
+    ctx.spawn({ ...L, parent: m.knifeId, feetPosition: { x: 0.03, y: -0.04, z: 0.12 }, rotation: R_ARM.rot, model: R_ARM.model }); }
   }
   const k = ctx.getObject(m.knifeId); if (!k) return;
   const u = m.knifeSwing ? (now - m.knifeSwing) / 300 : 9, side = m.knifeSide ? 1 : -1;
@@ -1826,6 +1836,7 @@ export function update(ctx, dt) {
     }
     if (s.dead) { s.dead = false; s.hp = C.hp; standUp(ctx.self); }
     if (!s.knifeOff && !s.emote && !s.tir) knifeView(ctx, m, now); else if (m.knifeId) { if (ctx.getObject(m.knifeId)) ctx.destroy(m.knifeId); m.knifeId = null; } // the knife put away: hands empty
+    lobbySword(ctx, m, s);
     if (m.knifeId && s.tpv) { const kv = ctx.getObject(m.knifeId); if (kv && kv.visible !== false) kv.visible = false; } // creator 2026-12-01: over the shoulder no first-person blade floats in the corner of the screen
     // НОЖ: someone's swing found me: shoved back and up, a little shake, no harm
     if (s.stab && s.stab.at !== m.stabSeen && now - s.stab.at < 1500) {
