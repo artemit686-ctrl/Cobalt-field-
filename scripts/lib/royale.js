@@ -109,11 +109,11 @@ export function mrInput(ctx, d, h) {
     else { own[`${g}:${L}:${v}`] = true; mr.skins = own; mr.wearSkin = { ...(mr.wearSkin ?? {}), [`${g}:${L}`]: v }; }
     s.mr = mr; s.mrBoxWon = { g, l: L, v, at: ctx.now() }; me(ctx, v === "base" ? SND.buy : (SND.trophy ?? SND.buy), 0.9); return; }
   if (op === "megaBox") { // МЕГАОРУЖИЕ (creator 2026-12-01): a gun in КОБРА or СТАЛЬНОЙ ФРОНТ you don't own yet; the gun lands in the stash, the look on it
-    const price = R.megaBox?.price ?? 3000000, own = { ...(mr.gunSkins ?? {}) };
+    const free = (mr.megaFree ?? 0) > 0, price = free ? 0 : R.megaBox?.price ?? 3000000, own = { ...(mr.gunSkins ?? {}) }; // АДМИН: подаренный ящик открывается бесплатно
     const pool = []; for (const w of Object.keys(R.guns)) for (const v of ["cobra", "steel"]) if (!own[`${w}:${v}`]) pool.push([w, v]);
     if (!pool.length || mr.cash < price) { me(ctx, SND.deny, 0.6); return; }
     const [w, v] = pool[Math.floor(ctx.random() * pool.length)];
-    mr.cash -= price; own[`${w}:${v}`] = true; mr.gunSkins = own; mr.wearGun = { ...(mr.wearGun ?? {}), [w]: v };
+    mr.cash -= price; if (free) mr.megaFree -= 1; own[`${w}:${v}`] = true; mr.gunSkins = own; mr.wearGun = { ...(mr.wearGun ?? {}), [w]: v };
     if (mr.kit.gun !== w && mr.kit.gun2 !== w) { put(mr.inv, key("gun", w)); if (!mr.kit.gun) { mr.kit.gun = w; put(mr.inv, key("gun", w), -1); } }
     s.mr = mr; s.mrMegaWon = { w, v, at: ctx.now() }; me(ctx, SND.trophy ?? SND.buy, 0.9); return; }
   if (op === "claim") { const C = ctrOf(ctx, mr), c = contractsFor(C.day).find((x) => x.id === d.id); if (!c || C.got?.[c.id] || (C.p[c.id] ?? 0) < c.n) { me(ctx, SND.deny, 0.6); return; } C.got = { ...(C.got ?? {}), [c.id]: true }; mr.cash += c.pay; s.mr = mr; me(ctx, SND.sell, 1); return; } // КОНТРАКТЫ: забрать награду

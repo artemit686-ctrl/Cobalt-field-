@@ -40,7 +40,7 @@ function surface(ctx, f) {
 export function update(ctx, dt) {
   const b = ctx.self, s = b.state ?? {}, ss = b.session;
   const isPlayer = (b.tags ?? []).includes("player");
-  if (s.dead || s.crouch || (isPlayer && s.menu !== false) || !b.grounded) { ss.stepT = 0; return; }
+  if (s.dead || s.crouch || Date.now() < (s.adminQuiet ?? 0) || s.adminQuiet === true || (isPlayer && s.menu !== false) || !b.grounded) { ss.stepT = 0; return; }
   const v = b.velocity; if (!v) return;
   const speed = Math.hypot(v.x, v.z);
   if (speed < MIN_SPEED) { ss.stepT = 0; return; }

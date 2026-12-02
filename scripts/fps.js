@@ -1143,6 +1143,11 @@ function adminApply(ctx, c) {
   else if (c.k === "kit") { if (s.raid || s.dead) return; s.weapon = c.w; s.mag = stats(s).mag; s.reserve = stats(s).reserve; s.reloading = false; if (Array.isArray(s.owned) && !s.owned.includes(c.w)) s.owned = [...s.owned, c.w]; }
   else if (c.k === "rollback") { if (s.mrPrev?.mr && !s.raid) { s.mr = s.mrPrev.mr; s.mrGot = { from: "АДМИН", n: 0, item: "откат к началу рейда", at: ctx.now() }; } }
   else if (c.k === "xp") gainXp(ctx, Math.max(1, Math.floor(c.n || 0)), "от админа"); // +ОПЫТ
+  else if (c.k === "launch") { if (s.dead) return; const v = ctx.self.velocity ?? { x: 0, y: 0, z: 0 }; ctx.self.velocity = { x: v.x, y: 16, z: v.z }; s.prone = false; s.crouch = false; ctx.emit("playSound", { clip: "cdn/moodboard-realistic-gritty/sfx-whoosh-launch-upward-air-burst.mp3", position: ctx.self.feetPosition, volume: 0.8 }); } // ПОДБРОСИТЬ
+  else if (c.k === "strip") { if (!s.raid) return; const R2 = { ...s.raid, kit: { ...(s.raid.kit ?? {}), gun: null, gun2: null, armor: 0, helmet: 0 }, bag: [] }; s.raid = R2; s.weapon = "pm"; fullAmmo(s); s.nades = {}; } // СНЯТЬ СНАРЯГУ В РЕЙДЕ
+  else if (c.k === "megaFree") { const mr = { ...(s.mr ?? {}) }; mr.megaFree = (mr.megaFree ?? 0) + 1; s.mr = mr; s.mrGot = { from: "АДМИН", n: 0, item: "ящик МЕГАОРУЖИЕ: открой в бункере бесплатно", at: ctx.now() }; } // МЕГАЯЩИК В ПОДАРОК
+  else if (c.k === "goldT") { const mr = { ...(s.mr ?? {}) }; mr.gold = (mr.gold ?? 0) + 1; s.mr = mr; s.mrGot = { from: "АДМИН", n: 0, item: "золотой билет", at: ctx.now() }; } // ЗОЛОТОЙ БИЛЕТ
+  else if (c.k === "glow") { s.adminGlow = Date.now() + 60000; } // ПОДСВЕТКА СКВОЗЬ СТЕНЫ
   else if (c.k === "dance") { if (s.dead) return; const E = EMOTES.find((e) => e.k === "dance"); s.emote = { k: E.k, until: ctx.now() + 8000 }; s.turnTo = "none"; ctx.self.anim.emote = { clip: E.clip, loop: "loop", weight: 6, blendIn: 0.25 }; } // ТАНЦУЙ: 8 s, a move ends it sooner
 }
 const ADM_BOLT = `fx
@@ -1199,6 +1204,24 @@ function adminInput0(ctx, d, input) {
   const players = ctx.world.players ?? [], say = (t) => { s.adminMsg = { t, at: Date.now() }; };
   if (d.open != null) { s.adminOpen = !!d.open; if (s.adminOpen) { loadBans(ctx); loadLog(ctx); if (owner) loadAdmins(ctx); } return; }
   const tgt = (u) => players.find((p) => p.userId === u), nm = (r) => r?.displayName ?? "игрок";
+  { const pk = ["launch", "strip", "megaFree", "goldT", "glow"].find((k) => d[k]); if (pk) { // ПОДБРОСИТЬ · СНЯТЬ СНАРЯГУ · МЕГАЯЩИК · БИЛЕТ · ПОДСВЕТКА: aimed at one player
+    const u = d[pk], mine = u === uidOf(ctx), r = mine ? null : tgt(u); if (!mine && !r) return say("игрок вышел");
+    if (mine) adminApply(ctx, { k: pk }); else r.state.adminCmd = { k: pk, at: Date.now() };
+    const L = { launch: "подбросила", strip: "сняла снарягу", megaFree: "мегаящик подарен", goldT: "золотой билет подарен", glow: "светится минуту" }[pk];
+    logA(ctx, L, mine ? null : nm(r)); return say(L + (mine ? "" : " → " + nm(r))); } }
+  if (d.swap) { const a = tgt(d.swap); if (!a) return say("игрок вышел"); // ПОМЕНЯТЬ МЕСТАМИ: first tap picks, second swaps
+    if (!s.adminSwapA || s.adminSwapA === d.swap) { s.adminSwapA = s.adminSwapA === d.swap ? null : d.swap; return say(s.adminSwapA ? "выбран " + nm(a) + ": теперь второго" : "выбор снят"); }
+    const b = tgt(s.adminSwapA); s.adminSwapA = null; if (!b) return say("первый вышел");
+    if (String(a.place ?? "") !== String(b.place ?? "")) return say("они на разных картах");
+    const pa = a.feetPosition, pb = b.feetPosition, pl = String(a.place ?? "");
+    a.state.summon = { place: pl, x: pb.x, y: pb.y + 0.3, z: pb.z, at: Date.now() }; b.state.summon = { place: pl, x: pa.x, y: pa.y + 0.3, z: pa.z, at: Date.now() };
+    logA(ctx, "поменяла местами", nm(a) + " ⇄ " + nm(b)); return say(nm(a) + " ⇄ " + nm(b)); }
+  if (d.copyKit) { const r = tgt(d.copyKit); if (!r) return say("игрок вышел"); if (s.raid) return say("не в рейде"); const w = r.state.weapon; if (!w) return say("у него пусто"); adminApply(ctx, { k: "kit", w }); s.nades = { ...(r.state.nades ?? {}) }; logA(ctx, "скопировала снаряжение", nm(r)); return say("снаряжение как у " + nm(r)); } // СКОПИРОВАТЬ СНАРЯЖЕНИЕ
+  if (d.pullAll) { const me = ctx.self.worldFeetPosition ?? ctx.self.feetPosition, here = String(ctx.self.place ?? ctx.place.id); let n = 0; for (const p of others()) if (String(p.place ?? "") === here) { const a = (n++ * 2.4) / 6; p.state.summon = { place: here, x: me.x + Math.cos(a) * 2, y: me.y + 0.3, z: me.z + Math.sin(a) * 2, at: Date.now() }; } logA(ctx, "позвала всех к себе: " + n); return say("к тебе летят: " + n); } // ВСЕХ НА КАРТЕ КО МНЕ
+  if (d.shield) { s.adminShield = Date.now() + 30000; logA(ctx, "щит-купол"); return say("щит на 30 секунд: пули не берут"); } // ЩИТ-КУПОЛ
+  if (d.quiet != null) { s.adminQuiet = !!d.quiet; return say(d.quiet ? "шаги не слышно" : "шаги снова слышно"); } // ТИХИЕ ШАГИ
+  if (d.fastRel != null) { s.adminFastRel = !!d.fastRel; return say(d.fastRel ? "перезарядка мгновенная" : "перезарядка обычная"); }
+  if (d.noRecoil != null) { s.adminNoRecoil = !!d.noRecoil; return say(d.noRecoil ? "отдачи нет" : "отдача вернулась"); }
   if (d.mini !== undefined) { if (!owner) return say("мини-режимы запускает только создатель"); // МИНИ-РЕЖИМЫ: the creator alone
     if (!d.mini) { ctx.world.state.miniEv = null; logA(ctx, "мини-режим закрыт"); return say("мини-режим закрыт, все возвращаются в метро"); }
     const k = String(d.mini); if (!MINI[k]) return; const now = Date.now();
@@ -1363,7 +1386,8 @@ function startReload(ctx) {
   const s = ctx.self.state, m = g(ctx);
   const W = stats(s);
   if (s.reloading || s.mag >= W.mag || s.reserve <= 0 || s.dead) return;
-  s.reloading = true; m.reloadMs = W.reloadMs; m.reloadUntil = ctx.now() + W.reloadMs;
+  const RL = s.adminFastRel && (uidOf(ctx) === OWNER || s.isAdmin) ? 120 : W.reloadMs; // АДМИН: МГНОВЕННАЯ ПЕРЕЗАРЯДКА
+  s.reloading = true; m.reloadMs = RL; m.reloadUntil = ctx.now() + RL;
   ctx.emit("playSound", { clip: s.weapon === "sniper" ? SND.boltReload : SND.reload, position: ctx.self.feetPosition, volume: 0.8 });
 }
 // ---- ПОГЛАДИТЬ ЛИСИЧКУ: a pat on the head of Savi's fox, hearts and a happy chirp ----
@@ -1607,7 +1631,7 @@ export function onInput(ctx, input) {
   // recoil: a punch the eye recovers from (up and to a side), plus a small climb the look keeps.
   // the side drifts: it leans one way for a few shots, then the other, never a straight line up
   const AT = s.att?.[s.weapon] ?? {};
-  const k = (m.ads > 0.5 ? 0.55 : 1) * (sniper ? 4.5 : 1) * (AT.grip ? 0.7 : 1) * (gunVS(s)?.recoil ?? 1);
+  const k = (s.adminNoRecoil && (uidOf(ctx) === OWNER || s.isAdmin) ? 0 : 1) * (m.ads > 0.5 ? 0.55 : 1) * (sniper ? 4.5 : 1) * (AT.grip ? 0.7 : 1) * (gunVS(s)?.recoil ?? 1); // АДМИН: БЕЗ ОТДАЧИ
   m.drift = Math.max(-1, Math.min(1, (m.drift ?? 0) * 0.85 + (ctx.random() - 0.5) * 0.9));
   m.recP = (m.recP ?? 0) + 0.013 * k; m.recY = (m.recY ?? 0) + (m.drift * 0.0105 + (ctx.random() - 0.5) * 0.0045) * k; // creator: stronger kick on every gun (was 0.0085 / 0.007)
   m.climb = (m.climb ?? 0) + 0.0028 * k; m.climbX = (m.climbX ?? 0) + m.drift * 0.0018 * k; // was 0.0018 / 0.0012
