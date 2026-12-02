@@ -171,6 +171,7 @@ function pages(ctx, s) {
 const BOARD = { id: "lobby-board", x: -4.5, z: 0 };
 // ДОНАТ (creator 2026-12-01): companions for spoins through Spawn's checkout; owned ones are picked, the size steps from 0.5× to 2×
 import CZ_ICO from "./lib/data/cz-icons.yml";
+import RY from "./lib/data/royale.yml"; // АДМИН: the loot the creator can pick
 import { weekend, span } from "./lib/weekend.js";
 const PET_ICO = CZ_ICO.pets ?? {};
 function compShop(player, s) {
@@ -352,6 +353,27 @@ function autoRunBadge(s) { // АВТОБЕГ (creator 2026-12-01): over the stic
 // АДМИН-ПАНЕЛЬ (creator 2026-12-01): a chip top-centre for the creator alone; the list is every fighter in this room, БАН / РАЗБАН
 const ADMIN = "pa_9de45b835f50d39793df38dc9b01b2e4";
 const escA = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+
+// АДМИН · CONFLICT ZONE (creator 2026-12-02 «выбирать что выпадет с ящика, заспавнить событие определенной карты»)
+const RAID_IDS = ["royale-solo", "cz-sever-solo", "cz-chaes-solo", "cz-gavan-solo", "cz-nerpa-solo"];
+const AB = (on) => `pointer-events:auto;touch-action:manipulation;background:${on ? "#5a4a10" : "#1f1a14"};border:1px solid ${on ? "#ffd27a" : "#c8b08a55"};color:${on ? "#ffd27a" : "#f3ead8"};font-size:10px;font-weight:800;padding:6px 5px;font-family:inherit;line-height:1.1`;
+const TIER_C = ["#8f8f8f", "#5fbf5a", "#4a8fe0", "#a35ae0", "#ff5fb8"];
+function adminCZ(ctx, s) {
+  const pid = String(ctx.place?.mintedFrom ?? ctx.place?.id ?? ""), inRaid = RAID_IDS.includes(pid);
+  const L = s.adminLoot, same = (o) => L && JSON.stringify(L) === JSON.stringify(o);
+  const pick = (o, label, col) => `<button onclick='sendAction("admin",{loot:${JSON.stringify(o)}})' style="${AB(same(o))}${col ? ";border-left:3px solid " + col : ""}">${escA(label)}</button>`;
+  const items = Object.entries(RY.items ?? {}).map(([k, v]) => pick({ k }, v.name, TIER_C[Math.min(4, (v.tier ?? 1) - 1)])).join("");
+  const guns = Object.keys(RY.guns ?? {}).map((w) => pick({ g: "gun", w }, String(w).toUpperCase())).join("");
+  const gear = [["armor", "БРОНЯ"], ["helmet", "ШЛЕМ"], ["bag", "РЮКЗАК"]].map(([g, n]) => [1, 2, 3, 4, 5, 6].map((l) => pick({ g, lvl: l }, n + " " + l, TIER_C[Math.min(4, l - 1)])).join("")).join("");
+  const grid = (h) => `<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:4px 0 8px">${h}</div>`;
+  const ev = (k, n) => `<button onclick="sendAction('admin',{event:'${k}'})" style="${AB(false)};font-size:11px;padding:9px 4px"${inRaid ? "" : " disabled"}>${n}</button>`;
+  const msg = s.adminMsg && Date.now() - (s.adminMsg.at ?? 0) < 6000 ? `<div style="font-size:11px;color:#7fc97f;margin:2px 0 6px">${escA(s.adminMsg.t)}</div>` : "";
+  return `<div style="font-size:12px;font-weight:800;letter-spacing:1px;color:#ffd27a">СОБЫТИЯ КАРТЫ${inRaid ? "" : ` <span style="opacity:.5;font-weight:600">· только в рейде</span>`}</div>`
+    + `<div style="display:grid;grid-template-columns:repeat(${pid === "cz-chaes-solo" ? 3 : 2},1fr);gap:4px;margin:4px 0 4px">${ev("drop", "АИРДРОП")}${ev("boss", "СКОРПИОН")}${pid === "cz-chaes-solo" ? ev("blow", "ВЫБРОС") : ""}</div>${msg}`
+    + `<div style="font-size:12px;font-weight:800;letter-spacing:1px;color:#ffd27a;margin-top:6px">ЛУТ ИЗ ЯЩИКА</div><div style="font-size:10px;opacity:.6">каждый ящик, что ты откроешь, даст выбранное</div>`
+    + `<button onclick="sendAction('admin',{loot:null})" style="${AB(!L)};width:100%;margin:4px 0;font-size:11px;padding:8px">ОБЫЧНЫЙ ЛУТ</button>`
+    + `<div style="font-size:10px;opacity:.6">предметы</div>${grid(items)}<div style="font-size:10px;opacity:.6">оружие</div>${grid(guns)}<div style="font-size:10px;opacity:.6">снаряжение</div>${grid(gear)}<div style="border-top:1px solid #c8b08a22;margin:6px 0"></div>`;
+}
 function adminPanel(ctx, player) {
   const s = player.state ?? {};
   if (s.banned && player.userId !== ADMIN) return `<div style="position:fixed;inset:0;z-index:99;display:flex;align-items:center;justify-content:center;background:#0b0806f2;pointer-events:auto"><div style="text-align:center;color:#f3ead8;font-weight:800"><div style="font-size:26px;color:#ff5a4a;letter-spacing:2px">ВЫ ЗАБЛОКИРОВАНЫ</div><div style="font-size:13px;opacity:.75;margin-top:8px">создатель игры закрыл вам доступ</div></div></div>`;
@@ -363,7 +385,8 @@ function adminPanel(ctx, player) {
   const row = (n, u, on, place) => `<div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid #c8b08a22"><div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escA(n)}</div><div style="font-size:10px;opacity:.5">${escA(place ?? "не в игре")}</div></div>${place ? `<button onclick="sendAction('admin',{pull:'${escA(u)}'})" style="pointer-events:auto;touch-action:manipulation;background:#1f2a3a;border:1px solid #7fb0e088;color:#f3ead8;font-size:11px;font-weight:800;padding:7px 8px;font-family:inherit">К СЕБЕ</button>` : ""}<button onclick="sendAction('admin',{${on ? "unban" : "ban"}:'${escA(u)}',name:'${escA(n).replace(/\\/g, "")}'})" style="pointer-events:auto;touch-action:manipulation;background:${on ? "#2a3a22" : "#4a1610"};border:1px solid ${on ? "#7fc97f88" : "#ff5a4a88"};color:#f3ead8;font-size:11px;font-weight:800;padding:7px 10px;font-family:inherit;min-width:74px">${on ? "РАЗБАН" : "БАН"}</button></div>`;
   const live = ps.map((p) => row(p.displayName ?? "игрок", p.userId, banned.has(p.userId), String(p.place ?? "").split("-").slice(0, 2).join("-")));
   const off = bans.filter((b) => !ps.some((p) => p.userId === b.u)).map((b) => row(b.n ?? b.u, b.u, true, null));
-  return btn + `<div style="pointer-events:auto;position:absolute;top:118px;left:50%;transform:translateX(-50%);z-index:60;width:min(320px,86vw);max-height:60vh;overflow:auto;background:#120e0af0;border:1px solid #c8b08a55;color:#f3ead8;padding:10px 12px;font-family:inherit"><button onclick="sendAction('admin',{god:${!s.adminGod}})" style="pointer-events:auto;touch-action:manipulation;width:100%;margin-bottom:10px;background:${s.adminGod ? "#5a4a10" : "#1f1a14"};border:1px solid ${s.adminGod ? "#ffd27a" : "#c8b08a55"};color:${s.adminGod ? "#ffd27a" : "#f3ead8"};font-size:12px;font-weight:800;padding:9px;font-family:inherit;letter-spacing:1px">БЕССМЕРТИЕ · ${s.adminGod ? "ВКЛ" : "ВЫКЛ"}</button><div style="font-size:12px;font-weight:800;letter-spacing:1px;color:#ffd27a">ИГРОКИ В КОМНАТЕ · ${ps.length}</div>${live.join("") || `<div style="font-size:12px;opacity:.6;padding:8px 0">кроме тебя никого</div>`}${off.length ? `<div style="font-size:12px;font-weight:800;letter-spacing:1px;color:#ff8a7a;margin-top:10px">ЗАБАНЕНЫ</div>` + off.join("") : ""}</div>`;
+  const cz = adminCZ(ctx, s);
+  return btn + `<div style="pointer-events:auto;position:absolute;top:118px;left:50%;transform:translateX(-50%);z-index:60;width:min(320px,86vw);max-height:60vh;overflow:auto;background:#120e0af0;border:1px solid #c8b08a55;color:#f3ead8;padding:10px 12px;font-family:inherit"><button onclick="sendAction('admin',{god:${!s.adminGod}})" style="pointer-events:auto;touch-action:manipulation;width:100%;margin-bottom:10px;background:${s.adminGod ? "#5a4a10" : "#1f1a14"};border:1px solid ${s.adminGod ? "#ffd27a" : "#c8b08a55"};color:${s.adminGod ? "#ffd27a" : "#f3ead8"};font-size:12px;font-weight:800;padding:9px;font-family:inherit;letter-spacing:1px">БЕССМЕРТИЕ · ${s.adminGod ? "ВКЛ" : "ВЫКЛ"}</button>${cz}<div style="font-size:12px;font-weight:800;letter-spacing:1px;color:#ffd27a">ИГРОКИ В КОМНАТЕ · ${ps.length}</div>${live.join("") || `<div style="font-size:12px;opacity:.6;padding:8px 0">кроме тебя никого</div>`}${off.length ? `<div style="font-size:12px;font-weight:800;letter-spacing:1px;color:#ff8a7a;margin-top:10px">ЗАБАНЕНЫ</div>` + off.join("") : ""}</div>`;
 }
 export default function render(ctx, player) { return deemoji(SKIN + renderHud(ctx, player) + autoRunBadge(player.state ?? {}) + mrSplash(player.state ?? {}, ctx.now()) + mrLegendBanner(ctx, ctx.now()) + adminPanel(ctx, player) + launchBoard(ctx, player) + welcome(ctx, player) + devHere(ctx)); } // CONFLICT ZONE: the launch screen rides over everything
 // the creator's diagnostic panel: FPS, frame, draws, triangles, objects, script time
