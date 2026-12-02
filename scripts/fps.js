@@ -1665,9 +1665,17 @@ function tirKit(ctx, m) {
   if (!m.gunId || !ctx.getObject(m.gunId)) {
     for (const id of [m.handId, m.magId, m.rArmId]) if (id && ctx.getObject(id)) ctx.destroy(id);
     const RF = RIFLES.m4, skin = s.skins?.m4 ?? null;
+    const rig = !!FP.m4; // the M4A4 has no rigged arms (2026-11-30 swap): plain gun + the two camo arms, as in a match
     m.gunId = ctx.spawn({ audience: "local", scope: "session", interpolation: null, castShadow: false, feetPosition: { attach: "camera", ...RF.HIP, fov: 52 },
-      model: { ...skinned(FP.m4, "m4", skin), animation: { clip: "idle", loop: "loop" } }, sockets: { muzzle: RF.muzzle } });
-    m.handId = m.gunId; m.rArmId = m.magId = null; m.rig = true; m.clip = "idle"; m.vm = "tir";
+      model: rig ? { ...skinned(FP.m4, "m4", skin), animation: { clip: "idle", loop: "loop" } } : skinned(RF.model, "m4", skin), sockets: { muzzle: RF.muzzle } });
+    m.rig = rig; m.clip = "idle"; m.vm = "tir";
+    if (rig) { m.handId = m.gunId; m.rArmId = m.magId = null; }
+    else {
+      const L = { parent: m.gunId, audience: "local", scope: "session", interpolation: null, castShadow: false };
+      m.rArmId = ctx.spawn({ ...L, feetPosition: RF.R, rotation: R_ARM.rot, model: R_ARM.model });
+      m.handId = ctx.spawn({ ...L, feetPosition: RF.L, rotation: L_ARM.rot, model: L_ARM.model });
+      m.magId = RF.magHidden ? null : ctx.spawn({ ...L, feetPosition: { x: 0, y: 0, z: 0 }, model: RF.mag });
+    }
   }
 }
 // ТИР: the same spring the fight's rifle kicks on: back into the shoulder, muzzle up, a little to the side, settling in ~0.2 s
