@@ -1983,7 +1983,7 @@ function strike(ctx, s, m, W, ray, dir, ign, sniper, now, first, pass = null) {
 const PUDDLES = [0, 1, 2, 3, 4].flatMap((i) => [`lobby-puddle${i}`, `lobby-puddle${i}b`]);
 function lobbyPuddles(ctx, m) {
   const q = inLobby(ctx) ? (ctx.device?.quality ?? ctx.quality ?? "high") : null, cheap = q === "low" || q === "medium";
-  if (m.pudCheap === cheap && (!cheap || (m.pudIds ?? []).every((id) => ctx.getObject(id)))) return;
+  if (m.pudCheap === cheap) return; // rebuilt only when the screen's quality changes: the stand-ins are local and live with this session
   for (const id of m.pudIds ?? []) if (ctx.getObject(id)) ctx.destroy(id);
   m.pudIds = []; m.pudCheap = cheap;
   const hid = (ctx.self.hidden ?? []).filter((h) => !PUDDLES.includes(h));
