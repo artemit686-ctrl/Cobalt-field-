@@ -1,3 +1,4 @@
+import { MEDAL, medalImg, RARITY } from "../scripts/lib/medals.js"; // МЕДАЛИ: носимая медаль у ника, розовая — ник светится
 // THE NAMETAG (spawn-nametag.dc.html): the tag over another player's head, written the way ui.js is: the engine calls the default export
 // for every tag whose facts moved, or whose reads through ctx moved, and paints the string; "" paints no tag over that body; <style> rides
 // the string; nodes match by id between paints. Spawn owns this default; a world may carry its own copy at the path world.config.yaml names
@@ -91,8 +92,11 @@ export default function (ctx, tag) {
   const bars = tag.talking
     ? `<div class="bars"><i></i><i></i><i></i></div>`
     : "";
+  const ms = ctx.getObject?.(tag.id)?.state ?? {}, wm = MEDAL[ms.medalWorn], pinks = Object.keys(ms.medalSet ?? {}).filter((k) => MEDAL[k]?.perk?.glow);
+  const md = wm ? `<span style="display:inline-block;vertical-align:middle;margin-right:3px">${medalImg(wm, 18)}</span>` : "";
+  const glow = pinks.length ? ` style="color:#ffe3f6;text-shadow:0 0 6px ${RARITY.pink.col},0 0 12px ${RARITY.pink.col}"` : "";
   const row = tag.named
-    ? `<div class="row"><span class="head">${face}${moon}</span>${crew}<span class="name">${tag.name}</span>${handle}${doing}${bars}</div>`
+    ? `<div class="row"><span class="head">${face}${moon}</span>${crew}${md}<span class="name"${glow}>${tag.name}</span>${handle}${doing}${bars}</div>`
     : `<div class="dot"></div>`;
   const B = ctx.place?.state?.bounty, wanted = B && B.id === tag.id ? `<div style="background:#4a1610;border:1px solid #ff5a4a;color:#ffd27a;font:800 11px/1.2 ui-monospace,monospace;letter-spacing:1px;padding:3px 7px;margin-bottom:3px;text-align:center">РАЗЫСКИВАЕТСЯ<br><span style="color:#fff">${Number(B.n).toLocaleString("ru")}</span></div>` : ""; // АДМИН: метка с наградой
   return `${STYLE}<div class="${classes}" style="${vars}">${said}${wanted}${row}</div>`;
