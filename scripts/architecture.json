@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
-  "basedOnSpecVersion": 2223,
-  "updatedAt": "2026-12-02T17:50:51.014Z",
-  "summary": "Cobalt Field is a multiplayer team shooter built around the shared Cobalt metro, shared combat maps and solo bot counterparts, plus party-instance CONFLICT ZONE raids. scripts/fps.js coordinates combat, travel and player interactions; referee.js/bots.js run standard matches, royale.js owns raid inventory, and ui.js presents the localized HUD and administration tools.",
+  "basedOnSpecVersion": 2228,
+  "updatedAt": "2026-12-03T10:03:58.367Z",
+  "summary": "Cobalt Field is a multiplayer team shooter built around the shared Cobalt metro, shared combat maps and solo bot counterparts, plus party-instance CONFLICT ZONE raids. scripts/fps.js coordinates combat, travel and player interactions; referee.js/bots.js run standard matches, royale.js owns raid inventory, and ui.js presents the localized HUD and administration tools, including creator-only visit history.",
   "scriptPaths": [],
   "places": [
-    "places/lobby/ (Кобальтовая) - shared, weapon-free metro; platforms, trains, boards, benches and booths span cells/*; the duty room contains gate-new-planet, a portal to @tenebris_1/game-4.",
+    "places/lobby/ (Кобальтовая) - shared, weapon-free metro; platforms, trains, boards, benches and booths span cells/*; duty-room gates gate-new-planet and gate-rp-city link to @tenebris_1/game-4 and @tenebris_1/game-6 respectively.",
     "places/main/ + places/main-solo/ (КОМПАУНД), places/depo/ + places/depo-solo/ (ДЕПО), places/port/ + places/port-solo/ (ПОРТ) - shared combat maps with solo bot counterparts; terrain and scenes span each cells/*.",
     "places/village/ + places/village-solo/ (ДЕРЕВНЯ), places/mirage/ + places/mirage-solo/ (МИРАЖ), places/train/ + places/train-solo/ (ПОЕЗД) - shared combat maps with solo bot counterparts; scenes span each cells/*.",
     "places/ev-roulette/, places/ev-pistol/, places/ev-onehp/, places/ev-grenade/, places/ev-koth/ - independent hidden mini-event arenas themed on compound, depot, mirage, village and port; each has cells/* and a match sim.",
@@ -22,7 +22,7 @@
     "scripts/fps.js - player event/update entry for combat, weapons, travel, progression, interactions, admin actions and companion ticks.",
     "scripts/ui.js + scripts/lib/royale-ui.js + ui/nametag.js - HUD, metro/raid/admin/medal presentation, language selection, responsive layout and overhead tags; ui.js skins buttons and panels.",
     "scripts/gen/heli.js, pet.js, chaes.js, airdrop.js, blade.js and scorpion.js - procedural extraction, companion, raid, blade and boss geometry; scripts/flicker.js drives lobby lamps and blackout.",
-    "places/lobby/cells/x0z0.scene gate-new-planet → scripts/gate.js - placed trigger portal; only player entrants cross to its state.link destination."
+    "places/lobby/cells/x0z0.scene gate-new-planet and gate-rp-city → scripts/gate.js - placed trigger portals; each links through its own state.link and only player entrants cross."
   ],
   "shared": [
     "scripts/lib/data/maps.yml, modes.yml, mini.yml, shop.yml and combat.yml - map/mode selection, creator-launched mini-event definitions, standard shop/economy and weapon/bot tuning.",
@@ -31,7 +31,7 @@
     "scripts/lib/data/mega-shots.yml + art/mega/build.py - Cobra/Steel weapon preview lookup and art generator; previews cover configured guns in both variants.",
     "scripts/lib/data/cz-icons.yml - painted icon URLs keyed by accessory, supplies, items and pets; consumed by royale-ui.js and ui.js.",
     "scripts/lib/data/preload.yml + preload-places.yml - lobby load-menu and per-place destination assets; ui.js/fps.js warm assets before travel.",
-    "scripts/lib/match.js + scripts/db.js - shared map/mode/spawn-seat helpers for fps.js, bots.js, referee.js and train-sim.js; DB persists bans/admins/admin_log/kills plus tbans/admin_notes.",
+    "scripts/lib/match.js + scripts/db.js - shared map/mode/spawn-seat helpers for fps.js, bots.js, referee.js and train-sim.js; DB persists bans/admins/admin_log/kills, tbans/admin_notes and per-visit device records.",
     "scripts/lib/i18n.js + scripts/lib/i18n/<lang>.js + art/i18n_build.py - language names/lookup and lazy-loaded translation dictionaries; builder assembles dictionaries from chunked translation output."
   ],
   "notableExports": [
@@ -48,7 +48,7 @@
     "scripts/fps.js - player combat/weapons/ammo, movement/actions, travel/progression, downed/revive, radiation, language selection and player-scoped admin powers/status; mini-event invite acceptance and player effects/routing.",
     "scripts/lib/royale.js - player.state.mr account/stock, gunSkins/wearGun, gold tickets/blade ownership/contracts; raid loadout/backpack/extraction and inventory.",
     "scripts/lib/medals.js - generated catalog, rarity/categories, icon metadata and perk interpretation; fps.js/ui.js drive player medal collection and worn state.",
-    "scripts/db.js + scripts/fps.js - persistent bans/admins, admin_log, kills, temporary bans and admin notes; fps.js synchronizes admin status and administers/query operations.",
+    "scripts/db.js + scripts/fps.js - persistent bans/admins, admin_log, kills, temporary bans/admin notes and visits; fps.js logs one visit per session and exposes the visit query only to the creator.",
     "scripts/lib/blowout.js - place.state.blow schedule/phase and lightning hit positions; royale.js rolls contents of spawned post-blowout anomaly loot.",
     "scripts/lib/body.js - canonical model identifiers and avatar choice: bots SPETSNAZ; players CZ in hub/raid/cz-*; creator HEAVY outside CZ; otherwise SPETSNAZ, with timed adminHeavy override.",
     "scripts/referee.js - place.state match/round phase, teams, bot seats, bomb, feed and match flow; mini arena tickets/hill score and one-round closure.",
@@ -64,10 +64,9 @@
     "mr.wearGun → fps.js: selected gun variant dresses raid first-/third-person weapon; ROYALE.gunStats alters raid stats and carried-gun weight; outside raids variants do not alter weapon stats.",
     "Fresh entrant in an empty raid copy → royale.js resets loot, plans airdrop and may spawn scripts/gen/scorpion.js with scripts/scorpion.js behavior; boss state feeds royale-ui event/health display.",
     "ЧАЭС sim tick → scripts/lib/blowout.js schedules place.state.blow, hit points, siren/voice/lightning/all-clear; scripts/ui.js calls royale-ui.js mrScreenFx for radiation/ВЫБРОС tints separately from movable raid HUD.",
-    "Admin UI scripts/ui.js → fps.js adminInput: creator/admin commands write player/place/world state; fps.js dispatches adminCmd to target update and adminRound/adminEv to referee.js, while royale.js consumes raid directives and admin market operations.",
+    "Admin UI scripts/ui.js → fps.js adminInput: creator/admin commands write player/place/world state; fps.js dispatches adminCmd to target update and adminRound/adminEv to referee.js, while royale.js consumes raid directives and admin market changes.",
     "scripts/ui.js miniAdmin → fps.js creator-only action writes world.state.miniEv; miniInvite pick → fps.js routes accepting players to ev-*; miniTick applies its rule/returns players, and referee.js runs the one-round match.",
-    "Placed lobby gate-new-planet → scripts/gate.js onTriggerEnter filters for player ids and calls ctx.cross(other, ctx.self.state.link); onCross emits the portal whoosh at the gate position.",
-    "fps.js update checks lobby device quality; lobbyPuddles rebuilds only when low/medium status changes, hiding placed puddles for local session stand-ins and restoring originals at other qualities."
+    "fps.js onSpawn → ctx.device class/coarse mapped to a device label and one visits row per session in scripts/db.js SQL; creator-only admin visitLog fetches the latest 60 into player.state.adminVisits, and scripts/ui.js renders them under КТО ЗАХОДИЛ."
   ],
   "behaviorFamilies": [
     "scripts/lib/anims.js + scripts/humanoid-locomotion.js - authored idle, directional walk/run, sprint, crouch-walk, turn-step and prone/crawl clips; locomotion selects by speed, direction, pose, turn and model hip offset.",
@@ -88,8 +87,8 @@
     "CONFLICT ZONE identifiers must agree across maps.yml id, Royale ZONES key/map, and zones/<zone>.yml place; ЧАЭС mpOnly requires 2+ live players and noBots suppresses raid bot seats, except admin solo testing; blowout timing is seconds.",
     "Mini event keys must agree across maps.yml, mini.yml and their places/ev-*/ ids; map/mode entries are hidden from ordinary route lists, mini mode uses one-round referee flow and creator-launches through world.state.miniEv.",
     "Raid inventory mr.acc is distinct from mounted mr.kit.acc; stacked accessories sum capacity/armor bonuses and carried accessories return to stash on exit; radImmune suppresses radiation damage; bagBoost floors raid slots on raid entry.",
-    "Admin authority is creator userId pa_9de45b835f50d39793df38dc9b01b2e4 or SQL-backed admins.user_id; only creator grants/revokes, bans cannot target creator/admin, and medal grants/removals are creator-only.",
-    "Portal destination is state.link on gate-new-planet; scripts/gate.js crosses only player ids, and its onCross sound is separate from the scripted engine/portal-starfield material view link. Lobby puddle stand-ins are session-local and rebuilt only on quality change."
+    "Admin authority is creator userId pa_9de45b835f50d39793df38dc9b01b2e4 or SQL-backed admins.user_id; only creator grants/revokes, bans cannot target creator/admin, and medal grants/removals are creator-only. Visit-history reads are separately creator-checked and the SQL log inserts at most once per session.",
+    "Lobby portals use each placed gate's state.link as the crossing destination; scripts/gate.js crosses only player ids, and onCross sound is separate from the scripted engine/portal-starfield material view link."
   ],
-  "basedOnManifest": "56825ae5ff0d4fa49f9ea8bc4829d9a34fd62eda62c7f54884ed5733bb1bac7c"
+  "basedOnManifest": "fc7d470144a219f6ddee047aab469c7198013b33d4e6f136e7f35ad1cc4bd768"
 }
