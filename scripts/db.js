@@ -17,5 +17,7 @@ export async function migrate(sql) {
   await sql`CREATE TABLE IF NOT EXISTS admins (user_id TEXT PRIMARY KEY, name TEXT, at TEXT)`;
   // ВРЕМЕННЫЙ БАН и ЗАМЕТКИ (admin panel, creator 2026-12-02)
   await sql`CREATE TABLE IF NOT EXISTS tbans (user_id TEXT PRIMARY KEY, name TEXT, until TEXT)`;
+  // ЖУРНАЛ ЗАХОДОВ (creator 2026-12-03 «чтобы показывало устройство»): one row per visit, seen by the creator alone
+  await sql`CREATE TABLE IF NOT EXISTS visits (id INTEGER PRIMARY KEY AUTOINCREMENT, at TEXT, user_id TEXT, name TEXT, device TEXT)`;
   await sql`CREATE TABLE IF NOT EXISTS admin_notes (user_id TEXT PRIMARY KEY, text TEXT, by TEXT, at TEXT)`;
 }
