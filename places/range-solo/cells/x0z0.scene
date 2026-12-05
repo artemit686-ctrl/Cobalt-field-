@@ -3,7 +3,7 @@ creator-twin:
   behavior: scripts/mirror-twin.js
   castShadow: true
   children: [{castShadow: true, id: gun, model: {id: /cdn/value.aafd89b7dab4861f8de1fb615a2b35bab9f9d0b9de929a410f6cc442defc788d.glb}, visibleRange: {max: 40}}]
-  feetPosition: {x: 1.023440724748003, y: {terrain: 1.546496545873894}, z: 2.911505481685357}
+  feetPosition: {x: 1.6363031526450458, y: {terrain: 1.546496545873894}, z: 2.7826682437435863}
   id: creator-twin
   interpolation: {teleportThreshold: 6}
   model: {forward: "+z", id: /cdn/value.0a188684301e7290bf601ffc058d02222613beba6965e223e5862a5f368eeb2b.glb}
