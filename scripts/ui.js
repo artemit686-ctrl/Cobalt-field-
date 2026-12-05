@@ -441,7 +441,7 @@ function posePanel(ctx, player) {
   const B = (on) => `pointer-events:auto;touch-action:manipulation;background:${on ? "#5a4a10" : "#1f1a14"};border:1px solid ${on ? "#ffd27a" : "#c8b08a55"};color:#f3ead8;font-family:inherit;font-weight:800;font-size:10px;padding:7px 2px;cursor:pointer`;
   const act = (o) => `onclick='sendAction("admin",{pose:${JSON.stringify(o)}})'`;
   const bones = POSE_BONES.map(([k, n]) => `<button ${act({ bone: k })} style="${B(k === bone)}${P[k] ? ";color:#ffd27a" : ""}">${n}</button>`).join("");
-  const AX = [["pitch", "НАКЛОН", "°"], ["yaw", "ПОВОРОТ", "°"], ["roll", "КРЕН", "°"]].concat(bone === "Gun" ? [["x", "ВПРАВО", "см"], ["y", "ВВЕРХ", "см"], ["z", "ВПЕРЁД", "см"]] : []);
+  const AX = [["pitch", "НАКЛОН", "°"], ["yaw", "ПОВОРОТ", "°"], ["roll", "КРЕН", "°"]].concat([["x", "ВПРАВО", "см"], ["y", "ВВЕРХ", "см"], ["z", "ВПЕРЁД", "см"]]); // creator 2026-12-05 «двигать объектом независимо, вперёд назад в стороны»: every part moves, not only the gun
   const axes = AX.map(([k, n, u]) => `<button ${act({ axis: k })} style="${B(k === ax)}">${n} ${P[bone]?.[k] ?? 0}${u}</button>`).join("");
   const steps = [1, 5, 15].map((n) => `<button ${act({ step: n })} style="${B(n === step)}">${n}°</button>`).join("");
   const cams = [["", "СЗАДИ"], ["front", "СПЕРЕДИ"], ["right", "СПРАВА"], ["left", "СЛЕВА"], ["top", "СВЕРХУ"]].map(([k, n]) => `<button ${act({ cam: k })} style="${B((s.poseCam ?? "") === k)}">${n}</button>`).join("");

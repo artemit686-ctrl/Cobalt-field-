@@ -2055,7 +2055,7 @@ function poseOverlay(ctx) {
     if (tg && key !== m.poseGunKey) { m.poseGunKey = key; const G = !PISTOLS.has(s.weapon) ? longInHand(s.weapon) : handGrip(s.weapon), Q = G.rotation, d = poseQrot(Q, { x: (g.x ?? 0) / 100, y: (g.y ?? 0) / 100, z: -(g.z ?? 0) / 100 });
       tg.attachment = G.attachment; tg.feetPosition = { x: G.feetPosition.x + d.x, y: G.feetPosition.y + d.y, z: G.feetPosition.z + d.z }; tg.rotation = poseQmul(Q, poseEuler(g.pitch ?? 0, g.yaw ?? 0, g.roll ?? 0)); } }
   let diff = false; const B = { ...B0 };
-  for (const [k, v] of Object.entries(P)) { if (k === "Gun") continue; const cur = B0[k] ?? {}; for (const a of ["pitch", "yaw", "roll"]) if ((cur[a] ?? 0) !== (v[a] ?? 0)) diff = true; B[k] = { ...cur, pitch: v.pitch ?? 0, yaw: v.yaw ?? 0, roll: v.roll ?? 0 }; }
+  for (const [k, v] of Object.entries(P)) { if (k === "Gun") continue; const cur = B0[k] ?? {}; const want = { pitch: v.pitch ?? 0, yaw: v.yaw ?? 0, roll: v.roll ?? 0, x: (v.x ?? 0) / 100, y: (v.y ?? 0) / 100, z: -(v.z ?? 0) / 100 }; /* сдвиг в см: вправо, вверх, вперёд */ for (const a in want) if ((cur[a] ?? 0) !== want[a]) diff = true; B[k] = { ...cur, ...want }; }
   if (diff) ctx.self.bones = B;
 }
 export function update(ctx, dt) { updateCore(ctx, dt); poseOverlay(ctx); }
