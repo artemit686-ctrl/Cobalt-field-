@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
-  "basedOnSpecVersion": 2406,
-  "updatedAt": "2026-12-05T16:47:52.420Z",
+  "basedOnSpecVersion": 2414,
+  "updatedAt": "2026-12-05T18:55:56.968Z",
   "summary": "Cobalt Field is a multiplayer team shooter built around the shared Cobalt metro, combat maps and solo bot counterparts, a firing range, and party-instance CONFLICT ZONE raids. scripts/fps.js coordinates combat, weapons, travel and interactions; referee.js/bots.js run matches; royale.js owns raid accounts, inventory and raid flow, while ui.js and royale-ui.js present the game. Player avatars use the shared blocky R6 template with raid wearables and per-weapon grips.",
   "scriptPaths": [],
   "places": [
     "places/lobby/ (Кобальтовая) - shared, weapon-free metro; platforms, trains, boards, benches and booths span cells/*; the duty room has a Godot-image monitor.",
     "places/main/ + places/main-solo/ (КОМПАУНД), places/depo/ + places/depo-solo/ (ДЕПО), places/port/ + places/port-solo/ (ПОРТ) - shared combat maps and solo bot counterparts; scenes span each cells/*.",
     "places/village/ + places/village-solo/ (ДЕРЕВНЯ), places/mirage/ + places/mirage-solo/ (МИРАЖ), places/train/ + places/train-solo/ (ПОЕЗД) - shared combat maps and solo bot counterparts; scenes span each cells/*.",
-    "places/ev-roulette/, places/ev-pistol/, places/ev-onehp/, places/ev-grenade/, places/ev-koth/ - hidden mini-event arenas; each has a match sim, keyed by scripts/lib/data/mini.yml.",
+    "places/ev-roulette/, places/ev-pistol/, places/ev-onehp/, places/ev-grenade/, places/ev-koth/ - hidden mini-event arenas; each has a match sim keyed by scripts/lib/data/mini.yml.",
     "places/royale-hub/ - ephemeral party CONFLICT ZONE bunker/menu; workshop, plinth, quarters and trophy showcase span cells/*.",
     "places/royale-solo/ - CONFLICT ZONE raid map; raid rules and coordinates are configured via scripts/lib/data/zones/*.yml.",
     "places/cz-sever-solo/ (СЕВЕР-9), places/cz-chaes-solo/ (ЧАЭС), places/cz-gavan-solo/, places/cz-nerpa-solo/ - ephemeral party raid maps; zone data controls inserts, exits, radiation and raider posts.",
@@ -42,7 +42,7 @@
     "scripts/lib/royale.js - exports ZONES, zoneOk, zoneOf, TIER, tierOf, kitWorth, ROYALE, RAID_PLACE, HUB_PLACE, isHub, isRaid, gearName, priceOf, mrState, mrInput, adminGive, ADMIN_LOOT.",
     "scripts/lib/royale-ui.js - exports ART, mrSplash, mrBooth, mrMenu, mrScreenFx, mrRaidHud, mrHub, mrFindBanner, mrLegendBanner, kitValue; scripts/lib/data/icons3d.js - exports ICON3D.",
     "scripts/lib/medals.js - exports CAP, RARITY, CATS, MEDALS, MEDAL, medalBonus, perkText, medalImg; scripts/lib/i18n.js - exports LANGS, LANG_NAME, trText, trHtml, warm.",
-    "scripts/soft-tex.js - exports material; scripts/lib/data/skins.js - exports GEAR_SKINS, SKIN_NAMES; scripts/lib/hold.js - exports GUN_AT, HUB_GUN, RUN_GUN, AIM, RUN_AIM, TPV_BLADE, GUN_FWD, GUN_ROT, gunRot, gunPos, GUN_BONE, HANDS, GRIP, GRIP_AT, handGrip, gripRoot, longReach, pistolReach, SQUARE_CHEST."
+    "scripts/soft-tex.js - exports material; scripts/lib/data/skins.js - exports GEAR_SKINS, SKIN_NAMES; scripts/lib/hold.js - exports GUN_AT, HUB_GUN, RUN_GUN, AIM, RUN_AIM, TPV_BLADE, GUN_FWD, GUN_ROT, gunRot, gunPos, GUN_BONE, HANDS."
   ],
   "ownership": [
     "scripts/fps.js - player combat/weapons/ammo, movement/actions, travel/progression, downed/revive, radiation, language selection, player-scoped admin status/powers and mini-event acceptance/effects/routing; clears stale companion state/mode.",
@@ -65,18 +65,18 @@
     "mr.vinv shelf + royale-ui.js НАДЕТЬ action vWear → royale.js mrInput: variant armor/helmet/bag moves between shelf and mr.kit.skin; kit and carried variants are lost on raid death, while extracted kit returns per raid flow.",
     "Raid kit.skin → fps.js update and scripts/lib/armor.js: chosen Cobra/Steel model, weight and armor soak stats come from worn item; level 4–6 wearable children use templates/player.js and data/skins.js.",
     "fps.js updates fighters and handles hit rays for all bot-tagged targets; range-solo/sim.js spawns five SPETSNAZ targets at each 10/25/50/100 m line, then resets knocked targets to full health after 3 s. Head damage threshold is rel > 1.3 m.",
-    "fps.js combat stance update → scripts/lib/hold.js gripRoot/longReach/pistolReach: weapon-specific grip coordinates place TPS guns and reach hands; crouch changes grip height, and reload/prone states release the corresponding reaches.",
+    "fps.js combat stance update → scripts/lib/hold.js longInHand/longReach/pistolReach: long guns attach to RightHand, the hand reaches body-frame GRIP_AT stand/crouch point, and the left hand reaches each gun's foregrip; reload/prone releases reaches.",
     "ЧАЭС sim tick → scripts/lib/blowout.js schedules place.state.blow, hit points, siren/voice/lightning/all-clear; scripts/ui.js calls royale-ui.js mrScreenFx for radiation/blowout tints separately from movable raid HUD."
   ],
   "behaviorFamilies": [
     "scripts/lib/anims.js + scripts/humanoid-locomotion.js - authored idle, directional walk/run, sprint, crouch-walk, turn-step and prone/crawl clips; locomotion selects by speed, direction, pose, turn and model hip offset.",
     "scripts/humanoid-locomotion.js + scripts/fps.js - shared fighter gait/facing and crouch/prone poses; locomotion returns for tpose/hold outside lobby/hub except holstered hold allows gait; downed forces prone crawl.",
     "scripts/camera.js + scripts/fps.js - player.state.tpv selects right-shoulder framing outside royale-hub across lobby and arenas, and in raids once s.raid.at; hub fixed, scoped ADS/death suppress tpv; film mode drives chase camera.",
-    "scripts/fps.js - Basic Shooter Pack/SP2 clips drive fighter stance; CZ raid rifle stationary/walking yaw offsets are zero, keeping facing camera/heading-aligned.",
-    "scripts/fps.js + scripts/lib/hold.js - TPS long guns are root-placed from per-gun GRIP data with right-hand grip and left-hand foregrip reaches; pistol grips use two-hand reaches; crouch lowers the grip and the calm rifle rest squares the chest.",
-    "scripts/fps.js + scripts/lib/hold.js - weapon-id family maps standard and CONFLICT ZONE guns to first-person rigs, third-person placements and skins; Bizon, PKM and Saiga use hero-detail body/mag models across views.",
+    "scripts/fps.js - Basic Shooter Pack/SP2 clips drive fighter stance; the calm neutral rifle rest is limited to royale-hub, while CZ raid rifle stationary/walking yaw offsets stay zero.",
+    "scripts/fps.js + scripts/lib/hold.js - TPS long guns attach to RightHand via longInHand; RightHand reaches GRIP_AT on the body and LeftHand reaches each weapon's foregrip. Crouch lowers GRIP_AT; reload/prone releases reaches; pistols retain two-hand grips.",
+    "scripts/fps.js + scripts/lib/hold.js - weapon-id family maps standard and CONFLICT ZONE guns to first-person rigs, third-person placements and skins; no weapon is slung on the back in any mode; Bizon, PKM and Saiga use hero-detail body/mag models.",
     "scripts/fps.js - the creator-only thunder sword replaces the knife in the lobby, with a hip-sheathed blade when stowed; shared belt blade positioning also serves raid/hub blades. Shotgun pellets share one aim ray per shot and emit tracers.",
-    "scripts/fps.js + templates/player.js + scripts/lib/data/skins.js - R6 raid armor/helmet/bag children toggle by level and kit; worn base/Cobra/Steel selects corresponding models and contributes variant-specific combat/weight stats; icons3d serves raid gear imagery."
+    "scripts/fps.js + templates/player.js + scripts/lib/data/skins.js - R6 raid armor/helmet/bag children toggle by level and kit; worn base/Cobra/Steel selects corresponding models and contributes variant-specific combat/weight stats; icons3d supplies rendered item icons."
   ],
   "probableOrphans": [
     "scripts/twin-demo.js - no template, place config, sim or placed entity reference found; demo callbacks are not connected in the tree.",
@@ -89,7 +89,7 @@
     "CONFLICT ZONE identifiers must agree across maps.yml id, Royale ZONES key/map, and zones/<zone>.yml place; ЧАЭС mpOnly requires 2+ live players and noBots suppresses raid bot seats, except admin solo testing; blowout timing is seconds.",
     "Basic/advanced raid tier is player.state.mrTier; ЧАЭС forces advanced, other maps allow both, and kitWorth includes kit gear/accessories/supplies against TIER.advMin. Loot tier multipliers and extra advanced box roll live in royale.js TIER.",
     "Raid inventory mr.acc is distinct from mounted mr.kit.acc; stacked accessories sum capacity/armor bonuses and carried accessories return to stash on exit; radImmune suppresses radiation damage; bagBoost floors raid slots.",
-    "scripts/lib/hold.js GRIP coordinates are model-frame metres with -z toward the muzzle; gripRoot aligns each long gun's R point to GRIP_AT (stand/crouch), while longReach caps left-hand reach at 0.25 m. art/clip-remap/remap.py renames skeleton nodes; the added R6 aiming-idle asset is not the clip currently assigned to fps.js SP.idle."
+    "scripts/lib/hold.js GRIP offsets are model-frame metres with -z toward the muzzle; longInHand mounts long guns to RightHand, GRIP_AT is the body-frame stand/crouch hand target, and longReach limits the foregrip reach to 7 cm. RightHand's measured QH transform and longInHand's inverse must stay paired so the mounted gun aligns with its hand reach; art/clip-remap/remap.py renames the pack skeleton for R6 clips."
   ],
-  "basedOnManifest": "846fdf4a42c6d5da6de86c97d1f1f1704694743af1f934ba93ca2e5b992bd371"
+  "basedOnManifest": "06717b37206c363d5f81bd3ad2a76778c72cd78510ae908a8a05bf3ab5b2dbd4"
 }
