@@ -1032,6 +1032,7 @@ const VM_KICK = { m4: { push: 1, flip: 1, snap: 1 }, ak74: { push: 1.2, flip: 1.
 const BACK_GUN = { feetPosition: { x: 0, y: -0.05, z: -0.24 }, rotation: { yaw: 90, pitch: -55, roll: 0 } }; // her pick, tuned on a range dummy
 // the spetsnaz (CONFLICT ZONE) wears it at a flatter slant, stock over the right shoulder, muzzle down to the left hip (creator 2026-11-30 «и на спине тоже»; fitted on her body in the raid)
 // creator 2026-12-01 «оружие за спиной по бокам рюкзака, а когда рюкзака нет, то на спину»: the CZ fighter slings on Spine1 (below the aiming chest); with the pack the gun stands upright on the pack's right side, without it lies across the back (values measured on his body)
+const hl6 = (s, hub, raid) => (hub ? (s.mr?.kit?.helmet ?? 0) : raid ? (s.mrHelmet?.lvl ?? 0) : 0);
 const czBag = (ctx) => !!ctx.getObject(ctx.self.id + "/bag")?.visible;
 const backBone = (ctx) => (isCZ(ctx) ? "Spine1" : "Spine2");
 const backRot = (ctx) => (isCZ(ctx) ? (czBag(ctx) ? { yaw: 0, pitch: -60, roll: 0 } : { yaw: 0, pitch: 0, roll: 0 }) : bodyFor(ctx) === SPETSNAZ ? { yaw: 90, pitch: -40, roll: 0 } : BACK_GUN.rotation);
@@ -2134,9 +2135,10 @@ export function update(ctx, dt) {
     const hub = isHub(ctx), raid = isRaid(ctx);
     const suit = hub ? s.mr?.kit?.armor === 6 : raid ? s.mrArmor?.lvl === 6 : false, helm = hub ? s.mr?.kit?.helmet === 6 : raid ? s.mrHelmet?.lvl === 6 : false;
     if (suit !== m.a6 || helm !== m.a6h || m.a6pV !== 1) { m.a6pV = 1; m.a6 = suit; m.a6h = helm;
-      for (const b of ["Spine2", "Hips", "LeftArm", "RightArm", "LeftForeArm", "RightForeArm", "LeftUpLeg", "RightUpLeg", "LeftLeg", "RightLeg"]) { const o = ctx.getObject(ctx.self.id + "/a6-" + b); if (o) o.visible = suit; }
+      for (const b of ["Spine2", "Hips", "LeftArm", "RightArm", "LeftForeArm", "RightForeArm", "LeftUpLeg", "RightUpLeg", "LeftLeg", "RightLeg"]) { const o = ctx.getObject(ctx.self.id + "/a6-" + b); if (o) o.visible = suit && b === "Spine2"; } /* blocky ур.6 suit (2026-12-05) is one piece on a6-Spine2 */
       const h6 = ctx.getObject(ctx.self.id + "/a6h"); if (h6) h6.visible = helm; }
     const bl = hub ? (s.mr?.kit?.bag ?? 0) : raid ? (s.raid?.kit?.bag ?? 0) : 0, bag = bl > 0 && bl !== 4 && bl !== 5; // РЮКЗАК (creator 2026-11-30: «вот такой рюкзак»): on the back while one is worn; ур.4/5 wear their own
+    { const gog = isCZ(ctx) && !(hl6(s, hub, raid) >= 4); if (gog !== m.gogOn) { m.gogOn = gog; const go = ctx.getObject(ctx.self.id + "/czgog"); if (go) go.visible = gog; } } // ОЧКИ: on his forehead unless a ур.4–6 helmet covers it
     if (bag !== m.bagOn) { m.bagOn = bag; const bo = ctx.getObject(ctx.self.id + "/bag"); if (bo) bo.visible = bag; }
     { // КОМПЛЕКТЫ ур.4 / ур.5 (creator 2026-11-30 screenshots): each worn piece shows its own level's model
       const al = hub ? (s.mr?.kit?.armor ?? 0) : raid ? (s.mrArmor?.lvl ?? 0) : 0, hl = hub ? (s.mr?.kit?.helmet ?? 0) : raid ? (s.mrHelmet?.lvl ?? 0) : 0;
