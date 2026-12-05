@@ -195,6 +195,11 @@ inputs:
         look: false
         sticks: []
         buttons: []
+      pose:
+        orientation: landscape
+        look: true
+        sticks: []
+        buttons: []
     active: scripts/controls.js
     style: |
       [data-part="button"] { background: oklch(0.22 0.02 80 / 0.55); border: 2px solid oklch(0.8 0.08 80 / 0.8); color: oklch(0.95 0.04 85); font-weight: 800; letter-spacing: 0.04em; }

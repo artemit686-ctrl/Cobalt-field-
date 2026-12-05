@@ -1254,12 +1254,13 @@ function adminInput0(ctx, d, input) {
   if (d.pose !== undefined) { if (!owner) return; const P = d.pose; // РЕЖИМ ПОЗЫ
     if (P === "on" || P === "off") { const on = P === "on"; if (on === !!s.poseMode) return; s.poseMode = on; const me = ctx.self, here = String(ctx.place.id);
       if (on) { s.adminOpen = false; s.poseBone ??= "RightArm"; s.poseAxis ??= "pitch"; s.poseStep ??= 5; s.poseCam = "front"; // БЕЛАЯ СТУДИЯ (creator 2026-12-05 «камера появлялась в белой студии, и передо мной будет выбранная мной модель»): range-solo's pose-studio box
+        s.poseYaw = Math.round(me.rotation?.yaw ?? 0); poseLook(me, s.poseYaw + 180, -8);
         if (here === "range-solo") { const f = me.worldFeetPosition ?? me.feetPosition; s.poseBack = { x: f.x, y: f.y, z: f.z }; me.velocity = { x: 0, y: 0, z: 0 }; me.feetPosition = { x: 400, y: 1.35, z: 400 }; } }
       else { s.poseCam = null; if (s.poseBack && here === "range-solo") { me.velocity = { x: 0, y: 0, z: 0 }; me.feetPosition = s.poseBack; } s.poseBack = null; }
       return; }
     if (P.model !== undefined) { s.poseModel = P.model || null; return; }
     if (P.bone) { s.poseBone = String(P.bone); return; } if (P.axis) { s.poseAxis = String(P.axis); return; } if (P.step) { s.poseStep = Number(P.step) || 5; return; }
-    if (P.cam !== undefined) { s.poseCam = P.cam || null; return; }
+    if (P.cam !== undefined) { s.poseCam = P.cam || null; const b = s.poseYaw ?? 0, V = { "": [b, -8], front: [b + 180, -8], right: [b + 90, -8], left: [b - 90, -8], top: [b + 180, -55] }[P.cam || ""] ?? [b + 180, -8]; poseLook(ctx.self, V[0], V[1]); return; }
     if (P.list !== undefined) { s.poseList = !!P.list; return; }
     if (P.clip !== undefined) { const sets = { ...(s.poseSets ?? {}) }; sets[s.poseClip || "_"] = s.pose ?? {}; const c = P.clip || null; s.poseClip = c; s.pose = sets[c || "_"] ?? {}; s.poseSets = sets; s.poseList = false; return; } // each clip keeps its own tweak
     if (P.nudge) { const b = s.poseBone ?? "RightArm", a = s.poseAxis ?? "pitch", cur = { ...(s.pose ?? {}) }, row = { ...(cur[b] ?? {}) }; row[a] = Math.max(-180, Math.min(180, Math.round(((row[a] ?? 0) + Number(P.nudge)) * 10) / 10)); cur[b] = row; s.pose = cur; return; }
@@ -2039,6 +2040,7 @@ const POSE_CAM = { front: { x: 0, y: 1.5, z: -2.8 }, right: { x: 2.8, y: 1.5, z:
 function poseQmul(a, b) { return { x: a.w * b.x + a.x * b.w + a.y * b.z - a.z * b.y, y: a.w * b.y - a.x * b.z + a.y * b.w + a.z * b.x, z: a.w * b.z + a.x * b.y - a.y * b.x + a.z * b.w, w: a.w * b.w - a.x * b.x - a.y * b.y - a.z * b.z }; }
 function poseQrot(q, v) { const r = poseQmul(poseQmul(q, { x: v.x, y: v.y, z: v.z, w: 0 }), { x: -q.x, y: -q.y, z: -q.z, w: q.w }); return { x: r.x, y: r.y, z: r.z }; }
 function poseEuler(p, y, r) { const h = Math.PI / 360, X = { x: Math.sin(p * h), y: 0, z: 0, w: Math.cos(p * h) }, Y = { x: 0, y: Math.sin(y * h), z: 0, w: Math.cos(y * h) }, Z = { x: 0, y: 0, z: Math.sin(r * h), w: Math.cos(r * h) }; return poseQmul(poseQmul(Y, X), Z); }
+function poseLook(me, yaw, pitch) { try { const c = me.camera; if (c?.rotation) c.rotation = { ...c.rotation, yaw, pitch }; } catch (e) {} }
 function poseOverlay(ctx) {
   const s = ctx.self.state, m = ctx.self.session;
   if (!s.poseMode) { if (m.poseOn) { m.poseOn = false; if (m.poseClipOn) { m.poseClipOn = false; ctx.self.anim.pose = null; m.spBase = null; } m.poseKey = null; m.poseGunKey = null; m.gripKey = null; m.holdPosed = null; m.lookShown = null; } return; }
@@ -2046,6 +2048,8 @@ function poseOverlay(ctx) {
   { const A = ctx.self.anim, want = s.poseClip || null; // the picked clip plays alone on its own channel; the others rest at weight 0 until the mode ends
     if (want) { if (A.pose?.clip !== want) A.pose = { clip: want, loop: "loop", weight: 1, blendIn: 0.15 }; for (const k of Object.keys(A ?? {})) if (k !== "pose" && A[k] && (A[k].weight ?? 1) > 0) A[k] = { ...A[k], weight: 0 }; m.poseClipOn = true; }
     else if (m.poseClipOn) { m.poseClipOn = false; A.pose = null; m.spBase = null; m.holdPosed = null; } }
+  { const y = s.poseYaw ?? 0; if (Math.abs(((ctx.self.rotation?.yaw ?? 0) - y + 540) % 360 - 180) > 0.3) ctx.self.rotation = { yaw: y }; // he faces one way; the camera alone moves
+    const v = ctx.self.velocity ?? {}; if (Math.hypot(v.x ?? 0, v.z ?? 0) > 0.05) ctx.self.velocity = { x: 0, y: v.y ?? 0, z: 0 }; }
   const P = s.pose ?? {}, B0 = ctx.self.bones ?? {};
   { const g = P.Gun ?? {}, tg = ctx.getObject(ctx.self.id + "/gun"), key = JSON.stringify(g) + "|" + s.weapon + "|" + m.gripKey; // ОРУЖИЕ: moved along its own axes (x right, y up, -z muzzle) and turned about them
     if (tg && key !== m.poseGunKey) { m.poseGunKey = key; const G = !PISTOLS.has(s.weapon) ? longInHand(s.weapon) : handGrip(s.weapon), Q = G.rotation, d = poseQrot(Q, { x: (g.x ?? 0) / 100, y: (g.y ?? 0) / 100, z: -(g.z ?? 0) / 100 });
@@ -2108,7 +2112,7 @@ function updateCore(ctx, dt) {
       for (const k of Object.keys(ctx.self.anim ?? {})) ctx.self.anim[k] = null;
       const bg = ctx.getObject(ctx.self.id + "/backgun"); if (bg) bg.visible = false;
       if (tg) { tg.attachment = { bone: "RightHand" }; tg.feetPosition = { x: -0.056, y: 0.28, z: -0.094 }; tg.rotation = { x: -0.615, y: -0.178, z: 0.2, w: -0.742 }; tg.visible = true; } } // measured on a test fighter in the pack idle: barrel level ahead, stock at the right shoulder
-    { const cy0 = ctx.self.camera?.rotation?.yaw, vv = ctx.self.velocity ?? {}, still = Math.hypot(vv.x ?? 0, vv.z ?? 0) < 0.6; m.spFace = (m.spFace ?? 0) + ((still && !s.prone ? SP_FACE : 0) - (m.spFace ?? 0)) * Math.min(1, dt * 6); const cy = cy0 == null ? null : cy0 + m.spFace; if (cy != null) { const by = ctx.self.rotation?.yaw ?? cy, d = wrapD(cy - by); if (Math.abs(d) > 0.5) ctx.self.rotation = { yaw: by + d * Math.min(1, dt * 12) }; } }
+    if (!s.poseMode) { const cy0 = ctx.self.camera?.rotation?.yaw, vv = ctx.self.velocity ?? {}, still = Math.hypot(vv.x ?? 0, vv.z ?? 0) < 0.6; m.spFace = (m.spFace ?? 0) + ((still && !s.prone ? SP_FACE : 0) - (m.spFace ?? 0)) * Math.min(1, dt * 6); const cy = cy0 == null ? null : cy0 + m.spFace; if (cy != null) { const by = ctx.self.rotation?.yaw ?? cy, d = wrapD(cy - by); if (Math.abs(d) > 0.5) ctx.self.rotation = { yaw: by + d * Math.min(1, dt * 12) }; } }
     const v = ctx.self.velocity ?? { x: 0, z: 0 }, yr = (ctx.self.rotation?.yaw ?? 0) * Math.PI / 180;
     const fwd = -(v.x ?? 0) * Math.sin(yr) - (v.z ?? 0) * Math.cos(yr), side = (v.x ?? 0) * Math.cos(yr) - (v.z ?? 0) * Math.sin(yr), sp = Math.hypot(v.x ?? 0, v.z ?? 0);
     if (ctx.self.grounded) m.spAirAt = null; else m.spAirAt ??= now;
