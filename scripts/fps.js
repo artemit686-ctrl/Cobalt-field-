@@ -43,7 +43,7 @@ const SHOULDER = { x: -0.14, y: 0.26 };
 const shoulderPos = (w) => { const p = gunPos(w); return { x: p.x + (GUN_FWD[w]?.x != null ? 0 : SHOULDER.x), y: p.y + SHOULDER.y, z: p.z }; };
 const PBASE = { idle: "pIdle", walk: "pRun", run: "pRun", walkBack: "pBack", runBack: "pBack", left: "pStrafe", right: "pStrafe", jump: "pJump" }; // pistol in hand: the pack's pistol takes stand in
 import { handGrip } from "./lib/hold.js";
-import { holdBones, showWeapon, GUN_AT, GUN_BONE, HUB_GUN, M4_MODEL, M4_MAG, gunChild, handReach, handsFor, SNIPER_TP, AK_TP, LONG_TP, PISTOL_TP, gunPos, gunRot } from "./lib/hold.js";
+import { holdBones, GUN_FWD, showWeapon, GUN_AT, GUN_BONE, HUB_GUN, M4_MODEL, M4_MAG, gunChild, handReach, handsFor, SNIPER_TP, AK_TP, LONG_TP, PISTOL_TP, gunPos, gunRot } from "./lib/hold.js";
 import { POSES, POSE_WORDS } from "./console-bot.js";
 // The soldier you are: the rifle on your eye (hip, red-dot ADS, recoil spring, sway, bob, reload dip),
 // hitscan from the eye, health, regen, death and a respawn inside a second at your team's safe ground.
