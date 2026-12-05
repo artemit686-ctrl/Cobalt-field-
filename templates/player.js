@@ -8,8 +8,8 @@ export const player = {
   children: [
     // ТЯЖЁЛЫЙ КОМПЛЕКТ ур.6 (CONFLICT ZONE): fps.js shows these when the level-6 vest / helmet is worn
     // a sand bomb suit, one Blender model per bone (art/armor6/build.py); offset re-seats each in its bone's frame
-    { id: "a6h", tags: ["a6h"], visible: false, visibleInFirstPerson: false, castShadow: true, visibleRange: { max: 60 }, attachment: { skin: true }, model: "/cdn/value.009b84b50002ecedc93d27b8e51337d5e22a46a6d6d3c61e6c97ed254e90f6b5.glb" }, // ур.6 helmet, refit on his head
-    { id: "a6-Spine2", tags: ["a6"], visible: false, visibleInFirstPerson: false, castShadow: true, visibleRange: { max: 60 }, attachment: { skin: true }, model: "/cdn/value.b6bee6db835f9caefc909900732846546fbaae21faf0e300df14f38e147f1423.glb" }, // ур.6 EOD suit, refit on the CZ fighter and skinned (creator 2026-12-01 «броня сидит криво»; art/armor6/fit6.py)
+    { id: "a6h", tags: ["a6h"], visible: false, visibleInFirstPerson: false, castShadow: true, visibleRange: { max: 60 }, attachment: { skin: true }, model: "/cdn/value.f82ce8ae970a284275ef368b1534035c2e78117898ae90e07348effa0bdd45ae.glb" }, // ур.6 helmet, refit on his head
+    { id: "a6-Spine2", tags: ["a6"], visible: false, visibleInFirstPerson: false, castShadow: true, visibleRange: { max: 60 }, attachment: { skin: true }, model: "/cdn/value.dfe08160e9f24ca452da9c1d64427a18e45fb6cb2e238779b37e2a4d7b108e94.glb" }, // ур.6 EOD suit, refit on the CZ fighter and skinned (creator 2026-12-01 «броня сидит криво»; art/armor6/fit6.py)
     // КОМПЛЕКТЫ ур.4 / ур.5 (creator 2026-12-01: «переделай полностью ... под нового персонажа», art/armor45/fit.py): sampled off the CONFLICT ZONE fighter's own mesh,
     // SKINNED to his rig (attachment skin): they bend with him, nothing of him pokes through. fps.js shows the worn level's piece
     { id: "a4h", tags: ["a4"], visible: false, visibleInFirstPerson: false, castShadow: true, visibleRange: { max: 60 }, attachment: { skin: true }, model: "/cdn/value.ae1a6d8dc69a05214160fc11ec8fc0cecf250e6201362b1cd6097509db7a5acb.glb" }, // ур.4 navy moto helmet, goggles, gas mask

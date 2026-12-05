@@ -5,8 +5,8 @@ OUT = "/workspace/art/roblox-cz/"
 M.update(jacket=mat("jacket", (74,78,58)), jacketD=mat("jacketD", (56,60,44)), pants=mat("pants", (48,50,46)), glove=mat("glove", (18,18,19), rough=0.6),
   skin=mat("skin", (176,132,102), rough=0.7), gogframe=mat("gogframe", (120,104,72), rough=0.6), amber=mat("amber", (200,120,30), rough=0.08, emit=(60,30,5), es=0.2),
   smoke=mat("smoke", (22,24,26), rough=0.05), navy=mat("navy", (32,38,62), rough=0.45), olive4=mat("olive4", (70,74,56)), oliveD=mat("oliveD", (48,52,38)),
-  green5=mat("green5", (58,74,48), rough=0.55), grey5=mat("grey5", (88,90,92), rough=0.6), greyD=mat("greyD", (52,54,56)), sand=mat("sand", (154,132,92), rough=0.75),
-  sandD=mat("sandD", (112,94,62), rough=0.8), visor=mat("visor", (40,62,44), rough=0.04, emit=(6,12,8), es=0.3), bagc=mat("bagc", (88,78,56)), bagD=mat("bagD", (62,54,40)),
+  green5=mat("green5", (58,74,48), rough=0.55), grey5=mat("grey5", (88,90,92), rough=0.6), greyD=mat("greyD", (52,54,56)), sand=mat("sand", (112,100,72), rough=0.78),
+  sandD=mat("sandD", (70,64,48), rough=0.82), visor=mat("visor", (40,62,44), rough=0.04, emit=(6,12,8), es=0.3), bagc=mat("bagc", (88,78,56)), bagD=mat("bagD", (62,54,40)),
   frame=mat("frame", (96,90,64)), roll=mat("roll", (60,72,50)))
 GROUPS = {}; CUR = ["body"]
 _finish = finish
@@ -104,25 +104,60 @@ cyl("a5b_roll", (0, TD + 0.13, 1.5), X, 0.075, 0.5, "roll", "Spine", 24, 0.02)
 for px in (-0.17, 0.17): cyl("a5b_rollstrap", (px, TD + 0.13, 1.5), X, 0.079, 0.025, "black", "Spine", 24)
 for sx in (-1, 1): box("a5b_strap", (sx*0.15 - 0.035, -TD - 0.02, 0.8), (sx*0.15 + 0.035, TD + 0.04, TORSO_TOP + 0.02), "black", "Spine", 0.008)
 # ================= ур.6 =================
+# ТЯЖЁЛЫЙ ШТУРМОВОЙ КОМПЛЕКТ (creator 2026-12-05 «переделай 6 уровня бронь, выглядит как скафандр астронавта»):
+# no full suit, no bubble: an Altyn-style angular helmet with a flat slit visor, a thick plate carrier with pouches,
+# neck guard, pauldrons, groin flap, thigh plates and shin guards strapped OVER the jacket and pants, which still show
 CUR[0] = "a6h"
-sphere("a6_dome", (0, 0.03, hz + 0.05), (0.235, 0.245, 0.215), "sand", "Head", keep=lambda c: c.z > -0.62 and not (c.y < -0.55 and -0.45 < c.z < 0.55 and abs(c.x) < 0.75), seg=32)
-sphere("a6_visor", (0, 0.03, hz + 0.05), (0.225, 0.238, 0.205), "visor", "Head", keep=lambda c: c.y < -0.5 and -0.5 < c.z < 0.6 and abs(c.x) < 0.8, seg=32)
-for ex in (-1, 1): cyl("a6_hinge", (ex * 0.232, 0.02, hz + 0.08), X, 0.045, 0.025, "sandD", "Head", 20, 0.008)
-cyl("a6_hcollar", (0, 0.02, hz - 0.15), Z, 0.22, 0.06, "sandD", "Head", 32, 0.015)
+sphere("a6_dome", (0, 0.01, hz + 0.06), (0.212, 0.222, 0.178), "sand", "Head", keep=lambda c: c.z > -0.12, seg=32)
+cyl("a6_rim", (0, 0.01, hz + 0.04), Z, 0.214, 0.035, "sandD", "Head", 32, 0.008)
+for ex in (-1, 1):
+    box("a6_ear", (min(ex*0.185, ex*0.228), -0.11, hz - 0.1), (max(ex*0.185, ex*0.228), 0.11, hz + 0.06), "sand", "Head", 0.02)
+    box("a6_earbolt", (min(ex*0.226, ex*0.236), -0.025, hz - 0.035), (max(ex*0.226, ex*0.236), 0.025, hz + 0.015), "metal", "Head", 0.004)
+    cyl("a6_hinge", (ex * 0.222, -0.13, hz + 0.05), X, 0.03, 0.03, "sandD", "Head", 16, 0.006)
+    box("a6_rail", (min(ex*0.2, ex*0.222), -0.06, hz + 0.08), (max(ex*0.2, ex*0.222), 0.13, hz + 0.11), "black", "Head", 0.005)
+box("a6_visor", (-0.172, -0.262, hz - 0.095), (0.172, -0.212, hz + 0.08), "sand", "Head", 0.022)
+box("a6_visorlip", (-0.176, -0.27, hz + 0.055), (0.176, -0.215, hz + 0.09), "sandD", "Head", 0.012)
+box("a6_slit", (-0.13, -0.268, hz + 0.005), (0.13, -0.258, hz + 0.042), "smoke", "Head", 0.006)
+box("a6_slitframe", (-0.138, -0.264, hz - 0.003), (0.138, -0.26, hz + 0.05), "black", "Head", 0.004)
+box("a6_mount", (-0.035, -0.235, hz + 0.1), (0.035, -0.2, hz + 0.16), "black", "Head", 0.006)
+box("a6_counter", (-0.07, 0.19, hz + 0.02), (0.07, 0.24, hz + 0.12), "sandD", "Head", 0.012)
+box("a6_strap", (-0.005, -0.21, hz + 0.17), (0.005, 0.22, hz + 0.24), "sandD", "Head", 0.003)
 CUR[0] = "a6"
-box("a6_torso", (-TW - 0.035, -TD - 0.06, LEG_TOP + 0.02), (TW + 0.035, TD + 0.045, TORSO_TOP + 0.02), "sand", spine, 0.05, seg=4)
-box("a6_chest", (-0.27, -TD - 0.11, 0.86), (0.27, -TD - 0.04, 1.2), "sand", spine, 0.04, seg=4)
-for zz in (0.9, 1.0, 1.1): box("a6_rib", (-0.272, -TD - 0.116, zz), (0.272, -TD - 0.104, zz + 0.012), "sandD", spine, 0.004)
-cyl("a6_collar", (0, 0, TORSO_TOP + 0.05), Z, 0.25, 0.12, "sand", "Spine", 32, 0.04)
-box("a6_groin", (-0.16, -TD - 0.06, 0.4), (0.16, -TD - 0.01, LEG_TOP + 0.06), "sandD", "Hips", 0.03)
+# plate carrier: front and back plates, thick, over the jacket
+box("a6_front", (-0.235, -TD - 0.085, 0.8), (0.235, -TD + 0.006, 1.22), "sand", spine, 0.03, seg=3)
+box("a6_back", (-0.235, TD - 0.006, 0.8), (0.235, TD + 0.075, 1.22), "sand", spine, 0.03, seg=3)
+box("a6_cumm", (-TW - 0.028, -TD - 0.03, 0.76), (TW + 0.028, TD + 0.03, 0.95), "sandD", spine, 0.02)
+for sx in (-1, 1):
+    box("a6_shstrap", (sx*0.15 - 0.055, -TD - 0.05, 1.18), (sx*0.15 + 0.055, TD + 0.045, TORSO_TOP + 0.035), "sandD", "Spine", 0.015)
+    box("a6_sidebuckle", (min(sx*(TW+0.02), sx*(TW+0.04)), -0.05, 0.82), (max(sx*(TW+0.02), sx*(TW+0.04)), 0.05, 0.9), "black", "Spine01", 0.005)
+    box("a6_radio", (min(sx*(TW+0.02), sx*(TW+0.085)), -0.07, 0.84), (max(sx*(TW+0.02), sx*(TW+0.085)), 0.06, 1.0), "sandD", "Spine01", 0.012) if sx < 0 else None
+# neck guard: an upright collar plate on the carrier
+box("a6_neck", (-0.16, -TD - 0.095, 1.2), (0.16, -TD - 0.02, TORSO_TOP + 0.075), "sand", "Spine", 0.025)
+box("a6_neckback", (-0.18, TD - 0.01, 1.2), (0.18, TD + 0.08, TORSO_TOP + 0.09), "sand", "Spine", 0.025)
+# front: three double mag pouches + admin panel + molle rows
+box("a6_admin", (-0.15, -TD - 0.115, 1.06), (0.15, -TD - 0.08, 1.18), "sandD", spine, 0.01)
+box("a6_patch", (-0.06, -TD - 0.12, 1.1), (0.06, -TD - 0.112, 1.15), "black", spine, 0.004)
+for px in (-0.15, 0.0, 0.15):
+    box("a6_mag", (px - 0.065, -TD - 0.165, 0.82), (px + 0.065, -TD - 0.08, 1.02), "sandD", "Spine01", 0.012)
+    box("a6_magflap", (px - 0.068, -TD - 0.172, 0.97), (px + 0.068, -TD - 0.078, 1.035), "sand", "Spine01", 0.008)
+    box("a6_magtab", (px - 0.015, -TD - 0.18, 0.95), (px + 0.015, -TD - 0.168, 1.0), "black", "Spine01", 0.003)
+for zz in (0.83, 0.88): box("a6_molle", (-0.24, -TD - 0.091, zz), (0.24, -TD - 0.083, zz + 0.018), "sandD", spine, 0.003)
+# groin flap
+box("a6_groin", (-0.13, -TD - 0.055, 0.46), (0.13, -TD - 0.012, 0.77), "sand", "Hips", 0.025)
+box("a6_groinedge", (-0.135, -TD - 0.06, 0.45), (0.135, -TD - 0.01, 0.49), "sandD", "Hips", 0.01)
 for s, sx in (("Left", 1), ("Right", -1)):
-    armbox(s+"_a6up", s, sx, X0 - 0.01, X1, 0.03, "sand", s+"Arm", 0.04, 4)
-    armbox(s+"_a6fo", s, sx, X1 + 0.01, X2, 0.025, "sand", s+"ForeArm", 0.035, 4)
-    armbox(s+"_a6pad", s, sx, X0 - 0.03, X0 + 0.16, 0.06, "sandD", s+"Arm", 0.05, 4)
+    # pauldrons: two stacked plates on the upper arm, the sleeve shows below
+    armbox(s+"_a6pad", s, sx, X0 - 0.03, X0 + 0.17, 0.05, "sand", s+"Arm", 0.04, 3)
+    armbox(s+"_a6pad2", s, sx, X0 + 0.12, X0 + 0.24, 0.03, "sandD", s+"Arm", 0.03, 3)
+    armbox(s+"_a6elb", s, sx, X1 - 0.03, X1 + 0.05, 0.022, "black", s+"ForeArm", 0.02, 3)
     xa, xb = (0.0, U) if sx > 0 else (-U, 0.0)
-    box(s+"_a6th", (xa - 0.03, -TD - 0.04, 0.34), (xb + 0.03, TD + 0.03, LEG_TOP + 0.02), "sand", s+"UpLeg", 0.04, seg=4)
-    box(s+"_a6sh", (xa - 0.025, -TD - 0.05, 0.12), (xb + 0.025, TD + 0.02, 0.33), "sand", s+"Leg", 0.035, seg=4)
-    box(s+"_a6kn", (xa + 0.03, -TD - 0.08, 0.28), (xb - 0.03, -TD - 0.03, 0.4), "sandD", s+"Leg", 0.03)
+    # thigh plate on the front, two straps round the leg
+    box(s+"_a6th", (xa + 0.02, -TD - 0.05, 0.38), (xb - 0.02, -TD + 0.004, LEG_TOP - 0.03), "sand", s+"UpLeg", 0.025)
+    for zz in (0.42, 0.53): box(s+"_a6thstrap", (xa - 0.004, -TD - 0.01, zz), (xb + 0.004, TD + 0.008, zz + 0.03), "black", s+"UpLeg", 0.006)
+    # knee cap + shin guard
+    box(s+"_a6kn", (xa + 0.035, -TD - 0.075, 0.26), (xb - 0.035, -TD - 0.0, 0.39), "sandD", s+"Leg", 0.03)
+    box(s+"_a6sh", (xa + 0.03, -TD - 0.045, 0.125), (xb - 0.03, -TD + 0.004, 0.27), "sand", s+"Leg", 0.02)
+    box(s+"_a6shstrap", (xa - 0.004, -TD - 0.008, 0.17), (xb + 0.004, TD + 0.008, 0.195), "black", s+"Leg", 0.005)
 # ================= raid pack ур.1–3, 6 =================
 CUR[0] = "bag"
 # БОЛЬШОЙ КАРКАСНЫЙ (creator 2026-12-05 «рюкзаки 6 уровня что-то маленькие»): frame pack over the head, rigid on Spine
