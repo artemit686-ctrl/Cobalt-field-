@@ -192,10 +192,6 @@ hub-sound:
   audio: null
   feetPosition: {x: 0, y: 2, z: 0}
   id: hub-sound
-hub-stencil:
-  feetPosition: {x: -4.2, y: 2.2, z: -3.78}
-  id: hub-stencil
-  vector: "<svg viewBox='0 0 200 90' width='3m'><text x='100' y='40' text-anchor='middle' font-family='display' font-size='34' font-weight='900' fill='#b89a5a' opacity='0.75'>УБЕЖИЩЕ</text><text x='100' y='75' text-anchor='middle' font-family='display' font-size='26' font-weight='900' fill='#b89a5a' opacity='0.6'>№ 7</text></svg>"
 hub-table:
   children: [{feetPosition: {x: -0.4, y: 0.8, z: 0}, material: {color: "#2a2d28", metalness: 0.5, roughness: 0.6}, primitive: {depth: 0.3, height: 0.25, kind: box, width: 0.45}}, {feetPosition: {x: 0.4, y: 0.8, z: 0.1}, material: {color: "#d8d0a8", roughness: 1}, primitive: {depth: 0.35, height: 0.02, kind: box, width: 0.5}}]
   feetPosition: {x: 3.4, y: 0, z: -0.6}
