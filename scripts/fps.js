@@ -2148,7 +2148,8 @@ export function update(ctx, dt) {
         const want = { a4h: hl === 4, a4v: al === 4, a4b: bl === 4, a5h: hl === 5, a5v: al === 5, a5b: bl === 5 };
         for (const k in want) { const o = ctx.getObject(ctx.self.id + "/" + k); if (o && o.visible !== want[k]) o.visible = want[k]; } } }
     { // ВИДЫ ур.4–6 (creator 2026-12-01): КОБРА / СТАЛЬНОЙ ФРОНТ swap the worn pieces' models; the ур.1–3 pack stays plain
-      const W = s.mr?.wearSkin ?? {}, key = JSON.stringify(W) + "|" + (bl === 6);
+      const KS = (s.raid?.kit ?? s.mr?.kit) ?? {}, W = {}; for (const g of ["armor", "helmet", "bag"]) if (KS.skin?.[g]) W[g + ":" + KS[g]] = KS.skin[g]; // КОБРА / СТАЛЬ: the worn thing itself (creator 2026-12-05 «отдельными»)
+      const key = JSON.stringify(W) + "|" + (bl === 6);
       if (m.skinK !== key) { m.skinK = key; // КОНТЕЙНЕР ВИДОВ: each slot wears the skin it won
         for (const [id, M] of Object.entries(GEAR_SKINS)) { const g = /h$/.test(id) ? "helmet" : /b$|^bag$/.test(id) ? "bag" : "armor", sk = W[g + ":" + (+(id.match(/^a(\d)/)?.[1] ?? 6))] ?? "base";
           const want = id === "bag" && !(bl === 6) ? M.base : (M[sk] ?? M.base); const o = ctx.getObject(ctx.self.id + "/" + id); if (o && o.model !== want) o.model = want; } } }
@@ -2358,7 +2359,7 @@ export function update(ctx, dt) {
   if (s.prone && !s.dead) { if (s.downed || s.flying) s.prone = false; else { const v = ctx.self.velocity; ctx.self.velocity = { x: v.x * 0.28, y: Math.min(v.y, 0), z: v.z * 0.28 }; if (s.sprint) s.sprint = false; } } // ЛЁЖА: a crawl, about 0.9 m/s (her pick), no jump
   if (!s.dead && !s.downed && s.raid?.kit && isRaid(ctx)) { // ВЕС: armour and a full pack slow him (royale.yml weight)
     const W = ROYALE.weight ?? {}, k = s.raid.kit, fill = Math.min(1, bagW(s.raid.bag) / Math.max(1, s.raid.slots ?? 1));
-    const SW = s.mr?.wearSkin ?? {}, sw = (g) => ROYALE.skinStats?.[SW[g + ":" + k[g]]]?.weight ?? 1; // ВИДЫ: кобра легче, стальной фронт тяжелее
+    const sw = (g) => ROYALE.skinStats?.[k.skin?.[g]]?.weight ?? 1; // ВИДЫ: кобра легче, стальной фронт тяжелее
     const mul = Math.max(W.min ?? 0.7, 1 - (k.armor ?? 0) * (W.armorPerLvl ?? 0) * sw("armor") - (k.helmet ?? 0) * (W.helmetPerLvl ?? 0) * sw("helmet") - fill * (W.bagFull ?? 0) * sw("bag") - [k.gun, k.gun2].filter(Boolean).reduce((a, w) => a + (W.gunPer ?? 0) * (ROYALE.gunStats?.[s.mr?.wearGun?.[w]]?.weight ?? 1), 0));
     const bl = s.holstered ? ROYALE.blades?.[s.mr?.blade] : null, mul2 = mul * (1 + (bl?.speed ?? 0)); // ГРОЗОВОЙ ВЕРШИТЕЛЬ: +5% в руках
     m.weightMul = mul2; if (Math.abs(mul2 - 1) > 0.001) { const mul = mul2; const v = ctx.self.velocity; ctx.self.velocity = { x: v.x * mul, y: v.y, z: v.z * mul }; } }

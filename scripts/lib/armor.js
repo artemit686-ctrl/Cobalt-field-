@@ -10,7 +10,7 @@ export function hurt(t, dmg, head, pierce = 0) {
   if (g && g.dur > 0) {
     // АКСЕССУАРЫ на бронежилете (creator 2026-12-01): стальная пластина adds to the share soaked, нейлоновый ремень slows the wear
     let plus = 0, slow = 0; if (!head) for (const v of st.raid?.kit?.acc ?? []) { const A = MR.acc?.items?.[v]; plus += A?.soak ?? 0; slow += A?.wear ?? 0; }
-    plus += MR.skinStats?.[st.mr?.wearSkin?.[(head ? "helmet:" : "armor:") + g.lvl]]?.soak ?? 0; // СТАЛЬНОЙ ФРОНТ: +защита
+    plus += MR.skinStats?.[st.raid?.kit?.skin?.[head ? "helmet" : "armor"]]?.soak ?? 0; // СТАЛЬНОЙ ФРОНТ: +защита
     const L = head ? MR.helmet : MR.armor, soak = Math.min(g.dur, d * Math.min(0.95, (L[g.lvl]?.soak ?? 0) + plus) * (1 - pierce * 0.5)); d -= soak;
     st[head ? "mrHelmet" : "mrArmor"] = { lvl: g.lvl, dur: Math.max(0, Math.round((g.dur - soak * (1 - Math.min(0.9, slow))) * 10) / 10) }; st.hp -= d; return d; }
   if (ar > 0 && (!head || st.helmet)) { const soak = Math.min(ar, dmg * 0.5 * (1 - pierce)); d = dmg - soak; st.armor = Math.max(0, Math.round(ar - soak)); }
