@@ -2063,7 +2063,7 @@ function poseOverlay(ctx) {
 }
 function bakedPoseOf(s, m) { return !s.poseMode && !s.prone && !s.holstered && !s.dead && m.holdPosed && !m.spRel ? BAKED_POSES[s.weapon]?.[m.spBase] ?? null : null; }
 function bakedOverlay(ctx) { // the creator's sent poses (data/baked-poses.js) over the stance clip in normal play
-  const s = ctx.self.state, m = g(ctx); // the stance's own notes (holdPosed, spBase, gripKey) live in session.fps: reading the bare session never saw them, so no pose ever applied (creator 2026-12-05 «всё впустую»)
+  const s = ctx.self.state, m = (ctx.self.session.fps ??= {}); // the stance's own notes (holdPosed, spBase, gripKey) live in session.fps: reading the bare session never saw them, so no pose ever applied (creator 2026-12-05 «всё впустую»)
   const P = bakedPoseOf(s, m);
   const B0 = ctx.self.bones ?? {};
   if (!P) { if (m.bakedBones) { const B = { ...B0 }; for (const k of m.bakedBones) { const { pitch, yaw, roll, x, y, z, ...rest } = B[k] ?? {}; B[k] = rest; } ctx.self.bones = B; m.bakedBones = null; m.gripKey = null; m.bakedGun = null; } return; }
