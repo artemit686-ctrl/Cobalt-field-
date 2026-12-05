@@ -1046,9 +1046,9 @@ const BACK_GUN = { feetPosition: { x: 0, y: -0.05, z: -0.24 }, rotation: { yaw: 
 // creator 2026-12-01 «оружие за спиной по бокам рюкзака, а когда рюкзака нет, то на спину»: the CZ fighter slings on Spine1 (below the aiming chest); with the pack the gun stands upright on the pack's right side, without it lies across the back (values measured on his body)
 const hl6 = (s, hub, raid) => (hub ? (s.mr?.kit?.helmet ?? 0) : raid ? (s.mrHelmet?.lvl ?? 0) : 0);
 const czBag = (ctx) => !!ctx.getObject(ctx.self.id + "/bag")?.visible;
-const backBone = (ctx) => (isCZ(ctx) ? "Spine1" : "Spine2");
-const backRot = (ctx) => (isCZ(ctx) ? (czBag(ctx) ? { yaw: 0, pitch: -60, roll: 0 } : { yaw: 0, pitch: 0, roll: 0 }) : bodyFor(ctx) === SPETSNAZ ? { yaw: 90, pitch: -40, roll: 0 } : BACK_GUN.rotation);
-const backPos = (ctx) => (isCZ(ctx) ? (czBag(ctx) ? { x: -0.35, y: -0.05, z: 0.14 } /* seen beside the vest, moved ~14 cm back onto the pack side */ : { x: 0, y: 0, z: 0 }) : bodyFor(ctx) === SPETSNAZ ? { x: 0, y: 0, z: -0.58 } : BACK_GUN.feetPosition); // creator 2026-11-30 «на спине тоже»: out over the backpack, muzzle above the shoulder (her pick, tried on the twin)
+const backBone = (ctx) => (isCZ(ctx) ? "Spine1" : "Spine"); // creator 2026-12-05 «положение оружия всё ище криво»: the blocky rig has no Spine2, so the sling hung off nothing and floated beside him; Spine is its upper chest
+const backRot = (ctx) => (isCZ(ctx) ? (czBag(ctx) ? { yaw: 0, pitch: -60, roll: 0 } : { yaw: 0, pitch: 0, roll: 0 }) : bodyFor(ctx) === SPETSNAZ ? { x: -0.464, y: -0.605, z: -0.041, w: 0.645 } /* measured on the blocky body: diagonal across the back, muzzle to the left hip */ : BACK_GUN.rotation);
+const backPos = (ctx) => (isCZ(ctx) ? (czBag(ctx) ? { x: -0.35, y: -0.05, z: 0.14 } /* seen beside the vest, moved ~14 cm back onto the pack side */ : { x: 0, y: 0, z: 0 }) : bodyFor(ctx) === SPETSNAZ ? { x: -0.131, y: 0.039, z: -0.323 } /* 27 cm behind the chest on Spine */ : BACK_GUN.feetPosition); // creator 2026-11-30 «на спине тоже»: out over the backpack, muzzle above the shoulder (her pick, tried on the twin)
 const ORDER = ["m4", "ak74", "val", "bizon", "svd", "mk14", "aps", "mp5", "saiga", "pm", "glock", "sniper", "pkm", "obrez", "ksvk"];
 const SCOPED = (w) => w === "sniper" || w === "ksvk"; // the guns that look through glass (КСВК: creator's new guns, 2026-11-29)
 const REST = { gx: 0, gy: 0, gz: 0, yaw: 0, pitch: 0, roll: 0, hx: 0, hy: 0, hz: 0, mx: 0, my: 0, mz: 0, mr: 0, mp: 0, mv: true };
@@ -2300,7 +2300,7 @@ export function update(ctx, dt) {
     const nx = s.dead || inLobby(ctx) || isHub(ctx) ? null : s.holstered ? s.weapon : list.length > 1 ? list[(list.indexOf(s.weapon) + 1) % list.length] : null;
     { const hg = ctx.getObject(ctx.self.id + "/gun"), want = !s.holstered && s.tpose !== true; if (hg && hg.visible !== want && !inLobby(ctx)) hg.visible = want; } // УБРАНО: the hands are empty
     const bk = nx && (s.holstered || nx !== s.weapon) && !PISTOL_TP[nx] && nx !== "aps" ? nx : null;
-    if (m.backW !== bk + "|" + GUN_FIT + "|" + czBag(ctx)) { m.backW = bk + "|" + GUN_FIT + "|" + czBag(ctx); const id = ctx.self.id + "/backgun", o = ctx.getObject(id);
+    if (m.backW !== bk + "|" + GUN_FIT + "|" + czBag(ctx) + "|b2") { m.backW = bk + "|" + GUN_FIT + "|" + czBag(ctx) + "|b2"; const id = ctx.self.id + "/backgun", o = ctx.getObject(id);
       const model = bk ? (bk === "sniper" ? SNIPER_TP : bk === "ak74" ? AK_TP : LONG_TP[bk] ?? M4_MODEL) : null;
       if (!bk) { if (o) o.visible = false; }
       else if (o) { o.model = model; o.visible = true; if (o.attachment?.bone !== backBone(ctx)) o.attachment = { bone: backBone(ctx) }; o.rotation = backRot(ctx); o.feetPosition = backPos(ctx); }
