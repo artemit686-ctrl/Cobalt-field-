@@ -858,10 +858,10 @@ mr-booth-drum:
 roblox-spetsnaz-preview:
   behavior: scripts/preview-idle.js
   castShadow: true
-  feetPosition: {x: 3.4, y: 0.02, z: -0.95}
+  feetPosition: {x: 2.756449723859244, y: 0.020000011363685444, z: -0.6504002133783933}
   id: roblox-spetsnaz-preview
-  model: {forward: "+z", id: /cdn/value.45cd0794d7ab02841370ff341077282c224f04f2b0650474cde448556ced2696.glb}
-  rotation: {lookAt: {x: 1.24, y: 0.02, z: -0.7}}
+  model: {forward: "+z", id: /cdn/value.d278b5bd14394ba4baec4357113defe97ef18faf3114fba21b0bcca3e6a00b00.glb}
+  rotation: {lookAt: {x: 0.19990034305233823, y: 0.020000011363685444, z: -1.1237449751491617}}
   tags: [preview]
 svc-door-sign:
   castShadow: false
