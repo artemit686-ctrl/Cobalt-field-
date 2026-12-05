@@ -2035,10 +2035,8 @@ function poseQrot(q, v) { const r = poseQmul(poseQmul(q, { x: v.x, y: v.y, z: v.
 function poseEuler(p, y, r) { const h = Math.PI / 360, X = { x: Math.sin(p * h), y: 0, z: 0, w: Math.cos(p * h) }, Y = { x: 0, y: Math.sin(y * h), z: 0, w: Math.cos(y * h) }, Z = { x: 0, y: 0, z: Math.sin(r * h), w: Math.cos(r * h) }; return poseQmul(poseQmul(Y, X), Z); }
 function poseOverlay(ctx) {
   const s = ctx.self.state, m = ctx.self.session;
-  if (!s.poseMode) { if (m.poseOn) { m.poseOn = false; if (m.poseClipOn) { m.poseClipOn = false; ctx.self.anim.pose = null; m.spBase = null; } m.poseKey = null; m.poseGunKey = null; m.gripKey = null; m.poseCam = null; ctx.view.camera = null; m.holdPosed = null; m.lookShown = null; } return; }
+  if (!s.poseMode) { if (m.poseOn) { m.poseOn = false; if (m.poseClipOn) { m.poseClipOn = false; ctx.self.anim.pose = null; m.spBase = null; } m.poseKey = null; m.poseGunKey = null; m.gripKey = null; m.holdPosed = null; m.lookShown = null; } return; }
   m.poseOn = true;
-  const cam = s.poseCam && POSE_CAM[s.poseCam] ? s.poseCam : null;
-  if (cam !== m.poseCam) { m.poseCam = cam; ctx.view.camera = cam ? { parent: ctx.self.id, eye: POSE_CAM[cam], aim: { x: 0, y: 1.15, z: 0 }, fov: 50 } : null; }
   { const A = ctx.self.anim, want = s.poseClip || null; // the picked clip plays alone on its own channel; the others rest at weight 0 until the mode ends
     if (want) { if (A.pose?.clip !== want) A.pose = { clip: want, loop: "loop", weight: 1, blendIn: 0.15 }; for (const k of Object.keys(A ?? {})) if (k !== "pose" && A[k] && (A[k].weight ?? 1) > 0) A[k] = { ...A[k], weight: 0 }; m.poseClipOn = true; }
     else if (m.poseClipOn) { m.poseClipOn = false; A.pose = null; m.spBase = null; m.holdPosed = null; } }
