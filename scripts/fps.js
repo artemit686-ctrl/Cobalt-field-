@@ -2015,6 +2015,10 @@ function lobbyPuddles(ctx, m) {
 export function update(ctx, dt) {
   const s = ctx.self.state, m = g(ctx), now = ctx.now(), P = ctx.place.state;
   if (!ctx.self.isLocal) return;
+  if (now >= (m.twinChk ?? 0)) { m.twinChk = now + 150; const tw = ctx.getObject("creator-twin"); // ДВОЙНИК (creator 2026-12-05): his own machine hands the mirror twin the gun he really holds
+    if (tw && tw.state?.owner === ctx.self.userId) { const gn = ctx.getObject(ctx.self.id + "/gun"), tg = ctx.getObject("creator-twin/gun");
+      if (tg) { const gk = gn ? JSON.stringify([gn.model, gn.attachment, gn.feetPosition, gn.rotation, gn.visible]) : "none";
+        if (m.twinGun !== gk) { m.twinGun = gk; if (!gn) tg.visible = false; else { tg.model = gn.model; tg.attachment = gn.attachment; tg.feetPosition = gn.feetPosition; tg.rotation = gn.rotation; tg.visible = gn.visible !== false; } } } } }
   if (m.recP || m.recY || m.climb || m.climbX) { const R = s.rk ?? [0, 0, 0, 0]; s.rk = [R[0] + (m.recP || 0), R[1] + (m.recY || 0), R[2] + (m.climb || 0), R[3] + (m.climbX || 0)]; m.recP = m.recY = m.climb = m.climbX = 0; } // recoil to the camera: running sums on the body's state (the camera can't read this body's session)
   if (s.summon) { // АДМИН: the creator pulled this player to them
     const sm = s.summon; s.summon = null;
