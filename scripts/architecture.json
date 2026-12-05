@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
-  "basedOnSpecVersion": 2253,
-  "updatedAt": "2026-12-05T08:08:55.446Z",
-  "summary": "Cobalt Field is a multiplayer team shooter built around the shared Cobalt metro, shared combat maps and solo bot counterparts, plus party-instance CONFLICT ZONE raids. scripts/fps.js coordinates combat, travel and player interactions; referee.js/bots.js run standard matches, royale.js owns raid inventory, and ui.js presents the localized HUD and administration tools. The default player, bots and lobby showcase now use the blocky R6 spetsnaz; special player bodies are selected by scripts/lib/body.js.",
+  "basedOnSpecVersion": 2266,
+  "updatedAt": "2026-12-05T08:41:38.370Z",
+  "summary": "Cobalt Field is a multiplayer team shooter built around the shared Cobalt metro, shared combat maps and solo bot counterparts, plus party-instance CONFLICT ZONE raids. scripts/fps.js coordinates combat, travel and player interactions; referee.js/bots.js run standard matches, royale.js owns raid inventory, and ui.js presents the localized HUD and administration tools. scripts/lib/body.js selects the current blocky R6 player models, while CONFLICT ZONE wearables are fitted to that rig and switched by raid armor/skin state.",
   "scriptPaths": [],
   "places": [
-    "places/lobby/ (Кобальтовая) - shared, weapon-free metro; platforms, trains, boards, benches and booths span cells/*; duty-room gates gate-new-planet and gate-rp-city link to @tenebris_1/game-4 and @tenebris_1/game-6 respectively; x0z0 also contains the blocky spetsnaz showcase and studio lights.",
+    "places/lobby/ (Кобальтовая) - shared, weapon-free metro; platforms, trains, boards, benches and booths span cells/*; duty-room gates gate-new-planet and gate-rp-city link to @tenebris_1/game-4 and @tenebris_1/game-6; x0z0 contains the central station scene (the former preview model/lights are removed).",
     "places/main/ + places/main-solo/ (КОМПАУНД), places/depo/ + places/depo-solo/ (ДЕПО), places/port/ + places/port-solo/ (ПОРТ) - shared combat maps with solo bot counterparts; terrain and scenes span each cells/*.",
     "places/village/ + places/village-solo/ (ДЕРЕВНЯ), places/mirage/ + places/mirage-solo/ (МИРАЖ), places/train/ + places/train-solo/ (ПОЕЗД) - shared combat maps with solo bot counterparts; scenes span each cells/*.",
     "places/ev-roulette/, places/ev-pistol/, places/ev-onehp/, places/ev-grenade/, places/ev-koth/ - independent hidden mini-event arenas themed on compound, depot, mirage, village and port; each has cells/* and a match sim.",
@@ -16,33 +16,33 @@
   ],
   "roots": [
     "world.config.yaml - lobby default entry, player/camera templates, UI theme, actions/axes and touch controls; controls.active is scripts/controls.js.",
-    "templates/player.js#player - player script entry runs locomotion, player input, fps combat and footsteps; declares default blocky spetsnaz model and weapon/gear children.",
+    "templates/player.js#player - player script entry runs locomotion, player input, fps combat and footsteps; declares the blocky spetsnaz default plus hidden skinned child objects for CONFLICT ZONE level-4/5/6 armor, helmets, glasses and backpack.",
     "templates/camera.js#camera - scripts/camera.js entry; frames player.state.tpv in right-shoulder gameplay view with hub/scope-specific framing.",
     "places/<map>/config.yaml + cells/* - terrain/material/spawn/atmosphere and placed scenes; place sims connect match and raid logic.",
     "scripts/fps.js - player event/update entry for combat, weapons, travel, progression, interactions, admin actions and companion ticks.",
     "scripts/ui.js + scripts/lib/royale-ui.js + ui/nametag.js - HUD, metro/raid/admin/medal presentation, language selection, responsive layout and overhead tags; ui.js skins buttons and panels.",
     "scripts/gen/heli.js, pet.js, chaes.js, airdrop.js, blade.js and scorpion.js - procedural extraction, companion, raid, blade and boss geometry; scripts/flicker.js drives lobby lamps.",
-    "places/lobby/cells/x0z0.scene - places the blocky spetsnaz display model and three tagged studio lights; the model runs scripts/preview-idle.js."
+    "scripts/lib/body.js - runtime body selector; art/roblox-cz/build.py, head.py and render.py generate/render the blocky raid fighter and its gear from source geometry."
   ],
   "shared": [
     "scripts/lib/data/maps.yml, modes.yml, mini.yml, shop.yml and combat.yml - map/mode selection, creator-launched mini-event definitions, standard shop/economy and weapon/bot tuning.",
     "scripts/lib/data/royale.yml, airdrops.yml and data/zones/*.yml - CONFLICT ZONE market, loot/artifact catalog, durability, raid/boss tuning, blades, events and raid coordinates.",
+    "scripts/lib/data/skins.js - GEAR_SKINS maps each level-4/5/6 helmet, armor, backpack and raid bag to base/Cobra/Steel models; fps.js applies the selected wear skin.",
     "scripts/lib/weekend.js - weekend/countdown and luck helpers reused by royale.js, royale-ui.js and ui.js.",
     "scripts/lib/data/mega-shots.yml + art/mega/build.py - Cobra/Steel weapon preview lookup and art generator; previews cover configured guns in both variants.",
     "scripts/lib/data/cz-icons.yml - painted icon URLs keyed by accessory, supplies, items and pets; consumed by royale-ui.js and ui.js.",
-    "scripts/lib/data/preload.yml + preload-places.yml - lobby load-menu and per-place destination assets; ui.js/fps.js warm assets before travel, including the blocky spetsnaz model.",
-    "scripts/lib/match.js + scripts/db.js - shared map/mode/spawn-seat helpers for fps.js, bots.js, referee.js and train-sim.js; DB persists bans/admins/admin_log/kills, tbans/admin_notes and per-visit device records.",
-    "scripts/lib/i18n.js + scripts/lib/i18n/<lang>.js + art/i18n_build.py - language names/lookup and lazy-loaded translation dictionaries; builder assembles dictionaries from chunked translation output."
+    "scripts/lib/data/preload.yml + preload-places.yml - lobby load-menu and per-place destination assets; ui.js/fps.js warm assets before travel, including current blocky raid body and armor models.",
+    "scripts/lib/match.js + scripts/db.js and scripts/lib/i18n.js + scripts/lib/i18n/<lang>.js - shared match/spawn-seat and persistence helpers; language names, lookup and lazy-loaded dictionaries. art/i18n_build.py assembles translation dictionaries."
   ],
   "notableExports": [
     "scripts/fps.js - exports ears, kissDone, npcReply, onSpawn, onInput, update, ANN, onAnnSent, onAnnHist, annRetry.",
     "scripts/bots.js - exports decided, update; scripts/player.js - exports onInput, update; scripts/referee.js - exports cadence, tick.",
     "scripts/ui.js - exports padDown, padUp, padGrab, padMove, padDrop, padSet, winGrab, winMove, winDrop, spinDown, spinMove, spinUp.",
-    "scripts/gate.js - exports onTriggerEnter, onCross; scripts/preview-idle.js - exports onSpawn.",
+    "scripts/gate.js - exports onTriggerEnter, onCross; scripts/preview-idle.js - exports onSpawn (no longer placed by the lobby display scene).",
     "scripts/lib/royale.js - exports ZONES, zoneOk, zoneOf, ROYALE, RAID_PLACE, HUB_PLACE, isHub, isRaid, gearName, priceOf, mrState, mrInput, adminGive, ADMIN_LOOT.",
     "scripts/lib/royale-ui.js - exports ART, mrSplash, mrBooth, mrScreenFx, mrRaidHud, mrHub, mrFindBanner, mrLegendBanner, kitValue; scripts/lib/weekend.js - exports weekend, luck, span.",
     "scripts/lib/medals.js - exports CAP, RARITY, CATS, MEDALS, MEDAL, medalBonus, perkText, medalImg; scripts/lib/i18n.js - exports LANGS, LANG_NAME, trText, trHtml, warm.",
-    "scripts/lib/launch.js - exports LAUNCH, launchLeft, modesLocked, hms; scripts/lib/body.js - exports SPETSNAZ, SPETSNAZ_OLD, HEAVY, bodyFor, CZ, isCZ, playerBody; scripts/scorpion.js exports onSpawn/update."
+    "scripts/lib/launch.js - exports LAUNCH, launchLeft, modesLocked, hms; scripts/lib/body.js - exports SPETSNAZ, SPETSNAZ_OLD, HEAVY, HEAVY_OLD, bodyFor, CZ, CZ_OLD, isCZ, playerBody; scripts/scorpion.js exports onSpawn/update."
   ],
   "ownership": [
     "scripts/fps.js - player combat/weapons/ammo, movement/actions, travel/progression, downed/revive, radiation, language selection and player-scoped admin powers/status; mini-event invite acceptance and player effects/routing.",
@@ -50,7 +50,7 @@
     "scripts/lib/medals.js - generated catalog, rarity/categories, icon metadata and perk interpretation; fps.js/ui.js drive player medal collection and worn state.",
     "scripts/db.js + scripts/fps.js - persistent bans/admins, admin_log, kills, temporary bans/admin notes and visits; fps.js logs one visit per session and exposes the visit query only to the creator.",
     "scripts/lib/blowout.js - place.state.blow schedule/phase and lightning hit positions; royale.js rolls contents of spawned post-blowout anomaly loot.",
-    "scripts/lib/body.js - canonical avatar selection: bots use blocky R6 SPETSNAZ; playerBody handles adminHeavy override, CZ outfit, creator HEAVY outside CZ and the default blocky SPETSNAZ.",
+    "scripts/lib/body.js - canonical avatar selection: bots use blocky R6 SPETSNAZ; playerBody selects CZ for raid/hub, creator HEAVY for creator/adminHeavy override, otherwise SPETSNAZ. The lobby showcase dummy was removed from its scene.",
     "scripts/referee.js - place.state match/round phase, teams, bot seats, bomb, feed and match flow; mini arena tickets/hill score and one-round closure.",
     "scripts/bots.js - bot tactical memory/decisions and nearby raid raider pursuit of place.state.rally; scripts/camera.js + humanoid-locomotion.js own camera/body pose; scripts/admin-npc.js owns spawned target HP/AI and vanish lifecycle."
   ],
@@ -62,11 +62,11 @@
     "Lobby booth proximity → fps.js sets player.state.nearMR; UI renders mrBooth and sends hub op → fps.js mrInput → royale.js crosses party to royale-hub.",
     "royale-hub UI actions → fps.js onInput → royale.js: market, loadout, squad, zone, contract claim, gold event and blade selection mutate player.state.mr/UI state; royale-ui.js kitValue prices selected inventory.",
     "mr.wearGun → fps.js: selected gun variant dresses raid first-/third-person weapon; ROYALE.gunStats alters raid stats and carried-gun weight; outside raids variants do not alter weapon stats.",
+    "Raid/hub armor and helmet kit state + player.state.mr.wearSkin → fps.js update toggles templates/player.js wearable children and selects base/Cobra/Steel models from scripts/lib/data/skins.js; eye glasses show when no level-4–6 helmet covers them.",
     "Fresh entrant in an empty raid copy → royale.js resets loot, plans airdrop and may spawn scripts/gen/scorpion.js with scripts/scorpion.js behavior; boss state feeds royale-ui event/health display.",
     "ЧАЭС sim tick → scripts/lib/blowout.js schedules place.state.blow, hit points, siren/voice/lightning/all-clear; scripts/ui.js calls royale-ui.js mrScreenFx for radiation/ВЫБРОС tints separately from movable raid HUD.",
-    "Admin UI scripts/ui.js → fps.js adminInput: creator/admin commands write player/place/world state; fps.js dispatches adminCmd to target update and adminRound/adminEv to referee.js, while royale.js consumes raid directives and admin market actions.",
-    "scripts/ui.js miniAdmin → fps.js creator-only action writes world.state.miniEv; miniInvite pick → fps.js routes accepting players to ev-*; miniTick applies its rule/returns players, and referee.js runs the one-round match.",
-    "places/lobby/cells/x0z0.scene places roblox-spetsnaz-preview using the shared blocky R6 SPETSNAZ asset → scripts/preview-idle.js onSpawn animates the showcase independently of the fighter animation library."
+    "Admin UI scripts/ui.js → fps.js adminInput: creator/admin commands write player/place/world state; fps.js dispatches adminCmd to target update and adminRound/adminEv to referee.js, while royale.js consumes raid directives.",
+    "scripts/ui.js miniAdmin → fps.js creator-only action writes world.state.miniEv; miniInvite pick → fps.js routes accepting players to ev-*; miniTick applies its rule/returns players, and referee.js runs the one-round match."
   ],
   "behaviorFamilies": [
     "scripts/lib/anims.js + scripts/humanoid-locomotion.js - authored idle, directional walk/run, sprint, crouch-walk, turn-step and prone/crawl clips; locomotion selects by speed, direction, pose, turn and model hip offset.",
@@ -74,21 +74,22 @@
     "scripts/camera.js + scripts/fps.js - player.state.tpv selects right-shoulder framing outside royale-hub across lobby and arenas, and in raids once s.raid.at; hub fixed, scoped ADS/death suppress tpv; film mode drives chase camera.",
     "scripts/fps.js - Basic Shooter Pack/SP2 combat plus Pack 3 clips drive fighter stance; CZ aim distributes look pitch through spine/neck with crouch/prone, hurt and fire overlays.",
     "scripts/fps.js + scripts/bots.js - Pack 3 prone crawl/reload and pistol idle/run/back/strafe/jump; pistol crouch overlays use pistol arms and pistol shots skip rifle fire clip; rifles use hold.js HANDS reach to selected foregrip.",
-    "scripts/fps.js + scripts/lib/hold.js - weapon-id family maps standard and CONFLICT ZONE guns to first-person rigs, third-person placements and skins; MK14 uses SVD frame/pose; hold.js supplies per-gun TPV, blade stance and gun-specific hands.",
-    "scripts/fps.js miniTick + scripts/referee.js - five ev-* maps share the hidden mini mode but vary by mini.yml key: random gun per life, pistol restriction, one HP, grenade-only, or hill control.",
-    "scripts/preview-idle.js - one lobby showcase dummy uses a small, hand-authored chest rise and glance aside rather than a shared/library animation clip."
+    "scripts/fps.js + scripts/lib/hold.js - weapon-id family maps standard and CONFLICT ZONE guns to first-person rigs, third-person placements and skins; MK14 uses SVD frame/pose; hold.js supplies per-gun TPV, blade stance and gun-specific hand poses.",
+    "scripts/fps.js + templates/player.js + scripts/lib/data/skins.js - CONFLICT ZONE blocky R6 body and level-4/5/6 skinned wearables; armor/helmet levels toggle the matching pieces, bags vary by kit, and each gear slot varies by base/Cobra/Steel model.",
+    "scripts/fps.js miniTick + scripts/referee.js - five ev-* maps share the hidden mini mode but vary by mini.yml key: random gun per life, pistol restriction, one HP, grenade-only, or hill control."
   ],
   "probableOrphans": [
     "scripts/twin-demo.js - no template, place config, sim or placed entity reference found; demo callbacks are not connected in the tree.",
-    "scripts/gen/rifle.js - procedural third-person rifle geometry has no active caller; player/bot children use authored weapon models."
+    "scripts/gen/rifle.js - procedural third-person rifle geometry has no active caller; player/bot children use authored weapon models.",
+    "scripts/preview-idle.js - lobby showcase actor and lights were removed from places/lobby/cells/x0z0.scene; no active placed caller remains."
   ],
   "migrationNotes": [
-    "scripts/lib/body.js is the canonical body selector: SPETSNAZ is now the R6 blocky model at /cdn/value.1a64f1d093c32aacd90556f6d29a17d0e92992559965b460fb92e3647c8d37fe.glb with forward +z; player template, bot/player body selection, preview and destination preload entries use that asset. playerBody still prioritizes timed adminHeavy, then CZ, then creator HEAVY outside CZ, otherwise SPETSNAZ.",
+    "scripts/lib/body.js is the canonical body selector: SPETSNAZ is the R6 blocky model at /cdn/value.1a64f1d093c32aacd90556f6d29a17d0e92992559965b460fb92e3647c8d37fe.glb; HEAVY is the blocky stormtrooper and CZ is the blocky raid fighter at /cdn/value.d26942116cc735a76898f3c3a9bf168e43ac1928a9aa7871b983d5a25c6c3450.glb. These assets face +z; old model constants remain as references, not current selections.",
     "CONFLICT ZONE identifiers must agree across maps.yml id, Royale ZONES key/map, and zones/<zone>.yml place; ЧАЭС mpOnly requires 2+ live players and noBots suppresses raid bot seats, except admin solo testing; blowout timing is seconds.",
     "Mini event keys must agree across maps.yml, mini.yml and their places/ev-*/ ids; map/mode entries are hidden from ordinary route lists, mini mode uses one-round referee flow and creator-launches through world.state.miniEv.",
     "Raid inventory mr.acc is distinct from mounted mr.kit.acc; stacked accessories sum capacity/armor bonuses and carried accessories return to stash on exit; radImmune suppresses radiation damage; bagBoost floors raid slots on raid entry.",
-    "Admin authority is creator userId pa_9de45b835f50d39793df38dc9b01b2e4 or SQL-backed admins.user_id; only creator grants/revokes, bans cannot target creator/admin, and medal grants/removals are creator-only. Visit-history reads are separately creator-gated.",
+    "Armor child ids (a4h/a4v/a4b, a5h/a5v/a5b, a6h/a6-Spine2, bag, czgog) are fps.js visibility/model-switch keys; attachment skin and models in templates/player.js must fit the selected blocky CZ rig. GEAR_SKINS slot names and Cobra/Steel variants must stay aligned with those ids.",
     "Lobby portals use each placed gate's state.link as the crossing destination; scripts/gate.js crosses only player ids, and onCross sound is separate from the scripted engine/portal-starfield material view link."
   ],
-  "basedOnManifest": "0403ded50f97195b9a9f795cbd059536532aaffda3f648bcb66fd10f1cc29a75"
+  "basedOnManifest": "53d3d42be054e8951dfd2c2abc6cab6ce673676a4ef33f2037e05982737d9cc9"
 }
