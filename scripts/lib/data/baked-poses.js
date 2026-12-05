@@ -34,6 +34,13 @@ export const BAKED_POSES = {
     proneReload: {
       Gun: { x: 0, y: -15, z: -15, pitch: -10, yaw: 0, roll: 60 },
     },
+    // creator 2026-12-05 23:34, sent on pack3 rifle-idle: the calm rifle stand (the CONFLICT ZONE bunker's rest)
+    rest: {
+      Gun: { x: 0, y: 0, z: 0, pitch: -30, yaw: 15, roll: 0 },
+      LeftArm: { pitch: 40, roll: 20 },
+      RightArm: { pitch: 40, roll: -20 },
+      RightUpLeg: { pitch: -20 },
+    },
   },
 };
 // creator 2026-12-05 «лучше с М4 на все штурмовые винтовки поставь, снайперки, и пистолеты оставь»
