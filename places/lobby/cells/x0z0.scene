@@ -855,13 +855,28 @@ mr-booth-drum:
   material: {color: "#3d4a2e", metalness: 0.4, roughness: 0.8}
   physics: {body: static, collider: cylinder}
   primitive: {height: 0.9, kind: cylinder, radiusBottom: 0.3, radiusTop: 0.3}
+preview-fill:
+  feetPosition: {x: 1.4, y: 1.4, z: -0.8}
+  id: preview-fill
+  light: {color: "#cfe0ff", distance: 4, intensity: 1.5, kind: point}
+  tags: [preview]
+preview-key:
+  feetPosition: {x: 1.6, y: 3, z: -2.6}
+  id: preview-key
+  light: {aim: {x: 2.6, y: 0.9, z: -1.9}, angle: 35, color: "#fff4e6", distance: 8, intensity: 6, kind: spot, penumbra: 0.6}
+  tags: [preview]
+preview-rim:
+  feetPosition: {x: 3.8, y: 2.6, z: -1.6}
+  id: preview-rim
+  light: {aim: {x: 2.6, y: 1.2, z: -1.9}, angle: 40, color: "#ffffff", distance: 6, intensity: 4, kind: spot, penumbra: 0.7}
+  tags: [preview]
 roblox-spetsnaz-preview:
   behavior: scripts/preview-idle.js
   castShadow: true
-  feetPosition: {x: 2.756449723859244, y: 0.020000011363685444, z: -0.6504002133783933}
+  feetPosition: {x: 2.6, y: 0.02, z: -1.9}
   id: roblox-spetsnaz-preview
   model: {forward: "+z", id: /cdn/value.d278b5bd14394ba4baec4357113defe97ef18faf3114fba21b0bcca3e6a00b00.glb}
-  rotation: {lookAt: {x: 0.19990034305233823, y: 0.020000011363685444, z: -1.1237449751491617}}
+  rotation: {lookAt: {x: 0.24, y: 0.02, z: -2.53}}
   tags: [preview]
 svc-door-sign:
   castShadow: false
