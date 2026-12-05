@@ -302,7 +302,7 @@ export function mrHub(s, team = [], metro = []) {
   if (kitBox) { const S = mr.sup ?? {};
     h += `<div style="grid-column:1/3;display:flex;gap:8px;align-items:center;font-size:12px;font-weight:800;padding:3px 2px">${S.ammo ? `<span>МАГ ${S.ammo}</span>` : `<span style="color:#e0503a">БЕЗ ПАТРОНОВ</span>`}<span style="color:${S.meds ? INK : DIM}">АПТ ${S.meds ?? 0}</span><span style="color:${S.he ? INK : DIM}">ГРАН ${S.he ?? 0}</span><span style="flex:1"></span><span style="font-size:9px;color:${DIM};font-weight:400">✕ на склад</span></div>`; }
   h += kitBox ? `</div></div><div style="flex:1"></div>` : `<div style="flex:1"></div>`;
-  // КУДА ИДЁМ (creator 2026-12-01): the plate over НАЧАТЬ; a tap opens the zones, the mode and автоподбор
+  // ВЫБОР КАРТЫ (creator 2026-12-01): the plate over НАЧАТЬ; a tap opens the zones, the mode and автоподбор
   { const zk = ZONES[s.mrZone]?.open && (!ZONES[s.mrZone].mpOnly || team.length > 1) ? s.mrZone : "blockade", Z = ZONES[zk]; // an mpOnly zone (ЧАЭС) alone: the plate shows where НАЧАТЬ really goes, as royale.js zoneOk does
     h += `<div ${act({ op: "zones" })} style="cursor:pointer;background:#0d0c0ad0;border:1px solid ${ACC};border-radius:3px;overflow:hidden"><div style="position:relative;height:min(64px,10vh);background:url(${ART.maps[ZART[zk]]}) center/cover"><div style="position:absolute;right:5px;top:4px;background:#000b;border:1px solid ${ACC};color:${ACC};font-size:10px;font-weight:900;letter-spacing:1px;padding:2px 6px;border-radius:2px">СМЕНИТЬ ▾</div></div><div style="padding:5px 8px;font-size:12px;font-weight:900;letter-spacing:1px">${Z.name}<div style="font-size:10px;font-weight:400;color:${DIM}">${ZONES[s.mrZone]?.mpOnly && zk !== s.mrZone ? `<span style="color:#f0b8a8">${ZONES[s.mrZone].name}: только группой, нужен второй боец</span><br>` : ""}${Z.mpOnly ? "МУЛЬТИПЛЕЕР" : "ОДИНОЧНЫЙ"}, автоподбор ${s.mrAuto ? "вкл" : "выкл"}. рейдов ${mr.raids ?? 0}, вышел ${mr.outs ?? 0}</div></div></div>`; }
   if (s.mrSearch) { const el = Math.max(0, Math.floor((_now - s.mrSearch) / 1000)); h += btn(act({ op: "cancel" }), `ИЩУ РЕЙД 0:${String(el).padStart(2, "0")}${s.mrPeers ? `, НАШЛОСЬ ${s.mrPeers}` : ""}`, "", `background:#1a1712;color:${ACC};border:1px solid ${ACC};padding:min(10px,2vh) 0 min(4px,1vh);font-size:min(18px,3.4vh);letter-spacing:3px;border-radius:3px;box-shadow:0 0 22px #e8a23a33;text-shadow:none`) + `<div style="text-align:center;font-size:min(10px,1.8vh);letter-spacing:2px;color:${DIM};margin-top:3px">СОБИРАЮ ГРУППУ. ЖМИ, ЧТОБЫ ОТМЕНИТЬ</div>`; }
@@ -374,7 +374,7 @@ function goldView(s, mr) {
   return h;
 }
 const ctx_new = (s) => !(s.mr?.collSeen >= (s.mrNewTrophy?.at ?? 0));
-// КУДА ИДЁМ: zones, solo / multiplayer, автоподбор (creator 2026-12-01)
+// ВЫБОР КАРТЫ: zones, solo / multiplayer, автоподбор (creator 2026-12-01)
 function zonesView(s, solo = true) {
   const sel = ZONES[s.mrZone]?.open ? s.mrZone : "blockade";
   let h = `<div data-interactive style="pointer-events:auto;position:fixed;inset:0;z-index:25;background:#000b;display:flex;align-items:center;justify-content:center"><div style="width:min(720px,92vw);max-height:90vh;overflow:auto;background:${BG};border:2px solid ${ACC};border-radius:4px;padding:10px">
