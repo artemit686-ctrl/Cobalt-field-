@@ -182,3 +182,21 @@ def finish_gun(gid, outdir, info, center, span, close=None):
     print("TRIS", gid, tb, tm, "BODY", bounds(b), "MAG", bounds(m), flush=True)
     if os.environ.get("PROOF"): proof(f"/tmp/{gid}_proof", center, span, close)
     return info
+def strip(path, t):
+    """a 2D polyline thickened to t: a closed polygon (for guards, struts, springs)"""
+    P = [Vector((p[0], p[1])) for p in path]; L, Rt = [], []
+    for i, p in enumerate(P):
+        a = P[max(i - 1, 0)]; b = P[min(i + 1, len(P) - 1)]; d = (b - a).normalized(); n = Vector((-d.y, d.x)) * (t / 2)
+        L.append((p + n)[:]); Rt.append((p - n)[:])
+    return L + Rt[::-1]
+def sweep(name, path, r, m, sides=6, bev=0.0):
+    """a round wire along a 3D path (springs, belts, helix ribs)"""
+    P = [Vector(p) for p in path]; bm = bmesh.new(); rings = []
+    for i, p in enumerate(P):
+        a = P[max(i - 1, 0)]; b = P[min(i + 1, len(P) - 1)]; d = (b - a).normalized()
+        u = d.cross(Vector((0, 0, 1)) if abs(d.z) < 0.9 else Vector((1, 0, 0))).normalized(); v = d.cross(u)
+        rings.append([bm.verts.new(p + (u * math.cos(k * 2 * math.pi / sides) + v * math.sin(k * 2 * math.pi / sides)) * r) for k in range(sides)])
+    for A, B in zip(rings, rings[1:]):
+        for k in range(sides): bm.faces.new((A[k], A[(k + 1) % sides], B[(k + 1) % sides], B[k]))
+    bm.faces.new(rings[0][::-1]); bm.faces.new(rings[-1])
+    return _fin(_mk(name, bm, None), m, bev, 1)
