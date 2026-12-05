@@ -146,3 +146,10 @@ export function longReach(id, w) {
   return { RightHand: { reach: { to: { object: to, offset: { x: 0, y: g.R.y, z: g.R.z }, rotation: HAND_Q.R } } },
            LeftHand: { reach: { to: { object: to, offset: { x: -0.02, y: g.L.y, z: lz }, rotation: HAND_Q.L } } } };
 }
+// ПИСТОЛЕТ ДВУМЯ РУКАМИ (2026-12-05 diagnosis): the pack's pistol clip holds it one-handed far off the right shoulder, the left hand
+// 0.8 m away. The right fist is brought in front of the chest with the turn that lays the barrel straight ahead; the left hand cups the grip.
+const QP_INV = { x: -0.603, y: -0.373, z: 0.134, w: 0.692 }; // the inverse of the pistol's turn in the fist (Q_PISTOL)
+export function pistolReach(id, crouch) {
+  return { RightHand: { reach: { to: { object: id, offset: { x: 0.12, y: crouch ? 0.66 : 1.06, z: -0.3 }, rotation: QP_INV } } },
+           LeftHand: { reach: { to: { object: id + "/gun", offset: { x: -0.045, y: -0.03, z: 0.01 } } } } };
+}
