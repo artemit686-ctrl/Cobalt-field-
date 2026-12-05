@@ -106,7 +106,7 @@ export function showWeapon(ctx, bodyId, weapon, skin) {
 // every gun rides the right fist of the blocky body, its pistol grip in the fist, the barrel laid along the line the rifle clip puts
 // between the two hands. Measured on the blocky spetsnaz in the pack's aiming idle (rifles) and pistol idle (pistols): RightHand's frame
 const FIST = { x: -0.03, y: 0.05, z: 0.01 }; // the fist's centre in the wrist joint's frame
-const Q_RIFLE = { x: 0.626, y: 0.469, z: 0.012, w: 0.623 }, Q_PISTOL = { x: 0.603, y: 0.373, z: -0.134, w: 0.692 };
+const Q_RIFLE = { x: 0.4642, y: -0.1267, z: -0.4153, w: 0.772 } /* rigid arms 2026-12-05: the straight-armed clip turned the barrel 90° to his left; turned back to straight ahead (measured on the range) */, Q_PISTOL = { x: 0.603, y: 0.373, z: -0.134, w: 0.692 };
 const GRIP_FIX = { x: 0, y: 0.04, z: -0.04 }; // HANDS.R sat on the trigger guard's tail; the visible pistol grip is 4 cm up and ahead (looked on the M4)
 const HAND_PISTOLS = new Set(["pm", "glock", "aps"]);
 const qrot = (q, v) => { const { x, y, z, w } = q, ix = w * v.x + y * v.z - z * v.y, iy = w * v.y + z * v.x - x * v.z, iz = w * v.z + x * v.y - y * v.x, iw = -x * v.x - y * v.y - z * v.z; return { x: ix * w + iw * -x + iy * -z - iz * -y, y: iy * w + iw * -y + iz * -x - ix * -z, z: iz * w + iw * -z + ix * -y - iy * -x }; };
