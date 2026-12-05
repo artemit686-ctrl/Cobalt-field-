@@ -2558,7 +2558,7 @@ function tpGunAnim(ctx, s, m, now) {
   if (!kind && !m.tpAnim) return;
   if (kind && now < (m.tpAnimAt ?? 0)) return; m.tpAnimAt = now + 80;
   const g = ctx.getObject(ctx.self.id + "/gun"); if (!g) return;
-  const HG = g.attachment?.bone === "RightHand" ? handGrip(s.weapon) : null, RT = !HG && !g.attachment?.bone, B = HG ? HG.feetPosition : RT ? rootPos(s.weapon) : gunPos(s.weapon), R = HG ? HG.rotation : RT ? ROOT_ROT : gunRot(s.weapon), mag = ctx.getObject(ctx.self.id + "/gun/mag");
+  const HG = g.attachment?.bone === "RightHand" ? (PISTOLS.has(s.weapon) ? handGrip(s.weapon) : longInHand(s.weapon)) : null, RT = !HG && !g.attachment?.bone, B = HG ? HG.feetPosition : RT ? rootPos(s.weapon) : gunPos(s.weapon), R = HG ? HG.rotation : RT ? ROOT_ROT : gunRot(s.weapon), mag = ctx.getObject(ctx.self.id + "/gun/mag");
   if (!kind) { // done: everything back where it rides
     m.tpAnim = null; g.feetPosition = B; g.rotation = R; m.gunHold = null;
     if (mag) mag.feetPosition = { x: 0, y: 0, z: 0 };
