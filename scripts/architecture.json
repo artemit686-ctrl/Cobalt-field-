@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "basedOnSpecVersion": 2273,
-  "updatedAt": "2026-12-05T08:54:09.006Z",
-  "summary": "Cobalt Field is a multiplayer team shooter built around the shared Cobalt metro, combat maps and solo bot counterparts, plus party-instance CONFLICT ZONE raids. scripts/fps.js coordinates combat, travel and player interactions; referee.js/bots.js run matches, royale.js owns raid inventory, and ui.js presents the HUD and administration tools. The shared player template uses a blocky R6 body with raid wearables fitted to it; level-6 gear is generated as a heavy assault kit rather than a sealed suit.",
+  "basedOnSpecVersion": 2290,
+  "updatedAt": "2026-12-05T09:14:36.011Z",
+  "summary": "Cobalt Field is a multiplayer team shooter built around the shared Cobalt metro, combat maps and solo bot counterparts, plus party-instance CONFLICT ZONE raids. scripts/fps.js coordinates combat, travel and player interactions; referee.js/bots.js run matches, royale.js owns raid inventory, and ui.js presents the HUD and administration tools. The shared player template uses a blocky R6 body with raid wearables; raid kit models have base, Cobra and Steel variants.",
   "scriptPaths": [],
   "places": [
     "places/lobby/ (Кобальтовая) - shared, weapon-free metro; platforms, trains, boards, benches and booths span cells/*; duty-room gates gate-new-planet and gate-rp-city link to @tenebris_1/game-4 and @tenebris_1/game-6.",
@@ -16,22 +16,22 @@
   ],
   "roots": [
     "world.config.yaml - lobby default entry, player/camera templates, UI theme, actions/axes and touch controls; controls.active is scripts/controls.js.",
-    "templates/player.js#player - player script entry runs locomotion, player input, fps combat and footsteps; declares the blocky spetsnaz body and hidden skinned CZ gear children, including level-6 helmet and armor.",
+    "templates/player.js#player - player script entry runs locomotion, player input, fps combat and footsteps; declares the blocky spetsnaz body and hidden skinned CZ gear children for armor levels 4–6.",
     "templates/camera.js#camera - scripts/camera.js entry; frames player.state.tpv in right-shoulder gameplay view with hub/scope-specific framing.",
     "places/<map>/config.yaml + cells/* - terrain/material/spawn/atmosphere and placed scenes; place sims connect match and raid logic.",
     "scripts/fps.js - player event/update entry for combat, weapons, travel, progression, interactions, admin actions and companion ticks.",
     "scripts/ui.js + scripts/lib/royale-ui.js + ui/nametag.js - HUD, metro/raid/admin/medal presentation, language selection, responsive layout and overhead tags.",
     "scripts/gen/heli.js, pet.js, chaes.js, airdrop.js, blade.js and scorpion.js - procedural extraction, companion, raid, blade and boss geometry; scripts/flicker.js drives lobby lamps.",
-    "scripts/lib/body.js - runtime body selector; art/roblox-cz/build.py, head.py and render.py generate/render the blocky raid fighter and gear."
+    "scripts/lib/body.js - runtime body selector; art/roblox-cz/lvl4.py, lvl5.py and lvl6.py build raid gear, with matching render scripts for proof views."
   ],
   "shared": [
     "scripts/lib/data/maps.yml, modes.yml, mini.yml, shop.yml and combat.yml - map/mode selection, creator-launched mini-event definitions, standard shop/economy and weapon/bot tuning.",
     "scripts/lib/data/royale.yml, airdrops.yml and data/zones/*.yml - CONFLICT ZONE market, loot/artifact catalog, durability, raid/boss tuning, blades, events and raid coordinates.",
-    "scripts/lib/data/skins.js - GEAR_SKINS maps each level-4/5/6 wearable and raid bag to base/Cobra/Steel models; fps.js applies the selected wear skin, with the new level-6 heavy kit models.",
+    "scripts/lib/data/skins.js - GEAR_SKINS maps each level-4/5/6 wearable and raid bag to base/Cobra/Steel models; fps.js applies the selected wear skin.",
     "scripts/lib/weekend.js - weekend/countdown and luck helpers reused by royale.js, royale-ui.js and ui.js.",
     "scripts/lib/data/mega-shots.yml + art/mega/build.py - Cobra/Steel weapon preview lookup and art generator; previews cover configured guns in both variants.",
     "scripts/lib/data/cz-icons.yml - painted icon URLs keyed by accessory, supplies, items and pets; consumed by royale-ui.js and ui.js.",
-    "scripts/lib/data/preload.yml + preload-places.yml - lobby load-menu and per-place destination assets; ui.js/fps.js warm assets before travel, including current level-6 base gear models.",
+    "scripts/lib/data/preload.yml + preload-places.yml - lobby load-menu and per-place destination assets; ui.js/fps.js warm assets before travel, including updated raid wearables.",
     "scripts/lib/match.js + scripts/db.js and scripts/lib/i18n.js + scripts/lib/i18n/<lang>.js - shared match/spawn-seat and persistence helpers; language names, lookup and lazy-loaded dictionaries."
   ],
   "notableExports": [
@@ -61,7 +61,7 @@
     "Lobby booth proximity → fps.js sets player.state.nearMR; UI renders mrBooth and sends hub op → fps.js mrInput → royale.js crosses party to royale-hub.",
     "royale-hub UI actions → fps.js onInput → royale.js: market, loadout, squad, zone, contract claim, gold event and blade selection mutate player.state.mr/UI state; royale-ui.js kitValue prices selected inventory.",
     "mr.wearGun → fps.js: selected gun variant dresses raid first-/third-person weapon; ROYALE.gunStats alters raid stats and carried-gun weight; outside raids variants do not alter weapon stats.",
-    "Raid/hub armor and helmet kit state + player.state.mr.wearSkin → fps.js update toggles templates/player.js wearable children and selects base/Cobra/Steel models from scripts/lib/data/skins.js; goggles show when no level-4–6 helmet covers them.",
+    "Raid/hub armor and helmet kit state + player.state.mr.wearSkin → fps.js update toggles templates/player.js wearable children and selects base/Cobra/Steel models from scripts/lib/data/skins.js; goggles show when no level-4–6 helmet covers the forehead.",
     "Fresh entrant in an empty raid copy → royale.js resets loot, plans airdrop and may spawn scripts/gen/scorpion.js with scripts/scorpion.js behavior; boss state feeds royale-ui event/health display.",
     "ЧАЭС sim tick → scripts/lib/blowout.js schedules place.state.blow, hit points, siren/voice/lightning/all-clear; scripts/ui.js calls royale-ui.js mrScreenFx for radiation/ВЫБРОС tints separately from movable raid HUD.",
     "Admin UI scripts/ui.js → fps.js adminInput: creator/admin commands write player/place/world state; fps.js dispatches adminCmd to target update and adminRound/adminEv to referee.js, while royale.js consumes raid directives.",
@@ -73,8 +73,8 @@
     "scripts/camera.js + scripts/fps.js - player.state.tpv selects right-shoulder framing outside royale-hub across lobby and arenas, and in raids once s.raid.at; hub fixed, scoped ADS/death suppress tpv; film mode drives chase camera.",
     "scripts/fps.js - Basic Shooter Pack/SP2 combat plus Pack 3 clips drive fighter stance; CZ aim distributes look pitch through spine/neck with crouch/prone, hurt and fire overlays.",
     "scripts/fps.js + scripts/bots.js - Pack 3 prone crawl/reload and pistol idle/run/back/strafe/jump; pistol crouch overlays use pistol arms and pistol shots skip rifle fire clip; rifles use hold.js HANDS reach to selected foregrip.",
-    "scripts/fps.js + scripts/lib/hold.js - weapon-id family maps standard and CONFLICT ZONE guns to first-person rigs, third-person placements and skins; MK14 uses SVD frame/pose; hold.js supplies per-gun TPV, blade stance and gun-specific hand positions.",
-    "scripts/fps.js + templates/player.js + scripts/lib/data/skins.js - CONFLICT ZONE R6 body and level-4/5/6 wearable children; armor levels toggle pieces, bags vary by kit, and each slot switches base/Cobra/Steel appearance; level 6 is a plated heavy assault kit with Altyn-style visor helmet, carrier, pauldrons and limb guards.",
+    "scripts/fps.js + scripts/lib/hold.js - weapon-id family maps standard and CONFLICT ZONE guns to first-person rigs, third-person placements and skins; MK14 uses SVD frame/pose; hold.js supplies per-gun TPV, blade stance and gun-specific hand placement.",
+    "scripts/fps.js + templates/player.js + scripts/lib/data/skins.js - CONFLICT ZONE R6 body and level-4/5/6 wearable children; armor levels toggle pieces, bags vary by kit, and each slot switches base/Cobra/Steel appearance.",
     "scripts/fps.js miniTick + scripts/referee.js - five ev-* maps share the hidden mini mode but vary by mini.yml key: random gun per life, pistol restriction, one HP, grenade-only, or hill control."
   ],
   "probableOrphans": [
@@ -84,11 +84,11 @@
   ],
   "migrationNotes": [
     "scripts/lib/body.js is the canonical body selector: SPETSNAZ is the R6 blocky model, HEAVY is the blocky stormtrooper and CZ is the blocky raid fighter; playerBody chooses CZ in raid/hub. Keep wearable attachments fitted/skinned to this rig.",
-    "art/roblox-cz/build.py exports per-piece base/Cobra/Steel variants; scripts/lib/data/skins.js URLs and templates/player.js child IDs must stay aligned. Level-6 armor is now separate heavy assault equipment over visible uniform, not an enclosing astronaut/EOD suit; a6h and a6-Spine2 base and variant assets were refreshed.",
+    "art/roblox-cz/lvl4.py, lvl5.py and lvl6.py generate fitted raid wearables with base/Cobra/Steel variants; scripts/lib/data/skins.js URLs and templates/player.js child IDs must stay aligned. Level 6 is now the full-coverage heavy assault kit, not the older exposed-uniform appearance.",
     "CONFLICT ZONE identifiers must agree across maps.yml id, Royale ZONES key/map, and zones/<zone>.yml place; ЧАЭС mpOnly requires 2+ live players and noBots suppresses raid bot seats, except admin solo testing; blowout timing is seconds.",
     "Mini event keys must agree across maps.yml, mini.yml and their places/ev-*/ ids; map/mode entries are hidden from ordinary route lists, mini mode uses one-round referee flow and creator-launches through world.state.miniEv.",
     "Raid inventory mr.acc is distinct from mounted mr.kit.acc; stacked accessories sum capacity/armor bonuses and carried accessories return to stash on exit; radImmune suppresses radiation damage; bagBoost floors raid slots on raid entry.",
-    "Armor child ids (a4h/a4v/a4b, a5h/a5v/a5b, a6h/a6-Spine2, bag, czgog) are fps.js visibility/model-switch keys; attachment skin and model variants must fit their CZ rig. preload-places.yml must track the current base wearable URLs for travel warming; lobby portals use each placed gate's state.link as crossing destination."
+    "Armor child ids (a4h/a4v/a4b, a5h/a5v/a5b, a6h/a6-Spine2, bag, czgog) are fps.js visibility/model-switch keys; attachment skin and model variants must fit their CZ rig. preload-places.yml must track the wearable asset URLs used by skins.js."
   ],
-  "basedOnManifest": "335b46db6c7f5bee49784083345c3f07154dc183bbc2787bcf6d51718524685b"
+  "basedOnManifest": "84cdd65f8024f94689643064309b7513d25bb2c64f60ccb19db35643223f793a"
 }
