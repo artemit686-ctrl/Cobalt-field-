@@ -182,6 +182,7 @@ inputs:
       keys: a/d
     moveZ:
       keys: s/w
+    poseLift: {}   # РЕЖИМ ПОЗЫ: the left-side pad lifts/lowers the camera (creator 2026-12-05 «свободно двигать камерой, вверх вниз»)
   touch:
     surfaces:
       default:
@@ -199,6 +200,7 @@ inputs:
         orientation: landscape
         look: true
         sticks: []
+        pads: [{ y: poseLift, mode: relative, zone: left, label: "ВВЕРХ / ВНИЗ" }]
         buttons: []
     active: scripts/controls.js
     style: |

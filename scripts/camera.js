@@ -85,9 +85,10 @@ export function update(ctx, dt) {
   // CONFLICT ZONE (creator 2026-11-30: «геймплей режима только от третьего лица»): over the right shoulder in the raid;
   // aiming pulls in close, a scope still looks through the glass. Her picks: 2.6 m back, 0.6 m right, 1.25 m when aiming.
   if (st.poseMode) { // РЕЖИМ ПОЗЫ (creator 2026-12-05 «персонаж должен смотреть в одну сторону, не следовать за камерой»): the camera orbits the still fighter; a finger drag turns it round him
-    const v = ctx.self.view, yaw = v?.yaw ?? 0, pitch = Math.max(-1.3, Math.min(0.6, v?.pitch ?? 0)), D = 2.9
-    const aim = { x: pos.x, y: pos.y + 1.1, z: pos.z }, back = { x: Math.sin(yaw) * Math.cos(pitch), y: -Math.sin(pitch), z: Math.cos(yaw) * Math.cos(pitch) }
-    ctx.self.feetPosition = { x: aim.x + back.x * D, y: Math.max(pos.y + 0.2, aim.y + back.y * D), z: aim.z + back.z * D }; ctx.self.fov = c.fov = 50; ctx.self.hideLocalPlayer = false
+    const v = ctx.self.view, yaw = v?.yaw ?? 0, pitch = Math.max(-1.5, Math.min(1.45, v?.pitch ?? 0)), D = 2.9 // creator 2026-12-05 «свободно двигать камерой, вверх вниз»: full orbit over and under, the left pad lifts the whole view
+    c.pl = (c.pl ?? 0) + ((st.poseLift ?? 0) - (c.pl ?? 0)) * Math.min(1, dt * 12)
+    const aim = { x: pos.x, y: pos.y + 1.1 + c.pl, z: pos.z }, back = { x: Math.sin(yaw) * Math.cos(pitch), y: -Math.sin(pitch), z: Math.cos(yaw) * Math.cos(pitch) }
+    ctx.self.feetPosition = { x: aim.x + back.x * D, y: Math.max(pos.y + 0.05, aim.y + back.y * D), z: aim.z + back.z * D }; ctx.self.fov = c.fov = 50; ctx.self.hideLocalPlayer = false
     ctx.self.rotation = { yaw: yaw * RAD, pitch: pitch * RAD }
     return
   }
