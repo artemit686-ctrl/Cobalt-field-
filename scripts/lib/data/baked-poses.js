@@ -1,0 +1,15 @@
+// Позы, которые создатель выставил в режиме позы и отправил Саве. weapon → stance key (fps.js SP) → bones/gun, same units as pose mode:
+// degrees; x/y/z in cm (вправо, вверх, вперёд); Gun along its own axes. Applied over the stance clip in normal play.
+export const BAKED_POSES = {
+  m4: {
+    // creator 2026-12-05 22:47, «ОТПРАВИТЬ САВЕ» on sp-rifle-aiming-idle, then «Да» to put it in the game
+    idle: {
+      RightArm: { pitch: 30, yaw: 30, roll: 0, x: -30, y: -15, z: 10 },
+      Gun: { x: -10, y: 0, z: -5, pitch: -15, yaw: -8, roll: 40 },
+      LeftArm: { pitch: 10, yaw: 0, roll: -10 },
+      RightUpLeg: { pitch: -5, yaw: 0, roll: 5, y: 5 },
+      LeftUpLeg: { pitch: 25, yaw: 0, roll: 0, y: 5 },
+      Head: { pitch: -10, yaw: 0, roll: -10 },
+    },
+  },
+};

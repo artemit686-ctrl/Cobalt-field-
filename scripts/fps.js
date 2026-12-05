@@ -1,3 +1,4 @@
+import { BAKED_POSES } from "./lib/data/baked-poses.js";
 import { MEDAL, medalBonus } from "./lib/medals.js"; // МЕДАЛИ
 import { modesLocked } from "./lib/launch.js"; // ЗАПУСК: modes locked till the countdown ends
 import { PETS, petBuyable, SIZE_MIN, SIZE_MAX } from "./lib/pets.js";
@@ -2058,7 +2059,19 @@ function poseOverlay(ctx) {
   for (const [k, v] of Object.entries(P)) { if (k === "Gun") continue; const cur = B0[k] ?? {}; const want = { pitch: v.pitch ?? 0, yaw: v.yaw ?? 0, roll: v.roll ?? 0, x: (v.x ?? 0) / 100, y: (v.y ?? 0) / 100, z: -(v.z ?? 0) / 100 }; /* сдвиг в см: вправо, вверх, вперёд */ for (const a in want) if ((cur[a] ?? 0) !== want[a]) diff = true; B[k] = { ...cur, ...want }; }
   if (diff) ctx.self.bones = B;
 }
-export function update(ctx, dt) { updateCore(ctx, dt); poseOverlay(ctx); }
+function bakedOverlay(ctx) { // the creator's sent poses (data/baked-poses.js) over the stance clip in normal play
+  const s = ctx.self.state, m = ctx.self.session;
+  const P = !s.poseMode && !s.prone && !s.crouch && !s.holstered && !s.dead && m.holdPosed && !m.spRel ? BAKED_POSES[s.weapon]?.[m.spBase] : null;
+  const B0 = ctx.self.bones ?? {};
+  if (!P) { if (m.bakedBones) { const B = { ...B0 }; for (const k of m.bakedBones) { const { pitch, yaw, roll, x, y, z, ...rest } = B[k] ?? {}; B[k] = rest; } ctx.self.bones = B; m.bakedBones = null; m.gripKey = null; m.bakedGun = null; } return; }
+  let diff = false; const B = { ...B0 }, keys = [];
+  for (const [k, v] of Object.entries(P)) { if (k === "Gun") continue; keys.push(k); const cur = B0[k] ?? {}; const want = { pitch: v.pitch ?? 0, yaw: v.yaw ?? 0, roll: v.roll ?? 0, x: (v.x ?? 0) / 100, y: (v.y ?? 0) / 100, z: -(v.z ?? 0) / 100 }; for (const a in want) if ((cur[a] ?? 0) !== want[a]) diff = true; B[k] = { ...cur, ...want }; }
+  if (diff) ctx.self.bones = B; m.bakedBones = keys;
+  const g = P.Gun, tg = g && ctx.getObject(ctx.self.id + "/gun"), key = s.weapon + "|" + m.spBase + "|" + m.gripKey;
+  if (tg && key !== m.bakedGun) { m.bakedGun = key; const G = longInHand(s.weapon), Q = G.rotation, d = poseQrot(Q, { x: (g.x ?? 0) / 100, y: (g.y ?? 0) / 100, z: -(g.z ?? 0) / 100 });
+    tg.attachment = G.attachment; tg.feetPosition = { x: G.feetPosition.x + d.x, y: G.feetPosition.y + d.y, z: G.feetPosition.z + d.z }; tg.rotation = poseQmul(Q, poseEuler(g.pitch ?? 0, g.yaw ?? 0, g.roll ?? 0)); }
+}
+export function update(ctx, dt) { updateCore(ctx, dt); poseOverlay(ctx); bakedOverlay(ctx); }
 function updateCore(ctx, dt) {
   const s = ctx.self.state, m = g(ctx), now = ctx.now(), P = ctx.place.state;
   if (!ctx.self.isLocal) return;
