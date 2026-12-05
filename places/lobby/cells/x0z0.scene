@@ -855,6 +855,14 @@ mr-booth-drum:
   material: {color: "#3d4a2e", metalness: 0.4, roughness: 0.8}
   physics: {body: static, collider: cylinder}
   primitive: {height: 0.9, kind: cylinder, radiusBottom: 0.3, radiusTop: 0.3}
+roblox-spetsnaz-preview:
+  behavior: scripts/preview-idle.js
+  castShadow: true
+  feetPosition: {x: 3.4, y: 0.02, z: -0.95}
+  id: roblox-spetsnaz-preview
+  model: {forward: "+z", id: /cdn/value.eaaf606b444a8f7807cb3997893434d10a04f4282d090826b0dc41dd3c816872.glb}
+  rotation: {lookAt: {x: 1.24, y: 0.02, z: -0.7}}
+  tags: [preview]
 svc-door-sign:
   castShadow: false
   children: [{feetPosition: {x: 0.12, y: 0.45, z: 0}, id: lamp, light: {color: "#ffcf90", distance: 5, intensity: 1.2, kind: point}, material: {color: "#fff", emissive: "#ffd39a", emissiveIntensity: 3}, primitive: {height: 0.12, kind: cylinder, radiusBottom: 0.12, radiusTop: 0.05}}]
