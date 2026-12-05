@@ -11,6 +11,17 @@ export const BAKED_POSES = {
       LeftUpLeg: { pitch: 25, yaw: 0, roll: 0, y: 5 },
       Head: { pitch: -10, yaw: 0, roll: -10 },
     },
+    // creator 2026-12-05 23:09, «ОТПРАВИТЬ САВЕ» crouched on crouch-aim: the still crouch (crouch-walk keeps its clip)
+    crouch: {
+      RightArm: { pitch: 65, yaw: 30, roll: -30, x: -15, y: -10, z: 5 },
+      Gun: { x: -10, y: -5, z: -10, pitch: -55, yaw: -8, roll: 60 },
+      LeftArm: { pitch: 30, yaw: 0, roll: 10, x: 10 },
+      RightUpLeg: { pitch: -60, yaw: -5, roll: -15, x: 10, y: 5, z: -30 },
+      LeftUpLeg: { pitch: 115, yaw: -50, roll: -15, x: 5, y: -10 },
+      Hips: { y: 15 },
+      Head: { pitch: -10, yaw: 0, roll: -10 },
+      RightShoulder: { pitch: 5 },
+    },
   },
 };
 // creator 2026-12-05 «лучше с М4 на все штурмовые винтовки поставь, снайперки, и пистолеты оставь»
