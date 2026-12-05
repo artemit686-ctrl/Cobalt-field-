@@ -222,10 +222,10 @@ function sitBench(ctx, id, now) {
   // the capsule rests on the seat top and the drawn body is lowered onto the slats (creator: «сижу в воздухе»)
   ctx.self.feetPosition = { x, y: bp.y + 0.47, z: bp.z - 0.12 }; // the capsule rests on the seat top
   const mdl = ctx.self.model, mid = typeof mdl === "string" ? mdl : mdl?.id;
-  if (mid && !s.benchModel) { s.benchModel = mdl; ctx.self.model = { id: mid, offset: SIT_OFFSET }; } // the body drawn down onto the slats
+  if (mid && !s.benchModel) { s.benchModel = mdl; ctx.self.model = { ...(typeof mdl === "string" ? { id: mdl } : mdl), offset: SIT_OFFSET }; } // keeps forward: "+z" (dropping it turned the body round: «сижу задом наперёд») // the body drawn down onto the slats
   s.benchFrom = { x, y: bp.y + 0.02, z: bp.z - 0.62 };
   ctx.self.velocity = { x: 0, y: 0, z: 0 };
-  ctx.self.yaw = 180; // the sitter faces -z, away from the bench's back (yaw 0 faced +z, into the backrest: creator «сижу задом наперёд»)
+  ctx.self.yaw = 0; // the sitter faces -z, away from the bench's back
   s.emote = { k: "bench", until: 0 }; s.emoteMenu = false; s.turnTo = "none";
   ctx.self.anim.emote = { clip: "cdn/clip-sit-loop.glb", loop: "loop", weight: 6, blendIn: 0.35 };
   ctx.emit("playSound", { clip: "cdn/moodboard-realistic-gritty/sfx-wooden-bench-creak-sit-down.mp3", position: bp, volume: 0.6 });
