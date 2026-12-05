@@ -84,6 +84,15 @@ export function update(ctx, dt) {
   const pos = target.feetPosition
   // CONFLICT ZONE (creator 2026-11-30: «геймплей режима только от третьего лица»): over the right shoulder in the raid;
   // aiming pulls in close, a scope still looks through the glass. Her picks: 2.6 m back, 0.6 m right, 1.25 m when aiming.
+  if (st.poseMode && st.poseCam) { // РЕЖИМ ПОЗЫ (creator 2026-12-05): a still look at the fighter from the front, a side or above
+    const yaw = ctx.self.view?.yaw ?? 0, f = { x: -Math.sin(yaw), z: -Math.cos(yaw) }, r = { x: Math.cos(yaw), z: -Math.sin(yaw) }
+    const O = { front: [f.x * 2.8, 1.5, f.z * 2.8], right: [r.x * 2.8, 1.5, r.z * 2.8], left: [-r.x * 2.8, 1.5, -r.z * 2.8], top: [f.x * 1.2, 3.6, f.z * 1.2] }[st.poseCam] ?? [f.x * 2.8, 1.5, f.z * 2.8]
+    const eye = { x: pos.x + O[0], y: pos.y + O[1], z: pos.z + O[2] }, aim = { x: pos.x, y: pos.y + 1.15, z: pos.z }
+    const d = { x: aim.x - eye.x, y: aim.y - eye.y, z: aim.z - eye.z }, L = Math.hypot(d.x, d.y, d.z) || 1
+    ctx.self.feetPosition = eye; ctx.self.fov = c.fov = 50; ctx.self.hideLocalPlayer = false
+    ctx.self.rotation = { yaw: Math.atan2(-d.x, -d.z) * RAD, pitch: Math.asin(d.y / L) * RAD }
+    return
+  }
   const raidTp = !!st.tpv
   if (raidTp) {
     const v = ctx.self.view, yaw = v?.yaw ?? 0, pitch = Math.max(-1.1, Math.min(0.9, v?.pitch ?? 0))
