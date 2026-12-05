@@ -16,7 +16,7 @@
 "id": "trust",
 "name": "Медаль доверия",
 "rarity": "pink",
-"desc": "Главная награда Cobalt Field. Создатель лично доверяет этому бойцу",
+"desc": "Создатель за него ручается. Выше нет",
 "draw": "single supreme gold order star with clasped hands",
 "cat": "ГЛАВНАЯ"
 },
@@ -24,7 +24,7 @@
 "id": "first_blood",
 "name": "Первая кровь",
 "rarity": "grey",
-"desc": "Первое убийство в бою",
+"desc": "Первый фраг",
 "draw": "round bronze medal with a single drop of red enamel",
 "cat": "БОЕВЫЕ"
 },
@@ -32,7 +32,7 @@
 "id": "assault",
 "name": "Штурмовик",
 "rarity": "green",
-"desc": "За решительный штурм позиции",
+"desc": "Первым полез на точку и взял",
 "draw": "bronze medal with two crossed assault rifles",
 "cat": "БОЕВЫЕ"
 },
@@ -40,7 +40,7 @@
 "id": "iron_wall",
 "name": "Железная стена",
 "rarity": "blue",
-"desc": "Удержал точку в одиночку",
+"desc": "Держал точку один",
 "draw": "riveted steel shield-shaped medal",
 "cat": "БОЕВЫЕ"
 },
@@ -48,7 +48,7 @@
 "id": "ace",
 "name": "Ас перестрелки",
 "rarity": "purple",
-"desc": "Пять убийств за один раунд",
+"desc": "Пятерых за раунд",
 "draw": "silver five-ray star with a red enamel center",
 "cat": "БОЕВЫЕ"
 },
@@ -56,7 +56,7 @@
 "id": "sapper",
 "name": "Сапёр",
 "rarity": "blue",
-"desc": "Заложил или обезвредил бомбу под огнём",
+"desc": "Возился с бомбой под огнём",
 "draw": "round medal with a bomb and burning fuse",
 "cat": "БОЕВЫЕ"
 },
@@ -64,7 +64,7 @@
 "id": "silent_blade",
 "name": "Тихий клинок",
 "rarity": "purple",
-"desc": "Убийство ножом",
+"desc": "Снял ножом",
 "draw": "dark blackened steel medal with a combat knife",
 "cat": "БОЕВЫЕ"
 },
@@ -72,7 +72,7 @@
 "id": "headhunter",
 "name": "Охотник за головами",
 "rarity": "blue",
-"desc": "Десять попаданий в голову",
+"desc": "Десять в голову",
 "draw": "medal with a crosshair over a soldier helmet",
 "cat": "БОЕВЫЕ"
 },
@@ -80,7 +80,7 @@
 "id": "clutch",
 "name": "Один против всех",
 "rarity": "pink",
-"desc": "Выиграл раунд последним живым",
+"desc": "Остался один и вытащил раунд",
 "draw": "gold medal with a lone soldier silhouette inside a laurel wreath",
 "cat": "БОЕВЫЕ"
 },
@@ -88,7 +88,7 @@
 "id": "grenadier",
 "name": "Гренадёр",
 "rarity": "green",
-"desc": "Убийство гранатой",
+"desc": "Уложил гранатой",
 "draw": "bronze medal with a hand grenade",
 "cat": "БОЕВЫЕ"
 },
@@ -96,7 +96,7 @@
 "id": "berserk",
 "name": "Берсерк",
 "rarity": "purple",
-"desc": "Длинная серия без смерти",
+"desc": "Долго шёл без смертей",
 "draw": "red enamel medal with a skull wreathed in flames",
 "cat": "БОЕВЫЕ"
 },
@@ -104,7 +104,7 @@
 "id": "defender",
 "name": "Защитник Кобальта",
 "rarity": "blue",
-"desc": "За оборону своих",
+"desc": "Стоял за своих",
 "draw": "blue enamel shield with a metro tunnel arch",
 "cat": "БОЕВЫЕ"
 },
@@ -112,7 +112,7 @@
 "id": "hero",
 "name": "Герой Кобальта",
 "rarity": "pink",
-"desc": "Высшая боевая награда",
+"desc": "Высшая боевая",
 "draw": "gold five-pointed hero star hanging from a red ribbon bar",
 "cat": "БОЕВЫЕ"
 },
@@ -120,7 +120,7 @@
 "id": "marksman",
 "name": "Меткий стрелок",
 "rarity": "grey",
-"desc": "Первая сотня попаданий",
+"desc": "Сто попаданий есть",
 "draw": "bronze medal shaped like a target with rings",
 "cat": "ОРУЖИЕ"
 },
@@ -128,7 +128,7 @@
 "id": "sniper",
 "name": "Снайпер",
 "rarity": "green",
-"desc": "Убийство из снайперской винтовки",
+"desc": "Фраг со снайперки",
 "draw": "medal with a scope reticle cross",
 "cat": "ОРУЖИЕ"
 },
@@ -136,7 +136,7 @@
 "id": "longshot",
 "name": "Дальний выстрел",
 "rarity": "blue",
-"desc": "Попадание с огромной дистанции",
+"desc": "Достал через всю карту",
 "draw": "medal with a bullet trail across mountain peaks",
 "cat": "ОРУЖИЕ"
 },
@@ -144,7 +144,7 @@
 "id": "ghost_scope",
 "name": "Призрачный прицел",
 "rarity": "purple",
-"desc": "Невидимый для врага снайпер",
+"desc": "Бил, а его так и не нашли",
 "draw": "sniper rifle silhouette in front of a pale moon",
 "cat": "ОРУЖИЕ"
 },
@@ -152,7 +152,7 @@
 "id": "heavy_caliber",
 "name": "Тяжёлый калибр",
 "rarity": "purple",
-"desc": "Победа с КСВК в руках",
+"desc": "Выиграл с КСВК",
 "draw": "medal with one huge heavy-caliber cartridge",
 "cat": "ОРУЖИЕ"
 },
@@ -160,7 +160,7 @@
 "id": "pistolero",
 "name": "Пистолетчик",
 "rarity": "green",
-"desc": "Раунд, выигранный с пистолетом",
+"desc": "Раунд на одном пистолете",
 "draw": "medal with two crossed pistols",
 "cat": "ОРУЖИЕ"
 },
@@ -168,7 +168,7 @@
 "id": "storm_fire",
 "name": "Шквал огня",
 "rarity": "blue",
-"desc": "Опустошил магазин до последнего",
+"desc": "Высадил магазин до железки",
 "draw": "medal with three bullets fanning out",
 "cat": "ОРУЖИЕ"
 },
@@ -176,7 +176,7 @@
 "id": "recoil",
 "name": "Укротитель отдачи",
 "rarity": "green",
-"desc": "Ровная очередь без разброса",
+"desc": "Кучная очередь, без разлёта",
 "draw": "medal with a coiled steel spring and rifle",
 "cat": "ОРУЖИЕ"
 },
@@ -184,7 +184,7 @@
 "id": "cobra",
 "name": "Кобра",
 "rarity": "purple",
-"desc": "Владелец оружия вида КОБРА",
+"desc": "Ходит со стволом КОБРА",
 "draw": "green enamel medal with a hooded cobra head",
 "cat": "ОРУЖИЕ"
 },
@@ -192,7 +192,7 @@
 "id": "steel_front",
 "name": "Стальной фронт",
 "rarity": "purple",
-"desc": "Владелец оружия вида СТАЛЬНОЙ ФРОНТ",
+"desc": "Ходит со стволом СТАЛЬНОЙ ФРОНТ",
 "draw": "grey steel medal with a fortress wall and gear",
 "cat": "ОРУЖИЕ"
 },
@@ -200,7 +200,7 @@
 "id": "armorer",
 "name": "Оружейник",
 "rarity": "blue",
-"desc": "Собрал коллекцию стволов",
+"desc": "Собрал себе арсенал",
 "draw": "medal with a wrench crossed over a rifle",
 "cat": "ОРУЖИЕ"
 },
@@ -208,7 +208,7 @@
 "id": "golden_gun",
 "name": "Золотой ствол",
 "rarity": "pink",
-"desc": "Особая награда стрелку",
+"desc": "За стрельбу, отдельно",
 "draw": "gleaming golden rifle with small inset gems",
 "cat": "ОРУЖИЕ"
 },
@@ -216,7 +216,7 @@
 "id": "first_raid",
 "name": "Первый рейд",
 "rarity": "grey",
-"desc": "Сходил в КОНФЛИКТ ЗОНУ",
+"desc": "Сходил в CONFLICT ZONE",
 "draw": "bronze medal with a gas mask",
 "cat": "ЗОНА"
 },
@@ -224,7 +224,7 @@
 "id": "extract",
 "name": "Эвакуирован",
 "rarity": "green",
-"desc": "Вышел живым с добычей",
+"desc": "Ушёл живым, с хабаром",
 "draw": "medal with a helicopter silhouette",
 "cat": "ЗОНА"
 },
@@ -232,7 +232,7 @@
 "id": "heavy_bag",
 "name": "Тяжёлый рюкзак",
 "rarity": "green",
-"desc": "Вынес полный рюкзак",
+"desc": "Рюкзак под завязку",
 "draw": "medal with a large framed tactical backpack",
 "cat": "ЗОНА"
 },
@@ -240,7 +240,7 @@
 "id": "looter",
 "name": "Мародёр",
 "rarity": "blue",
-"desc": "Обчистил сотню ящиков",
+"desc": "Вскрыл сотню ящиков",
 "draw": "medal with an open wooden crate glowing inside",
 "cat": "ЗОНА"
 },
@@ -248,7 +248,7 @@
 "id": "airdrop",
 "name": "Хозяин неба",
 "rarity": "blue",
-"desc": "Первым забрал аирдроп",
+"desc": "Аирдроп взял первым",
 "draw": "medal with a supply crate under a parachute",
 "cat": "ЗОНА"
 },
@@ -256,7 +256,7 @@
 "id": "scorpion",
 "name": "Убийца скорпиона",
 "rarity": "pink",
-"desc": "Добил робота-скорпиона",
+"desc": "Разобрал скорпиона",
 "draw": "gold medal with a mechanical scorpion emblem",
 "cat": "ЗОНА"
 },
@@ -264,7 +264,7 @@
 "id": "zone_veteran",
 "name": "Ветеран зоны",
 "rarity": "purple",
-"desc": "Полсотни рейдов за плечами",
+"desc": "Полсотни вылазок",
 "draw": "medal with a watchtower and barbed wire",
 "cat": "ЗОНА"
 },
@@ -280,7 +280,7 @@
 "id": "zone_rich",
 "name": "Богач зоны",
 "rarity": "blue",
-"desc": "Миллионы на счету",
+"desc": "На счету миллионы",
 "draw": "medal with a tall stack of coins",
 "cat": "ЗОНА"
 },
@@ -288,7 +288,7 @@
 "id": "contractor",
 "name": "Контрактник",
 "rarity": "green",
-"desc": "Выполнил контракт",
+"desc": "Закрыл контракт",
 "draw": "medal with a sealed envelope and red wax seal",
 "cat": "ЗОНА"
 },
@@ -296,7 +296,7 @@
 "id": "trader",
 "name": "Торговец",
 "rarity": "grey",
-"desc": "Первая сделка на рынке",
+"desc": "Первый раз сторговался",
 "draw": "bronze medal with balance scales",
 "cat": "ЗОНА"
 },
@@ -304,7 +304,7 @@
 "id": "legend_kit",
 "name": "Легендарный комплект",
 "rarity": "pink",
-"desc": "Полный комплект шестого уровня",
+"desc": "Шестой уровень, весь комплект",
 "draw": "pink enamel medal with a heavy armored helmet",
 "cat": "ЗОНА"
 },
@@ -312,7 +312,7 @@
 "id": "stalker",
 "name": "Сталкер",
 "rarity": "grey",
-"desc": "Ступил на землю ЧАЭС",
+"desc": "Дошёл до ЧАЭС",
 "draw": "bronze medal with a radiation trefoil",
 "cat": "ЧАЭС"
 },
@@ -320,7 +320,7 @@
 "id": "blowout",
 "name": "Переживший выброс",
 "rarity": "purple",
-"desc": "Пережил выброс под открытым небом",
+"desc": "Выброс застал в поле. Выжил",
 "draw": "medal with red lightning splitting a dark sky",
 "cat": "ЧАЭС"
 },
@@ -328,7 +328,7 @@
 "id": "artifact",
 "name": "Искатель артефактов",
 "rarity": "blue",
-"desc": "Нашёл артефакт",
+"desc": "Взял артефакт",
 "draw": "medal with a glowing floating crystal",
 "cat": "ЧАЭС"
 },
@@ -336,7 +336,7 @@
 "id": "monolith",
 "name": "Монолит",
 "rarity": "pink",
-"desc": "Добрался до Монолита",
+"desc": "Дошёл до Монолита",
 "draw": "black stone monolith slab with a glowing aura",
 "cat": "ЧАЭС"
 },
@@ -352,7 +352,7 @@
 "id": "reactor",
 "name": "Четвёртый энергоблок",
 "rarity": "purple",
-"desc": "Дошёл до реактора",
+"desc": "Был у реактора",
 "draw": "medal with a reactor building and tall striped chimney",
 "cat": "ЧАЭС"
 },
@@ -360,7 +360,7 @@
 "id": "rad_immune",
 "name": "Иммунитет",
 "rarity": "blue",
-"desc": "Выжил в радиации",
+"desc": "Нахватал рентген",
 "draw": "shield medal with a radiation trefoil",
 "cat": "ЧАЭС"
 },
@@ -368,7 +368,7 @@
 "id": "anomaly",
 "name": "Тропа аномалий",
 "rarity": "green",
-"desc": "Обошёл аномалии",
+"desc": "Аномалии обошёл",
 "draw": "medal with a swirling vortex",
 "cat": "ЧАЭС"
 },
@@ -376,7 +376,7 @@
 "id": "geiger",
 "name": "Счётчик Гейгера",
 "rarity": "grey",
-"desc": "Всегда слушает треск",
+"desc": "Ухо на счётчике",
 "draw": "medal with an old geiger counter",
 "cat": "ЧАЭС"
 },
@@ -384,7 +384,7 @@
 "id": "sarcophagus",
 "name": "Саркофаг",
 "rarity": "blue",
-"desc": "Побывал у саркофага",
+"desc": "Стоял у саркофага",
 "draw": "medal with a huge concrete arch",
 "cat": "ЧАЭС"
 },
@@ -392,7 +392,7 @@
 "id": "zone_guide",
 "name": "Проводник",
 "rarity": "purple",
-"desc": "Провёл отряд через ЧАЭС",
+"desc": "Провёл группу по ЧАЭС",
 "draw": "medal with an old brass compass",
 "cat": "ЧАЭС"
 },
@@ -400,7 +400,7 @@
 "id": "heart_of_zone",
 "name": "Сердце Зоны",
 "rarity": "pink",
-"desc": "Высшая награда ЧАЭС",
+"desc": "Высшая по ЧАЭС",
 "draw": "glowing heart-shaped green artifact in a gold frame",
 "cat": "ЧАЭС"
 },
@@ -408,7 +408,7 @@
 "id": "shoulder",
 "name": "Плечом к плечу",
 "rarity": "grey",
-"desc": "Первый бой в отряде",
+"desc": "Первый бой в группе",
 "draw": "medal with two clasped gloved hands",
 "cat": "ОТРЯД"
 },
@@ -416,7 +416,7 @@
 "id": "medic",
 "name": "Полевой медик",
 "rarity": "green",
-"desc": "Лечил товарищей аптечками",
+"desc": "Латал своих аптечками",
 "draw": "medal with a medkit and red cross",
 "cat": "ОТРЯД"
 },
@@ -424,7 +424,7 @@
 "id": "lifeline",
 "name": "С того света",
 "rarity": "blue",
-"desc": "Поднял раненого товарища",
+"desc": "Поднял раненого",
 "draw": "medal with one hand pulling another up",
 "cat": "ОТРЯД"
 },
@@ -432,7 +432,7 @@
 "id": "commander",
 "name": "Командир отряда",
 "rarity": "purple",
-"desc": "Вёл отряд за собой",
+"desc": "Группа шла за ним",
 "draw": "officer star medal with chevrons",
 "cat": "ОТРЯД"
 },
@@ -440,7 +440,7 @@
 "id": "cover",
 "name": "Прикрытие",
 "rarity": "green",
-"desc": "Прикрыл своего огнём",
+"desc": "Прикрыл огнём",
 "draw": "medal with a shield over a kneeling soldier",
 "cat": "ОТРЯД"
 },
@@ -448,7 +448,7 @@
 "id": "scout",
 "name": "Разведчик",
 "rarity": "blue",
-"desc": "Первым увидел врага",
+"desc": "Засёк врага первым",
 "draw": "medal with binoculars",
 "cat": "ОТРЯД"
 },
@@ -456,7 +456,7 @@
 "id": "signal",
 "name": "Связист",
 "rarity": "grey",
-"desc": "Держал отряд на связи",
+"desc": "Держал связь",
 "draw": "medal with a field radio and antenna",
 "cat": "ОТРЯД"
 },
@@ -464,7 +464,7 @@
 "id": "tactician",
 "name": "Тактик",
 "rarity": "blue",
-"desc": "Выиграл хитростью",
+"desc": "Взял хитростью",
 "draw": "medal with a map and arrows",
 "cat": "ОТРЯД"
 },
@@ -472,7 +472,7 @@
 "id": "brothers",
 "name": "Братья по оружию",
 "rarity": "purple",
-"desc": "Сотня боёв вместе",
+"desc": "Сто боёв вместе",
 "draw": "medal with three helmets side by side",
 "cat": "ОТРЯД"
 },
@@ -480,7 +480,7 @@
 "id": "team_win",
 "name": "Победа команды",
 "rarity": "green",
-"desc": "Победный матч",
+"desc": "Матч за нами",
 "draw": "medal with a laurel wreath",
 "cat": "ОТРЯД"
 },
@@ -488,7 +488,7 @@
 "id": "mvp",
 "name": "Лучший в матче",
 "rarity": "pink",
-"desc": "Самый ценный боец матча",
+"desc": "Лучший в матче",
 "draw": "gold crown with a star on top",
 "cat": "ОТРЯД"
 },
@@ -496,7 +496,7 @@
 "id": "loyal",
 "name": "Верность",
 "rarity": "blue",
-"desc": "Ни разу не бросил своих",
+"desc": "Своих не бросал",
 "draw": "medal with a wolf head",
 "cat": "ОТРЯД"
 },
@@ -504,7 +504,7 @@
 "id": "passenger",
 "name": "Пассажир",
 "rarity": "grey",
-"desc": "Первая поездка на поезде",
+"desc": "Первый раз на поезде",
 "draw": "medal with a subway train front",
 "cat": "МЕТРО"
 },
@@ -512,7 +512,7 @@
 "id": "driver",
 "name": "Машинист",
 "rarity": "green",
-"desc": "Сотня поездок",
+"desc": "Сто поездок",
 "draw": "medal with a train headlamp",
 "cat": "МЕТРО"
 },
@@ -520,7 +520,7 @@
 "id": "arina",
 "name": "Друг Арины",
 "rarity": "purple",
-"desc": "Арина о тебе тепло отзывается",
+"desc": "Арина о тебе хорошего мнения",
 "draw": "red enamel medal with a single red rose",
 "cat": "МЕТРО"
 },
@@ -528,7 +528,7 @@
 "id": "dancer",
 "name": "Танцор",
 "rarity": "green",
-"desc": "Отжёг на платформе",
+"desc": "Плясал на перроне",
 "draw": "medal with dancing boots and music notes",
 "cat": "МЕТРО"
 },
@@ -536,7 +536,7 @@
 "id": "regular",
 "name": "Завсегдатай",
 "rarity": "grey",
-"desc": "Свой человек на станции",
+"desc": "Свой на станции",
 "draw": "medal with a tea glass in a metal holder",
 "cat": "МЕТРО"
 },
@@ -544,7 +544,7 @@
 "id": "night_shift",
 "name": "Ночная смена",
 "rarity": "blue",
-"desc": "Дежурил ночью",
+"desc": "Ночная смена",
 "draw": "medal with a crescent moon over a tunnel",
 "cat": "МЕТРО"
 },
@@ -552,7 +552,7 @@
 "id": "tunnel_rat",
 "name": "Крыса тоннелей",
 "rarity": "green",
-"desc": "Знает каждый тоннель",
+"desc": "Тоннели знает все",
 "draw": "medal with a rat silhouette",
 "cat": "МЕТРО"
 },
@@ -568,7 +568,7 @@
 "id": "soul",
 "name": "Душа компании",
 "rarity": "blue",
-"desc": "С ним веселее всем",
+"desc": "С ним не скучно",
 "draw": "medal with a guitar",
 "cat": "МЕТРО"
 },
@@ -576,7 +576,7 @@
 "id": "tiger_master",
 "name": "Хозяин тигра",
 "rarity": "purple",
-"desc": "Ходит с тигром",
+"desc": "Водит тигра",
 "draw": "medal with a tiger head",
 "cat": "МЕТРО"
 },
@@ -584,7 +584,7 @@
 "id": "beast_friend",
 "name": "Друг зверей",
 "rarity": "green",
-"desc": "Завёл компаньона",
+"desc": "Завёл питомца",
 "draw": "medal with a paw print",
 "cat": "МЕТРО"
 },
@@ -592,7 +592,7 @@
 "id": "cobalt_citizen",
 "name": "Кобальтовый житель",
 "rarity": "purple",
-"desc": "Коренной житель станции",
+"desc": "Местный, с Кобальтовой",
 "draw": "cobalt-blue gem set in a metro arch",
 "cat": "МЕТРО"
 },
@@ -608,7 +608,7 @@
 "id": "on_edge",
 "name": "На волоске",
 "rarity": "purple",
-"desc": "Выжил с последней каплей здоровья",
+"desc": "Выжил на одной полоске",
 "draw": "medal with a cracked heart",
 "cat": "ВЫЖИВАНИЕ"
 },
@@ -616,7 +616,7 @@
 "id": "marathon",
 "name": "Марафонец",
 "rarity": "green",
-"desc": "Пробежал десятки километров",
+"desc": "Набегал десятки км",
 "draw": "medal with a winged running boot",
 "cat": "ВЫЖИВАНИЕ"
 },
@@ -624,7 +624,7 @@
 "id": "iron",
 "name": "Железный",
 "rarity": "blue",
-"desc": "Выдержал град пуль",
+"desc": "Стоял под градом",
 "draw": "medal with a dented steel helmet",
 "cat": "ВЫЖИВАНИЕ"
 },
@@ -632,7 +632,7 @@
 "id": "no_loss",
 "name": "Без потерь",
 "rarity": "purple",
-"desc": "Рейд без единой смерти",
+"desc": "Рейд без потерь",
 "draw": "medal with an unbroken steel chain ring",
 "cat": "ВЫЖИВАНИЕ"
 },
@@ -640,7 +640,7 @@
 "id": "frost",
 "name": "Стойкость",
 "rarity": "blue",
-"desc": "Не сдался ни разу",
+"desc": "Ни разу не сдался",
 "draw": "medal with a snowflake",
 "cat": "ВЫЖИВАНИЕ"
 },
@@ -648,7 +648,7 @@
 "id": "owl",
 "name": "Ночное зрение",
 "rarity": "green",
-"desc": "Воюет в темноте",
+"desc": "Воюет впотьмах",
 "draw": "medal with an owl",
 "cat": "ВЫЖИВАНИЕ"
 },
@@ -656,7 +656,7 @@
 "id": "canteen",
 "name": "Выносливость",
 "rarity": "grey",
-"desc": "Долгий бой без отдыха",
+"desc": "Долго без передышки",
 "draw": "medal with a military canteen flask",
 "cat": "ВЫЖИВАНИЕ"
 },
@@ -664,7 +664,7 @@
 "id": "phoenix",
 "name": "Феникс",
 "rarity": "pink",
-"desc": "Восстал из пепла",
+"desc": "Встал, хоть списали",
 "draw": "medal with a phoenix bird in flames",
 "cat": "ВЫЖИВАНИЕ"
 },
@@ -672,7 +672,7 @@
 "id": "scar",
 "name": "Шрам",
 "rarity": "green",
-"desc": "Ранен, но не сломлен",
+"desc": "Ранен, держится",
 "draw": "medal with a slash scar across it",
 "cat": "ВЫЖИВАНИЕ"
 },
@@ -688,7 +688,7 @@
 "id": "unbreakable",
 "name": "Несокрушимый",
 "rarity": "pink",
-"desc": "Его не сломать",
+"desc": "Не ломается",
 "draw": "medal with a diamond-faceted shield",
 "cat": "ВЫЖИВАНИЕ"
 },
@@ -696,7 +696,7 @@
 "id": "founder",
 "name": "Основатель",
 "rarity": "pink",
-"desc": "Стоял у истоков Cobalt Field",
+"desc": "Был тут с самого начала",
 "draw": "gold medal with a cobalt crystal and laurel",
 "cat": "ОСОБЫЕ"
 },
@@ -704,7 +704,7 @@
 "id": "pioneer",
 "name": "Первопроходец",
 "rarity": "purple",
-"desc": "Играл с самых первых дней",
+"desc": "Играет с первых дней",
 "draw": "medal with a planted flag",
 "cat": "ОСОБЫЕ"
 },
@@ -712,7 +712,7 @@
 "id": "tester",
 "name": "Тестировщик",
 "rarity": "blue",
-"desc": "Нашёл баг и сообщил",
+"desc": "Нашёл баг, доложил",
 "draw": "medal with a beetle under a magnifying glass",
 "cat": "ОСОБЫЕ"
 },
@@ -720,7 +720,7 @@
 "id": "creator_choice",
 "name": "Выбор создателя",
 "rarity": "pink",
-"desc": "Лично отмечен создателем",
+"desc": "Создатель отметил лично",
 "draw": "gold gloved hand holding a star",
 "cat": "ОСОБЫЕ"
 },
@@ -728,7 +728,7 @@
 "id": "weekend_luck",
 "name": "Удача выходных",
 "rarity": "green",
-"desc": "Поймал удачу на выходных",
+"desc": "Поймал фарт на выходных",
 "draw": "medal with a four-leaf clover",
 "cat": "ОСОБЫЕ"
 },
@@ -736,7 +736,7 @@
 "id": "golden_arms",
 "name": "Золотое вооружение",
 "rarity": "pink",
-"desc": "Участник события ЗОЛОТОЕ ВООРУЖЕНИЕ",
+"desc": "Был на ЗОЛОТОЕ ВООРУЖЕНИЕ",
 "draw": "medal with a golden sword",
 "cat": "ОСОБЫЕ"
 },
@@ -744,7 +744,7 @@
 "id": "thunder",
 "name": "Грозовой вершитель",
 "rarity": "purple",
-"desc": "Носитель грозового клинка",
+"desc": "Носит грозовой клинок",
 "draw": "medal with a sword wrapped in lightning",
 "cat": "ОСОБЫЕ"
 },
@@ -752,7 +752,7 @@
 "id": "sun",
 "name": "Палящее солнце",
 "rarity": "purple",
-"desc": "Носитель солнечного керамбита",
+"desc": "Носит солнечный керамбит",
 "draw": "medal with a karambit and a blazing sun",
 "cat": "ОСОБЫЕ"
 },
@@ -760,7 +760,7 @@
 "id": "ice",
 "name": "Ледяной арбитр",
 "rarity": "purple",
-"desc": "Носитель ледяного ножа",
+"desc": "Носит ледяной нож",
 "draw": "ice-blue medal with a butterfly knife",
 "cat": "ОСОБЫЕ"
 },
@@ -768,7 +768,7 @@
 "id": "legend",
 "name": "Легенда сервера",
 "rarity": "pink",
-"desc": "О нём знает каждый",
+"desc": "Его тут все знают",
 "draw": "winged gold star",
 "cat": "ОСОБЫЕ"
 },
@@ -776,7 +776,7 @@
 "id": "honor",
 "name": "Почётный гражданин",
 "rarity": "blue",
-"desc": "Почёт и уважение",
+"desc": "Уважаемый боец",
 "draw": "medal with an ornate key",
 "cat": "ОСОБЫЕ"
 },
@@ -784,7 +784,7 @@
 "id": "order_cobalt",
 "name": "Орден Кобальта",
 "rarity": "pink",
-"desc": "Высший орден игры",
+"desc": "Высший орден",
 "draw": "large many-rayed order star with cobalt blue enamel center",
 "cat": "ОСОБЫЕ"
 },
@@ -792,7 +792,7 @@
 "id": "potato",
 "name": "Картошка",
 "rarity": "grey",
-"desc": "Сегодня явно не твой день",
+"desc": "Не его день",
 "draw": "medal with a potato",
 "cat": "ЗАБАВНЫЕ"
 },
@@ -800,7 +800,7 @@
 "id": "black_cat",
 "name": "Неудачник дня",
 "rarity": "grey",
-"desc": "Всё пошло не так",
+"desc": "Всё наперекосяк",
 "draw": "medal with a black cat",
 "cat": "ЗАБАВНЫЕ"
 },
@@ -808,7 +808,7 @@
 "id": "chicken",
 "name": "Курица",
 "rarity": "green",
-"desc": "Убегал от боя",
+"desc": "Бежал от боя",
 "draw": "medal with a chicken",
 "cat": "ЗАБАВНЫЕ"
 },
@@ -816,7 +816,7 @@
 "id": "camper",
 "name": "Кемпер",
 "rarity": "green",
-"desc": "Просидел весь раунд в углу",
+"desc": "Весь раунд в углу",
 "draw": "medal with a small tent",
 "cat": "ЗАБАВНЫЕ"
 },
@@ -824,7 +824,7 @@
 "id": "jester",
 "name": "Шут",
 "rarity": "blue",
-"desc": "Насмешил всю комнату",
+"desc": "Рассмешил комнату",
 "draw": "medal with a jester hat with bells",
 "cat": "ЗАБАВНЫЕ"
 },
@@ -832,7 +832,7 @@
 "id": "sleepy",
 "name": "Соня",
 "rarity": "grey",
-"desc": "Уснул на платформе",
+"desc": "Уснул на перроне",
 "draw": "medal with a pillow and crescent moon",
 "cat": "ЗАБАВНЫЕ"
 },
@@ -840,7 +840,7 @@
 "id": "no_chute",
 "name": "Полёт без парашюта",
 "rarity": "blue",
-"desc": "Эффектно упал",
+"desc": "Красиво упал",
 "draw": "medal with a torn parachute",
 "cat": "ЗАБАВНЫЕ"
 },
@@ -848,7 +848,7 @@
 "id": "teapot",
 "name": "Чайник",
 "rarity": "green",
-"desc": "Новичок, но старается",
+"desc": "Зелёный, но старается",
 "draw": "medal with a teapot",
 "cat": "ЗАБАВНЫЕ"
 },
@@ -856,7 +856,7 @@
 "id": "troll",
 "name": "Тролль",
 "rarity": "purple",
-"desc": "Мастер подколов",
+"desc": "Мастер подколок",
 "draw": "medal with a grinning troll mask",
 "cat": "ЗАБАВНЫЕ"
 },
@@ -872,7 +872,7 @@
 "id": "lucky",
 "name": "Везунчик",
 "rarity": "blue",
-"desc": "Повезло там, где не должно",
+"desc": "Повезло, где не должно",
 "draw": "medal with a horseshoe",
 "cat": "ЗАБАВНЫЕ"
 },
@@ -880,7 +880,7 @@
 "id": "fail_king",
 "name": "Король фейлов",
 "rarity": "purple",
-"desc": "Легендарный провал",
+"desc": "Провал на века",
 "draw": "medal with a cracked crooked crown",
 "cat": "ЗАБАВНЫЕ"
 }
