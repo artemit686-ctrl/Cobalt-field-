@@ -479,10 +479,10 @@ const FP = { // each weapon in the creator's camo arms (art/fp-arms-rig, one con
   // m4, ksvk: creator 2026-11-30 swapped in CS2 M4A4 and AWP; their old rigged arms held the old guns, so these two take the plain arms
   ak74: { id: "/cdn/value.20418c9b37fe89f77fd873b7a8c7fae1bbb825bf53781bd71b92841192c63326.glb", offset: [0, -0.917, 0] },
   mp5: { id: "/cdn/value.2f5964fee716fd6c2b9428e59dc488a20abf6212160e9e2d4634776971fc6321.glb", offset: [0, -0.923, 0] },
-  saiga: { id: "/cdn/value.2ed11e7532cc5baebe3239f1019cc246a0433c4c85858f3e1d3dfdb6dea48f29.glb", offset: [0, -0.917, 0] },
+  saiga: { id: "/cdn/value.49deebdc496a06d023825625d5e3d53a8e89568d6fc4365c7f8fdb183a1ed9d2.glb", offset: [0, -0.917, 0] },
   pm: { id: "/cdn/value.d62d72a81a081a3143db717ebdaef7410ef93ecc9ba36f5f90c7a46043db61e4.glb", offset: [0, -0.9358, 0] },
   glock: { id: "/cdn/value.0b9e49be83c99ef22569a06368ae5b13c58368908c038d028a9f900594ff7c0a.glb", offset: [0, -0.9358, 0] },
-  pkm: { id: "/cdn/value.6bf64a8cc66b77dd681fba70f206385b85db4e759420a37672cf123498b99f7f.glb", offset: [0, -0.818, 0] }, // ПКМ (art/fp-arms-rig/cfg_pkm.py): left hand works the box, racks the handle, 4.5 s
+  pkm: { id: "/cdn/value.8b8c86f1116bd3fc844ba980673d69d7971720efada4d8cd0efc587110ce49d8.glb", offset: [0, -0.818, 0] }, // ПКМ (art/fp-arms-rig/cfg_pkm.py): left hand works the box, racks the handle, 4.5 s
   obrez: { id: "/cdn/value.c6cccdd323db7208449d9d3e512f227bce6a46690ea7e306a2084aee20223bc8.glb", offset: [0, -0.911, 0] }, // ОБРЕЗ (art/fp-arms-rig/cfg_obrez.py): break-open reload, 2.4 s
   // // КСВК 12.7 (art/fp-arms-rig/cfg_ksvk.py): bullpup, box behind the grip, 3.8 s
   sniper: { id: "/cdn/value.15a4b8636d45ed83db20100dbb57a20bdc5fd8424400ddc4d87cac8073050337.glb", offset: [0.004, -0.718, 0.0806] }, // its bolt is a bone: the "bolt" clip runs it after each shot
