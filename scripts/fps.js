@@ -2065,6 +2065,7 @@ function bakedPoseOf(s, m) { return !s.poseMode && !s.prone && !s.holstered && !
 function bakedOverlay(ctx) { // the creator's sent poses (data/baked-poses.js) over the stance clip in normal play
   const s = ctx.self.state, m = ctx.self.session;
   const P = bakedPoseOf(s, m);
+  if (s.crouch && ctx.now() > (m.dbgAt ?? 0)) { m.dbgAt = ctx.now() + 3000; ctx.log("BAKEDDBG", JSON.stringify({ P: !!P, hp: m.holdPosed, sb: m.spBase, rel: m.spRel, hol: s.holstered, w: s.weapon, keys: Object.keys(BAKED_POSES[s.weapon] ?? {}) })); }
   const B0 = ctx.self.bones ?? {};
   if (!P) { if (m.bakedBones) { const B = { ...B0 }; for (const k of m.bakedBones) { const { pitch, yaw, roll, x, y, z, ...rest } = B[k] ?? {}; B[k] = rest; } ctx.self.bones = B; m.bakedBones = null; m.gripKey = null; m.bakedGun = null; } return; }
   let diff = false; const B = { ...B0 }, keys = [];
