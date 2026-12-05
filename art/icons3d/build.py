@@ -11,7 +11,7 @@ RES, FILL = 768, 0.85
 def vdir(kind):
     if kind == "gun": yaw, el = math.radians(-20), math.radians(14); return Vector((math.cos(yaw)*math.cos(el), math.sin(yaw)*math.cos(el), math.sin(el)))
     if kind == "helmet": return Vector((0.62, -1.0, 0.55)).normalized()
-    if kind == "bag": return Vector((0.42, 1.0, 0.3)).normalized()
+    if kind == "bag": return Vector((0.28, 1.0, 0.28)).normalized()
     return Vector((0.5, -1.0, 0.22)).normalized()   # armor: 3/4 front
 
 def a_pose(arm, deg=55):
