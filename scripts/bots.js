@@ -1,7 +1,7 @@
 import { bodyFor } from "./lib/body.js";
 import { dropWeapon } from "./lib/extras.js";
 import { knock, standUp, pushOf } from "./lib/ragdoll.js";
-import { holdBones, gunChild, GUN_AT, showWeapon } from "./lib/hold.js";
+import { holdBones, gunChild, GUN_AT, showWeapon, handGrip } from "./lib/hold.js";
 import { hurt } from "./lib/armor.js";
 import SHOP from "./lib/data/shop.yml";
 // One squad brain for every bot on both sides. Each bot: sees by raycast, moves by findPath,
@@ -188,7 +188,7 @@ function spBot(ctx, b, m, now) { // the bot's whole stance from the player's pac
   const base = cr ? (sp < 0.4 ? "crouch" : fwd >= 0 || Math.abs(side) > Math.abs(fwd) ? "crouchWalk" : "crouchBack")
     : air ? "jump" : sp < 0.4 ? "idle" : Math.abs(side) > Math.abs(fwd) * 1.2 ? (side > 0 ? "right" : "left") : fwd >= 0 ? (sp > 3.2 ? "run" : "walk") : (sp > 3.2 ? "runBack" : "walkBack");
   { const key = (PISTOLS.has(b.state.weapon) && PBASE[base]) || base; if (key !== m.spBase) { m.spBase = key; b.anim.spBase = { clip: SP[key], loop: key === "jump" || key === "pJump" ? "once" : "loop", weight: 1, blendIn: 0.2, clampWhenFinished: key === "jump" || key === "pJump" }; } } // ПАК 3: a bot with a pistol stands and runs the pistol way
-  const g = ctx.getObject(b.id + "/gun"); if (g && g.attachment?.bone !== "RightHand") { g.attachment = HAND_GUN.attachment; g.feetPosition = HAND_GUN.feetPosition; g.rotation = HAND_GUN.rotation; }
+  const g = ctx.getObject(b.id + "/gun"); if (g && (g.attachment?.bone !== "RightHand" || m.gripW !== b.state.weapon)) { m.gripW = b.state.weapon; const G = handGrip(b.state.weapon); g.attachment = G.attachment; g.feetPosition = G.feetPosition; g.rotation = G.rotation; }
   if (b.bones && Object.keys(b.bones).length) b.bones = {}; // the old hand reach and chest twist fought the pack's own arms, as on the player
   const rel = !!m.reloadUntil && now < m.reloadUntil;
   if (rel !== !!m.spRel) { m.spRel = rel; b.anim.spReload = rel ? { clip: SP.reload, loop: "once", weight: 6, blendIn: 0.15, speed: 3.3 / (B.reloadMs / 1000), mask: { from: "Spine" } } : null; }
