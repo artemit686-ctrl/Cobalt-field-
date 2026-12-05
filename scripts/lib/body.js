@@ -1,10 +1,10 @@
 // ТЕЛО БОЙЦА (creator 2026-11-30): the heavy CT agent everywhere you fight (range, every match);
 // CONFLICT ZONE (bunker + raid) and the metro keep the spetsnaz in the gas mask
 // БЛОЧНЫЙ СПЕЦНАЗ (creator 2026-12-05 «модель неплохая, заменяй его вместо спецназа»): the R6 blocky spetsnaz, art/roblox-spetsnaz/build.py
-export const SPETSNAZ = { id: "/cdn/value.1a64f1d093c32aacd90556f6d29a17d0e92992559965b460fb92e3647c8d37fe.glb", forward: "+z" };
+export const SPETSNAZ = { id: "/cdn/value.ef37b4783c36ddd405553fe554f5b089332798c4f44dc1bb4b1ed9e03cf260db.glb", forward: "+z" };
 export const SPETSNAZ_OLD = "cdn/model-humanoid-spetsnaz-soldier-gas-mask-helmet-tactical-vest.glb";
 // БЛОЧНЫЙ ШТУРМОВИК (creator 2026-12-05 «делай, только в стиле роблокс пальцев нет»): art/roblox-storm/build.py
-export const HEAVY = { id: "/cdn/value.fd230212693a8afe5f4287072b30941e571c420d8fd4b6f4db6633c6fc2e9002.glb", forward: "+z" };
+export const HEAVY = { id: "/cdn/value.0a188684301e7290bf601ffc058d02222613beba6965e223e5862a5f368eeb2b.glb", forward: "+z" };
 export const HEAVY_OLD = "/cdn/model-humanoid-heavy-ct-agent-green-armor-zxiesuwz.glb";
 const KEEP = new Set(["lobby", "royale-hub", "royale-solo", "cz-sever-solo", "cz-gavan-solo", "cz-nerpa-solo", "cz-chaes-solo"]);
 // ВСЕМ СПЕЦНАЗ (creator 2026-12-02: «поставь всем модельки спецназовцев, только в меня будет модель штурмовика»): bots and players everywhere wear the spetsnaz; the heavy stormtrooper is the creator's alone
@@ -14,7 +14,7 @@ const isDev = (ctx) => ctx.self?.userId === DEV || String(ctx.self?.id ?? "").in
 // БОЕЦ ЗОНЫ КОНФЛИКТА (creator 2026-11-30: «в этом режиме удали эту модель, сделай мужика в штанах, куртке, перчатках, балаклаве и очках»):
 // players in the bunker and the raid wear art/cz-soldier/build.py; raiders (bots) keep the spetsnaz
 // БЛОЧНЫЙ БОЕЦ ЗОНЫ (creator 2026-12-05 «займись человеком в балаклаве ... перестроить броню, шлемы и рюкзаки»): art/roblox-cz/build.py, on the blocky spetsnaz rig
-export const CZ = "/cdn/value.d26942116cc735a76898f3c3a9bf168e43ac1928a9aa7871b983d5a25c6c3450.glb";
+export const CZ = "/cdn/value.8383e86de5d484e1f38b1467947d00fcf661c609c6729638d08210c19e951d7c.glb";
 export const CZ_OLD = "/cdn/value.787bb2935cd82fddb237e0b5f2c59a8615e71b85ea6f3263b9dcf621e73053fc.glb";
 const CZ_PLACES = new Set(["royale-hub", "royale-solo", "cz-sever-solo", "cz-gavan-solo", "cz-nerpa-solo", "cz-chaes-solo"]);
 export const isCZ = (ctx) => CZ_PLACES.has(String(ctx.place.mintedFrom ?? ctx.place.id ?? ""));

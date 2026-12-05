@@ -6,6 +6,6 @@ creator-twin:
   feetPosition: {x: 11.825490930586124, y: 0.019999999552965164, z: 8.768332720666626}
   id: creator-twin
   interpolation: {teleportThreshold: 6}
-  model: {forward: "+z", id: /cdn/value.fd230212693a8afe5f4287072b30941e571c420d8fd4b6f4db6633c6fc2e9002.glb}
+  model: {forward: "+z", id: /cdn/value.0a188684301e7290bf601ffc058d02222613beba6965e223e5862a5f368eeb2b.glb}
   state: {owner: pa_9de45b835f50d39793df38dc9b01b2e4}
   tags: [twin]

@@ -15,8 +15,8 @@ cz-gavan-solo:
 - /cdn/value.66822db1b70a220cee85546878e7bef6332e5bf026e39863edd9984b486d6846.glb
 - /cdn/value.862e4e4eab24fbc9ef6f990a69cc59010f5e9ad3377672b944ab8add7e28732b.glb
 - /cdn/value.746c3c4affb93ccd16c2c29f1326e3ffdf6526a09929fb0e8fe9b8232c1203e9.glb
-- /cdn/value.d26942116cc735a76898f3c3a9bf168e43ac1928a9aa7871b983d5a25c6c3450.glb
-- /cdn/value.1519bdb1e6759f5794793fff2a8fac4c8b49500357c2d5937e4dd291432a6122.glb
+- /cdn/value.8383e86de5d484e1f38b1467947d00fcf661c609c6729638d08210c19e951d7c.glb
+- /cdn/value.11ff0016d5bf7d06ae0308e8eb441b8b912cc94c9b17cb4183c73d999654071a.glb
 - /cdn/value.961fc27b06058497d6a87382b3bafab21aba026561f2f7693403bf3ba6d29e7c.glb
 - /cdn/value.7bbdf9784733f5232182f7b7d3d3f122db08e9f747835845d60dfdbfd22c4260.glb
 - /cdn/value.aafd89b7dab4861f8de1fb615a2b35bab9f9d0b9de929a410f6cc442defc788d.glb
@@ -54,7 +54,7 @@ cz-gavan-solo:
 - cdn/clip-swim-idle-loop.glb
 - cdn/clip-swim-loop.glb
 - cdn/decal-bullet-hole-concrete.png
-- /cdn/value.1a64f1d093c32aacd90556f6d29a17d0e92992559965b460fb92e3647c8d37fe.glb
+- /cdn/value.ef37b4783c36ddd405553fe554f5b089332798c4f44dc1bb4b1ed9e03cf260db.glb
 - cdn/moodboard-realistic-gritty/sfx-bandage-wrap-and-medkit-zip.mp3
 - cdn/moodboard-realistic-gritty/sfx-body-armor-vest-velcro-strap-on.mp3
 - cdn/moodboard-realistic-gritty/sfx-c4-bomb-beep-short.mp3
@@ -94,8 +94,8 @@ cz-nerpa-solo:
 - /cdn/value.66822db1b70a220cee85546878e7bef6332e5bf026e39863edd9984b486d6846.glb
 - /cdn/value.862e4e4eab24fbc9ef6f990a69cc59010f5e9ad3377672b944ab8add7e28732b.glb
 - /cdn/value.746c3c4affb93ccd16c2c29f1326e3ffdf6526a09929fb0e8fe9b8232c1203e9.glb
-- /cdn/value.d26942116cc735a76898f3c3a9bf168e43ac1928a9aa7871b983d5a25c6c3450.glb
-- /cdn/value.1519bdb1e6759f5794793fff2a8fac4c8b49500357c2d5937e4dd291432a6122.glb
+- /cdn/value.8383e86de5d484e1f38b1467947d00fcf661c609c6729638d08210c19e951d7c.glb
+- /cdn/value.11ff0016d5bf7d06ae0308e8eb441b8b912cc94c9b17cb4183c73d999654071a.glb
 - /cdn/value.961fc27b06058497d6a87382b3bafab21aba026561f2f7693403bf3ba6d29e7c.glb
 - /cdn/value.7bbdf9784733f5232182f7b7d3d3f122db08e9f747835845d60dfdbfd22c4260.glb
 - /cdn/value.aafd89b7dab4861f8de1fb615a2b35bab9f9d0b9de929a410f6cc442defc788d.glb
@@ -133,7 +133,7 @@ cz-nerpa-solo:
 - cdn/clip-swim-idle-loop.glb
 - cdn/clip-swim-loop.glb
 - cdn/decal-bullet-hole-concrete.png
-- /cdn/value.1a64f1d093c32aacd90556f6d29a17d0e92992559965b460fb92e3647c8d37fe.glb
+- /cdn/value.ef37b4783c36ddd405553fe554f5b089332798c4f44dc1bb4b1ed9e03cf260db.glb
 - cdn/moodboard-realistic-gritty/sfx-bandage-wrap-and-medkit-zip.mp3
 - cdn/moodboard-realistic-gritty/sfx-body-armor-vest-velcro-strap-on.mp3
 - cdn/moodboard-realistic-gritty/sfx-c4-bomb-beep-short.mp3
@@ -172,8 +172,8 @@ cz-sever-solo:
 - /cdn/value.66822db1b70a220cee85546878e7bef6332e5bf026e39863edd9984b486d6846.glb
 - /cdn/value.862e4e4eab24fbc9ef6f990a69cc59010f5e9ad3377672b944ab8add7e28732b.glb
 - /cdn/value.746c3c4affb93ccd16c2c29f1326e3ffdf6526a09929fb0e8fe9b8232c1203e9.glb
-- /cdn/value.d26942116cc735a76898f3c3a9bf168e43ac1928a9aa7871b983d5a25c6c3450.glb
-- /cdn/value.1519bdb1e6759f5794793fff2a8fac4c8b49500357c2d5937e4dd291432a6122.glb
+- /cdn/value.8383e86de5d484e1f38b1467947d00fcf661c609c6729638d08210c19e951d7c.glb
+- /cdn/value.11ff0016d5bf7d06ae0308e8eb441b8b912cc94c9b17cb4183c73d999654071a.glb
 - /cdn/value.961fc27b06058497d6a87382b3bafab21aba026561f2f7693403bf3ba6d29e7c.glb
 - /cdn/value.7bbdf9784733f5232182f7b7d3d3f122db08e9f747835845d60dfdbfd22c4260.glb
 - /cdn/value.aafd89b7dab4861f8de1fb615a2b35bab9f9d0b9de929a410f6cc442defc788d.glb
@@ -211,7 +211,7 @@ cz-sever-solo:
 - cdn/clip-swim-idle-loop.glb
 - cdn/clip-swim-loop.glb
 - cdn/decal-bullet-hole-concrete.png
-- /cdn/value.1a64f1d093c32aacd90556f6d29a17d0e92992559965b460fb92e3647c8d37fe.glb
+- /cdn/value.ef37b4783c36ddd405553fe554f5b089332798c4f44dc1bb4b1ed9e03cf260db.glb
 - cdn/moodboard-realistic-gritty/sfx-bandage-wrap-and-medkit-zip.mp3
 - cdn/moodboard-realistic-gritty/sfx-body-armor-vest-velcro-strap-on.mp3
 - cdn/moodboard-realistic-gritty/sfx-c4-bomb-beep-short.mp3
@@ -254,7 +254,7 @@ depo-solo:
 - /cdn/value.66822db1b70a220cee85546878e7bef6332e5bf026e39863edd9984b486d6846.glb
 - /cdn/value.862e4e4eab24fbc9ef6f990a69cc59010f5e9ad3377672b944ab8add7e28732b.glb
 - /cdn/value.746c3c4affb93ccd16c2c29f1326e3ffdf6526a09929fb0e8fe9b8232c1203e9.glb
-- /cdn/value.1519bdb1e6759f5794793fff2a8fac4c8b49500357c2d5937e4dd291432a6122.glb
+- /cdn/value.11ff0016d5bf7d06ae0308e8eb441b8b912cc94c9b17cb4183c73d999654071a.glb
 - /cdn/value.961fc27b06058497d6a87382b3bafab21aba026561f2f7693403bf3ba6d29e7c.glb
 - /cdn/value.7bbdf9784733f5232182f7b7d3d3f122db08e9f747835845d60dfdbfd22c4260.glb
 - /cdn/value.aafd89b7dab4861f8de1fb615a2b35bab9f9d0b9de929a410f6cc442defc788d.glb
@@ -292,7 +292,7 @@ depo-solo:
 - cdn/clip-swim-idle-loop.glb
 - cdn/clip-swim-loop.glb
 - cdn/decal-bullet-hole-concrete.png
-- /cdn/value.1a64f1d093c32aacd90556f6d29a17d0e92992559965b460fb92e3647c8d37fe.glb
+- /cdn/value.ef37b4783c36ddd405553fe554f5b089332798c4f44dc1bb4b1ed9e03cf260db.glb
 - cdn/moodboard-realistic-gritty/sfx-c4-bomb-beep-short.mp3
 - cdn/moodboard-realistic-gritty/sfx-gunshot-heard-through-concrete-wall-muffled-low-thump.mp3
 - cdn/moodboard-realistic-gritty/sfx-huge-explosion-blast-debris.mp3
@@ -384,7 +384,7 @@ main-solo:
 - /cdn/value.66822db1b70a220cee85546878e7bef6332e5bf026e39863edd9984b486d6846.glb
 - /cdn/value.862e4e4eab24fbc9ef6f990a69cc59010f5e9ad3377672b944ab8add7e28732b.glb
 - /cdn/value.746c3c4affb93ccd16c2c29f1326e3ffdf6526a09929fb0e8fe9b8232c1203e9.glb
-- /cdn/value.1519bdb1e6759f5794793fff2a8fac4c8b49500357c2d5937e4dd291432a6122.glb
+- /cdn/value.11ff0016d5bf7d06ae0308e8eb441b8b912cc94c9b17cb4183c73d999654071a.glb
 - /cdn/value.961fc27b06058497d6a87382b3bafab21aba026561f2f7693403bf3ba6d29e7c.glb
 - /cdn/value.7bbdf9784733f5232182f7b7d3d3f122db08e9f747835845d60dfdbfd22c4260.glb
 - /cdn/value.aafd89b7dab4861f8de1fb615a2b35bab9f9d0b9de929a410f6cc442defc788d.glb
@@ -422,7 +422,7 @@ main-solo:
 - cdn/clip-swim-idle-loop.glb
 - cdn/clip-swim-loop.glb
 - cdn/decal-bullet-hole-concrete.png
-- /cdn/value.1a64f1d093c32aacd90556f6d29a17d0e92992559965b460fb92e3647c8d37fe.glb
+- /cdn/value.ef37b4783c36ddd405553fe554f5b089332798c4f44dc1bb4b1ed9e03cf260db.glb
 - cdn/moodboard-realistic-gritty/sfx-c4-bomb-beep-short.mp3
 - cdn/moodboard-realistic-gritty/sfx-desert-wind-ambience-loop.mp3
 - cdn/moodboard-realistic-gritty/sfx-gunshot-heard-through-concrete-wall-muffled-low-thump.mp3
@@ -456,7 +456,7 @@ mirage-solo:
 - /cdn/value.66822db1b70a220cee85546878e7bef6332e5bf026e39863edd9984b486d6846.glb
 - /cdn/value.862e4e4eab24fbc9ef6f990a69cc59010f5e9ad3377672b944ab8add7e28732b.glb
 - /cdn/value.746c3c4affb93ccd16c2c29f1326e3ffdf6526a09929fb0e8fe9b8232c1203e9.glb
-- /cdn/value.1519bdb1e6759f5794793fff2a8fac4c8b49500357c2d5937e4dd291432a6122.glb
+- /cdn/value.11ff0016d5bf7d06ae0308e8eb441b8b912cc94c9b17cb4183c73d999654071a.glb
 - /cdn/value.961fc27b06058497d6a87382b3bafab21aba026561f2f7693403bf3ba6d29e7c.glb
 - /cdn/value.7bbdf9784733f5232182f7b7d3d3f122db08e9f747835845d60dfdbfd22c4260.glb
 - /cdn/value.aafd89b7dab4861f8de1fb615a2b35bab9f9d0b9de929a410f6cc442defc788d.glb
@@ -494,7 +494,7 @@ mirage-solo:
 - cdn/clip-swim-idle-loop.glb
 - cdn/clip-swim-loop.glb
 - cdn/decal-bullet-hole-concrete.png
-- /cdn/value.1a64f1d093c32aacd90556f6d29a17d0e92992559965b460fb92e3647c8d37fe.glb
+- /cdn/value.ef37b4783c36ddd405553fe554f5b089332798c4f44dc1bb4b1ed9e03cf260db.glb
 - cdn/moodboard-realistic-gritty/sfx-c4-bomb-beep-short.mp3
 - cdn/moodboard-realistic-gritty/sfx-gunshot-heard-through-concrete-wall-muffled-low-thump.mp3
 - cdn/moodboard-realistic-gritty/sfx-huge-explosion-blast-debris.mp3
@@ -525,7 +525,7 @@ port-solo:
 - /cdn/value.66822db1b70a220cee85546878e7bef6332e5bf026e39863edd9984b486d6846.glb
 - /cdn/value.862e4e4eab24fbc9ef6f990a69cc59010f5e9ad3377672b944ab8add7e28732b.glb
 - /cdn/value.746c3c4affb93ccd16c2c29f1326e3ffdf6526a09929fb0e8fe9b8232c1203e9.glb
-- /cdn/value.1519bdb1e6759f5794793fff2a8fac4c8b49500357c2d5937e4dd291432a6122.glb
+- /cdn/value.11ff0016d5bf7d06ae0308e8eb441b8b912cc94c9b17cb4183c73d999654071a.glb
 - /cdn/value.961fc27b06058497d6a87382b3bafab21aba026561f2f7693403bf3ba6d29e7c.glb
 - /cdn/value.7bbdf9784733f5232182f7b7d3d3f122db08e9f747835845d60dfdbfd22c4260.glb
 - /cdn/value.aafd89b7dab4861f8de1fb615a2b35bab9f9d0b9de929a410f6cc442defc788d.glb
@@ -563,7 +563,7 @@ port-solo:
 - cdn/clip-swim-idle-loop.glb
 - cdn/clip-swim-loop.glb
 - cdn/decal-bullet-hole-concrete.png
-- /cdn/value.1a64f1d093c32aacd90556f6d29a17d0e92992559965b460fb92e3647c8d37fe.glb
+- /cdn/value.ef37b4783c36ddd405553fe554f5b089332798c4f44dc1bb4b1ed9e03cf260db.glb
 - cdn/moodboard-realistic-gritty/sfx-c4-bomb-beep-short.mp3
 - cdn/moodboard-realistic-gritty/sfx-gunshot-heard-through-concrete-wall-muffled-low-thump.mp3
 - cdn/moodboard-realistic-gritty/sfx-huge-explosion-blast-debris.mp3
@@ -583,9 +583,9 @@ port-solo:
 - cdn/texture-terrain-wet-dark-asphalt-realistic-albedo.png
 - cdn/texture-weathered-concrete-wall.png
 range-solo:
-- /cdn/value.d26942116cc735a76898f3c3a9bf168e43ac1928a9aa7871b983d5a25c6c3450.glb
+- /cdn/value.8383e86de5d484e1f38b1467947d00fcf661c609c6729638d08210c19e951d7c.glb
 - cdn/clip-rifle-aiming-idle-loop.glb
-- /cdn/value.1a64f1d093c32aacd90556f6d29a17d0e92992559965b460fb92e3647c8d37fe.glb
+- /cdn/value.ef37b4783c36ddd405553fe554f5b089332798c4f44dc1bb4b1ed9e03cf260db.glb
 - cdn/moodboard-realistic-gritty/sfx-buzzer-end.mp3
 - cdn/moodboard-realistic-gritty/sfx-buzzer-go.mp3
 - cdn/moodboard-realistic-gritty/sfx-whistle-start.mp3
@@ -611,8 +611,8 @@ royale-hub:
 - /cdn/value.66822db1b70a220cee85546878e7bef6332e5bf026e39863edd9984b486d6846.glb
 - /cdn/value.862e4e4eab24fbc9ef6f990a69cc59010f5e9ad3377672b944ab8add7e28732b.glb
 - /cdn/value.746c3c4affb93ccd16c2c29f1326e3ffdf6526a09929fb0e8fe9b8232c1203e9.glb
-- /cdn/value.d26942116cc735a76898f3c3a9bf168e43ac1928a9aa7871b983d5a25c6c3450.glb
-- /cdn/value.1519bdb1e6759f5794793fff2a8fac4c8b49500357c2d5937e4dd291432a6122.glb
+- /cdn/value.8383e86de5d484e1f38b1467947d00fcf661c609c6729638d08210c19e951d7c.glb
+- /cdn/value.11ff0016d5bf7d06ae0308e8eb441b8b912cc94c9b17cb4183c73d999654071a.glb
 - /cdn/value.961fc27b06058497d6a87382b3bafab21aba026561f2f7693403bf3ba6d29e7c.glb
 - /cdn/value.7bbdf9784733f5232182f7b7d3d3f122db08e9f747835845d60dfdbfd22c4260.glb
 - /cdn/value.aafd89b7dab4861f8de1fb615a2b35bab9f9d0b9de929a410f6cc442defc788d.glb
@@ -626,7 +626,7 @@ royale-hub:
 - cdn/clip-rifle-aiming-idle-loop.glb
 - cdn/clip-swim-idle-loop.glb
 - cdn/clip-swim-loop.glb
-- /cdn/value.1a64f1d093c32aacd90556f6d29a17d0e92992559965b460fb92e3647c8d37fe.glb
+- /cdn/value.ef37b4783c36ddd405553fe554f5b089332798c4f44dc1bb4b1ed9e03cf260db.glb
 - cdn/moodboard-realistic-gritty/sfx-bandage-wrap-and-medkit-zip.mp3
 - cdn/moodboard-realistic-gritty/sfx-body-armor-vest-velcro-strap-on.mp3
 - cdn/moodboard-realistic-gritty/sfx-cash-register-coins-and-banknotes-counted.mp3
@@ -659,8 +659,8 @@ royale-solo:
 - /cdn/value.66822db1b70a220cee85546878e7bef6332e5bf026e39863edd9984b486d6846.glb
 - /cdn/value.862e4e4eab24fbc9ef6f990a69cc59010f5e9ad3377672b944ab8add7e28732b.glb
 - /cdn/value.746c3c4affb93ccd16c2c29f1326e3ffdf6526a09929fb0e8fe9b8232c1203e9.glb
-- /cdn/value.d26942116cc735a76898f3c3a9bf168e43ac1928a9aa7871b983d5a25c6c3450.glb
-- /cdn/value.1519bdb1e6759f5794793fff2a8fac4c8b49500357c2d5937e4dd291432a6122.glb
+- /cdn/value.8383e86de5d484e1f38b1467947d00fcf661c609c6729638d08210c19e951d7c.glb
+- /cdn/value.11ff0016d5bf7d06ae0308e8eb441b8b912cc94c9b17cb4183c73d999654071a.glb
 - /cdn/value.961fc27b06058497d6a87382b3bafab21aba026561f2f7693403bf3ba6d29e7c.glb
 - /cdn/value.7bbdf9784733f5232182f7b7d3d3f122db08e9f747835845d60dfdbfd22c4260.glb
 - /cdn/value.aafd89b7dab4861f8de1fb615a2b35bab9f9d0b9de929a410f6cc442defc788d.glb
@@ -698,7 +698,7 @@ royale-solo:
 - cdn/clip-swim-idle-loop.glb
 - cdn/clip-swim-loop.glb
 - cdn/decal-bullet-hole-concrete.png
-- /cdn/value.1a64f1d093c32aacd90556f6d29a17d0e92992559965b460fb92e3647c8d37fe.glb
+- /cdn/value.ef37b4783c36ddd405553fe554f5b089332798c4f44dc1bb4b1ed9e03cf260db.glb
 - cdn/moodboard-realistic-gritty/sfx-bandage-wrap-and-medkit-zip.mp3
 - cdn/moodboard-realistic-gritty/sfx-body-armor-vest-velcro-strap-on.mp3
 - cdn/moodboard-realistic-gritty/sfx-c4-bomb-beep-short.mp3
@@ -746,7 +746,7 @@ train:
 - /cdn/value.66822db1b70a220cee85546878e7bef6332e5bf026e39863edd9984b486d6846.glb
 - /cdn/value.862e4e4eab24fbc9ef6f990a69cc59010f5e9ad3377672b944ab8add7e28732b.glb
 - /cdn/value.746c3c4affb93ccd16c2c29f1326e3ffdf6526a09929fb0e8fe9b8232c1203e9.glb
-- /cdn/value.1519bdb1e6759f5794793fff2a8fac4c8b49500357c2d5937e4dd291432a6122.glb
+- /cdn/value.11ff0016d5bf7d06ae0308e8eb441b8b912cc94c9b17cb4183c73d999654071a.glb
 - /cdn/value.961fc27b06058497d6a87382b3bafab21aba026561f2f7693403bf3ba6d29e7c.glb
 - /cdn/value.7bbdf9784733f5232182f7b7d3d3f122db08e9f747835845d60dfdbfd22c4260.glb
 - /cdn/value.aafd89b7dab4861f8de1fb615a2b35bab9f9d0b9de929a410f6cc442defc788d.glb
@@ -784,7 +784,7 @@ train:
 - cdn/clip-swim-idle-loop.glb
 - cdn/clip-swim-loop.glb
 - cdn/decal-bullet-hole-concrete.png
-- /cdn/value.1a64f1d093c32aacd90556f6d29a17d0e92992559965b460fb92e3647c8d37fe.glb
+- /cdn/value.ef37b4783c36ddd405553fe554f5b089332798c4f44dc1bb4b1ed9e03cf260db.glb
 - cdn/moodboard-realistic-gritty/sfx-c4-bomb-beep-short.mp3
 - cdn/moodboard-realistic-gritty/sfx-gunshot-heard-through-concrete-wall-muffled-low-thump.mp3
 - cdn/moodboard-realistic-gritty/sfx-heavy-metal-latch-clunk.mp3
@@ -818,7 +818,7 @@ train-solo:
 - /cdn/value.66822db1b70a220cee85546878e7bef6332e5bf026e39863edd9984b486d6846.glb
 - /cdn/value.862e4e4eab24fbc9ef6f990a69cc59010f5e9ad3377672b944ab8add7e28732b.glb
 - /cdn/value.746c3c4affb93ccd16c2c29f1326e3ffdf6526a09929fb0e8fe9b8232c1203e9.glb
-- /cdn/value.1519bdb1e6759f5794793fff2a8fac4c8b49500357c2d5937e4dd291432a6122.glb
+- /cdn/value.11ff0016d5bf7d06ae0308e8eb441b8b912cc94c9b17cb4183c73d999654071a.glb
 - /cdn/value.961fc27b06058497d6a87382b3bafab21aba026561f2f7693403bf3ba6d29e7c.glb
 - /cdn/value.7bbdf9784733f5232182f7b7d3d3f122db08e9f747835845d60dfdbfd22c4260.glb
 - /cdn/value.aafd89b7dab4861f8de1fb615a2b35bab9f9d0b9de929a410f6cc442defc788d.glb
@@ -856,7 +856,7 @@ train-solo:
 - cdn/clip-swim-idle-loop.glb
 - cdn/clip-swim-loop.glb
 - cdn/decal-bullet-hole-concrete.png
-- /cdn/value.1a64f1d093c32aacd90556f6d29a17d0e92992559965b460fb92e3647c8d37fe.glb
+- /cdn/value.ef37b4783c36ddd405553fe554f5b089332798c4f44dc1bb4b1ed9e03cf260db.glb
 - cdn/moodboard-realistic-gritty/sfx-c4-bomb-beep-short.mp3
 - cdn/moodboard-realistic-gritty/sfx-gunshot-heard-through-concrete-wall-muffled-low-thump.mp3
 - cdn/moodboard-realistic-gritty/sfx-heavy-metal-latch-clunk.mp3
@@ -890,7 +890,7 @@ village:
 - /cdn/value.66822db1b70a220cee85546878e7bef6332e5bf026e39863edd9984b486d6846.glb
 - /cdn/value.862e4e4eab24fbc9ef6f990a69cc59010f5e9ad3377672b944ab8add7e28732b.glb
 - /cdn/value.746c3c4affb93ccd16c2c29f1326e3ffdf6526a09929fb0e8fe9b8232c1203e9.glb
-- /cdn/value.1519bdb1e6759f5794793fff2a8fac4c8b49500357c2d5937e4dd291432a6122.glb
+- /cdn/value.11ff0016d5bf7d06ae0308e8eb441b8b912cc94c9b17cb4183c73d999654071a.glb
 - /cdn/value.961fc27b06058497d6a87382b3bafab21aba026561f2f7693403bf3ba6d29e7c.glb
 - /cdn/value.7bbdf9784733f5232182f7b7d3d3f122db08e9f747835845d60dfdbfd22c4260.glb
 - /cdn/value.aafd89b7dab4861f8de1fb615a2b35bab9f9d0b9de929a410f6cc442defc788d.glb
@@ -928,7 +928,7 @@ village:
 - cdn/clip-swim-idle-loop.glb
 - cdn/clip-swim-loop.glb
 - cdn/decal-bullet-hole-concrete.png
-- /cdn/value.1a64f1d093c32aacd90556f6d29a17d0e92992559965b460fb92e3647c8d37fe.glb
+- /cdn/value.ef37b4783c36ddd405553fe554f5b089332798c4f44dc1bb4b1ed9e03cf260db.glb
 - cdn/moodboard-realistic-gritty/sfx-c4-bomb-beep-short.mp3
 - cdn/moodboard-realistic-gritty/sfx-gunshot-heard-through-concrete-wall-muffled-low-thump.mp3
 - cdn/moodboard-realistic-gritty/sfx-huge-explosion-blast-debris.mp3
@@ -962,7 +962,7 @@ village-solo:
 - /cdn/value.66822db1b70a220cee85546878e7bef6332e5bf026e39863edd9984b486d6846.glb
 - /cdn/value.862e4e4eab24fbc9ef6f990a69cc59010f5e9ad3377672b944ab8add7e28732b.glb
 - /cdn/value.746c3c4affb93ccd16c2c29f1326e3ffdf6526a09929fb0e8fe9b8232c1203e9.glb
-- /cdn/value.1519bdb1e6759f5794793fff2a8fac4c8b49500357c2d5937e4dd291432a6122.glb
+- /cdn/value.11ff0016d5bf7d06ae0308e8eb441b8b912cc94c9b17cb4183c73d999654071a.glb
 - /cdn/value.961fc27b06058497d6a87382b3bafab21aba026561f2f7693403bf3ba6d29e7c.glb
 - /cdn/value.7bbdf9784733f5232182f7b7d3d3f122db08e9f747835845d60dfdbfd22c4260.glb
 - /cdn/value.aafd89b7dab4861f8de1fb615a2b35bab9f9d0b9de929a410f6cc442defc788d.glb
@@ -1000,7 +1000,7 @@ village-solo:
 - cdn/clip-swim-idle-loop.glb
 - cdn/clip-swim-loop.glb
 - cdn/decal-bullet-hole-concrete.png
-- /cdn/value.1a64f1d093c32aacd90556f6d29a17d0e92992559965b460fb92e3647c8d37fe.glb
+- /cdn/value.ef37b4783c36ddd405553fe554f5b089332798c4f44dc1bb4b1ed9e03cf260db.glb
 - cdn/moodboard-realistic-gritty/sfx-c4-bomb-beep-short.mp3
 - cdn/moodboard-realistic-gritty/sfx-gunshot-heard-through-concrete-wall-muffled-low-thump.mp3
 - cdn/moodboard-realistic-gritty/sfx-huge-explosion-blast-debris.mp3
@@ -1048,7 +1048,7 @@ cz-chaes-solo:
 - cdn/clip-swim-idle-loop.glb
 - cdn/clip-swim-loop.glb
 - cdn/decal-bullet-hole-concrete.png
-- /cdn/value.1a64f1d093c32aacd90556f6d29a17d0e92992559965b460fb92e3647c8d37fe.glb
+- /cdn/value.ef37b4783c36ddd405553fe554f5b089332798c4f44dc1bb4b1ed9e03cf260db.glb
 - cdn/moodboard-realistic-gritty/sfx-anomaly-electric-hum-crackle-eerie-loop.mp3
 - cdn/moodboard-realistic-gritty/sfx-bandage-wrap-and-medkit-zip.mp3
 - cdn/moodboard-realistic-gritty/sfx-body-armor-vest-velcro-strap-on.mp3

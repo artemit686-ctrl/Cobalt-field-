@@ -3,13 +3,13 @@ export const player = {
   behavior: ["scripts/humanoid-locomotion.js", "scripts/player.js", "scripts/fps.js", "scripts/footsteps.js"],
   feetPosition: { x: 0, y: 2, z: 58 },
   physics: { body: "character" },
-  model: { id: "/cdn/value.1a64f1d093c32aacd90556f6d29a17d0e92992559965b460fb92e3647c8d37fe.glb", forward: "+z" }, // spetsnaz in a gas mask (creator's ask), rigged with the library clips
+  model: { id: "/cdn/value.ef37b4783c36ddd405553fe554f5b089332798c4f44dc1bb4b1ed9e03cf260db.glb", forward: "+z" }, // spetsnaz in a gas mask (creator's ask), rigged with the library clips
   tags: ["player", "soldier"],
   children: [
     // ТЯЖЁЛЫЙ КОМПЛЕКТ ур.6 (CONFLICT ZONE): fps.js shows these when the level-6 vest / helmet is worn
     // a sand bomb suit, one Blender model per bone (art/armor6/build.py); offset re-seats each in its bone's frame
     { id: "a6h", tags: ["a6h"], visible: false, visibleInFirstPerson: false, castShadow: true, visibleRange: { max: 60 }, attachment: { skin: true }, model: "/cdn/value.ea16588d65fefc6e9e31e292bd5a6415406214e77f37d43ff3eb27aec297f8c7.glb" }, // ур.6 helmet, refit on his head
-    { id: "a6-Spine2", tags: ["a6"], visible: false, visibleInFirstPerson: false, castShadow: true, visibleRange: { max: 60 }, attachment: { skin: true }, model: "/cdn/value.1519bdb1e6759f5794793fff2a8fac4c8b49500357c2d5937e4dd291432a6122.glb" }, // ур.6 EOD suit, refit on the CZ fighter and skinned (creator 2026-12-01 «броня сидит криво»; art/armor6/fit6.py)
+    { id: "a6-Spine2", tags: ["a6"], visible: false, visibleInFirstPerson: false, castShadow: true, visibleRange: { max: 60 }, attachment: { skin: true }, model: "/cdn/value.11ff0016d5bf7d06ae0308e8eb441b8b912cc94c9b17cb4183c73d999654071a.glb" }, // ур.6 EOD suit, refit on the CZ fighter and skinned (creator 2026-12-01 «броня сидит криво»; art/armor6/fit6.py)
     // КОМПЛЕКТЫ ур.4 / ур.5 (creator 2026-12-01: «переделай полностью ... под нового персонажа», art/armor45/fit.py): sampled off the CONFLICT ZONE fighter's own mesh,
     // SKINNED to his rig (attachment skin): they bend with him, nothing of him pokes through. fps.js shows the worn level's piece
     { id: "a4h", tags: ["a4"], visible: false, visibleInFirstPerson: false, castShadow: true, visibleRange: { max: 60 }, attachment: { skin: true }, model: "/cdn/value.df6c77802ae966ae611b793c661d7411cca59b259dac74064b3a243fde9faa47.glb" }, // ур.4 navy moto helmet, goggles, gas mask
