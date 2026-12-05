@@ -20,6 +20,14 @@ export const ZONES = { blockade: { ...R.map, name: "ГЛУХОЙ КВАРТАЛ"
 const isAdm = (ctx) => !!ctx.self?.state?.isAdmin || ctx.self?.userId === "pa_9de45b835f50d39793df38dc9b01b2e4";
 // АДМИН: closed zones stay shut to players (НА ОБСЛУЖИВАНИИ); admins walk into ЧАЭС alone to test it
 export const zoneOk = (ctx, k, mm) => !!ZONES[k]?.open && (isAdm(ctx) || !ctx.world.state?.adminClosed?.[ZONES[k].map ?? k]) && (!ZONES[k].mpOnly || !!mm || (ctx.place.players ?? []).length > 1 || isAdm(ctx));
+// РЕЖИМЫ ЗОНЫ (creator 2026-12-05 «ЧАЭС всегда продвинутый, остальные базовый и продвинутый; на базовый хоть голым, на продвинутый нужна ценность выкладки»)
+// Savi's picks: the advanced door wants 400 000 of kit; basic loot is thin, advanced rolls richer
+export const TIER = { advMin: 400000, basic: { luck: 0.7, maxTier: 2, gearMax: 3, rolls: 0 }, adv: { luck: 1.6, maxTier: 3, gearMax: 6, rolls: 1 } };
+export const tierOf = (zk, t) => (ZONES[zk]?.advOnly || zk === "chaes") ? "adv" : t === "adv" ? "adv" : "basic";
+export function kitWorth(mr) { const K = mr?.kit ?? {}, P = (g, v) => (g === "gun" || g === "gun2" ? R.guns?.[v]?.price : R[g]?.[v]?.price) ?? 0;
+  let v = 0; for (const g of ["gun", "gun2", "armor", "helmet", "bag"]) if (K[g]) v += P(g, K[g]);
+  for (const a of K.acc ?? []) v += R.acc?.items?.[a]?.price ?? 0;
+  for (const [k, n] of Object.entries(mr?.sup ?? {})) v += (R.supplies?.[k]?.price ?? 0) * (n || 0); return v; }
 const RAID_SET = new Set(Object.values(ZONES).map((z) => z.place));
 export const zoneOf = (k) => ZONES[k] ?? ZONES.blockade;
 
@@ -139,6 +147,8 @@ export function mrInput(ctx, d, h) {
   if (op === "board") { s.mrMenu = "board"; s.mrBoardBy = d.by ?? s.mrBoardBy ?? "value"; s.mrBoardSpan = d.span ?? s.mrBoardSpan ?? "raid"; return board(ctx, s); } // ЛИДЕРБОРД
   if (op === "call" && d.id) { ctx.emit("partyAdd", { player: d.id }); s.mrAsked = { ...(s.mrAsked ?? {}), [d.id]: ctx.now() }; me(ctx, SND.wear, 0.4); return; } // Spawn's own party ask; a yes brings them to the bunker
   if (op === "invite") { ctx.emit("openInvite", {}, { audience: { player: ctx.self.id } }); return; } // Spawn's own invite: friends join the party, the bunker fills
+  if (op === "tier") { s.mrTier = d.t === "adv" ? "adv" : "basic"; return; } // РЕЖИМ: базовый / продвинутый
+  if (op === "go" && tierOf(s.mrZone, s.mrTier) === "adv" && kitWorth(mr) < TIER.advMin && !isAdm(ctx)) { s.mrTierNo = { at: ctx.now(), need: TIER.advMin, have: kitWorth(mr) }; me(ctx, SND.deny ?? SND.sell, 0.5); return; } // продвинутый: не пускает с дешёвой выкладкой
   if (op === "go") { if (!s.raid && !s.mrSearch) { s.mrSearch = ctx.now(); me(ctx, SND.wear, 0.4); } return; } // ПОИСК РЕЙДА (creator 2026-12-01): НАЧАТЬ starts matchmaking; the hub tick seats you when it's found
   if (op === "cancel") { delete s.mrSearch; return; }
   if (op === "amt") { s.mrGive = Math.max(0, Math.min(mr.cash, (s.mrGive ?? 0) + (+d.n || 0))); if (d.n === 0) s.mrGive = 0; if (d.all) s.mrGive = mr.cash; return; } // ТРЕЙД: the sum you're about to hand over
@@ -194,7 +204,8 @@ function accFit(mr) { const L = [...(mr.kit.acc ?? [])], n = accSlots(mr.kit.arm
 export const squad = (ctx) => [...(ctx.place.players ?? [])].sort((a, b) => (b.party?.leader ? 1 : 0) - (a.party?.leader ? 1 : 0) || String(a.id).localeCompare(String(b.id))).slice(0, 4);
 function goRaid(ctx, mr, h, ins = null, mm = null) { // mm: { place, followers } from ПОДБОР ИГРОКОВ // В РЕЙД: the loadout goes on you; it comes back only through an exit
   if (modesLocked(ctx.self)) { ctx.self.state.launchLock = ctx.now(); return; } // ЗАПУСК: no raid till the countdown ends
-  const s = ctx.self.state, lent = !mr.kit.gun, kit = { ...mr.kit, gun: mr.kit.gun || "pm" }; // no gun bought: the market lends a ПМ
+  const s = ctx.self.state, lent = !mr.kit.gun, kit = { ...mr.kit, gun: mr.kit.gun || "pm" };
+  const zk0 = zoneOk(ctx, s.mrZone, mm) ? s.mrZone : "blockade"; let tier = tierOf(zk0, s.mrTier); if (tier === "adv" && zk0 !== "chaes" && kitWorth(mr) < TIER.advMin && !isAdm(ctx)) tier = "basic"; // a follower short of the bar walks the basic raid // no gun bought: the market lends a ПМ
   s.mrPrev = { mr: JSON.parse(JSON.stringify(mr)), at: Date.now() }; // ОТКАТ (admin): the account as it stood at the raid's door
   ctx.self.session.mr = { going: ctx.now() }; s.raidGo = ctx.now(); // mates in the bunker follow this stamp
   const sup = { ...(mr.sup ?? {}) }; mr.sup = {}; // the supplies go in with you, used or lost there
@@ -203,7 +214,7 @@ function goRaid(ctx, mr, h, ins = null, mm = null) { // mm: { place, followers }
   s.mr = mr;
   const mp = squad(ctx).length > 1 || !!mm; // с отрядом живых игроков рейд мультиплеерный: смерть забирает всё
   const zk = zoneOk(ctx, s.mrZone, mm) ? s.mrZone : "blockade", Z = zoneOf(zk);
-  s.raid = { at: null, kit, sup, slots: Math.max(s.bagBoost ?? 0, (kit.bag ? R.bag[kit.bag].cap : R.pockets) + accPlus(kit, "slots")), bag: [], /* АДМИН-РЮКЗАК (creator 2026-12-02 «10000 места в рюкзаке»): player.state.bagBoost floors the raid capacity */ open: null, lent, mp, zone: zk, ins: ins ?? Math.floor(ctx.random() * Z.inserts.length), mm: mm?.followers?.length ? mm.followers : null }; // the squad lands together at one point
+  s.raid = { at: null, kit, sup, slots: Math.max(s.bagBoost ?? 0, (kit.bag ? R.bag[kit.bag].cap : R.pockets) + accPlus(kit, "slots")), bag: [], /* АДМИН-РЮКЗАК (creator 2026-12-02 «10000 места в рюкзаке»): player.state.bagBoost floors the raid capacity */ open: null, lent, mp, zone: zk, tier, ins: ins ?? Math.floor(ctx.random() * Z.inserts.length), mm: mm?.followers?.length ? mm.followers : null }; // the squad lands together at one point
   s.mrMenu = null; s.emote = null; ctx.self.anim.emote = null;
   s.pick = { map: Z.map, mode: "royale", online: false, at: ctx.now() };
   s.menu = false; s.use = false; s.team = null;
@@ -225,16 +236,18 @@ function roll(ctx, kind) { // a container's contents, rolled once
   const T = /-solo$/.test(RAID_PLACE) || String(ctx.place.mintedFrom ?? ctx.place.id ?? "").endsWith("-solo") ? R.containersSolo ?? R.containers : R.containers; // solo raid: poor pickings
   const C = T[kind] ?? T.crate, out = [];
   const AB = ctx.world.state?.adminBoost, L = luck() * (AB?.loot && Date.now() < (AB.until ?? 0) ? 2 : 1); // ВЫХОДНЫЕ УДАЧИ: ×2 on every rare roll below; АДМИН: двойной лут
+  const TT = TIER[ctx.self.state?.raid?.tier === "adv" ? "adv" : "basic"]; // РЕЖИМ: базовый беднее, продвинутый богаче
   const byTier = [1, 2, 3, 4].map((t) => Object.keys(R.items).filter((k) => R.items[k].tier === t && (!C.meds || t > 1 || k === "meds" || k === "canned")));
-  for (let i = 0; i < C.rolls; i++) {
-    let r = ctx.random(), t = 0; for (; t < 3 && r > C.tiers[t]; t++) r -= C.tiers[t]; if (L > 1 && t < 3 && ctx.random() < (C.tiers[3] ?? 0) * (L - 1)) t = 3;
+  const LT = L * TT.luck;
+  for (let i = 0; i < C.rolls + TT.rolls; i++) {
+    let r = ctx.random(), t = 0; for (; t < 3 && r > C.tiers[t]; t++) r -= C.tiers[t]; if (LT > 1 && t < 3 && ctx.random() < (C.tiers[3] ?? 0) * (LT - 1)) t = 3; t = Math.min(t, TT.maxTier);
     const pool = byTier[t].length ? byTier[t] : byTier[0];
     if (ctx.random() < 0.8 || C.meds) out.push({ k: pool[Math.floor(ctx.random() * pool.length)] });
   }
   if (C.meds) out.push({ k: "meds" });
   if (kind === "scorpion") { if (ctx.random() < (R.scorpion?.tailChance ?? 0) * L) out.push({ k: "t_tail" }); if (ctx.self.state?.forceTicket || ctx.random() < (R.scorpion?.ticketChance ?? 0) * L) { out.push({ k: "gticket" }); if (ctx.self.state?.forceTicket) ctx.self.state.forceTicket = false; } } // the boss's own: its tail, the golden ticket
   if (ctx.random() < (R.trophyChance?.[kind] ?? 0) * L) { const ts = Object.keys(R.items).filter((k) => R.items[k].trophy && !R.items[k].odds && !R.items[k].boss && !R.items[k].art), rare = Object.keys(R.items).find((k) => R.items[k].odds && !R.items[k].boss && !R.items[k].art && ctx.random() < R.items[k].odds * L); out.push({ k: rare ?? ts[Math.floor(ctx.random() * ts.length)] }); } // РЕДКИЙ ТРОФЕЙ (creator 2026-12-01): sold, it goes into the cabinet
-  if (ctx.random() < (C.gear ?? 0)) { const g = ["armor", "helmet", "bag"][Math.floor(ctx.random() * 3)], lvl = 1 + Math.floor(Math.pow(ctx.random(), 1.8) * (kind === "weaponbox" || kind === "core" || kind === "airdrop" ? 6 : 4)); out.push({ g, lvl }); }
+  if (ctx.random() < (C.gear ?? 0)) { const g = ["armor", "helmet", "bag"][Math.floor(ctx.random() * 3)], lvl = Math.min(TT.gearMax, 1 + Math.floor(Math.pow(ctx.random(), 1.8) * (kind === "weaponbox" || kind === "core" || kind === "airdrop" ? 6 : 4))); out.push({ g, lvl }); }
   if (ctx.random() < (C.gun ?? 0)) { const ws = Object.keys(R.guns); out.push({ g: "gun", w: ws[Math.floor(Math.pow(ctx.random(), 1.4) * ws.length)] }); }
   return out;
 }
