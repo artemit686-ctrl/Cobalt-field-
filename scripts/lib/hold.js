@@ -138,14 +138,16 @@ export const GRIP = {
 export const GRIP_AT = { stand: { x: 0.06, y: 0.9, z: -0.26 }, crouch: { x: 0.06, y: 0.5, z: -0.26 } }; // creator 2026-12-05 «смотри за ним, и поправляй оружие и руки»: seen on the twin, at y 1.06 the rifle ran through the helmet; 16 cm lower and 6 cm out it rides at the chest under the chin // creator 2026-12-05 «всё ище криво»: at z -0.06 the receiver sat inside the chest; 20 cm out the rifle rides in front of the face, both hands land (measured on a test fighter) // where the right fist sits on the blocky body (measured reach: both hands land)
 const L_REACH = 0.07; // the blocky left arm reaches only ~7 cm past the grip once the gun is out of the chest: the left hand holds at the magwell (measured: 0 cm miss) // the blocky left arm (0.52 m, measured) reaches 25 cm past the grip at most: a longer handguard is held nearer the receiver
 const HAND_Q = { R: { x: -0.613, y: -0.484, z: -0.037, w: 0.623 }, L: { x: -0.71, y: -0.626, z: -0.126, w: 0.296 } }; // the pack clip's own grip turn of each hand, turned onto a straight barrel
-export const SQUARE_CHEST = 25; // Spine02 yaw: the clip's 45° blade down to ~20°
+export const SQUARE_CHEST = 0; // was 25 to bring the short bent arms to the handguard; rigid arms keep the clip's own chest // Spine02 yaw: the clip's 45° blade down to ~20°
 const gripOf = (w) => GRIP[w] ?? GRIP.m4;
 export function gripRoot(w, crouch) { const A = GRIP_AT[crouch ? "crouch" : "stand"], R = gripOf(w).R; return { x: A.x, y: A.y - R.y, z: A.z - R.z }; }
 // creator 2026-12-05 «оружие должно быть вместе с руками, а не отдельным объектом»: every long gun rides the right hand bone; the right hand
 // reaches a fixed point on the body (GRIP_AT) with the turn measured on a test fighter, so the gun lands where it stood, and now moves with the arm
 const QH = { x: -0.658, y: -0.422, z: 0.0705, w: 0.62 }, QH_INV = { x: 0.658, y: 0.422, z: -0.0705, w: 0.62 }; // RightHand's measured turn in the body frame when gripping a straight barrel
-export function longInHand(w) { const R = gripOf(w).R; return { attachment: { bone: "RightHand" }, feetPosition: qrot(QH_INV, { x: 0, y: -R.y, z: -R.z }), rotation: { ...QH_INV } }; }
-export function longReach(id, w, crouch) {
+export function longInHand(w) { return handGrip(w); /* creator 2026-12-05 «локтей и колен нету»: arms are one rigid block now, the clips' own straight arm carries the gun in the fist, no reach */ }
+export function longInHandOld(w) { const R = gripOf(w).R; return { attachment: { bone: "RightHand" }, feetPosition: qrot(QH_INV, { x: 0, y: -R.y, z: -R.z }), rotation: { ...QH_INV } }; }
+export function longReach(id, w, crouch) { return {}; } // rigid arms: a reach would bend an elbow that no longer exists
+export function longReachOld(id, w, crouch) {
   const g = gripOf(w), A = GRIP_AT[crouch ? "crouch" : "stand"], lz = g.R.z + Math.max(g.L.z - g.R.z, -L_REACH), to = id + "/gun";
   return { RightHand: { reach: { to: { object: id, offset: { x: A.x, y: A.y, z: A.z }, rotation: QH } } },
            LeftHand: { reach: { to: { object: to, offset: { x: -0.02, y: g.L.y, z: lz }, rotation: HAND_Q.L } } } };
@@ -153,7 +155,8 @@ export function longReach(id, w, crouch) {
 // ПИСТОЛЕТ ДВУМЯ РУКАМИ (2026-12-05 diagnosis): the pack's pistol clip holds it one-handed far off the right shoulder, the left hand
 // 0.8 m away. The right fist is brought in front of the chest with the turn that lays the barrel straight ahead; the left hand cups the grip.
 const QP_INV = { x: -0.603, y: -0.373, z: 0.134, w: 0.692 }; // the inverse of the pistol's turn in the fist (Q_PISTOL)
-export function pistolReach(id, crouch) {
+export function pistolReach(id, crouch) { return {}; }
+export function pistolReachOld(id, crouch) {
   return { RightHand: { reach: { to: { object: id, offset: { x: 0.12, y: crouch ? 0.5 : 0.9, z: -0.32 }, rotation: QP_INV } } },
            LeftHand: { reach: { to: { object: id + "/gun", offset: { x: -0.045, y: -0.03, z: 0.01 } } } } };
 }

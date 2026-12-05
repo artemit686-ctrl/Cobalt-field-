@@ -112,9 +112,22 @@ const mkCrawl = (DROP) => ({ pace: 0.9, clip: { duration: CR, tracks: {
 } } });
 // the hips drop is in each rig's own units (creator's bodies differ): spetsnaz cm 82, heavy CT agent inches 32.3, the CONFLICT ZONE balaclava soldier metres 0.82
 const DROPS = { cm: 82, in: 82 / 2.54, m: 0.82 }, PRONE_CACHE = {};
+// БЕЗ КОЛЕН (creator 2026-12-05 «убери в них изгибы локтей и колен»): every authored clip folds its knee into the thigh: the thigh
+// turns half the knee back (so the leg points where the bent leg put the ankle), the shin stays straight, the foot keeps its world tilt
+function straightLegs(c) {
+  const t = c?.clip?.tracks ?? c?.tracks; if (!t) return c;
+  for (const side of ["Left", "Right"]) {
+    const L = t[side + "Leg"]?.pitch; if (!L) continue;
+    const at = (k) => L.find((q) => Math.abs(q[0] - k) < 1e-6)?.[1] ?? L[0][1];
+    const U = t[side + "UpLeg"] ??= {}; U.pitch = (U.pitch ?? L.map(([k]) => [k, 0])).map(([k, v]) => [k, r1(v + at(k) / 2)]);
+    const F = t[side + "Foot"]; if (F?.pitch) F.pitch = F.pitch.map(([k, v]) => [k, r1(v + at(k) / 2)]);
+    t[side + "Leg"] = { pitch: L.map(([k]) => [k, 0]) };
+  }
+  return c;
+}
 export const proneFor = (model) => {
   const id = String(typeof model === "string" ? model : model?.id ?? ""), u = id.includes("heavy-ct") ? "in" : id.includes("787bb2935cd82fddb237e0b5f2c59a8615e71b85ea6f3263b9dcf621e73053fc") ? "m" : "cm";
-  return PRONE_CACHE[u] ??= { PRONE: mkProne(DROPS[u]), PRONE_CRAWL: mkCrawl(DROPS[u]) };
+  return PRONE_CACHE[u] ??= { PRONE: straightLegs(mkProne(DROPS[u])), PRONE_CRAWL: straightLegs(mkCrawl(DROPS[u])) };
 };
 export const { PRONE, PRONE_CRAWL } = proneFor("");
 
@@ -129,3 +142,5 @@ export const JUMP = { pace: 0, clip: { duration: JD, tracks: {
   LeftLeg: { pitch: keys(JD, JN, (p) => 78 + 6 * Math.sin(TAU * p)) }, RightLeg: { pitch: keys(JD, JN, (p) => 58 - 6 * Math.sin(TAU * p)) },
   LeftFoot: { pitch: keys(JD, JN, () => 22) }, RightFoot: { pitch: keys(JD, JN, () => 18) },
 } } };
+
+for (const c of [WALK, WALK_BACK, RUN_BACK, RUN, SPRINT, CROUCH_WALK, TURN_STEP, IDLE_RIFLE, JUMP]) straightLegs(c);
