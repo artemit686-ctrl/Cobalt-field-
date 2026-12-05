@@ -125,11 +125,30 @@ for s, sx in (("Left", 1), ("Right", -1)):
     box(s+"_a6kn", (xa + 0.03, -TD - 0.08, 0.28), (xb - 0.03, -TD - 0.03, 0.4), "sandD", s+"Leg", 0.03)
 # ================= raid pack ур.1–3, 6 =================
 CUR[0] = "bag"
-box("bag_body", (-0.2, TD + 0.008, 0.76), (0.2, TD + 0.18, 1.22), "bagc", "Spine", 0.035)
-box("bag_lid", (-0.205, TD + 0.0, 1.16), (0.205, TD + 0.19, 1.25), "bagD", "Spine", 0.03)
-box("bag_pocket", (-0.14, TD + 0.175, 0.8), (0.14, TD + 0.235, 1.04), "bagD", "Spine", 0.02)
-for px in (-1, 1): box("bag_side", (px*0.2 - (0.0 if px > 0 else 0.05), TD + 0.04, 0.8), (px*0.2 + (0.05 if px > 0 else 0.0), TD + 0.15, 1.0), "bagD", "Spine", 0.012)
-for sx in (-1, 1): box("bag_strap", (sx*0.15 - 0.03, -TD - 0.015, 0.84), (sx*0.15 + 0.03, TD + 0.02, TORSO_TOP + 0.015), "black", "Spine", 0.008)
+# БОЛЬШОЙ КАРКАСНЫЙ (creator 2026-12-05 «рюкзаки 6 уровня что-то маленькие»): frame pack over the head, rigid on Spine
+B0 = TD + 0.035   # pack's back face, off the torso by the frame's depth
+for px in (-1, 1):
+    box("bag_frame", (px*0.235 - 0.018, TD + 0.0, 0.66), (px*0.235 + 0.018, B0 + 0.03, 1.66), "metal", "Spine", 0.008)
+box("bag_frame_top", (-0.25, TD + 0.0, 1.63), (0.25, B0 + 0.03, 1.67), "metal", "Spine", 0.008)
+box("bag_frame_low", (-0.25, TD + 0.0, 0.66), (0.25, B0 + 0.03, 0.70), "metal", "Spine", 0.008)
+box("bag_body", (-0.22, B0, 0.72), (0.22, B0 + 0.30, 1.52), "bagc", "Spine", 0.05)
+box("bag_lid", (-0.228, B0 - 0.005, 1.42), (0.228, B0 + 0.315, 1.58), "bagD", "Spine", 0.045)
+box("bag_lidstrap", (-0.12, B0 + 0.30, 1.2), (-0.08, B0 + 0.325, 1.56), "black", "Spine", 0.006)
+box("bag_lidstrap", (0.08, B0 + 0.30, 1.2), (0.12, B0 + 0.325, 1.56), "black", "Spine", 0.006)
+box("bag_pocket", (-0.17, B0 + 0.29, 0.78), (0.17, B0 + 0.38, 1.12), "bagD", "Spine", 0.03)
+box("bag_pocket2", (-0.15, B0 + 0.37, 0.82), (0.15, B0 + 0.40, 0.92), "black", "Spine", 0.008)
+for px in (-1, 1):
+    x0 = px*0.22; x1 = px*0.31
+    box("bag_side", (min(x0, x1), B0 + 0.05, 0.78), (max(x0, x1), B0 + 0.25, 1.12), "bagD", "Spine", 0.025)
+    box("bag_side_hi", (min(x0, x1), B0 + 0.07, 1.16), (max(x0, x1), B0 + 0.23, 1.36), "bagD", "Spine", 0.02)
+    box("bag_comp", (min(x0, x1) - 0.005, B0 + 0.0, 1.0), (max(x0, x1) + 0.005, B0 + 0.30, 1.03), "black", "Spine", 0.005)
+cyl("bag_roll", (0, B0 + 0.15, 1.68), (1, 0, 0), 0.11, 0.56, "oliveD", "Spine", 24, 0.02)
+for px in (-0.2, 0.2): cyl("bag_rollstrap", (px, B0 + 0.15, 1.68), (1, 0, 0), 0.118, 0.035, "black", "Spine", 24, 0.004)
+box("bag_hipbelt", (-0.26, TD - 0.06, 0.66), (0.26, B0 + 0.06, 0.74), "black", "Spine", 0.015)
+for sx in (-1, 1):
+    box("bag_strap", (sx*0.15 - 0.035, -TD - 0.018, 0.84), (sx*0.15 + 0.035, TD + 0.03, TORSO_TOP + 0.02), "black", "Spine", 0.01)
+    box("bag_strappad", (sx*0.15 - 0.04, -TD - 0.03, 1.0), (sx*0.15 + 0.04, -TD - 0.005, 1.2), "bagD", "Spine", 0.012)
+box("bag_sternum", (-0.15, -TD - 0.035, 1.08), (0.15, -TD - 0.02, 1.11), "black", "Spine", 0.005)
 # ---- export each group with the rig
 TR = {}
 for g, obs in GROUPS.items():
@@ -150,8 +169,13 @@ def variant(m, v):
     if v == "steel" and m.name not in ("visor", "smoke", "nvglens", "amber"):
         L = lum(m) ** (1/2.2); t = 0.35 + 0.9 * L
         b.inputs["Base Color"].default_value = ((14/255*t)**2.2*3, (22/255*t)**2.2*3, (48/255*t)**2.2*3, 1); b.inputs["Metallic"].default_value = 0.35; b.inputs["Roughness"].default_value = 0.45
-    if v == "cobra" and m.name in ("oliveD", "greyD", "sandD", "bagD", "black", "jacketD"):
-        b.inputs["Base Color"].default_value = ((228/255)**2.2, (182/255)**2.2, (24/255)**2.2, 1); b.inputs["Roughness"].default_value = 0.5
+    # КОБРА заметнее (creator 2026-12-05 «стиль кобра сделай более заметнее»): black snake body, every trim, strap, pouch and lid in bright yellow
+    if v == "cobra" and m.name in ("olive4", "green5", "grey5", "sand", "bagc", "navy"):
+        b.inputs["Base Color"].default_value = ((22/255)**2.2, (22/255)**2.2, (24/255)**2.2, 1); b.inputs["Roughness"].default_value = 0.4; b.inputs["Metallic"].default_value = 0.2
+    if v == "cobra" and m.name in ("oliveD", "greyD", "sandD", "bagD", "black", "jacketD", "frame", "roll"):
+        y = ((250/255)**2.2, (196/255)**2.2, (12/255)**2.2, 1)
+        b.inputs["Base Color"].default_value = y; b.inputs["Roughness"].default_value = 0.35
+        b.inputs["Emission Color"].default_value = y; b.inputs["Emission Strength"].default_value = 0.35
     VCACHE[k] = n; return n
 for g, obs in GROUPS.items():
     if g in ("body", "gog"): continue
