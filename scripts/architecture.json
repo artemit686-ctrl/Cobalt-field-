@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "basedOnSpecVersion": 2469,
-  "updatedAt": "2026-12-05T22:38:12.497Z",
-  "summary": "Cobalt Field is a multiplayer team shooter built around the shared Cobalt metro, combat maps and solo bot counterparts, mini-event arenas, a firing range, and party-instance CONFLICT ZONE raids. scripts/fps.js coordinates player combat, travel and interactions; referee.js/bots.js run matches; royale.js owns raid accounts and flow, while ui.js and royale-ui.js present the game. The range also contains a white pose studio driven by the creator-only pose editor, which now translates as well as rotates selected fighter parts.",
+  "basedOnSpecVersion": 2471,
+  "updatedAt": "2026-12-05T22:48:02.106Z",
+  "summary": "Cobalt Field is a multiplayer team shooter built around the shared Cobalt metro, combat maps and solo bot counterparts, mini-event arenas, a firing range, and party-instance CONFLICT ZONE raids. scripts/fps.js coordinates player combat, travel and interactions; referee.js/bots.js run matches; royale.js owns raid accounts and flow, while ui.js and royale-ui.js present the game. The range also contains a white pose studio driven by the creator-only pose editor, which translates as well as rotates selected fighter parts and sends pose records through player state and DM notification.",
   "scriptPaths": [],
   "places": [
     "places/lobby/ (Кобальтовая) - shared, weapon-free metro; platforms, trains, boards, benches and booths span cells/*; duty room has a Godot-image monitor.",
@@ -44,7 +44,7 @@
     "scripts/soft-tex.js - exports material; scripts/lib/data/skins.js - exports GEAR_SKINS, SKIN_NAMES; scripts/lib/hold.js - exports GUN_AT, HUB_GUN, RUN_GUN, AIM, RUN_AIM, TPV_BLADE, GUN_FWD, GUN_ROT, gunRot, gunPos, GUN_BONE, HANDS."
   ],
   "ownership": [
-    "scripts/fps.js - player combat/weapons/ammo, movement/actions, travel/progression, downed/revive, radiation, language selection, player-scoped admin status/powers and mini-event acceptance/effects/routing; pose-mode selection, per-bone rotations/translations and gun offsets, animation/model/camera setup and creator overlay.",
+    "scripts/fps.js - player combat/weapons/ammo, movement/actions, travel/progression, downed/revive, radiation, language selection, player-scoped admin status/powers and mini-event acceptance/effects/routing; creator pose controls, overlays and pose submission snapshot/timestamp in player.state.",
     "scripts/lib/royale.js - player.state.mr account, stash, variant-item inventory, worn raid kit, gun skins, tickets/blades/contracts and extraction; zone tier selection and raid loadout snapshot.",
     "scripts/lib/medals.js - generated medal catalog, rarity/categories, icon metadata and perk interpretation; fps.js/ui.js drive collection and worn state.",
     "scripts/db.js + scripts/fps.js - persistent bans/admins, admin_log, kills, temporary bans/admin notes and visits; fps.js logs one visit per session and restricts visit query to creator.",
@@ -63,9 +63,9 @@
     "Hub zone/tier selection → royale.js tierOf/kitWorth → raid launch: advanced requires 400,000 kit value (admins bypass); ЧАЭС always uses advanced, and raid snapshot stores tier for loot generation.",
     "mr.vinv shelf + royale-ui.js НАДЕТЬ action vWear → royale.js mrInput: variant armor/helmet/bag moves between shelf and mr.kit.skin; kit and carried variants are lost on raid death, while extracted kit returns per raid flow.",
     "Raid kit.skin → fps.js update and scripts/lib/armor.js: chosen Cobra/Steel model, weight and armor soak stats come from worn item; level 4–6 wearable children use templates/player.js and data/skins.js.",
-    "scripts/lib/hold.js grip helpers → fps.js stance/weapon update: long guns attach at RightHand with calibrated grip rotation; fps.js layers right-arm pitch/yaw adjustment for drawn long guns; hand-reach IK and chest-yaw correction remain coupled to the stance.",
-    "Creator admin panel → fps.js onInput admin.pose → player.state pose controls; fps.js updateCore/poseOverlay selects model/animation and applies per-bone rotations/translations plus gun offsets, while scripts/ui.js replaces combat HUD with the pose panel. UI axis actions adjust selected bone rotation or translation and write the pose state.",
-    "In range-solo pose mode fps.js moves creator to the white studio in places/range-solo/cells/x3z3.scene and saves/restores position; scripts/camera.js orbits the stationary fighter from ctx.self.view, while pose touch controls expose look and part transforms."
+    "scripts/lib/hold.js grip helpers → fps.js stance/weapon update: long guns attach at RightHand with calibrated grip rotation; fps.js layers right-arm pitch/yaw adjustment for drawn long guns; hand-reach IK and chest-yaw correction remain coupled to grip pose.",
+    "Creator admin panel → fps.js onInput admin.pose → player.state pose controls; fps.js updateCore/poseOverlay selects model/animation and applies per-bone rotations/translations plus gun offsets, while scripts/ui.js replaces combat HUD with the pose panel.",
+    "Pose editor send action → fps.js builds a pose record, rate-limits with player.state.poseSentAt, writes it to player.state.poseSent and calls ctx.notifyDm; the record rides player state rather than client ctx.files.write. In range-solo pose mode fps.js moves creator to the white studio in cells/x3z3.scene and saves/restores position; scripts/camera.js orbits the stationary fighter."
   ],
   "behaviorFamilies": [
     "scripts/lib/anims.js + scripts/humanoid-locomotion.js - authored straight-limb idle, directional walk/run, sprint, crouch-walk, turn-step and prone/crawl clips; locomotion selects by speed, direction, pose, turn and model hip offset.",
@@ -73,8 +73,8 @@
     "scripts/humanoid-locomotion.js + scripts/fps.js - shared fighter gait/facing and crouch/prone poses; locomotion returns for tpose/hold outside lobby/hub except holstered hold allows gait; downed forces prone crawl.",
     "scripts/camera.js + scripts/fps.js - player.state.tpv selects right-shoulder framing outside royale-hub across lobby and arenas, and in raids once s.raid.at; hub fixed, scoped ADS/death suppress tpv; pose mode instead orbits a still player.",
     "scripts/fps.js + scripts/bots.js + scripts/lib/data/player.yml - straightened Basic Shooter Pack/SP2/Pack3 clips supply player and bot fighter stances; neutral rifle rest remains limited to royale-hub.",
-    "scripts/fps.js + scripts/lib/hold.js - weapon-specific grip geometry and calibrated GUN_ROT place long guns in the right-hand grip; fps.js applies +20° right-arm pitch and +8° yaw to drawn long guns; arm reach IK and chest-yaw correction support the pose.",
-    "scripts/fps.js + scripts/lib/data/pose-clips.js + scripts/ui.js - creator pose mode selects listed animation clips, suppresses normal player HUD/input, and layers per-clip bone/gun tweaks and per-bone translation; camera moves around the fixed fighter.",
+    "scripts/fps.js + scripts/lib/hold.js - weapon-specific grip geometry and calibrated GUN_ROT place long guns in the right-hand grip; fps.js applies +20° right-arm pitch and +8° yaw to drawn long guns; arm reach IK and chest-yaw correction remain coupled.",
+    "scripts/fps.js + scripts/lib/data/pose-clips.js + scripts/ui.js - creator pose mode selects listed animation clips, suppresses normal player HUD/input, and layers per-clip bone/gun tweaks and per-bone translation; camera moves around the fighter.",
     "scripts/fps.js + templates/player.js + scripts/lib/data/skins.js - R6 raid armor/helmet/bag children toggle by level and kit; worn base/Cobra/Steel selects models and contributes variant-specific combat/weight stats; icons3d supplies UI models."
   ],
   "probableOrphans": [
@@ -85,10 +85,10 @@
   "migrationNotes": [
     "scripts/lib/body.js is the canonical body selector: SPETSNAZ is the R6 blocky model, HEAVY is blocky stormtrooper and CZ is blocky raid fighter; playerBody chooses CZ in raid/hub. Wearable attachments must remain fitted/skinned to this rig.",
     "art/roblox-cz/lvl4.py, lvl5.py and lvl6.py generate fitted raid wearables with base/Cobra/Steel variants; scripts/lib/data/skins.js URLs and templates/player.js child IDs must stay aligned. Level 6 is full-coverage heavy assault.",
-    "Straight-limb clip URLs are shared across fps.js, bots.js, locomotion, console-bot, emotes.yml, player.yml and preload-places.yml; keep them aligned and warmed. art/tools/straight_clips.py rewrites clip joint rotations; rigid_limbs.py rewrites rigid limbs.",
-    "Runtime anims.js straightLegs separately adjusts procedural prone/crawl and gait leg channels. Long-gun holding relies on the rigid clip pose and hold.js grip calibration; longReach/pistolReach return empty objects, so don't reintroduce IK reach offsets.",
-    "Long-gun grip calibration is shared through scripts/lib/hold.js; fps.js uses +20° right-arm pitch and +8° yaw only for non-prone, drawn long guns. Pose mode overlays additional bone angles and per-clip tweaks, so keep its bypasses separate from combat stance.",
-    "Pose mode stores bone angles in degrees and selected-part x/y/z translations in centimeters; fps.js converts translation by /100 and negates z before applying it to the bone. Gun offsets remain centimeters in local gun axes with z negated. poseSets keeps each clip's tweak. Range studio occupies (400, 1.2, 400), with entry saving/restoring the creator's position."
+    "Straight-limb clip URLs are shared across fps.js, bots.js, locomotion, console-bot, emotes.yml, player.yml and preload-places.yml; keep them aligned and warmed. art/tools/straight_clips.py rewrites clip joint rotations; rigid_limbs.py rewrites limb channels.",
+    "Runtime anims.js straightLegs separately adjusts procedural prone/crawl and gait leg channels. Long-gun holding relies on the rigid clip pose and hold.js grip calibration; longReach/pistolReach return empty objects, so don't reintroduce IK from those stubs.",
+    "Long-gun grip calibration is shared through scripts/lib/hold.js; fps.js uses +20° right-arm pitch and +8° yaw only for non-prone, drawn long guns. Pose mode overlays additional bone angles and per-clip tweaks, so keep its bypasses separate from combat grip transforms.",
+    "Pose mode stores bone angles in degrees and selected-part x/y/z translations in centimeters; fps.js converts translation by /100 and negates z before applying it to the bone. Gun offsets remain centimeters in local gun axes with z negated. Pose submission is state-backed (poseSentAt/poseSent) and not a client files.write."
   ],
-  "basedOnManifest": "0f803d232e89812a0461bd06e611489c81c54575d3b5630c36b102e4d303557b"
+  "basedOnManifest": "c38adb0485e7f698790c1b1ad8aca4e004a7b0ed42230eae1d6afc36f1b6d949"
 }
