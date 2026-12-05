@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "basedOnSpecVersion": 2375,
-  "updatedAt": "2026-12-05T14:58:09.929Z",
+  "basedOnSpecVersion": 2382,
+  "updatedAt": "2026-12-05T15:20:40.409Z",
   "summary": "Cobalt Field is a multiplayer team shooter built around the shared Cobalt metro, combat maps and solo bot counterparts, plus party-instance CONFLICT ZONE raids. scripts/fps.js coordinates player combat, weapons, travel and interactions; referee.js/bots.js run matches; royale.js owns raid accounts, inventory and raid flow, while ui.js and royale-ui.js present the game. Player avatars use the shared blocky R6 template with raid wearables and per-weapon grips.",
   "scriptPaths": [],
   "places": [
@@ -64,7 +64,7 @@
     "Hub zone/tier selection → royale.js tierOf/kitWorth → raid launch: advanced requires 400,000 kit value (admins bypass); ЧАЭС always uses advanced, and raid snapshot stores tier for loot generation.",
     "mr.vinv shelf + royale-ui.js НАДЕТЬ action vWear → royale.js mrInput: variant armor/helmet/bag moves between shelf and mr.kit.skin; kit and carried variants are lost on raid death, while extracted kit returns per raid flow.",
     "Raid kit.skin → fps.js update and scripts/lib/armor.js: chosen Cobra/Steel model, weight and armor soak stats come from worn item; level 4–6 wearable children use templates/player.js and data/skins.js.",
-    "Fresh entrant in an empty raid copy → royale.js resets loot, plans airdrop and may spawn scripts/gen/scorpion.js with scripts/scorpion.js behavior; boss state feeds royale-ui event/health display.",
+    "Fresh entrant in an empty raid copy → royale.js resets loot, plans airdrop and may spawn scripts/gen/scorpion.js with scripts/scorpion.js behavior; airdrop smoke uses fewer particles and shorter life on low-quality settings; boss state feeds royale-ui event/health display.",
     "ЧАЭС sim tick → scripts/lib/blowout.js schedules place.state.blow, hit points, siren/voice/lightning/all-clear; scripts/ui.js calls royale-ui.js mrScreenFx for radiation/blowout tints separately from movable raid HUD.",
     "Placed scripted materials → scripts/soft-tex.js material(ctx) reads tex/tint/rough/metal/tile; low quality samples mip 3, while other quality levels sample the full texture."
   ],
@@ -72,11 +72,11 @@
     "scripts/lib/anims.js + scripts/humanoid-locomotion.js - authored idle, directional walk/run, sprint, crouch-walk, turn-step and prone/crawl clips; locomotion selects by speed, direction, pose, turn and model hip offset.",
     "scripts/humanoid-locomotion.js + scripts/fps.js - shared fighter gait/facing and crouch/prone poses; locomotion returns for tpose/hold outside lobby/hub except holstered hold allows gait; downed forces prone crawl.",
     "scripts/camera.js + scripts/fps.js - player.state.tpv selects right-shoulder framing outside royale-hub across lobby and arenas, and in raids once s.raid.at; hub fixed, scoped ADS/death suppress tpv; film mode drives chase camera.",
-    "scripts/fps.js - Basic Shooter Pack/SP2 combat plus Pack 3 clips drive fighter stance; CZ aim distributes look pitch through spine/neck with crouch/prone, hurt and fire overlays.",
-    "scripts/fps.js + scripts/bots.js + scripts/lib/hold.js - Pack 3 player/bot stances remain unmodified; handGrip places each held gun on RightHand by weapon, while bots refresh grip when weapon changes.",
+    "scripts/fps.js - Basic Shooter Pack/SP2 combat plus Pack 3 clips drive fighter stance; CZ raid rifles turn the whole fighter toward aim while stationary, and add a Spine yaw while moving so legs retain the walk direction and the barrel faces ahead.",
+    "scripts/fps.js + scripts/bots.js + scripts/lib/hold.js - Pack 3 player/bot stances remain unmodified; handGrip places each held gun on RightHand by weapon, while bots refresh grip when weapon changes; CZ rifle left hand reaches that weapon's gun/handguard except prone, pistol and reload.",
     "scripts/fps.js + scripts/lib/hold.js - weapon-id family maps standard and CONFLICT ZONE guns to first-person rigs, third-person placements and skins; Bizon, PKM and Saiga use hero-detail body/mag models across views.",
-    "scripts/fps.js - the creator-only thunder sword replaces the knife in the lobby, with a hip-sheathed blade when stowed; shared belt blade positioning also serves raid/hub blades. Shotgun pellets share one aim ray per shot and emit tracers probabilistically (~3 of 9).",
-    "scripts/fps.js + templates/player.js + scripts/lib/data/skins.js - R6 raid armor/helmet/bag children toggle by level and kit; worn base/Cobra/Steel selects corresponding models and contributes variant-specific combat/weight stats; icons3d.js supplies mapped raid gear icons with legacy fallbacks."
+    "scripts/fps.js - the creator-only thunder sword replaces the knife in the lobby, with a hip-sheathed blade when stowed; shared belt blade positioning also serves raid/hub blades. Shotgun pellets share one aim ray per shot and emit tracers …",
+    "scripts/fps.js + templates/player.js + scripts/lib/data/skins.js - R6 raid armor/helmet/bag children toggle by level and kit; worn base/Cobra/Steel selects corresponding models and contributes variant-specific combat/weight stats; icons3d.…"
   ],
   "probableOrphans": [
     "scripts/twin-demo.js - no template, place config, sim or placed entity reference found; demo callbacks are not connected in the tree.",
@@ -91,5 +91,5 @@
     "Raid inventory mr.acc is distinct from mounted mr.kit.acc; stacked accessories sum capacity/armor bonuses and carried accessories return to stash on exit; radImmune suppresses radiation damage; bagBoost floors raid slots.",
     "art/weapons/lib/hero.py models in metres with +Y toward the muzzle (+Z up), origin at the pistol-grip top; Boolean cut() applies the mesh, clears stale material slots and resets faces to slot 0 before the caller finishes the material."
   ],
-  "basedOnManifest": "815c2f51e50b7b695cd20019208a2d3018ad0cabf9299c9b32f851e76bcd98ba"
+  "basedOnManifest": "f79027040f4b18c0219add10f6661edbb73290a2715b2da4f687c11b8147deda"
 }
