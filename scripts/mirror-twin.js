@@ -33,10 +33,11 @@ export function update(ctx) {
   const bk = JSON.stringify(b.bones ?? {});
   if (m.bones !== bk) { m.bones = bk; ctx.self.bones = sub(b.bones, pid, tid); }
   // the gun in his hand
+  if (!tg && !m.warned) { m.warned = 1; ctx.log("twin: no gun child", tid); }
   if (tg) {
     const gk = gun ? JSON.stringify([gun.model, gun.attachment, gun.feetPosition, gun.rotation, gun.visible, gun.scale]) : "none";
     if (m.gun !== gk) {
-      m.gun = gk;
+      m.gun = gk; ctx.log("twin gun", gun ? "has" : "none", gun?.attachment);
       if (!gun) tg.visible = false;
       else { tg.model = gun.model; tg.attachment = gun.attachment; tg.feetPosition = gun.feetPosition; tg.rotation = gun.rotation; tg.scale = gun.scale; tg.visible = gun.visible !== false; }
     }
