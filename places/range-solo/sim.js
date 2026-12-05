@@ -66,7 +66,7 @@ export function tick(ctx) {
     LINES.forEach((d, li) => {
       for (let i = 0; i < PER; i++) {
         const x = (i - (PER - 1) / 2) * 6;
-        ctx.spawn(`dummy-${d}-${i}`, { model: MODEL, physics: "character", tags: ["bot", "dummy"], rotation: 0,
+        ctx.spawn(`dummy-${d}-${i}`, { model: MODEL, physics: { body: "character", collider: "capsule", capsule: { height: 1.68, radius: 0.32 } } /* fitted to the R6 drawing: 1.66 m tall */, tags: ["bot", "dummy"], rotation: 0,
           feetPosition: { x, z: -d, y: { terrain: 0 } }, state: { hp: 100, team: "red", name: `Мишень ${d} м`, home: { x, z: -d } } });
         // a sandbag knee-wall behind each so a miss reads where it landed
         ctx.spawn(`dummy-wall-${d}-${i}`, { primitive: { kind: "scripted", script: "scripts/gen/sandbags.js", params: { len: 2.2, rows: 2 } }, physics: "static",

@@ -1948,7 +1948,7 @@ function strike(ctx, s, m, W, ray, dir, ign, sniper, now, first, pass = null) {
     const rel = hit.position.y - t.feetPosition.y;
     if (t.state.crouch && rel > 1.25) { ctx.emit("fx", { position: hit.position, script: DUST, params: { normal: hit.normal ?? { x: 0, y: 1, z: 0 } } }); return; }
     if (t.state.team === s.team && !ctx.place.state?.adminFF) return; // no friendly fire (an admin can switch it on)
-    const head = rel > 1.5, dmg = Math.round((head ? W.headDmg : W.dmg) * mul * (Date.now() < (s.adminDmg ?? 0) ? 2 : 1) * (s.att?.[s.weapon]?.sup ? 0.9 : 1));
+    const head = rel > 1.3 /* creator 2026-12-05 «хит боксы под модельку»: every fighter is the blocky R6 now, 1.66 m, the head block starts at ~1.3 m */, dmg = Math.round((head ? W.headDmg : W.dmg) * mul * (Date.now() < (s.adminDmg ?? 0) ? 2 : 1) * (s.att?.[s.weapon]?.sup ? 0.9 : 1));
     if (head) helmetHit(ctx, t, hit.position, dir);
     const was = t.state.hp ?? 100; t.state.hp = was; hurt(t, dmg, head, sniper ? 0.35 : 0);
     const kill = t.state.hp <= 0;
