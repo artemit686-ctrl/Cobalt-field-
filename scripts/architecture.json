@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "basedOnSpecVersion": 2344,
-  "updatedAt": "2026-12-05T11:08:04.732Z",
-  "summary": "Cobalt Field is a multiplayer team shooter built around the shared Cobalt metro, combat maps and solo bot counterparts, plus party-instance CONFLICT ZONE raids. scripts/fps.js coordinates player combat, travel and interactions; referee.js/bots.js run matches; royale.js owns raid accounts, inventory and raid flow, while ui.js and royale-ui.js present the game. Player avatars use the shared blocky R6 template with raid wearables and weapon grips fitted to pack animations; CONFLICT ZONE inventory icons now draw from renders of game gun and gear models.",
+  "basedOnSpecVersion": 2346,
+  "updatedAt": "2026-12-05T11:09:14.249Z",
+  "summary": "Cobalt Field is a multiplayer team shooter built around the shared Cobalt metro, combat maps and solo bot counterparts, plus party-instance CONFLICT ZONE raids. scripts/fps.js coordinates player combat, travel and interactions; referee.js/bots.js run matches; royale.js owns raid accounts, inventory and raid flow, while ui.js and royale-ui.js present the game. Player avatars use the shared blocky R6 template with raid wearables and weapon grips fitted to pack animations; CONFLICT ZONE inventory icons draw from renders of game gun and gear models.",
   "scriptPaths": [],
   "places": [
     "places/lobby/ (Кобальтовая) - shared, weapon-free metro; platforms, trains, boards, benches and booths span cells/*; duty-room gates link to @tenebris_1/game-4 and @tenebris_1/game-6.",
@@ -25,14 +25,14 @@
     "scripts/lib/body.js - runtime body selector; art/roblox-cz/lvl4.py, lvl5.py and lvl6.py build raid gear fitted to the selected R6 body."
   ],
   "shared": [
-    "scripts/lib/data/maps.yml, modes.yml, mini.yml, shop.yml and combat.yml - map/mode selection, hidden mini-event definitions, standard shop/economy and weapon/bot tuning.",
-    "scripts/lib/data/royale.yml, airdrops.yml and data/zones/*.yml - raid economy, loot/artifacts, durability, blades, events and raid coordinates; royale.js adds tier rules and kit valuation.",
+    "scripts/lib/data/maps.yml, modes.yml, mini.yml, shop.yml and combat.yml - map/mode selection, hidden mini-event definitions, standard shop/economy and weapon/bot tuning; scripts/lib/data/royale.yml, airdrops.yml and zones/*.yml hold raid economy, loot, events and coordinates, with royale.js adding tier rules and kit valuation.",
     "scripts/lib/data/skins.js - GEAR_SKINS maps each level-4/5/6 wearable and raid bag to base/Cobra/Steel models; fps.js applies worn kit variant.",
     "scripts/lib/data/icons3d.js - ICON3D maps raid gun/gear slots to rendered model-image URLs; reused by scripts/lib/royale-ui.js, alongside its legacy gear icon fallback.",
     "scripts/lib/weekend.js - weekend/countdown and luck helpers reused by royale.js, royale-ui.js and ui.js.",
     "scripts/lib/data/cz-icons.yml + preload.yml + preload-places.yml - item/accessory/supply/pet art lookup and lobby/destination asset warming used by royale-ui.js, ui.js and fps.js.",
     "scripts/lib/match.js + scripts/db.js and scripts/lib/i18n.js + scripts/lib/i18n/<lang>.js - shared match/spawn-seat and persistence helpers; language names, lookup and lazy-loaded dictionaries.",
-    "scripts/soft-tex.js - scripted material reused by placed surfaces in lobby, royale-hub, village/village-solo, ev-grenade and cz-sever-solo; supports world-projected tiling and low-quality mip."
+    "scripts/soft-tex.js - scripted material reused by placed surfaces in lobby, royale-hub, village/village-solo, ev-grenade and cz-sever-solo; supports world-projected tiling and low-quality mip.",
+    "art/weapons/lib/hero.py - Blender procedural gun-modeling kit in metres (profiles, lathes, cuts, materials and export helpers); art/weapons/bizon/build.py executes it."
   ],
   "notableExports": [
     "scripts/fps.js - exports ears, kissDone, npcReply, onSpawn, onInput, update, ANN, onAnnSent, onAnnHist, annRetry.",
@@ -89,7 +89,7 @@
     "CONFLICT ZONE identifiers must agree across maps.yml id, Royale ZONES key/map, and zones/<zone>.yml place; ЧАЭС mpOnly requires 2+ live players and noBots suppresses raid bot seats, except admin solo testing; blowout timing is seconds.",
     "Basic/advanced raid tier is player.state.mrTier; ЧАЭС forces advanced, other maps allow both, and kitWorth includes kit gear/accessories/supplies against TIER.advMin. Loot tier multipliers and extra advanced box roll live in royale.js TIER.",
     "Raid inventory mr.acc is distinct from mounted mr.kit.acc; stacked accessories sum capacity/armor bonuses and carried accessories return to stash on exit; radImmune suppresses radiation damage; bagBoost floors raid slots.",
-    "ICON3D maps image URLs by gun id or numeric gear level; icons3d/build.py renders from game models and royale-ui.js uses them before legacy GEARIC/fallback icons. Armor/helmet levels 1–3 intentionally lack renders; bags 1–3 reuse the level-6 frame pack render."
+    "art/weapons/lib/hero.py models in metres with +Y toward the muzzle (+Z up), origin at the pistol-grip top; its Boolean cut() applies the mesh, clears stale material slots and resets faces to slot 0 before the caller finishes the material."
   ],
-  "basedOnManifest": "b7204827db430bfe4d404b55c68a42af589fa05948cdfead2f058bda82300f2b"
+  "basedOnManifest": "2a5b44e12e34982c011a7ff80a6de481cddd5ba8b30267ed2fffaa6ab3c3d44e"
 }
