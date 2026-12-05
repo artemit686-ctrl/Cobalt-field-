@@ -875,7 +875,7 @@ roblox-spetsnaz-preview:
   castShadow: true
   feetPosition: {x: 2.6, y: 0.02, z: -1.9}
   id: roblox-spetsnaz-preview
-  model: {forward: "+z", id: /cdn/value.d278b5bd14394ba4baec4357113defe97ef18faf3114fba21b0bcca3e6a00b00.glb}
+  model: {forward: "+z", id: /cdn/value.6bf40cebc241289773b91f1c7a5d8db497892b72ec9ae42df0eafe9a1ed2c32e.glb}
   rotation: {lookAt: {x: 0.24, y: 0.02, z: -2.53}}
   tags: [preview]
 svc-door-sign:
