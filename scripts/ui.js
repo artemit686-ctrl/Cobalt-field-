@@ -518,7 +518,19 @@ const FIT = `<style>#cf-fit{position:fixed;inset:0;pointer-events:none;contain:l
 @media (max-height:420px){#cf-fit .cf-ev{display:none}
 #cf-fit .cf-r1,#cf-fit .cf-r2,#cf-fit .cf-r3,#cf-fit .cf-r4,#cf-fit .cf-r5{top:auto!important;bottom:10px}
 #cf-fit .cf-r1{left:400px!important}#cf-fit .cf-r2{left:494px!important}#cf-fit .cf-r3{left:607px!important}#cf-fit .cf-r4{left:667px!important}#cf-fit .cf-r5{left:777px!important}}</style>`;
-export default function render(ctx, player) { return FIT + `<div id="cf-fit">` + trHtml(renderAll(ctx, player), player.state?.lang) + `</div>`; }
+// ПРОЩЕ (creator 2026-12-05 «интерфейс и кнопки сделай упрощённым, всё же выглядят как творение ИИ»): one flat rule over every screen:
+// no glow, no gradient, no soft shadow, near-square corners, calmer letter-spacing; buttons are flat plates with a 1px edge
+const FLAT = `<style>
+#cf-fit *{text-shadow:none!important}
+#cf-fit [style*="box-shadow"]{box-shadow:none!important}
+#cf-fit [style*="border-radius"]{border-radius:1px!important}
+#cf-fit [style*="gradient("]:not(img){background-image:none!important;background-color:#16140fe8!important}
+#cf-fit img[style*="drop-shadow"],#cf-fit svg[style*="drop-shadow"]{filter:none!important}
+#cf-fit [style*="letter-spacing:3px"],#cf-fit [style*="letter-spacing:4px"],#cf-fit [style*="letter-spacing:5px"],#cf-fit [style*="letter-spacing:6px"]{letter-spacing:1px!important}
+#cf-fit button{background-image:none!important;box-shadow:none!important;border-radius:1px!important;letter-spacing:.5px!important;font-weight:700!important}
+#cf-fit button:active{filter:brightness(.8)}
+</style>`;
+export default function render(ctx, player) { return FIT + FLAT + `<div id="cf-fit">` + trHtml(renderAll(ctx, player), player.state?.lang) + `</div>`; }
 function renderAll(ctx, player) { return deemoji(SKIN + renderHud(ctx, player) + medalsHud(player.state ?? {}, String(ctx.place?.id ?? "") === "lobby" && player.state?.menu === false) + langHud(player.state ?? {}, String(ctx.place?.id ?? "") === "lobby" && player.state?.menu === false, String(ctx.place?.id ?? "") === "lobby") + autoRunBadge(player.state ?? {}) + mrSplash(player.state ?? {}, ctx.now()) + mrLegendBanner(ctx, ctx.now()) + ((player.state?.adminNV && (player.userId === ADMIN || player.state?.isAdmin)) ? `<div style="position:fixed;inset:0;z-index:1;pointer-events:none;backdrop-filter:brightness(3.2) contrast(1.2) grayscale(1) sepia(1) hue-rotate(70deg) saturate(2.2);-webkit-backdrop-filter:brightness(3.2) contrast(1.2) grayscale(1) sepia(1) hue-rotate(70deg) saturate(2.2);box-shadow:inset 0 0 140px 40px #000c"></div>` : "") + adminPanel(ctx, player) + annBanner(ctx) + miniInvite(ctx, player) + miniHud(ctx) + bountyBanner(ctx) + markHud(ctx, player) + launchBoard(ctx, player) + welcome(ctx, player) + devHere(ctx)); } // CONFLICT ZONE: the launch screen rides over everything
 // the creator's diagnostic panel: FPS, frame, draws, triangles, objects, script time
 function fpsPanel(ctx, at) {
