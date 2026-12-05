@@ -55,6 +55,7 @@ import { bossHit, isBoss, WEAK_Y } from "./lib/boss.js"; // РОБОТ-СКОР�
 import { mrInput, mrRaidInput, mrTick, isRaid, isHub, HUB_PLACE, ROYALE, mrGift, bagW, adminEvent, adminGive } from "./lib/royale.js"; // CONFLICT ZONE
 const SP_TWIST = 0; // creator 2026-11-30 «тогда так радовался новым анимациям»: no bone twist at all, the pack clips play clean as in the raid before 18:35
 const SP_SQUARE = {}; // 2026-11-30: per-clip squaring measured on the heavy CT model bent the spetsnaz in the raid; off until measured on the spetsnaz rig
+const NO_IDS = [], YAW_BONES = ["Hips", "Spine2", "mixamorig:Hips", "mixamorig:Spine2"];
 const CZ_AIM_TWIST = -65; // her pick, measured on the raid fighter from above
 const firing0 = (m, now) => now < (m.nextShotAt ?? 0) + 250;
 const SP_FACE = 0; // creator 2026-11-30 «почему я опять боком»: the pack's aiming idle blades him ~35° right of the look; standing, the body turns that much left so chest and barrel face the crosshair (her pick, eased; walking keeps the plain heading)
@@ -2069,7 +2070,7 @@ export function update(ctx, dt) {
       if (key !== m.spBase) { m.spBase = key; ctx.self.anim.spBase = { clip: SP[key], loop: key === "pJump" || key === "jump" ? "once" : "loop", weight: 1, blendIn: 0.2, clampWhenFinished: key === "jump" || key === "pJump", ...(key === "pRun" && sp < 3.2 ? { speed: 0.6 } : {}) }; } } // the pack has no forward crawl: the authored crawl carries it
     const gripKey = s.weapon + "|" + (m.swapAt ?? 0) + "|" + (m.tpWeapon ?? ""); if (tg && !pr && (tg.attachment?.bone !== "RightHand" || m.gripKey !== gripKey)) { m.gripKey = gripKey; /* creator 2026-12-01 «ствол М4 задран» after УБРАТЬ/достать: the grip is written again after every holster, draw, swap or re-dress, not only when the bone changed */ { const G = handGrip(s.weapon); tg.attachment = G.attachment; tg.feetPosition = G.feetPosition; tg.rotation = G.rotation; } } // creator 2026-11-30 «оружие криво»: leaving the bunker put the rifle back on the chest bone after the pack stance had taken it; it rides the right hand while the pack plays
     { const B0 = ctx.self.bones; if (B0 && (B0.RightHand?.reach || (B0.LeftHand?.reach && !m.lhKey))) { const B = { ...B0 }; delete B.RightHand; if (!m.lhKey) delete B.LeftHand; ctx.self.bones = B; } } // the old hand-to-gun reach fought the pack's own arms
-    { const B0 = ctx.self.bones; if (B0 && ["Hips", "Spine2", "mixamorig:Hips", "mixamorig:Spine2"].some((k) => B0[k]?.yaw)) { const B = { ...B0 }; for (const k of ["Hips", "Spine2", "mixamorig:Hips", "mixamorig:Spine2"]) if (B[k]?.yaw) { const { yaw, ...rest } = B[k]; B[k] = rest; } ctx.self.bones = B; } } // creator 2026-11-30 «все боком, кроме лёжа»: the pack clips carry their own stance; the old per-weapon hip/chest yaw (hold.js STANCE, mixamorig: on the spetsnaz) tipped him sideways on top of them
+    { const B0 = ctx.self.bones; if (B0 && YAW_BONES.some((k) => B0[k]?.yaw)) { const B = { ...B0 }; for (const k of YAW_BONES) if (B[k]?.yaw) { const { yaw, ...rest } = B[k]; B[k] = rest; } ctx.self.bones = B; } } // creator 2026-11-30 «все боком, кроме лёжа»: the pack clips carry their own stance; the old per-weapon hip/chest yaw (hold.js STANCE, mixamorig: on the spetsnaz) tipped him sideways on top of them
     { const twist = isCZ(ctx) && !pr && !PISTOLS.has(s.weapon) && (base === "idle" || base === "crouch" || firing0(m, now)) ? CZ_AIM_TWIST : 0; const B0 = ctx.self.bones ?? {}; if ((B0.Spine?.yaw ?? 0) !== twist) ctx.self.bones = { ...B0, Spine: { ...(B0.Spine || {}), yaw: twist } }; } // creator 2026-12-05 «что ты с персонажем и положением оружия сделала»: on the raid fighter the pack's aiming idle points the rifle ~65° off his left, so from behind it lay across the shoulders; the chest turns that much right standing still, barrel to the crosshair, legs stay
     if (pr && (s.hp ?? 100) < (m.spHp ?? s.hp ?? 100) && now >= (m.spTransUntil ?? 0)) { ctx.self.anim.spHit = { clip: SP.proneHit, loop: "once", weight: 5, blendIn: 0.05 }; m.spHitUntil = now + 600; }
     m.spHp = s.hp; if (m.spHitUntil && now >= m.spHitUntil) { m.spHitUntil = null; ctx.self.anim.spHit = null; }
@@ -2129,7 +2130,7 @@ export function update(ctx, dt) {
       for (const id of [m.gunId, m.armT, m.handId, m.magId, m.rArmId]) { const o = id && ctx.getObject(id); if (o && o.visible !== !tpv) o.visible = !tpv; }
       { const vmIds = [m.gunId, m.armT, m.handId, m.magId, m.rArmId, m.knifeId].filter(Boolean), base = (ctx.self.hidden ?? []).filter((h) => !(m.tpvIds ?? []).includes(h));
         const me = ctx.self.id, suitIds = ["Spine2", "Hips", "LeftArm", "RightArm", "LeftForeArm", "RightForeArm", "LeftUpLeg", "RightUpLeg", "LeftLeg", "RightLeg"].map((k) => me + "/a6-" + k).concat([me + "/a6h", me + "/bag"]);
-        m.tpvIds = tpv ? vmIds : isRaid(ctx) ? suitIds : []; ctx.self.hidden = [...base, ...m.tpvIds]; } // ПРИЦЕЛ СВД (creator 2026-11-30): down the sights your own helmet, suit and pack leave your eye // this screen alone: no first-person rifle or hands over the shoulder view
+        m.tpvIds = tpv ? vmIds : isRaid(ctx) ? suitIds : []; const nh = [...base, ...m.tpvIds], oh = ctx.self.hidden ?? []; if (nh.length !== oh.length || nh.some((h, i) => h !== oh[i])) ctx.self.hidden = nh; } /* perf 2026-12-05: written only when it changes, not twice a second */ // ПРИЦЕЛ СВД (creator 2026-11-30): down the sights your own helmet, suit and pack leave your eye // this screen alone: no first-person rifle or hands over the shoulder view
       const tg = ctx.getObject(ctx.self.id + "/gun"); if (tg && tg.visibleInFirstPerson !== tpv) tg.visibleInFirstPerson = tpv;
       const tm = ctx.getObject(ctx.self.id + "/gun/mag"); if (tm && tm.visibleInFirstPerson !== tpv) tm.visibleInFirstPerson = tpv; }
   }
@@ -2238,8 +2239,8 @@ export function update(ctx, dt) {
     if (!inLobby(ctx) && !s.dead && s.weapon && (s.mag ?? 1) <= 0 && (s.reserve ?? 1) <= 0 && !s.reloading) swapWeapon(ctx);
     // the show is the camera's alone: the rifle in my eye and its arms step off screen for those 7 s (creator, 2026-11-30)
     const show = !!(mv && now - mv.at < 7000) || !!s.tpv; // CONFLICT ZONE: third person hides them the same way
-    const vmIds = show ? [m.gunId, m.armT, m.handId, m.rArmId, m.magId, m.knifeId].filter(Boolean) : [], vmKey = vmIds.join(",");
-    if (show) { for (const id of vmIds) { const o = ctx.getObject(id); if (o && o.visible !== false) o.visible = false; } m.mvpHid = vmKey; } // every frame while it runs: nothing re-shows it
+    const vmIds = show ? [m.gunId, m.armT, m.handId, m.rArmId, m.magId, m.knifeId].filter(Boolean) : NO_IDS, vmKey = show ? vmIds.join(",") : "";
+    if (show) { if (m.mvpHid !== vmKey || now >= (m.mvpChk ?? 0)) { m.mvpChk = now + 500; for (const id of vmIds) { const o = ctx.getObject(id); if (o && o.visible !== false) o.visible = false; } m.mvpHid = vmKey; } } // perf 2026-12-05: re-asserted twice a second, not every frame
     else if (m.mvpHid) { for (const id of m.mvpHid.split(",")) { const o = ctx.getObject(id); if (o) o.visible = true; } m.mvpHid = null; }
 
   }
