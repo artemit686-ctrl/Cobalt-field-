@@ -51,29 +51,29 @@ acc:
 # best → worst 112990, 83990, 50760, 25345, 10990; свинцовая пластина 300к). Same ones stack (creator 2026-12-01 «по несколько одного и того же»): their bonuses add up.
   slots: { 4: 1, 5: 2, 6: 3 }
   items:
-    lead: { name: Свинцовая пластина, kind: lead, grade: 5, icon: "☢", price: 300000, note: "радиация не наносит урона", radImmune: true }   # creator: 300к
-    steel5: { name: "Стальная пластина (высшего качества)", kind: steel, grade: 5, icon: "🛡", price: 112990, soak: 0.05, note: "+5% к поглощаемому урону" }
-    steel4: { name: "Стальная пластина (улучшенная)", kind: steel, grade: 4, icon: "🛡", price: 83990, soak: 0.04, note: "+4% к поглощаемому урону" }
-    steel3: { name: "Стальная пластина (целая)", kind: steel, grade: 3, icon: "🛡", price: 50760, soak: 0.03, note: "+3% к поглощаемому урону" }
-    steel2: { name: "Стальная пластина (отремонтированная)", kind: steel, grade: 2, icon: "🛡", price: 25345, soak: 0.02, note: "+2% к поглощаемому урону" }
-    steel1: { name: "Стальная пластина (повреждённая)", kind: steel, grade: 1, icon: "🛡", price: 10990, soak: 0.01, note: "+1% к поглощаемому урону" }
-    strap5: { name: "Нейлоновый ремень (высшего качества)", kind: strap, grade: 5, icon: "🎗", price: 112990, wear: 0.25, note: "−25% к износу брони" }
-    strap4: { name: "Нейлоновый ремень (улучшенная)", kind: strap, grade: 4, icon: "🎗", price: 83990, wear: 0.20, note: "−20% к износу брони" }
-    strap3: { name: "Нейлоновый ремень (целая)", kind: strap, grade: 3, icon: "🎗", price: 50760, wear: 0.15, note: "−15% к износу брони" }
-    strap2: { name: "Нейлоновый ремень (отремонтированная)", kind: strap, grade: 2, icon: "🎗", price: 25345, wear: 0.10, note: "−10% к износу брони" }
-    strap1: { name: "Нейлоновый ремень (повреждённая)", kind: strap, grade: 1, icon: "🎗", price: 10990, wear: 0.05, note: "−5% к износу брони" }
-    pouch5: { name: "Тактический подсумок (высшего качества)", kind: pouch, grade: 5, icon: "👝", price: 112990, slots: 50, note: "+50 мест в рюкзаке" }
-    pouch4: { name: "Тактический подсумок (улучшенная)", kind: pouch, grade: 4, icon: "👝", price: 83990, slots: 40, note: "+40 мест в рюкзаке" }
-    pouch3: { name: "Тактический подсумок (целая)", kind: pouch, grade: 3, icon: "👝", price: 50760, slots: 30, note: "+30 мест в рюкзаке" }
-    pouch2: { name: "Тактический подсумок (отремонтированная)", kind: pouch, grade: 2, icon: "👝", price: 25345, slots: 20, note: "+20 мест в рюкзаке" }
-    pouch1: { name: "Тактический подсумок (повреждённая)", kind: pouch, grade: 1, icon: "👝", price: 10990, slots: 10, note: "+10 мест в рюкзаке" }
+    lead: { name: Свинцовая пластина, kind: lead, grade: 5, icon: "☢", price: 300000, note: "радиация не берёт", radImmune: true }   # creator: 300к
+    steel5: { name: "Стальная пластина (высшего качества)", kind: steel, grade: 5, icon: "🛡", price: 112990, soak: 0.05, note: "+5% к защите брони" }
+    steel4: { name: "Стальная пластина (улучшенная)", kind: steel, grade: 4, icon: "🛡", price: 83990, soak: 0.04, note: "+4% к защите брони" }
+    steel3: { name: "Стальная пластина (целая)", kind: steel, grade: 3, icon: "🛡", price: 50760, soak: 0.03, note: "+3% к защите брони" }
+    steel2: { name: "Стальная пластина (отремонтированная)", kind: steel, grade: 2, icon: "🛡", price: 25345, soak: 0.02, note: "+2% к защите брони" }
+    steel1: { name: "Стальная пластина (повреждённая)", kind: steel, grade: 1, icon: "🛡", price: 10990, soak: 0.01, note: "+1% к защите брони" }
+    strap5: { name: "Нейлоновый ремень (высшего качества)", kind: strap, grade: 5, icon: "🎗", price: 112990, wear: 0.25, note: "−25% износа брони" }
+    strap4: { name: "Нейлоновый ремень (улучшенный)", kind: strap, grade: 4, icon: "🎗", price: 83990, wear: 0.20, note: "−20% износа брони" }
+    strap3: { name: "Нейлоновый ремень (целый)", kind: strap, grade: 3, icon: "🎗", price: 50760, wear: 0.15, note: "−15% износа брони" }
+    strap2: { name: "Нейлоновый ремень (отремонтированный)", kind: strap, grade: 2, icon: "🎗", price: 25345, wear: 0.10, note: "−10% износа брони" }
+    strap1: { name: "Нейлоновый ремень (повреждённый)", kind: strap, grade: 1, icon: "🎗", price: 10990, wear: 0.05, note: "−5% износа брони" }
+    pouch5: { name: "Тактический подсумок (высшего качества)", kind: pouch, grade: 5, icon: "👝", price: 112990, slots: 50, note: "+50 мест в рюкзак" }
+    pouch4: { name: "Тактический подсумок (улучшенный)", kind: pouch, grade: 4, icon: "👝", price: 83990, slots: 40, note: "+40 мест в рюкзак" }
+    pouch3: { name: "Тактический подсумок (целый)", kind: pouch, grade: 3, icon: "👝", price: 50760, slots: 30, note: "+30 мест в рюкзак" }
+    pouch2: { name: "Тактический подсумок (отремонтированный)", kind: pouch, grade: 2, icon: "👝", price: 25345, slots: 20, note: "+20 мест в рюкзак" }
+    pouch1: { name: "Тактический подсумок (повреждённый)", kind: pouch, grade: 1, icon: "👝", price: 10990, slots: 10, note: "+10 мест в рюкзак" }
 # ВЕС (creator 2026-11-30: «при тяжёлой броне и полном рюкзаке скорость понижается»): her picks, share of speed lost
 weight: { gunPer: 0.03, armorPerLvl: 0.04, helmetPerLvl: 0.015, bagFull: 0.25, min: 0.55 }   # creator «сильнее»: ур.6 броня+шлем ≈ −33%, полный рюкзак ещё −25%, не медленнее 55%
 # РАСХОДНИКИ (creator 2026-11-30: «докупать расходники, аптечки, патроны, гранаты; без патронов в бой — их и не будет»); her prices
 supplies:
-  ammo: { name: Магазин патронов,   icon: "🔸", price: 1200,  note: "полный магазин к твоему оружию" }
-  meds: { name: Аптечка,            icon: "🩹", price: 4500, note: "+60 здоровья в рейде" }
-  he:   { name: Осколочная граната, icon: "💣", price: 7500, note: "держи ГРАНАТА: дуга, отпусти: бросок" }              # slots with no backpack at all
+  ammo: { name: Магазин патронов,   icon: "🔸", price: 1200,  note: "полный магазин под твой ствол" }
+  meds: { name: Аптечка,            icon: "🩹", price: 4500, note: "+60 здоровья, только в рейде" }
+  he:   { name: Осколочная граната, icon: "💣", price: 7500, note: "зажми ГРАНАТА, целься по дуге, отпусти" }              # slots with no backpack at all
 
 # оружие с чёрного рынка: what it costs to take one into a raid (ammo comes with it)
 guns:
@@ -119,16 +119,16 @@ items:
   t_skull:   { name: Хрустальный череп,      icon: "💀", value: 1000000, tier: 5, trophy: true }
   t_tape:    { name: Плёнка «Объект 7»,      icon: "📼", value: 600000,  tier: 5, trophy: true }
   t_meteor:  { name: Осколок метеорита,      icon: "☄", value: 1500000, tier: 5, trophy: true }
-  t_tail:    { name: Хвост скорпиона,        icon: "🦂", value: 3000000, tier: 5, trophy: true, boss: true, desc: "жало РОБОТА-СКОРПИОНА с СЕВЕРА-9" } # creator 2026-12-01: «с малой вероятностью»; 8% и цена — её выбор
-  gticket:   { name: Золотой билет,          icon: "🎫", value: 0, tier: 5, ticket: true, desc: "один прокрут в событии ЗОЛОТОЕ ВООРУЖЕНИЕ" } # creator 2026-12-01: 3% со скорпиона; не продаётся
-  t_dev:     { name: Скульптура разработчика, icon: "🏎", value: 10000000, tier: 5, trophy: true, odds: 0.02, desc: "почему автомобиль? Разработчик любит автомобили :)" } # creator 2026-12-01: 10 млн, 2% — of the trophies that drop
+  t_tail:    { name: Хвост скорпиона,        icon: "🦂", value: 3000000, tier: 5, trophy: true, boss: true, desc: "жало с РОБОТА-СКОРПИОНА, СЕВЕР-9" } # creator 2026-12-01: «с малой вероятностью»; 8% и цена — её выбор
+  gticket:   { name: Золотой билет,          icon: "🎫", value: 0, tier: 5, ticket: true, desc: "один прокрут в ЗОЛОТОМ ВООРУЖЕНИИ" } # creator 2026-12-01: 3% со скорпиона; не продаётся
+  t_dev:     { name: Скульптура разработчика, icon: "🏎", value: 10000000, tier: 5, trophy: true, odds: 0.02, desc: "почему машина? разраб любит машины" } # creator 2026-12-01: 10 млн, 2% — of the trophies that drop
   # АРТЕФАКТЫ (creator 2026-12-02): only in anomalies the ВЫБРОС leaves on ЧАЭС. Values and odds her picks; monolith beside the dev sculpture
-  a_compass:  { name: Артефакт «Компас»,          icon: "🧭", value: 8000000, tier: 5, trophy: true, art: true, w: 1,   desc: "крутится и всегда показывает на выход из аномалии" }
-  a_flower:   { name: Артефакт «Каменный цветок», icon: "🪨", value: 6000000, tier: 5, trophy: true, art: true, w: 2,   desc: "застывший камень в форме цветка, тёплый на ощупь" }
-  a_jelly:    { name: Артефакт «Медуза»,          icon: "🪼", value: 5000000,  tier: 5, trophy: true, art: true, w: 3,   desc: "полупрозрачный, светится изнутри и тихо гудит" }
-  a_slime:    { name: Артефакт «Слизь»,           icon: "🟢", value: 4000000,  tier: 5, trophy: true, art: true, w: 4,   desc: "зелёная тягучая масса, не высыхает годами" }
-  a_monolith: { name: Осколок монолита,           icon: "🔷", value: 30000000, tier: 5, trophy: true, art: true, odds: 0.02, desc: "самая редкая находка Зоны. говорят, он исполняет желания" }
-  a_bigmono:  { name: Артефакт «МОНОЛИТ»,         icon: "⬛", value: 100000000, tier: 5, trophy: true, art: true, odds: 0.0001, desc: "редчайший артефакт за всю игру. сердце Зоны" } # creator 2026-12-02: 100 млн, 0.01% на аномалию
+  a_compass:  { name: Артефакт «Компас»,          icon: "🧭", value: 8000000, tier: 5, trophy: true, art: true, w: 1,   desc: "вертится, но стрелка всегда на выход" }
+  a_flower:   { name: Артефакт «Каменный цветок», icon: "🪨", value: 6000000, tier: 5, trophy: true, art: true, w: 2,   desc: "каменный цветок. тёплый, если держать в руке" }
+  a_jelly:    { name: Артефакт «Медуза»,          icon: "🪼", value: 5000000,  tier: 5, trophy: true, art: true, w: 3,   desc: "мутный, светится изнутри, гудит" }
+  a_slime:    { name: Артефакт «Слизь»,           icon: "🟢", value: 4000000,  tier: 5, trophy: true, art: true, w: 4,   desc: "зелёная слизь. годами не сохнет" }
+  a_monolith: { name: Осколок монолита,           icon: "🔷", value: 30000000, tier: 5, trophy: true, art: true, odds: 0.02, desc: "редкость даже для Зоны. говорят, исполняет желания" }
+  a_bigmono:  { name: Артефакт «МОНОЛИТ»,         icon: "⬛", value: 100000000, tier: 5, trophy: true, art: true, odds: 0.0001, desc: "сердце Зоны. таких один на всю игру" } # creator 2026-12-02: 100 млн, 0.01% на аномалию
 
 # a trophy's chance per opened container (her picks: a safe about one in ten, a fallen raider one in twenty-five)
 # creator 2026-12-01 «уменьши шанс выпадения трофеев»: cut to about a third (her numbers)
@@ -222,9 +222,9 @@ scorpion:
 # Клинок навсегда твой (в рейде не теряется), носится в слоте ХОЛОДНОЕ ОРУЖИЕ; УБРАТЬ оружие в рейде = клинок в руках, ОГОНЬ = удар.
 # Способности — со скрина; урон, дальность, шансы — её выбор.
 blades:
-  thunder: { name: Грозовой вершитель,        art: "/cdn/value.ff7ebd47938f22a7288b65527be1a26ef6455279411d6f2cde381fcba595ecd5.png", col: "#f0c040", dmg: 70, reach: 2.8, cd: 750, speed: 0.05, desc: "Увеличивает скорость движения на 5%, когда в руках Грозовой вершитель." }
-  sun:     { name: Керамбит «Палящее солнце», art: "/cdn/value.dd6872538f8bef3d9a863f76e753a898e908eb9e3537acdb5ed8e78cf9447feb.png", col: "#ffb030", dmg: 50, reach: 2.2, cd: 450, radImmune: true, desc: "Полная невосприимчивость к радиации при экипировке." }
-  ice:     { name: Ледяной арбитр,            art: "/cdn/value.d30fc374d6d563c9c5dca659397d9bc180759695e100a0648a585f7f21dc340f.png", col: "#8fd0ff", dmg: 55, reach: 2.3, cd: 550, execute: 0.15, bossExecute: 0.02, desc: "При атаке монстров или бандитов есть шанс мгновенно их уничтожить." }
+  thunder: { name: Грозовой вершитель,        art: "/cdn/value.ff7ebd47938f22a7288b65527be1a26ef6455279411d6f2cde381fcba595ecd5.png", col: "#f0c040", dmg: 70, reach: 2.8, cd: 750, speed: 0.05, desc: "в руках: бег +5%" }
+  sun:     { name: Керамбит «Палящее солнце», art: "/cdn/value.dd6872538f8bef3d9a863f76e753a898e908eb9e3537acdb5ed8e78cf9447feb.png", col: "#ffb030", dmg: 50, reach: 2.2, cd: 450, radImmune: true, desc: "пока при тебе, радиация не берёт" }
+  ice:     { name: Ледяной арбитр,            art: "/cdn/value.d30fc374d6d563c9c5dca659397d9bc180759695e100a0648a585f7f21dc340f.png", col: "#8fd0ff", dmg: 55, reach: 2.3, cd: 550, execute: 0.15, bossExecute: 0.02, desc: "по монстрам и бандитам: шанс убить с одного удара" }
 goldEvent:
   title: ЗОЛОТОЕ ВООРУЖЕНИЕ
   cost: 1          # билетов за прокрут
@@ -238,14 +238,14 @@ contracts:
   - { id: sever,   text: "Выйди живым с СЕВЕРА-9",           kind: exit,  n: 1,  zone: sever, pay: 250000 }
   - { id: chaes,   text: "Выйди живым с ЧАЭС",               kind: exit,  n: 1,  zone: chaes, pay: 450000 }
   - { id: gavan,   text: "Выйди живым с ГАВАНИ",             kind: exit,  n: 1,  zone: gavan, pay: 250000 }
-  - { id: haul1m,  text: "Вынеси добычи на 1 млн за рейд",   kind: haul,  n: 1000000, pay: 350000 }
-  - { id: meds3,   text: "Принеси 3 аптечки из зоны",        kind: bring, k: meds, n: 3, pay: 120000 }
+  - { id: haul1m,  text: "Вынеси хабара на 1 млн за раз",   kind: haul,  n: 1000000, pay: 350000 }
+  - { id: meds3,   text: "Притащи из зоны 3 аптечки",        kind: bring, k: meds, n: 3, pay: 120000 }
   - { id: drop,    text: "Вскрой аирдроп",                   kind: open,  what: airdrop, n: 1, pay: 300000 }
-  - { id: boss,    text: "Уничтожь РОБОТА-СКОРПИОНА",        kind: boss,  n: 1, pay: 1500000 }
+  - { id: boss,    text: "Завали РОБОТА-СКОРПИОНА",        kind: boss,  n: 1, pay: 1500000 }
 
 # ВЫХОДНЫЕ УДАЧИ (creator 2026-12-01 «по выходным удваивать шансы выпадения всех редких предметов»): Sat 00:00 – Sun 24:00.
 # tz: hours from UTC the weekend is counted in (her pick: Moscow, +3). mult doubles trophies, the tail, the golden ticket, the dev sculpture and top-tier loot rolls
-weekend: { mult: 2, tz: 3, title: ВЫХОДНЫЕ УДАЧИ, desc: "суббота и воскресенье: трофеи, хвост скорпиона, золотые билеты и лучший лут падают вдвое чаще" }
+weekend: { mult: 2, tz: 3, title: ВЫХОДНЫЕ УДАЧИ, desc: "в субботу и воскресенье редкое падает вдвое чаще: трофеи, хвост, билеты" }
 
 # ВСКРЫТИЕ ЯЩИКА (creator 2026-12-01): seconds to open a sealed container the first time
 openSec: 8
