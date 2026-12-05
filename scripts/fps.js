@@ -1,6 +1,6 @@
 import { MEDAL, medalBonus } from "./lib/medals.js"; // МЕДАЛИ
 import { modesLocked } from "./lib/launch.js"; // ЗАПУСК: modes locked till the countdown ends
-import { petsTick, PETS, petBuyable, SIZE_MIN, SIZE_MAX } from "./lib/pets.js";
+import { PETS, petBuyable, SIZE_MIN, SIZE_MAX } from "./lib/pets.js";
 import { GEAR_SKINS } from "./lib/data/skins.js";
 import PRELOAD from "./lib/data/preload.yml"; // ЗАГРУЗКА: what the lobby load menu warms
 import { ZONES as PZONES } from "./lib/royale.js";
@@ -85,7 +85,7 @@ function daily(ctx, k, n = 1) {
 // ПУЛЬТ ОТРЯДА (creator's ask, 2026-11-29): the buttons live ON the board; the centre dot aims, ОГОНЬ / НАЖАТЬ / E presses.
 // The face (places/lobby/cells/x0z0.scene, lobby-board/face) looks down +X: its left edge at z +0.83, top at y 2.3, 1 px = 1 mm
 const PANEL = { x: -4.435, left: 0.83, top: 2.3, reach: 5 };
-const PANEL_BTNS = [{ k: "skins", x: 70, y: 330 }, { k: "pads", x: 70, y: 660 }, { k: "keys", x: 850, y: 660 }, { k: "range", x: 70, y: 990 }, { k: "donat", x: 850, y: 990 }, { k: "load", x: 850, y: 330 }];
+const PANEL_BTNS = [{ k: "skins", x: 70, y: 330 }, { k: "pads", x: 70, y: 660 }, { k: "keys", x: 850, y: 660 }, { k: "range", x: 70, y: 990 }, { k: "load", x: 850, y: 330 }];
 function panelAim(ctx, input) {
   const r = getInputRay(ctx, input); if (!r || r.direction.x > -0.05) return null;
   const t = (PANEL.x - r.origin.x) / r.direction.x; if (t < 0 || t > PANEL.reach) return null;
@@ -105,7 +105,7 @@ function panelPress(ctx, k) {
   else if (k === "pads") s.padEdit = true;
   else if (k === "keys") ctx.emit("openSettings", { page: "keys" });
   else if (k === "range") { s.sel = { ...(s.sel ?? {}), map: "range", mode: "tdm1", online: false, page: null }; goFight(ctx); }
-  else if (k === "donat") s.compMenu = true; // ДОНАТ (creator 2026-12-01: «убери кнопку ножа, и поставь там донат»); the knife still toggles on УБРАТЬ / ДОСТАТЬ
+  else if (k === "donat") return; // компаньоны убраны (2026-12-05); // ДОНАТ (creator 2026-12-01: «убери кнопку ножа, и поставь там донат»); the knife still toggles on УБРАТЬ / ДОСТАТЬ
   else if (k === "load") s.sel = { ...(s.sel ?? {}), page: "load" };
   ctx.emit("playSound", { clip: "cdn/moodboard-realistic-gritty/sfx-metal-panel-button-press-click.mp3", position: ctx.self.feetPosition, volume: 0.6 }, { audience: { player: ctx.self.id } });
 }
@@ -1624,7 +1624,7 @@ export function onInput(ctx, input) {
     if (input.pressed.pet) petFox(ctx);
     if (input.pressed.bench && s.nearBench) sitBench(ctx, s.nearBench, now);
     if (input.pressed.npc) npcInput(ctx, input.actionData?.npc ?? {});
-    if (input.pressed.comp) compInput(ctx, input.actionData?.comp ?? {});
+    if (input.pressed.comp) ctx.self.state.compMenu = false; // компаньоны убраны (2026-12-05)
     if (input.pressed.pick) { const d = input.actionData?.pick ?? {}; if (d.top != null) s.topOpen = !!d.top; else if (d.aimAssist != null) s.aimAssist = d.aimAssist === "max" ? "max" : !!d.aimAssist; else s.sel = { ...(s.sel ?? {}), ...d }; }
     if (input.pressed.preload) { const k = input.actionData?.preload?.k; const refs = k === "all" ? [...new Set(Object.values(PRELOAD).flat())] : PRELOAD[k]; if (refs?.length) { ctx.emit("preload", { refs }); s.loaded = { ...(s.loaded ?? {}), ...(k === "all" ? Object.fromEntries(Object.keys(PRELOAD).map((x) => [x, 1])) : { [k]: 1 }) }; ctx.emit("playSound", { clip: "cdn/moodboard-realistic-gritty/sfx-metal-panel-button-press-click.mp3", position: ctx.self.feetPosition, volume: 0.6 }, { audience: { player: ctx.self.id } }); } }
     if (input.pressed.skin) { const d = input.actionData?.skin ?? {}; if (d.w && rankOf(s.xp ?? 0) >= skinRank(RANK_SKINS, d.k)) s.skins = { ...(s.skins ?? {}), [d.w]: d.k ?? null }; }
@@ -2030,7 +2030,9 @@ export function update(ctx, dt) {
     return;
   }
   if (now >= (m.warmAt ?? 0)) { m.warmAt = now + 1000; warmNext(ctx); }
-  petsTick(ctx, dt, m); // КОМПАНЬОНЫ: yours and your teammates', drawn on this machine alone // АВТОПРОГРЕВ: next place's assets
+  // КОМПАНЬОНЫ убраны (creator 2026-12-05 «Убери из игры компаньонов»): any still drawn here are cleared once
+  if (m.compPets) { for (const L of Object.values(m.compPets)) if (L?.id && ctx.getObject(L.id)) ctx.destroy(L.id); m.compPets = null; }
+  if (s.pet) s.pet = null; // АВТОПРОГРЕВ: next place's assets
   { const want = playerBody(ctx), wid = typeof want === "string" ? want : want.id, mdl = ctx.self.model, cur = typeof mdl === "string" ? mdl : mdl?.id; if (cur !== wid && !s.benchModel) ctx.self.model = want; } // CONFLICT ZONE: the balaclava soldier (lib/body.js) // ТЕЛО: heavy agent in fights, spetsnaz in metro + CONFLICT ZONE
   // T-ПОЗА (creator 2026-11-30 «убери с рук и спины оружие, и поставь персонажа в Т образную форму»): state.tpose holds the bind pose, no guns, until cleared
   if (s.tpose === true) { if (!m.tposed) { m.tposed = true; for (const k of ["gun", "backgun"]) { const o = ctx.getObject(ctx.self.id + "/" + k); if (o) o.visible = false; } for (const k of Object.keys(ctx.self.anim ?? {})) ctx.self.anim[k] = null; for (const k of Object.keys(ctx.self.bones ?? {})) ctx.self.bones[k] = { pitch: 0, yaw: 0, roll: 0 }; } return; }
