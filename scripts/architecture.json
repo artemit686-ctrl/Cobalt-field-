@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "basedOnSpecVersion": 2397,
-  "updatedAt": "2026-12-05T15:40:08.165Z",
+  "basedOnSpecVersion": 2399,
+  "updatedAt": "2026-12-05T15:53:32.488Z",
   "summary": "Cobalt Field is a multiplayer team shooter built around the shared Cobalt metro, combat maps and solo bot counterparts, a firing range, and party-instance CONFLICT ZONE raids. scripts/fps.js coordinates combat, weapons, travel and interactions; referee.js/bots.js run matches; royale.js owns raid accounts, inventory and raid flow, while ui.js and royale-ui.js present the game. Player avatars use the shared blocky R6 template with raid wearables and per-weapon grips.",
   "scriptPaths": [],
   "places": [
@@ -12,7 +12,7 @@
     "places/royale-hub/ - ephemeral party CONFLICT ZONE bunker/menu; workshop, plinth, quarters and trophy showcase span cells/*.",
     "places/royale-solo/ - CONFLICT ZONE raid map; raid rules and coordinates are configured via scripts/lib/data/zones/*.yml.",
     "places/cz-sever-solo/ (СЕВЕР-9), places/cz-chaes-solo/ (ЧАЭС), places/cz-gavan-solo/, places/cz-nerpa-solo/ - ephemeral party raid maps; zone data controls inserts, exits, radiation and raider posts.",
-    "places/range-solo/ - firing range; its sim lays out four distances of five standing R6 targets, knee-high sandbag walls and resettable target bots. places/*/sim.js are place tick adapters: lobby routes trains, train adds train-sim, ЧАЭС wraps blowout, and mini arenas use referee."
+    "places/range-solo/ - firing range; its sim lays out four distances of five standing R6 targets, sandbag walls and resettable target bots; places/*/sim.js provide place-specific match, train, lobby or raid ticks."
   ],
   "roots": [
     "world.config.yaml - lobby default entry, player/camera templates, UI theme, actions/axes and touch controls; controls.active is scripts/controls.js.",
@@ -25,7 +25,7 @@
     "scripts/lib/body.js - runtime body selector; art/roblox-cz/lvl4.py, lvl5.py and lvl6.py build raid gear fitted to the selected R6 body."
   ],
   "shared": [
-    "scripts/lib/data/maps.yml, modes.yml, mini.yml, shop.yml and combat.yml - map/mode selection, hidden mini-event definitions, standard shop/economy and weapon/bot tuning; scripts/lib/data/royale.yml, airdrops.yml and zones/*.yml hold raid data.",
+    "scripts/lib/data/maps.yml, modes.yml, mini.yml, shop.yml and combat.yml - map/mode selection, hidden mini-event definitions, standard shop/economy and weapon/bot tuning; scripts/lib/data/royale.yml, airdrops.yml and zones/*.yml hold raid definitions.",
     "scripts/lib/data/skins.js - GEAR_SKINS maps each level-4/5/6 wearable and raid bag to base/Cobra/Steel models; fps.js applies worn kit variant.",
     "scripts/lib/data/icons3d.js - ICON3D maps raid gun/gear slots to rendered model-image URLs; reused by scripts/lib/royale-ui.js, alongside its legacy gear icon fallback.",
     "scripts/lib/weekend.js - weekend/countdown and luck helpers reused by royale.js, royale-ui.js and ui.js.",
@@ -52,7 +52,7 @@
     "scripts/lib/blowout.js - place.state.blow schedule/phase and lightning hit positions; royale.js rolls contents of spawned post-blowout anomaly loot.",
     "scripts/lib/body.js - canonical avatar selection: bots use blocky R6 SPETSNAZ; playerBody selects CZ in raid/hub, creator HEAVY for creator/adminHeavy override, otherwise SPETSNAZ.",
     "scripts/referee.js - place.state match/round phase, teams, bot seats, bomb, feed and match flow; mini tickets/hill score and one-round closure. scripts/bots.js owns bot tactical memory and nearby raid pursuit.",
-    "scripts/lib/armor.js - hit damage reduction and player armor/helmet durability; attached armor accessories and worn kit skin stats contribute soak/wear; places/range-solo/sim.js owns target course spawning and three-second full-health target resets."
+    "scripts/lib/armor.js - hit damage reduction and player armor/helmet durability; attached armor accessories and worn kit skin stats contribute soak/wear; places/range-solo/sim.js owns target course spawning and reset timing."
   ],
   "flows": [
     "world.config.yaml defaultPlace lobby + templates/player.js → fps.js onSpawn/update: metro arrival and player routing; first update reads player.state.travelAt to avoid misrouting a recent game-routed crossing.",
@@ -65,18 +65,18 @@
     "mr.vinv shelf + royale-ui.js НАДЕТЬ action vWear → royale.js mrInput: variant armor/helmet/bag moves between shelf and mr.kit.skin; kit and carried variants are lost on raid death, while extracted kit returns per raid flow.",
     "Raid kit.skin → fps.js update and scripts/lib/armor.js: chosen Cobra/Steel model, weight and armor soak stats come from worn item; level 4–6 wearable children use templates/player.js and data/skins.js.",
     "fps.js updates fighters and handles hit rays for all bot-tagged targets; range-solo/sim.js spawns five SPETSNAZ targets at each 10/25/50/100 m line, then resets knocked targets to full health after 3 s. Head damage threshold is rel > 1.3 m.",
-    "Fresh entrant in an empty raid copy → royale.js resets loot, plans airdrop and may spawn scripts/gen/scorpion.js with scripts/scorpion.js behavior; airdrop smoke uses fewer particles and shorter life on low-quality settings; boss state feeds the raid HUD.",
-    "ЧАЭС sim tick → scripts/lib/blowout.js schedules place.state.blow, hit points, siren/voice/lightning/all-clear; scripts/ui.js calls royale-ui.js mrScreenFx for radiation/blowout tints separately from movable raid HUD. Placed scripted materials → scripts/soft-tex.js material(ctx) reads tex/tint/rough/metal/tile; low quality samples mip 3."
+    "Fresh entrant in an empty raid copy → royale.js resets loot, plans airdrop and may spawn scripts/gen/scorpion.js with scripts/scorpion.js behavior; airdrop smoke uses fewer particles and shorter life on low-quality settings; boss state feeds raid flow.",
+    "ЧАЭС sim tick → scripts/lib/blowout.js schedules place.state.blow, hit points, siren/voice/lightning/all-clear; scripts/ui.js calls royale-ui.js mrScreenFx for radiation/blowout tints separately from movable raid HUD. Placed scripted materials use scripts/soft-tex.js."
   ],
   "behaviorFamilies": [
     "scripts/lib/anims.js + scripts/humanoid-locomotion.js - authored idle, directional walk/run, sprint, crouch-walk, turn-step and prone/crawl clips; locomotion selects by speed, direction, pose, turn and model hip offset.",
     "scripts/humanoid-locomotion.js + scripts/fps.js - shared fighter gait/facing and crouch/prone poses; locomotion returns for tpose/hold outside lobby/hub except holstered hold allows gait; downed forces prone crawl.",
     "scripts/camera.js + scripts/fps.js - player.state.tpv selects right-shoulder framing outside royale-hub across lobby and arenas, and in raids once s.raid.at; hub fixed, scoped ADS/death suppress tpv; film mode drives chase camera.",
     "scripts/fps.js - Basic Shooter Pack/SP2 combat plus Pack 3 clips drive fighter stance; CZ raid rifle stationary/walking yaw offsets are zero, keeping facing camera/heading-aligned.",
-    "scripts/fps.js + scripts/bots.js + scripts/lib/hold.js - Pack 3 stances remain unmodified; rifle placement uses GUN_BONE at shoulderPos (gunPos shifted 0.14 m right and 0.26 m up unless GUN_FWD supplies x), with per-gun right/left hand reaches to HANDS foregrip; pistols remain handGrip-held.",
+    "scripts/fps.js + scripts/lib/hold.js - long guns use a root-mounted straight-ahead pose at (0.17, 1.18, -0.22) m, adjusted by per-gun GUN_FWD.z; Pack 3 stance animates arms, run/prone use special poses, and pistols remain hand-gripped.",
     "scripts/fps.js + scripts/lib/hold.js - weapon-id family maps standard and CONFLICT ZONE guns to first-person rigs, third-person placements and skins; Bizon, PKM and Saiga use hero-detail body/mag models across views.",
     "scripts/fps.js - the creator-only thunder sword replaces the knife in the lobby, with a hip-sheathed blade when stowed; shared belt blade positioning also serves raid/hub blades. Shotgun pellets share one aim ray per shot and emit tracers.",
-    "scripts/fps.js + templates/player.js + scripts/lib/data/skins.js - R6 raid armor/helmet/bag children toggle by level and kit; worn base/Cobra/Steel selects corresponding models and contributes variant-specific combat/weight stats; icons3d renders raid slot art."
+    "scripts/fps.js + templates/player.js + scripts/lib/data/skins.js - R6 raid armor/helmet/bag children toggle by level and kit; worn base/Cobra/Steel selects corresponding models and contributes variant-specific combat/weight stats; icons3d supplies rendered item URLs."
   ],
   "probableOrphans": [
     "scripts/twin-demo.js - no template, place config, sim or placed entity reference found; demo callbacks are not connected in the tree.",
@@ -89,7 +89,7 @@
     "CONFLICT ZONE identifiers must agree across maps.yml id, Royale ZONES key/map, and zones/<zone>.yml place; ЧАЭС mpOnly requires 2+ live players and noBots suppresses raid bot seats, except admin solo testing; blowout timing is seconds.",
     "Basic/advanced raid tier is player.state.mrTier; ЧАЭС forces advanced, other maps allow both, and kitWorth includes kit gear/accessories/supplies against TIER.advMin. Loot tier multipliers and extra advanced box roll live in royale.js TIER.",
     "Raid inventory mr.acc is distinct from mounted mr.kit.acc; stacked accessories sum capacity/armor bonuses and carried accessories return to stash on exit; radImmune suppresses radiation damage; bagBoost floors raid slots.",
-    "R6 target capsules at range use height 1.68 m and radius 0.32 m for the 1.66 m drawing; fps.js head hits use rel > 1.3 m. Rifle grips are calibrated on this body: shoulderPos lifts gunPos 0.26 m and shifts right 0.14 m unless GUN_FWD supplies x; per-weapon HANDS reaches both grips."
+    "R6 target capsules at range use height 1.68 m and radius 0.32 m for the 1.66 m drawing; fps.js head hits use rel > 1.3 m. Long-gun normal pose is root-mounted at x=0.17, y=1.18, z=-0.22 m with zero rotation and per-gun GUN_FWD.z offset; preserve this instead of the old shoulderPos/GUN_BONE placement."
   ],
-  "basedOnManifest": "f672526b9747312678c85985bae68c6f429110a9b7015dca8e2e218b1a16d9b6"
+  "basedOnManifest": "44e3ecb68b73091c175e3f723afb287a843299cee6a4b7fe0055175e5496a68e"
 }
