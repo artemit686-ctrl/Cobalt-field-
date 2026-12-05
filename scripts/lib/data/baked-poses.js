@@ -30,6 +30,10 @@ export const BAKED_POSES = {
     crawlFwd: {
       Gun: { x: -15, y: 0, z: -15, pitch: 0, yaw: 75, roll: -45 },
     },
+    // creator 2026-12-05 23:30, sent on pack3 prone-reloading: the reload lying down
+    proneReload: {
+      Gun: { x: 0, y: -15, z: -15, pitch: -10, yaw: 0, roll: 60 },
+    },
   },
 };
 // creator 2026-12-05 «лучше с М4 на все штурмовые винтовки поставь, снайперки, и пистолеты оставь»

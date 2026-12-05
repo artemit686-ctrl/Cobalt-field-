@@ -2062,7 +2062,7 @@ function poseOverlay(ctx) {
   for (const [k, v] of Object.entries(P)) { if (k === "Gun") continue; const cur = B0[k] ?? {}; const want = { pitch: v.pitch ?? 0, yaw: v.yaw ?? 0, roll: v.roll ?? 0, x: (v.x ?? 0) / 100, y: (v.y ?? 0) / 100, z: -(v.z ?? 0) / 100 }; /* сдвиг в см: вправо, вверх, вперёд */ for (const a in want) if ((cur[a] ?? 0) !== want[a]) diff = true; B[k] = { ...cur, ...want }; }
   if (diff) ctx.self.bones = B;
 }
-function bakedPoseOf(s, m) { return !s.poseMode && !s.holstered && !s.dead && m.holdPosed && !m.spRel ? BAKED_POSES[s.weapon]?.[m.spBase] ?? null : null; }
+function bakedPoseOf(s, m) { const k = m.spRel ? (s.prone ? "proneReload" : null) : m.spBase; return !s.poseMode && !s.holstered && !s.dead && m.holdPosed && k ? BAKED_POSES[s.weapon]?.[k] ?? null : null; } // creator 2026-12-05: a prone reload wears its own sent pose
 function bakedOverlay(ctx) { // the creator's sent poses (data/baked-poses.js) over the stance clip in normal play
   const s = ctx.self.state, m = (ctx.self.session.fps ??= {}); // the stance's own notes (holdPosed, spBase, gripKey) live in session.fps: reading the bare session never saw them, so no pose ever applied (creator 2026-12-05 «всё впустую»)
   const P = bakedPoseOf(s, m);
@@ -2072,7 +2072,7 @@ function bakedOverlay(ctx) { // the creator's sent poses (data/baked-poses.js) o
   for (const k of m.bakedBones ?? []) if (!(k in P) && B[k]) { const { pitch, yaw, roll, x, y, z, ...rest } = B[k]; B[k] = rest; diff = true; } // crouch → stand: what only the crouch pose bent lets go
   for (const [k, v] of Object.entries(P)) { if (k === "Gun") continue; keys.push(k); const cur = B0[k] ?? {}; const want = { pitch: v.pitch ?? 0, yaw: v.yaw ?? 0, roll: v.roll ?? 0, x: (v.x ?? 0) / 100, y: (v.y ?? 0) / 100, z: -(v.z ?? 0) / 100 }; for (const a in want) if ((cur[a] ?? 0) !== want[a]) diff = true; B[k] = { ...cur, ...want }; }
   if (diff) ctx.self.bones = B; m.bakedBones = keys;
-  const g = P.Gun, tg = g && ctx.getObject(ctx.self.id + "/gun"), key = s.weapon + "|" + m.spBase + "|" + m.gripKey;
+  const g = P.Gun, tg = g && ctx.getObject(ctx.self.id + "/gun"), key = s.weapon + "|" + m.spBase + "|" + (m.spRel ? "rel" : "") + "|" + m.gripKey;
   if (tg && key !== m.bakedGun) { m.bakedGun = key; const G = longInHand(s.weapon), Q = G.rotation, d = poseQrot(Q, { x: (g.x ?? 0) / 100, y: (g.y ?? 0) / 100, z: -(g.z ?? 0) / 100 });
     tg.attachment = G.attachment; tg.feetPosition = { x: G.feetPosition.x + d.x, y: G.feetPosition.y + d.y, z: G.feetPosition.z + d.z }; tg.rotation = poseQmul(Q, poseEuler(g.pitch ?? 0, g.yaw ?? 0, g.roll ?? 0)); }
 }
