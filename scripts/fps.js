@@ -2044,6 +2044,8 @@ function poseEuler(p, y, r) { const h = Math.PI / 360, X = { x: Math.sin(p * h),
 function poseLook(me, yaw, pitch) { try { const c = me.camera; if (c?.rotation) c.rotation = { ...c.rotation, yaw, pitch }; } catch (e) {} }
 function poseOverlay(ctx) {
   const s = ctx.self.state, m = ctx.self.session;
+  if (!s.poseMode && s.pose && !m.poseWiped) { m.poseOn = true; m.poseWiped = true; } // a body that left the mode before this fix still wore its tweaks: wiped once
+  if (s.poseMode) m.poseWiped = false;
   if (!s.poseMode) { if (m.poseOn) { m.poseOn = false; /* creator 2026-12-05 «всё ище в присяде даже стоя»: the mode's bone tweaks were left on the body after it closed */ { const B = { ...(ctx.self.bones ?? {}) }; for (const k of Object.keys(s.pose ?? {})) { if (k === "Gun" || !B[k]) continue; const { pitch, yaw, roll, x, y, z, ...rest } = B[k]; B[k] = rest; } ctx.self.bones = B; m.lhKey = null; m.bakedBones = null; m.bakedGun = null; } if (m.poseClipOn) { m.poseClipOn = false; ctx.self.anim.pose = null; m.spBase = null; } m.poseKey = null; m.poseGunKey = null; m.gripKey = null; m.holdPosed = null; m.lookShown = null; } return; }
   m.poseOn = true;
   { const A = ctx.self.anim, want = s.poseClip || null; // the picked clip plays alone on its own channel; the others rest at weight 0 until the mode ends
