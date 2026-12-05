@@ -135,8 +135,8 @@ export const GRIP = {
   sniper: { R: { y: -0.10, z: -0.03 }, L: { y: -0.07, z: -0.40 } },
   ksvk:   { R: { y: -0.06, z: 0.06 },  L: { y: 0.04, z: -0.35 } },
 };
-export const GRIP_AT = { stand: { x: 0.05, y: 1.05, z: -0.06 }, crouch: { x: 0.03, y: 0.65, z: -0.06 } }; // where the right fist sits on the blocky body (measured reach: both hands land)
-const L_REACH = 0.25; // the blocky left arm (0.52 m, measured) reaches 25 cm past the grip at most: a longer handguard is held nearer the receiver
+export const GRIP_AT = { stand: { x: 0.03, y: 1.06, z: -0.20 }, crouch: { x: 0.03, y: 0.66, z: -0.20 } }; // creator 2026-12-05 «всё ище криво»: at z -0.06 the receiver sat inside the chest; 20 cm out the rifle rides in front of the face, both hands land (measured on a test fighter) // where the right fist sits on the blocky body (measured reach: both hands land)
+const L_REACH = 0.07; // the blocky left arm reaches only ~7 cm past the grip once the gun is out of the chest: the left hand holds at the magwell (measured: 0 cm miss) // the blocky left arm (0.52 m, measured) reaches 25 cm past the grip at most: a longer handguard is held nearer the receiver
 const HAND_Q = { R: { x: -0.613, y: -0.484, z: -0.037, w: 0.623 }, L: { x: -0.71, y: -0.626, z: -0.126, w: 0.296 } }; // the pack clip's own grip turn of each hand, turned onto a straight barrel
 export const SQUARE_CHEST = 25; // Spine02 yaw: the clip's 45° blade down to ~20°
 const gripOf = (w) => GRIP[w] ?? GRIP.m4;
