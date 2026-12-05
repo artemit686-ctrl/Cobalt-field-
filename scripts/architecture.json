@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "basedOnSpecVersion": 2325,
-  "updatedAt": "2026-12-05T10:58:07.121Z",
-  "summary": "Cobalt Field is a multiplayer team shooter built around the shared Cobalt metro, combat maps and solo bot counterparts, plus party-instance CONFLICT ZONE raids. scripts/fps.js coordinates player combat, travel and interactions; referee.js/bots.js run matches; royale.js owns raid accounts, inventory and raid flow, while ui.js and royale-ui.js present the game. Player avatars use the shared blocky R6 template with raid wearables and weapon grips fitted to the pack's animations.",
+  "basedOnSpecVersion": 2331,
+  "updatedAt": "2026-12-05T11:03:47.512Z",
+  "summary": "Cobalt Field is a multiplayer team shooter built around the shared Cobalt metro, combat maps and solo bot counterparts, plus party-instance CONFLICT ZONE raids. scripts/fps.js coordinates player combat, travel and interactions; referee.js/bots.js run matches; royale.js owns raid accounts, inventory and raid flow, while ui.js and royale-ui.js present the game. Player avatars use the shared blocky R6 template with raid wearables and weapon grips fitted to the pack's animations; place surfaces can use a quality-aware scripted texture material.",
   "scriptPaths": [],
   "places": [
     "places/lobby/ (Кобальтовая) - shared, weapon-free metro; platforms, trains, boards, benches and booths span cells/*; duty-room gates gate-new-planet and gate-rp-city link to @tenebris_1/game-4 and @tenebris_1/game-6.",
@@ -26,13 +26,13 @@
   ],
   "shared": [
     "scripts/lib/data/maps.yml, modes.yml, mini.yml, shop.yml and combat.yml - map/mode selection, hidden creator-launched mini-event definitions, standard shop/economy and weapon/bot tuning.",
-    "scripts/lib/data/royale.yml, airdrops.yml and data/zones/*.yml - raid economy, loot/artifacts, durability, blades, events and raid coordinates; royale.js adds basic/advanced raid tier rules and kit valuation.",
+    "scripts/lib/data/royale.yml, airdrops.yml and data/zones/*.yml - raid economy, loot/artifacts, durability, blades, events and raid coordinates; royale.js adds tier rules and kit valuation.",
     "scripts/lib/data/skins.js - GEAR_SKINS maps each level-4/5/6 wearable and raid bag to base/Cobra/Steel models; fps.js applies the currently worn kit variant.",
     "scripts/lib/weekend.js - weekend/countdown and luck helpers reused by royale.js, royale-ui.js and ui.js.",
     "scripts/lib/data/mega-shots.yml + art/mega/build.py - Cobra/Steel weapon previews; art/icons3d/build.py + post.py render game-model inventory icons from GLBs to PNG/WebP assets.",
-    "scripts/lib/data/cz-icons.yml - CONFLICT ZONE item/accessory/supply/pet art lookup consumed by royale-ui.js and ui.js; royale-ui.js map cards now use real map-frame image assets.",
-    "scripts/lib/data/preload.yml + preload-places.yml - lobby load-menu and per-place destination assets; ui.js/fps.js warm assets before travel, including raid wearables.",
-    "scripts/lib/match.js + scripts/db.js and scripts/lib/i18n.js + scripts/lib/i18n/<lang>.js - shared match/spawn-seat and persistence helpers; language names, lookup and lazy-loaded dictionaries."
+    "scripts/lib/data/cz-icons.yml + preload.yml + preload-places.yml - item/accessory/supply/pet art lookup and lobby/destination asset warming used by royale-ui.js, ui.js and fps.js.",
+    "scripts/lib/match.js + scripts/db.js and scripts/lib/i18n.js + scripts/lib/i18n/<lang>.js - shared match/spawn-seat and persistence helpers; language names, lookup and lazy-loaded dictionaries.",
+    "scripts/soft-tex.js - scripted standard material reused by place surfaces in lobby, royale-hub, village/village-solo, ev-grenade and cz-sever-solo; supports world-projected tiling and a low-quality mip."
   ],
   "notableExports": [
     "scripts/fps.js - exports ears, kissDone, npcReply, onSpawn, onInput, update, ANN, onAnnSent, onAnnHist, annRetry.",
@@ -40,9 +40,9 @@
     "scripts/ui.js - exports padDown, padUp, padGrab, padMove, padDrop, padSet, winGrab, winMove, winDrop, spinDown, spinMove, spinUp.",
     "scripts/gate.js - exports onTriggerEnter, onCross; scripts/preview-idle.js - exports onSpawn (no active lobby display placement).",
     "scripts/lib/royale.js - exports ZONES, zoneOk, zoneOf, TIER, tierOf, kitWorth, ROYALE, RAID_PLACE, HUB_PLACE, isHub, isRaid, gearName, priceOf, mrState, mrInput, adminGive, ADMIN_LOOT.",
-    "scripts/lib/royale-ui.js - exports ART, mrSplash, mrBooth, mrScreenFx, mrRaidHud, mrHub, mrFindBanner, mrLegendBanner, kitValue; scripts/lib/weekend.js - exports weekend, luck, span.",
-    "scripts/lib/medals.js - exports CAP, RARITY, CATS, MEDALS, MEDAL, medalBonus, perkText, medalImg; scripts/lib/i18n.js - exports LANGS, LANG_NAME, trText, trHtml, warm; scripts/lib/body.js - body selectors; scripts/scorpion.js - boss behavior.",
-    "scripts/lib/data/skins.js - exports GEAR_SKINS, SKIN_NAMES; scripts/lib/hold.js - exports GUN_AT, HUB_GUN, RUN_GUN, AIM, RUN_AIM, TPV_BLADE, GUN_FWD, GUN_ROT, gunRot, gunPos, GUN_BONE, HANDS, handGrip."
+    "scripts/lib/royale-ui.js - exports ART, mrSplash, mrBooth, mrMenu, mrScreenFx, mrRaidHud, mrHub, mrFindBanner, mrLegendBanner, kitValue; scripts/lib/weekend.js - exports weekend, luck, span.",
+    "scripts/lib/medals.js - exports CAP, RARITY, CATS, MEDALS, MEDAL, medalBonus, perkText, medalImg; scripts/lib/i18n.js - exports LANGS, LANG_NAME, trText, trHtml, warm.",
+    "scripts/soft-tex.js - exports material; scripts/lib/data/skins.js - exports GEAR_SKINS, SKIN_NAMES; scripts/lib/hold.js - exports weapon pose maps and handGrip."
   ],
   "ownership": [
     "scripts/fps.js - player combat/weapons/ammo, movement/actions, travel/progression, downed/revive, radiation, language selection, player-scoped admin status/powers, mini-event acceptance/effects/routing.",
@@ -59,14 +59,14 @@
     "world.config.yaml actions/axes + controls.active scripts/controls.js → player scripts and scripts/ui.js → fps.js onInput: movement, combat, touch, menus and contextual actions; controls.js returns menu action for royale-hub.",
     "places/lobby/sim.js reads maps.yml/modes.yml and boards riders; place.state.trains/board → fps.js/UI route riders to solo/shared arenas; UI board actions write player.state.sel.",
     "Touch move axes → scripts/player.js: sustained full-forward input latches session autorun and player.state.autoArm/autoRun; badge action or renewed stick/aim/fire/crouch/prone cancels it.",
-    "Lobby booth proximity → fps.js sets player.state.nearMR; UI renders mrBooth and sends hub op → fps.js mrInput → royale.js crosses party to royale-hub.",
+    "Lobby booth proximity → fps.js sets player.state.nearMR; royale-ui.js shows mrBooth or mrMenu/mrHub and sends hub ops → fps.js mrInput → royale.js crosses party to royale-hub and handles menu actions.",
     "royale-hub UI actions → fps.js onInput → royale.js: market, loadout, squad, zone, tier, contract, gold event and blade actions update player.state.mr/UI state; royale-ui.js kitValue presents selected inventory valuation.",
     "Hub zone/tier selection → royale.js tierOf/kitWorth → raid launch: advanced requires 400,000 kit value (admins bypass); ЧАЭС always uses advanced, and raid snapshot stores tier for loot generation.",
     "mr.vinv shelf + royale-ui.js НАДЕТЬ action vWear → royale.js mrInput: variant armor/helmet/bag moves between shelf and mr.kit.skin; kit and carried variants are lost on raid death, while extracted kit returns per raid flow.",
     "Raid kit.skin → fps.js update and scripts/lib/armor.js: chosen Cobra/Steel model, weight and armor soak stats come from the worn item; level 4–6 wearable children use templates/player.js and data/skins.js.",
     "Fresh entrant in an empty raid copy → royale.js resets loot, plans airdrop and may spawn scripts/gen/scorpion.js with scripts/scorpion.js behavior; boss state feeds royale-ui event/health display.",
     "ЧАЭС sim tick → scripts/lib/blowout.js schedules place.state.blow, hit points, siren/voice/lightning/all-clear; scripts/ui.js calls royale-ui.js mrScreenFx for radiation/blowout tints separately from movable raid HUD.",
-    "Admin UI scripts/ui.js → fps.js adminInput: creator/admin commands write player/place/world state; fps.js dispatches adminCmd to target update and adminRound/adminEv to referee.js, while royale.js consumes raid directives."
+    "Placed scripted materials → scripts/soft-tex.js material(ctx) reads tex/tint/rough/metal/tile; low quality samples mip 3, while other quality levels sample the full texture."
   ],
   "behaviorFamilies": [
     "scripts/lib/anims.js + scripts/humanoid-locomotion.js - authored idle, directional walk/run, sprint, crouch-walk, turn-step and prone/crawl clips; locomotion selects by speed, direction, pose, turn and model hip offset.",
@@ -76,7 +76,7 @@
     "scripts/fps.js + scripts/bots.js + scripts/lib/hold.js - Pack 3 player/bot stances remain unmodified; handGrip places each held gun on RightHand by weapon, while bots refresh grip when weapon changes.",
     "scripts/fps.js + scripts/lib/hold.js - weapon-id family maps standard and CONFLICT ZONE guns to first-person rigs, third-person placements and skins; handGrip aligns HANDS[w].R to right-fist frame with per-weapon poses.",
     "scripts/fps.js + templates/player.js + scripts/lib/data/skins.js - R6 raid armor/helmet/bag children toggle by level and kit; worn base/Cobra/Steel selects corresponding models and contributes variant-specific combat/weight stats.",
-    "scripts/fps.js miniTick + scripts/referee.js - five ev-* maps share hidden mini mode but vary by mini.yml: random gun per life, pistol restriction, one HP, grenade-only, or hill control."
+    "scripts/soft-tex.js - reused on placed wall/floor-like surfaces; texture tiling uses world position and surface normal when tile > 0, otherwise mesh UVs, with only low quality forced to mip 3."
   ],
   "probableOrphans": [
     "scripts/twin-demo.js - no template, place config, sim or placed entity reference found; demo callbacks are not connected in the tree.",
@@ -88,8 +88,8 @@
     "art/roblox-cz/lvl4.py, lvl5.py and lvl6.py generate fitted raid wearables with base/Cobra/Steel variants; scripts/lib/data/skins.js URLs and templates/player.js child IDs must stay aligned. Level 6 is the full-coverage heavy assault kit.",
     "CONFLICT ZONE identifiers must agree across maps.yml id, Royale ZONES key/map, and zones/<zone>.yml place; ЧАЭС mpOnly requires 2+ live players and noBots suppresses raid bot seats, except admin solo testing; blowout timing is seconds.",
     "Basic/advanced raid tier is player.state.mrTier; ЧАЭС forces advanced, other maps allow both, and kitWorth includes kit gear/accessories/supplies against TIER.advMin. Loot tier multipliers and extra advanced box roll live in royale.js TIER.",
-    "Raid inventory mr.acc is distinct from mounted mr.kit.acc; stacked accessories sum capacity/armor bonuses and carried accessories return to stash on exit; radImmune suppresses radiation damage; bagBoost floors raid slots. Variant wearables are separate mr.vinv items and are represented by mr.kit.skin while worn.",
+    "Raid inventory mr.acc is distinct from mounted mr.kit.acc; stacked accessories sum capacity/armor bonuses and carried accessories return to stash on exit; radImmune suppresses radiation damage; bagBoost floors raid slots.",
     "Weapon grip alignment is in scripts/lib/hold.js handGrip: HANDS[w].R aligns to a right-fist frame with separate rifle/pistol rotations. Keep pack clips untouched; fps.js and bots.js attach held guns to RightHand."
   ],
-  "basedOnManifest": "cc58337a7c976098a158d8b1c203e1699f248a80319151f0bd099407195395b9"
+  "basedOnManifest": "c1dc564b29ee01e4db77415394475c54d3166e0273112a3a831f9a6323fe216c"
 }
