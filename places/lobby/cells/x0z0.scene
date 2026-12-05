@@ -29,17 +29,6 @@ gate-new-planet:
   rotation: 0
   state: {link: "@tenebris_1/game-4"}
   tags: [portal]
-gate-rp-city:
-  behavior: scripts/gate.js
-  children: [{id: frame, material: {color: oklch(0.35 0.03 60), metalness: 0.6, roughness: 0.5}, physics: static, primitive: {depth: 0.35, height: 2.55, kind: archway, thickness: 0.25, width: 1.9}}, {feetPosition: {x: 0, y: 1.2, z: -0.4}, id: glow, light: {color: "#ffc27a", distance: 4, intensity: 1.5, kind: point}}]
-  feetPosition: {x: -15.3, y: 0.02, z: -3.9}
-  id: gate-rp-city
-  material: {kind: scripted, script: engine/portal-glass, view: {link: "@tenebris_1/game-6", sound: 1, spill: 2}}
-  physics: {body: static, trigger: true}
-  primitive: {depth: 0.2, height: 2.3, kind: arch, width: 1.4}
-  rotation: {lookAt: {x: -13.21, y: 0, z: -1.96}}
-  state: {link: "@tenebris_1/game-6"}
-  tags: [portal]
 godot-billboard:
   children: [{feetPosition: {x: 0, y: 4.3, z: -1.2}, light: {aim: {x: -6, y: 3.6, z: 12}, angle: 50, color: "#cfe4ff", distance: 9, intensity: 6, kind: spot, penumbra: 0.6}}]
   feetPosition: {x: -7, y: 3.3, z: 12.05}
