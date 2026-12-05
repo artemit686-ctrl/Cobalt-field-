@@ -102,3 +102,16 @@ export function showWeapon(ctx, bodyId, weapon, skin) {
   const body = ctx.getObject(bodyId), h = handsFor(weapon);
   if (body?.bones?.RightHand?.reach) { const b = body.bones; const st = stanceFor(weapon); for (const k of Object.keys(st)) if (!/^(mixamorig:)?(Spine2)$/.test(k) || !b[k]?.roll) b[k] = { ...(b[k] ?? {}), ...st[k] }; b.RightHand = handReach(bodyId, "R", h.R); if (!body.state?.crouch) b.LeftHand = handReach(bodyId, "L", h.L, h.LP); } // the hands follow the gun they now hold
 }
+// В РУКЕ ПОД ПАК (creator 2026-12-05 «исправь положения оружия под новые модели ... анимации не подкручивай»): the clips play untouched;
+// every gun rides the right fist of the blocky body, its pistol grip in the fist, the barrel laid along the line the rifle clip puts
+// between the two hands. Measured on the blocky spetsnaz in the pack's aiming idle (rifles) and pistol idle (pistols): RightHand's frame
+const FIST = { x: -0.03, y: 0.05, z: 0.01 }; // the fist's centre in the wrist joint's frame
+const Q_RIFLE = { x: 0.626, y: 0.469, z: 0.012, w: 0.623 }, Q_PISTOL = { x: 0.603, y: 0.373, z: -0.134, w: 0.692 };
+const GRIP_FIX = { x: 0, y: 0.04, z: -0.04 }; // HANDS.R sat on the trigger guard's tail; the visible pistol grip is 4 cm up and ahead (looked on the M4)
+const HAND_PISTOLS = new Set(["pm", "glock", "aps"]);
+const qrot = (q, v) => { const { x, y, z, w } = q, ix = w * v.x + y * v.z - z * v.y, iy = w * v.y + z * v.x - x * v.z, iz = w * v.z + x * v.y - y * v.x, iw = -x * v.x - y * v.y - z * v.z; return { x: ix * w + iw * -x + iy * -z - iz * -y, y: iy * w + iw * -y + iz * -x - ix * -z, z: iz * w + iw * -z + ix * -y - iy * -x }; };
+export function handGrip(w) {
+  const p = HAND_PISTOLS.has(w), Q = p ? Q_PISTOL : Q_RIFLE, r = (HANDS[w] ?? HANDS.m4).R;
+  const g = p ? r : { x: r.x + GRIP_FIX.x, y: r.y + GRIP_FIX.y, z: r.z + GRIP_FIX.z }, o = qrot(Q, g);
+  return { attachment: { bone: "RightHand" }, feetPosition: { x: FIST.x - o.x, y: FIST.y - o.y, z: FIST.z - o.z }, rotation: { ...Q } };
+}
