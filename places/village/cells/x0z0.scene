@@ -483,7 +483,7 @@ izba-e1-door:
   castShadow: true
   feetPosition: {x: 11.68, y: 1.0571728037078911, z: -46}
   id: izba-e1-door
-  material: {color: oklch(0.42 0.06 60), roughness: 0.9, texture: cdn/texture-weathered-grey-wooden-planks.png}
+  material: {kind: scripted, params: {metal: 0, rough: 0.9, tex: cdn/texture-weathered-grey-wooden-planks.png, tile: 0, tint: oklch(0.42 0.06 60)}, script: scripts/soft-tex.js}
   physics: static
   primitive: {depth: 0.06, height: 2.2, kind: box, width: 1.16}
   rotation: -90.00000000000001
@@ -492,7 +492,7 @@ izba-e1-door2:
   castShadow: true
   feetPosition: {x: 6.319999999999999, y: 1.0571728037078911, z: -44.45}
   id: izba-e1-door2
-  material: {color: oklch(0.42 0.06 60), roughness: 0.9, texture: cdn/texture-weathered-grey-wooden-planks.png}
+  material: {kind: scripted, params: {metal: 0, rough: 0.9, tex: cdn/texture-weathered-grey-wooden-planks.png, tile: 0, tint: oklch(0.42 0.06 60)}, script: scripts/soft-tex.js}
   physics: static
   primitive: {depth: 0.06, height: 2.15, kind: box, width: 1.06}
   rotation: -90.00000000000001
@@ -542,7 +542,7 @@ izba-e3-door:
   castShadow: true
   feetPosition: {x: 11.780000000000001, y: 0.08306245485514832, z: 32}
   id: izba-e3-door
-  material: {color: oklch(0.42 0.06 60), roughness: 0.9, texture: cdn/texture-weathered-grey-wooden-planks.png}
+  material: {kind: scripted, params: {metal: 0, rough: 0.9, tex: cdn/texture-weathered-grey-wooden-planks.png, tile: 0, tint: oklch(0.42 0.06 60)}, script: scripts/soft-tex.js}
   physics: static
   primitive: {depth: 0.06, height: 2.2, kind: box, width: 1.16}
   rotation: -90.00000000000001
@@ -551,7 +551,7 @@ izba-e3-door2:
   castShadow: true
   feetPosition: {x: 6.22, y: 0.08306245485514832, z: 33.55}
   id: izba-e3-door2
-  material: {color: oklch(0.42 0.06 60), roughness: 0.9, texture: cdn/texture-weathered-grey-wooden-planks.png}
+  material: {kind: scripted, params: {metal: 0, rough: 0.9, tex: cdn/texture-weathered-grey-wooden-planks.png, tile: 0, tint: oklch(0.42 0.06 60)}, script: scripts/soft-tex.js}
   physics: static
   primitive: {depth: 0.06, height: 2.15, kind: box, width: 1.06}
   rotation: -90.00000000000001
@@ -594,7 +594,7 @@ izba-e4-door:
   castShadow: true
   feetPosition: {x: 11.68, y: 0.2723309239815896, z: 46}
   id: izba-e4-door
-  material: {color: oklch(0.42 0.06 60), roughness: 0.9, texture: cdn/texture-weathered-grey-wooden-planks.png}
+  material: {kind: scripted, params: {metal: 0, rough: 0.9, tex: cdn/texture-weathered-grey-wooden-planks.png, tile: 0, tint: oklch(0.42 0.06 60)}, script: scripts/soft-tex.js}
   physics: static
   primitive: {depth: 0.06, height: 2.2, kind: box, width: 1.16}
   rotation: -90.00000000000001
@@ -603,7 +603,7 @@ izba-e4-door2:
   castShadow: true
   feetPosition: {x: 6.32, y: 0.2723309239815896, z: 47.75}
   id: izba-e4-door2
-  material: {color: oklch(0.42 0.06 60), roughness: 0.9, texture: cdn/texture-weathered-grey-wooden-planks.png}
+  material: {kind: scripted, params: {metal: 0, rough: 0.9, tex: cdn/texture-weathered-grey-wooden-planks.png, tile: 0, tint: oklch(0.42 0.06 60)}, script: scripts/soft-tex.js}
   physics: static
   primitive: {depth: 0.06, height: 2.15, kind: box, width: 1.06}
   rotation: -90.00000000000001
@@ -646,7 +646,7 @@ izba-m1-door:
   castShadow: true
   feetPosition: {x: -13, y: -0.6351630778037537, z: -3.68}
   id: izba-m1-door
-  material: {color: oklch(0.42 0.06 60), roughness: 0.9, texture: cdn/texture-weathered-grey-wooden-planks.png}
+  material: {kind: scripted, params: {metal: 0, rough: 0.9, tex: cdn/texture-weathered-grey-wooden-planks.png, tile: 0, tint: oklch(0.42 0.06 60)}, script: scripts/soft-tex.js}
   physics: static
   primitive: {depth: 0.06, height: 2.2, kind: box, width: 1.16}
   rotation: 0
@@ -655,7 +655,7 @@ izba-m1-door2:
   castShadow: true
   feetPosition: {x: -11.45, y: -0.6351630778037537, z: 1.6800000000000002}
   id: izba-m1-door2
-  material: {color: oklch(0.42 0.06 60), roughness: 0.9, texture: cdn/texture-weathered-grey-wooden-planks.png}
+  material: {kind: scripted, params: {metal: 0, rough: 0.9, tex: cdn/texture-weathered-grey-wooden-planks.png, tile: 0, tint: oklch(0.42 0.06 60)}, script: scripts/soft-tex.js}
   physics: static
   primitive: {depth: 0.06, height: 2.15, kind: box, width: 1.06}
   rotation: 0
@@ -698,7 +698,7 @@ izba-m2-door:
   castShadow: true
   feetPosition: {x: 13, y: 0.31963211272799325, z: -3.68}
   id: izba-m2-door
-  material: {color: oklch(0.42 0.06 60), roughness: 0.9, texture: cdn/texture-weathered-grey-wooden-planks.png}
+  material: {kind: scripted, params: {metal: 0, rough: 0.9, tex: cdn/texture-weathered-grey-wooden-planks.png, tile: 0, tint: oklch(0.42 0.06 60)}, script: scripts/soft-tex.js}
   physics: static
   primitive: {depth: 0.06, height: 2.2, kind: box, width: 1.16}
   rotation: 0
@@ -707,7 +707,7 @@ izba-m2-door2:
   castShadow: true
   feetPosition: {x: 14.55, y: 0.31963211272799325, z: 1.6800000000000002}
   id: izba-m2-door2
-  material: {color: oklch(0.42 0.06 60), roughness: 0.9, texture: cdn/texture-weathered-grey-wooden-planks.png}
+  material: {kind: scripted, params: {metal: 0, rough: 0.9, tex: cdn/texture-weathered-grey-wooden-planks.png, tile: 0, tint: oklch(0.42 0.06 60)}, script: scripts/soft-tex.js}
   physics: static
   primitive: {depth: 0.06, height: 2.15, kind: box, width: 1.06}
   rotation: 0
@@ -750,7 +750,7 @@ izba-w1-door:
   castShadow: true
   feetPosition: {x: -11.68, y: 0.7853904652149309, z: -40}
   id: izba-w1-door
-  material: {color: oklch(0.42 0.06 60), roughness: 0.9, texture: cdn/texture-weathered-grey-wooden-planks.png}
+  material: {kind: scripted, params: {metal: 0, rough: 0.9, tex: cdn/texture-weathered-grey-wooden-planks.png, tile: 0, tint: oklch(0.42 0.06 60)}, script: scripts/soft-tex.js}
   physics: static
   primitive: {depth: 0.06, height: 2.2, kind: box, width: 1.16}
   rotation: 90.00000000000001
@@ -759,7 +759,7 @@ izba-w1-door2:
   castShadow: true
   feetPosition: {x: -6.319999999999999, y: 0.7853904652149309, z: -41.55}
   id: izba-w1-door2
-  material: {color: oklch(0.42 0.06 60), roughness: 0.9, texture: cdn/texture-weathered-grey-wooden-planks.png}
+  material: {kind: scripted, params: {metal: 0, rough: 0.9, tex: cdn/texture-weathered-grey-wooden-planks.png, tile: 0, tint: oklch(0.42 0.06 60)}, script: scripts/soft-tex.js}
   physics: static
   primitive: {depth: 0.06, height: 2.15, kind: box, width: 1.06}
   rotation: 90.00000000000001
@@ -802,7 +802,7 @@ izba-w2-door:
   castShadow: true
   feetPosition: {x: -11.780000000000001, y: -0.2318453852080613, z: -22}
   id: izba-w2-door
-  material: {color: oklch(0.42 0.06 60), roughness: 0.9, texture: cdn/texture-weathered-grey-wooden-planks.png}
+  material: {kind: scripted, params: {metal: 0, rough: 0.9, tex: cdn/texture-weathered-grey-wooden-planks.png, tile: 0, tint: oklch(0.42 0.06 60)}, script: scripts/soft-tex.js}
   physics: static
   primitive: {depth: 0.06, height: 2.2, kind: box, width: 1.16}
   rotation: 90.00000000000001
@@ -811,7 +811,7 @@ izba-w2-door2:
   castShadow: true
   feetPosition: {x: -6.22, y: -0.2318453852080613, z: -23.75}
   id: izba-w2-door2
-  material: {color: oklch(0.42 0.06 60), roughness: 0.9, texture: cdn/texture-weathered-grey-wooden-planks.png}
+  material: {kind: scripted, params: {metal: 0, rough: 0.9, tex: cdn/texture-weathered-grey-wooden-planks.png, tile: 0, tint: oklch(0.42 0.06 60)}, script: scripts/soft-tex.js}
   physics: static
   primitive: {depth: 0.06, height: 2.15, kind: box, width: 1.06}
   rotation: 90.00000000000001
@@ -854,7 +854,7 @@ izba-w3-door:
   castShadow: true
   feetPosition: {x: -11.68, y: -0.09167730210958967, z: 30}
   id: izba-w3-door
-  material: {color: oklch(0.42 0.06 60), roughness: 0.9, texture: cdn/texture-weathered-grey-wooden-planks.png}
+  material: {kind: scripted, params: {metal: 0, rough: 0.9, tex: cdn/texture-weathered-grey-wooden-planks.png, tile: 0, tint: oklch(0.42 0.06 60)}, script: scripts/soft-tex.js}
   physics: static
   primitive: {depth: 0.06, height: 2.2, kind: box, width: 1.16}
   rotation: 90.00000000000001
@@ -863,7 +863,7 @@ izba-w3-door2:
   castShadow: true
   feetPosition: {x: -6.319999999999999, y: -0.09167730210958967, z: 28.45}
   id: izba-w3-door2
-  material: {color: oklch(0.42 0.06 60), roughness: 0.9, texture: cdn/texture-weathered-grey-wooden-planks.png}
+  material: {kind: scripted, params: {metal: 0, rough: 0.9, tex: cdn/texture-weathered-grey-wooden-planks.png, tile: 0, tint: oklch(0.42 0.06 60)}, script: scripts/soft-tex.js}
   physics: static
   primitive: {depth: 0.06, height: 2.15, kind: box, width: 1.06}
   rotation: 90.00000000000001
