@@ -204,8 +204,10 @@ function director(ctx, dt, c) {
 // recoil from fps.js: running sums on player.state.rk = [punchP, punchY, climbP, climbY]; the eye takes what moved since last frame
 function recoilOf(st, c) {
   const r = st.rk; if (!Array.isArray(r)) return null
-  const L = c.rkL; c.rkL = [r[0], r[1], r[2], r[3]]
-  if (!L || r[0] < L[0]) return null
-  const o = { recP: r[0] - L[0], recY: r[1] - L[1], climb: r[2] - L[2], climbX: r[3] - L[3] }
+  const L = c.rkL ??= [NaN, 0, 0, 0], o = c.rkO ??= { recP: 0, recY: 0, climb: 0, climbX: 0 } // perf 2026-12-05: reused, not a new array and object every frame
+  const first = Number.isNaN(L[0]), back = r[0] < L[0]
+  o.recP = r[0] - L[0]; o.recY = r[1] - L[1]; o.climb = r[2] - L[2]; o.climbX = r[3] - L[3]
+  L[0] = r[0]; L[1] = r[1]; L[2] = r[2]; L[3] = r[3]
+  if (first || back) return null
   return o.recP || o.recY || o.climb || o.climbX ? o : null
 }
