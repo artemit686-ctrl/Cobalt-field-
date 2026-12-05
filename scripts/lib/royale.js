@@ -58,11 +58,18 @@ export function mrState(s) { // a fresh player's black-market account
   if (!s.mr) s.mr = { cash: R.startCash, inv: {}, loot: {}, kit: { armor: 0, helmet: 0, bag: 0, gun: null }, raids: 0, outs: 0, last: null };
   return s.mr;
 }
+// КОБРА / СТАЛЬНОЙ ФРОНТ ОТДЕЛЬНЫМИ ВЕЩАМИ (creator 2026-12-05 «сделай снаряжение кобра и стального фронта отдельными», «пусть теряются»):
+// mr.vinv = { "helmet:5:cobra": n } on the shelf; the worn one is mr.kit[g] = level + mr.kit.skin[g] = variant; it rides the kit into the raid and dies with it
+const vk = (g, l, v) => `${g}:${l}:${v}`;
+const backTo = (mr, kit, g, v) => { const sk = (g === "armor" || g === "helmet" || g === "bag") ? kit?.skin?.[g] : null; if (sk) { mr.vinv = { ...(mr.vinv ?? {}) }; put(mr.vinv, vk(g, v, sk)); } else put(mr.inv, key(g, v)); };
+const dropSkin = (mr, g) => { if (mr.kit?.skin?.[g]) { const sk = { ...mr.kit.skin }; delete sk[g]; mr.kit.skin = sk; } };
+function vMigrate(mr) { if (mr.vMig) return; mr.vMig = true; const own = mr.skins ?? {}; mr.vinv = { ...(mr.vinv ?? {}) }; for (const k in own) if (own[k]) put(mr.vinv, k); const W = mr.wearSkin ?? {}; mr.kit = { ...mr.kit, skin: { ...(mr.kit?.skin ?? {}) } }; for (const g of ["armor", "helmet", "bag"]) { const v = W[`${g}:${mr.kit[g]}`]; if (v && v !== "base" && mr.vinv[vk(g, mr.kit[g], v)] > 0) { mr.kit.skin[g] = v; put(mr.vinv, vk(g, mr.kit[g], v), -1); } } mr.skins = {}; mr.wearSkin = {}; }
 const put = (inv, k, n = 1) => { const v = (inv[k] ?? 0) + n; if (v > 0) inv[k] = v; else delete inv[k]; return inv; };
 
 // ── the metro: the menu's buttons ──
 export function mrInput(ctx, d, h) {
   const s = ctx.self.state, mr = { ...mrState(s) }, op = d?.op;
+  if (!mr.vMig) { mr.kit = { ...mr.kit }; vMigrate(mr); s.mr = mr; }
   mr.inv = { ...mr.inv }; mr.loot = { ...mr.loot }; mr.kit = { ...mr.kit };
   if (op === "hub") { if (!isHub(ctx)) h.goHub(); return; } // the metro window: into the mode
   if (op === "leave") { s.mrMenu = null; s.hub = false; h.goLobby(); return; } // В МЕТРО
@@ -91,7 +98,7 @@ export function mrInput(ctx, d, h) {
     let g = d.g; const v = d.v; if (!SLOTS.includes(g) || !(mr.inv[key(g, v)] > 0)) return;
     if (g === "gun" && mr.kit.gun && !mr.kit.gun2) g = "gun2"; // a second gun fills the free slot
     const worn = g === "armor" || g === "helmet"; if (worn) stowWear(mr, g);
-    if (mr.kit[g]) put(mr.inv, key(g, mr.kit[g]));
+    mr.kit = { ...mr.kit }; if (mr.kit[g]) backTo(mr, mr.kit, g, mr.kit[g]); dropSkin(mr, g);
     put(mr.inv, key(g, v), -1); mr.kit[g] = v; if (worn) takeWear(mr, g, v); if (g === "armor") accFit(mr); s.mr = mr; me(ctx, SND.wear, 0.6); return;
   }
   // АКСЕССУАРЫ: mr.acc = owned stock { id: n }, mr.kit.acc = mounted ids, as many as the vest's level allows
@@ -101,7 +108,7 @@ export function mrInput(ctx, d, h) {
   if (op === "repair") { const g = d.g; if (g !== "armor" && g !== "helmet") return; const lvl = mr.kit[g], dur = mr.dur?.[g]; if (!lvl || dur == null) return; // ПОЧИНИТЬ за метровалюту
     const c = repairCost(g, lvl, dur); if (mr.cash < c) { me(ctx, SND.deny, 0.6); return; } mr.cash -= c; mr.dur = { ...mr.dur }; delete mr.dur[g]; s.mr = mr; me(ctx, SND.wear, 0.8); return; }
   if (op === "accOff") { const L = [...(mr.kit.acc ?? [])], i = L.indexOf(d.v); if (i < 0) return; L.splice(i, 1); mr.kit = { ...mr.kit, acc: L }; mr.acc = { ...(mr.acc ?? {}) }; put(mr.acc, d.v); s.mr = mr; me(ctx, SND.wear, 0.5); return; }
-  if (op === "off") { const g = d.g; if (!mr.kit[g]) return; if (g === "armor" || g === "helmet") stowWear(mr, g); put(mr.inv, key(g, mr.kit[g])); mr.kit[g] = g === "gun" || g === "gun2" ? null : 0; if (g === "armor") accFit(mr); if (g === "gun" && mr.kit.gun2) { mr.kit.gun = mr.kit.gun2; mr.kit.gun2 = null; } s.mr = mr; me(ctx, SND.wear, 0.5); return; } // СНЯТЬ: броня, шлем, рюкзак и оружие (creator 2026-12-01) на склад
+  if (op === "off") { const g = d.g; if (!mr.kit[g]) return; if (g === "armor" || g === "helmet") stowWear(mr, g); mr.kit = { ...mr.kit }; backTo(mr, mr.kit, g, mr.kit[g]); dropSkin(mr, g); mr.kit[g] = g === "gun" || g === "gun2" ? null : 0; if (g === "armor") accFit(mr); if (g === "gun" && mr.kit.gun2) { mr.kit.gun = mr.kit.gun2; mr.kit.gun2 = null; } s.mr = mr; me(ctx, SND.wear, 0.5); return; } // СНЯТЬ: броня, шлем, рюкзак и оружие (creator 2026-12-01) на склад
   if (op === "sell") { // a found thing, or a piece of gear, for cash
     if (d.k && mr.loot[d.k] > 0 && R.items[d.k]) { mr.cash += Math.round(R.items[d.k].value * (1 + medalBonus(s, "cash"))); put(mr.loot, d.k, -1); if (R.items[d.k].trophy) { mr.coll = { ...(mr.coll ?? {}) }; put(mr.coll, d.k); s.mrNewTrophy = { k: d.k, at: ctx.now() }; } }
     else if (d.g && mr.inv[key(d.g, d.v)] > 0) { mr.cash += Math.round(priceOf(d.g, d.v) * R.cashBack); put(mr.inv, key(d.g, d.v), -1); }
@@ -114,10 +121,9 @@ export function mrInput(ctx, d, h) {
     const L = d.v, B = R.gearBox ?? {}, O = B.odds ?? { base: .7, cobra: .15, steel: .15 }, price = B[L]?.price; if (![4, 5, 6].includes(L) || !price) return;
     if (mr.cash < price) { me(ctx, SND.deny, 0.6); return; }
     const g = ["armor", "helmet", "bag"][Math.floor(ctx.random() * 3)], x = ctx.random(); let v = x < O.base ? "base" : x < O.base + O.cobra ? "cobra" : "steel";
-    const own = { ...(mr.skins ?? {}) }; if (v !== "base" && own[`${g}:${L}:${v}`]) v = "base";
     mr.cash -= price;
     if (v === "base") { put(mr.inv, key(g, L)); if (!mr.kit[g]) { mr.kit[g] = L; put(mr.inv, key(g, L), -1); } }
-    else { own[`${g}:${L}:${v}`] = true; mr.skins = own; mr.wearSkin = { ...(mr.wearSkin ?? {}), [`${g}:${L}`]: v }; }
+    else { mr.vinv = { ...(mr.vinv ?? {}) }; put(mr.vinv, vk(g, L, v)); } // a separate thing on the shelf
     s.mr = mr; s.mrBoxWon = { g, l: L, v, at: ctx.now() }; me(ctx, v === "base" ? SND.buy : (SND.trophy ?? SND.buy), 0.9); return; }
   if (op === "megaBox") { // МЕГАОРУЖИЕ (creator 2026-12-01): a gun in КОБРА or СТАЛЬНОЙ ФРОНТ you don't own yet; the gun lands in the stash, the look on it
     const free = (mr.megaFree ?? 0) > 0, price = free ? 0 : R.megaBox?.price ?? 3000000, own = { ...(mr.gunSkins ?? {}) }; // АДМИН: подаренный ящик открывается бесплатно
@@ -137,8 +143,9 @@ export function mrInput(ctx, d, h) {
   if (op === "blade") { const k = d.k; if (k && !mr.blades?.[k]) return; mr.blade = mr.blade === k ? null : k; s.mr = mr; me(ctx, SND.wear, 0.6); return; } // ХОЛОДНОЕ ОРУЖИЕ: the slot
   if (op === "gunWear") { const w = d.w, v = d.v; if (!R.guns[w] || !["base", "cobra", "steel"].includes(v) || (v !== "base" && !mr.gunSkins?.[`${w}:${v}`])) return;
     mr.wearGun = { ...(mr.wearGun ?? {}), [w]: v }; s.mr = mr; me(ctx, SND.wear, 0.6); return; }
-  if (op === "skinWear") { const g = d.g, l = d.l, v = d.v; if (!["armor", "helmet", "bag"].includes(g) || ![4, 5, 6].includes(l)) return; if (v !== "base" && !mr.skins?.[`${g}:${l}:${v}`]) return;
-    mr.wearSkin = { ...(mr.wearSkin ?? {}), [`${g}:${l}`]: v }; s.mr = mr; me(ctx, SND.wear, 0.6); return; }
+  if (op === "vWear") { const g = d.g, l = +d.l, v = d.v; if (!["armor", "helmet", "bag"].includes(g) || !(mr.vinv?.[vk(g, l, v)] > 0)) return; // НАДЕТЬ кобру / сталь с полки
+    mr.kit = { ...mr.kit }; mr.vinv = { ...mr.vinv }; if (g !== "bag") stowWear(mr, g); if (mr.kit[g]) backTo(mr, mr.kit, g, mr.kit[g]);
+    put(mr.vinv, vk(g, l, v), -1); mr.kit[g] = l; mr.kit.skin = { ...(mr.kit.skin ?? {}), [g]: v }; if (g === "armor") accFit(mr); s.mr = mr; me(ctx, SND.wear, 0.6); return; }
   if (op === "metro") { s.mrMetro = !s.mrMetro; return; }
   if (op === "zone") { if (zoneOk(ctx, d.k)) s.mrZone = d.k; else if (ZONES[d.k]?.mpOnly) { s.mrZoneNo = { k: d.k, at: ctx.now() }; me(ctx, SND.deny ?? SND.sell, 0.5); } return; } // ВЫБОР КАРТЫ (creator 2026-12-01): the plate over НАЧАТЬ
   if (op === "zones") { s.mrZones = d.open !== false && !s.mrZones; return; }
@@ -551,7 +558,7 @@ function finish(ctx, ok, why, h) { // the end of a raid: an exit keeps it all, a
   if (!ok && !raid.mp) { // соло: смерть забирает не всё, каждая вещь уцелеет с шансом
     const P = R.soloKeep ?? 0.5, keep = () => ctx.random() < P; saved = [];
     for (const t of raid.bag) if (keep()) { if (t.k && R.items[t.k]?.ticket) mr.gold = (mr.gold ?? 0) + 1; else if (t.k) put(mr.loot, t.k); else put(mr.inv, key(t.g, t.g === "gun" ? t.w : t.lvl)); saved.push(t); }
-    for (const g of SLOTS) { const v = raid.kit[g]; if (!v || (g === "gun" && raid.lent)) continue; if (keep()) { put(mr.inv, key(g, v)); saved.push(g === "gun" || g === "gun2" ? { g: "gun", w: v } : { g, lvl: v }); } }
+    for (const g of SLOTS) { const v = raid.kit[g]; if (!v || (g === "gun" && raid.lent)) continue; if (keep()) { backTo(mr, raid.kit, g, v); saved.push(g === "gun" || g === "gun2" ? { g: "gun", w: v } : { g, lvl: v }); } }
     mr.sup = { ...(mr.sup ?? {}) }; for (const [k, n] of Object.entries(left)) { let c = 0; for (let i = 0; i < n; i++) if (keep()) c++; if (c) mr.sup[k] = (mr.sup[k] ?? 0) + c; }
   }
   const kills = Math.max(0, (s.kills ?? 0) - (raid.k0 ?? s.kills ?? 0));
@@ -573,7 +580,7 @@ function abandon(ctx, why) { // left the zone some other way (☰, a reload): th
   if (raid && !raid.mp) { // соло: a crash or reload is no worse than a death: each thing survives with soloKeep's chance
     mr.inv = { ...mr.inv }; mr.loot = { ...mr.loot }; const P = R.soloKeep ?? 0.5, keep = () => ctx.random() < P; saved = [];
     for (const t of raid.bag ?? []) if (keep()) { if (t.k && R.items[t.k]?.ticket) mr.gold = (mr.gold ?? 0) + 1; else if (t.k) put(mr.loot, t.k); else put(mr.inv, key(t.g, t.g === "gun" ? t.w : t.lvl)); saved.push(t); }
-    for (const g of SLOTS) { const v = raid.kit?.[g]; if (!v || (g === "gun" && raid.lent)) continue; if (keep()) { put(mr.inv, key(g, v)); saved.push(g === "gun" || g === "gun2" ? { g: "gun", w: v } : { g, lvl: v }); } }
+    for (const g of SLOTS) { const v = raid.kit?.[g]; if (!v || (g === "gun" && raid.lent)) continue; if (keep()) { backTo(mr, raid.kit, g, v); saved.push(g === "gun" || g === "gun2" ? { g: "gun", w: v } : { g, lvl: v }); } }
   }
   mr.last = { ok: false, why, value: raidValue(s.raid?.bag), n: s.raid?.bag?.length ?? 0, items: saved ? saved.slice(0, 24) : [], saved: saved ? saved.length : null };
   s.mr = mr; s.raid = null; s.mrArmor = null; s.mrHelmet = null; s.nearLoot = null; s.nades = {}; s.nadeSel = null;
