@@ -60,10 +60,10 @@ def render(path):
         lo = bpy.data.objects.new(name, ld); sc.collection.objects.link(lo); lo.location = pos
         lo.rotation_euler = (c - pos).to_track_quat("-Z", "Y").to_euler()
     E = (size / 0.3) ** 2   # energy scales with the distance², sized off the object
-    light("key", c + (-right * 1.0 + up * 1.1 + d * 0.9).normalized() * L, (1.0, 0.86, 0.68), 140 * E, size * 1.2)
-    light("rim", c + (right * 0.9 + up * 0.5 - d * 1.0).normalized() * L, (0.62, 0.78, 1.0), 170 * E, size * 0.8)
-    light("fill", c + (right * 1.0 - up * 0.2 + d * 0.8).normalized() * L, (0.9, 0.92, 1.0), 45 * E, size * 2.5)
-    light("top", c + (up * 1.0 + d * 0.2).normalized() * L, (1.0, 0.97, 0.92), 40 * E, size * 2)
+    light("key", c + (-right * 1.0 + up * 1.1 + d * 0.9).normalized() * L, (1.0, 0.86, 0.68), 22 * E, size * 1.2)
+    light("rim", c + (right * 0.9 + up * 0.5 - d * 1.0).normalized() * L, (0.62, 0.78, 1.0), 34 * E, size * 0.8)
+    light("fill", c + (right * 1.0 - up * 0.2 + d * 0.8).normalized() * L, (0.9, 0.92, 1.0), 7 * E, size * 2.5)
+    light("top", c + (up * 1.0 + d * 0.2).normalized() * L, (1.0, 0.97, 0.92), 6 * E, size * 2)
     wo = bpy.data.worlds.new("w"); sc.world = wo; wo.use_nodes = True
     wo.node_tree.nodes["Background"].inputs[0].default_value = (0.11, 0.105, 0.1, 1); wo.node_tree.nodes["Background"].inputs[1].default_value = 1.0
     sc.render.engine = "CYCLES"; sc.cycles.samples = 48; sc.cycles.use_denoising = True; sc.cycles.device = "CPU"
@@ -73,7 +73,7 @@ def render(path):
     for vt, look in (("AgX", "AgX - Medium High Contrast"), ("Filmic", "Medium High Contrast")):
         try: vs.view_transform = vt; vs.look = look; break
         except Exception: pass
-    vs.exposure = 0.35
+    vs.exposure = 0.0
     sc.render.filepath = f"{OUT}/raw-{kind}-{ident}.png"
     bpy.ops.render.render(write_still=True)
     print("ICON", kind, ident, round(w, 3), round(h, 3))
