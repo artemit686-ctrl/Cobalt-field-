@@ -22,6 +22,14 @@ export const BAKED_POSES = {
       Head: { pitch: -10, yaw: 0, roll: -10 },
       RightShoulder: { pitch: 5 },
     },
+    // creator 2026-12-05 23:24, sent on pack3 crawl-backwards-in-prone: crawling back
+    crawlBack: {
+      Gun: { x: -15, y: 0, z: -15, pitch: -50, yaw: 100, roll: -30 },
+    },
+    // creator 2026-12-05 23:27, sent on pack3 prone-forward: crawling forward
+    crawlFwd: {
+      Gun: { x: -15, y: 0, z: -15, pitch: 0, yaw: 75, roll: -45 },
+    },
   },
 };
 // creator 2026-12-05 «лучше с М4 на все штурмовые винтовки поставь, снайперки, и пистолеты оставь»
