@@ -1268,7 +1268,7 @@ function adminInput0(ctx, d, input) {
     if (P.reset === "all") { s.pose = {}; return; }
     if (P.send) { const now = Date.now(); if (now - (s.poseSentAt ?? 0) < 4000) return; s.poseSentAt = now; const clip = ctx.self.anim?.spBase?.clip ?? ctx.self.anim?.base?.clip ?? "";
       const rec = { at: new Date(now).toISOString(), place: String(ctx.place.id), weapon: s.weapon ?? null, crouch: !!s.crouch, prone: !!s.prone, clip: s.poseClip || clip, perClip: s.poseSets ?? {}, base: { R_ARM_UP, R_ARM_YAW }, pose: s.pose ?? {}, note: String(P.note ?? "").slice(0, 200) };
-      try { ctx.files.write("art/poses/pose-" + now + ".json", JSON.stringify(rec, null, 1)); } catch (e) {}
+      s.poseSent = rec; // the record rides player.state; a client files.write held the whole send (2026-12-05)
       ctx.notifyDm?.("ПОЗА от создателя: " + JSON.stringify(rec), { wake: true }); s.poseMsg = { t: "отправлено саве", at: now }; return; }
     return; }
   const tgt = (u) => players.find((p) => p.userId === u), nm = (r) => r?.displayName ?? "игрок";
