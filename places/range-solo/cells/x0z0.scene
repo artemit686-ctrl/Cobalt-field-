@@ -7,6 +7,6 @@ creator-twin:
   id: creator-twin
   interpolation: {teleportThreshold: 6}
   model: {forward: "+z", id: /cdn/value.0a188684301e7290bf601ffc058d02222613beba6965e223e5862a5f368eeb2b.glb}
-  scale: {x: 0.5830511, y: 0.90348023, z: 0.5830511}
+  scale: {x: 0.5830511, y: 1.1239299, z: 0.5830511}
   state: {owner: pa_9de45b835f50d39793df38dc9b01b2e4}
   tags: [twin]
