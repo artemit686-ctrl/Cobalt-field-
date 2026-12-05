@@ -2299,7 +2299,7 @@ export function update(ctx, dt) {
   { const list = ladder(ctx) ? [] : carried(ctx);
     const nx = s.dead || inLobby(ctx) || isHub(ctx) ? null : s.holstered ? s.weapon : list.length > 1 ? list[(list.indexOf(s.weapon) + 1) % list.length] : null;
     { const hg = ctx.getObject(ctx.self.id + "/gun"), want = !s.holstered && s.tpose !== true; if (hg && hg.visible !== want && !inLobby(ctx)) hg.visible = want; } // УБРАНО: the hands are empty
-    const bk = nx && (s.holstered || nx !== s.weapon) && !PISTOL_TP[nx] && nx !== "aps" ? nx : null;
+    const bk = null; /* creator 2026-12-05 «оружие за спиной вообще убери»: no gun slung on the back, anywhere */ void nx;
     if (m.backW !== bk + "|" + GUN_FIT + "|" + czBag(ctx) + "|b2") { m.backW = bk + "|" + GUN_FIT + "|" + czBag(ctx) + "|b2"; const id = ctx.self.id + "/backgun", o = ctx.getObject(id);
       const model = bk ? (bk === "sniper" ? SNIPER_TP : bk === "ak74" ? AK_TP : LONG_TP[bk] ?? M4_MODEL) : null;
       if (!bk) { if (o) o.visible = false; }
