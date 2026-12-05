@@ -2199,7 +2199,7 @@ export function update(ctx, dt) {
     else if (m.stabHid) { m.stabHid = false; for (const id of [m.gunId, m.armT]) { const o = id && ctx.getObject(id); if (o) o.visible = true; } if (m.knifeId) { if (ctx.getObject(m.knifeId)) ctx.destroy(m.knifeId); m.knifeId = null; } }
   } else if (s.stabTarget) s.stabTarget = null;
   // the fox (Savi's body) near you: the ПОГЛАДИТЬ button shows; checked twice a second, written on change
-  if (now >= (m.foxAt ?? 0)) { m.foxAt = now + 500; const near = ctx.query({ tags: ["helper"], radius: FOX_REACH }).length > 0; if (!!s.nearFox !== near) s.nearFox = near; }
+  if (now >= (m.foxAt ?? 0)) { m.foxAt = now + 500; const near = false; /* companions removed (#102225) */ if (!!s.nearFox !== near) s.nearFox = near; }
   if (now >= (m.npcAt ?? 0)) { m.npcAt = now + 400; const n = inLobby(ctx) ? ctx.getObject(NPC_ID) : null, f = n?.feetPosition, me = ctx.self.feetPosition; const near = !!f && Math.hypot(f.x - me.x, f.z - me.z) < NPC_REACH; if (!!s.nearNpc !== near) s.nearNpc = near; if (!near && s.npcOpen) s.npcOpen = false; }
   if (!inLobby(ctx) && s.arina?.visits) { const pl = String(ctx.place.mintedFrom ?? ctx.place.id ?? ""); if (s.arina.out !== pl && arinaPlace(pl)) s.arina = { ...s.arina, out: pl, outAt: Date.now() }; } // where you went, for Арина
   if ((s.benchModel || s.benchSeat) && !inLobby(ctx)) { standBench(ctx); if (s.emote?.k === "bench") s.emote = null; ctx.self.anim.emote = null; s.turnTo = null; } // carried off a bench to a map: stand up there
