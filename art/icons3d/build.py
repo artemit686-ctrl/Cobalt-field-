@@ -34,6 +34,9 @@ def render(path):
         if o.type == "ARMATURE":
             o.data.pose_position = "POSE"
             if kind == "armor": a_pose(o)
+    if kind == "bag":   # the harness's chest side wraps a body that isn't there: off for the icon, the pack and its shoulder straps stay
+        for o in sc.objects:
+            if o.type == "MESH" and max((o.matrix_world @ v.co).y for v in o.data.vertices) < 0.05: o.hide_render = True
     bpy.context.view_layer.update()
     dg = bpy.context.evaluated_depsgraph_get()
     pts = []
