@@ -45,7 +45,7 @@ const shoulderPos = (w) => { const p = gunPos(w); return { x: p.x + (GUN_FWD[w]?
 const ROOT_AT = { x: 0.17, y: 1.18, z: -0.22 }, ROOT_ROT = { yaw: 0, pitch: 0, roll: 0 };
 const rootPos = (w, cr) => gripRoot(w, cr); // creator 2026-12-05 «полная диагностика хвата»: each gun's own grip lands at the shoulder point (hold.js GRIP)
 const PBASE = { idle: "pIdle", walk: "pRun", run: "pRun", walkBack: "pBack", runBack: "pBack", left: "pStrafe", right: "pStrafe", jump: "pJump" }; // pistol in hand: the pack's pistol takes stand in
-const R_ARM_YAW = -8; // creator 2026-12-05 «переднюю часть правой руки пододвинь направо чуть»: right arm yaw on top of the clip, degrees (her pick)
+const R_ARM_YAW = 8; // creator 2026-12-05 «переднюю часть правой руки пододвинь направо чуть», then «будто ты влево повернула»: -8 went left, +8 goes right: right arm yaw on top of the clip, degrees (her pick)
 const R_ARM_UP = 20; // creator 2026-12-05 «правую руку выше на немного», «ище выше», then «ты опускаешь»: negative pitch lowered the arm; positive raises it (was -22): right arm pitch on top of the clip, degrees (her pick)
 import { handGrip, gripRoot, longReach, longInHand, pistolReach, SQUARE_CHEST } from "./lib/hold.js";
 import { holdBones, GUN_FWD, showWeapon, GUN_AT, GUN_BONE, HUB_GUN, M4_MODEL, M4_MAG, gunChild, handReach, handsFor, SNIPER_TP, AK_TP, LONG_TP, PISTOL_TP, gunPos, gunRot } from "./lib/hold.js";
