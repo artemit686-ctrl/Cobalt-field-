@@ -71,7 +71,7 @@ const firing0 = (m, now) => now < (m.nextShotAt ?? 0) + 250;
 const SP_FACE = 0; // creator 2026-11-30 «почему я опять боком»: the pack's aiming idle blades him ~35° right of the look; standing, the body turns that much left so chest and barrel face the crosshair (her pick, eased; walking keeps the plain heading)
 export const ears = { mrGift: (ctx, g) => mrGift(ctx, { ...g, admin: false }) }; // an ear never carries admin money: that rides the admin command below // ТРЕЙД: a squadmate's cash arrives here
 import { skinned } from "./lib/skins.js";
-import { bodyFor, SPETSNAZ, playerBody, isCZ } from "./lib/body.js";
+import { bodyFor, SPETSNAZ, HEAVY, CZ, playerBody, isCZ } from "./lib/body.js";
 import { proneFor } from "./lib/anims.js";
 import { MAPS, MODES, mapOf, mapKey, modeOf, isSolo } from "./lib/match.js";
 import { MUZZLE, TRACER, DUST, STRIKE, SND, GUN_SND, GUN_VOL, GUN_PITCH, GUN_TAIL } from "./lib/fx.js";
@@ -1252,7 +1252,12 @@ function adminInput0(ctx, d, input) {
   const players = ctx.world.players ?? [], say = (t) => { s.adminMsg = { t, at: Date.now() }; };
   if (d.open != null) { s.adminOpen = !!d.open; if (s.adminOpen) { loadBans(ctx); loadLog(ctx); loadNotes(ctx); if (owner) loadAdmins(ctx); } return; }
   if (d.pose !== undefined) { if (!owner) return; const P = d.pose; // РЕЖИМ ПОЗЫ
-    if (P === "on" || P === "off") { s.poseMode = P === "on"; if (s.poseMode) { s.adminOpen = false; s.poseBone ??= "RightArm"; s.poseAxis ??= "pitch"; s.poseStep ??= 5; } else s.poseCam = null; return; }
+    if (P === "on" || P === "off") { const on = P === "on"; if (on === !!s.poseMode) return; s.poseMode = on; const me = ctx.self, here = String(ctx.place.id);
+      if (on) { s.adminOpen = false; s.poseBone ??= "RightArm"; s.poseAxis ??= "pitch"; s.poseStep ??= 5; s.poseCam = "front"; // БЕЛАЯ СТУДИЯ (creator 2026-12-05 «камера появлялась в белой студии, и передо мной будет выбранная мной модель»): range-solo's pose-studio box
+        if (here === "range-solo") { const f = me.worldFeetPosition ?? me.feetPosition; s.poseBack = { x: f.x, y: f.y, z: f.z }; me.velocity = { x: 0, y: 0, z: 0 }; me.feetPosition = { x: 400, y: 1.35, z: 400 }; } }
+      else { s.poseCam = null; if (s.poseBack && here === "range-solo") { me.velocity = { x: 0, y: 0, z: 0 }; me.feetPosition = s.poseBack; } s.poseBack = null; }
+      return; }
+    if (P.model !== undefined) { s.poseModel = P.model || null; return; }
     if (P.bone) { s.poseBone = String(P.bone); return; } if (P.axis) { s.poseAxis = String(P.axis); return; } if (P.step) { s.poseStep = Number(P.step) || 5; return; }
     if (P.cam !== undefined) { s.poseCam = P.cam || null; return; }
     if (P.list !== undefined) { s.poseList = !!P.list; return; }
@@ -2029,6 +2034,7 @@ function lobbyPuddles(ctx, m) {
   ctx.self.hidden = [...hid, ...PUDDLES];
 }
 // РЕЖИМ ПОЗЫ (creator 2026-12-05 «режим моделирования, чтобы я сам мог поставить в нужную позу персонажа и результат отправить тебе»): the creator's own bone angles laid over the clip, a look-around camera, and a send that hands the pose to Savi
+const POSE_MODELS = { spetsnaz: SPETSNAZ, heavy: HEAVY, cz: { id: CZ, forward: "+z" } }; // РЕЖИМ ПОЗЫ: the fighter models the creator can pick
 const POSE_CAM = { front: { x: 0, y: 1.5, z: -2.8 }, right: { x: 2.8, y: 1.5, z: 0 }, left: { x: -2.8, y: 1.5, z: 0 }, top: { x: 0.4, y: 3.6, z: -1.2 } };
 function poseQmul(a, b) { return { x: a.w * b.x + a.x * b.w + a.y * b.z - a.z * b.y, y: a.w * b.y - a.x * b.z + a.y * b.w + a.z * b.x, z: a.w * b.z + a.x * b.y - a.y * b.x + a.z * b.w, w: a.w * b.w - a.x * b.x - a.y * b.y - a.z * b.z }; }
 function poseQrot(q, v) { const r = poseQmul(poseQmul(q, { x: v.x, y: v.y, z: v.z, w: 0 }), { x: -q.x, y: -q.y, z: -q.z, w: q.w }); return { x: r.x, y: r.y, z: r.z }; }
@@ -2087,7 +2093,7 @@ function updateCore(ctx, dt) {
   // КОМПАНЬОНЫ убраны (creator 2026-12-05 «Убери из игры компаньонов»): any still drawn here are cleared once
   if (m.compPets) { for (const L of Object.values(m.compPets)) if (L?.id && ctx.getObject(L.id)) ctx.destroy(L.id); m.compPets = null; }
   if (s.pet) s.pet = null; // АВТОПРОГРЕВ: next place's assets
-  { const want = playerBody(ctx), wid = typeof want === "string" ? want : want.id, mdl = ctx.self.model, cur = typeof mdl === "string" ? mdl : mdl?.id; if (cur !== wid && !s.benchModel) ctx.self.model = want; } // CONFLICT ZONE: the balaclava soldier (lib/body.js) // ТЕЛО: heavy agent in fights, spetsnaz in metro + CONFLICT ZONE
+  { const want = s.poseMode && POSE_MODELS[s.poseModel] ? POSE_MODELS[s.poseModel] : playerBody(ctx), wid = typeof want === "string" ? want : want.id, mdl = ctx.self.model, cur = typeof mdl === "string" ? mdl : mdl?.id; if (cur !== wid && !s.benchModel) ctx.self.model = want; } // CONFLICT ZONE: the balaclava soldier (lib/body.js) // ТЕЛО: heavy agent in fights, spetsnaz in metro + CONFLICT ZONE
   // T-ПОЗА (creator 2026-11-30 «убери с рук и спины оружие, и поставь персонажа в Т образную форму»): state.tpose holds the bind pose, no guns, until cleared
   if (s.tpose === true) { if (!m.tposed) { m.tposed = true; for (const k of ["gun", "backgun"]) { const o = ctx.getObject(ctx.self.id + "/" + k); if (o) o.visible = false; } for (const k of Object.keys(ctx.self.anim ?? {})) ctx.self.anim[k] = null; for (const k of Object.keys(ctx.self.bones ?? {})) ctx.self.bones[k] = { pitch: 0, yaw: 0, roll: 0 }; } return; }
   if (m.tposed) { m.tposed = false; m.gunHold = null; m.gunHoldW = null; for (const k of ["gun", "backgun"]) { const o = ctx.getObject(ctx.self.id + "/" + k); if (o) o.visible = true; } }
