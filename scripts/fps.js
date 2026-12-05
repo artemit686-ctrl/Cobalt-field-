@@ -310,7 +310,7 @@ function bladeHold(ctx, m, s) {
   m.bladeId = ctx.spawn({ parent: ctx.self.id, attachment: { bone: "RightHand" }, feetPosition: HAND_BLADE.at, rotation: HAND_BLADE.rot, scope: "session", primitive: { kind: "scripted", script: "scripts/gen/blade.js", params: { kind: k } }, fx: BLADE_AURA[k] ? { script: BLADE_AURA[k] } : null });
 }
 // creator 2026-12-01 «чтобы холодное оружие показывалось сбоку на поясе»: the owned blade hangs on the left hip, grip forward, while it is not in the hand
-const BELT = { x: -0.2, y: 0.04, z: 0.0, pitch: -160, yaw: 0, roll: 6 }; /* 2026-12-05 «поправь положение меча»: blade down the thigh, tip back */ // creator 2026-12-02 «меч должен быть с левого боку»: x mirrored to the left hip // her pick: Hips bone frame, blade down and back along the thigh
+const BELT = { x: -0.2, y: 0.12, z: 0.02, pitch: -140, yaw: 0, roll: 6 }; /* 2026-12-05 «поправь положение меча»: blade down the thigh, tip back */ // creator 2026-12-02 «меч должен быть с левого боку»: x mirrored to the left hip // her pick: Hips bone frame, blade down and back along the thigh
 function beltBlade(ctx, m, s) {
   const k = (isRaid(ctx) || isHub(ctx)) && !s.dead && !m.bladeK && ROYALE.blades?.[s.mr?.blade] ? s.mr.blade : null;
   if (ctx.now() >= (m.beltScan ?? 0)) { m.beltScan = ctx.now() + 2000; for (const c of ctx.self.children ?? []) { const cid = String(c.id ?? c); if (!cid.includes("/object/")) continue; /* only runtime spawns can be a stray blade: worn armor, bag and guns skip the lookup */ const h = ctx.getObject(cid); if (h && h.id !== m.swordId && (h.id !== m.devBeltId || !inLobby(ctx)) && h.id !== m.beltId && h.primitive?.script === "scripts/gen/blade.js" && h.attachment?.bone === "Hips") ctx.destroy(h.id); } } // creator 2026-12-02 «убери торчащий меч»: a hip blade left from the bunker never rides into the metro; creator 2026-12-02 «на мне висит два меча»: a hip blade orphaned by a reload is swept while the worn one stays too
@@ -425,7 +425,7 @@ function callMortar(ctx, s, m, at) {
 // МЕЧ РАЗРАБОТЧИКА (creator 2026-12-02 «замени только мне вместо ножа на этот меч»): in the metro tenebris_1 holds the Грозовой вершитель in the right hand instead of the knife; a harmless shove as the knife, nobody else
 const isDevP = (ctx) => ctx.self.userId === "pa_9de45b835f50d39793df38dc9b01b2e4" && !ctx.self.tags?.includes?.("helper");
 const HAND_BLADE = { at: { x: -0.04, y: 0.11, z: 0.02 }, rot: { pitch: 90, yaw: 0, roll: 0 } }; // creator 2026-12-02 «переверни меч в руке»: pitch -90 → 90, the edge up out of the fist (metro and raid alike)
-const DEV_BELT = { at: { x: -0.2, y: 0.04, z: 0.0 }, rot: { pitch: -160, yaw: 0, roll: 6 } }; /* 2026-12-05: same hang as the bunker */ // creator 2026-12-02: left hip // her pick: the bunker's BELT turned 180° so the blade hangs down the thigh, grip up at the hip
+const DEV_BELT = { at: { x: -0.2, y: 0.12, z: 0.02 }, rot: { pitch: -140, yaw: 0, roll: 6 } }; /* 2026-12-05: same hang as the bunker */ // creator 2026-12-02: left hip // her pick: the bunker's BELT turned 180° so the blade hangs down the thigh, grip up at the hip
 function lobbySword(ctx, m, s) {
   const want = isDevP(ctx) && inLobby(ctx) && !s.knifeOff && !s.emote && !s.tir && !s.dead, now = ctx.now();
   // creator 2026-12-02 «я его не доставал а он у меня в руке»: a sword spawned before a reload lost its handle and stayed in the hand; every orphan goes
