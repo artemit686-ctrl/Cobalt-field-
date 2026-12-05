@@ -54,7 +54,7 @@ cz-gavan-solo:
 - cdn/clip-swim-idle-loop.glb
 - cdn/clip-swim-loop.glb
 - cdn/decal-bullet-hole-concrete.png
-- cdn/model-humanoid-spetsnaz-soldier-gas-mask-helmet-tactical-vest.glb
+- /cdn/value.1a64f1d093c32aacd90556f6d29a17d0e92992559965b460fb92e3647c8d37fe.glb
 - cdn/moodboard-realistic-gritty/sfx-bandage-wrap-and-medkit-zip.mp3
 - cdn/moodboard-realistic-gritty/sfx-body-armor-vest-velcro-strap-on.mp3
 - cdn/moodboard-realistic-gritty/sfx-c4-bomb-beep-short.mp3
@@ -133,7 +133,7 @@ cz-nerpa-solo:
 - cdn/clip-swim-idle-loop.glb
 - cdn/clip-swim-loop.glb
 - cdn/decal-bullet-hole-concrete.png
-- cdn/model-humanoid-spetsnaz-soldier-gas-mask-helmet-tactical-vest.glb
+- /cdn/value.1a64f1d093c32aacd90556f6d29a17d0e92992559965b460fb92e3647c8d37fe.glb
 - cdn/moodboard-realistic-gritty/sfx-bandage-wrap-and-medkit-zip.mp3
 - cdn/moodboard-realistic-gritty/sfx-body-armor-vest-velcro-strap-on.mp3
 - cdn/moodboard-realistic-gritty/sfx-c4-bomb-beep-short.mp3
@@ -211,7 +211,7 @@ cz-sever-solo:
 - cdn/clip-swim-idle-loop.glb
 - cdn/clip-swim-loop.glb
 - cdn/decal-bullet-hole-concrete.png
-- cdn/model-humanoid-spetsnaz-soldier-gas-mask-helmet-tactical-vest.glb
+- /cdn/value.1a64f1d093c32aacd90556f6d29a17d0e92992559965b460fb92e3647c8d37fe.glb
 - cdn/moodboard-realistic-gritty/sfx-bandage-wrap-and-medkit-zip.mp3
 - cdn/moodboard-realistic-gritty/sfx-body-armor-vest-velcro-strap-on.mp3
 - cdn/moodboard-realistic-gritty/sfx-c4-bomb-beep-short.mp3
@@ -292,7 +292,7 @@ depo-solo:
 - cdn/clip-swim-idle-loop.glb
 - cdn/clip-swim-loop.glb
 - cdn/decal-bullet-hole-concrete.png
-- cdn/model-humanoid-spetsnaz-soldier-gas-mask-helmet-tactical-vest.glb
+- /cdn/value.1a64f1d093c32aacd90556f6d29a17d0e92992559965b460fb92e3647c8d37fe.glb
 - cdn/moodboard-realistic-gritty/sfx-c4-bomb-beep-short.mp3
 - cdn/moodboard-realistic-gritty/sfx-gunshot-heard-through-concrete-wall-muffled-low-thump.mp3
 - cdn/moodboard-realistic-gritty/sfx-huge-explosion-blast-debris.mp3
@@ -422,7 +422,7 @@ main-solo:
 - cdn/clip-swim-idle-loop.glb
 - cdn/clip-swim-loop.glb
 - cdn/decal-bullet-hole-concrete.png
-- cdn/model-humanoid-spetsnaz-soldier-gas-mask-helmet-tactical-vest.glb
+- /cdn/value.1a64f1d093c32aacd90556f6d29a17d0e92992559965b460fb92e3647c8d37fe.glb
 - cdn/moodboard-realistic-gritty/sfx-c4-bomb-beep-short.mp3
 - cdn/moodboard-realistic-gritty/sfx-desert-wind-ambience-loop.mp3
 - cdn/moodboard-realistic-gritty/sfx-gunshot-heard-through-concrete-wall-muffled-low-thump.mp3
@@ -494,7 +494,7 @@ mirage-solo:
 - cdn/clip-swim-idle-loop.glb
 - cdn/clip-swim-loop.glb
 - cdn/decal-bullet-hole-concrete.png
-- cdn/model-humanoid-spetsnaz-soldier-gas-mask-helmet-tactical-vest.glb
+- /cdn/value.1a64f1d093c32aacd90556f6d29a17d0e92992559965b460fb92e3647c8d37fe.glb
 - cdn/moodboard-realistic-gritty/sfx-c4-bomb-beep-short.mp3
 - cdn/moodboard-realistic-gritty/sfx-gunshot-heard-through-concrete-wall-muffled-low-thump.mp3
 - cdn/moodboard-realistic-gritty/sfx-huge-explosion-blast-debris.mp3
@@ -563,7 +563,7 @@ port-solo:
 - cdn/clip-swim-idle-loop.glb
 - cdn/clip-swim-loop.glb
 - cdn/decal-bullet-hole-concrete.png
-- cdn/model-humanoid-spetsnaz-soldier-gas-mask-helmet-tactical-vest.glb
+- /cdn/value.1a64f1d093c32aacd90556f6d29a17d0e92992559965b460fb92e3647c8d37fe.glb
 - cdn/moodboard-realistic-gritty/sfx-c4-bomb-beep-short.mp3
 - cdn/moodboard-realistic-gritty/sfx-gunshot-heard-through-concrete-wall-muffled-low-thump.mp3
 - cdn/moodboard-realistic-gritty/sfx-huge-explosion-blast-debris.mp3
@@ -585,7 +585,7 @@ port-solo:
 range-solo:
 - /cdn/value.787bb2935cd82fddb237e0b5f2c59a8615e71b85ea6f3263b9dcf621e73053fc.glb
 - cdn/clip-rifle-aiming-idle-loop.glb
-- cdn/model-humanoid-spetsnaz-soldier-gas-mask-helmet-tactical-vest.glb
+- /cdn/value.1a64f1d093c32aacd90556f6d29a17d0e92992559965b460fb92e3647c8d37fe.glb
 - cdn/moodboard-realistic-gritty/sfx-buzzer-end.mp3
 - cdn/moodboard-realistic-gritty/sfx-buzzer-go.mp3
 - cdn/moodboard-realistic-gritty/sfx-whistle-start.mp3
@@ -626,7 +626,7 @@ royale-hub:
 - cdn/clip-rifle-aiming-idle-loop.glb
 - cdn/clip-swim-idle-loop.glb
 - cdn/clip-swim-loop.glb
-- cdn/model-humanoid-spetsnaz-soldier-gas-mask-helmet-tactical-vest.glb
+- /cdn/value.1a64f1d093c32aacd90556f6d29a17d0e92992559965b460fb92e3647c8d37fe.glb
 - cdn/moodboard-realistic-gritty/sfx-bandage-wrap-and-medkit-zip.mp3
 - cdn/moodboard-realistic-gritty/sfx-body-armor-vest-velcro-strap-on.mp3
 - cdn/moodboard-realistic-gritty/sfx-cash-register-coins-and-banknotes-counted.mp3
@@ -698,7 +698,7 @@ royale-solo:
 - cdn/clip-swim-idle-loop.glb
 - cdn/clip-swim-loop.glb
 - cdn/decal-bullet-hole-concrete.png
-- cdn/model-humanoid-spetsnaz-soldier-gas-mask-helmet-tactical-vest.glb
+- /cdn/value.1a64f1d093c32aacd90556f6d29a17d0e92992559965b460fb92e3647c8d37fe.glb
 - cdn/moodboard-realistic-gritty/sfx-bandage-wrap-and-medkit-zip.mp3
 - cdn/moodboard-realistic-gritty/sfx-body-armor-vest-velcro-strap-on.mp3
 - cdn/moodboard-realistic-gritty/sfx-c4-bomb-beep-short.mp3
@@ -784,7 +784,7 @@ train:
 - cdn/clip-swim-idle-loop.glb
 - cdn/clip-swim-loop.glb
 - cdn/decal-bullet-hole-concrete.png
-- cdn/model-humanoid-spetsnaz-soldier-gas-mask-helmet-tactical-vest.glb
+- /cdn/value.1a64f1d093c32aacd90556f6d29a17d0e92992559965b460fb92e3647c8d37fe.glb
 - cdn/moodboard-realistic-gritty/sfx-c4-bomb-beep-short.mp3
 - cdn/moodboard-realistic-gritty/sfx-gunshot-heard-through-concrete-wall-muffled-low-thump.mp3
 - cdn/moodboard-realistic-gritty/sfx-heavy-metal-latch-clunk.mp3
@@ -856,7 +856,7 @@ train-solo:
 - cdn/clip-swim-idle-loop.glb
 - cdn/clip-swim-loop.glb
 - cdn/decal-bullet-hole-concrete.png
-- cdn/model-humanoid-spetsnaz-soldier-gas-mask-helmet-tactical-vest.glb
+- /cdn/value.1a64f1d093c32aacd90556f6d29a17d0e92992559965b460fb92e3647c8d37fe.glb
 - cdn/moodboard-realistic-gritty/sfx-c4-bomb-beep-short.mp3
 - cdn/moodboard-realistic-gritty/sfx-gunshot-heard-through-concrete-wall-muffled-low-thump.mp3
 - cdn/moodboard-realistic-gritty/sfx-heavy-metal-latch-clunk.mp3
@@ -928,7 +928,7 @@ village:
 - cdn/clip-swim-idle-loop.glb
 - cdn/clip-swim-loop.glb
 - cdn/decal-bullet-hole-concrete.png
-- cdn/model-humanoid-spetsnaz-soldier-gas-mask-helmet-tactical-vest.glb
+- /cdn/value.1a64f1d093c32aacd90556f6d29a17d0e92992559965b460fb92e3647c8d37fe.glb
 - cdn/moodboard-realistic-gritty/sfx-c4-bomb-beep-short.mp3
 - cdn/moodboard-realistic-gritty/sfx-gunshot-heard-through-concrete-wall-muffled-low-thump.mp3
 - cdn/moodboard-realistic-gritty/sfx-huge-explosion-blast-debris.mp3
@@ -1000,7 +1000,7 @@ village-solo:
 - cdn/clip-swim-idle-loop.glb
 - cdn/clip-swim-loop.glb
 - cdn/decal-bullet-hole-concrete.png
-- cdn/model-humanoid-spetsnaz-soldier-gas-mask-helmet-tactical-vest.glb
+- /cdn/value.1a64f1d093c32aacd90556f6d29a17d0e92992559965b460fb92e3647c8d37fe.glb
 - cdn/moodboard-realistic-gritty/sfx-c4-bomb-beep-short.mp3
 - cdn/moodboard-realistic-gritty/sfx-gunshot-heard-through-concrete-wall-muffled-low-thump.mp3
 - cdn/moodboard-realistic-gritty/sfx-huge-explosion-blast-debris.mp3
@@ -1048,7 +1048,7 @@ cz-chaes-solo:
 - cdn/clip-swim-idle-loop.glb
 - cdn/clip-swim-loop.glb
 - cdn/decal-bullet-hole-concrete.png
-- cdn/model-humanoid-spetsnaz-soldier-gas-mask-helmet-tactical-vest.glb
+- /cdn/value.1a64f1d093c32aacd90556f6d29a17d0e92992559965b460fb92e3647c8d37fe.glb
 - cdn/moodboard-realistic-gritty/sfx-anomaly-electric-hum-crackle-eerie-loop.mp3
 - cdn/moodboard-realistic-gritty/sfx-bandage-wrap-and-medkit-zip.mp3
 - cdn/moodboard-realistic-gritty/sfx-body-armor-vest-velcro-strap-on.mp3

@@ -648,7 +648,7 @@ function menuStage(ctx, m, now) {
       ctx.spawn({ ...L, feetPosition: { x: S.x + 1.2, y: S.y + 4.2, z: S.z + 2.4 }, light: { kind: "spot", color: "#ffd8a8", intensity: 9, distance: 10, angle: 26, penumbra: 0.8, aim: { x: S.x, y: S.y + 0.9, z: S.z } } }),
       ctx.spawn({ ...L, feetPosition: { x: S.x - 2, y: S.y + 1.5, z: S.z - 1.5 }, light: { kind: "point", color: "#ff7a2a", intensity: 1.2, distance: 5 } }),
     ];
-    m.menuSoldier = ctx.spawn({ ...L, feetPosition: { x: S.x, y: S.y, z: S.z }, rotation: { yaw: 160 }, model: "cdn/model-humanoid-spetsnaz-soldier-gas-mask-helmet-tactical-vest.glb",
+    m.menuSoldier = ctx.spawn({ ...L, feetPosition: { x: S.x, y: S.y, z: S.z }, rotation: { yaw: 160 }, model: SPETSNAZ,
       children: [{ id: "gun", model: M4_MODEL, feetPosition: GUN_AT, children: [{ id: "mag", model: M4_MAG }] }] });
     m.stage.push(m.menuSoldier, ...metro(ctx, L, S)); m.animUntil = 0; m.animLast = -1;
   }

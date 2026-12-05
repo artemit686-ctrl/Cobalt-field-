@@ -1,6 +1,8 @@
 // ТЕЛО БОЙЦА (creator 2026-11-30): the heavy CT agent everywhere you fight (range, every match);
 // CONFLICT ZONE (bunker + raid) and the metro keep the spetsnaz in the gas mask
-export const SPETSNAZ = "cdn/model-humanoid-spetsnaz-soldier-gas-mask-helmet-tactical-vest.glb";
+// БЛОЧНЫЙ СПЕЦНАЗ (creator 2026-12-05 «модель неплохая, заменяй его вместо спецназа»): the R6 blocky spetsnaz, art/roblox-spetsnaz/build.py
+export const SPETSNAZ = { id: "/cdn/value.1a64f1d093c32aacd90556f6d29a17d0e92992559965b460fb92e3647c8d37fe.glb", forward: "+z" };
+export const SPETSNAZ_OLD = "cdn/model-humanoid-spetsnaz-soldier-gas-mask-helmet-tactical-vest.glb";
 export const HEAVY = "/cdn/model-humanoid-heavy-ct-agent-green-armor-zxiesuwz.glb";
 const KEEP = new Set(["lobby", "royale-hub", "royale-solo", "cz-sever-solo", "cz-gavan-solo", "cz-nerpa-solo", "cz-chaes-solo"]);
 // ВСЕМ СПЕЦНАЗ (creator 2026-12-02: «поставь всем модельки спецназовцев, только в меня будет модель штурмовика»): bots and players everywhere wear the spetsnaz; the heavy stormtrooper is the creator's alone
