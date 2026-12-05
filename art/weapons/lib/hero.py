@@ -170,7 +170,7 @@ def proof(out, center, span, close=None):
         if ortho: cam.data.type = "ORTHO"; cam.data.ortho_scale = span * 1.08
         else: cam.data.type = "PERSP"; cam.data.lens = 50 if nm == "q34" else 35
         key.rotation_euler = (q @ __import__("mathutils").Quaternion((1, 0, 0), 0.35)).to_euler()          # from the camera's side, a little above
-        rim.rotation_euler = (tgt - (C + Vector((-off[0], -off[1], off[2] + 0.5)))).to_track_quat("-Z", "Y").to_euler()
+        rim.rotation_euler = (Vector((0, 0.3, -1.0)) - (cam.location - tgt).normalized() * 0.4).to_track_quat("-Z", "Y").to_euler()
         p = f"{out}/{nm}.png"; sc.render.filepath = p; bpy.ops.render.render(write_still=True); shots.append(p)
     return shots
 def finish_gun(gid, outdir, info, center, span, close=None):
