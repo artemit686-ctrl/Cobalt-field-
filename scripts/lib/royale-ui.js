@@ -324,7 +324,7 @@ export function mrHub(s, team = [], metro = []) {
   for (const [k, t] of TABS) h += btn(k === "board" ? act({ op: "board" }) : act({ op: "menu", tab: tab === k ? "play" : k }), t + (k === "coll" && s.mrNewTrophy && ctx_new(s) ? " ●" : ""), "", `background:${tab === k ? ACC : "#0d0c0ae0"};color:${tab === k ? "#14110b" : INK};border:1px solid ${tab === k ? ACC : LINE};padding:0 12px;height:min(46px,8vh);min-height:36px;font-size:12px;border-radius:3px;text-shadow:none`);
   h += `</div>`;
   // СОБЫТИЯ (creator 2026-12-05 «перемести события чтобы они не мешали»): with a tab window open they step left of it, narrower, under the squad strip; on the main screen they keep the empty right side
-  const evOpen = tab !== "play", evRight = evOpen ? "calc(58px + min(500px,44vw) + 8px)" : "58px", evTop = evOpen ? "min(100px,18vh)" : "min(56px,10vh)", evW = evOpen ? "min(128px,15vw)" : "min(170px,22vw)";
+  const evOpen = tab !== "play", evRight = evOpen ? "calc(58px + min(500px,44vw) + 8px)" : "58px", evTop = evOpen ? "min(114px,21vh)" : "min(56px,10vh)", evW = evOpen ? "min(128px,15vw)" : "min(170px,22vw)";
   { // ВЫХОДНЫЕ УДАЧИ (creator 2026-12-01): the event's card under the gold tile: what it does, the countdown
     const wk = weekend(), WK = R.weekend ?? {}, c = wk.on ? "#4ade80" : "#7fb2ff";
     h += `<div style="pointer-events:none;position:absolute;right:${evRight};top:calc(${evTop} + min(${evOpen ? 70 : 86}px,${evOpen ? 13 : 15}vh));width:${evW};border:2px solid ${c};border-radius:3px;background:linear-gradient(135deg,${wk.on ? "#0e2a17" : "#0d1a2e"},#0a0d12);box-shadow:0 0 12px ${c}44;padding:4px 6px;text-align:center">
