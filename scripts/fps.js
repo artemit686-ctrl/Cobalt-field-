@@ -2028,15 +2028,21 @@ function lobbyPuddles(ctx, m) {
 }
 // РЕЖИМ ПОЗЫ (creator 2026-12-05 «режим моделирования, чтобы я сам мог поставить в нужную позу персонажа и результат отправить тебе»): the creator's own bone angles laid over the clip, a look-around camera, and a send that hands the pose to Savi
 const POSE_CAM = { front: { x: 0, y: 1.5, z: -2.8 }, right: { x: 2.8, y: 1.5, z: 0 }, left: { x: -2.8, y: 1.5, z: 0 }, top: { x: 0.4, y: 3.6, z: -1.2 } };
+function poseQmul(a, b) { return { x: a.w * b.x + a.x * b.w + a.y * b.z - a.z * b.y, y: a.w * b.y - a.x * b.z + a.y * b.w + a.z * b.x, z: a.w * b.z + a.x * b.y - a.y * b.x + a.z * b.w, w: a.w * b.w - a.x * b.x - a.y * b.y - a.z * b.z }; }
+function poseQrot(q, v) { const r = poseQmul(poseQmul(q, { x: v.x, y: v.y, z: v.z, w: 0 }), { x: -q.x, y: -q.y, z: -q.z, w: q.w }); return { x: r.x, y: r.y, z: r.z }; }
+function poseEuler(p, y, r) { const h = Math.PI / 360, X = { x: Math.sin(p * h), y: 0, z: 0, w: Math.cos(p * h) }, Y = { x: 0, y: Math.sin(y * h), z: 0, w: Math.cos(y * h) }, Z = { x: 0, y: 0, z: Math.sin(r * h), w: Math.cos(r * h) }; return poseQmul(poseQmul(Y, X), Z); }
 function poseOverlay(ctx) {
   const s = ctx.self.state, m = ctx.self.session;
-  if (!s.poseMode) { if (m.poseOn) { m.poseOn = false; m.poseKey = null; m.poseCam = null; ctx.view.camera = null; m.holdPosed = null; m.lookShown = null; } return; }
+  if (!s.poseMode) { if (m.poseOn) { m.poseOn = false; m.poseKey = null; m.poseGunKey = null; m.gripKey = null; m.poseCam = null; ctx.view.camera = null; m.holdPosed = null; m.lookShown = null; } return; }
   m.poseOn = true;
   const cam = s.poseCam && POSE_CAM[s.poseCam] ? s.poseCam : null;
   if (cam !== m.poseCam) { m.poseCam = cam; ctx.view.camera = cam ? { parent: ctx.self.id, eye: POSE_CAM[cam], aim: { x: 0, y: 1.15, z: 0 }, fov: 50 } : null; }
   const P = s.pose ?? {}, B0 = ctx.self.bones ?? {};
+  { const g = P.Gun ?? {}, tg = ctx.getObject(ctx.self.id + "/gun"), key = JSON.stringify(g) + "|" + s.weapon + "|" + m.gripKey; // ОРУЖИЕ: moved along its own axes (x right, y up, -z muzzle) and turned about them
+    if (tg && key !== m.poseGunKey) { m.poseGunKey = key; const G = !PISTOLS.has(s.weapon) ? longInHand(s.weapon) : handGrip(s.weapon), Q = G.rotation, d = poseQrot(Q, { x: (g.x ?? 0) / 100, y: (g.y ?? 0) / 100, z: -(g.z ?? 0) / 100 });
+      tg.attachment = G.attachment; tg.feetPosition = { x: G.feetPosition.x + d.x, y: G.feetPosition.y + d.y, z: G.feetPosition.z + d.z }; tg.rotation = poseQmul(Q, poseEuler(g.pitch ?? 0, g.yaw ?? 0, g.roll ?? 0)); } }
   let diff = false; const B = { ...B0 };
-  for (const [k, v] of Object.entries(P)) { const cur = B0[k] ?? {}; for (const a of ["pitch", "yaw", "roll"]) if ((cur[a] ?? 0) !== (v[a] ?? 0)) diff = true; B[k] = { ...cur, pitch: v.pitch ?? 0, yaw: v.yaw ?? 0, roll: v.roll ?? 0 }; }
+  for (const [k, v] of Object.entries(P)) { if (k === "Gun") continue; const cur = B0[k] ?? {}; for (const a of ["pitch", "yaw", "roll"]) if ((cur[a] ?? 0) !== (v[a] ?? 0)) diff = true; B[k] = { ...cur, pitch: v.pitch ?? 0, yaw: v.yaw ?? 0, roll: v.roll ?? 0 }; }
   if (diff) ctx.self.bones = B;
 }
 export function update(ctx, dt) { updateCore(ctx, dt); poseOverlay(ctx); }
