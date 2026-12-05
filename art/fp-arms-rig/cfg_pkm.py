@@ -4,7 +4,7 @@ D = os.path.dirname(os.path.abspath(__file__))
 src = open(f"{D}/make_cfgs.py").read()
 src = src.split("RIFLES = {")[0]          # templates only: SHAPES, OLD, rifle(), IDLE, INSPECT, common(); no dumps
 G = {"__file__": f"{D}/make_cfgs.py"}; exec(src, G)
-PKM = dict(sec=4.5, rack="over", body="c1aa7ba3276db2d3f91a497e1fcd4a6aeda023a8c921fd18e338d30195cf7041", mag="309242ed664c9bd6ef2c858c9b21bd77657eea7a7529cdbaf091d520fd7cc146",
+PKM = dict(sec=4.5, rack="over", body="a361da3428b51ef0ec24b916c1d23edc1a794a934b95437ffcfef1311b25c0a7", mag="82793010fadca58d3bfa98a7203aecc8b4012220f50f28a5d3afb6bcb22633a5",
   hip=[0.19, -0.12, 0.60],
   poses={"gripR": {"c": [0.02, -0.08, 0.0], "d": [0, -0.6, -0.8], "n": [-1, 0, 0]},
          "foreL": {"c": [-0.005, -0.02, -0.29], "d": [0.5, 0.05, -0.86], "n": [0.15, 1, 0]},          # under the wooden handguard
