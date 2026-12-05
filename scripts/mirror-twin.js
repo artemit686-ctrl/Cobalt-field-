@@ -1,8 +1,8 @@
 // ДВОЙНИК (creator 2026-12-05 «копию меня поставь рядом, и чтобы она повторяла мои действия один в один»)
-// stands 2.2 m in front of state.owner, facing him, (a userId) and copies, every frame, his body model, facing,
+// stands 1.6 m to the right of state.owner (a userId) and copies, every frame, his body model, facing,
 // height (jumps, crouch), every animation channel, bone pose and hand reach, and the held gun.
 // Her pick: 1.6 m to the right.
-const SIDE = 2.2; // her pick: 2.2 m ahead of him
+const SIDE = 1.6; // her pick: 1.6 m to his right
 const sub = (o, from, to) => JSON.parse(JSON.stringify(o ?? {}).split(from).join(to));
 
 export function update(ctx) {
@@ -14,11 +14,10 @@ export function update(ctx) {
   const pid = b.id, tid = ctx.self.id, gun = ctx.getObject(pid + "/gun"), tg = ctx.getObject(tid + "/gun");
   // place: beside him, his facing
   const q = b.worldRotation ?? { x: 0, y: 0, z: 0, w: 1 };
-  // creator 2026-12-05 «перестань смотреть на меня спиной»: it stands in front of him, facing him, like a mirror
-  const fx = -2 * (q.x * q.z + q.w * q.y), fz = -(1 - 2 * (q.x * q.x + q.y * q.y)); // his forward in world
+  const rx = 1 - 2 * (q.y * q.y + q.z * q.z), rz = 2 * (q.x * q.z - q.w * q.y); // his local +X in world
   const f = b.feetPosition;
-  ctx.self.feetPosition = { x: f.x + fx * SIDE, y: f.y, z: f.z + fz * SIDE };
-  ctx.self.rotation = { x: -q.z, y: q.w, z: q.x, w: -q.y }; // his facing turned 180°
+  ctx.self.feetPosition = { x: f.x + rx * SIDE, y: f.y, z: f.z + rz * SIDE };
+  ctx.self.rotation = q;
   // body model
   const mk = JSON.stringify(b.model);
   if (m.model !== mk) { m.model = mk; ctx.self.model = b.model; }
