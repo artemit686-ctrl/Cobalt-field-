@@ -14,7 +14,7 @@ def vdir(kind):
     if kind == "bag": return Vector((0.62, 1.0, 0.38)).normalized()
     return Vector((0.5, -1.0, 0.22)).normalized()   # armor: 3/4 front
 
-def a_pose(arm, deg=45):
+def a_pose(arm, deg=55):
     mw = arm.matrix_world
     for name in ("LeftArm", "RightArm"):
         pb = arm.pose.bones.get(name)
@@ -73,7 +73,7 @@ def render(path):
     for vt, look in (("AgX", "AgX - Medium High Contrast"), ("Filmic", "Medium High Contrast")):
         try: vs.view_transform = vt; vs.look = look; break
         except Exception: pass
-    vs.exposure = 0.0
+    vs.exposure = 0.3 if kind == "gun" else 0.1
     sc.render.filepath = f"{OUT}/raw-{kind}-{ident}.png"
     bpy.ops.render.render(write_still=True)
     print("ICON", kind, ident, round(w, 3), round(h, 3))
