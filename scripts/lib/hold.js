@@ -141,9 +141,13 @@ const HAND_Q = { R: { x: -0.613, y: -0.484, z: -0.037, w: 0.623 }, L: { x: -0.71
 export const SQUARE_CHEST = 25; // Spine02 yaw: the clip's 45° blade down to ~20°
 const gripOf = (w) => GRIP[w] ?? GRIP.m4;
 export function gripRoot(w, crouch) { const A = GRIP_AT[crouch ? "crouch" : "stand"], R = gripOf(w).R; return { x: A.x, y: A.y - R.y, z: A.z - R.z }; }
-export function longReach(id, w) {
-  const g = gripOf(w), lz = g.R.z + Math.max(g.L.z - g.R.z, -L_REACH), to = id + "/gun";
-  return { RightHand: { reach: { to: { object: to, offset: { x: 0, y: g.R.y, z: g.R.z }, rotation: HAND_Q.R } } },
+// creator 2026-12-05 «оружие должно быть вместе с руками, а не отдельным объектом»: every long gun rides the right hand bone; the right hand
+// reaches a fixed point on the body (GRIP_AT) with the turn measured on a test fighter, so the gun lands where it stood, and now moves with the arm
+const QH = { x: -0.658, y: -0.422, z: 0.0705, w: 0.62 }, QH_INV = { x: 0.658, y: 0.422, z: -0.0705, w: 0.62 }; // RightHand's measured turn in the body frame when gripping a straight barrel
+export function longInHand(w) { const R = gripOf(w).R; return { attachment: { bone: "RightHand" }, feetPosition: qrot(QH_INV, { x: 0, y: -R.y, z: -R.z }), rotation: { ...QH_INV } }; }
+export function longReach(id, w, crouch) {
+  const g = gripOf(w), A = GRIP_AT[crouch ? "crouch" : "stand"], lz = g.R.z + Math.max(g.L.z - g.R.z, -L_REACH), to = id + "/gun";
+  return { RightHand: { reach: { to: { object: id, offset: { x: A.x, y: A.y, z: A.z }, rotation: QH } } },
            LeftHand: { reach: { to: { object: to, offset: { x: -0.02, y: g.L.y, z: lz }, rotation: HAND_Q.L } } } };
 }
 // ПИСТОЛЕТ ДВУМЯ РУКАМИ (2026-12-05 diagnosis): the pack's pistol clip holds it one-handed far off the right shoulder, the left hand
