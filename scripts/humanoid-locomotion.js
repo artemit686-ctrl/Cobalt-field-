@@ -425,7 +425,7 @@ export function update(ctx, dt) {
       ctx.self.anim.runBack = { clip: RUN_BACK.clip, loop: 'loop', weight: (rung === 'run' || rung === 'sprint') && back ? g : 0.001, speed: rate(RUN_BACK), blendIn: 0.15 }
       ctx.self.anim.sprint = { clip: SPRINT.clip, loop: 'loop', weight: rung === 'sprint' && !back ? g : 0.001, speed: rate(SPRINT), blendIn: 0.15 }
     } else {
-      ctx.self.anim.idle = { clip: (ctx.self.tags?.includes?.('helper') || String(ctx.place.mintedFrom ?? ctx.place.id ?? '') === 'lobby') ? 'cdn/clip-idle-loop.glb' : (clips.idle || 'Idle'), loop: 'loop', weight: Math.max(0.001, idleWeight * g), blendIn: 0.15 }
+      ctx.self.anim.idle = { clip: (ctx.self.tags?.includes?.('helper') || String(ctx.place.mintedFrom ?? ctx.place.id ?? '') === 'lobby') ? 'cdn/clip-straight-clip-idle-c450a79f-loop.glb' : (clips.idle || 'Idle'), loop: 'loop', weight: Math.max(0.001, idleWeight * g), blendIn: 0.15 }
       ctx.self.anim.walk = { clip: walkClip, loop: 'loop', weight: Math.max(0.001, walkShare * g), speed: walkRate, blendIn: 0.15 }
       ctx.self.anim.run = { clip: runClip, loop: 'loop', weight: rung === 'run' ? g : 0.001, speed: runRate, blendIn: 0.15 }
       if (hasSprint) ctx.self.anim.sprint = { clip: sprintClip, loop: 'loop', weight: rung === 'sprint' ? g : 0.001, speed: sprintRate, blendIn: 0.15 }
@@ -473,14 +473,14 @@ export function update(ctx, dt) {
     } else if (gait.crawlShown) gait.crawlShown = false
     for (const k of ['crouch', 'crouchWalk', 'crouchAim']) if (ctx.self.anim[k]) ctx.self.anim[k] = null
     // the walk swings the arms off the rifle: in a crouch the chest and arms keep the aiming pose while the legs step under it
-    if (crouch || ctx.self.anim.crouchArms) ctx.self.anim.crouchArms = { clip: own ? IDLE_UPPER.clip : clips.idle || 'cdn/clip-rifle-aiming-idle-loop.glb', loop: 'loop', weight: crouch ? 3 : 0.001, mask: { from: 'Spine' }, blend: 'override', blendIn: 0.15 }
+    if (crouch || ctx.self.anim.crouchArms) ctx.self.anim.crouchArms = { clip: own ? IDLE_UPPER.clip : clips.idle || 'cdn/clip-straight-clip-rifle-aiming-idle-b7a81a35-loop.glb', loop: 'loop', weight: crouch ? 3 : 0.001, mask: { from: 'Spine' }, blend: 'override', blendIn: 0.15 }
     if (own) { // a fighter's own jump: legs tucked under him, arms left on the rifle; written when he leaves or meets the ground, never per tick
       if (air !== !!gait.airShown) { ctx.self.anim.fall = air ? { clip: JUMP.clip, loop: 'loop', weight: 4, blend: 'override', blendIn: 0.12 } : null; gait.airShown = air }
-    } else if (air || ctx.self.anim.fall) ctx.self.anim.fall = { clip: clips.fall || 'cdn/clip-fall-loop.glb', loop: 'loop', weight: air ? 1 : 0.001, blendIn: 0.15 }
+    } else if (air || ctx.self.anim.fall) ctx.self.anim.fall = { clip: clips.fall || 'cdn/clip-straight-clip-fall-553e0d3f-loop.glb', loop: 'loop', weight: air ? 1 : 0.001, blendIn: 0.15 }
     if (swim || ctx.self.anim.stroke) {
       const stroke = swim && (rung !== 'idle' || creeping)
-      ctx.self.anim.stroke = { clip: clips.swim || 'cdn/clip-swim-loop.glb', loop: 'loop', weight: stroke ? 1 : 0.001, blendIn: 0.25 }
-      ctx.self.anim.tread = { clip: clips.swimIdle || 'cdn/clip-swim-idle-loop.glb', loop: 'loop', weight: swim && !stroke ? 1 : 0.001, blendIn: 0.25 }
+      ctx.self.anim.stroke = { clip: clips.swim || 'cdn/clip-straight-clip-swim-bc4e8363-loop.glb', loop: 'loop', weight: stroke ? 1 : 0.001, blendIn: 0.25 }
+      ctx.self.anim.tread = { clip: clips.swimIdle || 'cdn/clip-straight-clip-swim-idle-0af3d580-loop.glb', loop: 'loop', weight: swim && !stroke ? 1 : 0.001, blendIn: 0.25 }
     }
   }
   // Standing on the ground, facing where it was told to: the clips hold their weights until the body moves or onInput

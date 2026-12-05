@@ -22,20 +22,20 @@ import { stanceFor, RUN_GUN, RUN_AIM, TPV_BLADE, AIM } from "./lib/hold.js";
 // ЛЁЖА: the chest lies tilted ~58° forward, so the rifle is pitched back up by that much to lie level ahead, hands on it, not stabbed into the ground (creator 2026-11-30 screenshot)
 const PRONE_GUN = { feetPosition: { x: 0.08, y: 0.06, z: 0.3 }, rotation: { yaw: 171.6, pitch: 1.5 + 58, roll: 0 } };
 // ПАК АНИМАЦИЙ (creator 2026-11-30: «удаляй те анимации которые я скидывал, вот целый пак»): Basic Shooter Pack, every take on the soldier
-const SP = { idle: "cdn/clip-sp-rifle-aiming-idle-332c914d-loop.glb", walk: "cdn/clip-sp-walking-537f7981-loop.glb", run: "cdn/clip-sp-rifle-run-03f43fd2-loop.glb",
-  walkBack: "cdn/clip-sp-walking-backwards-435863f2-loop.glb", runBack: "cdn/clip-sp-run-backwards-209b0108-loop.glb",
-  left: "cdn/clip-sp-strafe-left-817d76ba-loop.glb", right: "cdn/clip-sp-strafe-right-badf6bb9-loop.glb",
-  fire: "cdn/clip-sp-firing-rifle-80616c4f.glb", reload: "cdn/clip-sp-reloading-7b69b30a.glb", jump: "cdn/clip-sp-rifle-jump-3be9d6ac.glb",
-  hit: "cdn/clip-sp-hit-reaction-59eef6b1.glb", grenade: "cdn/clip-sp-toss-grenade-db0a6219.glb",
+const SP = { idle: "cdn/clip-straight-clip-sp-rifle-aiming-idle-87328d24-loop.glb", walk: "cdn/clip-straight-clip-sp-walking-31477c2d-loop.glb", run: "cdn/clip-straight-clip-sp-rifle-run-b290e12d-loop.glb",
+  walkBack: "cdn/clip-straight-clip-sp-walking-backwards-1110b465-loop.glb", runBack: "cdn/clip-straight-clip-sp-run-backwards-4256a51b-loop.glb",
+  left: "cdn/clip-straight-clip-sp-strafe-left-b1cfff92-loop.glb", right: "cdn/clip-straight-clip-sp-strafe-right-c6eeb6d2-loop.glb",
+  fire: "cdn/clip-straight-clip-sp-firing-rifle-ed10b7ac.glb", reload: "cdn/clip-straight-clip-sp-reloading-92ebaf14.glb", jump: "cdn/clip-straight-clip-sp-rifle-jump-05db10df.glb",
+  hit: "cdn/clip-straight-clip-sp-hit-reaction-97f54250.glb", grenade: "cdn/clip-straight-clip-sp-toss-grenade-6d702ff1.glb",
   // ДОП ПАК (creator 2026-11-30 «держи доп анимации»): crouch and prone in the fight stance
-  crouch: "cdn/clip-sp2-idle-crouching-aiming-6945caea-loop.glb", crouchWalk: "cdn/clip-sp2-crouch-walking-eaee03e6-loop.glb", crouchBack: "cdn/clip-sp2-walk-crouching-backward-02f31e92-loop.glb", crouchFire: "cdn/clip-sp2-crouch-rapid-fire-6c3b0157-loop.glb",
-  prone: "cdn/clip-sp2-prone-idle-e8fa7f76-loop.glb", proneFire: "cdn/clip-sp2-prone-firing-rifle-0b3c361c-loop.glb", proneHit: "cdn/clip-sp2-rifle-prone-hit-reaction-bd273aed-loop.glb", proneBackStop: "cdn/clip-sp2-prone-backwards-stop-b0fe72c9.glb",
-  toProne: "cdn/clip-sp2-rifle-kneel-to-prone-bc69c31e.glb", fromProne: "cdn/clip-sp2-rifle-prone-to-kneel-e37e2d1d.glb",
+  crouch: "cdn/clip-straight-crouch-aim-5a98563e-loop.glb", crouchWalk: "cdn/clip-straight-clip-sp2-crouch-walking-169d464c-loop.glb", crouchBack: "cdn/clip-straight-clip-sp2-walk-crouching-backward-02f31e9-5c04a232.glb", crouchFire: "cdn/clip-straight-clip-sp2-crouch-rapid-fire-6f62f5b4-loop.glb",
+  prone: "cdn/clip-straight-clip-sp2-prone-idle-898e4457-loop.glb", proneFire: "cdn/clip-straight-clip-sp2-prone-firing-rifle-0b3c361c-loo-99196e23.glb", proneHit: "cdn/clip-straight-clip-sp2-rifle-prone-hit-reaction-bd273a-43fc9fe5.glb", proneBackStop: "cdn/clip-straight-clip-sp2-prone-backwards-stop-3a9daefe.glb",
+  toProne: "cdn/clip-straight-clip-sp2-rifle-kneel-to-prone-e1783bae.glb", fromProne: "cdn/clip-straight-clip-sp2-rifle-prone-to-kneel-920e39a0.glb",
   // ПАК 3 (creator 2026-12-01, pack-animations(1).zip): forward/back crawl, prone reload, the pistol stance and death
-  crawlFwd: "cdn/clip-pack3-prone-forward-5441eded-loop.glb", crawlBack: "cdn/clip-pack3-crawl-backwards-in-prone-89226e10-loop.glb", proneReload: "cdn/clip-pack3-prone-reloading-f850046b-loop.glb",
-  pIdle: "cdn/clip-pack3-pistol-idle-cffb0ef7-loop.glb", pRun: "cdn/clip-pack3-pistol-run-4da1f891-loop.glb", pBack: "cdn/clip-pack3-pistol-walk-backward-69837e67-loop.glb", pStrafe: "cdn/clip-pack3-pistol-strafe-a941578c-loop.glb", pJump: "cdn/clip-pack3-pistol-jump-bdf787a9-loop.glb",
-  death: "cdn/clip-pack3-death-from-right-9ba5c2ea.glb",
-  rest: "cdn/clip-pack3-rifle-idle-b5eed1bb-loop.glb" }; // creator 2026-12-01 «там была анимация обычной стойки»: the pack's calm rifle stand, standing still, not aiming, 2 s after the last shot
+  crawlFwd: "cdn/clip-straight-clip-pack3-prone-forward-a0f33379-loop.glb", crawlBack: "cdn/clip-straight-clip-pack3-crawl-backwards-in-prone-8922-a2efc517.glb", proneReload: "cdn/clip-straight-clip-pack3-prone-reloading-3591afdc-loop.glb",
+  pIdle: "cdn/clip-straight-clip-pack3-pistol-idle-e0ce4eca-loop.glb", pRun: "cdn/clip-straight-clip-pack3-pistol-run-2393c378-loop.glb", pBack: "cdn/clip-straight-clip-pack3-pistol-walk-backward-0103193d.glb", pStrafe: "cdn/clip-straight-clip-pack3-pistol-strafe-0f2f2b68-loop.glb", pJump: "cdn/clip-straight-clip-pack3-pistol-jump-0b04fbbf-loop.glb",
+  death: "cdn/clip-straight-clip-pack3-death-from-right-6cef0372.glb",
+  rest: "cdn/clip-straight-clip-pack3-rifle-idle-54327b6d-loop.glb" }; // creator 2026-12-01 «там была анимация обычной стойки»: the pack's calm rifle stand, standing still, not aiming, 2 s after the last shot
 const PISTOLS = new Set(["pm", "glock", "aps"]);
 // У ПЛЕЧА (creator 2026-12-05 «левая в лицо лезет», «криво ище держит», «всем оружиям нормальный хват»): on the blocky R6 body Spine2 sits low, so GUN_BONE put the rifle at the belly while the aiming clip raised both hands to the face.
 // Lifted 26 cm and 14 cm to his right it sits in the shoulder, level, the hands of the clip on it; each gun keeps its own grip and foregrip points (hold.js HANDS). Measured on range test fighters.
@@ -238,7 +238,7 @@ function sitBench(ctx, id, now) {
   ctx.self.velocity = { x: 0, y: 0, z: 0 };
   ctx.self.yaw = 0; // the sitter faces -z, away from the bench's back
   s.emote = { k: "bench", until: 0 }; s.emoteMenu = false; s.turnTo = "none";
-  ctx.self.anim.emote = { clip: "cdn/clip-sit-loop.glb", loop: "loop", weight: 6, blendIn: 0.35 };
+  ctx.self.anim.emote = { clip: "cdn/clip-straight-clip-sit-7d964675-loop.glb", loop: "loop", weight: 6, blendIn: 0.35 };
   ctx.emit("playSound", { clip: "cdn/moodboard-realistic-gritty/sfx-wooden-bench-creak-sit-down.mp3", position: bp, volume: 0.6 });
 }
 function standBench(ctx) {
@@ -252,10 +252,10 @@ function standBench(ctx) {
 // ХОЛОДНОЕ ОРУЖИЕ в рейде (creator 2026-12-01): the blade from the ЗОЛОТОЕ ВООРУЖЕНИЕ; raiders and the scorpion; ЛЕДЯНОЙ АРБИТР may end them at once
 const AFK_REST = 5000; // creator 2026-12-01 «после 5 секунд АФК нейтральная поза»: ms still and quiet before the calm stand
 const BLADE_CLIP = { // the creator's animation pack (2026-12-01): Mixamo sword takes, imported onto Spawn's skeleton
-  inward: { clip: "cdn/clip-stable-sword-inward-slash-549f02b9.glb", from: 0.8, speed: 1.6, ms: 820 },
-  outward: { clip: "cdn/clip-stable-sword-outward-slash-91da94fa.glb", from: 0.3, speed: 1.9, ms: 720 },
-  draw: { clip: "cdn/clip-withdrawing-sword-db112a26.glb", from: 0.15, speed: 1.6, ms: 780 },
-  sheathe: { clip: "cdn/clip-sheathing-sword-83c720b9.glb", from: 0.4, speed: 1.8, ms: 680 },
+  inward: { clip: "cdn/clip-straight-clip-stable-sword-inward-slash-90480595.glb", from: 0.8, speed: 1.6, ms: 820 },
+  outward: { clip: "cdn/clip-straight-clip-stable-sword-outward-slash-d6b720b8.glb", from: 0.3, speed: 1.9, ms: 720 },
+  draw: { clip: "cdn/clip-straight-withdraw-sword-40c72b37.glb", from: 0.15, speed: 1.6, ms: 780 },
+  sheathe: { clip: "cdn/clip-straight-clip-sheathing-sword-2459f589.glb", from: 0.4, speed: 1.8, ms: 680 },
 };
 const BLADE_SND = { swing: "cdn/moodboard-realistic-gritty/sfx-sword-swing-heavy-whoosh.mp3", hit: "cdn/moodboard-realistic-gritty/sfx-blade-slash-hit-flesh-and-armor.mp3", ice: "cdn/moodboard-realistic-gritty/sfx-ice-shatter-magic-freeze-burst.mp3" };
 const ICE_FX = `fx
@@ -310,8 +310,8 @@ function bladeHold(ctx, m, s) {
     const v = ctx.self.velocity ?? {}, sp = Math.hypot(v.x ?? 0, v.z ?? 0);
     const want = k && !s.prone && !m.bladeAnimEnd ? (sp > 1.2 ? "run" : "idle") : null;
     if (want !== (m.bladeStance ?? null)) { m.bladeStance = want;
-      ctx.self.anim.bladeStance = want === "run" ? { clip: "cdn/clip-run-with-sword-44cd2dcd.glb", loop: "loop", speed: Math.min(1.3, sp / 4.5), weight: 5, blend: "override", blendIn: 0.15 }
-        : want === "idle" ? { clip: "cdn/clip-sword-guard-upright-f0eefa32-loop.glb", loop: "loop", weight: 5, blend: "override", blendIn: 0.2 } /* her own take: the guard the slash starts from, breathing (art/sword-idle/build.py) */ : null; }
+      ctx.self.anim.bladeStance = want === "run" ? { clip: "cdn/clip-straight-clip-run-with-sword-a64409c5.glb", loop: "loop", speed: Math.min(1.3, sp / 4.5), weight: 5, blend: "override", blendIn: 0.15 }
+        : want === "idle" ? { clip: "cdn/clip-straight-clip-sword-guard-upright-02ee3a19-loop.glb", loop: "loop", weight: 5, blend: "override", blendIn: 0.2 } /* her own take: the guard the slash starts from, breathing (art/sword-idle/build.py) */ : null; }
   }
   if (k === (m.bladeK ?? null)) return;
   { const B = ctx.self.bones; if (B && k) { const NB = { ...B }; for (const n of ["Spine", "Spine1", "Spine2", "Neck", "Head", "Hips", "RightHand", "LeftHand"]) delete NB[n]; ctx.self.bones = NB; } m.lookShown = null; } // blade in hand: the gun's look-bend and hand reaches let go, the pack's takes own the body; sheathed, the look-bend comes back
@@ -335,7 +335,7 @@ function knifeSwing(ctx, input) {
   if (now < (m.knifeAt ?? 0)) return;
   m.knifeAt = now + KNIFE.cooldownMs; m.knifeSwing = now; m.knifeSide = !m.knifeSide;
   if (isDevP(ctx) && inLobby(ctx)) { const SL = m.knifeSide ? BLADE_CLIP.inward : BLADE_CLIP.outward; ctx.self.anim.devStance = null; m.devStance = null; ctx.self.anim.devSword = { clip: SL.clip, loop: "once", time: SL.from, speed: SL.speed, weight: 8, blend: "override", blendIn: 0.06 }; m.devAnimEnd = now + SL.ms; m.knifeAt = now + Math.max(KNIFE.cooldownMs, 650); ctx.emit("playSound", { clip: BLADE_SND.swing, position: ctx.self.feetPosition, volume: 0.8, pitch: 0.9 + ctx.random() * 0.2 }); } // МЕЧ РАЗРАБОТЧИКА: the sword's own slashes, inward and outward by turns
-  else ctx.self.anim.knife = { clip: "cdn/clip-attack.glb", weight: 3, mask: { from: "Spine" }, loop: false };
+  else ctx.self.anim.knife = { clip: "cdn/clip-straight-clip-attack-a592b0e5.glb", weight: 3, mask: { from: "Spine" }, loop: false };
   const ray = getInputRay(ctx, input), me = ctx.self.feetPosition;
   const fw = ray ? { x: ray.direction.x, z: ray.direction.z } : { x: 0, z: -1 }, fl = Math.hypot(fw.x, fw.z) || 1;
   let best = null, bd = Infinity;
@@ -386,7 +386,7 @@ function backstab(ctx) {
   if (now < (m.stabAt ?? 0)) return false;
   const t = behindOf(ctx, s); if (!t) return false;
   m.stabAt = now + C.backstab.showMs; m.stabShow = now + C.backstab.showMs; m.knifeSwing = now;
-  ctx.self.anim.knife = { clip: "cdn/clip-attack.glb", weight: 3, mask: { from: "Spine" }, loop: false };
+  ctx.self.anim.knife = { clip: "cdn/clip-straight-clip-attack-a592b0e5.glb", weight: 3, mask: { from: "Spine" }, loop: false };
   const me = ctx.self.feetPosition, was = t.state.hp ?? 100;
   t.state.hp = was - 999; t.state.hitAt = now; t.state.hitDmg = Math.round(was); t.state.hitFrom = { x: me.x, z: me.z }; t.state.hitPow = pushOf(30);
   t.state.lastBy = { id: ctx.self.id, name: ctx.self.displayName ?? "Игрок", team: s.team, head: false, w: "knife" };
@@ -451,8 +451,8 @@ function lobbySword(ctx, m, s) {
   { // creator 2026-12-02 «используй анимации ходьбы и атаки с этим мечом»: guard standing, the sword run moving (slowed to a walk), the pack's slashes on a press
     const v = ctx.self.velocity ?? {}, sp = Math.hypot(v.x ?? 0, v.z ?? 0), st = want && !m.devAnimEnd ? (sp > 0.6 ? "move" : "idle") : null, spd = st === "move" ? Math.max(0.55, Math.min(1.3, sp / 4.5)) : 0;
     if (st !== (m.devStance ?? null) || (st === "move" && Math.abs(spd - (m.devSpd ?? 0)) > 0.15)) { m.devStance = st; m.devSpd = spd;
-      ctx.self.anim.devStance = st === "move" ? { clip: "cdn/clip-run-with-sword-44cd2dcd.glb", loop: "loop", speed: spd, weight: 5, blend: "override", blendIn: 0.15 }
-        : st === "idle" ? { clip: "cdn/clip-sword-guard-upright-f0eefa32-loop.glb", loop: "loop", weight: 5, blend: "override", blendIn: 0.2 } : null; }
+      ctx.self.anim.devStance = st === "move" ? { clip: "cdn/clip-straight-clip-run-with-sword-a64409c5.glb", loop: "loop", speed: spd, weight: 5, blend: "override", blendIn: 0.15 }
+        : st === "idle" ? { clip: "cdn/clip-straight-clip-sword-guard-upright-02ee3a19-loop.glb", loop: "loop", weight: 5, blend: "override", blendIn: 0.2 } : null; }
   }
   if (want && m.swordId && ctx.getObject(m.swordId)) { if (m.swordRot !== HAND_BLADE.rot.pitch) { const sw = ctx.getObject(m.swordId); sw.rotation = HAND_BLADE.rot; m.swordRot = HAND_BLADE.rot.pitch; } return; } // a sword already in the hand takes the new grip too
   if (!want) { if (m.swordId) { if (ctx.getObject(m.swordId)) ctx.destroy(m.swordId); m.swordId = null; if (!s.dead && isDevP(ctx) && inLobby(ctx)) { const T = BLADE_CLIP.sheathe; ctx.self.anim.devSword = { clip: T.clip, loop: "once", time: T.from, speed: T.speed, weight: 4, blend: "override", blendIn: 0.08, mask: { from: "Spine" } }; m.devAnimEnd = now + T.ms; } } return; }
@@ -683,17 +683,17 @@ function menuStage(ctx, m, now) {
   sol.bones = null;
 }
 const MENU_ANIMS = [
-  { w: 4, clip: "cdn/clip-idle-loop.glb", loop: true, sec: 5 },
-  { w: 2, clip: "cdn/clip-salute.glb", sec: 3 },
-  { w: 2, clip: "cdn/clip-thumbs-up.glb", sec: 2.5 },
-  { w: 2, clip: "cdn/clip-chicken-dance-loop.glb", loop: true, sec: 6 },
-  { w: 1, clip: "cdn/clip-backflip.glb", sec: 2.6 },
-  { w: 2, clip: "cdn/clip-locking-hip-hop-dance-loop.glb", loop: true, sec: 6 },
-  { w: 1, clip: "cdn/clip-laugh-loop.glb", loop: true, sec: 4 },
-  { w: 1, clip: "cdn/clip-shrug.glb", sec: 2.5 },
-  { w: 1, clip: "cdn/clip-waving-both-hands-loop.glb", loop: true, sec: 4 },
-  { w: 1, clip: "cdn/clip-angry.glb", sec: 3 },
-  { w: 1, clip: "cdn/clip-slide-hip-hop-dance-loop.glb", loop: true, sec: 6 },
+  { w: 4, clip: "cdn/clip-straight-clip-idle-c450a79f-loop.glb", loop: true, sec: 5 },
+  { w: 2, clip: "cdn/clip-straight-clip-salute-ff199860.glb", sec: 3 },
+  { w: 2, clip: "cdn/clip-straight-clip-thumbs-up-b411f408.glb", sec: 2.5 },
+  { w: 2, clip: "cdn/clip-straight-clip-chicken-dance-d2a14c42-loop.glb", loop: true, sec: 6 },
+  { w: 1, clip: "cdn/clip-straight-clip-backflip-a0288a3c.glb", sec: 2.6 },
+  { w: 2, clip: "cdn/clip-straight-clip-locking-hip-hop-dance-cf167ad1-loop.glb", loop: true, sec: 6 },
+  { w: 1, clip: "cdn/clip-straight-clip-laugh-4fd801b6-loop.glb", loop: true, sec: 4 },
+  { w: 1, clip: "cdn/clip-straight-clip-shrug-1e8ab41e.glb", sec: 2.5 },
+  { w: 1, clip: "cdn/clip-straight-clip-waving-both-hands-e30691e1-loop.glb", loop: true, sec: 4 },
+  { w: 1, clip: "cdn/clip-straight-clip-angry-177fa6ff.glb", sec: 3 },
+  { w: 1, clip: "cdn/clip-straight-clip-slide-hip-hop-dance-5e84fdc1-loop.glb", loop: true, sec: 6 },
 ];
 const stats0 = (s) => (s.weapon === "sniper" ? C.sniper : C[s.weapon] && s.weapon !== "m4" ? { ...C, ...C[s.weapon] } : C);
 const gunVar = (s, w = s.weapon) => (s.raid || s.hub) ? s.mr?.wearGun?.[w] ?? null : null; // МЕГАОРУЖИЕ: КОБРА / СТАЛЬНОЙ ФРОНТ, CONFLICT ZONE only
@@ -2058,7 +2058,7 @@ export function update(ctx, dt) {
   if (m.swapPend && now >= m.swapPend.at) applySwap(ctx);
   if (m.reachUntil && now >= m.reachUntil) { m.reachUntil = null; ctx.self.anim.swapReach = null; }
   if (s.holstered && (s.dead || inLobby(ctx) || isHub(ctx))) s.holstered = false;
-  { const want = !!s.holstered && !s.bladeOut && !s.dead && !s.prone; if (want !== !!m.holsterArms) { m.holsterArms = want; ctx.self.anim.holsterArms = want ? { clip: "cdn/clip-idle-loop.glb", loop: "loop", weight: 3, blendIn: 0.25, mask: { from: "Spine" } } : null; } } // УБРАНО: arms hang at the sides, the bunker's calm stand above the gait
+  { const want = !!s.holstered && !s.bladeOut && !s.dead && !s.prone; if (want !== !!m.holsterArms) { m.holsterArms = want; ctx.self.anim.holsterArms = want ? { clip: "cdn/clip-straight-clip-idle-c450a79f-loop.glb", loop: "loop", weight: 3, blendIn: 0.25, mask: { from: "Spine" } } : null; } } // УБРАНО: arms hang at the sides, the bunker's calm stand above the gait
   if (s.tpose === "hold" && !s.holstered && !inLobby(ctx) && !isHub(ctx)) { // БОЕВАЯ СТОЙКА ИЗ ПАКА (only in a fight: the metro stays unarmed, the bunker keeps its menu stance): idle, walk, run, back, strafes, jump, reload and fire from the creator's pack; body faces the camera
     const tg = ctx.getObject(ctx.self.id + "/gun");
     if (m.holdPosed !== "sp3") { m.holdPosed = "sp3"; ctx.self.bones = {}; m.lookShown = null; /* the old stance's leftovers (Hips −14°, Spine2 +12°, hands pulled to the gun) turned him sideways on top of the pack clip: cleared (creator 2026-11-30 «боком не стоял») */ m.spBase = null; m.fbxFiring = false; m.spRel = false;
@@ -2197,7 +2197,7 @@ export function update(ctx, dt) {
     if (m.hubPoseV !== 4) { m.hubPoseV = 4; // creator 2026-12-01 «её замени вместо обычной стойки в главном меню»: the pack's rifle stand replaces the frozen idle and its breath
       ctx.self.anim.hubPose = { clip: SP.rest, loop: "loop", weight: 100, blendIn: 0.3 }; ctx.self.anim.hubBreath = null; ctx.self.anim.walk = null; ctx.self.anim.run = null; ctx.self.anim.sprint = null; ctx.self.anim.crouchArms = null; }
     if (false) { // ДЫХАНИЕ (creator 2026-11-30: «не колыхался сильно, лёгкое шевеление и дыхание»): the idle held on one frame, a slow breath laid over it
-      ctx.self.anim.hubPose = { clip: "cdn/clip-idle-loop.glb", loop: "loop", weight: 100, /* creator 2026-11-30: «в главном меню всегда нейтральная стойка, не стойка от матча»: the match idle no longer leaks through */ blendIn: 0.3, speed: 0, time: 0.4 };
+      ctx.self.anim.hubPose = { clip: "cdn/clip-straight-clip-idle-c450a79f-loop.glb", loop: "loop", weight: 100, /* creator 2026-11-30: «в главном меню всегда нейтральная стойка, не стойка от матча»: the match idle no longer leaks through */ blendIn: 0.3, speed: 0, time: 0.4 };
       ctx.self.anim.walk = null; ctx.self.anim.run = null; ctx.self.anim.sprint = null; ctx.self.anim.crouchArms = null;
       ctx.self.anim.hubBreath = { blend: "additive", weight: 1, loop: "loop", clip: { duration: 4.2, tracks: { // her picks: ~4 s a breath, a degree or two
         Spine1: { pitch: [[0, 0], [1.8, -1.2], [4.2, 0]] }, Spine2: { pitch: [[0, 0], [1.8, -1.6], [4.2, 0]] },
@@ -2245,8 +2245,8 @@ export function update(ctx, dt) {
   }
   { // ЛУЧШИЙ ИГРОК: the match's best fighter celebrates on every screen for 7 s
     const mv = P?.phase === "over" ? P.mvp : null, me = mv && mv.id === ctx.self.id && now - mv.at < 7000;
-    if (me && m.mvpAt !== mv.at) { m.mvpAt = mv.at; ctx.self.anim.emote = { clip: "cdn/clip-victory.glb", loop: "loop", weight: 6, blendIn: 0.25 }; gainXp(ctx, 100, "лучший игрок матча"); }
-    else if (!me && m.mvpAt && ctx.self.anim.emote?.clip === "cdn/clip-victory.glb") { ctx.self.anim.emote = null; m.mvpAt = null; }
+    if (me && m.mvpAt !== mv.at) { m.mvpAt = mv.at; ctx.self.anim.emote = { clip: "cdn/clip-straight-clip-victory-7e2dfd6e.glb", loop: "loop", weight: 6, blendIn: 0.25 }; gainXp(ctx, 100, "лучший игрок матча"); }
+    else if (!me && m.mvpAt && ctx.self.anim.emote?.clip === "cdn/clip-straight-clip-victory-7e2dfd6e.glb") { ctx.self.anim.emote = null; m.mvpAt = null; }
     // ПАТРОНЫ КОНЧИЛИСЬ (creator, 2026-11-30): a gun with nothing left in mag or pouch hands over to the next one by itself
     if (!inLobby(ctx) && !s.dead && s.weapon && (s.mag ?? 1) <= 0 && (s.reserve ?? 1) <= 0 && !s.reloading) swapWeapon(ctx);
     // the show is the camera's alone: the rifle in my eye and its arms step off screen for those 7 s (creator, 2026-11-30)

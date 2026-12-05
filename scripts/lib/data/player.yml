@@ -14,4 +14,4 @@ turnTo: camera
 walkSpeed: 5.2
 runSpeed: 8.4    # sprint, her pick
 clips:
-  idle: cdn/clip-rifle-aiming-idle-loop.glb   # a soldier's stance, rifle up, for every player and bot (creator: "культурные" анимации)
+  idle: cdn/clip-straight-clip-rifle-aiming-idle-b7a81a35-loop.glb   # a soldier's stance, rifle up, for every player and bot (creator: "культурные" анимации)
