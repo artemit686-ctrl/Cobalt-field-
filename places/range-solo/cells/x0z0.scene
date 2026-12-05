@@ -1,0 +1,11 @@
+# spawn-scene v2 yaml x0z0
+creator-twin:
+  behavior: scripts/mirror-twin.js
+  castShadow: true
+  children: [{castShadow: true, id: gun, model: {id: /cdn/value.aafd89b7dab4861f8de1fb615a2b35bab9f9d0b9de929a410f6cc442defc788d.glb}, visibleRange: {max: 40}}]
+  feetPosition: {x: 11.825490930586124, y: 0.019999999552965164, z: 8.768332720666626}
+  id: creator-twin
+  interpolation: {teleportThreshold: 6}
+  model: {forward: "+z", id: /cdn/value.fd230212693a8afe5f4287072b30941e571c420d8fd4b6f4db6633c6fc2e9002.glb}
+  state: {owner: pa_9de45b835f50d39793df38dc9b01b2e4}
+  tags: [twin]
