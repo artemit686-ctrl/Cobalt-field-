@@ -112,6 +112,8 @@ def cut(o, cutters):
     for c in cutters:
         md = o.modifiers.new("b", "BOOLEAN"); md.operation = "DIFFERENCE"; md.object = c; md.solver = "EXACT"
         _apply(o)
+        o.data.materials.clear()
+        for f in o.data.polygons: f.material_index = 0
         for g in G.values():
             if c in g: g.remove(c)
         bpy.data.objects.remove(c)
