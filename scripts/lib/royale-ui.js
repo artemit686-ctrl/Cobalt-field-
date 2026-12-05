@@ -9,7 +9,8 @@ import { weekend, span } from "./weekend.js";
 import { ZONES, BOARD_SPANS, repairCost, bagW, contractsFor } from "./royale.js";
 
 export const ART = { vest: "/cdn/value.a3035644d883572ccdd72f4b0987cdafaca11051f398a9ed8b5ef8f645434194.png", helmet: "/cdn/value.c27c8c9977d974479c64ea038ca33e26110cc91aa1d078b80fe2c7111730688b.png", bag: "/cdn/value.172108293c138671ae83c81e7ec8c49f5632a97bac3150d61ed6d280b85604e7.png",
-  maps: { chaes: "/cdn/value.bf8b3043b964354344a7d4c8b3a3763074bfa4d13eccefcffb941c9e7dec6892.png", blockade: "/cdn/value.63bfb59d3bc51528a1cdca99c229cec9316e76103d1c291ce5f27377c5b41708.png", arctic: "/cdn/value.fb57154b6a6a56c98fb5a74850150e467d6123a2d8c3edaeeb38a8efdfe73514.png", fogport: "/cdn/value.993c4e63421f3aea6897223f7e901e175a7ea11134d5487f033e9a701b545122.png", sealtown: "/cdn/value.e8a1a54afc13993aafdc83096a7a5dc50f5da1649b0b1026338861a7ba1de08e.png" } };
+  maps: { // creator 2026-12-05 «карточки по снимкам самой карты»: real frames of each map, shot in the game
+    chaes: "/cdn/value.d66fad0b96cdd7f4b710d448bd12b54e49dfd341812382a04996a7588af858fe.jpg", blockade: "/cdn/value.03ff4409be4f3b0beab73a39c70324da48faadaff8a08f54af2934f6483c3527.jpg", arctic: "/cdn/value.4efb038522e1153af7b4e0e5399b1b7b82fa3cf773900070cbdff60584d77736.jpg", fogport: "/cdn/value.5dbc20fc02d439c4c04493635f46b2209124996747f520babb408502ab8c2f3c.jpg", sealtown: "/cdn/value.03665d7c7cacf0e8701444eb2009313575d94ac5461ee4463b4c97dad3a050c9.jpg" } };
 const EMBLEM = "/cdn/value.ef071f652a481f08cdedd06d777cce597d677750724ad0f05450ffa0e9f72ff5.png";
 // ЗАСТАВКА (creator 2026-11-30: «сделай такую же загрузку в режим, только своё»): the ride from the metro into the zone,
 // and its first half-second there: dark navy, our emblem, the mode's name, «Запуск CONFLICT ZONE…». Only on the way into a raid.
