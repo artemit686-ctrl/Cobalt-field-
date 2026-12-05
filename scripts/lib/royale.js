@@ -22,7 +22,8 @@ const isAdm = (ctx) => !!ctx.self?.state?.isAdmin || ctx.self?.userId === "pa_9d
 export const zoneOk = (ctx, k, mm) => !!ZONES[k]?.open && (isAdm(ctx) || !ctx.world.state?.adminClosed?.[ZONES[k].map ?? k]) && (!ZONES[k].mpOnly || !!mm || (ctx.place.players ?? []).length > 1 || isAdm(ctx));
 // РЕЖИМЫ ЗОНЫ (creator 2026-12-05 «ЧАЭС всегда продвинутый, остальные базовый и продвинутый; на базовый хоть голым, на продвинутый нужна ценность выкладки»)
 // Savi's picks: the advanced door wants 400 000 of kit; basic loot is thin, advanced rolls richer
-export const TIER = { advMin: 400000, basic: { luck: 0.7, maxTier: 2, gearMax: 3, rolls: 0 }, adv: { luck: 1.6, maxTier: 3, gearMax: 6, rolls: 1 } };
+export const TIER = { advMin: 400000, basic: { luck: 0.6, topKeep: 0.2, gearKeep: 0.2, rolls: 0 }, adv: { luck: 1.8, topKeep: 1, gearKeep: 1, rolls: 1 } }; // basic: the top tier and level 4+ gear survive a roll 1 time in 5 (rare, not never); adv: luck ×1.8 on rare rolls and trophies, one extra roll per box
+const _TIERDOC = { };
 export const tierOf = (zk, t) => (ZONES[zk]?.advOnly || zk === "chaes") ? "adv" : t === "adv" ? "adv" : "basic";
 export function kitWorth(mr) { const K = mr?.kit ?? {}, P = (g, v) => (g === "gun" || g === "gun2" ? R.guns?.[v]?.price : R[g]?.[v]?.price) ?? 0;
   let v = 0; for (const g of ["gun", "gun2", "armor", "helmet", "bag"]) if (K[g]) v += P(g, K[g]);
@@ -240,14 +241,14 @@ function roll(ctx, kind) { // a container's contents, rolled once
   const byTier = [1, 2, 3, 4].map((t) => Object.keys(R.items).filter((k) => R.items[k].tier === t && (!C.meds || t > 1 || k === "meds" || k === "canned")));
   const LT = L * TT.luck;
   for (let i = 0; i < C.rolls + TT.rolls; i++) {
-    let r = ctx.random(), t = 0; for (; t < 3 && r > C.tiers[t]; t++) r -= C.tiers[t]; if (LT > 1 && t < 3 && ctx.random() < (C.tiers[3] ?? 0) * (LT - 1)) t = 3; t = Math.min(t, TT.maxTier);
+    let r = ctx.random(), t = 0; for (; t < 3 && r > C.tiers[t]; t++) r -= C.tiers[t]; if (LT > 1 && t < 3 && ctx.random() < (C.tiers[3] ?? 0) * (LT - 1)) t = 3; if (t === 3 && ctx.random() > TT.topKeep) t = 2;
     const pool = byTier[t].length ? byTier[t] : byTier[0];
     if (ctx.random() < 0.8 || C.meds) out.push({ k: pool[Math.floor(ctx.random() * pool.length)] });
   }
   if (C.meds) out.push({ k: "meds" });
   if (kind === "scorpion") { if (ctx.random() < (R.scorpion?.tailChance ?? 0) * L) out.push({ k: "t_tail" }); if (ctx.self.state?.forceTicket || ctx.random() < (R.scorpion?.ticketChance ?? 0) * L) { out.push({ k: "gticket" }); if (ctx.self.state?.forceTicket) ctx.self.state.forceTicket = false; } } // the boss's own: its tail, the golden ticket
-  if (ctx.random() < (R.trophyChance?.[kind] ?? 0) * L) { const ts = Object.keys(R.items).filter((k) => R.items[k].trophy && !R.items[k].odds && !R.items[k].boss && !R.items[k].art), rare = Object.keys(R.items).find((k) => R.items[k].odds && !R.items[k].boss && !R.items[k].art && ctx.random() < R.items[k].odds * L); out.push({ k: rare ?? ts[Math.floor(ctx.random() * ts.length)] }); } // РЕДКИЙ ТРОФЕЙ (creator 2026-12-01): sold, it goes into the cabinet
-  if (ctx.random() < (C.gear ?? 0)) { const g = ["armor", "helmet", "bag"][Math.floor(ctx.random() * 3)], lvl = Math.min(TT.gearMax, 1 + Math.floor(Math.pow(ctx.random(), 1.8) * (kind === "weaponbox" || kind === "core" || kind === "airdrop" ? 6 : 4))); out.push({ g, lvl }); }
+  if (ctx.random() < (R.trophyChance?.[kind] ?? 0) * LT) { const ts = Object.keys(R.items).filter((k) => R.items[k].trophy && !R.items[k].odds && !R.items[k].boss && !R.items[k].art), rare = Object.keys(R.items).find((k) => R.items[k].odds && !R.items[k].boss && !R.items[k].art && ctx.random() < R.items[k].odds * L); out.push({ k: rare ?? ts[Math.floor(ctx.random() * ts.length)] }); } // РЕДКИЙ ТРОФЕЙ (creator 2026-12-01): sold, it goes into the cabinet
+  if (ctx.random() < (C.gear ?? 0)) { const g = ["armor", "helmet", "bag"][Math.floor(ctx.random() * 3)], lvl0 = 1 + Math.floor(Math.pow(ctx.random(), 1.8) * (kind === "weaponbox" || kind === "core" || kind === "airdrop" ? 6 : 4)), lvl = lvl0 > 3 && ctx.random() > TT.gearKeep ? 3 : lvl0; out.push({ g, lvl }); }
   if (ctx.random() < (C.gun ?? 0)) { const ws = Object.keys(R.guns); out.push({ g: "gun", w: ws[Math.floor(Math.pow(ctx.random(), 1.4) * ws.length)] }); }
   return out;
 }
