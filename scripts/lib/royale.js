@@ -14,7 +14,7 @@ import Z_CHAES from "./data/zones/chaes.yml";
 import AD from "./data/airdrops.yml";
 import { luck } from "./weekend.js";
 // ЗОНЫ (creator 2026-12-01: «названия карт на те, которые ты предпочитаешь», «помощники смоделируют остальные карты»): her names
-export const ZONES = { blockade: { ...R.map, name: "ГЛУХОЙ КВАРТАЛ", place: "royale-solo", map: "royale", sub: "городок за стеной · рейдеры · 3 выхода", open: true },
+export const ZONES = { blockade: { ...R.map, name: "ГЛУХОЙ КВАРТАЛ", place: "royale-solo", map: "royale", sub: "городок за стеной, рейдеры, три выхода", open: true },
   sever: { ...Z_SEVER, map: "cz-sever" }, gavan: { ...Z_GAVAN, map: "cz-gavan" }, nerpa: { ...Z_NERPA, map: "cz-nerpa" }, chaes: { ...Z_CHAES, map: "cz-chaes" } };
 // ЧАЭС (creator 2026-12-01 «доступна будет только в мультиплеере»): mpOnly zones open to a squad of live players (2+ in the bunker or matched)
 const isAdm = (ctx) => !!ctx.self?.state?.isAdmin || ctx.self?.userId === "pa_9de45b835f50d39793df38dc9b01b2e4";
