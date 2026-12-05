@@ -478,7 +478,7 @@ const AD_PLANE = "cdn/moodboard-realistic-gritty/sfx-military-cargo-plane-four-t
 const AD_WARN = "cdn/moodboard-realistic-gritty/sfx-military-radio-static-airdrop-incoming-alert.mp3";
 const AD_LAND = "cdn/moodboard-realistic-gritty/sfx-heavy-supply-crate-lands-on-ground-thud-dust.mp3";
 const AD_SMOKE = `fx
-pop smoke rate=?mobile:14|26 on=disc(.35) life=4..6 v=up(3.2..4.4)+sdir()*.4 size=.7..1.2 acc=buoy(.4)+curl(.4)*.6+drag(.5)+wind()*.6 sz=$size*(.6>4.5) col=<.85,.12,.08>><.55,.1,.08> a=0>.08:.8>.6:.5>0 rot=spin(.15) r=sprite(smoke-puff,alpha)
+pop smoke rate=?low:5|mobile:8|26 on=disc(.35) life=?low:2.5..3.5|4..6 v=up(3.2..4.4)+sdir()*.4 size=.7..1.2 acc=buoy(.4)+curl(.4)*.6+drag(.5)+wind()*.6 sz=$size*(.6>4.5) col=<.85,.12,.08>><.55,.1,.08> a=0>.08:.8>.6:.5>0 rot=spin(.15) r=sprite(smoke-puff,alpha)
 pop glow n=1 at=disc(.1).c(.5) r=light(<1,.25,.15>,6,10)`;
 const AD_DUST = `fx
 pop dust burst=26..34 on=disc(.9) life=.8..1.4 v=sdir()*(2..4)+up(.6..1.2) size=.5..0.9 acc=drag(2.2)+buoy(.2) sz=$size*(.6>2.4) col=<.62,.56,.46> a=0>.06:.55>.6:.3>0 rot=spin(.2) r=sprite(smoke-puff,alpha)`;
