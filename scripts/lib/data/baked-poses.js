@@ -13,3 +13,6 @@ export const BAKED_POSES = {
     },
   },
 };
+// creator 2026-12-05 «лучше с М4 на все штурмовые винтовки поставь, снайперки, и пистолеты оставь»
+BAKED_POSES.ak74 = BAKED_POSES.m4;
+BAKED_POSES.val = BAKED_POSES.m4;
