@@ -42,12 +42,19 @@ gate-rp-city:
   tags: [portal]
 godot-billboard:
   children: [{feetPosition: {x: 0, y: 4.3, z: -1.2}, light: {aim: {x: -6, y: 3.6, z: 12}, angle: 50, color: "#cfe4ff", distance: 9, intensity: 6, kind: spot, penumbra: 0.6}}]
-  feetPosition: {x: -6, y: 2, z: 12.05}
+  feetPosition: {x: -6, y: 2.7, z: 12.05}
   id: godot-billboard
   material: {color: "#1b1d20", metalness: 0.6, roughness: 0.5}
   primitive: {depth: 0.12, height: 3.9, kind: box, width: 6.6}
   rotation: {yaw: 0}
-  ui: "<div face=\"front\" emissive style=\"width:6400px;height:3600px;background:#202124;display:flex;align-items:center;justify-content:center\"><img src=\"/cdn/maxresdefault-u7z157suc.webp\" style=\"width:6400px;height:3600px;object-fit:cover\"></div>"
+  ui: null
+godot-billboard/face:
+  feetPosition: {x: 0, y: 1.95, z: -0.07}
+  id: godot-billboard/face
+  material: {color: "#ffffff", emissive: "#ffffff", emissiveIntensity: 1, emissiveMap: /cdn/maxresdefault-u7z157suc.webp, metalness: 0, roughness: 1, texture: /cdn/maxresdefault-u7z157suc.webp}
+  parent: godot-billboard
+  primitive: {height: 3.6, kind: plane, width: 6.4}
+  rotation: {yaw: 180}
 lobby-0:
   feetPosition: {x: 0, y: -1.2, z: 0}
   id: lobby-0
