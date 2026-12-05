@@ -2044,7 +2044,7 @@ function poseEuler(p, y, r) { const h = Math.PI / 360, X = { x: Math.sin(p * h),
 function poseLook(me, yaw, pitch) { try { const c = me.camera; if (c?.rotation) c.rotation = { ...c.rotation, yaw, pitch }; } catch (e) {} }
 function poseOverlay(ctx) {
   const s = ctx.self.state, m = ctx.self.session;
-  if (!s.poseMode) { if (m.poseOn) { m.poseOn = false; if (m.poseClipOn) { m.poseClipOn = false; ctx.self.anim.pose = null; m.spBase = null; } m.poseKey = null; m.poseGunKey = null; m.gripKey = null; m.holdPosed = null; m.lookShown = null; } return; }
+  if (!s.poseMode) { if (m.poseOn) { m.poseOn = false; /* creator 2026-12-05 «всё ище в присяде даже стоя»: the mode's bone tweaks were left on the body after it closed */ { const B = { ...(ctx.self.bones ?? {}) }; for (const k of Object.keys(s.pose ?? {})) { if (k === "Gun" || !B[k]) continue; const { pitch, yaw, roll, x, y, z, ...rest } = B[k]; B[k] = rest; } ctx.self.bones = B; m.lhKey = null; m.bakedBones = null; m.bakedGun = null; } if (m.poseClipOn) { m.poseClipOn = false; ctx.self.anim.pose = null; m.spBase = null; } m.poseKey = null; m.poseGunKey = null; m.gripKey = null; m.holdPosed = null; m.lookShown = null; } return; }
   m.poseOn = true;
   { const A = ctx.self.anim, want = s.poseClip || null; // the picked clip plays alone on its own channel; the others rest at weight 0 until the mode ends
     if (want) { if (A.pose?.clip !== want) A.pose = { clip: want, loop: "loop", weight: 1, blendIn: 0.15 }; for (const k of Object.keys(A ?? {})) if (k !== "pose" && A[k] && (A[k].weight ?? 1) > 0) A[k] = { ...A[k], weight: 0 }; m.poseClipOn = true; }
@@ -2066,6 +2066,7 @@ function bakedOverlay(ctx) { // the creator's sent poses (data/baked-poses.js) o
   const B0 = ctx.self.bones ?? {};
   if (!P) { if (m.bakedBones) { const B = { ...B0 }; for (const k of m.bakedBones) { const { pitch, yaw, roll, x, y, z, ...rest } = B[k] ?? {}; B[k] = rest; } ctx.self.bones = B; m.bakedBones = null; m.gripKey = null; m.bakedGun = null; } return; }
   let diff = false; const B = { ...B0 }, keys = [];
+  for (const k of m.bakedBones ?? []) if (!(k in P) && B[k]) { const { pitch, yaw, roll, x, y, z, ...rest } = B[k]; B[k] = rest; diff = true; } // crouch → stand: what only the crouch pose bent lets go
   for (const [k, v] of Object.entries(P)) { if (k === "Gun") continue; keys.push(k); const cur = B0[k] ?? {}; const want = { pitch: v.pitch ?? 0, yaw: v.yaw ?? 0, roll: v.roll ?? 0, x: (v.x ?? 0) / 100, y: (v.y ?? 0) / 100, z: -(v.z ?? 0) / 100 }; for (const a in want) if ((cur[a] ?? 0) !== want[a]) diff = true; B[k] = { ...cur, ...want }; }
   if (diff) ctx.self.bones = B; m.bakedBones = keys;
   const g = P.Gun, tg = g && ctx.getObject(ctx.self.id + "/gun"), key = s.weapon + "|" + m.spBase + "|" + m.gripKey;
