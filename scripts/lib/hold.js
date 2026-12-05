@@ -115,3 +115,34 @@ export function handGrip(w) {
   const g = p ? r : { x: r.x + GRIP_FIX.x, y: r.y + GRIP_FIX.y, z: r.z + GRIP_FIX.z }, o = qrot(Q, g);
   return { attachment: { bone: "RightHand" }, feetPosition: { x: FIST.x - o.x, y: FIST.y - o.y, z: FIST.z - o.z }, rotation: { ...Q } };
 }
+// ── ХВАТ ДЛИННЫХ СТВОЛОВ (creator 2026-12-05 «полная диагностика ... руки не совпадают с точками хвата») ──
+// Cause, measured on a test fighter: the pack's rifle clips blade the blocky body ~45° and spread the hands for a longer rifle, so the
+// hands never met a gun held straight; the old reach also bent the elbows toward fixed poles with no hand turn, twisting the wrists.
+// Now: each gun's own pistol grip (R) and handguard (L) points, read off its model's side profile (gun frame, metres, -z = muzzle);
+// the gun is placed so its grip lands at one shoulder point, barrel straight; both hands reach with the clip's own gripping turn, no pole;
+// the chest is squared 25° so the short blocky arms reach the handguard.
+export const GRIP = {
+  m4:     { R: { y: -0.06, z: 0.02 },  L: { y: 0.03, z: -0.22 } },
+  ak74:   { R: { y: -0.06, z: -0.04 }, L: { y: -0.01, z: -0.30 } },
+  bizon:  { R: { y: -0.06, z: 0.06 },  L: { y: -0.01, z: -0.15 } },
+  val:    { R: { y: -0.06, z: -0.01 }, L: { y: -0.01, z: -0.28 } },
+  mp5:    { R: { y: -0.06, z: 0.02 },  L: { y: -0.02, z: -0.20 } },
+  saiga:  { R: { y: -0.07, z: -0.06 }, L: { y: -0.01, z: -0.42 } },
+  obrez:  { R: { y: -0.06, z: -0.07 }, L: { y: 0.0,  z: -0.30 } },
+  pkm:    { R: { y: -0.09, z: -0.10 }, L: { y: -0.03, z: -0.42 } },
+  svd:    { R: { y: -0.05, z: -0.18 }, L: { y: 0.02, z: -0.45 } },
+  mk14:   { R: { y: -0.08, z: -0.22 }, L: { y: 0.03, z: -0.52 } },
+  sniper: { R: { y: -0.10, z: -0.03 }, L: { y: -0.07, z: -0.40 } },
+  ksvk:   { R: { y: -0.06, z: 0.06 },  L: { y: 0.04, z: -0.35 } },
+};
+export const GRIP_AT = { stand: { x: 0.1, y: 1.05, z: -0.08 }, crouch: { x: 0.12, y: 0.65, z: -0.12 } }; // where the right fist sits on the blocky body (measured reach: both hands land)
+const L_REACH = 0.3; // the blocky left arm reaches 30 cm past the grip at most: a longer handguard is held nearer the receiver
+const HAND_Q = { R: { x: -0.613, y: -0.484, z: -0.037, w: 0.623 }, L: { x: -0.71, y: -0.626, z: -0.126, w: 0.296 } }; // the pack clip's own grip turn of each hand, turned onto a straight barrel
+export const SQUARE_CHEST = 25; // Spine02 yaw: the clip's 45° blade down to ~20°
+const gripOf = (w) => GRIP[w] ?? GRIP.m4;
+export function gripRoot(w, crouch) { const A = GRIP_AT[crouch ? "crouch" : "stand"], R = gripOf(w).R; return { x: A.x, y: A.y - R.y, z: A.z - R.z }; }
+export function longReach(id, w) {
+  const g = gripOf(w), lz = g.R.z + Math.max(g.L.z - g.R.z, -L_REACH), to = id + "/gun";
+  return { RightHand: { reach: { to: { object: to, offset: { x: 0, y: g.R.y, z: g.R.z }, rotation: HAND_Q.R } } },
+           LeftHand: { reach: { to: { object: to, offset: { x: -0.02, y: g.L.y, z: lz }, rotation: HAND_Q.L } } } };
+}
