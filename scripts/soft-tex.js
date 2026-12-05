@@ -6,6 +6,7 @@ import { color, uv, positionWorld, normalWorld, abs, mix, step, float, textureLe
 export function material(ctx) {
   const p = ctx.params ?? {}, m = new MeshStandardNodeMaterial();
   m.roughness = p.rough ?? 0.9; m.metalness = p.metal ?? 0;
+  if (!p.tex) { m.colorNode = color(p.tint ?? "#888888"); return m; }
   const t = ctx.texture(p.tex); t.colorSpace = SRGBColorSpace;
   const low = ctx.device?.quality === "low" || ctx.quality === "low";
   const read = (c) => (low ? textureLevel(t, c, float(3)) : t.sample(c));
