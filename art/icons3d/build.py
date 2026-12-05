@@ -11,7 +11,7 @@ RES, FILL = 768, 0.85
 def vdir(kind):
     if kind == "gun": yaw, el = math.radians(-20), math.radians(14); return Vector((math.cos(yaw)*math.cos(el), math.sin(yaw)*math.cos(el), math.sin(el)))
     if kind == "helmet": return Vector((0.62, -1.0, 0.55)).normalized()
-    if kind == "bag": return Vector((0.62, 1.0, 0.38)).normalized()
+    if kind == "bag": return Vector((0.42, 1.0, 0.3)).normalized()
     return Vector((0.5, -1.0, 0.22)).normalized()   # armor: 3/4 front
 
 def a_pose(arm, deg=55):
@@ -20,7 +20,7 @@ def a_pose(arm, deg=55):
         pb = arm.pose.bones.get(name)
         if not pb: continue
         h = mw @ pb.head; t = mw @ pb.tail
-        side = 1 if t.x > h.x else -1
+        side = 1 if h.x > 0 else -1   # which side of the body, not the bone's axis (block rig bones point along Z)
         R = Matrix.Translation(h) @ Matrix.Rotation(math.radians(deg * side), 4, "Y") @ Matrix.Translation(-h)
         pb.matrix = mw.inverted() @ R @ mw @ pb.matrix
         bpy.context.view_layer.update()
