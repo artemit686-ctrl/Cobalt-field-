@@ -1251,6 +1251,18 @@ function adminInput0(ctx, d, input) {
   const s = ctx.self.state, owner = uidOf(ctx) === OWNER; if (!owner && !s.isAdmin) return; // the creator, and whoever the creator made an admin
   const players = ctx.world.players ?? [], say = (t) => { s.adminMsg = { t, at: Date.now() }; };
   if (d.open != null) { s.adminOpen = !!d.open; if (s.adminOpen) { loadBans(ctx); loadLog(ctx); loadNotes(ctx); if (owner) loadAdmins(ctx); } return; }
+  if (d.pose !== undefined) { if (!owner) return; const P = d.pose; // РЕЖИМ ПОЗЫ
+    if (P === "on" || P === "off") { s.poseMode = P === "on"; if (s.poseMode) { s.adminOpen = false; s.poseBone ??= "RightArm"; s.poseAxis ??= "pitch"; s.poseStep ??= 5; } else s.poseCam = null; return; }
+    if (P.bone) { s.poseBone = String(P.bone); return; } if (P.axis) { s.poseAxis = String(P.axis); return; } if (P.step) { s.poseStep = Number(P.step) || 5; return; }
+    if (P.cam !== undefined) { s.poseCam = P.cam || null; return; }
+    if (P.nudge) { const b = s.poseBone ?? "RightArm", a = s.poseAxis ?? "pitch", cur = { ...(s.pose ?? {}) }, row = { ...(cur[b] ?? {}) }; row[a] = Math.max(-180, Math.min(180, Math.round(((row[a] ?? 0) + Number(P.nudge)) * 10) / 10)); cur[b] = row; s.pose = cur; return; }
+    if (P.reset === "bone") { const cur = { ...(s.pose ?? {}) }; delete cur[s.poseBone]; s.pose = cur; return; }
+    if (P.reset === "all") { s.pose = {}; return; }
+    if (P.send) { const now = Date.now(); if (now - (s.poseSentAt ?? 0) < 4000) return; s.poseSentAt = now; const clip = ctx.self.anim?.spBase?.clip ?? ctx.self.anim?.base?.clip ?? "";
+      const rec = { at: new Date(now).toISOString(), place: String(ctx.place.id), weapon: s.weapon ?? null, crouch: !!s.crouch, prone: !!s.prone, clip, base: { R_ARM_UP, R_ARM_YAW }, pose: s.pose ?? {}, note: String(P.note ?? "").slice(0, 200) };
+      try { ctx.files.write("art/poses/pose-" + now + ".json", JSON.stringify(rec, null, 1)); } catch (e) {}
+      ctx.notifyDm?.("ПОЗА от создателя: " + JSON.stringify(rec), { wake: true }); s.poseMsg = { t: "отправлено саве", at: now }; return; }
+    return; }
   const tgt = (u) => players.find((p) => p.userId === u), nm = (r) => r?.displayName ?? "игрок";
   { const pk = ["launch", "strip", "megaFree", "goldT", "glow"].find((k) => d[k]); if (pk) { // ПОДБРОСИТЬ · СНЯТЬ СНАРЯГУ · МЕГАЯЩИК · БИЛЕТ · ПОДСВЕТКА: aimed at one player
     const u = d[pk], mine = u === uidOf(ctx), r = mine ? null : tgt(u); if (!mine && !r) return say("игрок вышел");
@@ -2014,7 +2026,21 @@ function lobbyPuddles(ctx, m) {
   }
   ctx.self.hidden = [...hid, ...PUDDLES];
 }
-export function update(ctx, dt) {
+// РЕЖИМ ПОЗЫ (creator 2026-12-05 «режим моделирования, чтобы я сам мог поставить в нужную позу персонажа и результат отправить тебе»): the creator's own bone angles laid over the clip, a look-around camera, and a send that hands the pose to Savi
+const POSE_CAM = { front: { x: 0, y: 1.5, z: -2.8 }, right: { x: 2.8, y: 1.5, z: 0 }, left: { x: -2.8, y: 1.5, z: 0 }, top: { x: 0.4, y: 3.6, z: -1.2 } };
+function poseOverlay(ctx) {
+  const s = ctx.self.state, m = ctx.self.session;
+  if (!s.poseMode) { if (m.poseOn) { m.poseOn = false; m.poseKey = null; m.poseCam = null; ctx.view.camera = null; m.holdPosed = null; m.lookShown = null; } return; }
+  m.poseOn = true;
+  const cam = s.poseCam && POSE_CAM[s.poseCam] ? s.poseCam : null;
+  if (cam !== m.poseCam) { m.poseCam = cam; ctx.view.camera = cam ? { parent: ctx.self.id, eye: POSE_CAM[cam], aim: { x: 0, y: 1.15, z: 0 }, fov: 50 } : null; }
+  const P = s.pose ?? {}, B0 = ctx.self.bones ?? {};
+  let diff = false; const B = { ...B0 };
+  for (const [k, v] of Object.entries(P)) { const cur = B0[k] ?? {}; for (const a of ["pitch", "yaw", "roll"]) if ((cur[a] ?? 0) !== (v[a] ?? 0)) diff = true; B[k] = { ...cur, pitch: v.pitch ?? 0, yaw: v.yaw ?? 0, roll: v.roll ?? 0 }; }
+  if (diff) ctx.self.bones = B;
+}
+export function update(ctx, dt) { updateCore(ctx, dt); poseOverlay(ctx); }
+function updateCore(ctx, dt) {
   const s = ctx.self.state, m = g(ctx), now = ctx.now(), P = ctx.place.state;
   if (!ctx.self.isLocal) return;
   if (now >= (m.twinChk ?? 0)) { m.twinChk = now + 150; const tw = ctx.getObject("creator-twin"); // ДВОЙНИК (creator 2026-12-05): his own machine hands the mirror twin the gun he really holds
@@ -2084,9 +2110,9 @@ export function update(ctx, dt) {
       if (key !== m.spBase) { m.spBase = key; ctx.self.anim.spBase = { clip: SP[key], loop: key === "pJump" || key === "jump" ? "once" : "loop", weight: 1, blendIn: 0.2, clampWhenFinished: key === "jump" || key === "pJump", ...(key === "pRun" && sp < 3.2 ? { speed: 0.6 } : {}) }; } } // the pack has no forward crawl: the authored crawl carries it
     const gripKey = s.weapon + "|" + (m.swapAt ?? 0) + "|" + (m.tpWeapon ?? "") + (isCZ(ctx) ? "|cz5" : "") + (cr ? "|cr" : "") + "|rt7"; if (tg && !pr && (tg.attachment?.bone !== "RightHand" || m.gripKey !== gripKey)) { m.gripKey = gripKey; /* creator 2026-12-01 «ствол М4 задран» after УБРАТЬ/достать: the grip is written again after every holster, draw, swap or re-dress, not only when the bone changed */ { const G = !PISTOLS.has(s.weapon) ? longInHand(s.weapon) : handGrip(s.weapon); /* creator 2026-12-05 «на руках, не в руках», then «левая в лицо лезет»: in the palm the pack clip swung the barrel sideways and the left hand up to the face; the chest bone holds it straight ahead, level, and both hands reach it */ tg.attachment = G.attachment; tg.feetPosition = G.feetPosition; tg.rotation = G.rotation; } } // creator 2026-11-30 «оружие криво»: leaving the bunker put the rifle back on the chest bone after the pack stance had taken it; it rides the right hand while the pack plays
     { const B0 = ctx.self.bones; if (B0 && ((B0.RightHand?.reach && !m.lhKey) || (B0.LeftHand?.reach && !m.lhKey))) { const B = { ...B0 }; delete B.RightHand; if (!m.lhKey) delete B.LeftHand; ctx.self.bones = B; } } // the old hand-to-gun reach fought the pack's own arms
-    { const B0 = ctx.self.bones; if (B0 && YAW_BONES.some((k) => B0[k]?.yaw)) { const B = { ...B0 }; for (const k of YAW_BONES) if (B[k]?.yaw) { const { yaw, ...rest } = B[k]; B[k] = rest; } ctx.self.bones = B; } } // creator 2026-11-30 «все боком, кроме лёжа»: the pack clips carry their own stance; the old per-weapon hip/chest yaw (hold.js STANCE, mixamorig: on the spetsnaz) tipped him sideways on top of them
-    { const twist = isCZ(ctx) && !pr && !PISTOLS.has(s.weapon) && base !== "idle" && base !== "crouch" && base !== "jump" ? CZ_WALK_TWIST : 0; /* creator 2026-12-05 «передвигается он тоже криво»: standing, the whole body turns (SP_FACE); on the move the legs keep the walk and the shoulders turn the barrel ahead */ const B0 = ctx.self.bones ?? {}; if ((B0.Spine?.yaw ?? 0) !== twist) ctx.self.bones = { ...B0, Spine: { ...(B0.Spine || {}), yaw: twist } }; } // creator 2026-12-05 «что ты с персонажем и положением оружия сделала»: on the raid fighter the pack's aiming idle points the rifle ~65° off his left, so from behind it lay across the shoulders; the chest turns that much right standing still, barrel to the crosshair, legs stay
-    { const up = !pr && !PISTOLS.has(s.weapon) && !s.holstered ? R_ARM_UP : 0; /* creator 2026-12-05 «правую руку выше на немного» */ const B0 = ctx.self.bones ?? {}; const yw = up ? R_ARM_YAW : 0; if ((B0.RightArm?.pitch ?? 0) !== up || (B0.RightArm?.yaw ?? 0) !== yw) ctx.self.bones = { ...B0, RightArm: { ...(B0.RightArm || {}), pitch: up, yaw: yw } }; }
+    if (!s.poseMode) { const B0 = ctx.self.bones; if (B0 && YAW_BONES.some((k) => B0[k]?.yaw)) { const B = { ...B0 }; for (const k of YAW_BONES) if (B[k]?.yaw) { const { yaw, ...rest } = B[k]; B[k] = rest; } ctx.self.bones = B; } } // creator 2026-11-30 «все боком, кроме лёжа»: the pack clips carry their own stance; the old per-weapon hip/chest yaw (hold.js STANCE, mixamorig: on the spetsnaz) tipped him sideways on top of them
+    if (!s.poseMode) { const twist = isCZ(ctx) && !pr && !PISTOLS.has(s.weapon) && base !== "idle" && base !== "crouch" && base !== "jump" ? CZ_WALK_TWIST : 0; /* creator 2026-12-05 «передвигается он тоже криво»: standing, the whole body turns (SP_FACE); on the move the legs keep the walk and the shoulders turn the barrel ahead */ const B0 = ctx.self.bones ?? {}; if ((B0.Spine?.yaw ?? 0) !== twist) ctx.self.bones = { ...B0, Spine: { ...(B0.Spine || {}), yaw: twist } }; } // creator 2026-12-05 «что ты с персонажем и положением оружия сделала»: on the raid fighter the pack's aiming idle points the rifle ~65° off his left, so from behind it lay across the shoulders; the chest turns that much right standing still, barrel to the crosshair, legs stay
+    if (!s.poseMode) { const up = !pr && !PISTOLS.has(s.weapon) && !s.holstered ? R_ARM_UP : 0; /* creator 2026-12-05 «правую руку выше на немного» */ const B0 = ctx.self.bones ?? {}; const yw = up ? R_ARM_YAW : 0; if ((B0.RightArm?.pitch ?? 0) !== up || (B0.RightArm?.yaw ?? 0) !== yw) ctx.self.bones = { ...B0, RightArm: { ...(B0.RightArm || {}), pitch: up, yaw: yw } }; }
     if (pr && (s.hp ?? 100) < (m.spHp ?? s.hp ?? 100) && now >= (m.spTransUntil ?? 0)) { ctx.self.anim.spHit = { clip: SP.proneHit, loop: "once", weight: 5, blendIn: 0.05 }; m.spHitUntil = now + 600; }
     m.spHp = s.hp; if (m.spHitUntil && now >= m.spHitUntil) { m.spHitUntil = null; ctx.self.anim.spHit = null; }
     if (s.reloading && now >= (m.reloadUntil ?? 0)) { const need = stats(s).mag - s.mag, take = Math.min(need, s.reserve); s.mag += take; s.reserve -= take; s.reloading = false; }
