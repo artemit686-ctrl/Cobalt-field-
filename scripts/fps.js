@@ -225,7 +225,7 @@ function sitBench(ctx, id, now) {
   if (mid && !s.benchModel) { s.benchModel = mdl; ctx.self.model = { id: mid, offset: SIT_OFFSET }; } // the body drawn down onto the slats
   s.benchFrom = { x, y: bp.y + 0.02, z: bp.z - 0.62 };
   ctx.self.velocity = { x: 0, y: 0, z: 0 };
-  ctx.self.yaw = 0; // the sitter faces -z, away from the bench's back
+  ctx.self.yaw = 180; // the sitter faces -z, away from the bench's back (yaw 0 faced +z, into the backrest: creator «сижу задом наперёд»)
   s.emote = { k: "bench", until: 0 }; s.emoteMenu = false; s.turnTo = "none";
   ctx.self.anim.emote = { clip: "cdn/clip-sit-loop.glb", loop: "loop", weight: 6, blendIn: 0.35 };
   ctx.emit("playSound", { clip: "cdn/moodboard-realistic-gritty/sfx-wooden-bench-creak-sit-down.mp3", position: bp, volume: 0.6 });
