@@ -1255,11 +1255,13 @@ function adminInput0(ctx, d, input) {
     if (P === "on" || P === "off") { s.poseMode = P === "on"; if (s.poseMode) { s.adminOpen = false; s.poseBone ??= "RightArm"; s.poseAxis ??= "pitch"; s.poseStep ??= 5; } else s.poseCam = null; return; }
     if (P.bone) { s.poseBone = String(P.bone); return; } if (P.axis) { s.poseAxis = String(P.axis); return; } if (P.step) { s.poseStep = Number(P.step) || 5; return; }
     if (P.cam !== undefined) { s.poseCam = P.cam || null; return; }
+    if (P.list !== undefined) { s.poseList = !!P.list; return; }
+    if (P.clip !== undefined) { const sets = { ...(s.poseSets ?? {}) }; sets[s.poseClip || "_"] = s.pose ?? {}; const c = P.clip || null; s.poseClip = c; s.pose = sets[c || "_"] ?? {}; s.poseSets = sets; s.poseList = false; return; } // each clip keeps its own tweak
     if (P.nudge) { const b = s.poseBone ?? "RightArm", a = s.poseAxis ?? "pitch", cur = { ...(s.pose ?? {}) }, row = { ...(cur[b] ?? {}) }; row[a] = Math.max(-180, Math.min(180, Math.round(((row[a] ?? 0) + Number(P.nudge)) * 10) / 10)); cur[b] = row; s.pose = cur; return; }
     if (P.reset === "bone") { const cur = { ...(s.pose ?? {}) }; delete cur[s.poseBone]; s.pose = cur; return; }
     if (P.reset === "all") { s.pose = {}; return; }
     if (P.send) { const now = Date.now(); if (now - (s.poseSentAt ?? 0) < 4000) return; s.poseSentAt = now; const clip = ctx.self.anim?.spBase?.clip ?? ctx.self.anim?.base?.clip ?? "";
-      const rec = { at: new Date(now).toISOString(), place: String(ctx.place.id), weapon: s.weapon ?? null, crouch: !!s.crouch, prone: !!s.prone, clip, base: { R_ARM_UP, R_ARM_YAW }, pose: s.pose ?? {}, note: String(P.note ?? "").slice(0, 200) };
+      const rec = { at: new Date(now).toISOString(), place: String(ctx.place.id), weapon: s.weapon ?? null, crouch: !!s.crouch, prone: !!s.prone, clip: s.poseClip || clip, perClip: s.poseSets ?? {}, base: { R_ARM_UP, R_ARM_YAW }, pose: s.pose ?? {}, note: String(P.note ?? "").slice(0, 200) };
       try { ctx.files.write("art/poses/pose-" + now + ".json", JSON.stringify(rec, null, 1)); } catch (e) {}
       ctx.notifyDm?.("ПОЗА от создателя: " + JSON.stringify(rec), { wake: true }); s.poseMsg = { t: "отправлено саве", at: now }; return; }
     return; }
@@ -2033,10 +2035,13 @@ function poseQrot(q, v) { const r = poseQmul(poseQmul(q, { x: v.x, y: v.y, z: v.
 function poseEuler(p, y, r) { const h = Math.PI / 360, X = { x: Math.sin(p * h), y: 0, z: 0, w: Math.cos(p * h) }, Y = { x: 0, y: Math.sin(y * h), z: 0, w: Math.cos(y * h) }, Z = { x: 0, y: 0, z: Math.sin(r * h), w: Math.cos(r * h) }; return poseQmul(poseQmul(Y, X), Z); }
 function poseOverlay(ctx) {
   const s = ctx.self.state, m = ctx.self.session;
-  if (!s.poseMode) { if (m.poseOn) { m.poseOn = false; m.poseKey = null; m.poseGunKey = null; m.gripKey = null; m.poseCam = null; ctx.view.camera = null; m.holdPosed = null; m.lookShown = null; } return; }
+  if (!s.poseMode) { if (m.poseOn) { m.poseOn = false; if (m.poseClipOn) { m.poseClipOn = false; ctx.self.anim.pose = null; m.spBase = null; } m.poseKey = null; m.poseGunKey = null; m.gripKey = null; m.poseCam = null; ctx.view.camera = null; m.holdPosed = null; m.lookShown = null; } return; }
   m.poseOn = true;
   const cam = s.poseCam && POSE_CAM[s.poseCam] ? s.poseCam : null;
   if (cam !== m.poseCam) { m.poseCam = cam; ctx.view.camera = cam ? { parent: ctx.self.id, eye: POSE_CAM[cam], aim: { x: 0, y: 1.15, z: 0 }, fov: 50 } : null; }
+  { const A = ctx.self.anim, want = s.poseClip || null; // the picked clip plays alone on its own channel; the others rest at weight 0 until the mode ends
+    if (want) { if (A.pose?.clip !== want) A.pose = { clip: want, loop: "loop", weight: 1, blendIn: 0.15 }; for (const k of Object.keys(A ?? {})) if (k !== "pose" && A[k] && (A[k].weight ?? 1) > 0) A[k] = { ...A[k], weight: 0 }; m.poseClipOn = true; }
+    else if (m.poseClipOn) { m.poseClipOn = false; A.pose = null; m.spBase = null; m.holdPosed = null; } }
   const P = s.pose ?? {}, B0 = ctx.self.bones ?? {};
   { const g = P.Gun ?? {}, tg = ctx.getObject(ctx.self.id + "/gun"), key = JSON.stringify(g) + "|" + s.weapon + "|" + m.gripKey; // ОРУЖИЕ: moved along its own axes (x right, y up, -z muzzle) and turned about them
     if (tg && key !== m.poseGunKey) { m.poseGunKey = key; const G = !PISTOLS.has(s.weapon) ? longInHand(s.weapon) : handGrip(s.weapon), Q = G.rotation, d = poseQrot(Q, { x: (g.x ?? 0) / 100, y: (g.y ?? 0) / 100, z: -(g.z ?? 0) / 100 });

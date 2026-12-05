@@ -1,3 +1,4 @@
+import { POSE_CLIPS } from "./lib/data/pose-clips.js";
 import { LANGS, LANG_NAME, trHtml } from "./lib/i18n.js";
 import { PETS, petBuyable, SIZE_MIN, SIZE_MAX } from "./lib/pets.js";
 import { MAPS, MODES } from "./lib/match.js";
@@ -444,10 +445,14 @@ function posePanel(ctx, player) {
   const axes = AX.map(([k, n, u]) => `<button ${act({ axis: k })} style="${B(k === ax)}">${n} ${P[bone]?.[k] ?? 0}${u}</button>`).join("");
   const steps = [1, 5, 15].map((n) => `<button ${act({ step: n })} style="${B(n === step)}">${n}°</button>`).join("");
   const cams = [["", "СЗАДИ"], ["front", "СПЕРЕДИ"], ["right", "СПРАВА"], ["left", "СЛЕВА"], ["top", "СВЕРХУ"]].map(([k, n]) => `<button ${act({ cam: k })} style="${B((s.poseCam ?? "") === k)}">${n}</button>`).join("");
+  const cur = s.poseClip ? (POSE_CLIPS.find((r) => r[1] === s.poseClip)?.[0] ?? "?") : "как в игре";
+  const tuned = new Set(Object.entries(s.poseSets ?? {}).filter(([, v]) => v && Object.keys(v).length).map(([k]) => k));
+  const animRow = `<button ${act({ list: !s.poseList })} style="${B(!!s.poseList)};width:100%;margin-bottom:6px;text-align:left;padding:8px">АНИМАЦИЯ: ${cur} ▾</button>`
+    + (s.poseList ? `<div style="max-height:200px;overflow:auto;border:1px solid #c8b08a33;margin-bottom:6px">${[["как в игре", ""], ...POSE_CLIPS].map(([n, c]) => `<button ${act({ clip: c })} style="${B((s.poseClip ?? "") === c)};display:block;width:100%;text-align:left;font-size:10px;padding:6px">${(tuned.has(c) ? "● " : "") + n}</button>`).join("")}</div>` : "");
   const sent = s.poseMsg && Date.now() - (s.poseMsg.at ?? 0) < 5000 ? `<div style="font-size:11px;color:#7fc97f;margin-top:4px">${s.poseMsg.t}</div>` : "";
   return `<div style="pointer-events:auto;position:absolute;top:56px;left:12px;z-index:61;width:238px;max-height:76vh;overflow:auto;background:#120e0af0;border:1px solid #c8b08a55;color:#f3ead8;padding:8px;font-family:inherit">
 <div style="display:flex;align-items:center;gap:4px;margin-bottom:6px"><div style="flex:1;font-weight:900;letter-spacing:2px;color:#ffd27a;font-size:12px">РЕЖИМ ПОЗЫ</div><button ${act("off")} style="${B(false)};padding:6px 8px">ВЫЙТИ</button></div>
-<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:3px">${bones}</div>
+${animRow}<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:3px">${bones}</div>
 <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:3px;margin-top:6px">${axes}</div>
 <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr 1fr;gap:3px;margin-top:6px"><button ${act({ nudge: -step })} style="${B(false)};font-size:16px;padding:9px 0">−</button>${steps}<button ${act({ nudge: step })} style="${B(false)};font-size:16px;padding:9px 0">+</button></div>
 <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:3px;margin-top:6px">${cams}</div>
