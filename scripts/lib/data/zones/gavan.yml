@@ -3,7 +3,7 @@
 # СОРТИРОВОЧНАЯ (rail yard, goods train), СКЛАДЫ (warehouse with mezzanine), СТРОЙКА (SE shell, tower crane), КПП (south gate).
 name: ТУМАННАЯ ГАВАНЬ
 place: cz-gavan-solo
-sub: порт в тумане · краны · 3 выхода
+sub: порт в тумане, краны. 3 выхода
 open: true
 inserts: [{ x: -130, z: -130 }, { x: -130, z: 100 }, { x: 130, z: 80 }, { x: 0, z: -138 }]
 exits:

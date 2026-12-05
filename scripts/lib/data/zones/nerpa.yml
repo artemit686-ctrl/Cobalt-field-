@@ -3,7 +3,7 @@
 # Posts are checked on the ground a bot spawns at (terrain + 0.3, ±0.5 z): inside the hall (its floor sits 0.28 up) or in yard cover.
 name: ПОСЁЛОК НЕРПА
 place: cz-nerpa-solo
-sub: рыбацкий посёлок · завод · 3 выхода
+sub: посёлок и завод. 3 выхода
 open: true
 inserts: [{ x: -127, z: -104 }, { x: 133, z: -17 }, { x: -125, z: 55 }, { x: -31, z: -125 }]
 exits:

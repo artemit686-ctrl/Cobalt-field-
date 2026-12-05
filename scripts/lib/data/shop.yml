@@ -8,30 +8,30 @@ buySec: 20          # seconds after a round starts that the shop stays open
 pistol: { red: glock, blue: pm }   # what each side starts with
 items:
   # weapons
-  pm:     { name: ПМ,          kind: weapon, price: 0,    icon: "🔫" }
-  glock:  { name: GLOCK 17,    kind: weapon, price: 200,  icon: "🔫" }
-  mp5:    { name: MP5,         kind: weapon, price: 1500, icon: "🔫" }
-  saiga:  { name: САЙГА-12,    kind: weapon, price: 1800, icon: "🔫" }
-  ak74:   { name: АК-74М,      kind: weapon, price: 2700, icon: "🔫" }
-  m4:     { name: M4A4,        kind: weapon, price: 3100, icon: "🔫" }
-  obrez:  { name: ОБРЕЗ,       kind: weapon, price: 1200, icon: "🔫" }   # her pick, 2026-11-29
-  sniper: { name: СНАЙПЕРКА,   kind: weapon, price: 4750, icon: "🔫" }
-  pkm:    { name: ПКМ,         kind: weapon, price: 5200, icon: "🔫" }   # her pick
-  ksvk:   { name: АВП,         kind: weapon, price: 6000, icon: "🔫" }   # her pick
+  pm:     { name: ПМ,          kind: weapon, price: 0,    icon: "" }
+  glock:  { name: GLOCK 17,    kind: weapon, price: 200,  icon: "" }
+  mp5:    { name: MP5,         kind: weapon, price: 1500, icon: "" }
+  saiga:  { name: САЙГА-12,    kind: weapon, price: 1800, icon: "" }
+  ak74:   { name: АК-74М,      kind: weapon, price: 2700, icon: "" }
+  m4:     { name: M4A4,        kind: weapon, price: 3100, icon: "" }
+  obrez:  { name: ОБРЕЗ,       kind: weapon, price: 1200, icon: "" }   # her pick, 2026-11-29
+  sniper: { name: СНАЙПЕРКА,   kind: weapon, price: 4750, icon: "" }
+  pkm:    { name: ПКМ,         kind: weapon, price: 5200, icon: "" }   # her pick
+  ksvk:   { name: АВП,         kind: weapon, price: 6000, icon: "" }   # her pick
   # armor: soaks half of a body hit; the helmet halves a head hit
-  vest:   { name: БРОНЯ,           kind: armor, price: 650,  icon: "🦺" }
-  helmet: { name: БРОНЯ + ШЛЕМ,    kind: armor, price: 1000, icon: "⛑" }
+  vest:   { name: БРОНЯ,           kind: armor, price: 650,  icon: "" }
+  helmet: { name: БРОНЯ + ШЛЕМ,    kind: armor, price: 1000, icon: "" }
   # САПЁРНЫЕ КУСАЧКИ (creator's pick #28): defenders only, the bomb comes apart in half the time; lost on death
-  kit:    { name: САПЁРНЫЕ КУСАЧКИ, kind: gear, price: 400, icon: "✂", side: blue }
+  kit:    { name: САПЁРНЫЕ КУСАЧКИ, kind: gear, price: 400, icon: "", side: blue }
   # ОБВЕСЫ (creator's pick #1): onto the gun in your hands; lost on death (her picks)
   sup:    { name: ГЛУШИТЕЛЬ,  kind: att, price: 350, icon: "🔇" }   # quiet thump, heard 90 m, no echo, 10% less damage
   grip:   { name: РУКОЯТКА,   kind: att, price: 250, icon: "✊" }   # 30% less kick
   dot:    { name: КОЛЛИМАТОР, kind: att, price: 300, icon: "🔴" }   # 40% tighter at the sight
   # grenades: one of each kind, two flashes
-  flash:  { name: СВЕТОШУМОВАЯ, kind: nade, price: 200, max: 2, icon: "💥" }
-  smoke:  { name: ДЫМОВАЯ,      kind: nade, price: 300, max: 1, icon: "💨" }
-  he:     { name: ОСКОЛОЧНАЯ,   kind: nade, price: 300, max: 1, icon: "💣" }
-  molly:  { name: МОЛОТОВ,      kind: nade, price: 400, max: 1, icon: "🔥" }
+  flash:  { name: СВЕТОШУМОВАЯ, kind: nade, price: 200, max: 2, icon: "" }
+  smoke:  { name: ДЫМОВАЯ,      kind: nade, price: 300, max: 1, icon: "" }
+  he:     { name: ОСКОЛОЧНАЯ,   kind: nade, price: 300, max: 1, icon: "" }
+  molly:  { name: МОЛОТОВ,      kind: nade, price: 400, max: 1, icon: "" }
 nades:
   throwSpeed: 17      # m/s along the look, the arc a real overhand toss makes with gravity 24
   fuseMs: { he: 1600, flash: 1500 }

@@ -3,7 +3,7 @@
 # ПРИПЯТЬ (-95,70) with the wheel; МОГИЛЬНИК ТЕХНИКИ (95,70); «ДУГА» (90,-100); РЫЖИЙ ЛЕС (-95,-85); ПРУД-ОХЛАДИТЕЛЬ (10,100).
 name: ЧАЭС
 place: cz-chaes-solo
-sub: станция · Припять · радиация · 3 выхода
+sub: станция, Припять, фон. 3 выхода
 open: true
 mpOnly: true    # creator 2026-12-02: «убирай одиночный режим с карты ЧАЭС, только мультиплеер, который автоматически будет доступен когда станет нужное количество игроков» (2+ live players in the squad or matched)
 noBots: true    # creator 2026-12-02: no raiders on ЧАЭС, the mode is built for live players

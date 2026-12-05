@@ -4,7 +4,7 @@
 # Every post/insert/exit checked by raycast + 0.4 m capsule overlap, 2026-12-01.
 name: СЕВЕР-9
 place: cz-sever-solo
-sub: полярная станция · метель · 3 выхода
+sub: полярка, метель. 3 выхода
 open: true
 inserts: [{ x: -130, z: -128 }, { x: 132, z: -128 }, { x: -133, z: 72 }, { x: 133, z: 80 }]
 exits:

@@ -4,46 +4,46 @@
 main:
   name: КОМПАУНД
   ready: true
-  blurb: пыльная база за бетонной стеной, гроза
+  blurb: пыльная база за бетонкой, гроза
   spawns: { blue: { x: 0, z: 58 }, red: { x: 0, z: -60 } }
   sites: { A: { x: -16, z: 21, r: 4 }, B: { x: 17, z: 20, r: 4 } }
 depo:
   name: ДЕПО
   ready: true
-  blurb: заброшенное железнодорожное депо, снег, серое утро
+  blurb: ж/д депо, снег, серое утро
   spawns: { blue: { x: 0, z: 62 }, red: { x: 0, z: -64 } }
   sites: { A: { x: -22, z: 12, r: 4 }, B: { x: 24, z: 16, r: 4 } }
 village:
   name: ДЕРЕВНЯ
   ready: true
-  blurb: брошенная деревня, осень, закат
+  blurb: пустая деревня, осень, закат
   spawns: { blue: { x: 0, z: 64 }, red: { x: 0, z: -64 } }
   sites: { A: { x: -20, z: 10, r: 4 }, B: { x: 22, z: 14, r: 4 } }
 port:
   name: ПОРТ
   ready: true
-  blurb: контейнерный порт ночью, натриевые фонари, мокрый асфальт
+  blurb: контейнеры ночью, мокрый асфальт, жёлтые фонари
   spawns: { blue: { x: 0, z: 64 }, red: { x: 0, z: -64 } }
   sites: { A: { x: -24, z: 12, r: 4 }, B: { x: 22, z: 16, r: 4 } }
 range:
   name: СТРЕЛЬБИЩЕ
   ready: true
   hidden: true     # not a fighting map: the menu opens it from its own card
-  blurb: ровное поле, боты просто стоят
+  blurb: ровное поле, боты стоят столбами
   spawns: { blue: { x: 0, z: 6 }, red: { x: 0, z: 6 } }
   sites: {}
 mirage:
   name: МИРАЖ
   ready: true
   bombOnly: true   # only the bomb mode plays here
-  blurb: пыльный городок на ближнем востоке, полдень
+  blurb: пыльный восточный городок, полдень
   spawns: { blue: { x: 0, z: 62 }, red: { x: 0, z: -66 } }
   sites: { A: { x: -30, z: 26, r: 5 }, B: { x: 32, z: 22, r: 5 } }
 train:
   name: ПОЕЗД
   ready: true
   line: true       # a line map: the squads sit in rows down the end cars (match.js seat)
-  blurb: бой в вагонах метро на ходу, станции по 5 секунд
+  blurb: бой в вагонах на ходу, стоянки по 5 сек
   spawns: { blue: { x: 0, z: 57 }, red: { x: 0, z: -57 } }
   sites: { A: { x: 0, z: 10.8, r: 3 }, B: { x: 0, z: 32.4, r: 3 } }
 royale:
@@ -52,7 +52,7 @@ royale:
   ready: true
   hidden: true     # CONFLICT ZONE's raid: opened from the CONFLICT ZONE window in the metro, never the board
   raid: true
-  blurb: заброшенный городок за стеной блокады, пасмурный вечер
+  blurb: городок за стеной блокады, хмурый вечер
   spawns: { blue: { x: -130, z: -60 }, red: { x: 0, z: 0 } }
   sites: {}
 
@@ -63,7 +63,7 @@ cz-sever:
   hidden: true
   raid: true
   zone: sever
-  blurb: полярная станция в метели
+  blurb: полярка, метёт
   spawns: { blue: { x: -125, z: -110 }, red: { x: 0, z: 0 } }
 cz-gavan:
   name: ТУМАННАЯ ГАВАНЬ
@@ -71,7 +71,7 @@ cz-gavan:
   hidden: true
   raid: true
   zone: gavan
-  blurb: ночной порт в тумане
+  blurb: ночной порт, туман
   spawns: { blue: { x: -125, z: -110 }, red: { x: 0, z: 0 } }
 cz-nerpa:
   name: ПОСЁЛОК НЕРПА
@@ -79,7 +79,7 @@ cz-nerpa:
   hidden: true
   raid: true
   zone: nerpa
-  blurb: рыбацкий посёлок на берегу
+  blurb: рыбацкий посёлок у воды
   spawns: { blue: { x: -125, z: -110 }, red: { x: 0, z: 0 } }
 cz-chaes:
   name: ЧАЭС
@@ -87,11 +87,11 @@ cz-chaes:
   hidden: true
   raid: true
   zone: chaes
-  blurb: станция и Припять, пятна радиации
+  blurb: станция, Припять, фонит пятнами
   spawns: { blue: { x: -125, z: -110 }, red: { x: 0, z: 0 } }
 # МИНИ-РЕЖИМЫ (creator 2026-12-02): arenas only the creator opens; hidden from trains and menus
-ev-roulette: { name: РУЛЕТКА, ready: true, hidden: true, mini: true, blurb: компаунд для рулетки, spawns: { blue: { x: 0, z: 58 }, red: { x: 0, z: -60 } }, sites: { A: { x: -16, z: 21, r: 4 }, B: { x: 17, z: 20, r: 4 } } }
-ev-pistol:   { name: ПИСТОЛЕТЫ, ready: true, hidden: true, mini: true, blurb: депо для пистолетов, spawns: { blue: { x: 0, z: 62 }, red: { x: 0, z: -64 } }, sites: { A: { x: -22, z: 12, r: 4 }, B: { x: 24, z: 16, r: 4 } } }
-ev-onehp:    { name: ОДИН ВЫСТРЕЛ, ready: true, hidden: true, mini: true, blurb: мираж для одного выстрела, spawns: { blue: { x: 0, z: 62 }, red: { x: 0, z: -66 } }, sites: { A: { x: -30, z: 26, r: 5 }, B: { x: 32, z: 22, r: 5 } } }
-ev-grenade:  { name: ГРАНАТЫ, ready: true, hidden: true, mini: true, blurb: деревня для гранат, spawns: { blue: { x: 0, z: 64 }, red: { x: 0, z: -64 } }, sites: { A: { x: -20, z: 10, r: 4 }, B: { x: 22, z: 14, r: 4 } } }
-ev-koth:     { name: ЦАРЬ ГОРЫ, ready: true, hidden: true, mini: true, blurb: порт для царя горы, spawns: { blue: { x: 0, z: 64 }, red: { x: 0, z: -64 } }, sites: { A: { x: -24, z: 12, r: 4 }, B: { x: 22, z: 16, r: 4 } } }
+ev-roulette: { name: РУЛЕТКА, ready: true, hidden: true, mini: true, blurb: компаунд, spawns: { blue: { x: 0, z: 58 }, red: { x: 0, z: -60 } }, sites: { A: { x: -16, z: 21, r: 4 }, B: { x: 17, z: 20, r: 4 } } }
+ev-pistol:   { name: ПИСТОЛЕТЫ, ready: true, hidden: true, mini: true, blurb: депо, spawns: { blue: { x: 0, z: 62 }, red: { x: 0, z: -64 } }, sites: { A: { x: -22, z: 12, r: 4 }, B: { x: 24, z: 16, r: 4 } } }
+ev-onehp:    { name: ОДИН ВЫСТРЕЛ, ready: true, hidden: true, mini: true, blurb: мираж, spawns: { blue: { x: 0, z: 62 }, red: { x: 0, z: -66 } }, sites: { A: { x: -30, z: 26, r: 5 }, B: { x: 32, z: 22, r: 5 } } }
+ev-grenade:  { name: ГРАНАТЫ, ready: true, hidden: true, mini: true, blurb: деревня, spawns: { blue: { x: 0, z: 64 }, red: { x: 0, z: -64 } }, sites: { A: { x: -20, z: 10, r: 4 }, B: { x: 22, z: 14, r: 4 } } }
+ev-koth:     { name: ЦАРЬ ГОРЫ, ready: true, hidden: true, mini: true, blurb: порт, spawns: { blue: { x: 0, z: 64 }, red: { x: 0, z: -64 } }, sites: { A: { x: -24, z: 12, r: 4 }, B: { x: 22, z: 16, r: 4 } } }
