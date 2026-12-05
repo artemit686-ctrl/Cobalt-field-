@@ -3,7 +3,9 @@
 // БЛОЧНЫЙ СПЕЦНАЗ (creator 2026-12-05 «модель неплохая, заменяй его вместо спецназа»): the R6 blocky spetsnaz, art/roblox-spetsnaz/build.py
 export const SPETSNAZ = { id: "/cdn/value.1a64f1d093c32aacd90556f6d29a17d0e92992559965b460fb92e3647c8d37fe.glb", forward: "+z" };
 export const SPETSNAZ_OLD = "cdn/model-humanoid-spetsnaz-soldier-gas-mask-helmet-tactical-vest.glb";
-export const HEAVY = "/cdn/model-humanoid-heavy-ct-agent-green-armor-zxiesuwz.glb";
+// БЛОЧНЫЙ ШТУРМОВИК (creator 2026-12-05 «делай, только в стиле роблокс пальцев нет»): art/roblox-storm/build.py
+export const HEAVY = { id: "/cdn/value.76a2e8ae84911f8d356868c745ef7d817cd684cb9ae5c60f6ac9c55309b49044.glb", forward: "+z" };
+export const HEAVY_OLD = "/cdn/model-humanoid-heavy-ct-agent-green-armor-zxiesuwz.glb";
 const KEEP = new Set(["lobby", "royale-hub", "royale-solo", "cz-sever-solo", "cz-gavan-solo", "cz-nerpa-solo", "cz-chaes-solo"]);
 // ВСЕМ СПЕЦНАЗ (creator 2026-12-02: «поставь всем модельки спецназовцев, только в меня будет модель штурмовика»): bots and players everywhere wear the spetsnaz; the heavy stormtrooper is the creator's alone
 export const bodyFor = (ctx) => SPETSNAZ;
