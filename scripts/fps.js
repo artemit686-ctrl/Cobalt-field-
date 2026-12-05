@@ -424,7 +424,7 @@ function callMortar(ctx, s, m, at) {
 }
 // МЕЧ РАЗРАБОТЧИКА (creator 2026-12-02 «замени только мне вместо ножа на этот меч»): in the metro tenebris_1 holds the Грозовой вершитель in the right hand instead of the knife; a harmless shove as the knife, nobody else
 const isDevP = (ctx) => ctx.self.userId === "pa_9de45b835f50d39793df38dc9b01b2e4" && !ctx.self.tags?.includes?.("helper");
-const HAND_BLADE = { at: { x: -0.04, y: 0.11, z: 0.02 }, rot: { pitch: 90, yaw: 0, roll: 0 } }; // creator 2026-12-02 «переверни меч в руке»: pitch -90 → 90, the edge up out of the fist (metro and raid alike)
+const HAND_BLADE = { at: { x: -0.03, y: 0.05, z: 0.01 }, rot: { pitch: -115, yaw: 0, roll: 0 } }; /* 2026-12-05 «в руке тоже поправь»: seated in the fist, blade up and forward (tuned live on his body) */ // creator 2026-12-02 «переверни меч в руке»: pitch -90 → 90, the edge up out of the fist (metro and raid alike)
 const DEV_BELT = { at: { x: 0.2, y: 0.12, z: 0.02 }, rot: { pitch: -141, yaw: 0, roll: -6 } }; /* 2026-12-05: same hang as the bunker */ // creator 2026-12-02: left hip // her pick: the bunker's BELT turned 180° so the blade hangs down the thigh, grip up at the hip
 function lobbySword(ctx, m, s) {
   const want = isDevP(ctx) && inLobby(ctx) && !s.knifeOff && !s.emote && !s.tir && !s.dead, now = ctx.now();
