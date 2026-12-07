@@ -31,7 +31,7 @@ const PAD = {
   sword: { label: "МЕЧ", x: 33, y: 76, d: 52, txt: true, blade: true }, // МЕЧ (creator 2026-12-01): its own button, in a raid while a blade is equipped
   holster: { label: "УБРАТЬ", x: 33, y: 89, d: 52, txt: true }, // УБРАТЬ ОРУЖИЕ (creator 2026-11-30): the gun onto the back, again to draw it
   prone: { label: "ЛЁЖА", x: 44, y: 76, d: 52, txt: true }, // ЛЁЖА (creator 2026-11-30, PUBG reference): tap lies down, tap again stands
-  inspect: { icon: "/cdn/value.7fa15b7d6bc2cbe539c03691309817e6da17a8d40907b3dee9450e411c8ecb28.png", label: "ОСМОТР", x: 44, y: 89, d: 52 },
+  // ОСМОТР button removed (creator 2026-12-07 «убери кнопку осмотра»); F still inspects on a keyboard
   shop: { icon: "/cdn/value.7f75326d662d21dcaf50d20e730eadad5272f966bf0b7fa2e2efcf4ca58c0eaf.png", label: "ЗАКУП", x: 91, y: 38, d: 54, bomb: true },
 };
 let grab = null; // { k, x, y } while a finger drags a button in the editor
