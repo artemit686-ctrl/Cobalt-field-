@@ -2073,6 +2073,7 @@ function bakeZero(v) { return BAKE_AX.every((a) => !v[a]); }
 function bakedOverlay(ctx, dt = 1 / 30) { // the creator's sent poses (data/baked-poses.js) over the stance clip in normal play
   const s = ctx.self.state, m = (ctx.self.session.fps ??= {}); // the stance's own notes (holdPosed, spBase, gripKey) live in session.fps
   if (s.poseMode) { m.bk = null; m.bakedGun = null; return; } // the pose editor owns the bones while it is open
+  if (isHub(ctx)) { m.bk = null; m.bakedGun = null; return; } // creator 2026-12-07 «руки пофиксь в главном меню»: the bunker holds its own chest grip; easing out of a raid pose here stole the rifle into the right hand while both hands reached for it, so it sank to the hip
   const P = bakedPoseOf(s, m), bk = (m.bk ??= { bones: {}, gun: bakeWant(null), weapon: s.weapon });
   const k = 1 - Math.exp(-BAKE_RATE * Math.min(0.1, dt));
   if (bk.weapon !== s.weapon) { bk.weapon = s.weapon; bk.gun = bakeWant(null); m.bakedGun = null; } // another gun in the hand starts from its own grip
@@ -2273,7 +2274,7 @@ function updateCore(ctx, dt) {
     if (ctx.self.ragdoll) { ctx.self.ragdoll = null; m.hubArmed = false; } // back from a lost raid: on his feet, not lying on the mark
     // СТОЙКА В БУНКЕРЕ (creator 2026-11-30: «нормальную стойку, оружие в руках, как на скриншотах»): the rifle at low ready across his chest
     const tg = ctx.getObject(ctx.self.id + "/gun");
-    if (tg && (!m.hubArmed || !tg.attachment || m.hubGunV !== 12)) { m.hubGunV = 12; m.gunHold = null; m.hubArmed = true; /* a session armed before the chest-bone hold re-arms once */ const w = s.mr?.kit?.gun && !["pm", "glock"].includes(s.mr.kit.gun) ? s.mr.kit.gun : "m4";
+    if (tg && (!m.hubArmed || tg.attachment?.bone !== HUB_GUN.attachment.bone || m.hubGunV !== 12)) { m.hubGunV = 12; m.gunHold = null; m.hubArmed = true; /* a session armed before the chest-bone hold re-arms once */ const w = s.mr?.kit?.gun && !["pm", "glock"].includes(s.mr.kit.gun) ? s.mr.kit.gun : "m4";
       showWeapon(ctx, ctx.self.id, w, null); tg.attachment = HUB_GUN.attachment; tg.feetPosition = HUB_GUN.feetPosition; tg.rotation = HUB_GUN.rotation; tg.visible = true; /* creator 2026-12-01 «положение оружия в бункере не исправлено»: the rifle rides the chest at low ready and both hands reach it */ // creator 2026-12-01: the pack's calm stand in the bunker, the rifle in his right hand as in the raid
       { const hh = handsFor(w); ctx.self.bones = { RightHand: handReach(ctx.self.id, "R", hh.R), LeftHand: handReach(ctx.self.id, "L", hh.L, hh.LP) }; } ctx.self.anim.emote = null; m.tpWeapon = null; } // creator 2026-12-01 «поправь положение оружия под эту стойку»: the left hand reaches the handguard
     { const n = Math.max(1, Math.min(4, s.hubN ?? 1)); if (m.hubCamN !== n || !ctx.view.camera) { m.hubCamN = n; // creator 2026-12-01 «убери возможность прокрута камеры в главном меню»: the bunker shot is pinned, no swipe turns it (same framing as camera.js, squad pull-back by size)
