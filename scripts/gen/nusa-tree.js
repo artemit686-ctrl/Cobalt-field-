@@ -53,7 +53,7 @@ export function geometry(ctx) {
   }
   const cn = (p) => unit([(p[0] - c[0]) / r[0], (p[1] - c[1]) / r[1] + 0.35, (p[2] - c[2]) / r[2]]);
   const card = (p, up, face, w, h) => {
-    const m = cn(p), x = unit(cross(up, face)), e = (face[0] * m[0] + face[1] * m[1] + face[2] * m[2] < 0 ? -w : w) / 2, a = add(p, x, -e), b = add(p, x, e), P = [a, b, add(b, up, h), add(a, up, h)];
+    const m = cn(p), x = unit(cross(up, face)), g = cross(x, up), e = (g[0] * m[0] + g[1] * m[1] + g[2] * m[2] < 0 ? -w : w) / 2, a = add(p, x, -e), b = add(p, x, e), P = [a, b, add(b, up, h), add(a, up, h)];
     quad(P, P.map(cn), [[0, 0], [1, 0], [1, 1], [0, 1]]);
   };
   const hue = sp.hue + R() * 16 - 8, tint = (dl) => ctx.color(`oklch(${0.97 + dl} 0.02 ${hue})`);
