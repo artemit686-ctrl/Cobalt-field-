@@ -17,7 +17,7 @@ function wheel(ctx, cx, cy, cz, R, n) { // a sheave in the XY plane: rim ring an
   for (let k = 0; k < n; k++) { const a0 = k / n * 6.283, a1 = (k + 1) / n * 6.283; beam(ctx, [cx + Math.cos(a0) * R, cy + Math.sin(a0) * R, cz], [cx + Math.cos(a1) * R, cy + Math.sin(a1) * R, cz], 0.09); }
   for (let k = 0; k < 6; k++) { const a = k / 6 * 6.283; beam(ctx, [cx, cy, cz], [cx + Math.cos(a) * R, cy + Math.sin(a) * R, cz], 0.04); }
 }
-export function cage(ctx, lod, ox = 0, oz = 0) {
+export function cage(ctx, lod, ox = 0, oz = 0, rope = 1.5) {
   const w = 1.3, H = 3.2; ctx.albedo(RUST); ctx.color(STEEL);
   box(ctx, ox - w, 0, oz - w, ox + w, 0.12, oz + w); box(ctx, ox - w, H, oz - w, ox + w, H + 0.15, oz + w); // deck, roof
   for (const [x, z] of [[-w, -w], [w, -w], [w, w], [-w, w]]) box(ctx, ox + x - 0.06, 0, oz + z - 0.06, ox + x + 0.06, H, oz + z + 0.06);
@@ -25,13 +25,13 @@ export function cage(ctx, lod, ox = 0, oz = 0) {
   for (let i = 1; i < bars; i++) { const f = -w + 2 * w * i / bars; box(ctx, ox + f - 0.015, 0, oz - w - 0.015, ox + f + 0.015, H, oz - w + 0.015); box(ctx, ox + f - 0.015, 0, oz + w - 0.015, ox + f + 0.015, H, oz + w + 0.015); box(ctx, ox - w - 0.015, 0, oz + f - 0.015, ox - w + 0.015, H, oz + f + 0.015); }
   for (const y of [1.1, 2.2]) { box(ctx, ox - w, y, oz - w - 0.03, ox + w, y + 0.05, oz - w + 0.03); box(ctx, ox - w, y, oz + w - 0.03, ox + w, y + 0.05, oz + w + 0.03); box(ctx, ox - w - 0.03, y, oz - w, ox - w + 0.03, y + 0.05, oz + w); }
   ctx.emissive("oklch(0.85 0.12 75)"); ctx.color("#fff1cc"); box(ctx, ox - 0.15, H - 0.12, oz - 0.15, ox + 0.15, H, oz + 0.15); ctx.emissive(null);
-  ctx.color("oklch(0.15 0.005 250)"); box(ctx, ox - 0.03, H + 0.15, oz - 0.03, ox + 0.03, H + 60, oz + 0.03); // the hoist rope into the dark
+  ctx.color("oklch(0.15 0.005 250)"); box(ctx, ox - 0.03, H + 0.15, oz - 0.03, ox + 0.03, H + 0.15 + rope, oz + 0.03); // the hoist rope up to its sheave
 }
 function head(ctx, lod) {
   const fine = lod <= 1, mid = lod <= 2;
   // the concrete collar round the shaft
   ctx.albedo(CONC); ctx.color("oklch(0.6 0.01 80)"); box(ctx, -3.6, -0.6, -3.6, 3.6, 0.35, 3.6);
-  cage(ctx, lod);
+  cage(ctx, lod, 0, 0, 16 + 2.1 - 1.7 - 3.35);
   // the headframe: four legs tapering to a sheave deck at 16 m, braces in X every 4 m
   ctx.albedo(RUST); ctx.color(STEEL);
   const B = 3.2, T = 1.5, Y = 16, leg = (sx, sz, y) => [sx * (B + (T - B) * y / Y), y, sz * (B + (T - B) * y / Y)];
@@ -60,11 +60,24 @@ function head(ctx, lod) {
   if (fine) { ctx.albedo(null); ctx.color("oklch(0.78 0.15 90)"); box(ctx, 1.45, 0.35, -1.5, 1.5, 0.55, 1.5); ctx.color(DARK); for (let z = -1.4; z < 1.5; z += 0.4) box(ctx, 1.44, 0.35, z, 1.51, 0.55, z + 0.2); }
   ctx.albedo(null);
 }
-export function geometry(ctx) { const P = ctx.params ?? {}, lod = ctx.lod ?? 1; if (P.kind === "cage") { cage(ctx, lod); ctx.albedo(null); return; } head(ctx, lod); }
+function cart(ctx, lod) { // a rusted ore tub on its bogie, rails at ±0.76
+  ctx.albedo(RUST); ctx.color("oklch(0.42 0.05 45)");
+  const q = (a, b, c, d) => ctx.quad(...a, ...b, ...c, ...d), x0 = -0.75, x1 = 0.75, z0 = -1, z1 = 1, y0 = 0.55, y1 = 1.45, f = 0.12; // flared walls
+  q([x0, y0, z0], [x1, y0, z0], [x1 + f, y1, z0 - f], [x0 - f, y1, z0 - f]); q([x1, y0, z1], [x0, y0, z1], [x0 - f, y1, z1 + f], [x1 + f, y1, z1 + f]);
+  q([x0, y0, z1], [x0, y0, z0], [x0 - f, y1, z0 - f], [x0 - f, y1, z1 + f]); q([x1, y0, z0], [x1, y0, z1], [x1 + f, y1, z1 + f], [x1 + f, y1, z0 - f]);
+  box(ctx, x0, 0.45, z0, x1, 0.55, z1);
+  if (lod <= 2) { ctx.color("oklch(0.3 0.03 45)"); for (const z of [-1.03, 1.03]) box(ctx, x0 - 0.14, 1.38, z - 0.04, x1 + 0.14, 1.5, z + 0.04); box(ctx, -0.12, 0.4, 1.0, 0.12, 0.6, 1.35); }
+  ctx.albedo(null); ctx.color("oklch(0.18 0.01 250)"); const n = lod <= 2 ? 10 : 5;
+  for (const x of [-0.76, 0.76]) for (const z of [-0.6, 0.6]) for (let k = 0; k < n; k++) { const a0 = k / n * 6.283, a1 = (k + 1) / n * 6.283, r = 0.2;
+    q([x - 0.05, 0.52 + Math.sin(a0) * r, z + Math.cos(a0) * r], [x - 0.05, 0.52 + Math.sin(a1) * r, z + Math.cos(a1) * r], [x + 0.05, 0.52 + Math.sin(a1) * r, z + Math.cos(a1) * r], [x + 0.05, 0.52 + Math.sin(a0) * r, z + Math.cos(a0) * r]); }
+  if (lod <= 2) { ctx.color("oklch(0.3 0.01 60)"); for (let i = 0; i < 6; i++) box(ctx, -0.6 + (i % 3) * 0.4, 1.3, -0.8 + Math.floor(i / 3) * 0.9, -0.3 + (i % 3) * 0.4, 1.55, -0.2 + Math.floor(i / 3) * 0.9); }
+}
+export function geometry(ctx) { const P = ctx.params ?? {}, lod = ctx.lod ?? 1; if (P.kind === "cage") { cage(ctx, lod); ctx.albedo(null); return; } if (P.kind === "cart") { cart(ctx, lod); ctx.albedo(null); return; } head(ctx, lod); }
 export function collider(ctx) {
   const P = ctx.params ?? {}, b = (x0, y0, z0, x1, y1, z1) => ({ kind: "box", width: x1 - x0, height: y1 - y0, depth: z1 - z0, center: [(x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2] });
   const cg = [b(-1.4, 0, -1.4, 1.4, 0.12, 1.4), b(-1.4, 0, -1.4, 1.4, 3.3, -1.25), b(-1.4, 0, 1.25, 1.4, 3.3, 1.4), b(-1.4, 0, -1.4, -1.25, 3.3, 1.4), b(-1.4, 3.2, -1.4, 1.4, 3.35, 1.4)];
   if (P.kind === "cage") return cg;
+  if (P.kind === "cart") return [b(-0.9, 0.3, -1.1, 0.9, 1.5, 1.1)];
   return [b(-3.6, -0.6, -3.6, 3.6, 0.35, 3.6), ...cg.map((c) => ({ ...c, center: [c.center[0], c.center[1] + 0.35, c.center[2]] })),
     ...[[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([sx, sz]) => b(sx * 3.2 - 0.25, 0, sz * 3.2 - 0.25, sx * 3.2 + 0.25, 4, sz * 3.2 + 0.25)),
     b(-19.5, -0.4, -3.6, -10.5, 0.3, 3.6), b(-19, 0.3, -3, -11, 5, -2.85), b(-19, 0.3, 2.85, -11, 5, 3), b(-19, 0.3, -3, -18.85, 5, 3), b(-11.15, 0.3, -3, -11, 5, -0.9), b(-11.15, 0.3, 0.9, -11, 5, 3), b(-19.4, 5, -3.4, -10.6, 6.2, 3.4)];
