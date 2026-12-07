@@ -70,7 +70,7 @@ function strikeP(ctx, p, dmg, from, kind, pow = 5) {
   ctx.emit("screenShake", { intensity: Math.min(1, pow * 0.1), duration: 0.3 }, { audience: { player: p.id } });
 }
 const inBld = (x, z, pad) => Math.abs(x - BLD.x) < BLD.w / 2 + pad && Math.abs(z - BLD.z) < BLD.d / 2 + pad;
-const inCav = (x, z) => Math.abs(x - CAV.x) < CAV.w / 2 - 5 && Math.abs(z - CAV.z) < CAV.d / 2 - 5;
+const inCav = (x, z) => Math.hypot(x - CAV.x, z - CAV.z) < (CAV.island ?? 60) - 5; // v2: the island over the pit is its whole ground
 function stepTo(o, nx, nz) { // walls of the cavern and the lab stop it; it slides along them
   const f = o.feetPosition; let x = nx, z = nz;
   if (!inCav(x, z) || inBld(x, z, 3)) { if (inCav(x, f.z) && !inBld(x, f.z, 3)) z = f.z; else if (inCav(f.x, z) && !inBld(f.x, z, 3)) x = f.x; else return false; }

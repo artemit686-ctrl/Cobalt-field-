@@ -5,10 +5,11 @@ floorY: -200            # the underground floor, metres
 head: { x: -390, z: -10 }   # МИНЕ-HEAD on the surface pad (terrain-nusa PADS)
 tunnel: { w: 5, h: 4.4 }    # bore width / crown height
 # the rail line, corner to corner (x, z), ~1000 m: station → … → the cavern mouth
-route: [[-400, -10], [-90, -10], [-90, 150], [160, 150], [160, 330], [260, 330]]
-cavern: { x: 320, z: 330, w: 120, d: 120, h: 30 }
-building: { x: 320, z: 330, w: 22, d: 14, floorH: 4.2 }
-rad: { name: РАДИОАКТИВНАЯ ПЕЩЕРА, dps: 6, r: 80, below: -150 }   # hp a second at the centre, fading to the rim; only under y below
+# v2 (creator 2026-12-07 «недлинные рельсы, потом огромная пещера… пропасть… 4 моста… туман зелёный», «сделай огромным»): ~110 m of rail, then the hall
+route: [[-400, -10], [-292, -10]]
+cavern: { x: -142, z: -10, w: 300, d: 300, h: 70, edge: 132, island: 60, pit: 90, bridgeW: 6 }   # scripts/gen/nusa-abyss.js; her picks
+building: { x: -142, z: -10, w: 30, d: 20, floorH: 4.2 }
+rad: { name: РАДИОАКТИВНАЯ ПЕЩЕРА, dps: 6, r: 150, below: -150 }   # hp a second at the centre, fading to the rim; only under y below
 lifts:
   # СПУСК: surface → station; adv raiders only. ПОДЪЁМ: station or cavern mouth → surface
   down:  { label: СПУСК,  closed: "ЗАКРЫТО: ТОЛЬКО ПРОДВИНУТЫЙ", adv: true, to: { x: -404, y: -200, z: -7 }, yaw: -90 }
@@ -22,7 +23,7 @@ juggernaut:
   enrageMul: 1.3
   walk: 2.2
   aggro: 70
-  leash: 58             # never leaves the cavern
+  leash: 52             # never leaves the island (scripts/nusa/juggernaut.js stepTo)
   weakY: 3.2            # boss.js: hits above this height ×2 (the helmet)
   stomp:  { reach: 9, dmg: 45, windup: 0.9, cd: 6 }
   sweep:  { min: 6, max: 60, arc: 80, sec: 2.6, windup: 1.3, tickMs: 120, dmg: 7, cone: 7, cd: 11 }
