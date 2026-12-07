@@ -704,6 +704,23 @@ const gunVS = (s) => (s.raid ? ROYALE.gunStats?.[gunVar(s)] ?? null : null);
 const stats1 = (s) => { const b = stats0(s), v = gunVS(s); if (!v) return b; return { ...b, dmg: b.dmg * (v.dmg ?? 1), headDmg: (b.headDmg ?? b.dmg) * (v.dmg ?? 1) * (v.head ?? 1), reloadMs: (b.reloadMs ?? C.reloadMs) * (v.reload ?? 1) }; };
 const stats = (s) => { const b = stats1(s), x = +s.dmgX || 1; return x === 1 ? b : { ...b, dmg: b.dmg * x, headDmg: (b.headDmg ?? b.dmg) * x }; }; // УРОН ×N (creator 2026-12-07 «выдай мне урон 999х»): player.state.dmgX, set for the creator alone
 function stashAmmo(s) { s.ammo = { ...(s.ammo ?? {}), [s.weapon ?? "m4"]: { mag: s.mag, reserve: s.reserve } }; }
+const RPG_BOOM = `fx
+pop flash burst=1 life=.25 size=5 col=hdr(6,3.5,1.2) a=1>0 r=sprite(soft-disc,add)
+pop fire burst=40 life=.4..0.9 v=sdir()*(4..9) size=.6..1.2 acc=drag(3)+buoy(1) sz=$size*(1>2.2) col=hdr(4,1.6,.3)>hdr(1,.3,.05) a=1>0 rot=spin(.4) r=sprite(flame-wisp,add)
+pop smoke burst=24 life=1.5..3 v=sdir()*(2..4)+up(1.5) size=1..1.8 acc=drag(1.5)+buoy(.6) sz=$size*(1>3) col=<.18,.17,.16> a=.7>0 rot=spin(.2) r=sprite(smoke-puff,alpha)
+pop glow burst=1 life=.5 glo=40>0 r=light(<1,.6,.25>,$glo,18)`;
+function rpgBlast(ctx, at, dmg) { // РПГ-7 (creator 2026-12-07): 6 m blast, full damage in the middle, a quarter at the rim (her picks)
+  const R0 = 6, me = ctx.self;
+  ctx.emit("fx", { position: at, script: RPG_BOOM }, { audience: { nearby: at, radius: 300 } });
+  ctx.emit("playSound", { clip: "cdn/moodboard-realistic-gritty/sfx-rpg-rocket-explosion-heavy-blast.mp3", position: at, volume: 1, maxDistance: 400 });
+  ctx.emit("screenShake", { intensity: 0.6, duration: 0.5 }, { audience: { nearby: at, radius: 40 } });
+  for (const r of ctx.query({ center: at, radius: R0 + 2 })) {
+    const t = ctx.getObject(r.id); if (!t || t.id === me.id || t.state?.dead) continue; const d = Math.hypot(r.feetPosition.x - at.x, (r.feetPosition.y + 1) - at.y, r.feetPosition.z - at.z); if (d > R0) continue;
+    const k = Math.round(dmg * (1 - 0.75 * d / R0) * (+me.state.dmgX || 1));
+    if (isBoss(t)) { bossHit(ctx, t, at, { x: 0, y: 0, z: 0 }, k, false); continue; }
+    if (t.tags?.includes("bot") || t.tags?.includes("player") || t.tags?.includes("cbot") || t.tags?.includes("nusa-beast")) { if (me.state.team && t.state?.team === me.state.team) continue; t.state.hp = (t.state.hp ?? 100) - k; t.state.hitAt = ctx.now(); t.state.lastBy = { id: me.id, name: me.displayName ?? "Игрок", team: me.state.team ?? null, head: false, w: "rpg7" }; ctx.emit("damageNumber", { position: { x: r.feetPosition.x, y: r.feetPosition.y + 2, z: r.feetPosition.z }, value: k, color: "#ffb43a" }, { audience: { player: me.id } }); }
+  }
+}
 function fullAmmo(s) { s.ammo = {}; for (const w of ORDER) { const W = w === "m4" ? C : C[w]; s.ammo[w] = { mag: W.mag, reserve: W.reserve }; } const a = s.ammo[s.weapon ?? "m4"]; s.mag = a.mag; s.reserve = a.reserve; }
 function swapWeapon(ctx) {
   const s = ctx.self.state, m = g(ctx), now = ctx.now();
@@ -1045,6 +1062,12 @@ RIFLES.pkm.HIP = { x: 0.165, y: -0.185, depth: 0.38 }; RIFLES.obrez.HIP = { x: 0
 const VM_KICK = { m4: { push: 1, flip: 1, snap: 1 }, ak74: { push: 1.2, flip: 1.15, snap: 0.9 }, mp5: { push: 0.65, flip: 0.7, snap: 1.35 },
   saiga: { push: 1.9, flip: 1.6, snap: 0.75 }, pm: { push: 0.8, flip: 2.2, snap: 1.2 }, glock: { push: 0.75, flip: 2, snap: 1.25 }, sniper: { push: 1, flip: 1, snap: 0.8 },
   pkm: { push: 1.3, flip: 0.9, snap: 0.85 }, obrez: { push: 2.4, flip: 2.2, snap: 0.6 }, ksvk: { push: 1.6, flip: 1.4, snap: 0.6 }, val: { push: 0.8, flip: 0.85, snap: 1.2 }, aps: { push: 0.7, flip: 1.8, snap: 1.3 }, bizon: { push: 0.6, flip: 0.65, snap: 1.4 }, svd: { push: 1.4, flip: 1.3, snap: 0.7 }, mk14: { push: 1.2, flip: 1.3, snap: 0.7 } };
+// НОВЫЕ СТВОЛЫ (creator 2026-12-07 «смоделируй новое оружие, рпг-7, MG3, M249»): models art/weapons/<id>/build.py; hands and stance borrow the ПКМ's
+RIFLES.m249 = LONG({ id: "/cdn/value.a19d3463652a027248ed9bc0002b638d0883bda2e47e353ff3d10d8eae6bee94.glb", offset: [0.005, -0.14, -0.178] }, { id: "/cdn/value.dd9bc79aa6b9fcc3e0df89c51556ece8eae4919dcdf5268cc4de4b8851493a37.glb", offset: [-0.04, -0.16, -0.07] }, [0, 0.09, 0.04], [0, 0.036, -0.73]);
+RIFLES.mg3 = LONG({ id: "/cdn/value.1ee89a79530ee5b241b78031961235dab00e20d3114eab4ec42fb1a99c6f9d9d.glb", offset: [0.012, -0.14, -0.083] }, { id: "/cdn/value.70490da161b7a7049043a7adc1887b8264a870bda6cea6af6b6e1a64100285b0.glb", offset: [-0.052, -0.06, -0.04] }, [0, 0.082, 0.1], [0, 0.034, -0.6]);
+RIFLES.rpg7 = LONG({ id: "/cdn/value.9034940d559317e9fd51b4a326874ecad48405ffcee523ad36101d3596670bfc.glb", offset: [-0.016, -0.116, 0.132] }, { id: "/cdn/value.b04e03624e9c127b5204d177689ca813131258978d1308ee371f311d382e04ac.glb", offset: [0, 0.002, -0.53] }, [0, 0.091, 0.005], [0, 0.045, -0.76]);
+for (const k of ["m249", "mg3", "rpg7"]) { RIFLES[k].ADS = { ...RIFLES.pkm.ADS, ...RIFLES[k].ADS, depth: 0.32 }; RIFLES[k].HIP = RIFLES.pkm.HIP; FP[k] ??= FP.pkm; }
+VM_KICK.m249 = { push: 1.1, flip: 0.8, snap: 0.9 }; VM_KICK.mg3 = { push: 1.2, flip: 1.0, snap: 1.0 }; VM_KICK.rpg7 = { push: 3, flip: 2.5, snap: 0.5 };
 const BACK_GUN = { feetPosition: { x: 0, y: -0.05, z: -0.24 }, rotation: { yaw: 90, pitch: -55, roll: 0 } }; // her pick, tuned on a range dummy
 // the spetsnaz (CONFLICT ZONE) wears it at a flatter slant, stock over the right shoulder, muzzle down to the left hip (creator 2026-11-30 «и на спине тоже»; fitted on her body in the raid)
 // creator 2026-12-01 «оружие за спиной по бокам рюкзака, а когда рюкзака нет, то на спину»: the CZ fighter slings on Spine1 (below the aiming chest); with the pack the gun stands upright on the pack's right side, without it lies across the back (values measured on his body)
@@ -1053,7 +1076,7 @@ const czBag = (ctx) => !!ctx.getObject(ctx.self.id + "/bag")?.visible;
 const backBone = (ctx) => (isCZ(ctx) ? "Spine1" : "Spine"); // creator 2026-12-05 «положение оружия всё ище криво»: the blocky rig has no Spine2, so the sling hung off nothing and floated beside him; Spine is its upper chest
 const backRot = (ctx) => (isCZ(ctx) ? (czBag(ctx) ? { yaw: 0, pitch: -60, roll: 0 } : { yaw: 0, pitch: 0, roll: 0 }) : bodyFor(ctx) === SPETSNAZ ? { x: -0.464, y: -0.605, z: -0.041, w: 0.645 } /* measured on the blocky body: diagonal across the back, muzzle to the left hip */ : BACK_GUN.rotation);
 const backPos = (ctx) => (isCZ(ctx) ? (czBag(ctx) ? { x: -0.35, y: -0.05, z: 0.14 } /* seen beside the vest, moved ~14 cm back onto the pack side */ : { x: 0, y: 0, z: 0 }) : bodyFor(ctx) === SPETSNAZ ? { x: -0.131, y: 0.039, z: -0.323 } /* 27 cm behind the chest on Spine */ : BACK_GUN.feetPosition); // creator 2026-11-30 «на спине тоже»: out over the backpack, muzzle above the shoulder (her pick, tried on the twin)
-const ORDER = ["m4", "ak74", "val", "bizon", "svd", "mk14", "aps", "mp5", "saiga", "pm", "glock", "sniper", "pkm", "obrez", "ksvk"];
+const ORDER = ["m4", "ak74", "val", "bizon", "svd", "mk14", "aps", "mp5", "saiga", "pm", "glock", "sniper", "pkm", "obrez", "ksvk", "m249", "mg3", "rpg7"];
 const SCOPED = (w) => w === "sniper" || w === "ksvk"; // the guns that look through glass (КСВК: creator's new guns, 2026-11-29)
 const REST = { gx: 0, gy: 0, gz: 0, yaw: 0, pitch: 0, roll: 0, hx: 0, hy: 0, hz: 0, mx: 0, my: 0, mz: 0, mr: 0, mp: 0, mv: true };
 function reloadPose(u, on, m, ctx) {
@@ -1531,11 +1554,11 @@ function petFox(ctx) {
   ctx.emit("damageNumber", { position: head, text: m.pets % 5 === 0 ? words[4] : words[Math.floor(ctx.random() * 4)], color: "#ff9ec4", size: 1.2 });
 }
 // ---- КОНСОЛЬ (creator's ask): ~ opens it, a line runs here; cheats in solo copies, the range, or for builders ----
-const NAMES = { m4: "m4", ak: "ak74", ak74: "ak74", mp5: "mp5", saiga: "saiga", pm: "pm", glock: "glock", sniper: "sniper", awp: "sniper", mosin: "sniper", pkm: "pkm", pk: "pkm", obrez: "obrez", ksvk: "ksvk" };
+const NAMES = { m4: "m4", ak: "ak74", ak74: "ak74", mp5: "mp5", saiga: "saiga", pm: "pm", glock: "glock", sniper: "sniper", awp: "sniper", mosin: "sniper", pkm: "pkm", pk: "pkm", obrez: "obrez", ksvk: "ksvk", m249: "m249", mg3: "mg3", rpg7: "rpg7", rpg: "rpg7" };
 // КОМАНДЫ: no list in the game (creator's ask, 2026-11-29): whoever doesn't know them goes to the creator's Telegram channel
 const TG = "https://t.me/SPIRITofficialCHANNEL"; // the creator's channel (#2026-11-29)
 const TG_HINT = () => "команды знают в телеграм-канале автора" + (TG ? ": " + TG : " (ссылка скоро)");
-const HELP = ["help · clear · ammo · infammo · god · heal · hp N", "give m4|ak|mp5|saiga|pm|glock|sniper|pkm|obrez|ksvk", "aim on|off|999 · money N · kill · fps 0|1 · wh · reset", "bot стоя|присед|сидя|лёжа|танец|привет|руки · bot_kick [all]"];
+const HELP = ["help · clear · ammo · infammo · god · heal · hp N", "give m4|ak|mp5|saiga|pm|glock|sniper|pkm|obrez|ksvk|m249|mg3|rpg", "aim on|off|999 · money N · kill · fps 0|1 · wh · reset", "bot стоя|присед|сидя|лёжа|танец|привет|руки · bot_kick [all]"];
 function conSay(s, ...lines) { s.conLog = [...(s.conLog ?? []), ...lines].slice(-10); }
 function runCmd(ctx, raw) {
   const s = ctx.self.state, line = String(raw ?? "").trim().toLowerCase().slice(0, 60);
@@ -1886,7 +1909,7 @@ function tirShot(ctx, input) {
   ctx.emit("playSound", { clip: SND.impact, position: hit.position, volume: 0.35, pitch: 1.6 });
 }
 // ПРОБИТИЕ (creator's pick #20): how thick a wall each round goes through, m (her picks); the round keeps part of its punch
-const PEN = { pm: 0.08, glock: 0.08, aps: 0.1, mp5: 0.1, bizon: 0.1, obrez: 0.05, saiga: 0.06, val: 0.18, m4: 0.22, ak74: 0.25, pkm: 0.35, svd: 0.35, mk14: 0.33, sniper: 0.45, ksvk: 0.6 };
+const PEN = { pm: 0.08, glock: 0.08, aps: 0.1, mp5: 0.1, bizon: 0.1, obrez: 0.05, saiga: 0.06, val: 0.18, m4: 0.22, ak74: 0.25, pkm: 0.35, svd: 0.35, mk14: 0.33, sniper: 0.45, ksvk: 0.6, m249: 0.3, mg3: 0.35, rpg7: 1 };
 const SPARK = `fx
 pop spark burst=?low:8|16 life=.12..0.3 v=<%normal|0,1,0>*(2..5)+sdir()*3.5 size=.012..0.025 acc=grav()*.8 col=hdr(8,5,1.6)>hdr(3,1.2,.2) a=1>0 floor=bounce(.3) r=sprite(ember,add,velocity,.03)
 pop flash burst=1 life=.05 size=.14 col=hdr(9,7,3) a=1>0 r=sprite(soft-disc,add)`;
@@ -1971,6 +1994,7 @@ function strike(ctx, s, m, W, ray, dir, ign, sniper, now, first, pass = null) {
     if (first) gunSound(ctx, s, m, ray.origin, sniper);
     if (first) if (s.mag === 0) startReload(ctx);
   }
+  if (s.weapon === "rpg7" && first) { rpgBlast(ctx, end, W.dmg); return; } // РПГ: the rocket bursts where the line ends, hit or not
   if (!hit) return;
   const mul = pass?.mul ?? 1;
   const t = hit.id ? ctx.getObject(hit.id) : null;

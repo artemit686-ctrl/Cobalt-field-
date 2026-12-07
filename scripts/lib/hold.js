@@ -12,7 +12,7 @@ export const RUN_GUN = { attachment: { bone: "Spine2" }, feetPosition: { x: 0.0,
 // (+yaw = to his left, +pitch = up). TPV_BLADE: each gun's own stance, degrees the hips turn the legs off the chest (her picks)
 export const AIM = { everyMs: 140, gain: 0.7, dead: 1.2, yawMax: 40, pitchMax: 45 /* creator 2026-12-01 «смотрю в небо, а персонаж куда смотрит?»: was 18 */, chestMax: 15 }; // creator 2026-11-30 «персонажа и так он кривит»: ksvk pinned the spine at 45° pitch, hips −35°
 export const RUN_AIM = { yaw: 55, pitch: 38 };
-export const TPV_BLADE = { svd: 7, mk14: 7, sniper: 8, ksvk: 9, pkm: 6, ak74: 4, m4: 3, val: 3, bizon: 3, saiga: 5, obrez: 2, mp5: 2, pm: 0, glock: 0, aps: 1 };
+export const TPV_BLADE = { m249: 6, mg3: 6, rpg7: 8, svd: 7, mk14: 7, sniper: 8, ksvk: 9, pkm: 6, ak74: 4, m4: 3, val: 3, bizon: 3, saiga: 5, obrez: 2, mp5: 2, pm: 0, glock: 0, aps: 1 };
 export const GUN_FWD = { ksvk: { x: -0.28, z: 0.16 } }; // x: Spine2's +x is his left, so −0.14 brings it to the right shoulder (creator 2026-11-30 «к правому плечу»; measured: the grip sat 4 cm left of centre) // creator 2026-11-30 «винтовку вперёд отодвинь»: the long 12.7 mm sits this far further out from the chest, hands follow (they reach the gun)
 // СТВОЛ РОВНО ВПЕРЁД (creator 2026-11-30 «ствол подними, ровно вперёд, но чтобы шевелилась вместе с персонажем»): the gun stays on the chest bone
 // (it breathes and steps with him); this counters the weapon stance's own chest lean/turn so the barrel reads level and straight.
@@ -41,6 +41,9 @@ export const HANDS = {
   mp5:    { R: { x: 0, y: 0.03, z: 0.16 }, L: { x: -0.01, y: 0.05, z: -0.14 } },
   saiga:  { R: { x: 0, y: 0.03, z: 0.18 }, L: { x: -0.01, y: 0.05, z: -0.3 } },
   pkm:    { R: { x: 0, y: 0.03, z: 0.2 },  L: { x: -0.02, y: 0.04, z: -0.19 } },
+  m249:   { R: { x: 0, y: 0.03, z: 0.2 },  L: { x: -0.02, y: 0.04, z: -0.3 } },
+  mg3:    { R: { x: 0, y: 0.03, z: 0.2 },  L: { x: -0.02, y: 0.04, z: -0.28 } },
+  rpg7:   { R: { x: 0, y: 0.03, z: 0.0 },  L: { x: -0.02, y: 0.03, z: -0.21 } },
   obrez:  { R: { x: 0, y: 0.03, z: 0.08 }, L: { x: -0.01, y: 0.04, z: -0.14 } },
   sniper: { R: { x: 0, y: 0.0, z: 0.16 },  L: { x: -0.01, y: 0.0, z: -0.36 } },
   ksvk:   { R: { x: 0.03, y: 0.0, z: 0.11 },   L: { x: -0.01, y: -0.03, z: -0.46 }, LP: { x: -0.4, y: -0.45, z: -0.3 } }, // creator 2026-11-30 «руки всё ещё не исправлены»: at -0.19 the left hand cupped the receiver under the chin; now out on the handguard, elbow under it
@@ -52,7 +55,7 @@ export const handReach = (id, side, off, lp) => side === "R"
   ? { reach: { to: { object: id + "/gun", offset: off }, pole: { object: id, offset: { x: 0.4, y: -0.2, z: 0.15 } } } } // on the pistol grip; the elbow down and a little out (creator 2026-11-30 screenshot: at x .7 y .6 it stuck out sideways)
   : { reach: { to: { object: id + "/gun", offset: off }, pole: { object: id, offset: lp ?? { x: -0.35, y: -0.3, z: -0.35 } } } }; // elbow under the handguard, not swung back (creator 2026-11-30 screenshot); palm up under the handguard
 // СТОЙКА ПОД КАЖДЫЙ СТВОЛ (creator 2026-11-30: «к каждому оружию своя стойка»): her picks, degrees on top of the base stance
-const KIND = { pm: "pistol", glock: "pistol", aps: "pistol", pkm: "mg", sniper: "sniper", ksvk: "sniper", svd: "sniper", mk14: "sniper", saiga: "shotgun", obrez: "shotgun" };
+const KIND = { m249: "mg", mg3: "mg", rpg7: "mg", pm: "pistol", glock: "pistol", aps: "pistol", pkm: "mg", sniper: "sniper", ksvk: "sniper", svd: "sniper", mk14: "sniper", saiga: "shotgun", obrez: "shotgun" };
 const POSE = {
   pistol:  { Hips: { yaw: 0 }, Spine2: { yaw: 0, pitch: 4 }, LeftUpLeg: { roll: 0, pitch: 0 }, RightUpLeg: { roll: 0, pitch: 0 } },              // square to the target, arms out
   mg:      { Hips: { yaw: -22 }, Spine2: { yaw: 18, pitch: -8 }, LeftUpLeg: { roll: 0, pitch: 0 }, RightUpLeg: { roll: 0, pitch: 0 } }, // wide feet, leaning back against the weight
@@ -130,6 +133,9 @@ export const GRIP = {
   saiga:  { R: { y: -0.07, z: -0.06 }, L: { y: -0.01, z: -0.42 } },
   obrez:  { R: { y: -0.06, z: -0.07 }, L: { y: 0.0,  z: -0.30 } },
   pkm:    { R: { y: -0.09, z: -0.10 }, L: { y: -0.03, z: -0.42 } },
+  m249:   { R: { y: -0.09, z: -0.10 }, L: { y: -0.03, z: -0.42 } },
+  mg3:    { R: { y: -0.09, z: -0.10 }, L: { y: -0.03, z: -0.40 } },
+  rpg7:   { R: { y: -0.07, z: -0.02 }, L: { y: -0.03, z: -0.25 } },
   svd:    { R: { y: -0.05, z: -0.18 }, L: { y: 0.02, z: -0.45 } },
   mk14:   { R: { y: -0.08, z: -0.22 }, L: { y: 0.03, z: -0.52 } },
   sniper: { R: { y: -0.10, z: -0.03 }, L: { y: -0.07, z: -0.40 } },

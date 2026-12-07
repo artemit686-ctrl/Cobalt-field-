@@ -137,6 +137,36 @@ pkm:               # ПКМ: 100-round box, heavy hit, a wide cone from the hip 
   spreadHip: 3.6
   spreadAds: 0.7
   reloadMs: 4500
+m249:              # M249 (creator 2026-12-07 «смоделируй M249»): 200-round box, faster and lighter than the ПКМ (her picks)
+  mag: 200
+  reserve: 400
+  rateMs: 75
+  dmg: 30
+  headDmg: 85
+  range: 260
+  spreadHip: 3.8
+  spreadAds: 0.8
+  reloadMs: 5200
+mg3:               # MG3 (creator 2026-12-07): 1200 rpm buzzsaw, 50-round drum (her picks)
+  mag: 50
+  reserve: 300
+  rateMs: 50
+  dmg: 34
+  headDmg: 95
+  range: 280
+  spreadHip: 4.2
+  spreadAds: 0.9
+  reloadMs: 3800
+rpg7:              # РПГ-7 (creator 2026-12-07): one rocket, a 6 m blast where it lands (her picks)
+  mag: 1
+  reserve: 8
+  rateMs: 1200
+  dmg: 600
+  headDmg: 600
+  range: 300
+  spreadHip: 0.6
+  spreadAds: 0.2
+  reloadMs: 3200
 obrez:             # ОБРЕЗ: two barrels, nine pellets each, brutal inside 10 m (her picks)
   mag: 2
   reserve: 30

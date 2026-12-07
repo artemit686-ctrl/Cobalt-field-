@@ -95,6 +95,9 @@ guns:
   pkm:    { price: 165000 }
   sniper: { price: 90000 }
   ksvk:   { price: 285000 }
+  m249:   { price: 190000 }   # her picks (creator 2026-12-07)
+  mg3:    { price: 230000 }
+  rpg7:   { price: 400000 }
 
 # what lies in the zone: one slot each, value = what the black market pays for it after an exit
 items:

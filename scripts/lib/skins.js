@@ -19,7 +19,7 @@ const POLY = /^(polymer.*|plum_polymer|Wood|walnut.*|bakelite.*|paint_white|pain
 const SLOTS = {
   m4: ["M4_D", "weapon_rif_m4a4"], ksvk: ["weapon_snip_awp"], ak74: ["steel", "steel_worn", "plum_polymer", "polymer_black"], mp5: ["steel", "steel_worn", "polymer_black"],
   saiga: ["steel", "steel_worn", "polymer_black"], val: ["steel", "steel_worn", "polymer_black"], bizon: ["steel", "steel_worn", "polymer_black"], svd: ["steel", "steel_worn", "Wood", "polymer_black"], mk14: ["steel", "steel_worn", "polymer_black", "alu_black", "rubber"], aps: ["steel", "steel_worn", "bakelite", "bakelite_check"], glock: ["steel_tenifer", "steel_worn", "polymer", "polymer_edge", "polymer_stippled"],
-  pkm: ["steel", "steel_worn", "plum_polymer"], obrez: ["case_steel", "cut_steel", "blued", "walnut", "walnut_dark"],
+  pkm: ["steel", "steel_worn", "plum_polymer"], m249: ["steel", "polymer"], mg3: ["steel", "polymer"], rpg7: ["steel", "wood"], obrez: ["case_steel", "cut_steel", "blued", "walnut", "walnut_dark"],
   pm: ["steel_blued", "steel_worn", "bakelite_checkered", "bakelite_worn", "bakelite_smooth"], sniper: ["DarkPlastic", "Barrely-Dark", "Wood", "DarkPlastic.002", "DarkerPlastic", "DarkPlastic.003"],
 };
 // a model (a /cdn/ path or { id, offset }) wearing the skin; no skin = the model untouched

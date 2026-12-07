@@ -27,6 +27,9 @@ export const GUN_SND_NEW = { // v2 (creator 2026-11-29: «погромче и п
   glock: G + "sfx-glock-17-real-pistol-recording-loud-hard-crack-v2.mp3",
   sniper: G + "sfx-sniper-rifle-real-recording-loud-thunder-crack-echo-v2.mp3",
   pkm: G + "sfx-pkm-machine-gun-real-recording-loud-heavy-7-62-v2.mp3",
+  m249: G + "sfx-m249-saw-light-machine-gun-burst-real.mp3",
+  mg3: G + "sfx-mg3-machine-gun-fast-burst-buzzsaw.mp3",
+  rpg7: G + "sfx-rpg7-rocket-launch-whoosh-backblast.mp3",
   obrez: G + "sfx-sawn-off-double-barrel-real-recording-loud-boom-v2.mp3",
   ksvk: G + "sfx-ksvk-12-7mm-anti-materiel-real-recording-huge-blast-v2.mp3",
   val: G + "sfx-as-val-suppressed-rifle-gunshot-muffled-thump-and-bolt-clack.mp3",
@@ -36,9 +39,9 @@ export const GUN_SND_NEW = { // v2 (creator 2026-11-29: «погромче и п
   mk14: G + "sfx-m14-ebr-marksman-rifle-real-gunshot-sharp-7-62-crack-echo.mp3",
 };
 export const GUN_SND = GUN_SND_NEW; // all seven serve now (checked 2026-11-28 22:36); CRACK/BOOM stay as spares
-export const GUN_PITCH = { m4: 1, ak74: 1, mp5: 1, saiga: 1, pm: 1, glock: 1, sniper: 1, pkm: 1, obrez: 1, ksvk: 1, val: 1, aps: 1, bizon: 1, svd: 1, mk14: 1 };
-export const GUN_VOL = { m4: 1, ak74: 1, mp5: 1, saiga: 1, pm: 1, glock: 1, sniper: 1, pkm: 1, obrez: 1, ksvk: 1, val: 1, aps: 1, bizon: 1, svd: 1, mk14: 1 }; // all at full (creator: louder)
-export const GUN_TAIL = { sniper: 1, ksvk: 1, saiga: 0.8, obrez: 0.8, pkm: 0.7, ak74: 0.6, m4: 0.6, mp5: 0.45, pm: 0.45, glock: 0.45, val: 0.2, aps: 0.45, bizon: 0.45, svd: 0.9, mk14: 0.85 }; // the echo off the walls under each shot
+export const GUN_PITCH = { m249: 1, mg3: 1, rpg7: 1, m4: 1, ak74: 1, mp5: 1, saiga: 1, pm: 1, glock: 1, sniper: 1, pkm: 1, obrez: 1, ksvk: 1, val: 1, aps: 1, bizon: 1, svd: 1, mk14: 1 };
+export const GUN_VOL = { m249: 1, mg3: 1, rpg7: 1, m4: 1, ak74: 1, mp5: 1, saiga: 1, pm: 1, glock: 1, sniper: 1, pkm: 1, obrez: 1, ksvk: 1, val: 1, aps: 1, bizon: 1, svd: 1, mk14: 1 }; // all at full (creator: louder)
+export const GUN_TAIL = { m249: 0.7, mg3: 0.7, rpg7: 1, sniper: 1, ksvk: 1, saiga: 0.8, obrez: 0.8, pkm: 0.7, ak74: 0.6, m4: 0.6, mp5: 0.45, pm: 0.45, glock: 0.45, val: 0.2, aps: 0.45, bizon: 0.45, svd: 0.9, mk14: 0.85 }; // the echo off the walls under each shot
 export const SND = {
   sniper: "cdn/moodboard-realistic-gritty/sfx-sniper-rifle-shot-heavy-boom.mp3",
   bolt: "cdn/moodboard-realistic-gritty/sfx-bolt-action-rifle-cycle-click-clack.mp3",
