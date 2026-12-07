@@ -1628,6 +1628,7 @@ function runCmd(ctx, raw) {
 export function onInput(ctx, input) {
   { const s0 = ctx.self.state, dl = input?.axes?.poseLift ?? 0; if (s0?.poseMode && dl) { const m0 = (ctx.self.session.fps ??= {}); m0.lift = Math.max(-1.2, Math.min(1.6, (m0.lift ?? s0.poseLift ?? 0) - dl * 2.2)); const q = Math.round(m0.lift * 50) / 50; if (q !== (s0.poseLift ?? 0)) s0.poseLift = q; } } // РЕЖИМ ПОЗЫ: a drag on the left pad slides the camera up/down, her pick 2.2 m a full swipe
   const s = ctx.self.state, m = g(ctx), a = input.axes, now = ctx.now(), P = ctx.place.state;
+  if (input.pressed?.start && String(ctx.place.mintedFrom ?? ctx.place.id).startsWith("cz-nusa")) { const f = ctx.self.worldFeetPosition ?? ctx.self.feetPosition; const l = ctx.query({ tags: ["nusa-lift"], center: f, radius: 3 })[0]; if (l) ctx.emit("ui:go", { by: ctx.self.id }, { to: l.id }); } // НУСА 2026-12-07: Enter beside a lift panel presses it (a desk player's hand; a tap on the panel still works)
   if (input.pressed.admin) adminInput(ctx, input.actionData?.admin ?? {}, input);
   if (s.banned) return; // забанен создателем: the game answers no press
   if (s.adminFrozen && !input.pressed.admin) return; // заморожен админом
