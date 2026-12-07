@@ -549,7 +549,8 @@ function leftovers(s, raid) { // what's still unspent: whole magazines, grenades
   return { ammo: Math.floor(rounds / size), he: s.nades?.he ?? 0, meds: raid.meds ?? 0 };
 }
 function finish(ctx, ok, why, h) { // the end of a raid: an exit keeps it all, a death loses it all
-  const s = ctx.self.state, raid = s.raid ?? { bag: [], kit: {} }, mr = { ...mrState(s) };
+  const s = ctx.self.state, raid = { ...(s.raid ?? {}) }, mr = { ...mrState(s) };
+  if (!Array.isArray(raid.bag)) raid.bag = []; if (!raid.kit) raid.kit = {}; // a raid row written without a bag (a test or a half-made start) still ends cleanly
   mr.inv = { ...mr.inv }; mr.loot = { ...mr.loot }; mr.kit = { ...mr.kit };
   const value = raidValue(raid.bag);
   const left = leftovers(s, raid); // непотраченные патроны, гранаты, аптечки
