@@ -14,7 +14,7 @@ terrain:
     - { id: grass, albedo: cdn/texture-terrain-dry-dead-grass-realistic-albedo.png, textureScale: 3, tint: oklch(0.66 0.06 115) }
     - { id: dirt, albedo: cdn/texture-terrain-dirt-road-realistic-albedo.png, textureScale: 2.5, tint: oklch(0.7 0.04 65) }
     - { id: rock, albedo: cdn/texture-terrain-rock-cliff-realistic-albedo.png, textureScale: 4, tint: oklch(0.66 0.02 60) }
-    - { id: crystal, albedo: cdn/texture-terrain-cracked-dry-earth-realistic-albedo.png, textureScale: 2.5, tint: oklch(0.5 0.12 310) }
+    - { id: crystal, albedo: cdn/texture-terrain-cracked-dry-earth-realistic-albedo.png, textureScale: 2.5, tint: oklch(0.48 0.05 320) }
   marks:
     nusa-road-heli: { clearScatter: true, falloff: 1.5, kind: road, material: dirt, points: [ [ 0, -440 ], [ 30, -330 ], [ 40, -170 ], [ 10, -90 ], [ -10, -10 ], [ -20, 40 ] ], width: 6 }
     nusa-clear-0: { center: { x: -20, z: 40 }, kind: clear-scatter, shape: { kind: circle, radius: 44 } }

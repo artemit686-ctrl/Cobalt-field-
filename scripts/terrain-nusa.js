@@ -51,6 +51,6 @@ export function materialAt(ctx) {
   const c = crater(x, z), stain = c ? c.stain : 0;
   const rock = c01((sl - 0.45) * 3 + n * 0.5 + c01((h - 40) / 20)) * (1 - stain * 0.6);
   const dirt = c01(pad(x, z) * 0.9 + n * 0.5 - 0.15) * (1 - rock);
-  const crystal = c01(stain * 1.2 - n * 0.2) * (1 - rock * 0.5);
+  const crystal = c01(stain * 0.8 - n * 0.3) * (1 - rock * 0.5);
   return { grass: Math.max(0, 1 - rock - dirt - crystal), dirt, rock, crystal };
 }
