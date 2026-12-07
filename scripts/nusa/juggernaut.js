@@ -127,7 +127,7 @@ function begin(ctx, o, m, kind, now, k, prey) {
   const f = o.feetPosition; o.audio = null; m.gait = null;
   if (kind === "stomp") { const S = J.stomp, w = S.windup / k; m.stompAt = now + S.cd * 1000 / k; m.atk = { kind, hit: now + w * 1000, end: now + (w + 0.8) * 1000 }; act(o, CLIP.stomp(w)); }
   if (kind === "sweep") { const W = J.sweep, w = W.windup / k; m.sweepAt = now + W.cd * 1000 / k;
-    m.atk = { kind, fire: now + w * 1000, end: now + (w + W.sec) * 1000, yaw0: (o.rotation?.yaw ?? 0) + W.arc / 2 * (ctx.random() < 0.5 ? 1 : -1), tick: 0 };
+    m.atk = { kind, fire: now + w * 1000, end: now + (w + W.sec) * 1000, sgn: ctx.random() < 0.5 ? 1 : -1, tick: 0 }; m.atk.yaw0 = (o.rotation?.yaw ?? 0) + W.arc / 2 * m.atk.sgn;
     act(o, CLIP.aim(), "loop"); snd(ctx, SND.spin, { x: f.x, y: f.y + 3, z: f.z }, 1, 120);
     const mz = kid(ctx, "muzzle"); if (mz) mz.fx = { script: TELE };
     ctx.emit("damageNumber", { position: { x: f.x, y: f.y + 7.5, z: f.z }, text: "ПУЛЕМЁТ!", color: "#ff8a3c", size: 1.8, lifetime: 1.4 }, { audience: { place: ctx.place.id } }); }
@@ -148,7 +148,7 @@ function attack(ctx, o, m, prey, k, dt, now) {
   if (a.kind === "sweep" && now >= a.fire) { const W = J.sweep;
     if (!a.firing) { a.firing = true; act(o, CLIP.spin(), "loop"); const mz = kid(ctx, "muzzle"); if (mz) mz.fx = { script: FIRE };
       o.audio = { clip: SND.fire, loop: true, gain: 1, spatial: true, maxDistance: 140 }; }
-    const u = Math.min(1, (now - a.fire) / (W.sec * 1000)), yaw = a.yaw0 + (a.yaw0 > (o.rotation?.yaw ?? 0) ? -1 : 1) * 0 - Math.sign(a.yaw0 - (m.y0 ??= o.rotation?.yaw ?? 0)) * W.arc * u;
+    const u = Math.min(1, (now - a.fire) / (W.sec * 1000)), yaw = a.yaw0 - a.sgn * W.arc * u;
     o.rotation = { yaw, pitch: 0, roll: 0 };
     if (now >= a.tick) { a.tick = now + W.tickMs; const v = fwd(yaw), mz = { x: f.x + v.x * 4.3 - v.z * 2.45, y: f.y + 2.75, z: f.z + v.z * 4.3 + v.x * 2.45 };
       ctx.emit("fx", { position: mz, script: TRACE, params: { dir: { x: v.x, y: 0, z: v.z } } }, { audience: { place: ctx.place.id } });
@@ -161,7 +161,7 @@ function attack(ctx, o, m, prey, k, dt, now) {
     if (!stepTo(o, nx, nz) || Math.hypot(nx - o.state.home.x, nz - o.state.home.z) > J.leash + 8) { a.end = now; ctx.emit("screenShake", { intensity: 0.4, duration: 0.4 }, { audience: { nearby: f, radius: 40 } }); snd(ctx, SND.stomp, f, 0.8, 120, 1.2); }
     for (const p of ps) { if (!alive(p) || a.hit[p.id]) continue; if (Math.hypot(p.feetPosition.x - f.x, p.feetPosition.z - f.z) < C.hitR) { a.hit[p.id] = 1; strikeP(ctx, p, Math.round(C.dmg * k), f, "charge", 10);
       ctx.emit("impulse", { target: p.id, impulse: { x: a.dir.x * 900, y: 500, z: a.dir.z * 900 } }, { audience: { player: p.id } }); } } }
-  if (now >= a.end) { m.atk = null; m.y0 = undefined; o.anim.act = null; o.fx = null; o.audio = null; m.gait = null; const mz = kid(ctx, "muzzle"); if (mz) mz.fx = null; }
+  if (now >= a.end) { m.atk = null; o.anim.act = null; o.fx = null; o.audio = null; m.gait = null; const mz = kid(ctx, "muzzle"); if (mz) mz.fx = null; }
 }
 function die(ctx) {
   const o = ctx.self, st = o.state, f = o.feetPosition; if (st.dead) return;
