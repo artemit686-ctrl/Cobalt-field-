@@ -97,11 +97,13 @@ export const LONG_TP = { m249: { id: "/cdn/value.a19d3463652a027248ed9bc0002b638
 export const gunChild = (extra = {}) => ({ id: "gun", model: M4_MODEL, ...GUN_BONE, castShadow: true, visibleRange: { max: 40 }, children: [{ id: "mag", model: M4_MAG, castShadow: false, visibleRange: { max: 25 } }], ...extra });
 // a body's third-person rifle follows its weapon: "m4" or "sniper"
 import { skinned } from "./skins.js";
+const TP_SCALE = { rpg7: 1.45 }; // her pick: the true-size tube read as a toy on the blocky body; a rocket-loaded RPG-7 is ~1.4 m
 export function showWeapon(ctx, bodyId, weapon, skin) {
   const g = ctx.getObject(bodyId + "/gun"), mag = ctx.getObject(bodyId + "/gun/mag");
   if (!g) return;
   g.primitive = null; g.model = skinned(weapon === "sniper" ? SNIPER_TP : weapon === "ak74" ? AK_TP : PISTOL_TP[weapon] ?? LONG_TP[weapon] ?? M4_MODEL, weapon, skin);
   if (mag) mag.visible = false; // the M4A4 carries its own magazine
+  { const k = TP_SCALE[weapon] ?? 1; if ((g.scale?.x ?? g.scale ?? 1) !== k) g.scale = k; } // creator 2026-12-07 «почему моделька рпг такая маленькая»
   const body = ctx.getObject(bodyId), h = handsFor(weapon);
   if (body?.bones?.RightHand?.reach) { const b = body.bones; const st = stanceFor(weapon); for (const k of Object.keys(st)) if (!/^(mixamorig:)?(Spine2)$/.test(k) || !b[k]?.roll) b[k] = { ...(b[k] ?? {}), ...st[k] }; b.RightHand = handReach(bodyId, "R", h.R); if (!body.state?.crouch) b.LeftHand = handReach(bodyId, "L", h.L, h.LP); } // the hands follow the gun they now hold
 }
