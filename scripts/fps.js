@@ -2063,20 +2063,40 @@ function poseOverlay(ctx) {
   if (diff) ctx.self.bones = B;
 }
 function bakedPoseOf(s, m) { const k = m.spRel ? (s.prone ? "proneReload" : null) : m.spBase; return !s.poseMode && !s.holstered && !s.dead && m.holdPosed && k ? BAKED_POSES[s.weapon]?.[k] ?? null : null; } // creator 2026-12-05: a prone reload wears its own sent pose
-function bakedOverlay(ctx) { // the creator's sent poses (data/baked-poses.js) over the stance clip in normal play
-  const s = ctx.self.state, m = (ctx.self.session.fps ??= {}); // the stance's own notes (holdPosed, spBase, gripKey) live in session.fps: reading the bare session never saw them, so no pose ever applied (creator 2026-12-05 «всё впустую»)
-  const P = bakedPoseOf(s, m);
-  const B0 = ctx.self.bones ?? {};
-  if (!P) { if (m.bakedBones) { const B = { ...B0 }; for (const k of m.bakedBones) { const { pitch, yaw, roll, x, y, z, ...rest } = B[k] ?? {}; B[k] = rest; } ctx.self.bones = B; m.bakedBones = null; m.gripKey = null; m.bakedGun = null; } return; }
-  let diff = false; const B = { ...B0 }, keys = [];
-  for (const k of m.bakedBones ?? []) if (!(k in P) && B[k]) { const { pitch, yaw, roll, x, y, z, ...rest } = B[k]; B[k] = rest; diff = true; } // crouch → stand: what only the crouch pose bent lets go
-  for (const [k, v] of Object.entries(P)) { if (k === "Gun") continue; keys.push(k); const cur = B0[k] ?? {}; const want = { pitch: v.pitch ?? 0, yaw: v.yaw ?? 0, roll: v.roll ?? 0, x: (v.x ?? 0) / 100, y: (v.y ?? 0) / 100, z: -(v.z ?? 0) / 100 }; for (const a in want) if ((cur[a] ?? 0) !== want[a]) diff = true; B[k] = { ...cur, ...want }; }
-  if (diff) ctx.self.bones = B; m.bakedBones = keys;
-  const g = P.Gun, tg = g && ctx.getObject(ctx.self.id + "/gun"), key = s.weapon + "|" + m.spBase + "|" + (m.spRel ? "rel" : "") + "|" + m.gripKey;
-  if (tg && key !== m.bakedGun) { m.bakedGun = key; const G = longInHand(s.weapon), Q = G.rotation, d = poseQrot(Q, { x: (g.x ?? 0) / 100, y: (g.y ?? 0) / 100, z: -(g.z ?? 0) / 100 });
-    tg.attachment = G.attachment; tg.feetPosition = { x: G.feetPosition.x + d.x, y: G.feetPosition.y + d.y, z: G.feetPosition.z + d.z }; tg.rotation = poseQmul(Q, poseEuler(g.pitch ?? 0, g.yaw ?? 0, g.roll ?? 0)); }
+// creator 2026-12-07 «перепиши код всех анимаций, которые я скидывал, чтобы они не багались»: the sent poses used to snap on and off
+// in one frame whenever the stance changed (stand → walk → crouch → crawl), and the rifle jumped with them. Now every bone tweak and the gun's
+// offset ease toward the pose of the stance being played (or back to none) over ~0.2 s, the same time the stance clips blend in.
+const BAKE_AX = ["pitch", "yaw", "roll", "x", "y", "z"], BAKE_RATE = 12; // her pick: 1/12 s time constant ≈ the clips' 0.2 s blend
+function bakeWant(v) { return v ? { pitch: v.pitch ?? 0, yaw: v.yaw ?? 0, roll: v.roll ?? 0, x: (v.x ?? 0) / 100, y: (v.y ?? 0) / 100, z: -(v.z ?? 0) / 100 } : { pitch: 0, yaw: 0, roll: 0, x: 0, y: 0, z: 0 }; }
+function bakeStep(cur, want, k) { let moved = false; const o = {}; for (const a of BAKE_AX) { const c = cur[a] ?? 0, w = want[a], eps = a.length === 1 ? 0.0005 : 0.05, n = Math.abs(w - c) < eps ? w : c + (w - c) * k; if (n !== c) moved = true; o[a] = n; } return { o, moved }; }
+function bakeZero(v) { return BAKE_AX.every((a) => !v[a]); }
+function bakedOverlay(ctx, dt = 1 / 30) { // the creator's sent poses (data/baked-poses.js) over the stance clip in normal play
+  const s = ctx.self.state, m = (ctx.self.session.fps ??= {}); // the stance's own notes (holdPosed, spBase, gripKey) live in session.fps
+  if (s.poseMode) { m.bk = null; m.bakedGun = null; return; } // the pose editor owns the bones while it is open
+  const P = bakedPoseOf(s, m), bk = (m.bk ??= { bones: {}, gun: bakeWant(null), weapon: s.weapon });
+  const k = 1 - Math.exp(-BAKE_RATE * Math.min(0.1, dt));
+  if (bk.weapon !== s.weapon) { bk.weapon = s.weapon; bk.gun = bakeWant(null); m.bakedGun = null; } // another gun in the hand starts from its own grip
+  // bones: every bone the target pose bends or the last one still bends eases toward its target (none = 0)
+  const B0 = ctx.self.bones ?? {}; let B = null;
+  for (const name of new Set([...Object.keys(bk.bones), ...Object.keys(P ?? {}).filter((n) => n !== "Gun")])) {
+    const { o, moved } = bakeStep(bk.bones[name] ?? bakeWant(null), bakeWant(P?.[name]), k);
+    const done = !P?.[name] && bakeZero(o);
+    if (!moved && !done && B0[name] && BAKE_AX.every((a) => (B0[name][a] ?? 0) === o[a])) continue;
+    B ??= { ...B0 };
+    if (done) { const { pitch, yaw, roll, x, y, z, ...rest } = B[name] ?? {}; B[name] = rest; delete bk.bones[name]; }
+    else { B[name] = { ...(B[name] ?? {}), ...o }; bk.bones[name] = o; }
+  }
+  if (B) ctx.self.bones = B;
+  // the gun: its offset along its own axes eases too; the plain grip (updateCore) stays the base it is measured from
+  const tg = ctx.getObject(ctx.self.id + "/gun"); if (!tg || PISTOLS.has(s.weapon)) return;
+  const { o: g, moved } = bakeStep(bk.gun, bakeWant(P?.Gun ? { ...P.Gun, pitch: P.Gun.pitch, yaw: P.Gun.yaw, roll: P.Gun.roll } : null), k); bk.gun = g;
+  const key = s.weapon + "|" + m.gripKey + "|" + BAKE_AX.map((a) => g[a].toFixed(4)).join(",");
+  if (key === m.bakedGun) return; m.bakedGun = key;
+  if (bakeZero(g) && !moved) return; // nothing bent: updateCore's plain grip stands untouched
+  const G = longInHand(s.weapon), Q = G.rotation, d = poseQrot(Q, { x: g.x, y: g.y, z: g.z });
+  tg.attachment = G.attachment; tg.feetPosition = { x: G.feetPosition.x + d.x, y: G.feetPosition.y + d.y, z: G.feetPosition.z + d.z }; tg.rotation = poseQmul(Q, poseEuler(g.pitch, g.yaw, g.roll));
 }
-export function update(ctx, dt) { updateCore(ctx, dt); poseOverlay(ctx); bakedOverlay(ctx); }
+export function update(ctx, dt) { updateCore(ctx, dt); poseOverlay(ctx); bakedOverlay(ctx, dt); }
 function updateCore(ctx, dt) {
   const s = ctx.self.state, m = g(ctx), now = ctx.now(), P = ctx.place.state;
   if (!ctx.self.isLocal) return;
