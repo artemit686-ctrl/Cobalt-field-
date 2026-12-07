@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
-  "basedOnSpecVersion": 2501,
-  "updatedAt": "2026-12-07T18:54:13.514Z",
-  "summary": "Cobalt Field is a multiplayer team shooter built around the shared Cobalt metro, combat maps and their solo bot counterparts, mini-event arenas, a firing range, and party-instance CONFLICT ZONE raids. scripts/fps.js coordinates player combat, travel and interactions; referee.js/bots.js run matches; royale.js owns the raid account and extraction loop, while ui.js and royale-ui.js present the game. Raid gear now includes the distinct level-7 juggernaut set, rendered on the player, represented by 3D inventory icons and configured through the shared raid data.",
+  "basedOnSpecVersion": 2503,
+  "updatedAt": "2026-12-07T18:57:24.206Z",
+  "summary": "Cobalt Field is a multiplayer team shooter built around the shared Cobalt metro, combat maps and their solo bot counterparts, mini-event arenas, a firing range, and party-instance CONFLICT ZONE raids. scripts/fps.js coordinates player combat, travel and interactions; referee.js/bots.js run matches; royale.js owns the raid account and extraction loop, while ui.js and royale-ui.js present the game. Raid gear includes a distinct level-7 juggernaut set rendered on players, represented by 3D inventory icons and configured through shared raid data.",
   "scriptPaths": [],
   "places": [
-    "places/lobby/ (Кобальтовая) - shared, weapon-free metro; platforms, trains, boards, benches and booths span cells/*; duty room has a Godot-image monitor.",
+    "places/lobby/ (Кобальтовая) - shared, weapon-free metro; platforms, trains, boards, benches and booths span cells/*; the duty-room monitor remains, but duty-woman (Арина) was removed from cells/x0z0.scene.",
     "places/main/ + places/main-solo/ (КОМПАУНД), places/depo/ + places/depo-solo/ (ДЕПО), places/port/ + places/port-solo/ (ПОРТ) - shared combat maps and solo bot counterparts; terrain and scenes span cells/*.",
     "places/village/ + places/village-solo/ (ДЕРЕВНЯ), places/mirage/ + places/mirage-solo/ (МИРАЖ), places/train/ + places/train-solo/ (ПОЕЗД) - shared combat maps and solo bot counterparts; scenes span cells/*.",
     "places/ev-roulette/, places/ev-pistol/, places/ev-onehp/, places/ev-grenade/, places/ev-koth/ - mini-event arenas; match sims use scripts/lib/data/mini.yml.",
@@ -52,7 +52,7 @@
     "scripts/db.js + scripts/fps.js - persistent bans/admins, admin_log, kills, temporary bans/admin notes and visits; fps.js logs one visit per session and restricts visit query to creator.",
     "scripts/lib/blowout.js - place.state.blow schedule/phase and lightning hit positions; royale.js rolls contents of spawned post-blowout anomaly loot.",
     "scripts/lib/body.js - canonical avatar selection: bots use blocky R6 SPETSNAZ; playerBody selects CZ in raid/hub, creator HEAVY for creator/adminHeavy override, otherwise SPETSNAZ.",
-    "scripts/referee.js - place.state match/round phase, teams, bot seats, bomb, feed and match flow; mini tickets/hill score and one-round closure. scripts/bots.js owns bot tactical memory and nearby raid pursuit; range sim owns target course spawning/reset timing."
+    "scripts/referee.js - place.state match/round phase, teams, bot seats, bomb, feed and match flow; mini tickets/hill score and one-round closure. scripts/bots.js owns bot tactical memory and nearby raid pursuit; range sim owns target course state."
   ],
   "flows": [
     "world.config.yaml defaultPlace lobby + templates/player.js → fps.js onSpawn/update: metro arrival and player routing; first update reads player.state.travelAt to avoid misrouting a recent game-routed crossing.",
@@ -66,7 +66,7 @@
     "Raid kit.skin → fps.js update and scripts/lib/armor.js: worn level selects armor/helmet/bag model and armor stats; levels 4–7 wearable children live in templates/player.js, levels 4–6 variants in data/skins.js, level 7 is fixed-look.",
     "scripts/lib/hold.js grip helpers → fps.js stance/weapon update: long guns attach at RightHand with calibrated grip rotation; fps.js adds arm/reach handling for the pack stance.",
     "Creator admin panel → fps.js onInput admin.pose → player.state pose controls; fps.js updateCore/poseOverlay selects model/animation and layers per-clip bone/gun tweaks and translations; leaving pose mode removes those tweaks and resets clip state.",
-    "Raid container loot → scripts/lib/royale.js loot roll using royale.yml: level-7 gear can roll only from airdrop/core, as an uncommon promotion of a level-6 roll; royale-ui.js uses ICON3D and tier color for shop, stash and raid display, while scripts/ui.js admin gear picker offers levels 1–7."
+    "Raid container loot → scripts/lib/royale.js loot roll using royale.yml: level-7 gear can roll only from airdrop/core, as an uncommon promotion of a level-6 roll; royale-ui.js uses ICON3D and tier color for shop, stash and raid display."
   ],
   "behaviorFamilies": [
     "scripts/lib/anims.js + scripts/humanoid-locomotion.js - authored straight-limb idle, directional walk/run, sprint, crouch-walk, turn-step and prone/crawl clips; locomotion selects by speed, direction, pose, turn and model hip offset.",
@@ -85,11 +85,11 @@
   ],
   "migrationNotes": [
     "scripts/lib/body.js is the canonical body selector: SPETSNAZ is the R6 blocky model, HEAVY is blocky stormtrooper and CZ is blocky raid fighter; playerBody chooses CZ in raid/hub. Wearable attachments must remain fitted/skinned to this rig.",
-    "art/roblox-cz/lvl4.py, lvl5.py and lvl6.py generate level-4/5/6 gear; art/roblox-cz/lvl7.py generates the distinct level-7 juggernaut from the level-6 build base. Keep generated model URLs, a7h/a7v/a7b child IDs in templates/player.js and fps.js visibility synchronized; level 7 has no Cobra/Steel swap.",
+    "art/roblox-cz/lvl4.py, lvl5.py and lvl6.py generate level-4/5/6 gear; art/roblox-cz/lvl7.py generates the distinct level-7 juggernaut from the level-6 build base. Keep generated model URLs, a7h/a7v/a7b child IDs in templates/player.js and the raid data/icons aligned.",
     "Straight-limb clip URLs are shared across fps.js, bots.js, locomotion, console-bot, emotes.yml, player.yml and preload-places.yml; keep them aligned and warmed. Runtime anims.js separately adjusts procedural prone/crawl and gait leg channels.",
     "Long-gun grip calibration is shared through scripts/lib/hold.js; fps.js bakedOverlay runs after poseOverlay and updateCore, reading holdPosed/spBase/gripKey from session.fps. Baked poses apply to drawn alive holds, including crouch/crawl.",
     "scripts/lib/data/baked-poses.js values use pose-mode units: bone angles in degrees and translations in centimeters (x right, y up, z forward); fps.js divides translations by 100 and negates z. Gun offsets are rotated in longInHand's local frame.",
     "world.config.yaml defines poseLift as a relative left touch pad; fps.js clamps its player.state value to -1.2..1.6 m and scripts/camera.js eases toward that lift. Pose orbit pitch spans -1.5..1.45 rad; camera height remains clamped."
   ],
-  "basedOnManifest": "41d7d7af1fadd5934fc9bf5fb48159756e9ed6b5f11d8d4d594bc14ebb8f04e5"
+  "basedOnManifest": "bcae371bfcca49e5481b8a188a0e3c3b344a5004c777160a87deccdd8ca4d008"
 }
