@@ -53,199 +53,188 @@ nusa-cx-0-8:
   tags: [nusa-crystal]
 nusa-pos-church:
   castShadow: true
-  feetPosition: {x: -18, y: 0, z: 38}
+  feetPosition: {x: -48.71777399350554, y: 0, z: 35.9639800721581}
   id: nusa-pos-church
   material: {pbr: true}
   physics: static
   primitive: {kind: scripted, params: {}, script: scripts/gen/village-church.js}
   receiveShadow: true
-  rotation: {yaw: 25}
+  rotation: {yaw: 82}
   tags: [nusa-land, building]
-  visibleRange: {max: 300}
+  visibleRange: {max: 320}
 nusa-pos-izba0:
   castShadow: true
-  feetPosition: {x: 1.6129302780758934, y: 0, z: 47.86646329649038}
+  feetPosition: {x: 0.39804480046932156, y: 0, z: 48.24134505515006}
   id: nusa-pos-izba0
   material: {pbr: true}
   physics: static
   primitive: {kind: scripted, params: {d: 5.4, hue: 120, roof: tin, state: whole, w: 6}, script: scripts/gen/village-izba.js}
   receiveShadow: true
-  rotation: {yaw: 70}
+  rotation: {yaw: 68}
   tags: [nusa-land, building]
   visibleRange: {max: 230}
 nusa-pos-izba1:
   castShadow: true
-  feetPosition: {x: -8.499999999999998, y: 0, z: 59.91858428704209}
+  feetPosition: {x: -4.443650813895953, y: 0, z: 55.55634918610404}
   id: nusa-pos-izba1
   material: {pbr: true}
   physics: static
   primitive: {kind: scripted, params: {d: 5.4, hue: 230, roof: plank, state: whole, w: 6.3}, script: scripts/gen/village-izba.js}
   receiveShadow: true
-  rotation: {yaw: 30.00000000000001}
+  rotation: {yaw: 45.00000000000001}
   tags: [nusa-land, building]
   visibleRange: {max: 230}
 nusa-pos-izba2:
   castShadow: true
-  feetPosition: {x: -23.993908086339395, y: 0, z: 62.65057831928078}
+  feetPosition: {x: -23.820259908672465, y: 0, z: 61.66577056626858}
   id: nusa-pos-izba2
   material: {pbr: true}
   physics: static
   primitive: {kind: scripted, params: {d: 5.4, hue: 30, roof: tin, state: burnt, w: 6.6}, script: scripts/gen/village-izba.js}
   receiveShadow: true
-  rotation: {yaw: -9.999999999999996}
+  rotation: {yaw: -9.999999999999995}
   tags: [nusa-land, building]
   visibleRange: {max: 230}
 nusa-pos-izba3:
   castShadow: true
-  feetPosition: {x: -37.61902219173649, y: 0, z: 54.78411502279041}
+  feetPosition: {x: -30.797845944075483, y: 0, z: 60.30779463575532}
   id: nusa-pos-izba3
   material: {pbr: true}
   physics: static
   primitive: {kind: scripted, params: {d: 5.4, hue: 260, roof: plank, state: whole, w: 6}, script: scripts/gen/village-izba.js}
   receiveShadow: true
-  rotation: {yaw: -49.999999999999986}
+  rotation: {yaw: -27.999999999999986}
   tags: [nusa-land, building]
   visibleRange: {max: 230}
 nusa-pos-izba4:
   castShadow: true
-  feetPosition: {x: -43, y: 0, z: 40}
+  feetPosition: {x: -40.67323765728999, y: 0, z: 47.52444315316472}
   id: nusa-pos-izba4
   material: {pbr: true}
   physics: static
   primitive: {kind: scripted, params: {d: 5.4, hue: 200, roof: tin, state: collapsed, w: 6.3}, script: scripts/gen/village-izba.js}
   receiveShadow: true
-  rotation: {yaw: -90}
+  rotation: {yaw: -70}
   tags: [nusa-land, building]
   visibleRange: {max: 230}
 nusa-pos-izba5:
   castShadow: true
-  feetPosition: {x: -37.61902219173649, y: 0, z: 25.215884977209598}
+  feetPosition: {x: -7.381318400276987, y: 0, z: 21.97865502564218}
   id: nusa-pos-izba5
   material: {pbr: true}
   physics: static
   primitive: {kind: scripted, params: {d: 5.4, hue: 10, roof: plank, state: whole, w: 6.6}, script: scripts/gen/village-izba.js}
   receiveShadow: true
-  rotation: {yaw: -130}
+  rotation: {yaw: 145}
   tags: [nusa-land, building]
   visibleRange: {max: 230}
 nusa-pos-izba6:
   castShadow: true
-  feetPosition: {x: -25.952838037357974, y: 0, z: 17.78370599535143}
+  feetPosition: {x: -1.9786550256421869, y: 0, z: 27.38131840027698}
   id: nusa-pos-izba6
   material: {pbr: true}
   physics: static
   primitive: {kind: scripted, params: {d: 5.4, hue: 90, roof: tin, state: whole, w: 6}, script: scripts/gen/village-izba.js}
   receiveShadow: true
-  rotation: {yaw: -165.00000000000003}
-  tags: [nusa-land, building]
-  visibleRange: {max: 230}
-nusa-pos-izba7:
-  castShadow: true
-  feetPosition: {x: -12.13353670350963, y: 0, z: 18.387069721924103}
-  id: nusa-pos-izba7
-  material: {pbr: true}
-  physics: static
-  primitive: {kind: scripted, params: {d: 5.4, hue: 160, roof: plank, state: burnt, w: 6.3}, script: scripts/gen/village-izba.js}
-  receiveShadow: true
-  rotation: {yaw: 160.00000000000003}
+  rotation: {yaw: 125.00000000000001}
   tags: [nusa-land, building]
   visibleRange: {max: 230}
 nusa-pos-l-ch1:
   overrides:
-    feetPosition: {x: -13.198520961964178, y: 0, z: 42.38130106786815}
-    rotation: {yaw: 205}
+    feetPosition: {x: -42.42823282865595, y: 0, z: 34.32334850606457}
+    rotation: {yaw: 262}
     tags: [mr-loot, nusa-land]
     visibleRange: {max: 90}
   template: templates/mr-loot.js#weaponbox
 nusa-pos-l-ch2:
   overrides:
-    feetPosition: {x: -21.465469746273733, y: 0, z: 30.56827614629947}
-    rotation: {yaw: 205}
+    feetPosition: {x: -56.837972157186414, y: 0, z: 34.822760644285566}
+    rotation: {yaw: 262}
     tags: [mr-loot, nusa-land]
     visibleRange: {max: 90}
   template: templates/mr-loot.js#safe
 nusa-pos-l-izba0:
   overrides:
-    feetPosition: {x: 2.500802213347143, y: 0.18, z: 50.105142243226084}
-    rotation: {yaw: 250}
+    feetPosition: {x: 1.2072470996275402, y: 0.18, z: 50.50964654283574}
+    rotation: {yaw: 248}
     tags: [mr-loot, nusa-land]
     visibleRange: {max: 90}
   template: templates/mr-loot.js#cabinet
 nusa-pos-l-izba2:
   overrides:
-    feetPosition: {x: -26.04439912602846, y: 0.18, z: 63.91370400429984}
+    feetPosition: {x: -25.87075094836153, y: 0.18, z: 62.92889625128763}
     rotation: {yaw: 170}
     tags: [mr-loot, nusa-land]
     visibleRange: {max: 90}
   template: templates/mr-loot.js#crate
 nusa-pos-l-izba6:
   overrides:
-    feetPosition: {x: -24.628282022201684, y: 0.18, z: 15.772350392104382}
-    rotation: {yaw: 14.999999999999972}
+    feetPosition: {x: 0.3644258306520829, y: 0.18, z: 27.938069781835495}
+    rotation: {yaw: 305}
     tags: [mr-loot, nusa-land]
     visibleRange: {max: 90}
   template: templates/mr-loot.js#crate
 nusa-pos-l-shop1:
   overrides:
-    feetPosition: {x: 5.762926811609418, y: 0.5, z: 26.233315500831125}
-    rotation: {yaw: 305}
+    feetPosition: {x: -22.605922431146716, y: 0.5, z: 10.90602866085748}
+    rotation: {yaw: 12.000000000000028}
     tags: [mr-loot, nusa-land]
     visibleRange: {max: 90}
   template: templates/mr-loot.js#crate
 nusa-pos-l-shop2:
   overrides:
-    feetPosition: {x: 1.7396492351045794, y: 0.5, z: 20.13879029025128}
-    rotation: {yaw: 305}
+    feetPosition: {x: -29.78798225466705, y: 0.5, z: 12.228154483680365}
+    rotation: {yaw: 12.000000000000028}
     tags: [mr-loot, nusa-land]
     visibleRange: {max: 90}
   template: templates/mr-loot.js#cabinet
 nusa-pos-l-shop3:
   overrides:
-    feetPosition: {x: 1.2163779577823854, y: 0.5, z: 27.585681397977346}
-    rotation: {yaw: 305}
+    feetPosition: {x: -23.137541223567506, y: 0.5, z: 15.619560400386245}
+    rotation: {yaw: 12.000000000000028}
     tags: [mr-loot, nusa-land]
     visibleRange: {max: 90}
   template: templates/mr-loot.js#medbox
 nusa-pos-l-yard:
   overrides:
-    feetPosition: {x: -19.211664104812904, y: 0, z: 49.598787440810696}
-    rotation: {yaw: 205}
+    feetPosition: {x: -39.71971846233026, y: 0, z: 43.79245352857896}
+    rotation: {yaw: 262}
     tags: [mr-loot, nusa-land]
     visibleRange: {max: 90}
   template: templates/mr-loot.js#crate
 nusa-pos-lamp-shop:
-  feetPosition: {x: 1.2979531515137808, y: 3.6, z: 25.087012654872794}
+  feetPosition: {x: -25.405703961261757, y: 3.6, z: 14.568162380921056}
   id: nusa-pos-lamp-shop
   light: {color: oklch(0.85 0.1 75), distance: 9, intensity: 2.2, kind: point}
   tags: [nusa-land]
   visibleRange: {max: 60}
 nusa-pos-lamp1:
-  feetPosition: {x: -8.499999999999998, y: 2.3, z: 59.91858428704209}
+  feetPosition: {x: -4.443650813895953, y: 2.3, z: 55.55634918610404}
   id: nusa-pos-lamp1
   light: {color: oklch(0.85 0.1 75), distance: 9, intensity: 2.2, kind: point}
   tags: [nusa-land]
   visibleRange: {max: 60}
 nusa-pos-lamp5:
-  feetPosition: {x: -37.61902219173649, y: 2.3, z: 25.215884977209598}
+  feetPosition: {x: -7.381318400276987, y: 2.3, z: 21.97865502564218}
   id: nusa-pos-lamp5
   light: {color: oklch(0.85 0.1 75), distance: 9, intensity: 2.2, kind: point}
   tags: [nusa-land]
   visibleRange: {max: 60}
 nusa-pos-shop:
   castShadow: true
-  feetPosition: {x: 1.2979531515137808, y: 0, z: 25.087012654872794}
+  feetPosition: {x: -25.405703961261757, y: 0, z: 14.568162380921056}
   id: nusa-pos-shop
   material: {pbr: true}
   physics: static
   primitive: {kind: scripted, params: {kind: shop}, script: scripts/gen/nerpa-town.js}
   receiveShadow: true
-  rotation: {yaw: 125.00000000000001}
+  rotation: {yaw: -167.99999999999997}
   tags: [nusa-land, building]
   visibleRange: {max: 230}
 nusa-pos-sign-shop:
-  feetPosition: {x: -2.2653582411433333, y: 3.4, z: 27.582070152999844}
+  feetPosition: {x: -24.501288106204502, y: 3.4, z: 18.82310444411311}
   id: nusa-pos-sign-shop
-  rotation: {yaw: 305}
+  rotation: {yaw: 12.000000000000028}
   tags: [nusa-land]
   vector: "<svg viewBox='0 0 300 60' width='3.6m'><rect x='2' y='2' width='296' height='56' fill='#cfc8b2' stroke='#2f5d7a' stroke-width='4'/><text x='150' y='44' font-family='sans-serif' font-size='36' font-weight='bold' fill='#2f5d7a' text-anchor='middle'>ПРОДУКТЫ</text></svg>"
   visibleRange: {max: 80}

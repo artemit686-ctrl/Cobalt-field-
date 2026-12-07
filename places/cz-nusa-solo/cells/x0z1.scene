@@ -1,0 +1,12 @@
+# spawn-scene v2 yaml x0z1
+nusa-pos-izba7:
+  castShadow: true
+  feetPosition: {x: -17.036704746579623, y: 0, z: 73.87061973511935}
+  id: nusa-pos-izba7
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {d: 5.4, hue: 160, roof: plank, state: burnt, w: 6.3}, script: scripts/gen/village-izba.js}
+  receiveShadow: true
+  rotation: {yaw: 4.999999999999997}
+  tags: [nusa-land, building]
+  visibleRange: {max: 230}
