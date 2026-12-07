@@ -1606,6 +1606,7 @@ export function onInput(ctx, input) {
   if (s.adminFrozen && !input.pressed.admin) return; // заморожен админом
   if (input.pressed.pick && input.actionData?.pick?.medals !== undefined) { const d = input.actionData.pick; // МЕДАЛИ: окно коллекции, выбрать какую носить
     if (d.medals === "wear") { if ((s.medalSet ?? {})[d.id] > 0) s.medalWorn = d.id; } else if (d.medals === "see") s.medalSee = d.id ?? null; else s.medalsOpen = !!d.medals; return; }
+  if (input.pressed.pick && input.actionData?.pick?.mapOpen !== undefined) { s.mapOpen = !!input.actionData.pick.mapOpen; return; } // КАРТА РЕЙДА (creator 2026-12-07): tap the minimap to open the whole map
   if (input.pressed.pick && input.actionData?.pick?.langOpen !== undefined) { s.langOpen = !!input.actionData.pick.langOpen; if (s.langOpen) s.medalsOpen = false; else if (!s.lang) s.lang = "ru"; return; } // ЯЗЫК
   if (input.pressed.pick && typeof input.actionData?.pick?.lang === "string") { const L = input.actionData.pick.lang; if (/^[a-z]{2}$/.test(L)) { s.lang = L; s.langOpen = false; } return; }
   if (input.pressed.pick && input.actionData?.pick?.ev) { miniAnswer(ctx, input.actionData.pick.ev); return; } // МИНИ-РЕЖИМ: ПРИНЯТЬ / ОТКЛОНИТЬ

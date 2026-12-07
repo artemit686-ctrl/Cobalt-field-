@@ -820,11 +820,47 @@ function renderHud(ctx, player) {
   h += `<button onpointerdown="padDown(event,'menu')" onpointerup="padUp(event,'menu')" onpointercancel="padUp(event,'menu')" style="pointer-events:auto;touch-action:none;position:absolute;top:10px;left:14px;background:#1a160fcc;border:1px solid #c8b08a88;color:#f3ead8;font-size:12px;font-weight:800;letter-spacing:1px;padding:7px 12px;font-family:inherit">В МЕТРО</button>`;
   if ((s.blindUntil ?? 0) > now) { const f = Math.min(1, ((s.blindUntil - now) / 1000) / Math.max(0.4, (s.blindSec ?? 2) * 0.6)); h += `<div style="position:absolute;inset:0;background:#fff;opacity:${f.toFixed(2)}"></div>`; }
   if (s.raid) h += mrScreenFx(ctx, s, now);
-  if (s.raid) h += win(s, "raid", mrRaidHud(ctx, s, now, player.feetPosition ?? player.position)); if (s.raid) h += mrFindBanner(ctx, ctx.now()); // CONFLICT ZONE: the raid's clock, exits, gear, search
+  if (s.raid) h += win(s, "raid", mrRaidHud(ctx, s, now, player.feetPosition ?? player.position)); if (s.raid) h += raidMap(ctx, player, s); if (s.raid) h += mrFindBanner(ctx, ctx.now()); // CONFLICT ZONE: the raid's clock, exits, gear, search
   return h + waitBanner + `</div>`;
 }
 // ---- ЗАКЛАДКА: money, armor, grenades and the shop (shop.yml) ----
 const CAT = [["ПИСТОЛЕТЫ", ["pm", "glock"]], ["ОРУЖИЕ", ["obrez", "mp5", "saiga", "ak74", "m4", "pkm", "sniper", "ksvk"]], ["СНАРЯЖЕНИЕ", ["vest", "helmet", "kit"]], ["ОБВЕСЫ на ствол в руках", ["sup", "grip", "dot"]], ["ГРАНАТЫ", ["flash", "smoke", "he", "molly"]]];
+import { ZONES } from "./lib/royale.js";
+// КАРТА РЕЙДА (creator 2026-12-07 «миникарта, и возможность открыть её»): a north-up minimap around you in every CONFLICT ZONE raid;
+// a tap opens the whole zone: exits, the airdrop, marks, your squad, bosses, craters, radiation, the mine shaft. Her picks: 110 px, 120 m around you.
+const MAP_ART = {}; // zone → top-down picture, filled as they are shot
+function raidMap(ctx, player, s) {
+  const zk = s.raid?.zone, Z = ZONES[zk]; if (!Z || !s.raid?.at) return "";
+  const P = ctx.place.state ?? {}, pos = player.feetPosition ?? player.position ?? { x: 0, z: 0 }, now = ctx.now();
+  const pts = [...(Z.inserts ?? []), ...(Z.exits ?? [])]; const H = Math.max(60, ...pts.map((q) => Math.max(Math.abs(q.x), Math.abs(q.z)))) + 25;
+  const yaw = player.camera?.rotation?.yaw ?? 0, big = !!s.mapOpen;
+  const S = big ? 1000 : 110, R = big ? H : 120, C = big ? { x: 0, z: 0 } : { x: pos.x, z: pos.z };
+  const X = (x) => (((x - C.x) / R + 1) * S / 2).toFixed(1), Y = (z) => (((z - C.z) / R + 1) * S / 2).toFixed(1), L = (m) => ((m / R) * S / 2).toFixed(1);
+  const k = big ? 1 : 0.11 * 1000 / 110 * 0.1, fs = big ? 22 : 8, ic = big ? 14 : 4; // text and icon sizes per scale
+  let g = "";
+  if (big || !MAP_ART[zk]) g += `<rect x="${X(-H)}" y="${Y(-H)}" width="${L(2 * H)}" height="${L(2 * H)}" fill="none" stroke="#c8b08a55" stroke-width="${big ? 3 : 1}"/>`;
+  if (big) for (let i = -4; i <= 4; i++) { const v = (i / 4) * H; g += `<line x1="${X(v)}" y1="${Y(-H)}" x2="${X(v)}" y2="${Y(H)}" stroke="#ffffff10"/><line x1="${X(-H)}" y1="${Y(v)}" x2="${X(H)}" y2="${Y(v)}" stroke="#ffffff10"/>`; }
+  for (const r of Z.rad ?? []) g += `<circle cx="${X(r.x)}" cy="${Y(r.z)}" r="${L(r.r)}" fill="#ff3a2a1f" stroke="#ff5a3a99" stroke-dasharray="6 4"/>` + (big ? `<text x="${X(r.x)}" y="${Y(r.z)}" font-size="${fs}" fill="#ff8a6a" text-anchor="middle">☢ ${r.name ?? ""}</text>` : "");
+  for (const c of Z.craters ?? []) g += `<circle cx="${X(c[0])}" cy="${Y(c[1])}" r="${L(26)}" fill="#a050ff26" stroke="#c080ff99"/>` + (big ? `<text x="${X(c[0])}" y="${Number(Y(c[1])) + 7}" font-size="${fs}" fill="#d8a8ff" text-anchor="middle">◆</text>` : "");
+  if (zk === "nusa" && s.raid.tier === "adv") g += `<circle cx="${X(-390)}" cy="${Y(-10)}" r="${ic}" fill="#222" stroke="#ffd27a" stroke-width="2"/>` + (big ? `<text x="${X(-390)}" y="${Number(Y(-10)) - 20}" font-size="${fs}" font-weight="800" fill="#ffd27a" text-anchor="middle">ШАХТА</text>` : "");
+  const open = !s.raid.opens || now >= s.raid.opens;
+  for (const e of Z.exits ?? []) { const c = open ? "#7ee08a" : "#7ee08a66"; g += `<rect x="${Number(X(e.x)) - ic}" y="${Number(Y(e.z)) - ic}" width="${ic * 2}" height="${ic * 2}" fill="${c}" stroke="#000" stroke-width="${big ? 3 : 1}" transform="rotate(45 ${X(e.x)} ${Y(e.z)})"/>` + (big ? `<text x="${X(e.x)}" y="${Number(Y(e.z)) - 22}" font-size="${fs}" font-weight="800" fill="${c}" text-anchor="middle">${e.name}${open ? "" : " (закрыт)"}</text>` : ""); }
+  const D = P.drop; if (D && D.phase && D.phase !== "wait") g += `<rect x="${Number(X(D.x)) - ic}" y="${Number(Y(D.z)) - ic}" width="${ic * 2}" height="${ic * 2}" fill="#ff5a3a" stroke="#fff" stroke-width="${big ? 3 : 1}"/>` + (big ? `<text x="${X(D.x)}" y="${Number(Y(D.z)) - 22}" font-size="${fs}" font-weight="800" fill="#ff8a6a" text-anchor="middle">АИРДРОП</text>` : "");
+  if (P.boss?.on) g += `<text x="${X(P.boss.x)}" y="${Number(Y(P.boss.z)) + ic}" font-size="${ic * 2.6}" text-anchor="middle">☠</text>`;
+  for (const b of P.nusaBosses ?? []) if (b.alive) g += `<text x="${X(b.x)}" y="${Number(Y(b.z)) + ic}" font-size="${ic * 2.6}" fill="#ff6a4a" text-anchor="middle">☠</text>` + (big ? `<text x="${X(b.x)}" y="${Number(Y(b.z)) + 34}" font-size="${fs * 0.8}" fill="#ff8a6a" text-anchor="middle">${b.name ?? ""}</text>` : "");
+  const marks = [];
+  for (const p of ctx.place.players ?? []) { const m = p.state?.mark; if (m && now - m.at < 60000) marks.push(m);
+    if (p.id === player.id || !p.feetPosition || p.state?.dead) continue;
+    g += `<circle cx="${X(p.feetPosition.x)}" cy="${Y(p.feetPosition.z)}" r="${ic * 0.8}" fill="#5ab0ff" stroke="#000" stroke-width="${big ? 2 : 1}"/>` + (big ? `<text x="${X(p.feetPosition.x)}" y="${Number(Y(p.feetPosition.z)) - 16}" font-size="${fs * 0.8}" fill="#8fd0ff" text-anchor="middle">${p.displayName ?? ""}</text>` : ""); }
+  for (const m of marks) g += `<path d="M${X(m.x)},${Y(m.z)} l-${ic * 0.7},-${ic * 1.6} h${ic * 1.4} z" fill="${m.foe ? "#ff4a3a" : "#ffd27a"}" stroke="#000" stroke-width="${big ? 2 : 1}"/>`;
+  g += `<g transform="translate(${X(pos.x)},${Y(pos.z)}) rotate(${(-yaw).toFixed(0)}) scale(${big ? 2.6 : 1})"><path d="M0,-7 L5,5 L0,2 L-5,5 Z" fill="#fff" stroke="#000" stroke-width="1"/></g>`;
+  const bg = MAP_ART[zk] ? `background:#0d0b08 url(${MAP_ART[zk]}) no-repeat;background-size:${big ? "100% 100%" : `${(2 * H / (2 * R)) * S}px ${(2 * H / (2 * R)) * S}px`};${big ? "" : `background-position:${Number(X(-H))}px ${Number(Y(-H))}px;`}` : "background:#0d0b08d0;";
+  if (!big) return `<div onclick="sendAction('pick',{mapOpen:true})" style="pointer-events:auto;touch-action:manipulation;cursor:pointer;position:absolute;left:8px;top:150px;width:${S}px;height:${S}px;${bg}border:2px solid #c8a24a;border-radius:6px;overflow:hidden"><svg width="${S}" height="${S}" viewBox="0 0 ${S} ${S}">${g}<text x="${S / 2}" y="10" font-size="9" font-weight="900" fill="#ffd27a" text-anchor="middle">С</text></svg><div style="position:absolute;right:3px;bottom:2px;font-size:8px;font-weight:900;color:#ffd27a;letter-spacing:1px;text-shadow:0 1px 2px #000">КАРТА</div></div>`;
+  const leg = (c, t) => `<span style="display:inline-flex;align-items:center;gap:4px;margin-right:10px"><span style="width:9px;height:9px;background:${c};display:inline-block;border:1px solid #000"></span>${t}</span>`;
+  return `<div onclick="sendAction('pick',{mapOpen:false})" style="pointer-events:auto;touch-action:manipulation;position:absolute;inset:0;z-index:80;background:#000a;display:flex;align-items:center;justify-content:center"><div onclick="event.stopPropagation()" style="position:relative;height:min(92vh,calc(100vw - 140px));aspect-ratio:1;${bg}border:2px solid #c8a24a;box-shadow:0 0 30px #000"><svg width="100%" height="100%" viewBox="0 0 ${S} ${S}">${g}<text x="${S / 2}" y="34" font-size="30" font-weight="900" fill="#ffd27a" text-anchor="middle">С</text></svg>
+  <div style="position:absolute;left:0;right:0;top:-1px;transform:translateY(-100%);display:flex;align-items:center;gap:8px;padding:3px 0;font-size:13px;font-weight:900;letter-spacing:2px;color:#ffd27a;text-shadow:0 1px 2px #000">${Z.name}<span style="flex:1"></span><button onclick="sendAction('pick',{mapOpen:false})" style="pointer-events:auto;touch-action:manipulation;background:#3a2f1c;border:1px solid #c8a24a;color:#ffd27a;font:inherit;font-size:12px;padding:4px 12px">ЗАКРЫТЬ</button></div>
+  <div style="position:absolute;left:0;right:0;bottom:-1px;transform:translateY(100%);padding:3px 0;font-size:10px;color:#f3ead8;text-shadow:0 1px 2px #000">${leg("#7ee08a", "выход")}${leg("#ff5a3a", "аирдроп")}${leg("#5ab0ff", "отряд")}${leg("#ffd27a", "метка")}${leg("#c080ff", "кратер")}☠ босс</div></div></div>`;
+}
 import { mrBooth, mrMenu, mrHub, setNow, mrScreenFx, mrRaidHud, mrSplash, mrFindBanner, mrLegendBanner } from "./lib/royale-ui.js"; // CONFLICT ZONE
 const NADE_ICON = { he: "ОСК", flash: "СШ", smoke: "ДЫМ", molly: "МОЛ" };
 function econHud(ctx, P, s, now) {
