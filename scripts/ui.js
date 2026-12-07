@@ -420,7 +420,7 @@ function adminCZ(ctx, s) {
   const pick = (o, label, col) => `<button onclick='sendAction("admin",{${giveTab ? "pickGive" : "loot"}:${JSON.stringify(o)}})' style="${AB(same(o))}${col ? ";border-left:3px solid " + col : ""}">${escA(label)}</button>`;
   const items = Object.entries(RY.items ?? {}).map(([k, v]) => pick({ k }, v.name, TIER_C[Math.min(4, (v.tier ?? 1) - 1)])).join("");
   const guns = Object.keys(RY.guns ?? {}).map((w) => pick({ g: "gun", w }, String(w).toUpperCase())).join("");
-  const gear = [["armor", "БРОНЯ"], ["helmet", "ШЛЕМ"], ["bag", "РЮКЗАК"]].map(([g, n]) => [1, 2, 3, 4, 5, 6].map((l) => pick({ g, lvl: l }, n + " " + l, TIER_C[Math.min(4, l - 1)])).join("")).join("");
+  const gear = [["armor", "БРОНЯ"], ["helmet", "ШЛЕМ"], ["bag", "РЮКЗАК"]].map(([g, n]) => [1, 2, 3, 4, 5, 6, 7].map((l) => pick({ g, lvl: l }, n + " " + l, TIER_C[Math.min(4, l - 1)])).join("")).join("");
   const grid = (h) => `<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:4px 0 8px">${h}</div>`;
   const ev = (k, n) => `<button onclick="sendAction('admin',{event:'${k}'})" style="${AB(false)};font-size:11px;padding:9px 4px"${inRaid ? "" : " disabled"}>${n}</button>`;
   const msg = s.adminMsg && Date.now() - (s.adminMsg.at ?? 0) < 6000 ? `<div style="font-size:11px;color:#7fc97f;margin:2px 0 6px">${escA(s.adminMsg.t)}</div>` : "";

@@ -25,6 +25,7 @@ armor:
   4: { name: Бронежилет ур.4, soak: 0.50, dur: 220, price: 224000 }
   5: { name: Бронежилет ур.5, soak: 0.58, dur: 280, price: 500000 }
   6: { name: Бронежилет ур.6, soak: 0.66, dur: 350, price: 750000 }
+  7: { name: Бронежилет ур.7, soak: 0.74, dur: 480, price: 1500000 }   # СВЕРХТЯЖЁЛАЯ (creator 2026-12-07); soak/dur/price her picks, one look only (no КОБРА / СТАЛЬ)
 helmet:
   1: { name: Шлем ур.1, soak: 0.25, dur: 50,  price: 6500 }
   2: { name: Шлем ур.2, soak: 0.35, dur: 80,  price: 17300 }
@@ -32,6 +33,7 @@ helmet:
   4: { name: Шлем ур.4, soak: 0.55, dur: 150, price: 180000 }
   5: { name: Шлем ур.5, soak: 0.62, dur: 190, price: 400000 }
   6: { name: Шлем ур.6, soak: 0.70, dur: 240, price: 600000 }
+  7: { name: Шлем ур.7, soak: 0.78, dur: 330, price: 1200000 }   # her pick
 bag:
   1: { name: Рюкзак ур.1, cap: 150,  price: 5700 }
   2: { name: Рюкзак ур.2, cap: 250, price: 15100 }
@@ -39,6 +41,7 @@ bag:
   4: { name: Рюкзак ур.4, cap: 450, price: 157000 }
   5: { name: Рюкзак ур.5, cap: 600, price: 350000 }
   6: { name: Рюкзак ур.6, cap: 750, price: 525000 }
+  7: { name: Рюкзак ур.7, cap: 950, price: 1000000 }   # her pick
 # ВЕС В РЮКЗАКЕ (creator 2026-12-01 «с 6 рюкзаком 750 места, каждое оружие весит 110, каждый компонент 10»);
 # bags 1–5, pockets, armor/helmet/bag weights are her picks
 pockets: 50
@@ -49,7 +52,7 @@ repair: 0.3
 acc:
 # АКСЕССУАРЫ К БРОНЕЖИЛЕТУ (creator 2026-12-01: slots «на 6 ур. три, на 5 ур. два, на 4 ур. один»; names, powers and prices are the creator's,
 # best → worst 112990, 83990, 50760, 25345, 10990; свинцовая пластина 300к). Same ones stack (creator 2026-12-01 «по несколько одного и того же»): their bonuses add up.
-  slots: { 4: 1, 5: 2, 6: 3 }
+  slots: { 4: 1, 5: 2, 6: 3, 7: 4 }
   items:
     lead: { name: Свинцовая пластина, kind: lead, grade: 5, icon: "☢", price: 300000, note: "радиация не берёт", radImmune: true }   # creator: 300к
     steel5: { name: "Стальная пластина (высшего качества)", kind: steel, grade: 5, icon: "🛡", price: 112990, soak: 0.05, note: "+5% к защите брони" }

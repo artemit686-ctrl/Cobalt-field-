@@ -2207,7 +2207,7 @@ function updateCore(ctx, dt) {
     if (tpv !== !!m.tpvOn || (tpv && now >= (m.tpvAt ?? 0))) { m.tpvOn = tpv; m.tpvAt = now + 500;
       for (const id of [m.gunId, m.armT, m.handId, m.magId, m.rArmId]) { const o = id && ctx.getObject(id); if (o && o.visible !== !tpv) o.visible = !tpv; }
       { const vmIds = [m.gunId, m.armT, m.handId, m.magId, m.rArmId, m.knifeId].filter(Boolean), base = (ctx.self.hidden ?? []).filter((h) => !(m.tpvIds ?? []).includes(h));
-        const me = ctx.self.id, suitIds = ["Spine2", "Hips", "LeftArm", "RightArm", "LeftForeArm", "RightForeArm", "LeftUpLeg", "RightUpLeg", "LeftLeg", "RightLeg"].map((k) => me + "/a6-" + k).concat([me + "/a6h", me + "/bag"]);
+        const me = ctx.self.id, suitIds = ["Spine2", "Hips", "LeftArm", "RightArm", "LeftForeArm", "RightForeArm", "LeftUpLeg", "RightUpLeg", "LeftLeg", "RightLeg"].map((k) => me + "/a6-" + k).concat([me + "/a6h", me + "/bag", me + "/a7h", me + "/a7v", me + "/a7b"]);
         m.tpvIds = tpv ? vmIds : isRaid(ctx) ? suitIds : []; const nh = [...base, ...m.tpvIds], oh = ctx.self.hidden ?? []; if (nh.length !== oh.length || nh.some((h, i) => h !== oh[i])) ctx.self.hidden = nh; } /* perf 2026-12-05: written only when it changes, not twice a second */ // ПРИЦЕЛ СВД (creator 2026-11-30): down the sights your own helmet, suit and pack leave your eye // this screen alone: no first-person rifle or hands over the shoulder view
       const tg = ctx.getObject(ctx.self.id + "/gun"); if (tg && tg.visibleInFirstPerson !== tpv) tg.visibleInFirstPerson = tpv;
       const tm = ctx.getObject(ctx.self.id + "/gun/mag"); if (tm && tm.visibleInFirstPerson !== tpv) tm.visibleInFirstPerson = tpv; }
@@ -2224,14 +2224,14 @@ function updateCore(ctx, dt) {
     if (suit !== m.a6 || helm !== m.a6h || m.a6pV !== 1) { m.a6pV = 1; m.a6 = suit; m.a6h = helm;
       for (const b of ["Spine2", "Hips", "LeftArm", "RightArm", "LeftForeArm", "RightForeArm", "LeftUpLeg", "RightUpLeg", "LeftLeg", "RightLeg"]) { const o = ctx.getObject(ctx.self.id + "/a6-" + b); if (o) o.visible = suit && b === "Spine2"; } /* blocky ур.6 suit (2026-12-05) is one piece on a6-Spine2 */
       const h6 = ctx.getObject(ctx.self.id + "/a6h"); if (h6) h6.visible = helm; }
-    const bl = hub ? (s.mr?.kit?.bag ?? 0) : raid ? (s.raid?.kit?.bag ?? 0) : 0, bag = bl > 0 && bl !== 4 && bl !== 5; // РЮКЗАК (creator 2026-11-30: «вот такой рюкзак»): on the back while one is worn; ур.4/5 wear their own
+    const bl = hub ? (s.mr?.kit?.bag ?? 0) : raid ? (s.raid?.kit?.bag ?? 0) : 0, bag = bl > 0 && bl !== 4 && bl !== 5 && bl !== 7; // РЮКЗАК (creator 2026-11-30: «вот такой рюкзак»): on the back while one is worn; ур.4/5 wear their own
     { const gog = isCZ(ctx) && !(hl6(s, hub, raid) >= 4); if (gog !== m.gogOn) { m.gogOn = gog; const go = ctx.getObject(ctx.self.id + "/czgog"); if (go) go.visible = gog; } } // ОЧКИ: on his forehead unless a ур.4–6 helmet covers it
     if (bag !== m.bagOn) { m.bagOn = bag; const bo = ctx.getObject(ctx.self.id + "/bag"); if (bo) bo.visible = bag; }
     { // КОМПЛЕКТЫ ур.4 / ур.5 (creator 2026-11-30 screenshots): each worn piece shows its own level's model
       const al = hub ? (s.mr?.kit?.armor ?? 0) : raid ? (s.mrArmor?.lvl ?? 0) : 0, hl = hub ? (s.mr?.kit?.helmet ?? 0) : raid ? (s.mrHelmet?.lvl ?? 0) : 0;
       const key = al + "|" + hl + "|" + bl;
       if (m.a45 !== key) { m.a45 = key;
-        const want = { a4h: hl === 4, a4v: al === 4, a4b: bl === 4, a5h: hl === 5, a5v: al === 5, a5b: bl === 5 };
+        const want = { a4h: hl === 4, a4v: al === 4, a4b: bl === 4, a5h: hl === 5, a5v: al === 5, a5b: bl === 5, a7h: hl === 7, a7v: al === 7, a7b: bl === 7 }; // ур.7 (2026-12-07): one look, no skins
         for (const k in want) { const o = ctx.getObject(ctx.self.id + "/" + k); if (o && o.visible !== want[k]) o.visible = want[k]; } } }
     { // ВИДЫ ур.4–6 (creator 2026-12-01): КОБРА / СТАЛЬНОЙ ФРОНТ swap the worn pieces' models; the ур.1–3 pack stays plain
       const KS = (s.raid?.kit ?? s.mr?.kit) ?? {}, SK = KS.skin; // КОБРА / СТАЛЬ: the worn thing itself (creator 2026-12-05 «отдельными»)
