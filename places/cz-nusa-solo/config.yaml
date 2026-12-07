@@ -16,10 +16,10 @@ terrain:
     - { id: rock, albedo: cdn/texture-terrain-rock-cliff-realistic-albedo.png, textureScale: 4, tint: oklch(0.66 0.02 60) }
     - { id: crystal, albedo: cdn/texture-terrain-cracked-dry-earth-realistic-albedo.png, textureScale: 2.5, tint: oklch(0.5 0.12 310) }
 atmosphere:
-  timeOfDay: 16.2
+  timeOfDay: 13.2
   sky: { kind: realistic, model: hosek }
   clouds: { enabled: true, density: 0.6, opacity: 0.85, altitude: 480, thickness: 380, speed: 5, color: "#9a93a6", shadow: 1 }
-  fog: { kind: linear, near: 60, far: 420, color: oklch(0.74 0.03 300) }
+  fog: { kind: linear, near: 90, far: 650, color: oklch(0.78 0.025 290) }
   wind: { direction: 220, speed: 6 }
   look:
     script: scripts/look-ultra.js
