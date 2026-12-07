@@ -79,7 +79,7 @@ export function tick(ctx) {
     const a0 = R(0, 6.283);
     for (let j = 0; j < nw; j++) { const a = a0 + j * 0.5, d = R(9, 15), x = cx + Math.cos(a) * d, z = cz + Math.sin(a) * d; beast("wolf", i, x, z, gy(ctx, x, z)); }
     for (let j = 0; j < nh; j++) { const alt = R(F.hawk.alt[0], F.hawk.alt[1]), ring = R(F.hawk.ring[0], F.hawk.ring[1]), ph = R(0, 6.283), x = cx + Math.cos(ph) * ring, z = cz + Math.sin(ph) * ring;
-      beast("hawk", i, x, z, gy(ctx, cx, cz) + 6 + alt, { alt, ring, ph, dir: j % 2 ? 1 : -1 }); }
+      beast("hawk", i, x, z, gy(ctx, cx, cz) + alt, { alt, ring, ph, dir: j % 2 ? 1 : -1 }); }
     if (ctx.random() < F.werewolfChance) { const a = a0 + 3.14, x = cx + Math.cos(a) * 12, z = cz + Math.sin(a) * 12; beast("werewolf", i, x, z, gy(ctx, x, z)); }
   });
 }
