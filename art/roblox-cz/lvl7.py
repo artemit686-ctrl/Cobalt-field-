@@ -4,10 +4,10 @@
 import re
 _src = open("/workspace/art/roblox-cz/lvl6.py").read().split("# ================= a6h")[0]
 exec(_src.replace('OUT = "/workspace/art/roblox-cz/lvl6/"', 'OUT = "/workspace/art/roblox-cz/lvl7/"'))
-M.update(c7=mat("c7", (196,198,204), rough=0.24, metal=1.0), c7d=mat("c7d", (120,122,128), rough=0.34, metal=1.0), c7k=mat("c7k", (70,71,76), rough=0.4, metal=1.0),
-  t7=mat("t7", (178,152,106), rough=0.72), t7d=mat("t7d", (128,106,72), rough=0.8), u7=mat("u7", (32,32,30), rough=0.9), w7=mat("w7", (66,52,34), rough=0.85),
+M.update(c7=mat("c7", (150,153,160), rough=0.3, metal=0.85), c7d=mat("c7d", (98,101,108), rough=0.36, metal=0.85), c7k=mat("c7k", (60,61,66), rough=0.4, metal=0.9),
+  t7=mat("t7", (150,132,98), rough=0.75), t7d=mat("t7d", (112,96,70), rough=0.8), u7=mat("u7", (32,32,30), rough=0.9), w7=mat("w7", (66,52,34), rough=0.85),
   s7=mat("s7", (4,5,6), rough=0.05, emit=(40,90,120), es=0.35), f7=mat("f7", (92,72,52), rough=0.95),
-  o7=mat("o7", (76,82,60), rough=0.88), o7d=mat("o7d", (54,58,42), rough=0.9), r7=mat("r7", (70,78,54), rough=0.9))
+  o7=mat("o7", (104,112,80), rough=0.85), o7d=mat("o7d", (78,84,60), rough=0.88), r7=mat("r7", (96,104,72), rough=0.88))
 GROUPS.clear()
 def bolt7(c, axis, bone, r=0.009, h=0.012): return cyl("b7", c, axis, r, h, "c7k", bone, 6)
 X3 = AX + 0.64
