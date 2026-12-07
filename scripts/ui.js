@@ -825,7 +825,7 @@ function renderHud(ctx, player) {
 }
 // ---- ЗАКЛАДКА: money, armor, grenades and the shop (shop.yml) ----
 const CAT = [["ПИСТОЛЕТЫ", ["pm", "glock"]], ["ОРУЖИЕ", ["obrez", "mp5", "saiga", "ak74", "m4", "pkm", "sniper", "ksvk"]], ["СНАРЯЖЕНИЕ", ["vest", "helmet", "kit"]], ["ОБВЕСЫ на ствол в руках", ["sup", "grip", "dot"]], ["ГРАНАТЫ", ["flash", "smoke", "he", "molly"]]];
-import { ZONES } from "./lib/royale.js";
+import { ZONES, exitsOf } from "./lib/royale.js";
 // КАРТА РЕЙДА (creator 2026-12-07 «миникарта, и возможность открыть её»): a north-up minimap around you in every CONFLICT ZONE raid;
 // a tap opens the whole zone: exits, the airdrop, marks, your squad, bosses, craters, radiation, the mine shaft. Her picks: 110 px, 120 m around you.
 const MAP_ART = {}; // zone → top-down picture, filled as they are shot
@@ -844,7 +844,7 @@ function raidMap(ctx, player, s) {
   for (const c of Z.craters ?? []) g += `<circle cx="${X(c[0])}" cy="${Y(c[1])}" r="${L(26)}" fill="#a050ff26" stroke="#c080ff99"/>` + (big ? `<text x="${X(c[0])}" y="${Number(Y(c[1])) + 7}" font-size="${fs}" fill="#d8a8ff" text-anchor="middle">◆</text>` : "");
   if (zk === "nusa" && s.raid.tier === "adv") g += `<circle cx="${X(-390)}" cy="${Y(-10)}" r="${ic}" fill="#222" stroke="#ffd27a" stroke-width="2"/>` + (big ? `<text x="${X(-390)}" y="${Number(Y(-10)) - 20}" font-size="${fs}" font-weight="800" fill="#ffd27a" text-anchor="middle">ШАХТА</text>` : "");
   const open = !s.raid.opens || now >= s.raid.opens;
-  for (const e of Z.exits ?? []) { const c = open ? "#7ee08a" : "#7ee08a66"; g += `<rect x="${Number(X(e.x)) - ic}" y="${Number(Y(e.z)) - ic}" width="${ic * 2}" height="${ic * 2}" fill="${c}" stroke="#000" stroke-width="${big ? 3 : 1}" transform="rotate(45 ${X(e.x)} ${Y(e.z)})"/>` + (big ? `<text x="${X(e.x)}" y="${Number(Y(e.z)) - 22}" font-size="${fs}" font-weight="800" fill="${c}" text-anchor="middle">${e.name}${open ? "" : " (закрыт)"}</text>` : ""); }
+  for (const e of exitsOf(ctx, zk)) { const c = open ? "#7ee08a" : "#7ee08a66"; g += `<rect x="${Number(X(e.x)) - ic}" y="${Number(Y(e.z)) - ic}" width="${ic * 2}" height="${ic * 2}" fill="${c}" stroke="#000" stroke-width="${big ? 3 : 1}" transform="rotate(45 ${X(e.x)} ${Y(e.z)})"/>` + (big ? `<text x="${X(e.x)}" y="${Number(Y(e.z)) - 22}" font-size="${fs}" font-weight="800" fill="${c}" text-anchor="middle">${e.name}${open ? "" : " (закрыт)"}</text>` : ""); }
   const D = P.drop; if (D && D.phase && D.phase !== "wait") g += `<rect x="${Number(X(D.x)) - ic}" y="${Number(Y(D.z)) - ic}" width="${ic * 2}" height="${ic * 2}" fill="#ff5a3a" stroke="#fff" stroke-width="${big ? 3 : 1}"/>` + (big ? `<text x="${X(D.x)}" y="${Number(Y(D.z)) - 22}" font-size="${fs}" font-weight="800" fill="#ff8a6a" text-anchor="middle">АИРДРОП</text>` : "");
   if (P.boss?.on) g += `<text x="${X(P.boss.x)}" y="${Number(Y(P.boss.z)) + ic}" font-size="${ic * 2.6}" text-anchor="middle">☠</text>`;
   for (const b of P.nusaBosses ?? []) if (b.alive) g += `<text x="${X(b.x)}" y="${Number(Y(b.z)) + ic}" font-size="${ic * 2.6}" fill="#ff6a4a" text-anchor="middle">☠</text>` + (big ? `<text x="${X(b.x)}" y="${Number(Y(b.z)) + 34}" font-size="${fs * 0.8}" fill="#ff8a6a" text-anchor="middle">${b.name ?? ""}</text>` : "");

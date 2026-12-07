@@ -15,6 +15,8 @@ import Z_NUSA from "./data/zones/nusa.yml";
 import AD from "./data/airdrops.yml";
 import { luck } from "./weekend.js";
 // ЗОНЫ (creator 2026-12-01: «названия карт на те, которые ты предпочитаешь», «помощники смоделируют остальные карты»): her names
+// ЭВАКУАЦИЯ ИЗ ПОДЗЕМЕЛЬЯ (creator 2026-12-07 «при победе джагернаута появлялась посередине зона эвакуации»): scripts/nusa/juggernaut.js writes place.state.juggExit
+export function exitsOf(ctx, zk) { const Z = ZONES[zk] ?? ZONES.blockade, j = ctx?.place?.state?.juggExit; return j ? [...(Z.exits ?? []), j] : (Z.exits ?? []); }
 export const ZONES = { blockade: { ...R.map, name: "ГЛУХОЙ КВАРТАЛ", place: "royale-solo", map: "royale", sub: "городок за стеной, рейдеры, три выхода", open: true },
   sever: { ...Z_SEVER, map: "cz-sever" }, gavan: { ...Z_GAVAN, map: "cz-gavan" }, nerpa: { ...Z_NERPA, map: "cz-nerpa" }, chaes: { ...Z_CHAES, map: "cz-chaes" }, nusa: { ...Z_NUSA, map: "cz-nusa" } };
 // ЧАЭС (creator 2026-12-01 «доступна будет только в мультиплеере»): mpOnly zones open to a squad of live players (2+ in the bunker or matched)
@@ -460,7 +462,7 @@ export function mrTick(ctx, now, h) {
   if (raid.open && (!n || n.id !== raid.open)) s.raid = { ...s.raid, open: null };
   // exits: open after two minutes; stand in one for exitSec
   const f = ctx.self.feetPosition, open = now >= raid.opens && !ctx.place.state?.adminExitsShut; // АДМИН: эвакуация закрыта
-  const ex = open ? zoneOf(raid.zone).exits.find((e) => Math.hypot(f.x - e.x, f.z - e.z) < e.r) : null;
+  const ex = open ? exitsOf(ctx, raid.zone).find((e) => Math.hypot(f.x - e.x, f.z - e.z) < e.r && (e.y == null || Math.abs(f.y - e.y) < 8)) : null;
   if (ex) {
     const secs = ex.heli ? (R.heliSec ?? 20) : R.exitSec;
     if (ex.heli && !raid.exitP) callHeli(ctx, ex, secs);

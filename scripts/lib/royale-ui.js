@@ -7,7 +7,7 @@ const ico = (src, alt, px) => (src ? `<img src="${src}" style="width:${px}px;hei
 import { WNAME } from "./extras.js";
 import SHOTS from "./data/mega-shots.yml";
 import { weekend, span } from "./weekend.js";
-import { ZONES, raidSecOf, BOARD_SPANS, repairCost, bagW, contractsFor, TIER as ZTIER, tierOf } from "./royale.js";
+import { ZONES, exitsOf, raidSecOf, BOARD_SPANS, repairCost, bagW, contractsFor, TIER as ZTIER, tierOf } from "./royale.js";
 
 export const ART = { vest: "/cdn/value.a3035644d883572ccdd72f4b0987cdafaca11051f398a9ed8b5ef8f645434194.png", helmet: "/cdn/value.c27c8c9977d974479c64ea038ca33e26110cc91aa1d078b80fe2c7111730688b.png", bag: "/cdn/value.172108293c138671ae83c81e7ec8c49f5632a97bac3150d61ed6d280b85604e7.png",
   maps: { // creator 2026-12-05 «карточки по снимкам самой карты»: real frames of each map, shot in the game
@@ -244,7 +244,7 @@ export function mrRaidHud(ctx, s, now, me) {
     } }
   h += `<div style="position:absolute;top:62px;right:14px;pointer-events:none;background:#0d0c0acc;border:1px solid ${LINE};padding:5px 9px;border-radius:3px;font-size:11px;min-width:170px">
     <div style="letter-spacing:3px;color:${open ? CASH : DIM};margin-bottom:2px">${open ? "ВЫХОДЫ ОТКРЫТЫ" : `ВЫХОДЫ ЧЕРЕЗ ${Math.ceil((r.opens - now) / 1000)} с`}</div>
-    ${(ZONES[r.zone] ?? ZONES.blockade).exits.map((e) => `<div style="display:flex;justify-content:space-between;gap:10px;color:${r.exitAt === e.id ? CASH : INK}"><span>${e.name}</span><span style="color:${DIM}">${Math.round(Math.hypot(f.x - e.x, f.z - e.z))} м</span></div>`).join("")}</div>`;
+    ${exitsOf(ctx, r.zone).map((e) => `<div style="display:flex;justify-content:space-between;gap:10px;color:${r.exitAt === e.id ? CASH : INK}"><span>${e.name}</span><span style="color:${DIM}">${Math.round(Math.hypot(f.x - e.x, f.z - e.z))} м</span></div>`).join("")}</div>`;
   // armor, helmet, backpack: bars under the clock's corner
   const bar = (lbl, g, L) => (g ? `<div style="display:flex;align-items:center;gap:5px"><span style="width:52px;color:${tierCol(g.lvl)}">${lbl} ${g.lvl}</span><div style="width:70px;height:5px;background:#000a"><div style="height:100%;width:${Math.round((g.dur / L[g.lvl].dur) * 100)}%;background:${g.dur > 0 ? tierCol(g.lvl) : "#555"}"></div></div></div>` : "");
   const meds = ((r.bag ?? []) ?? []).filter((t) => t.k === "meds").length + (r.meds ?? 0);
@@ -273,7 +273,7 @@ export function mrRaidHud(ctx, s, now, me) {
     h += `<div style="position:absolute;left:50%;top:60%;transform:translateX(-50%);width:min(280px,60vw);pointer-events:none;text-align:center;background:#16130ee8;border:2px solid ${ACC};border-radius:4px;padding:8px 12px"><div style="font-size:13px;font-weight:900;color:${ACC};letter-spacing:1px">ВСКРЫВАЮ ${esc(s.nearLoot.name).toUpperCase()}, ${left}</div><div style="margin-top:6px;height:8px;background:#000a;border:1px solid ${LINE}"><div style="height:100%;width:${Math.round(p * 100)}%;background:linear-gradient(90deg,${ACC},#ffe39a)"></div></div><div style="font-size:10px;color:${DIM};margin-top:3px">стой у ящика</div></div>`;
   } else if (s.nearLoot && !s.dead) h += btn(act({ op: "open" }), `ОБЫСКАТЬ: ${esc(s.nearLoot.name).toUpperCase()}`, "", `position:absolute;left:50%;top:62%;transform:translateX(-50%);background:#16130ee8;border:2px solid ${ACC};color:${ACC};padding:9px 18px;font-size:15px;border-radius:4px`);
   // the exit's countdown
-  if (r.exitP > 0) { const ex = (ZONES[r.zone] ?? ZONES.blockade).exits.find((e) => e.id === r.exitAt); h += `<div style="position:absolute;left:50%;top:30%;transform:translateX(-50%);text-align:center;pointer-events:none"><div style="font-size:12px;letter-spacing:4px;color:${CASH}">${ex?.heli ? "ВЕРТУШКА САДИТСЯ" : "ЭВАКУАЦИЯ"}: ${esc(ex?.name)}</div>${ex?.heli ? `<div style="font-size:11px;color:${INK};opacity:.75">стой в круге, пока не сядет</div>` : ""}<div style="font-size:40px;font-weight:900;color:${INK}">${Math.max(0, Math.ceil((ex?.heli ? (R.heliSec ?? 20) : R.exitSec) * (1 - r.exitP)))}</div><div style="width:220px;height:6px;background:#000a;margin:0 auto"><div style="height:100%;width:${Math.round(r.exitP * 100)}%;background:${CASH}"></div></div></div>`; }
+  if (r.exitP > 0) { const ex = exitsOf(ctx, r.zone).find((e) => e.id === r.exitAt); h += `<div style="position:absolute;left:50%;top:30%;transform:translateX(-50%);text-align:center;pointer-events:none"><div style="font-size:12px;letter-spacing:4px;color:${CASH}">${ex?.heli ? "ВЕРТУШКА САДИТСЯ" : "ЭВАКУАЦИЯ"}: ${esc(ex?.name)}</div>${ex?.heli ? `<div style="font-size:11px;color:${INK};opacity:.75">стой в круге, пока не сядет</div>` : ""}<div style="font-size:40px;font-weight:900;color:${INK}">${Math.max(0, Math.ceil((ex?.heli ? (R.heliSec ?? 20) : R.exitSec) * (1 - r.exitP)))}</div><div style="width:220px;height:6px;background:#000a;margin:0 auto"><div style="height:100%;width:${Math.round(r.exitP * 100)}%;background:${CASH}"></div></div></div>`; }
   if (s.dead) h += `<div style="position:absolute;left:50%;top:22%;transform:translateX(-50%);text-align:center;pointer-events:none"><div style="font-size:30px;font-weight:900;letter-spacing:4px;color:#e0503a">ТЫ ЛЁГ В ЗОНЕ</div><div style="font-size:13px;color:${INK}">снаряга и хабар остаются тут</div></div>`;
   return h;
 }
