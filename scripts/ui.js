@@ -558,7 +558,11 @@ const FLAT = `<style>
 #cf-fit button{background-image:none!important;box-shadow:none!important;border-radius:1px!important;letter-spacing:.5px!important;font-weight:700!important}
 #cf-fit button:active{filter:brightness(.8)}
 </style>`;
-export default function render(ctx, player) { return FIT + FLAT + `<div id="cf-fit">` + trHtml(renderAll(ctx, player), player.state?.lang) + `</div>`; }
+import ZH_NUSA from "./lib/i18n/zh-nusa.js";
+const ZN_RE = new RegExp(Object.keys(ZH_NUSA).sort((a, b) => b.length - a.length).map((k) => k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|"), "g");
+const zhNusa = (html) => html.replace(/>([^<>]*[А-Яа-яЁё][^<>]*)</g, (m, t) => ">" + t.replace(ZN_RE, (k) => ZH_NUSA[k] ?? k) + "<");
+export default function render(ctx, player) { const nusa = player.state?.raid?.zone === "nusa"; /* НУСА: всё по-китайски, выбор языка не действует (creator 2026-12-07) */
+  return FIT + FLAT + `<div id="cf-fit">` + (nusa ? trHtml(zhNusa(renderAll(ctx, player)), "zh") : trHtml(renderAll(ctx, player), player.state?.lang)) + `</div>`; }
 function renderAll(ctx, player) { if (player.state?.poseMode && player.userId === ADMIN) return deemoji(SKIN + posePanel(ctx, player)); /* РЕЖИМ ПОЗЫ: only the pose plate, every fight button gone */ return deemoji(SKIN + renderHud(ctx, player) + medalsHud(player.state ?? {}, String(ctx.place?.id ?? "") === "lobby" && player.state?.menu === false) + langHud(player.state ?? {}, String(ctx.place?.id ?? "") === "lobby" && player.state?.menu === false, String(ctx.place?.id ?? "") === "lobby") + autoRunBadge(player.state ?? {}) + mrSplash(player.state ?? {}, ctx.now()) + mrLegendBanner(ctx, ctx.now()) + ((player.state?.adminNV && (player.userId === ADMIN || player.state?.isAdmin)) ? `<div style="position:fixed;inset:0;z-index:1;pointer-events:none;backdrop-filter:brightness(3.2) contrast(1.2) grayscale(1) sepia(1) hue-rotate(70deg) saturate(2.2);-webkit-backdrop-filter:brightness(3.2) contrast(1.2) grayscale(1) sepia(1) hue-rotate(70deg) saturate(2.2);box-shadow:inset 0 0 140px 40px #000c"></div>` : "") + adminPanel(ctx, player) + annBanner(ctx) + miniInvite(ctx, player) + miniHud(ctx) + bountyBanner(ctx) + markHud(ctx, player) + launchBoard(ctx, player) + welcome(ctx, player) + devHere(ctx)); } // CONFLICT ZONE: the launch screen rides over everything
 // the creator's diagnostic panel: FPS, frame, draws, triangles, objects, script time
 function fpsPanel(ctx, at) {
