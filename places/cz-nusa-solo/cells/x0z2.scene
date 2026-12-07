@@ -146,3 +146,45 @@ nusa-drill-3:
   rotation: {yaw: 236}
   state: {crater: 3}
   tags: [nusa-drill]
+nusa-farm-hut:
+  castShadow: true
+  feetPosition: {x: 57, y: 0, z: 256}
+  id: nusa-farm-hut
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {d: 4.5, h: 2.6, kind: cabin, style: hut, w: 6}, script: scripts/gen/nusa-bld.js}
+  receiveShadow: true
+  rotation: {yaw: -75.37912601136834}
+  tags: [nusa-land, building]
+  visibleRange: {max: 230}
+nusa-farm-hut-l0:
+  overrides:
+    feetPosition: {x: 56.25114837179723, y: 0.12, z: 258.67567210975824}
+    rotation: {yaw: 104.62087398863166}
+    tags: [mr-loot, nusa-land]
+    visibleRange: {max: 90}
+  template: templates/mr-loot.js#cabinet
+nusa-farm-hut-l1:
+  overrides:
+    feetPosition: {x: 55.140492024350415, y: 0.12, z: 254.4181561112121}
+    rotation: {yaw: 104.62087398863166}
+    tags: [mr-loot, nusa-land]
+    visibleRange: {max: 90}
+  template: templates/mr-loot.js#medbox
+nusa-farm-hut-lamp:
+  feetPosition: {x: 57, y: 2.3, z: 256}
+  id: nusa-farm-hut-lamp
+  light: {color: oklch(0.85 0.1 75), distance: 9, intensity: 2.2, kind: point}
+  tags: [nusa-land]
+  visibleRange: {max: 90}
+nusa-farm-tractor:
+  castShadow: true
+  feetPosition: {x: 62, y: 0, z: 244}
+  id: nusa-farm-tractor
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: tractor}, script: scripts/gen/village-props.js}
+  receiveShadow: true
+  rotation: {yaw: 35}
+  tags: [nusa-land, building]
+  visibleRange: {max: 180}

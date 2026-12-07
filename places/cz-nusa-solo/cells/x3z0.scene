@@ -1,0 +1,24 @@
+# spawn-scene v2 yaml x3z0
+nusa-exit-road:
+  castShadow: true
+  feetPosition: {x: 436, y: 0, z: 0}
+  id: nusa-exit-road
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: flarepost}, script: scripts/gen/sever-props.js}
+  receiveShadow: true
+  rotation: {yaw: 0}
+  tags: [nusa-land, building]
+  visibleRange: {max: 300}
+nusa-exit-road-light:
+  feetPosition: {x: 436, y: 3, z: 0}
+  id: nusa-exit-road-light
+  light: {color: oklch(0.65 0.22 28), distance: 18, intensity: 4, kind: point}
+  tags: [nusa-land]
+  visibleRange: {max: 300}
+nusa-exit-road-t:
+  feetPosition: {x: 438, y: 3.6, z: 2}
+  id: nusa-exit-road-t
+  tags: [nusa-land]
+  vector: "<svg billboard='yaw' viewBox='0 0 300 110' width='2.8m'><rect x='3' y='3' width='294' height='104' fill='#d9d2bf' stroke='#8a1f17' stroke-width='7'/><text x='150' y='50' font-family='sans-serif' font-size='32' font-weight='bold' fill='#2b2b2b' text-anchor='middle'>ЭВАКУАЦИЯ</text><text x='150' y='88' font-family='sans-serif' font-size='22' font-weight='bold' fill='#8a1f17' text-anchor='middle'>ВОСТОЧНЫЙ БЛОКПОСТ</text></svg>"
+  visibleRange: {max: 120}

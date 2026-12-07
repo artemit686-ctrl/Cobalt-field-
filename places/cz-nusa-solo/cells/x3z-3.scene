@@ -1,0 +1,19 @@
+# spawn-scene v2 yaml x3z-3
+nusa-ins-1:
+  castShadow: true
+  feetPosition: {x: 425, y: 0, z: -425}
+  id: nusa-ins-1
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {W: 3, kind: sign}, script: scripts/gen/nerpa-props.js}
+  receiveShadow: true
+  rotation: {yaw: 315}
+  tags: [nusa-land, building]
+  visibleRange: {max: 120}
+nusa-ins-1-t:
+  feetPosition: {x: 425, y: 2.1, z: -425}
+  id: nusa-ins-1-t
+  rotation: {yaw: 315}
+  tags: [nusa-land]
+  vector: "<svg billboard='yaw' viewBox='0 0 300 110' width='2.8m'><rect x='3' y='3' width='294' height='104' fill='#d9d2bf' stroke='#3c4a2c' stroke-width='7'/><text x='150' y='50' font-family='sans-serif' font-size='32' font-weight='bold' fill='#2b2b2b' text-anchor='middle'>ТОЧКА ВЫСАДКИ</text><text x='150' y='88' font-family='sans-serif' font-size='22' font-weight='bold' fill='#8a1f17' text-anchor='middle'>НУСА · КВ. 2</text></svg>"
+  visibleRange: {max: 90}

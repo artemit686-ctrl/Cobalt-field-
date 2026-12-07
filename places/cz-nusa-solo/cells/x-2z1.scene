@@ -4,3 +4,91 @@ nusa-f-west:
   id: nusa-f-west
   scatter: {bounds: {radius: 70, shape: circle}, count: 70, seed: 169, templates: [{castShadow: true, material: {alphaTest: 0.5, pbr: true}, physics: static, primitive: {kind: scripted, params: {h: 19, kind: fir}, script: scripts/gen/nusa-tree.js, seed: 7}, visibleRange: {max: 420}, weight: 4}, {castShadow: true, material: {alphaTest: 0.5, pbr: true}, physics: static, primitive: {kind: scripted, params: {h: 21, kind: fir}, script: scripts/gen/nusa-tree.js, seed: 8}, visibleRange: {max: 420}, weight: 4}, {castShadow: true, material: {alphaTest: 0.5, pbr: true}, physics: static, primitive: {kind: scripted, params: {h: 16, kind: pine}, script: scripts/gen/nusa-tree.js, seed: 9}, visibleRange: {max: 420}, weight: 2}, {castShadow: true, material: {alphaTest: 0.5, pbr: true}, physics: static, primitive: {kind: scripted, params: {h: 17, kind: pine}, script: scripts/gen/nusa-tree.js, seed: 10}, visibleRange: {max: 420}, weight: 2}, {castShadow: true, material: {alphaTest: 0.5, pbr: true}, physics: static, primitive: {kind: scripted, params: {h: 12, kind: birch}, script: scripts/gen/nusa-tree.js, seed: 11}, visibleRange: {max: 420}, weight: 1}, {castShadow: true, material: {alphaTest: 0.5, pbr: true}, physics: static, primitive: {kind: scripted, params: {h: 13, kind: birch}, script: scripts/gen/nusa-tree.js, seed: 12}, visibleRange: {max: 420}, weight: 1}], variation: {scale: [0.8, 1.2], yaw: [0, 360]}}
   tags: [nusa-land]
+nusa-tow-hut:
+  castShadow: true
+  feetPosition: {x: -251, y: 0, z: 146}
+  id: nusa-tow-hut
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {d: 4.5, h: 2.6, kind: cabin, style: hut, w: 6}, script: scripts/gen/nusa-bld.js}
+  receiveShadow: true
+  rotation: {yaw: -175.91438322002514}
+  tags: [nusa-land, building]
+  visibleRange: {max: 230}
+nusa-tow-hut-l0:
+  overrides:
+    feetPosition: {x: -253.49364674957684, y: 0.12, z: 144.77455074020796}
+    rotation: {yaw: 4.085616779974856}
+    tags: [mr-loot, nusa-land]
+    visibleRange: {max: 90}
+  template: templates/mr-loot.js#cabinet
+nusa-tow-hut-l1:
+  overrides:
+    feetPosition: {x: -249.1048284703216, y: 0.12, z: 144.46106372026117}
+    rotation: {yaw: 4.085616779974856}
+    tags: [mr-loot, nusa-land]
+    visibleRange: {max: 90}
+  template: templates/mr-loot.js#medbox
+nusa-tow-hut-l2:
+  overrides:
+    feetPosition: {x: -251.52722816991053, y: 0.12, z: 147.04020692982348}
+    rotation: {yaw: 4.085616779974856}
+    tags: [mr-loot, nusa-land]
+    visibleRange: {max: 90}
+  template: templates/mr-loot.js#crate
+nusa-tow-hut-lamp:
+  feetPosition: {x: -251, y: 2.3, z: 146}
+  id: nusa-tow-hut-lamp
+  light: {color: oklch(0.85 0.1 75), distance: 9, intensity: 2.2, kind: point}
+  tags: [nusa-land]
+  visibleRange: {max: 90}
+nusa-tow-l1:
+  overrides:
+    feetPosition: {x: -244, y: 0, z: 176}
+    rotation: {yaw: 195}
+    tags: [mr-loot, nusa-land]
+    visibleRange: {max: 90}
+  template: templates/mr-loot.js#weaponbox
+nusa-tow-l2:
+  overrides:
+    feetPosition: {x: -240, y: 0, z: 171}
+    rotation: {yaw: 195}
+    tags: [mr-loot, nusa-land]
+    visibleRange: {max: 90}
+  template: templates/mr-loot.js#safe
+nusa-tow-l3:
+  overrides:
+    feetPosition: {x: -258, y: 0, z: 165}
+    rotation: {yaw: 180}
+    tags: [mr-loot, nusa-land]
+    visibleRange: {max: 90}
+  template: templates/mr-loot.js#crate
+nusa-tow-sign:
+  castShadow: true
+  feetPosition: {x: -232, y: 0, z: 154}
+  id: nusa-tow-sign
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {W: 3, kind: sign}, script: scripts/gen/nerpa-props.js}
+  receiveShadow: true
+  rotation: {yaw: 290}
+  tags: [nusa-land, building]
+  visibleRange: {max: 120}
+nusa-tow-sign-t:
+  feetPosition: {x: -232, y: 2.1, z: 154}
+  id: nusa-tow-sign-t
+  rotation: {yaw: 290}
+  tags: [nusa-land]
+  vector: "<svg billboard='yaw' viewBox='0 0 300 110' width='2.8m'><rect x='3' y='3' width='294' height='104' fill='#d9d2bf' stroke='#3c4a2c' stroke-width='7'/><text x='150' y='50' font-family='sans-serif' font-size='32' font-weight='bold' fill='#2b2b2b' text-anchor='middle'>ВЫШКА СВЯЗИ</text><text x='150' y='88' font-family='sans-serif' font-size='22' font-weight='bold' fill='#8a1f17' text-anchor='middle'>ОПАСНО! ВЫСОКОЕ НАПРЯЖЕНИЕ</text></svg>"
+  visibleRange: {max: 90}
+nusa-tow-tower:
+  castShadow: true
+  feetPosition: {x: -244, y: 0, z: 176}
+  id: nusa-tow-tower
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {h: 45, kind: tower}, script: scripts/gen/nusa-bld.js}
+  receiveShadow: true
+  rotation: {yaw: 15}
+  tags: [nusa-land, building]
+  visibleRange: {max: 900}

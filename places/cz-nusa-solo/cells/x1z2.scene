@@ -1,0 +1,91 @@
+# spawn-scene v2 yaml x1z2
+nusa-farm-barn:
+  castShadow: true
+  feetPosition: {x: 95, y: 0, z: 258}
+  id: nusa-farm-barn
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {}, script: scripts/gen/village-barn.js}
+  receiveShadow: true
+  rotation: {yaw: 90}
+  tags: [nusa-land, building]
+  visibleRange: {max: 300}
+nusa-farm-hay1:
+  castShadow: true
+  feetPosition: {x: 101, y: 0, z: 238}
+  id: nusa-farm-hay1
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: haystack}, script: scripts/gen/village-props.js}
+  receiveShadow: true
+  rotation: {yaw: 0}
+  tags: [nusa-land, building]
+  visibleRange: {max: 160}
+nusa-farm-hay2:
+  castShadow: true
+  feetPosition: {x: 107, y: 0.5188520757804069, z: 243}
+  id: nusa-farm-hay2
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: haystack}, script: scripts/gen/village-props.js}
+  receiveShadow: true
+  rotation: {yaw: 0}
+  tags: [nusa-land, building]
+  visibleRange: {max: 160}
+nusa-farm-lb1:
+  overrides:
+    feetPosition: {x: 100, y: 0, z: 254.5}
+    rotation: {yaw: 270}
+    tags: [mr-loot, nusa-land]
+    visibleRange: {max: 90}
+  template: templates/mr-loot.js#crate
+nusa-farm-lb2:
+  overrides:
+    feetPosition: {x: 90, y: 0, z: 261.5}
+    rotation: {yaw: 270}
+    tags: [mr-loot, nusa-land]
+    visibleRange: {max: 90}
+  template: templates/mr-loot.js#weaponbox
+nusa-farm-lh:
+  overrides:
+    feetPosition: {x: 104, y: 0.513573601603531, z: 236}
+    rotation: {yaw: 180}
+    tags: [mr-loot, nusa-land]
+    visibleRange: {max: 90}
+  template: templates/mr-loot.js#crate
+nusa-farm-ls:
+  overrides:
+    feetPosition: {x: 76, y: 0, z: 267}
+    rotation: {yaw: 180}
+    tags: [mr-loot, nusa-land]
+    visibleRange: {max: 90}
+  template: templates/mr-loot.js#crate
+nusa-farm-sign:
+  castShadow: true
+  feetPosition: {x: 70, y: 0, z: 232}
+  id: nusa-farm-sign
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {W: 3, kind: sign}, script: scripts/gen/nerpa-props.js}
+  receiveShadow: true
+  rotation: {yaw: 200}
+  tags: [nusa-land, building]
+  visibleRange: {max: 120}
+nusa-farm-sign-t:
+  feetPosition: {x: 70, y: 2.1, z: 232}
+  id: nusa-farm-sign-t
+  rotation: {yaw: 200}
+  tags: [nusa-land]
+  vector: "<svg billboard='yaw' viewBox='0 0 300 110' width='2.8m'><rect x='3' y='3' width='294' height='104' fill='#d9d2bf' stroke='#3c4a2c' stroke-width='7'/><text x='150' y='50' font-family='sans-serif' font-size='32' font-weight='bold' fill='#2b2b2b' text-anchor='middle'>КОЛХОЗ «РАССВЕТ»</text><text x='150' y='88' font-family='sans-serif' font-size='22' font-weight='bold' fill='#8a1f17' text-anchor='middle'>ФЕРМА</text></svg>"
+  visibleRange: {max: 90}
+nusa-farm-silo:
+  castShadow: true
+  feetPosition: {x: 72, y: 0, z: 272}
+  id: nusa-farm-silo
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: silo}, script: scripts/gen/nusa-bld.js}
+  receiveShadow: true
+  rotation: {yaw: 30}
+  tags: [nusa-land, building]
+  visibleRange: {max: 400}
