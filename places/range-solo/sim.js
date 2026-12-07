@@ -27,6 +27,22 @@ function board(ctx, d, now) {
   if (d?.phase === "done" && !d.winner) st.msg = "ничья · жми ДУЭЛЬ ещё раз";
   for (const k in st) if (o.state[k] !== st[k]) o.state[k] = st[k];
 }
+// ОРУЖЕЙНОЕ ТАБЛО (creator 2026-12-07 «поставь позади большое табло, с белыми иконками каждого оружия, как только по иконке выстрелил — сразу же появляется то оружие»):
+// 6×3 white-icon tiles behind the firing line; scripts/fps.js reads the "range-pick" tag and state.w on a hit
+const PICKS = [["m4", "/cdn/value.6da262e4715197f32ba45b5922fd87b74c64fa0f772b57d6375ff53bd9d53bc1.png"], ["ak74", "/cdn/value.2af703575e6eefbed46c0e40fb955da813ced6210474aea3648bf1a0b3c23fdc.png"], ["val", "/cdn/value.0b57c113e5f809735e771da3ba75b637379b80cb39046f5161a8592afe98c8fd.png"], ["bizon", "/cdn/value.347862784f9ef95b9def03eb0b93c06ded73dc61ad3b00e9501f0b7d0ca91824.png"], ["svd", "/cdn/value.1241a5132ccd578326cdf35a551dd5f6bd37744b442589bf1256a989d2c0d71a.png"], ["mk14", "/cdn/value.3c61831b7a1941ce8cbdfcfd38c652f3153a9c9013471a49e4185bd0e9686817.png"], ["aps", "/cdn/value.0d391f92076a4c28ecd8613ecaf3940186adb82462a798a93456880af9059cc7.png"], ["mp5", "/cdn/value.919748ed45b262e3e393ce5bc721a62293d42429137e14a6d8db0a3198626031.png"], ["saiga", "/cdn/value.e933cc18bc3f5cf882aac7267ff0e595d45a73c23b3e332629a5ab79af3fcbf2.png"], ["pm", "/cdn/value.32032440cabc5da34e0b7b1cd3ced0e9d56054ccbffcde65d794c72a75996ac0.png"], ["glock", "/cdn/value.d8b3e1a3116db46767f89c05f06add1d42c2bbe75fdd02079b9089877c6f0e6e.png"], ["sniper", "/cdn/value.55227552d5cb9d864600cda9f8b6309837e7d442ea58fa610c92a3d1d53d1e0b.png"], ["pkm", "/cdn/value.eb6388c4db7abe579392503ca95d29a99bce38537145351444f86dc7704ac63e.png"], ["obrez", "/cdn/value.bc572de5cda512c9b33bef1b0b22dcb531a311349700e2758e8a12deb9ead16e.png"], ["ksvk", "/cdn/value.728d6f3d38f3ace8dce838a8a6b8da84c6e0917a250d23808fbd7087ea1475b6.png"], ["m249", "/cdn/value.50fdefc1494c1f8784f9b8fd66e12cedf9c493a62a6f0aeec8cb569a05cbcfdf.png"], ["mg3", "/cdn/value.09495df3eefbd7aa3064f40ff090259fc4ec2986b0329a2ca204724f7b321b60.png"], ["rpg7", "/cdn/value.a7d86de350ff3ab9f27e4be5014aa758cccb874a3f4f2cd5a276d90e9481a577.png"]];
+function pickBoard(ctx) {
+  if (ctx.place.objects["gun-board"]) return;
+  const TW = 2.4, TH = 1.5, GAP = 0.2, COLS = 6, ROWS = 3, W = COLS * TW + (COLS + 1) * GAP, H = ROWS * TH + (ROWS + 1) * GAP + 0.9;
+  const children = [
+    { id: "post-l", feetPosition: { x: -W / 2 + 0.3, y: -1.4, z: 0.2 }, primitive: { kind: "box", width: 0.3, height: 1.5, depth: 0.3 }, material: { color: "#3b3022", roughness: 0.9 }, physics: "static" },
+    { id: "post-r", feetPosition: { x: W / 2 - 0.3, y: -1.4, z: 0.2 }, primitive: { kind: "box", width: 0.3, height: 1.5, depth: 0.3 }, material: { color: "#3b3022", roughness: 0.9 }, physics: "static" },
+    { id: "title", feetPosition: { x: 0, y: H - 0.85, z: -0.07 }, primitive: { kind: "box", width: W - 0.4, height: 0.7, depth: 0.02 }, material: { color: "#14110c" }, ui: `<div face="front" emissive style="width:${Math.round((W - 0.4) * 1000)}px;height:700px;display:flex;align-items:center;justify-content:center;font-family:sans-serif;font-weight:900;font-size:420px;letter-spacing:60px;color:#f3ead8">ОРУЖЕЙНАЯ · СТРЕЛЯЙ ПО ИКОНКЕ</div>` },
+    { id: "lamp", feetPosition: { x: 0, y: H + 1.5, z: -4 }, light: { kind: "spot", color: "#fff1d6", intensity: 6, distance: 22, angle: 55, penumbra: 0.5, aim: { x: 0, y: 2, z: 16 } } },
+  ];
+  PICKS.forEach(([w, tex], i) => { const c = i % COLS, r = Math.floor(i / COLS);
+    children.push({ id: "pick-" + w, tags: ["range-pick"], state: { w }, feetPosition: { x: -W / 2 + GAP + TW / 2 + c * (TW + GAP), y: H - 1.0 - GAP - (r + 1) * (TH + GAP) + GAP, z: -0.1 }, primitive: { kind: "box", width: TW, height: TH, depth: 0.08 }, material: { texture: tex, roughness: 0.7, emissive: "#ffffff", emissiveMap: tex, emissiveIntensity: 0.35 }, physics: "static" }); });
+  ctx.spawn("gun-board", { feetPosition: { x: 0, z: 16, y: { terrain: 1.4 } }, rotation: 0, primitive: { kind: "box", width: W, height: H, depth: 0.12 }, material: { color: "#2a241a", roughness: 0.85, metalness: 0.2 }, physics: "static", children });
+}
 function duel(ctx, s, now) {
   if (!ctx.place.objects["duel-board"]) { // the board faces the firing line square on, two posts under its edges, a frame behind
     ctx.spawn("duel-board", { feetPosition: { x: -7, z: -1, y: { terrain: 1.6 } }, rotation: 180, primitive: { kind: "box", width: 2.5, height: 1.5, depth: 0.08 }, material: { color: "#2a241a", roughness: 0.8 }, ui: BOARD_UI, state: {},
@@ -56,6 +72,7 @@ function duel(ctx, s, now) {
   board(ctx, s.duel, now);
 }
 export function tick(ctx) {
+  pickBoard(ctx);
   const s = ctx.place.state, now = ctx.now();
   duel(ctx, s, now);
   // fps.js fires only in phase "live" and only for a player with a side: the range is always live, you are blue, the targets red

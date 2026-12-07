@@ -749,7 +749,8 @@ const REACH = { duration: SWAP_MS / 1000, tracks: {
   Spine2: { yaw: [[0, 0], [0.42, -22], [0.9, 0]] }, Spine1: { yaw: [[0, 0], [0.42, -10], [0.9, 0]] },
   Head: { yaw: [[0, 0], [0.42, 15], [0.9, 0]] } } };
 function reachAnim(ctx, now) { ctx.self.anim.swapReach = { clip: REACH, loop: "once", weight: 1, blend: "additive", blendIn: 0.05 }; g(ctx).reachUntil = now + SWAP_MS; }
-function carried(ctx) { const s = ctx.self.state; return isRaid(ctx) ? [s.raid?.kit?.gun || "pm", s.raid?.kit?.gun2].filter(Boolean) : ladder(ctx) ? [s.weapon] : kit(ctx) ? ORDER.filter((w) => s.owned.includes(w)) : ORDER; }
+const onRangeP = (ctx) => String(ctx.place.mintedFrom ?? ctx.place.id ?? "") === "range-solo"; // СТРЕЛЬБИЩЕ: only M4 + what the board gave (creator 2026-12-07)
+function carried(ctx) { const s = ctx.self.state; return onRangeP(ctx) ? ORDER.filter((w) => (s.rangeOwned ?? ["m4"]).includes(w)) : isRaid(ctx) ? [s.raid?.kit?.gun || "pm", s.raid?.kit?.gun2].filter(Boolean) : ladder(ctx) ? [s.weapon] : kit(ctx) ? ORDER.filter((w) => s.owned.includes(w)) : ORDER; }
 // УБРАТЬ ОРУЖИЕ (creator 2026-11-30 «убирать оружие с рук в матче»): the gun goes onto the back, the hands hang free; fire, aim or reload draws it again
 function setHolster(ctx, on) {
   const s = ctx.self.state, m = g(ctx), now = ctx.now();
@@ -1996,6 +1997,10 @@ function strike(ctx, s, m, W, ray, dir, ign, sniper, now, first, pass = null) {
     if (first) gunSound(ctx, s, m, ray.origin, sniper);
     if (first) if (s.mag === 0) startReload(ctx);
   }
+  if (hit?.id && onRangeP(ctx)) { const pk = ctx.getObject(hit.id); if (pk?.tags?.includes("range-pick") && pk.state?.w && ORDER.includes(pk.state.w)) { // ОРУЖЕЙНОЕ ТАБЛО: a shot on an icon puts that gun in the hands
+    const w = pk.state.w; s.rangeOwned = [...new Set([...(s.rangeOwned ?? ["m4"]), w])]; s.weapon = w; s.mag = stats(s).mag; s.reserve = stats(s).reserve; s.reloading = false; s.ammo = { ...(s.ammo ?? {}), [w]: { mag: s.mag, reserve: s.reserve } };
+    ctx.emit("flash", { target: pk.id, color: "#ffd27a", duration: 0.35 }, { audience: { player: ctx.self.id } }); ctx.emit("playSound", { clip: "cdn/moodboard-realistic-gritty/sfx-metal-panel-button-press-click.mp3", volume: 0.9 }, { audience: { player: ctx.self.id } });
+    return; } }
   if (s.weapon === "rpg7" && first) { rpgBlast(ctx, end, W.dmg); return; } // РПГ: the rocket bursts where the line ends, hit or not
   if (!hit) return;
   const mul = pass?.mul ?? 1;
@@ -2147,6 +2152,7 @@ function updateCore(ctx, dt) {
   skyApply(ctx, m); adminFxTick(ctx, m);
   if (s.adminWatch) { const w = (ctx.world.players ?? []).find((p) => p.userId === s.adminWatch); if (w && String(w.place ?? "") === String(ctx.self.place ?? ctx.place.id)) { if (m.watchId !== w.id) { m.watchId = w.id; ctx.view.camera = { parent: w.id, eye: { x: 0.6, y: 2.4, z: 3.6 }, aim: w.id, fov: 70 }; } } else if (w && w.place && !m.watchGo) { m.watchGo = true; s.travelAt = ctx.now(); ctx.cross(ctx.self, "+" + w.place); } else if (!w) { s.adminWatch = null; ctx.view.camera = null; m.watchId = null; } } else if (m.watchId) { m.watchId = null; m.watchGo = false; ctx.view.camera = null; } // СЛЕЖКА: the camera rides behind the watched player
   miniTick(ctx, s, m);
+  if (onRangeP(ctx)) { if (!s.dead && !(s.rangeOwned ?? ["m4"]).includes(s.weapon)) { s.weapon = "m4"; s.mag = stats(s).mag; s.reserve = stats(s).reserve; s.reloading = false; } } else if (s.rangeOwned) s.rangeOwned = null; // СТРЕЛЬБИЩЕ: each visit starts with the M4 alone
   if (P.adminOnly === "sniper" && !inLobby(ctx) && !isHub(ctx) && !s.dead && s.weapon !== "sniper") { s.weapon = "sniper"; s.mag = stats(s).mag; s.reserve = stats(s).reserve; s.reloading = false; } // РАУНД СНАЙПЕРОК
   { const E = ctx.world.state?.adminAnnEvery; if (E && E.by === uidOf(ctx) && Date.now() >= E.next && ANN[E.i]) { ctx.world.state.adminAnnEvery = { ...E, next: Date.now() + E.mins * 60000 }; ctx.world.state.adminAnn = { i: E.i, at: Date.now() }; } } // ОБЪЯВЛЕНИЕ ПО РАСПИСАНИЮ: rings from the admin who set it while they play
   if (Date.now() < (P.adminRad?.until ?? 0) && !s.dead && !s.downed && !s.adminGod && now >= (m.aRadAt ?? 0) && !inLobby(ctx)) { m.aRadAt = now + 500; s.hp = (s.hp ?? C.hp) - 1.5; s.lastBy = { id: null, name: "РАДИАЦИЯ", team: null, head: false, w: "rad" }; s.hitAt = now; if (!m.aRadSnd || now - m.aRadSnd > 3000) { m.aRadSnd = now; ctx.emit("playSound", { clip: "cdn/moodboard-realistic-gritty/sfx-geiger-counter-crackling-fast.mp3", volume: 0.6 }, { audience: { player: ctx.self.id } }); } } // РАДИАЦИЯ ВСЕМ (admin): 3 hp/s for a minute
