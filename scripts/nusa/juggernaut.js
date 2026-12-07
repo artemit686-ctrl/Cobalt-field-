@@ -186,11 +186,11 @@ export function wreck(ctx) {
   ctx.emit("shockwave", { position: { x: f.x, y: f.y + 1, z: f.z }, speed: 26, thickness: 3, intensity: 1 }, { audience: { place: ctx.place.id } });
   o.fx = { script: SMOLDER }; animate(ctx, o.id, { "feetPosition.y": f.y - 0.6 }, { duration: 1.4, easing: "easeInQuad" });
   const b = kid(ctx, "bar"); if (b) b.visible = false;
-  { const D = ctx.place.state; if (!D.juggExit) { const c = DG.juggernaut.home; D.juggExit = { id: "jugg", name: "ЭВАКУАЦИЯ: ЗАЛ ДЖАГГЕРНАУТА", x: c.x, z: c.z + 14, y: DG.floorY, r: 6 };
-    ctx.spawn("nusa-jugg-exit", { tags: ["jugg-exit"], feetPosition: { x: c.x, y: DG.floorY + 0.25, z: c.z + 14 }, children: [
+  { const PS = ctx.place.state; if (!PS.juggExit) { const c = D.juggernaut.home; PS.juggExit = { id: "jugg", name: "ЭВАКУАЦИЯ: ЗАЛ ДЖАГГЕРНАУТА", x: c.x, z: c.z + 14, y: D.floorY, r: 6 };
+    ctx.spawn("nusa-jugg-exit", { tags: ["jugg-exit"], feetPosition: { x: c.x, y: D.floorY + 0.25, z: c.z + 14 }, children: [
       { id: "ring", primitive: { kind: "torus", radius: 6, tube: 0.12, radialSegments: 8, tubularSegments: 48 }, rotation: { pitch: 90 }, feetPosition: { x: 0, y: 0.15, z: 0 }, material: { color: "#7ee08a", emissive: "#7ee08a", emissiveIntensity: 3 } },
       { id: "lamp", feetPosition: { x: 0, y: 3, z: 0 }, light: { kind: "point", color: "#7ee08a", intensity: 3, distance: 18 } }],
       fx: { script: EXIT_SMOKE }, audio: { clip: "cdn/moodboard-realistic-gritty/sfx-signal-flare-burning-hiss-loop.mp3", gain: 0.3, loop: true, spatial: true, maxDistance: 40 } });
-    ctx.emit("damageNumber", { position: { x: c.x, y: DG.floorY + 6, z: c.z + 14 }, text: "ЭВАКУАЦИЯ ОТКРЫТА", color: "#7ee08a", size: 2.2, lifetime: 5 }, { audience: { place: ctx.place.id } }); } } // the green circle at the hall's heart, beside the wreck
+    ctx.emit("damageNumber", { position: { x: c.x, y: D.floorY + 6, z: c.z + 14 }, text: "ЭВАКУАЦИЯ ОТКРЫТА", color: "#7ee08a", size: 2.2, lifetime: 5 }, { audience: { place: ctx.place.id } }); } } // the green circle at the hall's heart, beside the wreck
   ctx.spawn("nusa-jugg-wreck", { tags: ["mr-loot", "jugg-wreck"], feetPosition: { x: f.x, y: f.y, z: f.z }, state: { kind: "juggernaut", reach: 8, name: "ОСТАНКИ ДЖАГГЕРНАУТА" } });
 }
