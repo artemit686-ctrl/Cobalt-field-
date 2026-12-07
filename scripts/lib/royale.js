@@ -248,7 +248,7 @@ function goRaid(ctx, mr, h, ins = null, mm = null) { // mm: { place, followers }
 }
 
 // ── the raid ──
-function roll(ctx, kind) { // a container's contents, rolled once
+function roll(ctx, kind, at) { // a container's contents, rolled once
   const AL = ctx.self.state?.adminLoot; // АДМИН (creator 2026-12-02 «выбирать что выпадет с ящика»): the creator's pick fills every box he opens
   if (AL && ctx.self.state?.adminOK) return [AL.k ? { k: AL.k } : AL.g === "gun" ? { g: "gun", w: AL.w } : { g: AL.g, lvl: AL.lvl }];
   if (kind === "anomaly") { // АРТЕФАКТ: only the blowout's anomalies hold one; the monolith shard is as rare as the dev sculpture
@@ -256,6 +256,13 @@ function roll(ctx, kind) { // a container's contents, rolled once
     const big = A.filter((k) => R.items[k].odds && R.items[k].odds < 0.001).find((k) => ctx.random() < R.items[k].odds * L0); if (big) return [{ k: big }]; // МОНОЛИТ: its own 0.01%, rolled first
     if (ctx.random() < (R.anomaly?.chance ?? 0.3) * L0) { const mono = A.find((k) => R.items[k].odds && R.items[k].odds >= 0.001 && ctx.random() < R.items[k].odds * L0); if (mono) out0.push({ k: mono }); else { const ws = A.filter((k) => !R.items[k].odds), tot = ws.reduce((a, k) => a + (R.items[k].w ?? 1), 0); let r = ctx.random() * tot; out0.push({ k: ws.find((k) => (r -= R.items[k].w ?? 1) < 0) ?? ws[0] }); } }
     return out0; }
+  const HALL = at && at.y < -150 && Math.abs(at.x + 142) < 41 && Math.abs(at.z + 10) < 41; // НУСА, главное здание подземелья (creator 2026-12-07 «лут с ящиков в главном здании должны всегда сыпать, никакого бомжатского лута»)
+  if (HALL && kind !== "juggernaut" && kind !== "nusaboss") { const items = Object.keys(R.items), top = items.filter((k) => R.items[k].tier >= 3 && !R.items[k].boss && !R.items[k].art && !R.items[k].odds), out = [];
+    const n = 3 + Math.floor(ctx.random() * 3); for (let i = 0; i < n; i++) out.push({ k: top[Math.floor(ctx.random() * top.length)] }); // 3–5 things, every one tier 3–4: her picks
+    if (ctx.random() < 0.35) { const ts = items.filter((k) => R.items[k].trophy && !R.items[k].odds && !R.items[k].boss && !R.items[k].art); out.push({ k: ts[Math.floor(ctx.random() * ts.length)] }); }
+    if (kind !== "medbox" || ctx.random() < 0.5) out.push({ g: ["armor", "helmet", "bag"][Math.floor(ctx.random() * 3)], lvl: ctx.random() < 0.15 ? 7 : ctx.random() < 0.6 ? 6 : 5 }); // gear ур.5–7 in nearly every box
+    if (ctx.random() < 0.2) out.push({ k: ctx.random() < 0.2 ? "c_myth" : "c_legend" });
+    return out.filter((t) => t.g || t.k); }
   const T = /-solo$/.test(RAID_PLACE) || String(ctx.place.mintedFrom ?? ctx.place.id ?? "").endsWith("-solo") ? R.containersSolo ?? R.containers : R.containers; // solo raid: poor pickings
   const C = T[kind] ?? T.crate, out = [];
   if (C.crystals) { // НУСА (creator 2026-12-07): the drill spills crystals, rare to mythic
@@ -322,7 +329,7 @@ export function mrRaidInput(ctx, d, h) {
       if (s.mrPry?.id !== n.id) { s.mrPry = { id: n.id, at: ctx.now() }; me(ctx, "cdn/moodboard-realistic-gritty/sfx-crowbar-prying-open-wooden-crate-rummaging.mp3", 0.6, 1); }
       return;
     }
-    if (!Array.isArray(o.state.items)) o.state.items = roll(ctx, n.kind);
+    if (!Array.isArray(o.state.items)) o.state.items = roll(ctx, n.kind, o.feetPosition);
     if (!o.state.glowed && o.state.items.length) { // ЛУЧИ РЕДКОСТИ (creator 2026-12-01): the box throws light the colour of its rarest thing, grey → mythic, the same palette as the menus
       o.state.glowed = true; const at = o.worldFeetPosition ?? o.feetPosition;
       const grade = Math.max(...o.state.items.map((t) => t.k ? (R.items[t.k]?.trophy || R.items[t.k]?.ticket ? 7 : (R.items[t.k]?.tier ?? 1) + 1) : t.g === "gun" || t.g === "gun2" ? 4 : (t.lvl ?? 1)));
