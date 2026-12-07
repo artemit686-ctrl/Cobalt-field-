@@ -4,7 +4,8 @@
 import C from "./lib/data/combat.yml";
 import { MODES, mapOf, modeOf, isSolo } from "./lib/match.js";
 import Z_CHAES from "./lib/data/zones/chaes.yml";
-const NOBOTS = { chaes: !!Z_CHAES.noBots }; // a zone with noBots: no raiders, solo too (creator 2026-12-02)
+const NOBOTS = { chaes: !!Z_CHAES.noBots };
+const NOBOT_PLACES = /^cz-nusa/; // НУСА (creator 2026-12-07 «убери с нусы ботов»): no raider bots; fauna and bosses stay // a zone with noBots: no raiders, solo too (creator 2026-12-02)
 import { mendCovers } from "./lib/extras.js";
 import MINI from "./lib/data/mini.yml"; // МИНИ-РЕЖИМЫ (creator 2026-12-02)
 import { adminEventAt } from "./lib/royale.js"; // АДМИН: an event aimed at this map
@@ -164,7 +165,7 @@ export function tick(ctx) {
   for (const p of players) if (!p.state.team && p.state.menu === false) { const t = humans.blue <= humans.red ? "blue" : "red"; p.state.team = t; humans[t]++; }
   // bots only on the range copies (creator's ask, 2026-11-28): online seats stay empty, live people alone
   const solo = isSolo(ctx);
-  const seats = M.raid ? { blue: 0, red: solo && !NOBOTS[mapOf(ctx).zone] ? M.teamSize : 0 } : solo ? { blue: Math.max(0, M.teamSize - humans.blue), red: Math.max(0, M.teamSize - humans.red) } : { blue: 0, red: 0 };
+  const seats = M.raid ? { blue: 0, red: solo && !NOBOTS[mapOf(ctx).zone] && !NOBOT_PLACES.test(String(ctx.place.mintedFrom ?? ctx.place.id)) ? M.teamSize : 0 } : solo ? { blue: Math.max(0, M.teamSize - humans.blue), red: Math.max(0, M.teamSize - humans.red) } : { blue: 0, red: 0 };
   if (!s.seats || s.seats.blue !== seats.blue || s.seats.red !== seats.red) s.seats = seats;
   // online: no fight until both sides have a person in it
   // a body the room's census leaves out (Savi playing beside the creator) still fights: count tagged soldiers with a side too
