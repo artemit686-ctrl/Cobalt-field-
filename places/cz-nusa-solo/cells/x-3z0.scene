@@ -1,7 +1,7 @@
 # spawn-scene v2 yaml x-3z0
 nusa-exit-river:
   castShadow: true
-  feetPosition: {x: -436, y: 0, z: 36}
+  feetPosition: {x: -431, y: 0, z: 41}
   id: nusa-exit-river
   material: {pbr: true}
   physics: static
@@ -11,13 +11,13 @@ nusa-exit-river:
   tags: [nusa-land, building]
   visibleRange: {max: 300}
 nusa-exit-river-light:
-  feetPosition: {x: -436, y: 3, z: 36}
+  feetPosition: {x: -431, y: 3, z: 41}
   id: nusa-exit-river-light
   light: {color: oklch(0.65 0.22 28), distance: 18, intensity: 4, kind: point}
   tags: [nusa-land]
   visibleRange: {max: 300}
 nusa-exit-river-t:
-  feetPosition: {x: -434, y: 3.6, z: 38}
+  feetPosition: {x: -429, y: 3.6, z: 43}
   id: nusa-exit-river-t
   tags: [nusa-land]
   vector: "<svg billboard='yaw' viewBox='0 0 300 110' width='2.8m'><rect x='3' y='3' width='294' height='104' fill='#d9d2bf' stroke='#8a1f17' stroke-width='7'/><text x='150' y='50' font-family='sans-serif' font-size='32' font-weight='bold' fill='#2b2b2b' text-anchor='middle'>ЭВАКУАЦИЯ</text><text x='150' y='88' font-family='sans-serif' font-size='22' font-weight='bold' fill='#8a1f17' text-anchor='middle'>ПЕРЕПРАВА</text></svg>"
@@ -161,7 +161,7 @@ nusa-mine-l1:
   template: templates/mr-loot.js#crate
 nusa-mine-l2:
   overrides:
-    feetPosition: {x: -404, y: 0, z: 6}
+    feetPosition: {x: -400, y: 0, z: 10}
     rotation: {yaw: 300}
     tags: [mr-loot, nusa-land]
     visibleRange: {max: 90}

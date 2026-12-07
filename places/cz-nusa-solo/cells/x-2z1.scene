@@ -58,14 +58,14 @@ nusa-tow-l2:
   template: templates/mr-loot.js#safe
 nusa-tow-l3:
   overrides:
-    feetPosition: {x: -258, y: 0, z: 165}
+    feetPosition: {x: -253, y: 0, z: 159}
     rotation: {yaw: 180}
     tags: [mr-loot, nusa-land]
     visibleRange: {max: 90}
   template: templates/mr-loot.js#crate
 nusa-tow-sign:
   castShadow: true
-  feetPosition: {x: -232, y: 0, z: 154}
+  feetPosition: {x: -232, y: -0.0004748565175565177, z: 148}
   id: nusa-tow-sign
   material: {pbr: true}
   physics: static
@@ -75,7 +75,7 @@ nusa-tow-sign:
   tags: [nusa-land, building]
   visibleRange: {max: 120}
 nusa-tow-sign-t:
-  feetPosition: {x: -232, y: 2.1, z: 154}
+  feetPosition: {x: -232, y: 2.0995251434824436, z: 148}
   id: nusa-tow-sign-t
   rotation: {yaw: 290}
   tags: [nusa-land]
