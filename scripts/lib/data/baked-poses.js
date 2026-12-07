@@ -5,7 +5,7 @@ export const BAKED_POSES = {
     // creator 2026-12-07 22:10, «ОТПРАВИТЬ САВЕ» with the RPG-7 on sp-rifle-aiming-idle, «Это только на рпг»
     idle: {
       RightArm: { pitch: 25, yaw: 45, roll: -40, y: -5 },
-      Gun: { x: -25, y: -20, z: 10, pitch: -35, yaw: 15, roll: 30 },
+      Gun: { x: -25, y: -20, z: 10, pitch: -40, yaw: 30, roll: 30 }, // resent 22:12: pitch −35→−40, yaw 15→30
       LeftArm: { pitch: 25, yaw: -5, roll: -15, x: 15, y: -10 },
     },
   },
