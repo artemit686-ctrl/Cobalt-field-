@@ -1,0 +1,143 @@
+# spawn-scene v2 yaml x-1z0
+nusa-cl-1:
+  audio: {clip: cdn/moodboard-realistic-gritty/sfx-crystal-resonance-hum-low-eerie-loop.mp3, gain: 0.18, loop: true, maxDistance: 45, spatial: true}
+  feetPosition: {x: -167, y: {terrain: 5}, z: 33}
+  id: nusa-cl-1
+  light: {color: oklch(0.7 0.25 305), distance: 34, intensity: 30, kind: point}
+  tags: [nusa-crystal]
+nusa-cr-1-0:
+  feetPosition: {x: -164.84126913393393, y: {terrain: -0.25}, z: 39.74650637574439}
+  id: nusa-cr-1-0
+  physics: static
+  primitive: {kind: scripted, params: {kind: rubble, s: 0.64}, script: scripts/gen/nusa-crystal.js, seed: 150}
+  rotation: {yaw: 329.2681822646409}
+  tags: [nusa-crystal]
+  visibleRange: {max: 220}
+nusa-cr-1-1:
+  feetPosition: {x: -162.34510701637058, y: {terrain: -0.25}, z: 10.572372474127874}
+  id: nusa-cr-1-1
+  physics: static
+  primitive: {kind: scripted, params: {kind: rubble, s: 0.66}, script: scripts/gen/nusa-crystal.js, seed: 151}
+  rotation: {yaw: 91.82500577531755}
+  tags: [nusa-crystal]
+  visibleRange: {max: 220}
+nusa-cr-1-2:
+  feetPosition: {x: -168.49134851918532, y: {terrain: -0.25}, z: 43.02771449236462}
+  id: nusa-cr-1-2
+  physics: static
+  primitive: {kind: scripted, params: {kind: rubble, s: 1.48}, script: scripts/gen/nusa-crystal.js, seed: 152}
+  rotation: {yaw: 287.9770430736244}
+  tags: [nusa-crystal]
+  visibleRange: {max: 220}
+nusa-cr-1-3:
+  feetPosition: {x: -162.169668345442, y: {terrain: -0.25}, z: 12.761649650950503}
+  id: nusa-cr-1-3
+  physics: static
+  primitive: {kind: scripted, params: {kind: rubble, s: 1}, script: scripts/gen/nusa-crystal.js, seed: 153}
+  rotation: {yaw: 184.45393706671894}
+  tags: [nusa-crystal]
+  visibleRange: {max: 220}
+nusa-cr-1-4:
+  feetPosition: {x: -176.03351863806466, y: {terrain: -0.25}, z: 37.55484162020138}
+  id: nusa-cr-1-4
+  physics: static
+  primitive: {kind: scripted, params: {kind: rubble, s: 1.14}, script: scripts/gen/nusa-crystal.js, seed: 154}
+  rotation: {yaw: 119.9928243085742}
+  tags: [nusa-crystal]
+  visibleRange: {max: 220}
+nusa-cr-1-5:
+  feetPosition: {x: -172.76010567027893, y: {terrain: -0.25}, z: 37.15174693749749}
+  id: nusa-cr-1-5
+  physics: static
+  primitive: {kind: scripted, params: {kind: rubble, s: 0.8}, script: scripts/gen/nusa-crystal.js, seed: 155}
+  rotation: {yaw: 165.9856310673058}
+  tags: [nusa-crystal]
+  visibleRange: {max: 220}
+nusa-cr-1-6:
+  feetPosition: {x: -182.92630635196048, y: {terrain: -0.25}, z: 30.12886961316513}
+  id: nusa-cr-1-6
+  physics: static
+  primitive: {kind: scripted, params: {kind: rubble, s: 0.83}, script: scripts/gen/nusa-crystal.js, seed: 156}
+  rotation: {yaw: 31.3687935937196}
+  tags: [nusa-crystal]
+  visibleRange: {max: 220}
+nusa-cr-1-7:
+  feetPosition: {x: -156.45405008610692, y: {terrain: -0.25}, z: 38.513843328560995}
+  id: nusa-cr-1-7
+  physics: static
+  primitive: {kind: scripted, params: {kind: rubble, s: 0.67}, script: scripts/gen/nusa-crystal.js, seed: 157}
+  rotation: {yaw: 188.75387099571526}
+  tags: [nusa-crystal]
+  visibleRange: {max: 220}
+nusa-cx-1-0:
+  feetPosition: {x: -153.42092997367894, y: {terrain: -0.35}, z: 23.625919609183942}
+  id: nusa-cx-1-0
+  physics: static
+  primitive: {kind: scripted, params: {h: 4.8, kind: cluster, n: 7}, script: scripts/gen/nusa-crystal.js, seed: 100}
+  rotation: {pitch: -0.7180683836340904, roll: -7.876376874744892, yaw: 107.88155668415129}
+  tags: [nusa-crystal]
+nusa-cx-1-1:
+  feetPosition: {x: -156.91159590599642, y: {terrain: -0.35}, z: 40.18394420371742}
+  id: nusa-cx-1-1
+  physics: static
+  primitive: {kind: scripted, params: {h: 3.3, kind: cluster, n: 8}, script: scripts/gen/nusa-crystal.js, seed: 101}
+  rotation: {pitch: -3.833541002124548, roll: 6.9536317512393, yaw: 191.41756639815867}
+  tags: [nusa-crystal]
+nusa-cx-1-2:
+  feetPosition: {x: -181.11453726269266, y: {terrain: -0.35}, z: 40.98200444932295}
+  id: nusa-cx-1-2
+  physics: static
+  primitive: {kind: scripted, params: {h: 4.1, kind: cluster, n: 9}, script: scripts/gen/nusa-crystal.js, seed: 102}
+  rotation: {pitch: 0.13600031659007072, roll: 7.364559471607208, yaw: 287.1648327168077}
+  tags: [nusa-crystal]
+nusa-cx-1-3:
+  feetPosition: {x: -181.34257722591073, y: {terrain: -0.35}, z: 26.537249137660684}
+  id: nusa-cx-1-3
+  physics: static
+  primitive: {kind: scripted, params: {h: 3.3, kind: cluster, n: 7}, script: scripts/gen/nusa-crystal.js, seed: 103}
+  rotation: {pitch: -0.42759237065911293, roll: -0.18740475922822952, yaw: 283.70280453935266}
+  tags: [nusa-crystal]
+nusa-cx-1-4:
+  feetPosition: {x: -172.3248625705095, y: {terrain: -0.35}, z: 13.396589237815085}
+  id: nusa-cx-1-4
+  physics: static
+  primitive: {kind: scripted, params: {h: 5.6, kind: cluster, n: 8}, script: scripts/gen/nusa-crystal.js, seed: 104}
+  rotation: {pitch: -0.8724324963986874, roll: 0.9005003683269024, yaw: 10.552243357524276}
+  tags: [nusa-crystal]
+nusa-cx-1-5:
+  feetPosition: {x: -162.15163930013608, y: {terrain: -0.35}, z: 14.472223453048317}
+  id: nusa-cx-1-5
+  physics: static
+  primitive: {kind: scripted, params: {h: 5.4, kind: cluster, n: 9}, script: scripts/gen/nusa-crystal.js, seed: 105}
+  rotation: {pitch: 2.165893539786339, roll: 1.6933780200779438, yaw: 243.8296947721392}
+  tags: [nusa-crystal]
+nusa-cx-1-6:
+  feetPosition: {x: -157.2510073341543, y: {terrain: -0.35}, z: 54.88308119640359}
+  id: nusa-cx-1-6
+  physics: static
+  primitive: {kind: scripted, params: {h: 2.2, kind: cluster, n: 7}, script: scripts/gen/nusa-crystal.js, seed: 106}
+  rotation: {pitch: -4.5970573127269745, roll: -0.4865114241838455, yaw: 339.04102915897965}
+  tags: [nusa-crystal]
+nusa-cx-1-7:
+  feetPosition: {x: -174.27362455582931, y: {terrain: -0.35}, z: 54.90214937114031}
+  id: nusa-cx-1-7
+  physics: static
+  primitive: {kind: scripted, params: {h: 3.2, kind: cluster, n: 8}, script: scripts/gen/nusa-crystal.js, seed: 107}
+  rotation: {pitch: 7.646803382784128, roll: -6.267111252993345, yaw: 39.295273683965206}
+  tags: [nusa-crystal]
+nusa-cx-1-9:
+  feetPosition: {x: -158.7697321384686, y: {terrain: -0.35}, z: 7.587169042326359}
+  id: nusa-cx-1-9
+  physics: static
+  primitive: {kind: scripted, params: {h: 2.9, kind: cluster, n: 7}, script: scripts/gen/nusa-crystal.js, seed: 109}
+  rotation: {pitch: -1.636522002518177, roll: 0.9161459654569626, yaw: 243.45901616849005}
+  tags: [nusa-crystal]
+nusa-drill-1:
+  children: [{feetPosition: {x: 0, y: 0.05, z: 0}, id: bit, primitive: {kind: scripted, params: {part: bit}, script: scripts/gen/nusa-drill.js}}, {behavior: scripts/nusa/drill.js, feetPosition: {x: 0, y: 0.98, z: -1.98}, id: panel, material: {color: oklch(0.3 0.01 100), metalness: 0.5, roughness: 0.7}, primitive: {depth: 0.06, height: 0.62, kind: box, width: 0.82}, rotation: {pitch: 28}, state: {busy: false, left: 15, n: 2, notDone: true, notRun: true}, ui: "<div face=\"front\" width=\"0.78m\" emissive style=\"background:linear-gradient(160deg,#3b3d33,#23241f);border:6px solid #15160f;box-shadow:inset 0 0 0 2px #6b6a55;padding:14px 16px;font-family:sans-serif;color:#e8dcae;text-align:center\">\n<div style=\"font-weight:900;letter-spacing:6px;font-size:34px;color:#f0c94a;text-shadow:2px 2px 0 #000\">БУРОВАЯ №{{ state.n }}</div>\n<div style=\"height:4px;margin:8px 0;background:repeating-linear-gradient(45deg,#f0c94a 0 12px,#111 12px 24px)\"></div>\n<button id=\"start\" hidden=\"{{ state.busy }}\" style=\"width:100%;padding:22px 0;border-radius:14px;border:5px solid #2a0a06;background:radial-gradient(circle at 40% 35%,#ff5a3a,#a01808 70%);color:#fff2d6;font-weight:900;font-size:36px;letter-spacing:3px;text-shadow:2px 2px 0 #300\">ЗАПУСТИТЬ БУРЕНИЕ</button>\n<div hidden=\"{{ state.notRun }}\" style=\"padding:6px 0\"><div style=\"font-size:26px;letter-spacing:4px;color:#c9a0ff\">БУРЕНИЕ…</div><div style=\"font-size:84px;font-weight:900;color:#e9c8ff;text-shadow:0 0 18px #a050ff\">{{ state.left }}</div></div>\n<div hidden=\"{{ state.notDone }}\" style=\"padding:20px 0;font-size:40px;font-weight:900;letter-spacing:5px;color:#8f8a78\">ВЫРАБОТАНА</div>\n</div>"}]
+  feetPosition: {x: -170, y: {terrain: 0}, z: 30}
+  id: nusa-drill-1
+  physics: static
+  primitive: {kind: scripted, params: {part: frame}, script: scripts/gen/nusa-drill.js}
+  rotation: {yaw: 92}
+  state: {crater: 1}
+  tags: [nusa-drill]

@@ -1,0 +1,45 @@
+# spawn-scene v2 yaml x1z1
+nusa-cr-2-0:
+  feetPosition: {x: 176.50622655142197, y: {terrain: -0.25}, z: 107.96948111820076}
+  id: nusa-cr-2-0
+  physics: static
+  primitive: {kind: scripted, params: {kind: rubble, s: 1.46}, script: scripts/gen/nusa-crystal.js, seed: 250}
+  rotation: {yaw: 53.46460145898163}
+  tags: [nusa-crystal]
+  visibleRange: {max: 220}
+nusa-cr-2-5:
+  feetPosition: {x: 191.41080046209507, y: {terrain: -0.25}, z: 123.94864305321885}
+  id: nusa-cr-2-5
+  physics: static
+  primitive: {kind: scripted, params: {kind: rubble, s: 1.42}, script: scripts/gen/nusa-crystal.js, seed: 255}
+  rotation: {yaw: 90.3410524316132}
+  tags: [nusa-crystal]
+  visibleRange: {max: 220}
+nusa-cx-2-3:
+  feetPosition: {x: 187.96275817042263, y: {terrain: -0.35}, z: 112.60286318469147}
+  id: nusa-cx-2-3
+  physics: static
+  primitive: {kind: scripted, params: {h: 4.4, kind: cluster, n: 7}, script: scripts/gen/nusa-crystal.js, seed: 203}
+  rotation: {pitch: 7.135777972638607, roll: -6.377371955662966, yaw: 48.47948080860078}
+  tags: [nusa-crystal]
+nusa-cx-2-4:
+  feetPosition: {x: 187.40133877554933, y: {terrain: -0.35}, z: 97.49571504345268}
+  id: nusa-cx-2-4
+  physics: static
+  primitive: {kind: scripted, params: {h: 4.2, kind: cluster, n: 8}, script: scripts/gen/nusa-crystal.js, seed: 204}
+  rotation: {pitch: -0.49603885039687157, roll: -7.89259984344244, yaw: 12.901854515075684}
+  tags: [nusa-crystal]
+nusa-cx-2-7:
+  feetPosition: {x: 183.61943369641497, y: {terrain: -0.35}, z: 127.54950404194048}
+  id: nusa-cx-2-7
+  physics: static
+  primitive: {kind: scripted, params: {h: 2.3, kind: cluster, n: 8}, script: scripts/gen/nusa-crystal.js, seed: 207}
+  rotation: {pitch: 1.0086415894329548, roll: 4.294326473027468, yaw: 243.98351945914328}
+  tags: [nusa-crystal]
+nusa-cx-2-8:
+  feetPosition: {x: 174.85711775688736, y: {terrain: -0.35}, z: 105.75185995935843}
+  id: nusa-cx-2-8
+  physics: static
+  primitive: {kind: scripted, params: {h: 3.5, kind: cluster, n: 9}, script: scripts/gen/nusa-crystal.js, seed: 208}
+  rotation: {pitch: 2.0907608158886433, roll: 4.734103884547949, yaw: 244.7748334798962}
+  tags: [nusa-crystal]

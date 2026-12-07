@@ -1,0 +1,53 @@
+# spawn-scene v2 yaml x0z0
+nusa-cr-0-0:
+  feetPosition: {x: 61.53216771199285, y: {terrain: -0.25}, z: -32.9802331936026}
+  id: nusa-cr-0-0
+  physics: static
+  primitive: {kind: scripted, params: {kind: rubble, s: 1.08}, script: scripts/gen/nusa-crystal.js, seed: 50}
+  rotation: {yaw: 190.04398629069328}
+  tags: [nusa-crystal]
+  visibleRange: {max: 220}
+nusa-cr-0-2:
+  feetPosition: {x: 60.27659502516697, y: {terrain: -0.25}, z: -26.696576777223733}
+  id: nusa-cr-0-2
+  physics: static
+  primitive: {kind: scripted, params: {kind: rubble, s: 0.71}, script: scripts/gen/nusa-crystal.js, seed: 52}
+  rotation: {yaw: 338.51800351403654}
+  tags: [nusa-crystal]
+  visibleRange: {max: 220}
+nusa-cr-0-7:
+  feetPosition: {x: 54.1723394310976, y: {terrain: -0.25}, z: -43.89039852880044}
+  id: nusa-cr-0-7
+  physics: static
+  primitive: {kind: scripted, params: {kind: rubble, s: 0.93}, script: scripts/gen/nusa-crystal.js, seed: 57}
+  rotation: {yaw: 126.38697917573154}
+  tags: [nusa-crystal]
+  visibleRange: {max: 220}
+nusa-cx-0-3:
+  feetPosition: {x: 57.58649552300845, y: {terrain: -0.35}, z: -44.37243211877589}
+  id: nusa-cx-0-3
+  physics: static
+  primitive: {kind: scripted, params: {h: 3.5, kind: cluster, n: 7}, script: scripts/gen/nusa-crystal.js, seed: 3}
+  rotation: {pitch: 0.5414243116974831, roll: 3.2969639264047146, yaw: 328.2783303782344}
+  tags: [nusa-crystal]
+nusa-cx-0-4:
+  feetPosition: {x: 61.044151098595336, y: {terrain: -0.35}, z: -53.221720786763505}
+  id: nusa-cx-0-4
+  physics: static
+  primitive: {kind: scripted, params: {h: 5.8, kind: cluster, n: 8}, script: scripts/gen/nusa-crystal.js, seed: 4}
+  rotation: {pitch: 0.21299997717142105, roll: -5.6657791174948215, yaw: 238.74665924347937}
+  tags: [nusa-crystal]
+nusa-cx-0-7:
+  feetPosition: {x: 59.335177993156265, y: {terrain: -0.35}, z: -14.760780062669316}
+  id: nusa-cx-0-7
+  physics: static
+  primitive: {kind: scripted, params: {h: 2.3, kind: cluster, n: 8}, script: scripts/gen/nusa-crystal.js, seed: 7}
+  rotation: {pitch: 0.21863041818141937, roll: -0.2015659064054489, yaw: 184.6543453540653}
+  tags: [nusa-crystal]
+nusa-cx-0-8:
+  feetPosition: {x: 45.49190789584297, y: {terrain: -0.35}, z: -55.11449616157369}
+  id: nusa-cx-0-8
+  physics: static
+  primitive: {kind: scripted, params: {h: 2.3, kind: cluster, n: 9}, script: scripts/gen/nusa-crystal.js, seed: 8}
+  rotation: {pitch: -0.08674871549010277, roll: -3.106905534863472, yaw: 270.32623113133013}
+  tags: [nusa-crystal]
