@@ -3,7 +3,7 @@
 // pauldrons with hazard bands, the left arm a plated ram-fist, the right ending in a six-barrel rotary cannon (bone "gun" spins it).
 // Legs and arms swing at the hip and shoulder as straight blocks. Forward is −Z. Bones: hips → torso → head, armL, armR → gun; legL, legR.
 const PLATE = "cdn/texture-riveted-dark-steel-armor-plate.png", RUB = "cdn/texture-worn-black-rubber-tactical-fabric.png";
-const GUN = "oklch(0.34 0.012 245)", DARK = "oklch(0.2 0.008 60)", HAZ = "oklch(0.78 0.15 88)", RUST = "oklch(0.36 0.06 45)";
+const GUN = "oklch(0.78 0.012 245)", DARK = "oklch(0.5 0.01 60)", HAZ = "oklch(0.78 0.15 88)", RUST = "oklch(0.36 0.06 45)";
 export const H = { hip: 2.9, chest: 3.4, shoulder: 5.5, top: 6.8, gunY: 2.75 };
 const B = (ctx, x0, y0, z0, x1, y1, z1, bev = 0) => { // a box; bev > 0 chamfers its 4 vertical edges
   const q = (...p) => ctx.quad(...p);
