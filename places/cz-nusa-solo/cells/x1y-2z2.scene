@@ -28,6 +28,11 @@ nusa-bore-light-19:
   feetPosition: {x: 160, y: -196.4, z: 295.25}
   id: nusa-bore-light-19
   light: {color: "#ffc070", distance: 14, intensity: 3, kind: point}
+nusa-bore-loot-13:
+  overrides:
+    feetPosition: {x: 161.9, y: -200, z: 240}
+    rotation: {yaw: 90}
+  template: templates/mr-loot.js#medbox
 nusa-cart-4:
   feetPosition: {x: 160, y: -200, z: 260}
   id: nusa-cart-4

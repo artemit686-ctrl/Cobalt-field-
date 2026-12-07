@@ -6,6 +6,16 @@ nusa-bore-19:
   physics: static
   primitive: {kind: scripted, params: {kind: leg, lampAt: 12.5, len: 47.5, seed: 20}, script: scripts/gen/nusa-mine.js}
   rotation: {yaw: -90}
+nusa-bore-loot-8:
+  overrides:
+    feetPosition: {x: 156.6, y: -200, z: 333.4}
+    rotation: {yaw: 0}
+  template: templates/mr-loot.js#crate
+nusa-bore-loot-9:
+  overrides:
+    feetPosition: {x: 156.6, y: -200, z: 332.2}
+    rotation: {yaw: 0}
+  template: templates/mr-loot.js#medbox
 nusa-junction-3:
   feetPosition: {x: 160, y: -200, z: 330}
   id: nusa-junction-3

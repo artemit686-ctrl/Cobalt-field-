@@ -17,6 +17,16 @@ nusa-bore-light-2:
   feetPosition: {x: -329.0833333333333, y: -196.4, z: -10}
   id: nusa-bore-light-2
   light: {color: "#ffc070", distance: 14, intensity: 3, kind: point}
+nusa-bore-loot-0:
+  overrides:
+    feetPosition: {x: -405, y: -200, z: -6}
+    rotation: {yaw: 0}
+  template: templates/mr-loot.js#crate
+nusa-bore-loot-1:
+  overrides:
+    feetPosition: {x: -394, y: -200, z: -14}
+    rotation: {yaw: 0}
+  template: templates/mr-loot.js#weaponbox
 nusa-cage-1:
   feetPosition: {x: -405, y: -200, z: -12}
   id: nusa-cage-1

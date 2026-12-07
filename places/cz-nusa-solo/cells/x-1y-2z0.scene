@@ -28,6 +28,21 @@ nusa-bore-light-8:
   feetPosition: {x: -90, y: -196.4, z: 44.75}
   id: nusa-bore-light-8
   light: {color: "#ffc070", distance: 14, intensity: 3, kind: point}
+nusa-bore-loot-11:
+  overrides:
+    feetPosition: {x: -150, y: -200, z: -11.9}
+    rotation: {yaw: 180}
+  template: templates/mr-loot.js#cabinet
+nusa-bore-loot-2:
+  overrides:
+    feetPosition: {x: -86.6, y: -200, z: -13.4}
+    rotation: {yaw: 0}
+  template: templates/mr-loot.js#crate
+nusa-bore-loot-3:
+  overrides:
+    feetPosition: {x: -86.6, y: -200, z: -12.2}
+    rotation: {yaw: 0}
+  template: templates/mr-loot.js#medbox
 nusa-junction-0:
   feetPosition: {x: -90, y: -200, z: -10}
   id: nusa-junction-0

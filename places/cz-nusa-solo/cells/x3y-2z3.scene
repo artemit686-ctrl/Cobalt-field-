@@ -24,3 +24,43 @@ nusa-lab-light-1:
   feetPosition: {x: 324, y: -192.2, z: 330}
   id: nusa-lab-light-1
   light: {color: "#ffd8a0", distance: 16, intensity: 5, kind: point}
+nusa-lab-loot-12:
+  overrides:
+    feetPosition: {x: 325, y: -195.8, z: 327.5}
+    rotation: {yaw: 90}
+  template: templates/mr-loot.js#weaponbox
+nusa-lab-loot-2:
+  overrides:
+    feetPosition: {x: 328, y: -199.8, z: 325}
+    rotation: {yaw: 0}
+  template: templates/mr-loot.js#core
+nusa-lab-loot-3:
+  overrides:
+    feetPosition: {x: 329.2, y: -199.8, z: 334.6}
+    rotation: {yaw: 90}
+  template: templates/mr-loot.js#core
+nusa-lab-loot-4:
+  overrides:
+    feetPosition: {x: 325, y: -199.8, z: 335.9}
+    rotation: {yaw: 0}
+  template: templates/mr-loot.js#crate
+nusa-lab-loot-6:
+  overrides:
+    feetPosition: {x: 322, y: -199.8, z: 324.1}
+    rotation: {yaw: 0}
+  template: templates/mr-loot.js#weaponbox
+nusa-lab-loot-7:
+  overrides:
+    feetPosition: {x: 329.6, y: -195.8, z: 324.2}
+    rotation: {yaw: 0}
+  template: templates/mr-loot.js#safe
+nusa-lab-loot-8:
+  overrides:
+    feetPosition: {x: 329.4, y: -195.8, z: 335.6}
+    rotation: {yaw: 0}
+  template: templates/mr-loot.js#core
+nusa-lab-loot-9:
+  overrides:
+    feetPosition: {x: 320, y: -195.8, z: 336}
+    rotation: {yaw: 0}
+  template: templates/mr-loot.js#weaponbox

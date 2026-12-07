@@ -24,3 +24,8 @@ nusa-bore-light-4:
   feetPosition: {x: -230.25, y: -196.4, z: -10}
   id: nusa-bore-light-4
   light: {color: "#ffc070", distance: 14, intensity: 3, kind: point}
+nusa-bore-loot-10:
+  overrides:
+    feetPosition: {x: -250, y: -200, z: -8.1}
+    rotation: {yaw: 0}
+  template: templates/mr-loot.js#crate
