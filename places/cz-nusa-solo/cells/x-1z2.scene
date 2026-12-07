@@ -1,4 +1,11 @@
 # spawn-scene v2 yaml x-1z2
+nusa-cx-3-8:
+  feetPosition: {x: -64.81253459268494, y: {terrain: -0.35}, z: 209.3821633012422}
+  id: nusa-cx-3-8
+  physics: static
+  primitive: {kind: scripted, params: {h: 2.7, kind: cluster, n: 9}, script: scripts/gen/nusa-crystal.js, seed: 308}
+  rotation: {pitch: -2.5426789931952953, roll: -7.307181011885405, yaw: 274.0409332048148}
+  tags: [nusa-crystal]
 nusa-f-north:
   feetPosition: {x: -130, y: {terrain: 0}, z: 310}
   id: nusa-f-north
