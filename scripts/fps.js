@@ -701,7 +701,8 @@ const MENU_ANIMS = [
 const stats0 = (s) => (s.weapon === "sniper" ? C.sniper : C[s.weapon] && s.weapon !== "m4" ? { ...C, ...C[s.weapon] } : C);
 const gunVar = (s, w = s.weapon) => (s.raid || s.hub) ? s.mr?.wearGun?.[w] ?? null : null; // МЕГАОРУЖИЕ: КОБРА / СТАЛЬНОЙ ФРОНТ, CONFLICT ZONE only
 const gunVS = (s) => (s.raid ? ROYALE.gunStats?.[gunVar(s)] ?? null : null);
-const stats = (s) => { const b = stats0(s), v = gunVS(s); if (!v) return b; return { ...b, dmg: b.dmg * (v.dmg ?? 1), headDmg: (b.headDmg ?? b.dmg) * (v.dmg ?? 1) * (v.head ?? 1), reloadMs: (b.reloadMs ?? C.reloadMs) * (v.reload ?? 1) }; };
+const stats1 = (s) => { const b = stats0(s), v = gunVS(s); if (!v) return b; return { ...b, dmg: b.dmg * (v.dmg ?? 1), headDmg: (b.headDmg ?? b.dmg) * (v.dmg ?? 1) * (v.head ?? 1), reloadMs: (b.reloadMs ?? C.reloadMs) * (v.reload ?? 1) }; };
+const stats = (s) => { const b = stats1(s), x = +s.dmgX || 1; return x === 1 ? b : { ...b, dmg: b.dmg * x, headDmg: (b.headDmg ?? b.dmg) * x }; }; // УРОН ×N (creator 2026-12-07 «выдай мне урон 999х»): player.state.dmgX, set for the creator alone
 function stashAmmo(s) { s.ammo = { ...(s.ammo ?? {}), [s.weapon ?? "m4"]: { mag: s.mag, reserve: s.reserve } }; }
 function fullAmmo(s) { s.ammo = {}; for (const w of ORDER) { const W = w === "m4" ? C : C[w]; s.ammo[w] = { mag: W.mag, reserve: W.reserve }; } const a = s.ammo[s.weapon ?? "m4"]; s.mag = a.mag; s.reserve = a.reserve; }
 function swapWeapon(ctx) {
