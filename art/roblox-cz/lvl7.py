@@ -9,6 +9,26 @@ M.update(c7=mat("c7", (178,181,188), rough=0.38, metal=0.35), c7d=mat("c7d", (12
   s7=mat("s7", (4,5,6), rough=0.05, emit=(40,90,120), es=0.35), f7=mat("f7", (92,72,52), rough=0.95),
   o7=mat("o7", (104,112,80), rough=0.85), o7d=mat("o7d", (78,84,60), rough=0.88), r7=mat("r7", (96,104,72), rough=0.88))
 GROUPS.clear()
+# КОВАНАЯ СТАЛЬ + ПОТЁРТЫЙ БРЕЗЕНТ (creator 2026-12-07 «текстуры брони потёртыми, будто броня выкованная», «рюкзаку тоже текстуры»):
+# greyscale worn maps from forged_tex.py / canvas_tex.py, tinted per slot; the steel also carries the hammer-blow normal map
+def tmat(name, col, tex, rough, metal, nrm=None, emit=None):
+    m = mat(name, col, rough=rough, metal=metal); nt = m.node_tree; b = nt.nodes["Principled BSDF"]
+    t = nt.nodes.new("ShaderNodeTexImage"); t.image = img(tex)
+    mx = nt.nodes.new("ShaderNodeMix"); mx.data_type = "RGBA"; mx.blend_type = "MULTIPLY"; mx.inputs[0].default_value = 1.0
+    mx.inputs[6].default_value = (*[(c/255)**2.2 for c in col], 1)
+    nt.links.new(t.outputs["Color"], mx.inputs[7]); nt.links.new(mx.outputs[2], b.inputs["Base Color"])
+    if nrm:
+        n = nt.nodes.new("ShaderNodeTexImage"); n.image = img(nrm); n.image.colorspace_settings.name = "Non-Color"
+        nm = nt.nodes.new("ShaderNodeNormalMap"); nm.inputs["Strength"].default_value = 1.0
+        nt.links.new(n.outputs["Color"], nm.inputs["Color"]); nt.links.new(nm.outputs["Normal"], b.inputs["Normal"])
+    return m
+M.update(c7=tmat("c7", (196,198,202), "forged7.png", 0.42, 0.55, "forged7_n.png"), c7d=tmat("c7d", (150,152,156), "forged7.png", 0.48, 0.55, "forged7_n.png"),
+  c7k=tmat("c7k", (92,94,98), "forged7.png", 0.5, 0.5, "forged7_n.png"),
+  e7=tmat("e7", (46,47,50), "forged7.png", 0.55, 0.6, "forged7_n.png"),            # ЭКЗОСКЕЛЕТ: blackened forged steel, dark against the silver plates
+  y7=tmat("y7", (210,150,30), "forged7.png", 0.6, 0.2),                            # hazard-yellow paint on the drives, worn
+  t7=tmat("t7", (170,150,112), "canvas7.png", 0.8, 0.0), t7d=tmat("t7d", (128,110,80), "canvas7.png", 0.85, 0.0),
+  o7=tmat("o7", (124,132,96), "canvas7.png", 0.88, 0.0), o7d=tmat("o7d", (92,100,72), "canvas7.png", 0.9, 0.0), r7=tmat("r7", (112,120,86), "canvas7.png", 0.9, 0.0),
+  w7=tmat("w7", (92,70,44), "leather7.png", 0.7, 0.0), f7=tmat("f7", (110,86,60), "canvas7.png", 0.95, 0.0))
 def bolt7(c, axis, bone, r=0.009, h=0.012): return cyl("b7", c, axis, r, h, "c7k", bone, 6)
 X3 = AX + 0.64
 # ================= a7h: ШЛЕМ-КУПОЛ С ГРЕБНЯМИ =================
@@ -95,30 +115,30 @@ CUR[0] = "a7"
 for s, sx in (("Left", 1), ("Right", -1)):
     # legs: hip drive on the pelvis, thigh strut + piston, knee drive, shin strut + piston, ankle drive
     xo = 0.425 * sx
-    cyl(s+"_ehip", (sx * 0.43, 0.02, 0.62), X, 0.1, 0.07, "c7k", HB, 16, 0.006)
+    cyl(s+"_ehip", (sx * 0.43, 0.02, 0.62), X, 0.12, 0.08, "y7", HB, 16, 0.006)
     cyl(s+"_ehipc", (sx * 0.468, 0.02, 0.62), X, 0.045, 0.012, "s7", HB, 12)
-    box(s+"_ethigh", (xo - 0.035, -0.03, 0.36), (xo + 0.035, 0.06, 0.60), "c7d", s+"UpLeg", 0.008, seg=1)
-    cyl(s+"_epist1", (xo, 0.10, 0.47), Z, 0.024, 0.2, "c7k", s+"UpLeg", 8)
+    box(s+"_ethigh", (xo - 0.05, -0.045, 0.36), (xo + 0.05, 0.075, 0.60), "e7", s+"UpLeg", 0.008, seg=1)
+    cyl(s+"_epist1", (xo, 0.10, 0.47), Z, 0.032, 0.2, "e7", s+"UpLeg", 8)
     cyl(s+"_epist1r", (xo, 0.10, 0.53), Z, 0.032, 0.07, "c7", s+"UpLeg", 8)
-    cyl(s+"_eknee", (sx * 0.435, 0.02, 0.335), X, 0.085, 0.07, "c7k", s+"Leg", 16, 0.006)
+    cyl(s+"_eknee", (sx * 0.435, 0.02, 0.335), X, 0.10, 0.08, "y7", s+"Leg", 16, 0.006)
     cyl(s+"_eknec", (sx * 0.472, 0.02, 0.335), X, 0.038, 0.012, "s7", s+"Leg", 12)
-    box(s+"_eshin", (xo - 0.035, -0.03, 0.10), (xo + 0.035, 0.06, 0.30), "c7d", s+"Leg", 0.008, seg=1)
-    cyl(s+"_epist2", (xo, 0.10, 0.20), Z, 0.024, 0.18, "c7k", s+"Leg", 8)
+    box(s+"_eshin", (xo - 0.05, -0.045, 0.10), (xo + 0.05, 0.075, 0.30), "e7", s+"Leg", 0.008, seg=1)
+    cyl(s+"_epist2", (xo, 0.10, 0.20), Z, 0.032, 0.18, "e7", s+"Leg", 8)
     cyl(s+"_epist2r", (xo, 0.10, 0.15), Z, 0.032, 0.07, "c7", s+"Leg", 8)
-    cyl(s+"_eankle", (sx * 0.43, 0.02, 0.07), X, 0.06, 0.06, "c7k", s+"Foot", 12, 0.004)
-    box(s+"_estirrup", (xo - 0.03, -0.14, -0.01), (xo + 0.03, 0.07, 0.04), "c7d", s+"Foot", 0.006, seg=1)
+    cyl(s+"_eankle", (sx * 0.43, 0.02, 0.07), X, 0.06, 0.06, "e7", s+"Foot", 12, 0.004)
+    box(s+"_estirrup", (xo - 0.03, -0.14, -0.01), (xo + 0.03, 0.07, 0.04), "e7", s+"Foot", 0.006, seg=1)
     # arms: strut along the back of the upper arm, elbow drive, forearm strut, pistons on top
-    armcyl(s+"_eupper", sx, 0.675, 0.0, SZ + 0.20, X, 0.035, 0.30, "c7d", s+"Arm", 8)
-    armcyl(s+"_eupp", sx, 0.66, TD + 0.05, SZ + 0.12, X, 0.022, 0.24, "c7k", s+"Arm", 8)
-    armcyl(s+"_eelbow", sx, X1 + 0.02, 0.0, SZ + 0.20, Z, 0.07, 0.07, "c7k", s+"ForeArm", 16)
+    armcyl(s+"_eupper", sx, 0.675, 0.0, SZ + 0.20, X, 0.05, 0.30, "e7", s+"Arm", 8)
+    armcyl(s+"_eupp", sx, 0.66, TD + 0.05, SZ + 0.12, X, 0.022, 0.24, "e7", s+"Arm", 8)
+    armcyl(s+"_eelbow", sx, X1 + 0.02, 0.0, SZ + 0.20, Z, 0.085, 0.08, "y7", s+"ForeArm", 16)
     armcyl(s+"_eelbc", sx, X1 + 0.02, 0.0, SZ + 0.24, Z, 0.032, 0.012, "s7", s+"ForeArm", 12)
-    armcyl(s+"_efore", sx, 0.905, 0.0, SZ + 0.19, X, 0.03, 0.17, "c7d", s+"ForeArm", 8)
-    armcyl(s+"_ewrist", sx, X2 + 0.01, 0.0, SZ + 0.18, Z, 0.045, 0.05, "c7k", s+"Hand", 12)
+    armcyl(s+"_efore", sx, 0.905, 0.0, SZ + 0.19, X, 0.045, 0.17, "e7", s+"ForeArm", 8)
+    armcyl(s+"_ewrist", sx, X2 + 0.01, 0.0, SZ + 0.18, Z, 0.045, 0.05, "e7", s+"Hand", 12)
     # shoulder link: a drive on the back of the shoulder tying the arm frame to the spine
-    cyl(s+"_eshould", (sx * (TW + 0.05), 0.0, SZ + 0.24), Z, 0.08, 0.07, "c7k", "Spine", 16, 0.006)
+    cyl(s+"_eshould", (sx * (TW + 0.05), 0.0, SZ + 0.24), Z, 0.095, 0.08, "y7", "Spine", 16, 0.006)
     cyl(s+"_eshc", (sx * (TW + 0.05), 0.0, SZ + 0.28), Z, 0.036, 0.012, "s7", "Spine", 12)
 # waist ring the leg frame hangs from
-box("a7_ewaist", (-0.44, -0.26, 0.64), (0.44, 0.27, 0.69), "c7k", HB, 0.01, seg=1)
+box("a7_ewaist", (-0.44, -0.26, 0.64), (0.44, 0.27, 0.69), "e7", HB, 0.01, seg=1)
 
 # ================= b7: ОГРОМНЫЙ РАМНЫЙ РЮКЗАК ур.7 — rigid on Spine (creator 2026-12-07 «смоделируй рюкзак 7 уровня огромным») =================
 # a towering expedition frame pack: rises well above the helmet, twice the body's depth behind, side pouches, top roll, bedroll, steel panel. Her pick of sizes.
