@@ -445,7 +445,7 @@ export function mrTick(ctx, now, h) {
   if (now >= raid.ends) return finish(ctx, false, "зона закрылась", h);
   dropTick(ctx, now);
   // loot nearby
-  if (now >= (m.lootAt ?? 0)) { m.lootAt = now + 200; const n = nearLoot(ctx); if ((s.nearLoot?.id ?? null) !== (n?.id ?? null)) s.nearLoot = n; } // 5 Hz: three queries a tick were the raid's heaviest steady cost
+  if (now >= (m.lootAt ?? 0)) { m.lootAt = now + 200; const nl = nearLoot(ctx); if ((s.nearLoot?.id ?? null) !== (nl?.id ?? null)) s.nearLoot = nl; } const n = s.nearLoot; // 5 Hz: three queries a tick were the raid's heaviest steady cost
   if (s.mrPry) { const P = s.mrPry; if (s.dead || !n || n.id !== P.id || s.raid?.open) s.mrPry = null; else if (now - P.at >= (R.openSec ?? 8) * 1000) { s.mrPry = null; mrRaidInput(ctx, { op: "open", now: true }); } } // walk off, die or open something else: the pry resets
   if (raid.open && (!n || n.id !== raid.open)) s.raid = { ...s.raid, open: null };
   // exits: open after two minutes; stand in one for exitSec
