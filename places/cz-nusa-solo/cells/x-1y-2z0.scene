@@ -112,6 +112,574 @@ nusa-lab:
   material: {pbr: true}
   physics: static
   primitive: {kind: scripted, params: {big: true, d: 80, fh: 10, kind: building, w: 80}, script: scripts/gen/nusa-mine-cavern.js}
+nusa-lab-int-0:
+  children: [{feetPosition: {x: 0, y: 1.6, z: 0.43}, material: {color: "#ff4a2a", emissive: "#ff4a2a", emissiveIntensity: 2.5}, physics: none, primitive: {depth: 0.02, height: 0.04, kind: box, width: 0.5}}]
+  feetPosition: {x: -173, y: -199.8, z: -30.9}
+  id: nusa-lab-int-0
+  material: {color: "#23272a", metalness: 0.6, roughness: 0.5, texture: cdn/texture-worn-painted-steel-plate-light-grey.png}
+  physics: static
+  primitive: {depth: 0.85, height: 2.2, kind: box, width: 0.8}
+  rotation: {yaw: 90}
+nusa-lab-int-1:
+  children: [{feetPosition: {x: 0, y: 1.6, z: 0.43}, material: {color: "#7ee08a", emissive: "#7ee08a", emissiveIntensity: 2.5}, physics: none, primitive: {depth: 0.02, height: 0.04, kind: box, width: 0.5}}]
+  feetPosition: {x: -173, y: -199.8, z: -30}
+  id: nusa-lab-int-1
+  material: {color: "#23272a", metalness: 0.6, roughness: 0.5, texture: cdn/texture-worn-painted-steel-plate-light-grey.png}
+  physics: static
+  primitive: {depth: 0.85, height: 2.2, kind: box, width: 0.8}
+  rotation: {yaw: 90}
+nusa-lab-int-10:
+  children: [{feetPosition: {x: 0, y: 1.6, z: 0.43}, material: {color: "#7ee08a", emissive: "#7ee08a", emissiveIntensity: 2.5}, physics: none, primitive: {depth: 0.02, height: 0.04, kind: box, width: 0.5}}]
+  feetPosition: {x: -173, y: -199.8, z: 10}
+  id: nusa-lab-int-10
+  material: {color: "#23272a", metalness: 0.6, roughness: 0.5, texture: cdn/texture-worn-painted-steel-plate-light-grey.png}
+  physics: static
+  primitive: {depth: 0.85, height: 2.2, kind: box, width: 0.8}
+  rotation: {yaw: 90}
+nusa-lab-int-11:
+  children: [{feetPosition: {x: 0, y: 1.6, z: 0.43}, material: {color: "#ff4a2a", emissive: "#ff4a2a", emissiveIntensity: 2.5}, physics: none, primitive: {depth: 0.02, height: 0.04, kind: box, width: 0.5}}]
+  feetPosition: {x: -173, y: -199.8, z: 10.899999999999999}
+  id: nusa-lab-int-11
+  material: {color: "#23272a", metalness: 0.6, roughness: 0.5, texture: cdn/texture-worn-painted-steel-plate-light-grey.png}
+  physics: static
+  primitive: {depth: 0.85, height: 2.2, kind: box, width: 0.8}
+  rotation: {yaw: 90}
+nusa-lab-int-12:
+  children: [{feetPosition: {x: 0, y: 1.6, z: 0.43}, material: {color: "#ff4a2a", emissive: "#ff4a2a", emissiveIntensity: 2.5}, physics: none, primitive: {depth: 0.02, height: 0.04, kind: box, width: 0.5}}]
+  feetPosition: {x: -111, y: -199.8, z: -30.9}
+  id: nusa-lab-int-12
+  material: {color: "#23272a", metalness: 0.6, roughness: 0.5, texture: cdn/texture-worn-painted-steel-plate-light-grey.png}
+  physics: static
+  primitive: {depth: 0.85, height: 2.2, kind: box, width: 0.8}
+  rotation: {yaw: 90}
+nusa-lab-int-13:
+  children: [{feetPosition: {x: 0, y: 1.6, z: 0.43}, material: {color: "#7ee08a", emissive: "#7ee08a", emissiveIntensity: 2.5}, physics: none, primitive: {depth: 0.02, height: 0.04, kind: box, width: 0.5}}]
+  feetPosition: {x: -111, y: -199.8, z: -30}
+  id: nusa-lab-int-13
+  material: {color: "#23272a", metalness: 0.6, roughness: 0.5, texture: cdn/texture-worn-painted-steel-plate-light-grey.png}
+  physics: static
+  primitive: {depth: 0.85, height: 2.2, kind: box, width: 0.8}
+  rotation: {yaw: 90}
+nusa-lab-int-14:
+  children: [{feetPosition: {x: 0, y: 1.6, z: 0.43}, material: {color: "#ff4a2a", emissive: "#ff4a2a", emissiveIntensity: 2.5}, physics: none, primitive: {depth: 0.02, height: 0.04, kind: box, width: 0.5}}]
+  feetPosition: {x: -111, y: -199.8, z: -29.1}
+  id: nusa-lab-int-14
+  material: {color: "#23272a", metalness: 0.6, roughness: 0.5, texture: cdn/texture-worn-painted-steel-plate-light-grey.png}
+  physics: static
+  primitive: {depth: 0.85, height: 2.2, kind: box, width: 0.8}
+  rotation: {yaw: 90}
+nusa-lab-int-15:
+  children: [{feetPosition: {x: 0, y: 1.6, z: 0.43}, material: {color: "#ff4a2a", emissive: "#ff4a2a", emissiveIntensity: 2.5}, physics: none, primitive: {depth: 0.02, height: 0.04, kind: box, width: 0.5}}]
+  feetPosition: {x: -111, y: -199.8, z: -18.9}
+  id: nusa-lab-int-15
+  material: {color: "#23272a", metalness: 0.6, roughness: 0.5, texture: cdn/texture-worn-painted-steel-plate-light-grey.png}
+  physics: static
+  primitive: {depth: 0.85, height: 2.2, kind: box, width: 0.8}
+  rotation: {yaw: 90}
+nusa-lab-int-16:
+  children: [{feetPosition: {x: 0, y: 1.6, z: 0.43}, material: {color: "#7ee08a", emissive: "#7ee08a", emissiveIntensity: 2.5}, physics: none, primitive: {depth: 0.02, height: 0.04, kind: box, width: 0.5}}]
+  feetPosition: {x: -111, y: -199.8, z: -18}
+  id: nusa-lab-int-16
+  material: {color: "#23272a", metalness: 0.6, roughness: 0.5, texture: cdn/texture-worn-painted-steel-plate-light-grey.png}
+  physics: static
+  primitive: {depth: 0.85, height: 2.2, kind: box, width: 0.8}
+  rotation: {yaw: 90}
+nusa-lab-int-17:
+  children: [{feetPosition: {x: 0, y: 1.6, z: 0.43}, material: {color: "#ff4a2a", emissive: "#ff4a2a", emissiveIntensity: 2.5}, physics: none, primitive: {depth: 0.02, height: 0.04, kind: box, width: 0.5}}]
+  feetPosition: {x: -111, y: -199.8, z: -17.1}
+  id: nusa-lab-int-17
+  material: {color: "#23272a", metalness: 0.6, roughness: 0.5, texture: cdn/texture-worn-painted-steel-plate-light-grey.png}
+  physics: static
+  primitive: {depth: 0.85, height: 2.2, kind: box, width: 0.8}
+  rotation: {yaw: 90}
+nusa-lab-int-18:
+  children: [{feetPosition: {x: 0, y: 1.6, z: 0.43}, material: {color: "#ff4a2a", emissive: "#ff4a2a", emissiveIntensity: 2.5}, physics: none, primitive: {depth: 0.02, height: 0.04, kind: box, width: 0.5}}]
+  feetPosition: {x: -111, y: -199.8, z: -2.9000000000000004}
+  id: nusa-lab-int-18
+  material: {color: "#23272a", metalness: 0.6, roughness: 0.5, texture: cdn/texture-worn-painted-steel-plate-light-grey.png}
+  physics: static
+  primitive: {depth: 0.85, height: 2.2, kind: box, width: 0.8}
+  rotation: {yaw: 90}
+nusa-lab-int-19:
+  children: [{feetPosition: {x: 0, y: 1.6, z: 0.43}, material: {color: "#7ee08a", emissive: "#7ee08a", emissiveIntensity: 2.5}, physics: none, primitive: {depth: 0.02, height: 0.04, kind: box, width: 0.5}}]
+  feetPosition: {x: -111, y: -199.8, z: -2}
+  id: nusa-lab-int-19
+  material: {color: "#23272a", metalness: 0.6, roughness: 0.5, texture: cdn/texture-worn-painted-steel-plate-light-grey.png}
+  physics: static
+  primitive: {depth: 0.85, height: 2.2, kind: box, width: 0.8}
+  rotation: {yaw: 90}
+nusa-lab-int-2:
+  children: [{feetPosition: {x: 0, y: 1.6, z: 0.43}, material: {color: "#ff4a2a", emissive: "#ff4a2a", emissiveIntensity: 2.5}, physics: none, primitive: {depth: 0.02, height: 0.04, kind: box, width: 0.5}}]
+  feetPosition: {x: -173, y: -199.8, z: -29.1}
+  id: nusa-lab-int-2
+  material: {color: "#23272a", metalness: 0.6, roughness: 0.5, texture: cdn/texture-worn-painted-steel-plate-light-grey.png}
+  physics: static
+  primitive: {depth: 0.85, height: 2.2, kind: box, width: 0.8}
+  rotation: {yaw: 90}
+nusa-lab-int-20:
+  children: [{feetPosition: {x: 0, y: 1.6, z: 0.43}, material: {color: "#ff4a2a", emissive: "#ff4a2a", emissiveIntensity: 2.5}, physics: none, primitive: {depth: 0.02, height: 0.04, kind: box, width: 0.5}}]
+  feetPosition: {x: -111, y: -199.8, z: -1.0999999999999996}
+  id: nusa-lab-int-20
+  material: {color: "#23272a", metalness: 0.6, roughness: 0.5, texture: cdn/texture-worn-painted-steel-plate-light-grey.png}
+  physics: static
+  primitive: {depth: 0.85, height: 2.2, kind: box, width: 0.8}
+  rotation: {yaw: 90}
+nusa-lab-int-21:
+  children: [{feetPosition: {x: 0, y: 1.6, z: 0.43}, material: {color: "#ff4a2a", emissive: "#ff4a2a", emissiveIntensity: 2.5}, physics: none, primitive: {depth: 0.02, height: 0.04, kind: box, width: 0.5}}]
+  feetPosition: {x: -111, y: -199.8, z: 9.100000000000001}
+  id: nusa-lab-int-21
+  material: {color: "#23272a", metalness: 0.6, roughness: 0.5, texture: cdn/texture-worn-painted-steel-plate-light-grey.png}
+  physics: static
+  primitive: {depth: 0.85, height: 2.2, kind: box, width: 0.8}
+  rotation: {yaw: 90}
+nusa-lab-int-22:
+  children: [{feetPosition: {x: 0, y: 1.6, z: 0.43}, material: {color: "#7ee08a", emissive: "#7ee08a", emissiveIntensity: 2.5}, physics: none, primitive: {depth: 0.02, height: 0.04, kind: box, width: 0.5}}]
+  feetPosition: {x: -111, y: -199.8, z: 10}
+  id: nusa-lab-int-22
+  material: {color: "#23272a", metalness: 0.6, roughness: 0.5, texture: cdn/texture-worn-painted-steel-plate-light-grey.png}
+  physics: static
+  primitive: {depth: 0.85, height: 2.2, kind: box, width: 0.8}
+  rotation: {yaw: 90}
+nusa-lab-int-23:
+  children: [{feetPosition: {x: 0, y: 1.6, z: 0.43}, material: {color: "#ff4a2a", emissive: "#ff4a2a", emissiveIntensity: 2.5}, physics: none, primitive: {depth: 0.02, height: 0.04, kind: box, width: 0.5}}]
+  feetPosition: {x: -111, y: -199.8, z: 10.899999999999999}
+  id: nusa-lab-int-23
+  material: {color: "#23272a", metalness: 0.6, roughness: 0.5, texture: cdn/texture-worn-painted-steel-plate-light-grey.png}
+  physics: static
+  primitive: {depth: 0.85, height: 2.2, kind: box, width: 0.8}
+  rotation: {yaw: 90}
+nusa-lab-int-24:
+  children: [{feetPosition: {x: 0, y: 0.9, z: 0}, material: {color: "#c9cbc3", roughness: 0.4}, physics: none, primitive: {depth: 1, height: 0.06, kind: box, width: 2.5}}, {feetPosition: {x: -0.5, y: 0.96, z: -0.2}, material: {color: "#1a3a22", emissive: "#3aa860", emissiveIntensity: 1.2}, physics: none, primitive: {depth: 0.05, height: 0.42, kind: box, width: 0.6}}, {feetPosition: {x: 0.6, y: 0.96, z: 0}, material: {color: "#7ee08a", emissive: "#7ee08a", emissiveIntensity: 2.5}, physics: none, primitive: {height: 0.3, kind: cylinder, radialSegments: 10, radiusBottom: 0.09, radiusTop: 0.09}}]
+  feetPosition: {x: -126.29404794730813, y: -199.8, z: -3.494381649793474}
+  id: nusa-lab-int-24
+  material: {color: "#5d6658", metalness: 0.4, roughness: 0.6, texture: cdn/texture-worn-painted-steel-plate-light-grey.png}
+  physics: static
+  primitive: {depth: 0.9, height: 0.9, kind: box, width: 2.4}
+  rotation: {yaw: 67.5}
+nusa-lab-int-25:
+  children: [{feetPosition: {x: 0, y: 0.9, z: 0}, material: {color: "#c9cbc3", roughness: 0.4}, physics: none, primitive: {depth: 1, height: 0.06, kind: box, width: 2.5}}, {feetPosition: {x: -0.5, y: 0.96, z: -0.2}, material: {color: "#1a3a22", emissive: "#3aa860", emissiveIntensity: 1.2}, physics: none, primitive: {depth: 0.05, height: 0.42, kind: box, width: 0.6}}, {feetPosition: {x: 0.6, y: 0.96, z: 0}, material: {color: "#7ee08a", emissive: "#7ee08a", emissiveIntensity: 2.5}, physics: none, primitive: {height: 0.3, kind: cylinder, radialSegments: 10, radiusBottom: 0.09, radiusTop: 0.09}}]
+  feetPosition: {x: -157.70595205269188, y: -199.8, z: -3.494381649793473}
+  id: nusa-lab-int-25
+  material: {color: "#5d6658", metalness: 0.4, roughness: 0.6, texture: cdn/texture-worn-painted-steel-plate-light-grey.png}
+  physics: static
+  primitive: {depth: 0.9, height: 0.9, kind: box, width: 2.4}
+  rotation: {yaw: -67.5}
+nusa-lab-int-26:
+  children: [{feetPosition: {x: 0, y: 0.9, z: 0}, material: {color: "#c9cbc3", roughness: 0.4}, physics: none, primitive: {depth: 1, height: 0.06, kind: box, width: 2.5}}, {feetPosition: {x: -0.5, y: 0.96, z: -0.2}, material: {color: "#1a3a22", emissive: "#3aa860", emissiveIntensity: 1.2}, physics: none, primitive: {depth: 0.05, height: 0.42, kind: box, width: 0.6}}, {feetPosition: {x: 0.6, y: 0.96, z: 0}, material: {color: "#7ee08a", emissive: "#7ee08a", emissiveIntensity: 2.5}, physics: none, primitive: {height: 0.3, kind: cylinder, radialSegments: 10, radiusBottom: 0.09, radiusTop: 0.09}}]
+  feetPosition: {x: -157.70595205269188, y: -199.8, z: -16.505618350206525}
+  id: nusa-lab-int-26
+  material: {color: "#5d6658", metalness: 0.4, roughness: 0.6, texture: cdn/texture-worn-painted-steel-plate-light-grey.png}
+  physics: static
+  primitive: {depth: 0.9, height: 0.9, kind: box, width: 2.4}
+  rotation: {yaw: -112.49999999999997}
+nusa-lab-int-27:
+  children: [{feetPosition: {x: 0, y: 0.9, z: 0}, material: {color: "#c9cbc3", roughness: 0.4}, physics: none, primitive: {depth: 1, height: 0.06, kind: box, width: 2.5}}, {feetPosition: {x: -0.5, y: 0.96, z: -0.2}, material: {color: "#1a3a22", emissive: "#3aa860", emissiveIntensity: 1.2}, physics: none, primitive: {depth: 0.05, height: 0.42, kind: box, width: 0.6}}, {feetPosition: {x: 0.6, y: 0.96, z: 0}, material: {color: "#7ee08a", emissive: "#7ee08a", emissiveIntensity: 2.5}, physics: none, primitive: {height: 0.3, kind: cylinder, radialSegments: 10, radiusBottom: 0.09, radiusTop: 0.09}}]
+  feetPosition: {x: -148.50561835020653, y: -199.8, z: -25.70595205269187}
+  id: nusa-lab-int-27
+  material: {color: "#5d6658", metalness: 0.4, roughness: 0.6, texture: cdn/texture-worn-painted-steel-plate-light-grey.png}
+  physics: static
+  primitive: {depth: 0.9, height: 0.9, kind: box, width: 2.4}
+  rotation: {yaw: -157.49999999999997}
+nusa-lab-int-28:
+  children: [{feetPosition: {x: 0, y: 0.9, z: 0}, material: {color: "#c9cbc3", roughness: 0.4}, physics: none, primitive: {depth: 1, height: 0.06, kind: box, width: 2.5}}, {feetPosition: {x: -0.5, y: 0.96, z: -0.2}, material: {color: "#1a3a22", emissive: "#3aa860", emissiveIntensity: 1.2}, physics: none, primitive: {depth: 0.05, height: 0.42, kind: box, width: 0.6}}, {feetPosition: {x: 0.6, y: 0.96, z: 0}, material: {color: "#7ee08a", emissive: "#7ee08a", emissiveIntensity: 2.5}, physics: none, primitive: {height: 0.3, kind: cylinder, radialSegments: 10, radiusBottom: 0.09, radiusTop: 0.09}}]
+  feetPosition: {x: -135.49438164979347, y: -199.8, z: -25.70595205269187}
+  id: nusa-lab-int-28
+  material: {color: "#5d6658", metalness: 0.4, roughness: 0.6, texture: cdn/texture-worn-painted-steel-plate-light-grey.png}
+  physics: static
+  primitive: {depth: 0.9, height: 0.9, kind: box, width: 2.4}
+  rotation: {yaw: -202.50000000000006}
+nusa-lab-int-29:
+  children: [{feetPosition: {x: 0, y: 0.9, z: 0}, material: {color: "#c9cbc3", roughness: 0.4}, physics: none, primitive: {depth: 1, height: 0.06, kind: box, width: 2.5}}, {feetPosition: {x: -0.5, y: 0.96, z: -0.2}, material: {color: "#1a3a22", emissive: "#3aa860", emissiveIntensity: 1.2}, physics: none, primitive: {depth: 0.05, height: 0.42, kind: box, width: 0.6}}, {feetPosition: {x: 0.6, y: 0.96, z: 0}, material: {color: "#7ee08a", emissive: "#7ee08a", emissiveIntensity: 2.5}, physics: none, primitive: {height: 0.3, kind: cylinder, radialSegments: 10, radiusBottom: 0.09, radiusTop: 0.09}}]
+  feetPosition: {x: -126.29404794730813, y: -199.8, z: -16.505618350206536}
+  id: nusa-lab-int-29
+  material: {color: "#5d6658", metalness: 0.4, roughness: 0.6, texture: cdn/texture-worn-painted-steel-plate-light-grey.png}
+  physics: static
+  primitive: {depth: 0.9, height: 0.9, kind: box, width: 2.4}
+  rotation: {yaw: -247.49999999999994}
+nusa-lab-int-3:
+  children: [{feetPosition: {x: 0, y: 1.6, z: 0.43}, material: {color: "#ff4a2a", emissive: "#ff4a2a", emissiveIntensity: 2.5}, physics: none, primitive: {depth: 0.02, height: 0.04, kind: box, width: 0.5}}]
+  feetPosition: {x: -173, y: -199.8, z: -18.9}
+  id: nusa-lab-int-3
+  material: {color: "#23272a", metalness: 0.6, roughness: 0.5, texture: cdn/texture-worn-painted-steel-plate-light-grey.png}
+  physics: static
+  primitive: {depth: 0.85, height: 2.2, kind: box, width: 0.8}
+  rotation: {yaw: 90}
+nusa-lab-int-30:
+  feetPosition: {x: -134, y: -199.8, z: -44}
+  id: nusa-lab-int-30
+  material: {color: "#b38b1c", metalness: 0.5, roughness: 0.55}
+  physics: static
+  primitive: {height: 0.9, kind: cylinder, radialSegments: 14, radiusBottom: 0.3, radiusTop: 0.3}
+nusa-lab-int-31:
+  feetPosition: {x: -133.3, y: -199.8, z: -44}
+  id: nusa-lab-int-31
+  material: {color: "#b38b1c", metalness: 0.5, roughness: 0.55}
+  physics: static
+  primitive: {height: 0.9, kind: cylinder, radialSegments: 14, radiusBottom: 0.3, radiusTop: 0.3}
+nusa-lab-int-32:
+  feetPosition: {x: -134, y: -199.8, z: -43.3}
+  id: nusa-lab-int-32
+  material: {color: "#b38b1c", metalness: 0.5, roughness: 0.55}
+  physics: static
+  primitive: {height: 0.9, kind: cylinder, radialSegments: 14, radiusBottom: 0.3, radiusTop: 0.3}
+nusa-lab-int-33:
+  feetPosition: {x: -151, y: -199.8, z: -44}
+  id: nusa-lab-int-33
+  material: {color: "#b38b1c", metalness: 0.5, roughness: 0.55}
+  physics: static
+  primitive: {height: 0.9, kind: cylinder, radialSegments: 14, radiusBottom: 0.3, radiusTop: 0.3}
+nusa-lab-int-34:
+  feetPosition: {x: -150.3, y: -199.8, z: -44}
+  id: nusa-lab-int-34
+  material: {color: "#b38b1c", metalness: 0.5, roughness: 0.55}
+  physics: static
+  primitive: {height: 0.9, kind: cylinder, radialSegments: 14, radiusBottom: 0.3, radiusTop: 0.3}
+nusa-lab-int-35:
+  feetPosition: {x: -151, y: -199.8, z: -43.3}
+  id: nusa-lab-int-35
+  material: {color: "#b38b1c", metalness: 0.5, roughness: 0.55}
+  physics: static
+  primitive: {height: 0.9, kind: cylinder, radialSegments: 14, radiusBottom: 0.3, radiusTop: 0.3}
+nusa-lab-int-36:
+  feetPosition: {x: -108, y: -199.8, z: -1}
+  id: nusa-lab-int-36
+  material: {color: "#b38b1c", metalness: 0.5, roughness: 0.55}
+  physics: static
+  primitive: {height: 0.9, kind: cylinder, radialSegments: 14, radiusBottom: 0.3, radiusTop: 0.3}
+nusa-lab-int-37:
+  feetPosition: {x: -107.3, y: -199.8, z: -1}
+  id: nusa-lab-int-37
+  material: {color: "#b38b1c", metalness: 0.5, roughness: 0.55}
+  physics: static
+  primitive: {height: 0.9, kind: cylinder, radialSegments: 14, radiusBottom: 0.3, radiusTop: 0.3}
+nusa-lab-int-38:
+  feetPosition: {x: -108, y: -199.8, z: -0.3000000000000007}
+  id: nusa-lab-int-38
+  material: {color: "#b38b1c", metalness: 0.5, roughness: 0.55}
+  physics: static
+  primitive: {height: 0.9, kind: cylinder, radialSegments: 14, radiusBottom: 0.3, radiusTop: 0.3}
+nusa-lab-int-39:
+  feetPosition: {x: -108, y: -199.8, z: -19}
+  id: nusa-lab-int-39
+  material: {color: "#b38b1c", metalness: 0.5, roughness: 0.55}
+  physics: static
+  primitive: {height: 0.9, kind: cylinder, radialSegments: 14, radiusBottom: 0.3, radiusTop: 0.3}
+nusa-lab-int-4:
+  children: [{feetPosition: {x: 0, y: 1.6, z: 0.43}, material: {color: "#7ee08a", emissive: "#7ee08a", emissiveIntensity: 2.5}, physics: none, primitive: {depth: 0.02, height: 0.04, kind: box, width: 0.5}}]
+  feetPosition: {x: -173, y: -199.8, z: -18}
+  id: nusa-lab-int-4
+  material: {color: "#23272a", metalness: 0.6, roughness: 0.5, texture: cdn/texture-worn-painted-steel-plate-light-grey.png}
+  physics: static
+  primitive: {depth: 0.85, height: 2.2, kind: box, width: 0.8}
+  rotation: {yaw: 90}
+nusa-lab-int-40:
+  feetPosition: {x: -107.3, y: -199.8, z: -19}
+  id: nusa-lab-int-40
+  material: {color: "#b38b1c", metalness: 0.5, roughness: 0.55}
+  physics: static
+  primitive: {height: 0.9, kind: cylinder, radialSegments: 14, radiusBottom: 0.3, radiusTop: 0.3}
+nusa-lab-int-41:
+  feetPosition: {x: -108, y: -199.8, z: -18.3}
+  id: nusa-lab-int-41
+  material: {color: "#b38b1c", metalness: 0.5, roughness: 0.55}
+  physics: static
+  primitive: {height: 0.9, kind: cylinder, radialSegments: 14, radiusBottom: 0.3, radiusTop: 0.3}
+nusa-lab-int-42:
+  feetPosition: {x: -176, y: -199.8, z: -1}
+  id: nusa-lab-int-42
+  material: {color: "#b38b1c", metalness: 0.5, roughness: 0.55}
+  physics: static
+  primitive: {height: 0.9, kind: cylinder, radialSegments: 14, radiusBottom: 0.3, radiusTop: 0.3}
+nusa-lab-int-43:
+  feetPosition: {x: -175.3, y: -199.8, z: -1}
+  id: nusa-lab-int-43
+  material: {color: "#b38b1c", metalness: 0.5, roughness: 0.55}
+  physics: static
+  primitive: {height: 0.9, kind: cylinder, radialSegments: 14, radiusBottom: 0.3, radiusTop: 0.3}
+nusa-lab-int-44:
+  feetPosition: {x: -176, y: -199.8, z: -0.3000000000000007}
+  id: nusa-lab-int-44
+  material: {color: "#b38b1c", metalness: 0.5, roughness: 0.55}
+  physics: static
+  primitive: {height: 0.9, kind: cylinder, radialSegments: 14, radiusBottom: 0.3, radiusTop: 0.3}
+nusa-lab-int-45:
+  feetPosition: {x: -176, y: -199.8, z: -19}
+  id: nusa-lab-int-45
+  material: {color: "#b38b1c", metalness: 0.5, roughness: 0.55}
+  physics: static
+  primitive: {height: 0.9, kind: cylinder, radialSegments: 14, radiusBottom: 0.3, radiusTop: 0.3}
+nusa-lab-int-46:
+  feetPosition: {x: -175.3, y: -199.8, z: -19}
+  id: nusa-lab-int-46
+  material: {color: "#b38b1c", metalness: 0.5, roughness: 0.55}
+  physics: static
+  primitive: {height: 0.9, kind: cylinder, radialSegments: 14, radiusBottom: 0.3, radiusTop: 0.3}
+nusa-lab-int-47:
+  feetPosition: {x: -176, y: -199.8, z: -18.3}
+  id: nusa-lab-int-47
+  material: {color: "#b38b1c", metalness: 0.5, roughness: 0.55}
+  physics: static
+  primitive: {height: 0.9, kind: cylinder, radialSegments: 14, radiusBottom: 0.3, radiusTop: 0.3}
+nusa-lab-int-48:
+  feetPosition: {x: -133, y: -199.8, z: 24}
+  id: nusa-lab-int-48
+  material: {color: "#b38b1c", metalness: 0.5, roughness: 0.55}
+  physics: static
+  primitive: {height: 0.9, kind: cylinder, radialSegments: 14, radiusBottom: 0.3, radiusTop: 0.3}
+nusa-lab-int-49:
+  feetPosition: {x: -132.3, y: -199.8, z: 24}
+  id: nusa-lab-int-49
+  material: {color: "#b38b1c", metalness: 0.5, roughness: 0.55}
+  physics: static
+  primitive: {height: 0.9, kind: cylinder, radialSegments: 14, radiusBottom: 0.3, radiusTop: 0.3}
+nusa-lab-int-5:
+  children: [{feetPosition: {x: 0, y: 1.6, z: 0.43}, material: {color: "#ff4a2a", emissive: "#ff4a2a", emissiveIntensity: 2.5}, physics: none, primitive: {depth: 0.02, height: 0.04, kind: box, width: 0.5}}]
+  feetPosition: {x: -173, y: -199.8, z: -17.1}
+  id: nusa-lab-int-5
+  material: {color: "#23272a", metalness: 0.6, roughness: 0.5, texture: cdn/texture-worn-painted-steel-plate-light-grey.png}
+  physics: static
+  primitive: {depth: 0.85, height: 2.2, kind: box, width: 0.8}
+  rotation: {yaw: 90}
+nusa-lab-int-50:
+  feetPosition: {x: -133, y: -199.8, z: 24.700000000000003}
+  id: nusa-lab-int-50
+  material: {color: "#b38b1c", metalness: 0.5, roughness: 0.55}
+  physics: static
+  primitive: {height: 0.9, kind: cylinder, radialSegments: 14, radiusBottom: 0.3, radiusTop: 0.3}
+nusa-lab-int-51:
+  feetPosition: {x: -150, y: -199.8, z: 24}
+  id: nusa-lab-int-51
+  material: {color: "#b38b1c", metalness: 0.5, roughness: 0.55}
+  physics: static
+  primitive: {height: 0.9, kind: cylinder, radialSegments: 14, radiusBottom: 0.3, radiusTop: 0.3}
+nusa-lab-int-52:
+  feetPosition: {x: -149.3, y: -199.8, z: 24}
+  id: nusa-lab-int-52
+  material: {color: "#b38b1c", metalness: 0.5, roughness: 0.55}
+  physics: static
+  primitive: {height: 0.9, kind: cylinder, radialSegments: 14, radiusBottom: 0.3, radiusTop: 0.3}
+nusa-lab-int-53:
+  feetPosition: {x: -150, y: -199.8, z: 24.700000000000003}
+  id: nusa-lab-int-53
+  material: {color: "#b38b1c", metalness: 0.5, roughness: 0.55}
+  physics: static
+  primitive: {height: 0.9, kind: cylinder, radialSegments: 14, radiusBottom: 0.3, radiusTop: 0.3}
+nusa-lab-int-54:
+  feetPosition: {x: -172, y: -199.8, z: 21}
+  id: nusa-lab-int-54
+  material: {color: "#4f5d3a", metalness: 0.5, roughness: 0.7, texture: cdn/texture-worn-painted-steel-plate-light-grey.png}
+  physics: static
+  primitive: {depth: 2.4, height: 2.5, kind: box, width: 6}
+  rotation: {yaw: 0}
+nusa-lab-int-55:
+  feetPosition: {x: -112, y: -199.8, z: 21}
+  id: nusa-lab-int-55
+  material: {color: "#4f5d3a", metalness: 0.5, roughness: 0.7, texture: cdn/texture-worn-painted-steel-plate-light-grey.png}
+  physics: static
+  primitive: {depth: 2.4, height: 2.5, kind: box, width: 6}
+  rotation: {yaw: 0}
+nusa-lab-int-56:
+  feetPosition: {x: -112, y: -197.3, z: 21}
+  id: nusa-lab-int-56
+  material: {color: "#4f5d3a", metalness: 0.5, roughness: 0.7, texture: cdn/texture-worn-painted-steel-plate-light-grey.png}
+  physics: static
+  primitive: {depth: 2.4, height: 2.5, kind: box, width: 6}
+  rotation: {yaw: 0}
+nusa-lab-int-57:
+  children: [{feetPosition: {x: -1, y: 2, z: 0}, material: {color: "#3b3f3c", metalness: 0.7, roughness: 0.5}, physics: none, primitive: {height: 2.5, kind: cylinder, radialSegments: 10, radiusBottom: 0.15, radiusTop: 0.15}}, {feetPosition: {x: 1.51, y: 1.2, z: 0}, material: {color: "#ff4a2a", emissive: "#ff4a2a", emissiveIntensity: 2.5}, physics: none, primitive: {depth: 0.5, height: 0.3, kind: box, width: 0.02}}]
+  feetPosition: {x: -120, y: -199.8, z: -36}
+  id: nusa-lab-int-57
+  material: {color: "#6b5a2e", metalness: 0.5, roughness: 0.6, texture: cdn/texture-worn-painted-steel-plate-light-grey.png}
+  physics: static
+  primitive: {depth: 1.8, height: 2, kind: box, width: 3}
+  rotation: {yaw: 0}
+nusa-lab-int-58:
+  feetPosition: {x: -164, y: -199.8, z: 16}
+  id: nusa-lab-int-58
+  material: {color: "#6b5a2e", metalness: 0.5, roughness: 0.6, texture: cdn/texture-worn-painted-steel-plate-light-grey.png}
+  physics: static
+  primitive: {depth: 1.8, height: 2, kind: box, width: 3}
+  rotation: {yaw: 180}
+nusa-lab-int-59:
+  feetPosition: {x: -142, y: -191.20000000000002, z: -38.6}
+  id: nusa-lab-int-59
+  material: {color: "#3b3f3c", metalness: 0.7, roughness: 0.5}
+  physics: none
+  pivot: center
+  primitive: {height: 56, kind: cylinder, radialSegments: 12, radiusBottom: 0.22, radiusTop: 0.22}
+  rotation: {pitch: 90, yaw: 90}
+nusa-lab-int-6:
+  children: [{feetPosition: {x: 0, y: 1.6, z: 0.43}, material: {color: "#ff4a2a", emissive: "#ff4a2a", emissiveIntensity: 2.5}, physics: none, primitive: {depth: 0.02, height: 0.04, kind: box, width: 0.5}}]
+  feetPosition: {x: -173, y: -199.8, z: -2.9000000000000004}
+  id: nusa-lab-int-6
+  material: {color: "#23272a", metalness: 0.6, roughness: 0.5, texture: cdn/texture-worn-painted-steel-plate-light-grey.png}
+  physics: static
+  primitive: {depth: 0.85, height: 2.2, kind: box, width: 0.8}
+  rotation: {yaw: 90}
+nusa-lab-int-60:
+  feetPosition: {x: -170.6, y: -191.60000000000002, z: -10}
+  id: nusa-lab-int-60
+  material: {color: "#3b3f3c", metalness: 0.7, roughness: 0.5}
+  physics: none
+  pivot: center
+  primitive: {height: 56, kind: cylinder, radialSegments: 12, radiusBottom: 0.16, radiusTop: 0.16}
+  rotation: {pitch: 90}
+nusa-lab-int-61:
+  feetPosition: {x: -142, y: -191.20000000000002, z: 18.6}
+  id: nusa-lab-int-61
+  material: {color: "#3b3f3c", metalness: 0.7, roughness: 0.5}
+  physics: none
+  pivot: center
+  primitive: {height: 56, kind: cylinder, radialSegments: 12, radiusBottom: 0.22, radiusTop: 0.22}
+  rotation: {pitch: 90, yaw: 90}
+nusa-lab-int-62:
+  feetPosition: {x: -113.4, y: -191.60000000000002, z: -10}
+  id: nusa-lab-int-62
+  material: {color: "#3b3f3c", metalness: 0.7, roughness: 0.5}
+  physics: none
+  pivot: center
+  primitive: {height: 56, kind: cylinder, radialSegments: 12, radiusBottom: 0.16, radiusTop: 0.16}
+  rotation: {pitch: 90}
+nusa-lab-int-63:
+  children: [{feetPosition: {x: 0, y: -0.5, z: 0}, light: {color: "#ffd9a0", distance: 22, intensity: 2.5, kind: point}}]
+  feetPosition: {x: -156, y: -191.8, z: -24}
+  id: nusa-lab-int-63
+  material: {color: "#2a2a2a", emissive: "#ffd9a0", emissiveIntensity: 0.6}
+  physics: none
+  primitive: {height: 0.4, kind: cone, radialSegments: 12, radius: 0.5}
+  rotation: {pitch: 180}
+nusa-lab-int-64:
+  children: [{feetPosition: {x: 0, y: -0.5, z: 0}, light: {color: "#ffd9a0", distance: 22, intensity: 2.5, kind: point}}]
+  feetPosition: {x: -128, y: -191.8, z: -24}
+  id: nusa-lab-int-64
+  material: {color: "#2a2a2a", emissive: "#ffd9a0", emissiveIntensity: 0.6}
+  physics: none
+  primitive: {height: 0.4, kind: cone, radialSegments: 12, radius: 0.5}
+  rotation: {pitch: 180}
+nusa-lab-int-65:
+  children: [{feetPosition: {x: 0, y: -0.5, z: 0}, light: {color: "#ffd9a0", distance: 22, intensity: 2.5, kind: point}}]
+  feetPosition: {x: -156, y: -191.8, z: 4}
+  id: nusa-lab-int-65
+  material: {color: "#2a2a2a", emissive: "#ffd9a0", emissiveIntensity: 0.6}
+  physics: none
+  primitive: {height: 0.4, kind: cone, radialSegments: 12, radius: 0.5}
+  rotation: {pitch: 180}
+nusa-lab-int-66:
+  children: [{feetPosition: {x: 0, y: -0.5, z: 0}, light: {color: "#ffd9a0", distance: 22, intensity: 2.5, kind: point}}]
+  feetPosition: {x: -128, y: -191.8, z: 4}
+  id: nusa-lab-int-66
+  material: {color: "#2a2a2a", emissive: "#ffd9a0", emissiveIntensity: 0.6}
+  physics: none
+  primitive: {height: 0.4, kind: cone, radialSegments: 12, radius: 0.5}
+  rotation: {pitch: 180}
+nusa-lab-int-67:
+  feetPosition: {x: -162, y: -189.8, z: 24}
+  id: nusa-lab-int-67
+  material: {color: "#5d6658", metalness: 0.4, roughness: 0.6, texture: cdn/texture-worn-painted-steel-plate-light-grey.png}
+  physics: static
+  primitive: {depth: 0.8, height: 0.8, kind: box, width: 1.6}
+  rotation: {yaw: 0}
+nusa-lab-int-68:
+  feetPosition: {x: -107, y: -189.8, z: -30}
+  id: nusa-lab-int-68
+  material: {color: "#23272a", metalness: 0.6, roughness: 0.5, texture: cdn/texture-worn-painted-steel-plate-light-grey.png}
+  physics: static
+  primitive: {depth: 0.5, height: 1.9, kind: box, width: 0.6}
+  rotation: {yaw: 90}
+nusa-lab-int-69:
+  feetPosition: {x: -177, y: -189.8, z: -30}
+  id: nusa-lab-int-69
+  material: {color: "#23272a", metalness: 0.6, roughness: 0.5, texture: cdn/texture-worn-painted-steel-plate-light-grey.png}
+  physics: static
+  primitive: {depth: 0.5, height: 1.9, kind: box, width: 0.6}
+  rotation: {yaw: -90}
+nusa-lab-int-7:
+  children: [{feetPosition: {x: 0, y: 1.6, z: 0.43}, material: {color: "#7ee08a", emissive: "#7ee08a", emissiveIntensity: 2.5}, physics: none, primitive: {depth: 0.02, height: 0.04, kind: box, width: 0.5}}]
+  feetPosition: {x: -173, y: -199.8, z: -2}
+  id: nusa-lab-int-7
+  material: {color: "#23272a", metalness: 0.6, roughness: 0.5, texture: cdn/texture-worn-painted-steel-plate-light-grey.png}
+  physics: static
+  primitive: {depth: 0.85, height: 2.2, kind: box, width: 0.8}
+  rotation: {yaw: 90}
+nusa-lab-int-70:
+  feetPosition: {x: -148, y: -189.8, z: 24}
+  id: nusa-lab-int-70
+  material: {color: "#5d6658", metalness: 0.4, roughness: 0.6, texture: cdn/texture-worn-painted-steel-plate-light-grey.png}
+  physics: static
+  primitive: {depth: 0.8, height: 0.8, kind: box, width: 1.6}
+  rotation: {yaw: 0}
+nusa-lab-int-71:
+  feetPosition: {x: -107, y: -189.8, z: -16}
+  id: nusa-lab-int-71
+  material: {color: "#23272a", metalness: 0.6, roughness: 0.5, texture: cdn/texture-worn-painted-steel-plate-light-grey.png}
+  physics: static
+  primitive: {depth: 0.5, height: 1.9, kind: box, width: 0.6}
+  rotation: {yaw: 90}
+nusa-lab-int-72:
+  feetPosition: {x: -177, y: -189.8, z: -16}
+  id: nusa-lab-int-72
+  material: {color: "#23272a", metalness: 0.6, roughness: 0.5, texture: cdn/texture-worn-painted-steel-plate-light-grey.png}
+  physics: static
+  primitive: {depth: 0.5, height: 1.9, kind: box, width: 0.6}
+  rotation: {yaw: -90}
+nusa-lab-int-73:
+  feetPosition: {x: -136, y: -189.8, z: 24}
+  id: nusa-lab-int-73
+  material: {color: "#5d6658", metalness: 0.4, roughness: 0.6, texture: cdn/texture-worn-painted-steel-plate-light-grey.png}
+  physics: static
+  primitive: {depth: 0.8, height: 0.8, kind: box, width: 1.6}
+  rotation: {yaw: 0}
+nusa-lab-int-74:
+  feetPosition: {x: -107, y: -189.8, z: -4}
+  id: nusa-lab-int-74
+  material: {color: "#23272a", metalness: 0.6, roughness: 0.5, texture: cdn/texture-worn-painted-steel-plate-light-grey.png}
+  physics: static
+  primitive: {depth: 0.5, height: 1.9, kind: box, width: 0.6}
+  rotation: {yaw: 90}
+nusa-lab-int-75:
+  feetPosition: {x: -177, y: -189.8, z: -4}
+  id: nusa-lab-int-75
+  material: {color: "#23272a", metalness: 0.6, roughness: 0.5, texture: cdn/texture-worn-painted-steel-plate-light-grey.png}
+  physics: static
+  primitive: {depth: 0.5, height: 1.9, kind: box, width: 0.6}
+  rotation: {yaw: -90}
+nusa-lab-int-76:
+  feetPosition: {x: -122, y: -189.8, z: 24}
+  id: nusa-lab-int-76
+  material: {color: "#5d6658", metalness: 0.4, roughness: 0.6, texture: cdn/texture-worn-painted-steel-plate-light-grey.png}
+  physics: static
+  primitive: {depth: 0.8, height: 0.8, kind: box, width: 1.6}
+  rotation: {yaw: 0}
+nusa-lab-int-77:
+  feetPosition: {x: -107, y: -189.8, z: 10}
+  id: nusa-lab-int-77
+  material: {color: "#23272a", metalness: 0.6, roughness: 0.5, texture: cdn/texture-worn-painted-steel-plate-light-grey.png}
+  physics: static
+  primitive: {depth: 0.5, height: 1.9, kind: box, width: 0.6}
+  rotation: {yaw: 90}
+nusa-lab-int-78:
+  feetPosition: {x: -177, y: -189.8, z: 10}
+  id: nusa-lab-int-78
+  material: {color: "#23272a", metalness: 0.6, roughness: 0.5, texture: cdn/texture-worn-painted-steel-plate-light-grey.png}
+  physics: static
+  primitive: {depth: 0.5, height: 1.9, kind: box, width: 0.6}
+  rotation: {yaw: -90}
+nusa-lab-int-8:
+  children: [{feetPosition: {x: 0, y: 1.6, z: 0.43}, material: {color: "#ff4a2a", emissive: "#ff4a2a", emissiveIntensity: 2.5}, physics: none, primitive: {depth: 0.02, height: 0.04, kind: box, width: 0.5}}]
+  feetPosition: {x: -173, y: -199.8, z: -1.0999999999999996}
+  id: nusa-lab-int-8
+  material: {color: "#23272a", metalness: 0.6, roughness: 0.5, texture: cdn/texture-worn-painted-steel-plate-light-grey.png}
+  physics: static
+  primitive: {depth: 0.85, height: 2.2, kind: box, width: 0.8}
+  rotation: {yaw: 90}
+nusa-lab-int-9:
+  children: [{feetPosition: {x: 0, y: 1.6, z: 0.43}, material: {color: "#ff4a2a", emissive: "#ff4a2a", emissiveIntensity: 2.5}, physics: none, primitive: {depth: 0.02, height: 0.04, kind: box, width: 0.5}}]
+  feetPosition: {x: -173, y: -199.8, z: 9.100000000000001}
+  id: nusa-lab-int-9
+  material: {color: "#23272a", metalness: 0.6, roughness: 0.5, texture: cdn/texture-worn-painted-steel-plate-light-grey.png}
+  physics: static
+  primitive: {depth: 0.85, height: 2.2, kind: box, width: 0.8}
+  rotation: {yaw: 90}
 nusa-lab-light-0:
   feetPosition: {x: -142, y: -192, z: -10}
   id: nusa-lab-light-0
