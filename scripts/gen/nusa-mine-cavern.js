@@ -95,7 +95,7 @@ function walls(P) { // every solid as [x0,y0,z0,x1,y1,z1]: shared by drawing and
   out.push([sx0, fh - 0.05, sz1, hole1, fh + 1.0, sz1 + 0.06]); // the rail over the hole
   out.push([-hx - T / 2, H, -hz - T / 2, hx + T / 2, H + 0.3, hz + T / 2]); // roof
   for (const [x, z] of [[-3.7, 2.5], [3.7, 2.5], [-3.7, -2.5], [3.7, -2.5]]) out.push([x - 0.2, 0.2, z - 0.2, x + 0.2, fh - 0.25, z + 0.2]); // columns
-  return out;
+  return out.filter((b) => b[3] - b[0] > 0.01 && b[4] - b[1] > 0.01 && b[5] - b[2] > 0.01); // the first tread sits under the slab: no empty boxes
 }
 function building(ctx, P, lod) {
   const fh = P.fh ?? 4.2;
