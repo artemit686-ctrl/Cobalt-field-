@@ -694,105 +694,33 @@ nusa-lab-loot-0:
     material: {color: "#4a5233", emissive: "#ffb42a", emissiveIntensity: 0.15, metalness: 0.25, roughness: 0.7}
     rotation: {yaw: 90}
   template: templates/mr-loot.js#weaponbox
-nusa-lab-loot-1:
-  overrides:
-    feetPosition: {x: -151.60000000000002, y: -199.8, z: -4.199999999999989}
-    material: {color: "#3a3d40", emissive: "#ffb42a", emissiveIntensity: 0.15, metalness: 0.7, roughness: 0.45}
-    rotation: {yaw: 0}
-  template: templates/mr-loot.js#safe
-nusa-lab-loot-10:
-  overrides:
-    feetPosition: {x: -151, y: -189.8, z: -46}
-    material: {color: "#6b5236", emissive: "#ffb42a", emissiveIntensity: 0.15, roughness: 0.9, texture: cdn/texture-weathered-wood-planks.png}
-    rotation: {yaw: 0}
-  template: templates/mr-loot.js#crate
 nusa-lab-loot-11:
   overrides:
     feetPosition: {x: -151.60000000000002, y: -189.8, z: -45}
     material: {color: "#3e4a36", emissive: "#ffb42a", emissiveIntensity: 0.15, metalness: 0.35, roughness: 0.65, texture: cdn/texture-worn-painted-steel-plate-light-grey.png}
     rotation: {yaw: 90}
   template: templates/mr-loot.js#core
-nusa-lab-loot-12:
-  overrides:
-    feetPosition: {x: -137, y: -189.8, z: -42.5}
-    material: {color: "#4a5233", emissive: "#ffb42a", emissiveIntensity: 0.15, metalness: 0.25, roughness: 0.7}
-    rotation: {yaw: 90}
-  template: templates/mr-loot.js#weaponbox
-nusa-lab-loot-13:
-  overrides:
-    feetPosition: {x: -148, y: -189.8, z: -41.5}
-    material: {color: "#3a3d40", emissive: "#ffb42a", emissiveIntensity: 0.15, metalness: 0.7, roughness: 0.45}
-    rotation: {yaw: 0}
-  template: templates/mr-loot.js#safe
 nusa-lab-loot-2:
   overrides:
     feetPosition: {x: -134, y: -199.8, z: -15}
     material: {color: "#3e4a36", emissive: "#ffb42a", emissiveIntensity: 0.15, metalness: 0.35, roughness: 0.65, texture: cdn/texture-worn-painted-steel-plate-light-grey.png}
     rotation: {yaw: 0}
   template: templates/mr-loot.js#core
-nusa-lab-loot-3:
-  overrides:
-    feetPosition: {x: -132.8, y: -199.8, z: -5.399999999999977}
-    material: {color: "#3e4a36", emissive: "#ffb42a", emissiveIntensity: 0.15, metalness: 0.35, roughness: 0.65, texture: cdn/texture-worn-painted-steel-plate-light-grey.png}
-    rotation: {yaw: 90}
-  template: templates/mr-loot.js#core
-nusa-lab-loot-4:
-  overrides:
-    feetPosition: {x: -137, y: -199.8, z: -4.100000000000023}
-    material: {color: "#6b5236", emissive: "#ffb42a", emissiveIntensity: 0.15, roughness: 0.9, texture: cdn/texture-weathered-wood-planks.png}
-    rotation: {yaw: 0}
-  template: templates/mr-loot.js#crate
 nusa-lab-loot-5:
   overrides:
     feetPosition: {x: -144, y: -199.8, z: -4}
     material: {color: "#d9d6cc", emissive: "#ffb42a", emissiveIntensity: 0.15, roughness: 0.6}
     rotation: {yaw: 0}
   template: templates/mr-loot.js#medbox
-nusa-lab-loot-6:
-  overrides:
-    feetPosition: {x: -140, y: -199.8, z: -15.899999999999977}
-    material: {color: "#4a5233", emissive: "#ffb42a", emissiveIntensity: 0.15, metalness: 0.25, roughness: 0.7}
-    rotation: {yaw: 0}
-  template: templates/mr-loot.js#weaponbox
-nusa-lab-loot-7:
-  overrides:
-    feetPosition: {x: -132.39999999999998, y: -189.8, z: -45.8}
-    material: {color: "#3a3d40", emissive: "#ffb42a", emissiveIntensity: 0.15, metalness: 0.7, roughness: 0.45}
-    rotation: {yaw: 0}
-  template: templates/mr-loot.js#safe
 nusa-lab-loot-8:
   overrides:
     feetPosition: {x: -132.60000000000002, y: -189.8, z: -40.4}
     material: {color: "#3e4a36", emissive: "#ffb42a", emissiveIntensity: 0.15, metalness: 0.35, roughness: 0.65, texture: cdn/texture-worn-painted-steel-plate-light-grey.png}
     rotation: {yaw: 0}
   template: templates/mr-loot.js#core
-nusa-lab-loot-9:
-  overrides:
-    feetPosition: {x: -142, y: -189.8, z: -46}
-    material: {color: "#4a5233", emissive: "#ffb42a", emissiveIntensity: 0.15, metalness: 0.25, roughness: 0.7}
-    rotation: {yaw: 0}
-  template: templates/mr-loot.js#weaponbox
-nusa-lab-stack-0:
-  overrides:
-    feetPosition: {x: -129, y: -199.8, z: -47}
-    material: {color: "#4a5233", emissive: "#ffb42a", emissiveIntensity: 0.15, metalness: 0.25, roughness: 0.7}
-    rotation: {yaw: 0}
-  template: templates/mr-loot.js#weaponbox
 nusa-lab-stack-1:
   overrides:
     feetPosition: {x: -127.7, y: -199.8, z: -47}
-    material: {color: "#6b5236", emissive: "#ffb42a", emissiveIntensity: 0.15, roughness: 0.9, texture: cdn/texture-weathered-wood-planks.png}
-    rotation: {yaw: 0}
-  template: templates/mr-loot.js#crate
-nusa-lab-stack-10:
-  overrides:
-    feetPosition: {x: -173.7, y: -199.8, z: 27}
-    material: {color: "#6b5236", emissive: "#ffb42a", emissiveIntensity: 0.15, roughness: 0.9, texture: cdn/texture-weathered-wood-planks.png}
-    rotation: {yaw: 0}
-  template: templates/mr-loot.js#crate
-nusa-lab-stack-100:
-  overrides:
-    feetPosition: {x: -114.8, y: -189.8, z: 26}
     material: {color: "#6b5236", emissive: "#ffb42a", emissiveIntensity: 0.15, roughness: 0.9, texture: cdn/texture-weathered-wood-planks.png}
     rotation: {yaw: 0}
   template: templates/mr-loot.js#crate
@@ -802,33 +730,9 @@ nusa-lab-stack-11:
     material: {color: "#6b5236", emissive: "#ffb42a", emissiveIntensity: 0.15, roughness: 0.9, texture: cdn/texture-weathered-wood-planks.png}
     rotation: {yaw: 8}
   template: templates/mr-loot.js#crate
-nusa-lab-stack-12:
-  overrides:
-    feetPosition: {x: -174.4, y: -199.8, z: 25.799999999999997}
-    material: {color: "#d9d6cc", emissive: "#ffb42a", emissiveIntensity: 0.15, roughness: 0.6}
-    rotation: {yaw: 15}
-  template: templates/mr-loot.js#medbox
-nusa-lab-stack-13:
-  overrides:
-    feetPosition: {x: -166, y: -199.8, z: 27}
-    material: {color: "#3e4a36", emissive: "#ffb42a", emissiveIntensity: 0.15, metalness: 0.35, roughness: 0.65, texture: cdn/texture-worn-painted-steel-plate-light-grey.png}
-    rotation: {yaw: 0}
-  template: templates/mr-loot.js#core
 nusa-lab-stack-14:
   overrides:
     feetPosition: {x: -164.7, y: -199.8, z: 27}
-    material: {color: "#6b5236", emissive: "#ffb42a", emissiveIntensity: 0.15, roughness: 0.9, texture: cdn/texture-weathered-wood-planks.png}
-    rotation: {yaw: 0}
-  template: templates/mr-loot.js#crate
-nusa-lab-stack-15:
-  overrides:
-    feetPosition: {x: -165.4, y: -199.8, z: 25.799999999999997}
-    material: {color: "#4a5233", emissive: "#ffb42a", emissiveIntensity: 0.15, metalness: 0.25, roughness: 0.7}
-    rotation: {yaw: 15}
-  template: templates/mr-loot.js#weaponbox
-nusa-lab-stack-16:
-  overrides:
-    feetPosition: {x: -157, y: -199.8, z: 27}
     material: {color: "#6b5236", emissive: "#ffb42a", emissiveIntensity: 0.15, roughness: 0.9, texture: cdn/texture-weathered-wood-planks.png}
     rotation: {yaw: 0}
   template: templates/mr-loot.js#crate
@@ -838,35 +742,11 @@ nusa-lab-stack-17:
     material: {color: "#6b5236", emissive: "#ffb42a", emissiveIntensity: 0.15, roughness: 0.9, texture: cdn/texture-weathered-wood-planks.png}
     rotation: {yaw: 0}
   template: templates/mr-loot.js#crate
-nusa-lab-stack-18:
-  overrides:
-    feetPosition: {x: -157, y: -199.10000000000002, z: 27}
-    material: {color: "#6b5236", emissive: "#ffb42a", emissiveIntensity: 0.15, roughness: 0.9, texture: cdn/texture-weathered-wood-planks.png}
-    rotation: {yaw: 8}
-  template: templates/mr-loot.js#crate
-nusa-lab-stack-19:
-  overrides:
-    feetPosition: {x: -156.4, y: -199.8, z: 25.799999999999997}
-    material: {color: "#56604c", emissive: "#ffb42a", emissiveIntensity: 0.15, metalness: 0.45, roughness: 0.6}
-    rotation: {yaw: 15}
-  template: templates/mr-loot.js#cabinet
 nusa-lab-stack-2:
   overrides:
     feetPosition: {x: -128.4, y: -199.8, z: -45.8}
     material: {color: "#6b5236", emissive: "#ffb42a", emissiveIntensity: 0.15, roughness: 0.9, texture: cdn/texture-weathered-wood-planks.png}
     rotation: {yaw: 15}
-  template: templates/mr-loot.js#crate
-nusa-lab-stack-20:
-  overrides:
-    feetPosition: {x: -129, y: -199.8, z: 27}
-    material: {color: "#3a3d40", emissive: "#ffb42a", emissiveIntensity: 0.15, metalness: 0.7, roughness: 0.45}
-    rotation: {yaw: 0}
-  template: templates/mr-loot.js#safe
-nusa-lab-stack-21:
-  overrides:
-    feetPosition: {x: -127.7, y: -199.8, z: 27}
-    material: {color: "#6b5236", emissive: "#ffb42a", emissiveIntensity: 0.15, roughness: 0.9, texture: cdn/texture-weathered-wood-planks.png}
-    rotation: {yaw: 0}
   template: templates/mr-loot.js#crate
 nusa-lab-stack-22:
   overrides:
@@ -874,123 +754,39 @@ nusa-lab-stack-22:
     material: {color: "#4a5233", emissive: "#ffb42a", emissiveIntensity: 0.15, metalness: 0.25, roughness: 0.7}
     rotation: {yaw: 15}
   template: templates/mr-loot.js#weaponbox
-nusa-lab-stack-23:
-  overrides:
-    feetPosition: {x: -120, y: -199.8, z: 27}
-    material: {color: "#6b5236", emissive: "#ffb42a", emissiveIntensity: 0.15, roughness: 0.9, texture: cdn/texture-weathered-wood-planks.png}
-    rotation: {yaw: 0}
-  template: templates/mr-loot.js#crate
-nusa-lab-stack-24:
-  overrides:
-    feetPosition: {x: -118.7, y: -199.8, z: 27}
-    material: {color: "#6b5236", emissive: "#ffb42a", emissiveIntensity: 0.15, roughness: 0.9, texture: cdn/texture-weathered-wood-planks.png}
-    rotation: {yaw: 0}
-  template: templates/mr-loot.js#crate
 nusa-lab-stack-25:
   overrides:
     feetPosition: {x: -120, y: -199.10000000000002, z: 27}
     material: {color: "#6b5236", emissive: "#ffb42a", emissiveIntensity: 0.15, roughness: 0.9, texture: cdn/texture-weathered-wood-planks.png}
     rotation: {yaw: 8}
   template: templates/mr-loot.js#crate
-nusa-lab-stack-26:
-  overrides:
-    feetPosition: {x: -119.4, y: -199.8, z: 25.799999999999997}
-    material: {color: "#6b5236", emissive: "#ffb42a", emissiveIntensity: 0.15, roughness: 0.9, texture: cdn/texture-weathered-wood-planks.png}
-    rotation: {yaw: 15}
-  template: templates/mr-loot.js#crate
-nusa-lab-stack-27:
-  overrides:
-    feetPosition: {x: -111, y: -199.8, z: 27}
-    material: {color: "#d9d6cc", emissive: "#ffb42a", emissiveIntensity: 0.15, roughness: 0.6}
-    rotation: {yaw: 0}
-  template: templates/mr-loot.js#medbox
 nusa-lab-stack-28:
   overrides:
     feetPosition: {x: -109.7, y: -199.8, z: 27}
     material: {color: "#6b5236", emissive: "#ffb42a", emissiveIntensity: 0.15, roughness: 0.9, texture: cdn/texture-weathered-wood-planks.png}
     rotation: {yaw: 0}
   template: templates/mr-loot.js#crate
-nusa-lab-stack-29:
-  overrides:
-    feetPosition: {x: -110.4, y: -199.8, z: 25.799999999999997}
-    material: {color: "#3e4a36", emissive: "#ffb42a", emissiveIntensity: 0.15, metalness: 0.35, roughness: 0.65, texture: cdn/texture-worn-painted-steel-plate-light-grey.png}
-    rotation: {yaw: 15}
-  template: templates/mr-loot.js#core
-nusa-lab-stack-3:
-  overrides:
-    feetPosition: {x: -120, y: -199.8, z: -47}
-    material: {color: "#56604c", emissive: "#ffb42a", emissiveIntensity: 0.15, metalness: 0.45, roughness: 0.6}
-    rotation: {yaw: 0}
-  template: templates/mr-loot.js#cabinet
 nusa-lab-stack-30:
   overrides:
     feetPosition: {x: -105, y: -199.8, z: -43}
     material: {color: "#4a5233", emissive: "#ffb42a", emissiveIntensity: 0.15, metalness: 0.25, roughness: 0.7}
     rotation: {yaw: 90}
   template: templates/mr-loot.js#weaponbox
-nusa-lab-stack-31:
-  overrides:
-    feetPosition: {x: -105, y: -199.8, z: -41.7}
-    material: {color: "#6b5236", emissive: "#ffb42a", emissiveIntensity: 0.15, roughness: 0.9, texture: cdn/texture-weathered-wood-planks.png}
-    rotation: {yaw: 90}
-  template: templates/mr-loot.js#crate
-nusa-lab-stack-32:
-  overrides:
-    feetPosition: {x: -106.2, y: -199.8, z: -42.4}
-    material: {color: "#6b5236", emissive: "#ffb42a", emissiveIntensity: 0.15, roughness: 0.9, texture: cdn/texture-weathered-wood-planks.png}
-    rotation: {yaw: 105}
-  template: templates/mr-loot.js#crate
 nusa-lab-stack-33:
   overrides:
     feetPosition: {x: -105, y: -199.8, z: -34}
     material: {color: "#56604c", emissive: "#ffb42a", emissiveIntensity: 0.15, metalness: 0.45, roughness: 0.6}
     rotation: {yaw: 90}
   template: templates/mr-loot.js#cabinet
-nusa-lab-stack-34:
-  overrides:
-    feetPosition: {x: -105, y: -199.8, z: -32.7}
-    material: {color: "#6b5236", emissive: "#ffb42a", emissiveIntensity: 0.15, roughness: 0.9, texture: cdn/texture-weathered-wood-planks.png}
-    rotation: {yaw: 90}
-  template: templates/mr-loot.js#crate
-nusa-lab-stack-35:
-  overrides:
-    feetPosition: {x: -106.2, y: -199.8, z: -33.4}
-    material: {color: "#3a3d40", emissive: "#ffb42a", emissiveIntensity: 0.15, metalness: 0.7, roughness: 0.45}
-    rotation: {yaw: 105}
-  template: templates/mr-loot.js#safe
 nusa-lab-stack-36:
   overrides:
     feetPosition: {x: -105, y: -199.8, z: -25}
     material: {color: "#4a5233", emissive: "#ffb42a", emissiveIntensity: 0.15, metalness: 0.25, roughness: 0.7}
     rotation: {yaw: 90}
   template: templates/mr-loot.js#weaponbox
-nusa-lab-stack-37:
-  overrides:
-    feetPosition: {x: -105, y: -199.8, z: -23.7}
-    material: {color: "#6b5236", emissive: "#ffb42a", emissiveIntensity: 0.15, roughness: 0.9, texture: cdn/texture-weathered-wood-planks.png}
-    rotation: {yaw: 90}
-  template: templates/mr-loot.js#crate
-nusa-lab-stack-38:
-  overrides:
-    feetPosition: {x: -106.2, y: -199.8, z: -24.4}
-    material: {color: "#6b5236", emissive: "#ffb42a", emissiveIntensity: 0.15, roughness: 0.9, texture: cdn/texture-weathered-wood-planks.png}
-    rotation: {yaw: 105}
-  template: templates/mr-loot.js#crate
 nusa-lab-stack-39:
   overrides:
     feetPosition: {x: -105, y: -199.8, z: 3}
-    material: {color: "#6b5236", emissive: "#ffb42a", emissiveIntensity: 0.15, roughness: 0.9, texture: cdn/texture-weathered-wood-planks.png}
-    rotation: {yaw: 90}
-  template: templates/mr-loot.js#crate
-nusa-lab-stack-4:
-  overrides:
-    feetPosition: {x: -118.7, y: -199.8, z: -47}
-    material: {color: "#6b5236", emissive: "#ffb42a", emissiveIntensity: 0.15, roughness: 0.9, texture: cdn/texture-weathered-wood-planks.png}
-    rotation: {yaw: 0}
-  template: templates/mr-loot.js#crate
-nusa-lab-stack-40:
-  overrides:
-    feetPosition: {x: -105, y: -199.8, z: 4.300000000000001}
     material: {color: "#6b5236", emissive: "#ffb42a", emissiveIntensity: 0.15, roughness: 0.9, texture: cdn/texture-weathered-wood-planks.png}
     rotation: {yaw: 90}
   template: templates/mr-loot.js#crate
@@ -1000,33 +796,9 @@ nusa-lab-stack-41:
     material: {color: "#6b5236", emissive: "#ffb42a", emissiveIntensity: 0.15, roughness: 0.9, texture: cdn/texture-weathered-wood-planks.png}
     rotation: {yaw: 98}
   template: templates/mr-loot.js#crate
-nusa-lab-stack-42:
-  overrides:
-    feetPosition: {x: -106.2, y: -199.8, z: 3.5999999999999996}
-    material: {color: "#d9d6cc", emissive: "#ffb42a", emissiveIntensity: 0.15, roughness: 0.6}
-    rotation: {yaw: 105}
-  template: templates/mr-loot.js#medbox
-nusa-lab-stack-43:
-  overrides:
-    feetPosition: {x: -105, y: -199.8, z: 12}
-    material: {color: "#3e4a36", emissive: "#ffb42a", emissiveIntensity: 0.15, metalness: 0.35, roughness: 0.65, texture: cdn/texture-worn-painted-steel-plate-light-grey.png}
-    rotation: {yaw: 90}
-  template: templates/mr-loot.js#core
 nusa-lab-stack-44:
   overrides:
     feetPosition: {x: -105, y: -199.8, z: 13.3}
-    material: {color: "#6b5236", emissive: "#ffb42a", emissiveIntensity: 0.15, roughness: 0.9, texture: cdn/texture-weathered-wood-planks.png}
-    rotation: {yaw: 90}
-  template: templates/mr-loot.js#crate
-nusa-lab-stack-45:
-  overrides:
-    feetPosition: {x: -106.2, y: -199.8, z: 12.600000000000001}
-    material: {color: "#4a5233", emissive: "#ffb42a", emissiveIntensity: 0.15, metalness: 0.25, roughness: 0.7}
-    rotation: {yaw: 105}
-  template: templates/mr-loot.js#weaponbox
-nusa-lab-stack-46:
-  overrides:
-    feetPosition: {x: -105, y: -199.8, z: 21}
     material: {color: "#6b5236", emissive: "#ffb42a", emissiveIntensity: 0.15, roughness: 0.9, texture: cdn/texture-weathered-wood-planks.png}
     rotation: {yaw: 90}
   template: templates/mr-loot.js#crate
@@ -1036,161 +808,53 @@ nusa-lab-stack-47:
     material: {color: "#6b5236", emissive: "#ffb42a", emissiveIntensity: 0.15, roughness: 0.9, texture: cdn/texture-weathered-wood-planks.png}
     rotation: {yaw: 90}
   template: templates/mr-loot.js#crate
-nusa-lab-stack-48:
-  overrides:
-    feetPosition: {x: -105, y: -199.10000000000002, z: 21}
-    material: {color: "#6b5236", emissive: "#ffb42a", emissiveIntensity: 0.15, roughness: 0.9, texture: cdn/texture-weathered-wood-planks.png}
-    rotation: {yaw: 98}
-  template: templates/mr-loot.js#crate
-nusa-lab-stack-49:
-  overrides:
-    feetPosition: {x: -106.2, y: -199.8, z: 21.6}
-    material: {color: "#56604c", emissive: "#ffb42a", emissiveIntensity: 0.15, metalness: 0.45, roughness: 0.6}
-    rotation: {yaw: 105}
-  template: templates/mr-loot.js#cabinet
 nusa-lab-stack-5:
   overrides:
     feetPosition: {x: -119.4, y: -199.8, z: -45.8}
     material: {color: "#3a3d40", emissive: "#ffb42a", emissiveIntensity: 0.15, metalness: 0.7, roughness: 0.45}
     rotation: {yaw: 15}
   template: templates/mr-loot.js#safe
-nusa-lab-stack-50:
-  overrides:
-    feetPosition: {x: -179, y: -199.8, z: -43}
-    material: {color: "#3a3d40", emissive: "#ffb42a", emissiveIntensity: 0.15, metalness: 0.7, roughness: 0.45}
-    rotation: {yaw: 90}
-  template: templates/mr-loot.js#safe
-nusa-lab-stack-51:
-  overrides:
-    feetPosition: {x: -179, y: -199.8, z: -41.7}
-    material: {color: "#6b5236", emissive: "#ffb42a", emissiveIntensity: 0.15, roughness: 0.9, texture: cdn/texture-weathered-wood-planks.png}
-    rotation: {yaw: 90}
-  template: templates/mr-loot.js#crate
 nusa-lab-stack-52:
   overrides:
     feetPosition: {x: -177.8, y: -199.8, z: -42.4}
     material: {color: "#4a5233", emissive: "#ffb42a", emissiveIntensity: 0.15, metalness: 0.25, roughness: 0.7}
     rotation: {yaw: 105}
   template: templates/mr-loot.js#weaponbox
-nusa-lab-stack-53:
-  overrides:
-    feetPosition: {x: -179, y: -199.8, z: -34}
-    material: {color: "#6b5236", emissive: "#ffb42a", emissiveIntensity: 0.15, roughness: 0.9, texture: cdn/texture-weathered-wood-planks.png}
-    rotation: {yaw: 90}
-  template: templates/mr-loot.js#crate
-nusa-lab-stack-54:
-  overrides:
-    feetPosition: {x: -179, y: -199.8, z: -32.7}
-    material: {color: "#6b5236", emissive: "#ffb42a", emissiveIntensity: 0.15, roughness: 0.9, texture: cdn/texture-weathered-wood-planks.png}
-    rotation: {yaw: 90}
-  template: templates/mr-loot.js#crate
 nusa-lab-stack-55:
   overrides:
     feetPosition: {x: -179, y: -199.10000000000002, z: -34}
     material: {color: "#6b5236", emissive: "#ffb42a", emissiveIntensity: 0.15, roughness: 0.9, texture: cdn/texture-weathered-wood-planks.png}
     rotation: {yaw: 98}
   template: templates/mr-loot.js#crate
-nusa-lab-stack-56:
-  overrides:
-    feetPosition: {x: -177.8, y: -199.8, z: -33.4}
-    material: {color: "#6b5236", emissive: "#ffb42a", emissiveIntensity: 0.15, roughness: 0.9, texture: cdn/texture-weathered-wood-planks.png}
-    rotation: {yaw: 105}
-  template: templates/mr-loot.js#crate
-nusa-lab-stack-57:
-  overrides:
-    feetPosition: {x: -179, y: -199.8, z: -25}
-    material: {color: "#d9d6cc", emissive: "#ffb42a", emissiveIntensity: 0.15, roughness: 0.6}
-    rotation: {yaw: 90}
-  template: templates/mr-loot.js#medbox
 nusa-lab-stack-58:
   overrides:
     feetPosition: {x: -179, y: -199.8, z: -23.7}
     material: {color: "#6b5236", emissive: "#ffb42a", emissiveIntensity: 0.15, roughness: 0.9, texture: cdn/texture-weathered-wood-planks.png}
     rotation: {yaw: 90}
   template: templates/mr-loot.js#crate
-nusa-lab-stack-59:
-  overrides:
-    feetPosition: {x: -177.8, y: -199.8, z: -24.4}
-    material: {color: "#3e4a36", emissive: "#ffb42a", emissiveIntensity: 0.15, metalness: 0.35, roughness: 0.65, texture: cdn/texture-worn-painted-steel-plate-light-grey.png}
-    rotation: {yaw: 105}
-  template: templates/mr-loot.js#core
-nusa-lab-stack-6:
-  overrides:
-    feetPosition: {x: -111, y: -199.8, z: -47}
-    material: {color: "#4a5233", emissive: "#ffb42a", emissiveIntensity: 0.15, metalness: 0.25, roughness: 0.7}
-    rotation: {yaw: 0}
-  template: templates/mr-loot.js#weaponbox
 nusa-lab-stack-60:
   overrides:
     feetPosition: {x: -179, y: -199.8, z: 3}
     material: {color: "#4a5233", emissive: "#ffb42a", emissiveIntensity: 0.15, metalness: 0.25, roughness: 0.7}
     rotation: {yaw: 90}
   template: templates/mr-loot.js#weaponbox
-nusa-lab-stack-61:
-  overrides:
-    feetPosition: {x: -179, y: -199.8, z: 4.300000000000001}
-    material: {color: "#6b5236", emissive: "#ffb42a", emissiveIntensity: 0.15, roughness: 0.9, texture: cdn/texture-weathered-wood-planks.png}
-    rotation: {yaw: 90}
-  template: templates/mr-loot.js#crate
-nusa-lab-stack-62:
-  overrides:
-    feetPosition: {x: -177.8, y: -199.8, z: 3.5999999999999996}
-    material: {color: "#6b5236", emissive: "#ffb42a", emissiveIntensity: 0.15, roughness: 0.9, texture: cdn/texture-weathered-wood-planks.png}
-    rotation: {yaw: 105}
-  template: templates/mr-loot.js#crate
 nusa-lab-stack-63:
   overrides:
     feetPosition: {x: -179, y: -199.8, z: 12}
     material: {color: "#56604c", emissive: "#ffb42a", emissiveIntensity: 0.15, metalness: 0.45, roughness: 0.6}
     rotation: {yaw: 90}
   template: templates/mr-loot.js#cabinet
-nusa-lab-stack-64:
-  overrides:
-    feetPosition: {x: -179, y: -199.8, z: 13.3}
-    material: {color: "#6b5236", emissive: "#ffb42a", emissiveIntensity: 0.15, roughness: 0.9, texture: cdn/texture-weathered-wood-planks.png}
-    rotation: {yaw: 90}
-  template: templates/mr-loot.js#crate
-nusa-lab-stack-65:
-  overrides:
-    feetPosition: {x: -177.8, y: -199.8, z: 12.600000000000001}
-    material: {color: "#3a3d40", emissive: "#ffb42a", emissiveIntensity: 0.15, metalness: 0.7, roughness: 0.45}
-    rotation: {yaw: 105}
-  template: templates/mr-loot.js#safe
 nusa-lab-stack-66:
   overrides:
     feetPosition: {x: -179, y: -199.8, z: 21}
     material: {color: "#4a5233", emissive: "#ffb42a", emissiveIntensity: 0.15, metalness: 0.25, roughness: 0.7}
     rotation: {yaw: 90}
   template: templates/mr-loot.js#weaponbox
-nusa-lab-stack-67:
-  overrides:
-    feetPosition: {x: -179, y: -199.8, z: 22.299999999999997}
-    material: {color: "#6b5236", emissive: "#ffb42a", emissiveIntensity: 0.15, roughness: 0.9, texture: cdn/texture-weathered-wood-planks.png}
-    rotation: {yaw: 90}
-  template: templates/mr-loot.js#crate
-nusa-lab-stack-68:
-  overrides:
-    feetPosition: {x: -177.8, y: -199.8, z: 21.6}
-    material: {color: "#6b5236", emissive: "#ffb42a", emissiveIntensity: 0.15, roughness: 0.9, texture: cdn/texture-weathered-wood-planks.png}
-    rotation: {yaw: 105}
-  template: templates/mr-loot.js#crate
 nusa-lab-stack-69:
   overrides:
     feetPosition: {x: -120.98259723923667, y: -199.8, z: -3.49855545345053}
     material: {color: "#6b5236", emissive: "#ffb42a", emissiveIntensity: 0.15, roughness: 0.9, texture: cdn/texture-weathered-wood-planks.png}
     rotation: {yaw: 0}
-  template: templates/mr-loot.js#crate
-nusa-lab-stack-7:
-  overrides:
-    feetPosition: {x: -109.7, y: -199.8, z: -47}
-    material: {color: "#6b5236", emissive: "#ffb42a", emissiveIntensity: 0.15, roughness: 0.9, texture: cdn/texture-weathered-wood-planks.png}
-    rotation: {yaw: 0}
-  template: templates/mr-loot.js#crate
-nusa-lab-stack-70:
-  overrides:
-    feetPosition: {x: -119.98259723923667, y: -199.8, z: -3.0985554534505297}
-    material: {color: "#6b5236", emissive: "#ffb42a", emissiveIntensity: 0.15, roughness: 0.9, texture: cdn/texture-weathered-wood-planks.png}
-    rotation: {yaw: 10}
   template: templates/mr-loot.js#crate
 nusa-lab-stack-71:
   overrides:
@@ -1198,35 +862,11 @@ nusa-lab-stack-71:
     material: {color: "#4a5233", emissive: "#ffb42a", emissiveIntensity: 0.15, metalness: 0.25, roughness: 0.7}
     rotation: {yaw: 37}
   template: templates/mr-loot.js#weaponbox
-nusa-lab-stack-72:
-  overrides:
-    feetPosition: {x: -130.7356675113088, y: -199.8, z: 9.858763541438044}
-    material: {color: "#6b5236", emissive: "#ffb42a", emissiveIntensity: 0.15, roughness: 0.9, texture: cdn/texture-weathered-wood-planks.png}
-    rotation: {yaw: 47}
-  template: templates/mr-loot.js#crate
-nusa-lab-stack-73:
-  overrides:
-    feetPosition: {x: -148.50144454654946, y: -199.8, z: 11.017402760763332}
-    material: {color: "#6b5236", emissive: "#ffb42a", emissiveIntensity: 0.15, roughness: 0.9, texture: cdn/texture-weathered-wood-planks.png}
-    rotation: {yaw: 74}
-  template: templates/mr-loot.js#crate
 nusa-lab-stack-74:
   overrides:
     feetPosition: {x: -147.50144454654946, y: -199.8, z: 11.41740276076333}
     material: {color: "#6b5236", emissive: "#ffb42a", emissiveIntensity: 0.15, roughness: 0.9, texture: cdn/texture-weathered-wood-planks.png}
     rotation: {yaw: 84}
-  template: templates/mr-loot.js#crate
-nusa-lab-stack-75:
-  overrides:
-    feetPosition: {x: -161.45876354143803, y: -199.8, z: 0.26433248869119375}
-    material: {color: "#4a5233", emissive: "#ffb42a", emissiveIntensity: 0.15, metalness: 0.25, roughness: 0.7}
-    rotation: {yaw: 111}
-  template: templates/mr-loot.js#weaponbox
-nusa-lab-stack-76:
-  overrides:
-    feetPosition: {x: -160.45876354143803, y: -199.8, z: 0.6643324886911941}
-    material: {color: "#6b5236", emissive: "#ffb42a", emissiveIntensity: 0.15, roughness: 0.9, texture: cdn/texture-weathered-wood-planks.png}
-    rotation: {yaw: 121}
   template: templates/mr-loot.js#crate
 nusa-lab-stack-77:
   overrides:
@@ -1234,35 +874,11 @@ nusa-lab-stack-77:
     material: {color: "#6b5236", emissive: "#ffb42a", emissiveIntensity: 0.15, roughness: 0.9, texture: cdn/texture-weathered-wood-planks.png}
     rotation: {yaw: 148}
   template: templates/mr-loot.js#crate
-nusa-lab-stack-78:
-  overrides:
-    feetPosition: {x: -162.01740276076333, y: -199.8, z: -16.101444546549466}
-    material: {color: "#6b5236", emissive: "#ffb42a", emissiveIntensity: 0.15, roughness: 0.9, texture: cdn/texture-weathered-wood-planks.png}
-    rotation: {yaw: 158}
-  template: templates/mr-loot.js#crate
-nusa-lab-stack-79:
-  overrides:
-    feetPosition: {x: -152.2643324886912, y: -199.8, z: -29.458763541438042}
-    material: {color: "#4a5233", emissive: "#ffb42a", emissiveIntensity: 0.15, metalness: 0.25, roughness: 0.7}
-    rotation: {yaw: 185}
-  template: templates/mr-loot.js#weaponbox
 nusa-lab-stack-8:
   overrides:
     feetPosition: {x: -110.4, y: -199.8, z: -45.8}
     material: {color: "#6b5236", emissive: "#ffb42a", emissiveIntensity: 0.15, roughness: 0.9, texture: cdn/texture-weathered-wood-planks.png}
     rotation: {yaw: 15}
-  template: templates/mr-loot.js#crate
-nusa-lab-stack-80:
-  overrides:
-    feetPosition: {x: -151.2643324886912, y: -199.8, z: -29.058763541438044}
-    material: {color: "#6b5236", emissive: "#ffb42a", emissiveIntensity: 0.15, roughness: 0.9, texture: cdn/texture-weathered-wood-planks.png}
-    rotation: {yaw: 195}
-  template: templates/mr-loot.js#crate
-nusa-lab-stack-81:
-  overrides:
-    feetPosition: {x: -135.49855545345054, y: -199.8, z: -31.017402760763336}
-    material: {color: "#6b5236", emissive: "#ffb42a", emissiveIntensity: 0.15, roughness: 0.9, texture: cdn/texture-weathered-wood-planks.png}
-    rotation: {yaw: 222}
   template: templates/mr-loot.js#crate
 nusa-lab-stack-82:
   overrides:
@@ -1270,51 +886,15 @@ nusa-lab-stack-82:
     material: {color: "#6b5236", emissive: "#ffb42a", emissiveIntensity: 0.15, roughness: 0.9, texture: cdn/texture-weathered-wood-planks.png}
     rotation: {yaw: 232}
   template: templates/mr-loot.js#crate
-nusa-lab-stack-83:
-  overrides:
-    feetPosition: {x: -122.54123645856195, y: -199.8, z: -20.264332488691196}
-    material: {color: "#4a5233", emissive: "#ffb42a", emissiveIntensity: 0.15, metalness: 0.25, roughness: 0.7}
-    rotation: {yaw: 259}
-  template: templates/mr-loot.js#weaponbox
-nusa-lab-stack-84:
-  overrides:
-    feetPosition: {x: -121.54123645856195, y: -199.8, z: -19.864332488691197}
-    material: {color: "#6b5236", emissive: "#ffb42a", emissiveIntensity: 0.15, roughness: 0.9, texture: cdn/texture-weathered-wood-planks.png}
-    rotation: {yaw: 269}
-  template: templates/mr-loot.js#crate
 nusa-lab-stack-85:
   overrides:
     feetPosition: {x: -168, y: -189.8, z: 26}
     material: {color: "#6b5236", emissive: "#ffb42a", emissiveIntensity: 0.15, roughness: 0.9, texture: cdn/texture-weathered-wood-planks.png}
     rotation: {yaw: 0}
   template: templates/mr-loot.js#crate
-nusa-lab-stack-86:
-  overrides:
-    feetPosition: {x: -106, y: -189.8, z: -36}
-    material: {color: "#d9d6cc", emissive: "#ffb42a", emissiveIntensity: 0.15, roughness: 0.6}
-    rotation: {yaw: 90}
-  template: templates/mr-loot.js#medbox
-nusa-lab-stack-87:
-  overrides:
-    feetPosition: {x: -178, y: -189.8, z: -36}
-    material: {color: "#3e4a36", emissive: "#ffb42a", emissiveIntensity: 0.15, metalness: 0.35, roughness: 0.65, texture: cdn/texture-worn-painted-steel-plate-light-grey.png}
-    rotation: {yaw: 90}
-  template: templates/mr-loot.js#core
 nusa-lab-stack-88:
   overrides:
     feetPosition: {x: -166.8, y: -189.8, z: 26}
-    material: {color: "#6b5236", emissive: "#ffb42a", emissiveIntensity: 0.15, roughness: 0.9, texture: cdn/texture-weathered-wood-planks.png}
-    rotation: {yaw: 0}
-  template: templates/mr-loot.js#crate
-nusa-lab-stack-89:
-  overrides:
-    feetPosition: {x: -158, y: -189.8, z: 26}
-    material: {color: "#4a5233", emissive: "#ffb42a", emissiveIntensity: 0.15, metalness: 0.25, roughness: 0.7}
-    rotation: {yaw: 0}
-  template: templates/mr-loot.js#weaponbox
-nusa-lab-stack-9:
-  overrides:
-    feetPosition: {x: -175, y: -199.8, z: 27}
     material: {color: "#6b5236", emissive: "#ffb42a", emissiveIntensity: 0.15, roughness: 0.9, texture: cdn/texture-weathered-wood-planks.png}
     rotation: {yaw: 0}
   template: templates/mr-loot.js#crate
@@ -1324,54 +904,18 @@ nusa-lab-stack-90:
     material: {color: "#6b5236", emissive: "#ffb42a", emissiveIntensity: 0.15, roughness: 0.9, texture: cdn/texture-weathered-wood-planks.png}
     rotation: {yaw: 90}
   template: templates/mr-loot.js#crate
-nusa-lab-stack-91:
-  overrides:
-    feetPosition: {x: -178, y: -189.8, z: -26}
-    material: {color: "#56604c", emissive: "#ffb42a", emissiveIntensity: 0.15, metalness: 0.45, roughness: 0.6}
-    rotation: {yaw: 90}
-  template: templates/mr-loot.js#cabinet
-nusa-lab-stack-92:
-  overrides:
-    feetPosition: {x: -156.8, y: -189.8, z: 26}
-    material: {color: "#6b5236", emissive: "#ffb42a", emissiveIntensity: 0.15, roughness: 0.9, texture: cdn/texture-weathered-wood-planks.png}
-    rotation: {yaw: 0}
-  template: templates/mr-loot.js#crate
 nusa-lab-stack-93:
   overrides:
     feetPosition: {x: -126, y: -189.8, z: 26}
     material: {color: "#3a3d40", emissive: "#ffb42a", emissiveIntensity: 0.15, metalness: 0.7, roughness: 0.45}
     rotation: {yaw: 0}
   template: templates/mr-loot.js#safe
-nusa-lab-stack-94:
-  overrides:
-    feetPosition: {x: -106, y: -189.8, z: 6}
-    material: {color: "#4a5233", emissive: "#ffb42a", emissiveIntensity: 0.15, metalness: 0.25, roughness: 0.7}
-    rotation: {yaw: 90}
-  template: templates/mr-loot.js#weaponbox
-nusa-lab-stack-95:
-  overrides:
-    feetPosition: {x: -178, y: -189.8, z: 6}
-    material: {color: "#6b5236", emissive: "#ffb42a", emissiveIntensity: 0.15, roughness: 0.9, texture: cdn/texture-weathered-wood-planks.png}
-    rotation: {yaw: 90}
-  template: templates/mr-loot.js#crate
 nusa-lab-stack-96:
   overrides:
     feetPosition: {x: -124.8, y: -189.8, z: 26}
     material: {color: "#6b5236", emissive: "#ffb42a", emissiveIntensity: 0.15, roughness: 0.9, texture: cdn/texture-weathered-wood-planks.png}
     rotation: {yaw: 0}
   template: templates/mr-loot.js#crate
-nusa-lab-stack-97:
-  overrides:
-    feetPosition: {x: -116, y: -189.8, z: 26}
-    material: {color: "#6b5236", emissive: "#ffb42a", emissiveIntensity: 0.15, roughness: 0.9, texture: cdn/texture-weathered-wood-planks.png}
-    rotation: {yaw: 0}
-  template: templates/mr-loot.js#crate
-nusa-lab-stack-98:
-  overrides:
-    feetPosition: {x: -106, y: -189.8, z: 16}
-    material: {color: "#d9d6cc", emissive: "#ffb42a", emissiveIntensity: 0.15, roughness: 0.6}
-    rotation: {yaw: 90}
-  template: templates/mr-loot.js#medbox
 nusa-lab-stack-99:
   overrides:
     feetPosition: {x: -178, y: -189.8, z: 16}
@@ -1411,30 +955,12 @@ nusa-lab-up-12:
   material: {color: "#5d6658", metalness: 0.4, roughness: 0.6}
   physics: static
   primitive: {depth: 0.9, height: 0.85, kind: box, width: 2.2}
-nusa-lab-up-13:
-  overrides:
-    feetPosition: {x: -110, y: -189.9, z: -43}
-    material: {color: "#3a3d40", emissive: "#ffb42a", emissiveIntensity: 0.15, metalness: 0.7, roughness: 0.45}
-    rotation: {yaw: 0}
-  template: templates/mr-loot.js#safe
-nusa-lab-up-14:
-  overrides:
-    feetPosition: {x: -108, y: -189.9, z: -41}
-    material: {color: "#3e4a36", emissive: "#ffb42a", emissiveIntensity: 0.15, metalness: 0.35, roughness: 0.65, texture: cdn/texture-worn-painted-steel-plate-light-grey.png}
-    rotation: {yaw: 0}
-  template: templates/mr-loot.js#core
 nusa-lab-up-15:
   overrides:
     feetPosition: {x: -104, y: -189.9, z: -45}
     material: {color: "#6b5236", emissive: "#ffb42a", emissiveIntensity: 0.15, roughness: 0.9, texture: cdn/texture-weathered-wood-planks.png}
     rotation: {yaw: 0}
   template: templates/mr-loot.js#crate
-nusa-lab-up-16:
-  overrides:
-    feetPosition: {x: -104, y: -189.9, z: -47.5}
-    material: {color: "#4a5233", emissive: "#ffb42a", emissiveIntensity: 0.15, metalness: 0.25, roughness: 0.7}
-    rotation: {yaw: 90}
-  template: templates/mr-loot.js#weaponbox
 nusa-lab-up-17:
   feetPosition: {x: -114, y: -190, z: 20.4875}
   id: nusa-lab-up-17
@@ -1535,30 +1061,12 @@ nusa-lab-up-31:
   material: {color: "#23272a", metalness: 0.6, roughness: 0.5}
   physics: static
   primitive: {depth: 0.5, height: 1.9, kind: box, width: 0.6}
-nusa-lab-up-32:
-  overrides:
-    feetPosition: {x: -111, y: -189.9, z: 24}
-    material: {color: "#d9d6cc", emissive: "#ffb42a", emissiveIntensity: 0.15, roughness: 0.6}
-    rotation: {yaw: 0}
-  template: templates/mr-loot.js#medbox
 nusa-lab-up-33:
   overrides:
     feetPosition: {x: -108, y: -189.9, z: 24}
     material: {color: "#6b5236", emissive: "#ffb42a", emissiveIntensity: 0.15, roughness: 0.9, texture: cdn/texture-weathered-wood-planks.png}
     rotation: {yaw: 0}
   template: templates/mr-loot.js#crate
-nusa-lab-up-34:
-  overrides:
-    feetPosition: {x: -108, y: -189.9, z: 24.9}
-    material: {color: "#6b5236", emissive: "#ffb42a", emissiveIntensity: 0.15, roughness: 0.9, texture: cdn/texture-weathered-wood-planks.png}
-    rotation: {yaw: 0}
-  template: templates/mr-loot.js#crate
-nusa-lab-up-35:
-  overrides:
-    feetPosition: {x: -105.5, y: -189.9, z: 21}
-    material: {color: "#56604c", emissive: "#ffb42a", emissiveIntensity: 0.15, metalness: 0.45, roughness: 0.6}
-    rotation: {yaw: 0}
-  template: templates/mr-loot.js#cabinet
 nusa-lab-up-36:
   overrides:
     feetPosition: {x: -111, y: -189.9, z: 21}
@@ -1641,42 +1149,18 @@ nusa-lab-up-48:
   material: {color: "#5d6658", metalness: 0.4, roughness: 0.6}
   physics: static
   primitive: {depth: 1.2, height: 0.9, kind: box, width: 3}
-nusa-lab-up-49:
-  overrides:
-    feetPosition: {x: -172.5, y: -189.9, z: 28}
-    material: {color: "#4a5233", emissive: "#ffb42a", emissiveIntensity: 0.15, metalness: 0.25, roughness: 0.7}
-    rotation: {yaw: 0}
-  template: templates/mr-loot.js#weaponbox
 nusa-lab-up-5:
   feetPosition: {x: -108.125, y: -187.7, z: -38}
   id: nusa-lab-up-5
   material: {color: "#5a5a52", roughness: 0.85, texture: cdn/texture-worn-painted-steel-plate-light-grey.png}
   physics: static
   primitive: {depth: 0.2, height: 0.9000000000000004, kind: box, width: 1.8}
-nusa-lab-up-50:
-  overrides:
-    feetPosition: {x: -175, y: -189.9, z: 28}
-    material: {color: "#4a5233", emissive: "#ffb42a", emissiveIntensity: 0.15, metalness: 0.25, roughness: 0.7}
-    rotation: {yaw: 0}
-  template: templates/mr-loot.js#weaponbox
 nusa-lab-up-51:
   overrides:
     feetPosition: {x: -177.5, y: -189.9, z: 28}
     material: {color: "#4a5233", emissive: "#ffb42a", emissiveIntensity: 0.15, metalness: 0.25, roughness: 0.7}
     rotation: {yaw: 0}
   template: templates/mr-loot.js#weaponbox
-nusa-lab-up-52:
-  overrides:
-    feetPosition: {x: -173, y: -189.9, z: 21}
-    material: {color: "#3a3d40", emissive: "#ffb42a", emissiveIntensity: 0.15, metalness: 0.7, roughness: 0.45}
-    rotation: {yaw: 0}
-  template: templates/mr-loot.js#safe
-nusa-lab-up-53:
-  overrides:
-    feetPosition: {x: -178, y: -189.9, z: 21}
-    material: {color: "#6b5236", emissive: "#ffb42a", emissiveIntensity: 0.15, roughness: 0.9, texture: cdn/texture-weathered-wood-planks.png}
-    rotation: {yaw: 0}
-  template: templates/mr-loot.js#crate
 nusa-lab-up-54:
   overrides:
     feetPosition: {x: -178, y: -189.9, z: 21.9}
