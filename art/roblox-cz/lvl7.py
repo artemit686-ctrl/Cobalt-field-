@@ -4,7 +4,7 @@
 import re
 _src = open("/workspace/art/roblox-cz/lvl6.py").read().split("# ================= a6h")[0]
 exec(_src.replace('OUT = "/workspace/art/roblox-cz/lvl6/"', 'OUT = "/workspace/art/roblox-cz/lvl7/"'))
-M.update(c7=mat("c7", (150,153,160), rough=0.3, metal=0.85), c7d=mat("c7d", (98,101,108), rough=0.36, metal=0.85), c7k=mat("c7k", (60,61,66), rough=0.4, metal=0.9),
+M.update(c7=mat("c7", (178,181,188), rough=0.38, metal=0.35), c7d=mat("c7d", (128,131,138), rough=0.42, metal=0.35), c7k=mat("c7k", (72,74,78), rough=0.45, metal=0.4),
   t7=mat("t7", (150,132,98), rough=0.75), t7d=mat("t7d", (112,96,70), rough=0.8), u7=mat("u7", (32,32,30), rough=0.9), w7=mat("w7", (66,52,34), rough=0.85),
   s7=mat("s7", (4,5,6), rough=0.05, emit=(40,90,120), es=0.35), f7=mat("f7", (92,72,52), rough=0.95),
   o7=mat("o7", (104,112,80), rough=0.85), o7d=mat("o7d", (78,84,60), rough=0.88), r7=mat("r7", (96,104,72), rough=0.88))
