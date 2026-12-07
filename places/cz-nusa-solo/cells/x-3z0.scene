@@ -24,15 +24,16 @@ nusa-exit-river-t:
   visibleRange: {max: 120}
 nusa-lift-down:
   behavior: scripts/gen/nusa-mine-lift.js
-  feetPosition: {x: -387.9, y: 0.9, z: -12.4}
+  children: [{feetPosition: {x: 0, y: 1.9, z: -0.6}, id: lamp, light: {color: "#ff5a3a", distance: 7, intensity: 2.5, kind: point}}]
+  feetPosition: {x: -387.6, y: 0.5, z: -12.4}
   id: nusa-lift-down
   material: {color: "#2a2d2f", metalness: 0.6, roughness: 0.6, texture: cdn/texture-rusted-metal-sheet.png}
   physics: static
-  primitive: {depth: 0.1, height: 0.75, kind: box, width: 0.5}
+  primitive: {depth: 0.12, height: 1.5, kind: box, width: 1.1}
   rotation: {yaw: -90}
   state: {btn: "СПУСК", lift: down, title: "ШАХТА НУСА-2"}
   tags: [nusa-lift]
-  ui: "<div face=\"front\" emissive width=\"0.46m\" style=\"font-family:sans-serif;padding:14px;background:#141613;color:#e8d9a0;border:6px solid #3a3a2a;text-align:center\"><div style=\"font-size:34px;font-weight:800;letter-spacing:3px\">{{ state.title }}</div><div style=\"height:10px;background:repeating-linear-gradient(45deg,#d9b21c 0 14px,#111 14px 28px);margin:12px 0\"></div><button id=\"go\" style=\"width:100%;padding:30px 6px;font-size:{{ state.small | default 46 }}px;font-weight:900;background:#7a1d12;color:#ffe9c0;border:5px solid #c9a227\">{{ state.btn }}</button></div>"
+  ui: "<div face=\"front\" emissive width=\"1.04m\" style=\"font-family:sans-serif;padding:14px;background:#141613;color:#e8d9a0;border:6px solid #3a3a2a;text-align:center\"><div style=\"font-size:60px;font-weight:800;letter-spacing:3px\">{{ state.title }}</div><div style=\"height:10px;background:repeating-linear-gradient(45deg,#d9b21c 0 14px,#111 14px 28px);margin:12px 0\"></div><button id=\"go\" style=\"width:100%;padding:110px 6px;font-size:{{ state.small | default 120 }}px;font-weight:900;background:#7a1d12;color:#ffe9c0;border:5px solid #c9a227\">{{ state.btn }}</button></div>"
 nusa-mine-f0:
   castShadow: true
   feetPosition: {x: -390, y: 0, z: 5}
