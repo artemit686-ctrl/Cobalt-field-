@@ -73,4 +73,4 @@ export function geometry(ctx) {
   tube(ctx, [[0, 0.76, 0.62], [0, 0.66, 0.8], [0, 0.52, 0.94], [0, 0.42, 1.0]], [[0.06, 0.06], [0.08, 0.08], [0.06, 0.06], [0.015, 0.015]], n, FUR, true, true);
   ctx.bone(null);
 }
-export function collider() { return { shape: "box", size: [0.45, 0.95, 1.5], center: [0, 0.5, -0.15] }; }
+export function collider() { return { kind: "box", width: 0.45, height: 0.95, depth: 1.5, center: [0, 0.5, -0.15] }; }

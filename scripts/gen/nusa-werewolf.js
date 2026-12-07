@@ -40,4 +40,4 @@ export function geometry(ctx) {
   }
   ctx.bone(null);
 }
-export function collider() { return { shape: "box", size: [1.3, 2.6, 1.0], center: [0, 1.3, -0.15] }; }
+export function collider() { return { kind: "box", width: 1.3, height: 2.6, depth: 1.0, center: [0, 1.3, -0.15] }; }

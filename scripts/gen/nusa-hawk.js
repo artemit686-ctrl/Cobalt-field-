@@ -31,3 +31,4 @@ export function geometry(ctx) {
   ctx.color(PL2); ctx.quad(-0.03, 0.01, 0.18, -0.1, 0.0, 0.42, 0.1, 0.0, 0.42, 0.03, 0.01, 0.18); ctx.quad(-0.03, 0.01, 0.18, 0.03, 0.01, 0.18, 0.1, 0.0, 0.42, -0.1, 0.0, 0.42);
   ctx.bone(null);
 }
+export function collider() { return { kind: "box", width: 1.2, height: 0.3, depth: 0.7, center: [0, 0, -0.05] }; }
