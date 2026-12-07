@@ -90,26 +90,42 @@ for s, sx in (("Left", 1), ("Right", -1)):
     box(s+"_sabaton", (lo - 0.012, -TD - 0.11, -0.005), (hi + 0.012, TD + 0.035, 0.11), "c7d", s+"Foot", 0.03, seg=3)
     box(s+"_toecap", (lo - 0.008, -TD - 0.12, 0.0), (hi + 0.008, -TD - 0.03, 0.08), "c7", s+"ToeBase", 0.025, seg=3)
 
-# ================= b7: РАМНЫЙ РЮКЗАК ур.7 — rigid on Spine =================
+# ================= b7: ОГРОМНЫЙ РАМНЫЙ РЮКЗАК ур.7 — rigid on Spine (creator 2026-12-07 «смоделируй рюкзак 7 уровня огромным») =================
+# a towering expedition frame pack: rises well above the helmet, twice the body's depth behind, side pouches, top roll, bedroll, steel panel. Her pick of sizes.
 CUR[0] = "b7"; S = "Spine"
-box("b7_pad", (-0.2, TD + 0.06, 0.70), (0.2, 0.30, 1.22), "o7d", S, 0.03)
-box("b7_main", (-0.26, 0.29, 0.68), (0.26, 0.50, 1.14), "o7", S, 0.04)
-box("b7_flap", (-0.25, 0.27, 1.0), (0.25, 0.515, 1.15), "o7d", S, 0.03)
+box("b7_pad", (-0.24, TD + 0.06, 0.66), (0.24, 0.30, 1.26), "o7d", S, 0.03)
+# steel frame: two tall uprights, cross bars, a hip shelf
 for sx in (-1, 1):
-    box("b7_side", (min(sx*0.26, sx*0.37), 0.31, 0.74), (max(sx*0.26, sx*0.37), 0.47, 1.06), "o7", S, 0.03)
-    box("b7_sideflap", (min(sx*0.255, sx*0.375), 0.30, 0.99), (max(sx*0.255, sx*0.375), 0.48, 1.07), "o7d", S, 0.02)
-    box("b7_buck", (min(sx*0.3, sx*0.33), 0.475, 0.94), (max(sx*0.3, sx*0.33), 0.49, 1.0), "c7k", S, 0.004, seg=1)
-    for zz in (0.84, 0.94): box("b7_strap", (min(sx*0.1, sx*0.13), 0.49, 0.70), (max(sx*0.1, sx*0.13), 0.52, 1.13), "w7", S, 0.004, seg=1)
-    cyl("b7_bar", (sx * 0.24, 0.31, 1.25), Z, 0.02, 0.36, "c7d", S, 10)
-    box("b7_shstrap", (min(sx*0.1, sx*0.2), -0.265, 1.2), (max(sx*0.1, sx*0.2), 0.3, 1.275), "w7", S, 0.015)
-# steel armour panel above the main bag, in the frame
-plate("b7_panel", -0.22, 0.22, 1.13, 1.42, 0.3, 0.335, "c7", S, (0.03, 0.03, 0.04, 0.04), 0.012)
-box("b7_x1", (-0.16, 0.335, 1.27), (0.16, 0.345, 1.29), "c7d", S, 0.004)
-cyl("b7_top", (0, 0.31, 1.44), X, 0.02, 0.5, "c7d", S, 10)
-rbox("b7_handle", (0, 0.31, 1.47), (0.14, 0.03, 0.035), (0, 0, 0), "w7", S, 0.01)
-# bedroll across the bottom
-cyl("b7_roll", (0, 0.40, 0.62), X, 0.1, 0.6, "r7", S, 20, 0.02)
-for px in (-0.18, 0.18): cyl("b7_rstrap", (px, 0.40, 0.62), X, 0.106, 0.03, "w7", S, 20)
+    box("b7_up", (sx*0.40 - 0.022, 0.29, 0.40), (sx*0.40 + 0.022, 0.33, 2.02), "c7d", S, 0.01)
+    box("b7_shstrap", (min(sx*0.1, sx*0.21), -0.265, 1.2), (max(sx*0.1, sx*0.21), 0.3, 1.28), "w7", S, 0.015)
+    box("b7_hipbelt", (min(sx*0.30, sx*0.41), -0.05, 0.56), (max(sx*0.30, sx*0.41), 0.33, 0.66), "w7", S, 0.015)
+for zz in (0.44, 1.30, 2.0): box("b7_cross", (-0.42, 0.29, zz - 0.02), (0.42, 0.33, zz + 0.02), "c7d", S, 0.008)
+# main bag: wide, deep, tall
+box("b7_main", (-0.37, 0.31, 0.50), (0.37, 0.80, 1.62), "o7", S, 0.06, seg=3)
+box("b7_lid", (-0.38, 0.30, 1.50), (0.38, 0.83, 1.72), "o7d", S, 0.05, seg=3)
+box("b7_frontpocket", (-0.27, 0.78, 0.62), (0.27, 0.92, 1.12), "o7d", S, 0.04, seg=2)
+box("b7_frontflap", (-0.275, 0.77, 1.02), (0.275, 0.93, 1.14), "o7", S, 0.03)
+for sx in (-1, 1):
+    for zz in (0.70, 1.0, 1.30, 1.60): box("b7_buck", (sx*0.12 - 0.03, 0.80, zz), (sx*0.12 + 0.03, 0.835, zz + 0.05), "c7k", S, 0.004, seg=1)
+    box("b7_strap", (sx*0.12 - 0.022, 0.80, 0.52), (sx*0.12 + 0.022, 0.825, 1.70), "w7", S, 0.004, seg=1)
+    # big side pouches, two stacked
+    for z0, z1 in ((0.58, 0.98), (1.04, 1.42)):
+        box("b7_side", (min(sx*0.36, sx*0.53), 0.36, z0), (max(sx*0.36, sx*0.53), 0.74, z1), "o7", S, 0.04, seg=2)
+        box("b7_sideflap", (min(sx*0.355, sx*0.535), 0.35, z1 - 0.10), (max(sx*0.355, sx*0.535), 0.75, z1 + 0.01), "o7d", S, 0.025)
+        box("b7_sbuck", (min(sx*0.53, sx*0.545), 0.53, z1 - 0.14), (max(sx*0.53, sx*0.545), 0.58, z1 - 0.06), "c7k", S, 0.004, seg=1)
+    box("b7_compress", (min(sx*0.37, sx*0.55), 0.50, 0.99), (max(sx*0.37, sx*0.55), 0.62, 1.03), "w7", S, 0.004, seg=1)
+# steel armour panel on the back face and a bolted plate on the lid
+plate("b7_panel", -0.26, 0.26, 1.16, 1.48, 0.80, 0.84, "c7", S, (0.04, 0.04, 0.04, 0.04), 0.012)
+for bx in (-0.21, 0.21):
+    for bz in (1.21, 1.43): bolt7((bx, 0.845, bz), (0, 1, 0), S)
+box("b7_x1", (-0.18, 0.84, 1.31), (0.18, 0.852, 1.33), "c7d", S, 0.004)
+# top: a fat rolled tent across the lid, a handle
+cyl("b7_toproll", (0, 0.56, 1.86), X, 0.15, 0.86, "r7", S, 20, 0.02)
+for px in (-0.28, 0.28): cyl("b7_trstrap", (px, 0.56, 1.86), X, 0.156, 0.035, "w7", S, 20)
+rbox("b7_handle", (0, 0.31, 2.06), (0.18, 0.03, 0.04), (0, 0, 0), "w7", S, 0.01)
+# bedroll slung under the bag
+cyl("b7_roll", (0, 0.58, 0.40), X, 0.14, 0.84, "r7", S, 20, 0.02)
+for px in (-0.26, 0.26): cyl("b7_rstrap", (px, 0.58, 0.40), X, 0.146, 0.035, "w7", S, 20)
 
 # ---- export each group with the rig
 os.makedirs(OUT, exist_ok=True); TR = {}
