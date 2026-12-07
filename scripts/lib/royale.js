@@ -159,7 +159,7 @@ export function mrInput(ctx, d, h) {
   if (op === "call" && d.id) { ctx.emit("partyAdd", { player: d.id }); s.mrAsked = { ...(s.mrAsked ?? {}), [d.id]: ctx.now() }; me(ctx, SND.wear, 0.4); return; } // Spawn's own party ask; a yes brings them to the bunker
   if (op === "invite") { ctx.emit("openInvite", {}, { audience: { player: ctx.self.id } }); return; } // Spawn's own invite: friends join the party, the bunker fills
   if (op === "tier") { s.mrTier = d.t === "adv" ? "adv" : "basic"; return; } // РЕЖИМ: базовый / продвинутый
-  if (op === "go" && tierOf(s.mrZone, s.mrTier) === "adv" && kitWorth(mr) < TIER.advMin && !isAdm(ctx)) { s.mrTierNo = { at: ctx.now(), need: TIER.advMin, have: kitWorth(mr) }; me(ctx, SND.deny ?? SND.sell, 0.5); return; } // продвинутый: не пускает с дешёвой выкладкой
+  if (op === "go" && tierOf(s.mrZone, s.mrTier) === "adv" && kitWorth(mr) < (ZONES[s.mrZone]?.advMin ?? TIER.advMin) && !isAdm(ctx)) { s.mrTierNo = { at: ctx.now(), need: ZONES[s.mrZone]?.advMin ?? TIER.advMin, have: kitWorth(mr) }; me(ctx, SND.deny ?? SND.sell, 0.5); return; } // продвинутый: не пускает с дешёвой выкладкой
   if (op === "go") { if (!s.raid && !s.mrSearch) { s.mrSearch = ctx.now(); me(ctx, SND.wear, 0.4); } return; } // ПОИСК РЕЙДА (creator 2026-12-01): НАЧАТЬ starts matchmaking; the hub tick seats you when it's found
   if (op === "cancel") { delete s.mrSearch; return; }
   if (op === "amt") { s.mrGive = Math.max(0, Math.min(mr.cash, (s.mrGive ?? 0) + (+d.n || 0))); if (d.n === 0) s.mrGive = 0; if (d.all) s.mrGive = mr.cash; return; } // ТРЕЙД: the sum you're about to hand over
