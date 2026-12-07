@@ -736,13 +736,15 @@ function renderHud(ctx, player) {
   const shake = fresh ? `transform:translate(${(Math.sin(hk * 0.09) * 7 * k).toFixed(1)}px,${(Math.cos(hk * 0.13) * 2 * k).toFixed(1)}px);` : "";
   const lost = fresh ? Math.min(100, hp + s.hitDmg) : hp;
   const _wHp = h.length;
-  if (fresh) h += `<div style="position:absolute;left:96px;bottom:${44 + (1 - k) * 26}px;font-size:${20 + 8 * k}px;font-weight:900;color:rgba(255,80,60,${k.toFixed(2)});text-shadow:0 2px 3px #000">-${s.hitDmg}</div>`;
-  h += `<style>.hud-ammo{left:min(270px,24vw)}@media (pointer:fine){.hud-ammo{left:auto;right:18px}}${low && !s.dead ? "@keyframes hpbeat{50%{opacity:.55}}.hud-hp-n{animation:hpbeat .9s infinite}" : ""}</style>
-  <div style="position:absolute;left:12px;bottom:0;${plate};${shake}${fresh ? `box-shadow:0 0 ${Math.round(18 * k)}px rgba(255,60,40,${(0.8 * k).toFixed(2)});` : ""}padding:6px 12px 7px;display:flex;align-items:center;gap:12px;width:min(240px,22vw);box-sizing:border-box">
-    <div style="display:flex;align-items:center;gap:6px;min-width:76px"><span style="font-size:22px;color:${hc};line-height:1">✚</span><span class="hud-hp-n" style="font-size:30px;font-weight:900;line-height:1;color:${hc};font-variant-numeric:tabular-nums">${hp}</span></div>
-    <div style="flex:1;display:flex;flex-direction:column;gap:4px">
-      <div style="height:8px;background:#0009;border:1px solid #ffffff1a;display:flex;gap:1px;padding:1px">${Array.from({ length: 10 }, (_, i) => `<div style="flex:1;background:${hp > i * 10 ? (low ? "#e5483a" : "#d8c49a") : lost > i * 10 ? `rgba(255,255,255,${(0.9 * k).toFixed(2)})` : "transparent"};opacity:${hp >= (i + 1) * 10 ? 1 : hp > i * 10 ? 0.55 : 1}"></div>`).join("")}</div>
-      <div style="display:flex;align-items:center;gap:5px;font-size:11px;opacity:${ar ? 1 : 0.45}"><span>${s.helmet ? "ШЛ" : "БР"}</span><div style="flex:1;height:4px;background:#0009"><div style="height:100%;width:${ar}%;background:#7fb6e0"></div></div><span style="font-variant-numeric:tabular-nums">${ar}</span></div>
+  if (fresh) h += `<div style="position:absolute;left:50%;transform:translateX(-50%);bottom:${30 + (1 - k) * 26}px;font-size:${18 + 8 * k}px;font-weight:900;color:rgba(255,80,60,${k.toFixed(2)});text-shadow:0 2px 3px #000">-${s.hitDmg}</div>`;
+  // ХП (creator 2026-12-07 «стиль хп: серая полоска посередине снизу»): one long grey bar centred on the bottom edge, armour a thin line over it
+  h += `<style>.hud-ammo{left:min(270px,24vw)}@media (pointer:fine){.hud-ammo{left:auto;right:18px}}${low && !s.dead ? "@keyframes hpbeat{50%{opacity:.55}}.hud-hpbar{animation:hpbeat .9s infinite}" : ""}</style>
+  <div style="position:absolute;left:50%;bottom:6px;transform:translateX(-50%);${shake}width:min(440px,38vw);display:flex;flex-direction:column;gap:3px;pointer-events:none">
+    ${ar ? `<div style="height:3px;background:#0007;width:100%"><div style="height:100%;width:${ar}%;background:#9fb4c4"></div></div>` : ""}
+    <div class="hud-hpbar" style="position:relative;height:11px;background:#0000008c;border:1px solid #ffffff38;box-shadow:0 1px 4px #0008${fresh ? `,0 0 ${Math.round(14 * k)}px rgba(255,60,40,${(0.8 * k).toFixed(2)})` : ""}">
+      ${fresh ? `<div style="position:absolute;left:0;top:0;bottom:0;width:${lost}%;background:rgba(255,255,255,${(0.85 * k).toFixed(2)})"></div>` : ""}
+      <div style="position:absolute;left:0;top:0;bottom:0;width:${hp}%;background:${low ? "linear-gradient(180deg,#f0685a,#c23a2e)" : "linear-gradient(180deg,#e2e2e2,#a9a9a9)"};transition:width .15s"></div>
+      <div class="hud-hp-n" style="position:absolute;right:4px;top:50%;transform:translateY(-50%);font-size:9px;font-weight:900;color:#111;font-variant-numeric:tabular-nums;line-height:1">${hp}</div>
     </div></div>
   <div class="hud-ammo" style="position:absolute;bottom:0;${plate};padding:6px 12px 7px;min-width:150px;box-sizing:border-box">
     ${s.reloading ? `<div style="position:absolute;left:0;right:0;top:-20px;text-align:center;font-size:12px;font-weight:800;color:#ffd27a">ПЕРЕЗАРЯДКА…</div>` : mag === 0 ? `<div style="position:absolute;left:0;right:0;top:-20px;text-align:center;font-size:12px;font-weight:800;color:#ff6a4a">ПУСТО, ПЕРЕЗАРЯДИ</div>` : ""}
