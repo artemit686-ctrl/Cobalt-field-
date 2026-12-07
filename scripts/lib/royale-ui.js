@@ -101,9 +101,22 @@ function play(mr) {
     <div style="flex:1;min-width:200px;font-size:12px;color:${DIM};line-height:1.45">15 минут. шмонай ящики, шкафы, сейфы, рейдеров. выходы откроются через 2 мин, на выходе стой ${R.exitSec} с. лёг в зоне: всё твоё там и осталось. рейдов ${mr.raids ?? 0}, вышел ${mr.outs ?? 0}</div></div>`;
   return h;
 }
+// БЫСТРЫЙ НАБОР (creator 2026-12-07): фул 4/5/6/7 = броня + шлем + рюкзак одного уровня, один тап покупает и надевает
+function fullKits(mr) {
+  const row = [4, 5, 6, 7].map((L) => {
+    const need = ["armor", "helmet", "bag"].filter((g) => !(mr.kit?.[g] === L && !mr.kit?.skin?.[g]) && R[g]?.[L]);
+    const pr = need.reduce((a, g) => a + (R[g][L].price ?? 0), 0), done = !need.length, poor = !done && mr.cash < pr;
+    return `<div style="flex:1;min-width:120px;background:${PANEL};border:1px solid ${LINE};border-top:3px solid ${tierCol(Math.min(L, 6))};border-radius:3px;padding:6px;display:flex;flex-direction:column;gap:3px;align-items:center">
+      <div style="display:flex;gap:2px">${gearPic("armor", 30, L)}${gearPic("helmet", 30, L)}${gearPic("bag", 30, L)}</div>
+      <div style="font-size:14px;font-weight:900;letter-spacing:2px">ФУЛ ${L}</div>
+      ${btn(act({ op: "full", l: L }), done ? "НАДЕТ" : `${MC}${money(pr)}`, done || poor ? "disabled" : "", `width:100%;background:${done ? "#1e2a1e" : poor ? "#221d16" : "#2e3a1e"};border:1px solid ${poor || done ? LINE : CASH};color:${done ? "#7fae6a" : poor ? "#7a5a4a" : CASH};padding:6px;font-size:13px;font-weight:800;border-radius:3px`)}</div>`;
+  }).join("");
+  return `<div style="font-size:11px;color:${DIM};letter-spacing:2px;margin-bottom:4px">БЫСТРЫЙ НАБОР: броня, шлем, рюкзак</div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">${row}</div>`;
+}
 function market(s, mr) {
   const cat = s.mrCat ?? "armor", cats = [["armor", "БРОНЯ"], ["helmet", "ШЛЕМЫ"], ["bag", "РЮКЗАКИ"], ["sup", "РАСХОДНИКИ"], ["gun", "ОРУЖИЕ"], ["acc", "АКСЕССУАРЫ"], ["box", "КОНТЕЙНЕРЫ"]];
   let h = `<div style="display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap">${cats.map(([k, t]) => btn(act({ op: "cat", cat: k }), t, "", `background:${cat === k ? "#3a2f1c" : "transparent"};border:1px solid ${cat === k ? ACC : LINE};color:${cat === k ? ACC : INK};padding:5px 14px;font-size:12px;border-radius:3px`)).join("")}</div>`;
+  h += fullKits(mr); // БЫСТРЫЙ НАБОР фул 4–7
   if (cat === "acc") return h + accView(mr);
   if (cat === "box") return h + boxView(s, mr);
   h += `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px">`;

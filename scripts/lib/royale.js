@@ -82,7 +82,7 @@ export function mrInput(ctx, d, h) {
   if (op === "cat") { s.mrCat = d.cat; s.mrSel = null; return; }
   if (op === "sel") { s.mrSel = { g: d.g, v: d.v }; return; } // ЧЁРНЫЙ РЫНОК: the card on the left
   if (op === "seen") { mr.last = mr.last ? { ...mr.last, seen: true, items: [] } : null; s.mr = mr; return; }
-  if ((op === "buy" || op === "sell" || op === "megaBox") && Date.now() < (ctx.world.state?.adminMarket?.lockUntil ?? 0)) { s.mrGot = { from: "РЫНОК", n: 0, item: "рынок закрыт админом", at: ctx.now() }; me(ctx, SND.deny, 0.6); return; } // АДМИН: РЫНОК ЗАМОРОЖЕН
+  if ((op === "buy" || op === "full" || op === "sell" || op === "megaBox") && Date.now() < (ctx.world.state?.adminMarket?.lockUntil ?? 0)) { s.mrGot = { from: "РЫНОК", n: 0, item: "рынок закрыт админом", at: ctx.now() }; me(ctx, SND.deny, 0.6); return; } // АДМИН: РЫНОК ЗАМОРОЖЕН
   if (op === "buy") { // ЧЁРНЫЙ РЫНОК
     const SALE = Date.now() < (ctx.world.state?.adminMarket?.saleUntil ?? 0) ? 0.5 : 1; // АДМИН: РАСПРОДАЖА −50%
     const g = d.g, v = d.v, pr = Math.round(priceOf(g, v) * SALE);
@@ -96,6 +96,16 @@ export function mrInput(ctx, d, h) {
     if (g === "gun" && mr.kit.gun && !mr.kit.gun2) { mr.kit.gun2 = v; put(mr.inv, key(g, v), -1); } // the second gun slot
     else if (!mr.kit[g]) { mr.kit[g] = v; put(mr.inv, key(g, v), -1); } // an empty slot takes it on at once
     s.mr = mr; me(ctx, SND.buy, 0.8); return;
+  }
+  if (op === "full") { // БЫСТРЫЙ НАБОР (creator 2026-12-07): фул N = броня + шлем + рюкзак уровня N одним тапом; уже надетое того же уровня не покупается, старое уходит на склад
+    const L = +d.l; if (![4, 5, 6, 7].includes(L)) return;
+    const SALE = Date.now() < (ctx.world.state?.adminMarket?.saleUntil ?? 0) ? 0.5 : 1;
+    const need = ["armor", "helmet", "bag"].filter((g) => !(mr.kit[g] === L && !mr.kit.skin?.[g]) && R[g]?.[L]);
+    const pr = need.reduce((a, g) => a + Math.round(priceOf(g, L) * SALE), 0);
+    if (!need.length || mr.cash < pr) { me(ctx, SND.deny, 0.6); return; }
+    mr.cash -= pr; mr.kit = { ...mr.kit };
+    for (const g of need) { if (g === "armor" || g === "helmet") stowWear(mr, g); if (mr.kit[g]) backTo(mr, mr.kit, g, mr.kit[g]); dropSkin(mr, g); mr.kit[g] = L; }
+    accFit(mr); s.mr = mr; s.mrGot = { from: "РЫНОК", n: need.length, item: `ФУЛ ${L} надет`, at: ctx.now() }; me(ctx, SND.buy, 0.9); me(ctx, SND.wear, 0.6); return;
   }
   if (op === "wear") { // from the stash into the loadout; what was there goes back
     let g = d.g; const v = d.v; if (!SLOTS.includes(g) || !(mr.inv[key(g, v)] > 0)) return;
