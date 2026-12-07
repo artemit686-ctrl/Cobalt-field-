@@ -2,14 +2,14 @@
 // purple crystal growths through the hump and shoulders, raw sores, a long scarred snout, yellowed fangs, sick violet eyes.
 // Straight block legs swinging from the shoulder. Front −Z, feet on y 0. Bones: body, head, jaw, fl, fr, bl, br.
 import { tube, rock, cluster, crystal, det, hash } from "./nusa-geo.js";
-const FUR = "oklch(0.8 0.02 55)", FURD = "oklch(0.55 0.02 50)", SORE = "oklch(0.45 0.12 15)", BONE = "oklch(0.82 0.04 85)", CRY = "oklch(0.62 0.22 305)";
+const FUR = "oklch(0.95 0.02 60)", FURD = "oklch(0.7 0.02 55)", SORE = "oklch(0.45 0.12 15)", BONE = "oklch(0.82 0.04 85)", CRY = "oklch(0.5 0.24 305)";
 const TEX = { texture: "cdn/texture-matted-dark-brown-bear-fur.png" };
 export function skeleton() {
   return { body: { pivot: [0, 2.1, 0] }, head: { parent: "body", pivot: [0, 2.55, -2.2] }, jaw: { parent: "head", pivot: [0, 2.15, -2.85] },
     fl: { parent: "body", pivot: [-0.78, 2.1, -1.45] }, fr: { parent: "body", pivot: [0.78, 2.1, -1.45] },
     bl: { parent: "body", pivot: [-0.72, 2.0, 1.45] }, br: { parent: "body", pivot: [0.72, 2.0, 1.45] } };
 }
-const glow = (ctx, k = 1) => { ctx.albedo(null); ctx.color(CRY); ctx.emissive(1.4 * k, 0.45 * k, 3 * k); };
+const glow = (ctx, k = 1) => { ctx.albedo(null); ctx.color(CRY); ctx.emissive(0.75 * k, 0.12 * k, 1.9 * k); };
 const fur = (ctx) => { ctx.emissive(null); ctx.albedo(TEX); };
 export function geometry(ctx) {
   const { n, fine, mid } = det(ctx);

@@ -7,7 +7,7 @@ export const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 export const norm = (a) => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
 export const hash = (i, s = 0) => { const x = Math.sin(i * 127.1 + s * 311.7) * 43758.5453; return x - Math.floor(x); };
 // detail per level: 1 every bevel, 3 the big forms, 4–5 a silhouette of a few dozen faces
-export const det = (ctx) => { const lod = ctx.lod ?? 1; return { lod, n: lod >= 4 ? 5 : lod >= 3 ? 7 : lod >= 2 ? 9 : 12, fine: lod < 3, mid: lod < 4 }; };
+export const det = (ctx) => { const lod = ctx.lod ?? 1; return { lod, n: lod >= 5 ? 4 : lod >= 4 ? 5 : lod >= 3 ? 7 : lod >= 2 ? 9 : 12, fine: lod < 3, mid: lod < 4 }; };
 function frame(t) { const ref = Math.abs(t[1]) > 0.8 ? [0, 0, -1] : [0, 1, 0]; const s = norm(cross(t, ref)); return [s, cross(s, t)]; }
 // a quad/tri facing away from `c`
 export function quadOut(ctx, a, b, c, d, ctr) { const nrm = cross(sub(b, a), sub(c, a)); if (dot(nrm, sub(a, ctr)) < 0) ctx.quad(...a, ...d, ...c, ...b); else ctx.quad(...a, ...b, ...c, ...d); }
