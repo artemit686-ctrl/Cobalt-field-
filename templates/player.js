@@ -21,7 +21,7 @@ export const player = {
     // СВЕРХТЯЖЁЛЫЙ КОМПЛЕКТ ур.7 (creator 2026-12-07; art/roblox-cz/lvl7.py): chrome juggernaut suit, crested helmet, frame pack; fps.js shows the worn level's piece
     { id: "a7h", tags: ["a7"], visible: false, visibleInFirstPerson: false, castShadow: true, visibleRange: { max: 60 }, attachment: { skin: true }, model: "/cdn/value.ce9a76bb1397f7498ae84c04d31926f3cbbd018dba98fc21a13ff2eaa69cc20e.glb" },
     { id: "a7v", tags: ["a7"], visible: false, visibleInFirstPerson: false, castShadow: true, visibleRange: { max: 60 }, attachment: { skin: true }, model: "/cdn/value.8fa9d5ab73e951d468174e4439edf7a08484a51c3d7007ebe63a92f0a63f26ff.glb" },
-    { id: "a7b", tags: ["a7"], visible: false, visibleInFirstPerson: false, castShadow: true, visibleRange: { max: 60 }, attachment: { skin: true }, model: "/cdn/value.6ac5ac762bdde31f4047d05e815c086e06a632cd11d41e8ff56c957fa9612468.glb" },
+    { id: "a7b", tags: ["a7"], visible: false, visibleInFirstPerson: false, castShadow: true, visibleRange: { max: 60 }, attachment: { skin: true }, model: "/cdn/value.d0c88c5e74b138e6e91577f69468e6d31fb540fc5866367da82ba7e785431c38.glb" },
     // ОЧКИ блочного бойца зоны: on his forehead while no ур.4–6 helmet sits there (fps.js)
     { id: "czgog", tags: ["czgog"], visible: false, visibleInFirstPerson: false, castShadow: true, visibleRange: { max: 60 }, attachment: { skin: true }, model: "/cdn/value.9dd05ebe99be88ce5907c8254c8e2cff9a22a4b304bac3203d43d49aabc6c9fb.glb" },
     // raid backpack (any level): fps.js toggles "bag"
