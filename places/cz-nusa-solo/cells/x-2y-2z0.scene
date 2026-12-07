@@ -1,0 +1,26 @@
+# spawn-scene v2 yaml x-2y-2z0
+nusa-bore-2:
+  feetPosition: {x: -292.1666666666667, y: -200, z: -10}
+  id: nusa-bore-2
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: leg, lampAt: 12.5, len: 49.42, seed: 3}, script: scripts/gen/nusa-mine.js}
+  rotation: {yaw: -90}
+nusa-bore-3:
+  feetPosition: {x: -242.75, y: -200, z: -10}
+  id: nusa-bore-3
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: leg, lampAt: 12.5, len: 49.42, seed: 4}, script: scripts/gen/nusa-mine.js}
+  rotation: {yaw: -90}
+nusa-bore-4:
+  feetPosition: {x: -193.33333333333334, y: -200, z: -10}
+  id: nusa-bore-4
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: leg, lampAt: 12.5, len: 49.42, seed: 5}, script: scripts/gen/nusa-mine.js}
+  rotation: {yaw: -90}
+nusa-bore-light-4:
+  feetPosition: {x: -230.25, y: -196.4, z: -10}
+  id: nusa-bore-light-4
+  light: {color: "#ffc070", distance: 14, intensity: 3, kind: point}

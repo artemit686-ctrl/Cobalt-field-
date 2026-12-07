@@ -1,0 +1,46 @@
+# spawn-scene v2 yaml x-3y-2z0
+nusa-bore-0:
+  feetPosition: {x: -391, y: -200, z: -10}
+  id: nusa-bore-0
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: leg, lampAt: 12.5, len: 49.42, seed: 1}, script: scripts/gen/nusa-mine.js}
+  rotation: {yaw: -90}
+nusa-bore-1:
+  feetPosition: {x: -341.5833333333333, y: -200, z: -10}
+  id: nusa-bore-1
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: leg, lampAt: 12.5, len: 49.42, seed: 2}, script: scripts/gen/nusa-mine.js}
+  rotation: {yaw: -90}
+nusa-bore-light-2:
+  feetPosition: {x: -329.0833333333333, y: -196.4, z: -10}
+  id: nusa-bore-light-2
+  light: {color: "#ffc070", distance: 14, intensity: 3, kind: point}
+nusa-cage-1:
+  feetPosition: {x: -405, y: -200, z: -12}
+  id: nusa-cage-1
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: cage}, script: scripts/gen/nusa-mine-head.js}
+nusa-lift-up:
+  behavior: scripts/gen/nusa-mine-lift.js
+  feetPosition: {x: -403.4, y: -199.1, z: -14.6}
+  id: nusa-lift-up
+  material: {color: "#2a2d2f", metalness: 0.6, roughness: 0.6, texture: cdn/texture-rusted-metal-sheet.png}
+  physics: static
+  primitive: {depth: 0.1, height: 0.75, kind: box, width: 0.5}
+  rotation: {yaw: -90}
+  state: {btn: "ПОДЪЁМ", lift: up, title: "ПОДЪЁМНИК"}
+  tags: [nusa-lift]
+  ui: "<div face=\"front\" emissive width=\"0.46m\" style=\"font-family:sans-serif;padding:14px;background:#141613;color:#e8d9a0;border:6px solid #3a3a2a;text-align:center\"><div style=\"font-size:34px;font-weight:800;letter-spacing:3px\">{{ state.title }}</div><div style=\"height:10px;background:repeating-linear-gradient(45deg,#d9b21c 0 14px,#111 14px 28px);margin:12px 0\"></div><button id=\"go\" style=\"width:100%;padding:30px 6px;font-size:{{ state.small | default 46 }}px;font-weight:900;background:#7a1d12;color:#ffe9c0;border:5px solid #c9a227\">{{ state.btn }}</button></div>"
+nusa-station:
+  feetPosition: {x: -399, y: -200, z: -10}
+  id: nusa-station
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {d: 10, h: 5.5, kind: room, open: e, w: 16}, script: scripts/gen/nusa-mine.js}
+nusa-station-light:
+  feetPosition: {x: -399, y: -195.4, z: -10}
+  id: nusa-station-light
+  light: {color: "#ffcf8a", distance: 20, intensity: 6, kind: point}
