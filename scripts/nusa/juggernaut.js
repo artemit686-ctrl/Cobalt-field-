@@ -73,7 +73,8 @@ const inBld = (x, z, pad) => Math.abs(x - BLD.x) < BLD.w / 2 + pad && Math.abs(z
 const inCav = (x, z) => Math.hypot(x - CAV.x, z - CAV.z) < (CAV.island ?? 60) - 5; // v2: the island over the pit is its whole ground
 function stepTo(o, nx, nz) { // walls of the cavern and the lab stop it; it slides along them
   const f = o.feetPosition; let x = nx, z = nz;
-  if (!inCav(x, z) || inBld(x, z, 3)) { if (inCav(x, f.z) && !inBld(x, f.z, 3)) z = f.z; else if (inCav(f.x, z) && !inBld(f.x, z, 3)) x = f.x; else return false; }
+  const ok = (x, z) => inBld(x, z, -4); // v3: the hall is its cage, never out the doors
+  if (!ok(x, z)) { if (ok(x, f.z)) z = f.z; else if (ok(f.x, z)) x = f.x; else return false; }
   o.feetPosition = { x, y: FLOOR, z }; return true;
 }
 function face(o, dx, dz, dt, rate) { const cur = o.rotation?.yaw ?? 0, d = angDiff(cur, yawTo(dx, dz)), s = Math.max(-rate * dt, Math.min(rate * dt, d)); if (Math.abs(d) > 0.5) o.rotation = { yaw: cur + s, pitch: 0, roll: 0 }; return Math.abs(d); }

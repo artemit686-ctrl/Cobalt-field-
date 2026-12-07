@@ -74,7 +74,25 @@ function cavern(ctx, P, lod) {
   ctx.albedo(null);
 }
 // ── the building ──
-function walls(P) { // every solid as [x0,y0,z0,x1,y1,z1]: shared by drawing and collider
+function wallsBig(P) { // НУСА v3 (creator 2026-12-07 «здание почти на весь островок, джагернаута внутрь»): a hall w×d, ground storey fh tall for the boss, a gallery floor above, doors 6 m wide on all four sides facing the bridges
+  const w = P.w, d = P.d, fh = P.fh ?? 10, H = fh * 2, T = 0.5, hx = w / 2, hz = d / 2, out = [], DW = 3, DH = 5.5;
+  out.push([-hx, 0, -hz, hx, 0.2, hz]);
+  const run = (horiz, at, L, holes) => { const cuts = [-L / 2, L / 2]; for (const o of holes) cuts.push(o[0], o[1]); const xs = [...new Set(cuts)].sort((a, b) => a - b);
+    for (let i = 0; i < xs.length - 1; i++) { const a = xs[i], b = xs[i + 1], m = (a + b) / 2; const hole = holes.filter((o) => m > o[0] && m < o[1]);
+      const spans = []; let y = 0; for (const o of hole.sort((p, q) => p[2] - q[2])) { if (o[2] > y) spans.push([y, o[2]]); y = o[3]; } if (y < H + 1) spans.push([y, H + 1]);
+      for (const [y0, y1] of spans) out.push(horiz ? [a, y0, at - T / 2, b, y1, at + T / 2] : [at - T / 2, y0, a, at + T / 2, y1, b]); } };
+  const holes = (L) => { const h = [[-DW, DW, 0.2, DH]]; for (let s = -L / 2 + 6; s <= L / 2 - 6; s += 8) { if (Math.abs(s) < DW + 2) continue; h.push([s - 1, s + 1, 6, 8.5]); h.push([s - 1, s + 1, fh + 1.6, fh + 3.4]); } return h; };
+  run(true, -hz, w, holes(w)); run(true, hz, w, holes(w)); run(false, -hx, d + T, holes(d)); run(false, hx, d + T, holes(d));
+  const sx0 = -hx + 0.5, steps = Math.ceil(fh / 0.18), rise = fh / steps, tread = 0.28, hole1 = sx0 + steps * tread + 0.3, sz0 = -hz + T / 2 + 4, sz1 = sz0 + 2;
+  // the gallery: a ring 12 m wide round the walls, the boss's hall open to the roof in the middle
+  const G = 12; out.push([-hx, fh - 0.3, -hz, hx, fh, -hz + G], [-hx, fh - 0.3, hz - G, hx, fh, hz], [-hx, fh - 0.3, -hz + G, -hx + G, fh, hz - G], [hx - G, fh - 0.3, -hz + G, hx, fh, hz - G]);
+  for (let i = 0; i < steps - 1; i++) out.push([sx0 + i * tread, 0.2, sz0, sx0 + (i + 1) * tread, rise * (i + 1), sz1]); // the stair climbs under the north gallery up to it
+  out.push([-hx + G, fh, -hz + G - 0.1, hx - G, fh + 1.1, -hz + G], [-hx + G, fh, hz - G, hx - G, fh + 1.1, hz - G + 0.1], [-hx + G - 0.1, fh, -hz + G, -hx + G, fh + 1.1, hz - G], [hx - G, fh, -hz + G, hx - G + 0.1, fh + 1.1, hz - G]); // gallery rails
+  out.push([-hx - T / 2, H, -hz - T / 2, hx + T / 2, H + 0.4, hz + T / 2]);
+  for (const x of [-hx + G, hx - G]) for (const z of [-hz + G, 0, hz - G]) out.push([x - 0.5, 0.2, z - 0.5, x + 0.5, fh - 0.3, z + 0.5]); // the gallery's columns
+  return out.filter((b) => b[3] - b[0] > 0.01 && b[4] - b[1] > 0.01 && b[5] - b[2] > 0.01);
+}
+function walls(P) { if (P.big) return wallsBig(P); // every solid as [x0,y0,z0,x1,y1,z1]: shared by drawing and collider
   const w = P.w ?? 22, d = P.d ?? 14, fh = P.fh ?? 4.2, H = fh * 2, T = 0.3, hx = w / 2, hz = d / 2, out = [];
   out.push([-hx, 0, -hz, hx, 0.2, hz]); // ground slab
   // a wall along x at z (north/south) or along z at x (west/east), with openings [s0, s1, y0, y1] in its own run
@@ -107,7 +125,7 @@ function building(ctx, P, lod) {
       ctx.color("oklch(0.28 0.01 250)"); box(ctx, s * (w / 2 + 0.15) - 0.25, 2.7, -0.08, s * (w / 2 + 0.15) + 0.25, 2.8, 0.08); }
     ctx.emissive("oklch(0.85 0.12 80)"); ctx.color("#fff3d0"); for (const s of [-1, 1]) box(ctx, s * (w / 2 + 0.35) - 0.08, 2.62, -0.25, s * (w / 2 + 0.35) + 0.08, 2.7, 0.25); ctx.emissive(null);
     ctx.albedo(RUST); ctx.color("oklch(0.45 0.03 50)"); // a sagging pipe rack along the south face
-    box(ctx, -10, fh * 2 - 0.9, 7.25, 10, fh * 2 - 0.7, 7.45);
+    { const hz = (P.d ?? 14) / 2; box(ctx, -10, fh * 2 - 0.9, hz + 0.05, 10, fh * 2 - 0.7, hz + 0.25); }
   }
   ctx.albedo(null);
 }

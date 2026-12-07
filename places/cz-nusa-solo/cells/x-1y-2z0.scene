@@ -11,99 +11,99 @@ nusa-abyss-fog:
   id: nusa-abyss-fog
   tags: [fx]
 nusa-hut-0:
-  feetPosition: {x: -114, y: -200, z: 16}
+  feetPosition: {x: -192, y: -200, z: 3}
   id: nusa-hut-0
   material: {pbr: true}
   physics: static
   primitive: {kind: scripted, params: {d: 5, kind: hut, tint: oklch(0.45 0.05 60), w: 6}, script: scripts/gen/nusa-abyss.js}
-  rotation: {yaw: -132.87890360333853}
+  rotation: {yaw: 180}
 nusa-hut-1:
-  feetPosition: {x: -170, y: -200, z: 16}
+  feetPosition: {x: -192, y: -200, z: -23}
   id: nusa-hut-1
   material: {pbr: true}
   physics: static
   primitive: {kind: scripted, params: {d: 5, kind: hut, tint: oklch(0.42 0.04 140), w: 6}, script: scripts/gen/nusa-abyss.js}
-  rotation: {yaw: 132.87890360333853}
+  rotation: {yaw: 0}
 nusa-hut-2:
-  feetPosition: {x: -114, y: -200, z: -36}
+  feetPosition: {x: -92, y: -200, z: -23}
   id: nusa-hut-2
   material: {pbr: true}
   physics: static
   primitive: {kind: scripted, params: {d: 5, kind: hut, tint: oklch(0.5 0.03 80), w: 6}, script: scripts/gen/nusa-abyss.js}
-  rotation: {yaw: -47.12109639666145}
+  rotation: {yaw: 0}
 nusa-hut-3:
-  feetPosition: {x: -170, y: -200, z: -36}
+  feetPosition: {x: -92, y: -200, z: 3}
   id: nusa-hut-3
   material: {pbr: true}
   physics: static
   primitive: {kind: scripted, params: {d: 5, kind: hut, tint: oklch(0.4 0.05 40), w: 6}, script: scripts/gen/nusa-abyss.js}
-  rotation: {yaw: 47.12109639666145}
+  rotation: {yaw: 180}
 nusa-hut-4:
-  feetPosition: {x: -128, y: -200, z: 32}
+  feetPosition: {x: -155, y: -200, z: -60}
   id: nusa-hut-4
   material: {pbr: true}
   physics: static
   primitive: {kind: scripted, params: {d: 5, kind: hut, tint: oklch(0.45 0.05 60), w: 6}, script: scripts/gen/nusa-abyss.js}
-  rotation: {yaw: -161.56505117707798}
+  rotation: {yaw: 90}
 nusa-hut-5:
-  feetPosition: {x: -156, y: -200, z: 32}
+  feetPosition: {x: -129, y: -200, z: -60}
   id: nusa-hut-5
   material: {pbr: true}
   physics: static
   primitive: {kind: scripted, params: {d: 5, kind: hut, tint: oklch(0.42 0.04 140), w: 6}, script: scripts/gen/nusa-abyss.js}
-  rotation: {yaw: 161.56505117707798}
+  rotation: {yaw: -90}
 nusa-hut-6:
-  feetPosition: {x: -128, y: -200, z: -52}
+  feetPosition: {x: -129, y: -200, z: 40}
   id: nusa-hut-6
   material: {pbr: true}
   physics: static
   primitive: {kind: scripted, params: {d: 5, kind: hut, tint: oklch(0.5 0.03 80), w: 6}, script: scripts/gen/nusa-abyss.js}
-  rotation: {yaw: -18.43494882292201}
+  rotation: {yaw: -90}
 nusa-hut-7:
-  feetPosition: {x: -156, y: -200, z: -52}
+  feetPosition: {x: -155, y: -200, z: 40}
   id: nusa-hut-7
   material: {pbr: true}
   physics: static
   primitive: {kind: scripted, params: {d: 5, kind: hut, tint: oklch(0.4 0.05 40), w: 6}, script: scripts/gen/nusa-abyss.js}
-  rotation: {yaw: 18.43494882292201}
+  rotation: {yaw: 90}
 nusa-hut-loot-0:
   overrides:
-    feetPosition: {x: -114.58623479330103, y: -199.88, z: 15.455639120506177}
+    feetPosition: {x: -192, y: -199.88, z: 2.2}
     rotation: {yaw: -132.87890360333853}
   template: templates/mr-loot.js#weaponbox
 nusa-hut-loot-1:
   overrides:
-    feetPosition: {x: -169.41376520669897, y: -199.88, z: 15.455639120506177}
+    feetPosition: {x: -192, y: -199.88, z: -22.2}
     rotation: {yaw: 132.87890360333853}
   template: templates/mr-loot.js#crate
 nusa-hut-loot-2:
   overrides:
-    feetPosition: {x: -114.58623479330103, y: -199.88, z: -35.45563912050618}
+    feetPosition: {x: -92, y: -199.88, z: -22.2}
     rotation: {yaw: -47.12109639666145}
   template: templates/mr-loot.js#crate
 nusa-hut-loot-3:
   overrides:
-    feetPosition: {x: -169.41376520669897, y: -199.88, z: -35.45563912050618}
+    feetPosition: {x: -92, y: -199.88, z: 2.2}
     rotation: {yaw: 47.12109639666145}
   template: templates/mr-loot.js#weaponbox
 nusa-hut-loot-4:
   overrides:
-    feetPosition: {x: -128.25298221281346, y: -199.88, z: 31.241053361559587}
+    feetPosition: {x: -154.2, y: -199.88, z: -60}
     rotation: {yaw: -161.56505117707798}
   template: templates/mr-loot.js#crate
 nusa-hut-loot-5:
   overrides:
-    feetPosition: {x: -155.74701778718654, y: -199.88, z: 31.241053361559587}
+    feetPosition: {x: -129.8, y: -199.88, z: -60}
     rotation: {yaw: 161.56505117707798}
   template: templates/mr-loot.js#crate
 nusa-hut-loot-6:
   overrides:
-    feetPosition: {x: -128.25298221281346, y: -199.88, z: -51.24105336155959}
+    feetPosition: {x: -129.8, y: -199.88, z: 40}
     rotation: {yaw: -18.43494882292201}
   template: templates/mr-loot.js#weaponbox
 nusa-hut-loot-7:
   overrides:
-    feetPosition: {x: -155.74701778718654, y: -199.88, z: -51.24105336155959}
+    feetPosition: {x: -154.2, y: -199.88, z: 40}
     rotation: {yaw: 18.43494882292201}
   template: templates/mr-loot.js#crate
 nusa-lab:
@@ -111,15 +111,15 @@ nusa-lab:
   id: nusa-lab
   material: {pbr: true}
   physics: static
-  primitive: {kind: scripted, params: {d: 20, fh: 4.2, kind: building, w: 30}, script: scripts/gen/nusa-mine-cavern.js}
+  primitive: {kind: scripted, params: {big: true, d: 80, fh: 10, kind: building, w: 80}, script: scripts/gen/nusa-mine-cavern.js}
 nusa-lab-light-0:
-  feetPosition: {x: -146, y: -196.4, z: -10}
+  feetPosition: {x: -142, y: -192, z: -10}
   id: nusa-lab-light-0
-  light: {color: "#ffd8a0", distance: 16, intensity: 5, kind: point}
+  light: {color: "#ffd8a0", distance: 40, intensity: 14, kind: point}
 nusa-lab-light-1:
-  feetPosition: {x: -138, y: -192.2, z: -10}
+  feetPosition: {x: -142, y: -186, z: -40}
   id: nusa-lab-light-1
-  light: {color: "#ffd8a0", distance: 16, intensity: 5, kind: point}
+  light: {color: "#ffd8a0", distance: 40, intensity: 14, kind: point}
 nusa-lab-loot-0:
   overrides:
     feetPosition: {x: -150, y: -199.8, z: -8}
@@ -132,22 +132,22 @@ nusa-lab-loot-1:
   template: templates/mr-loot.js#safe
 nusa-lab-loot-10:
   overrides:
-    feetPosition: {x: -151, y: -195.8, z: -4}
+    feetPosition: {x: -151, y: -189.8, z: -46}
     rotation: {yaw: 0}
   template: templates/mr-loot.js#crate
 nusa-lab-loot-11:
   overrides:
-    feetPosition: {x: -151.60000000000002, y: -195.8, z: -9}
+    feetPosition: {x: -151.60000000000002, y: -189.8, z: -45}
     rotation: {yaw: 90}
   template: templates/mr-loot.js#core
 nusa-lab-loot-12:
   overrides:
-    feetPosition: {x: -137, y: -195.8, z: -12.5}
+    feetPosition: {x: -137, y: -189.8, z: -42.5}
     rotation: {yaw: 90}
   template: templates/mr-loot.js#weaponbox
 nusa-lab-loot-13:
   overrides:
-    feetPosition: {x: -148, y: -195.8, z: -5.5}
+    feetPosition: {x: -148, y: -189.8, z: -41.5}
     rotation: {yaw: 0}
   template: templates/mr-loot.js#safe
 nusa-lab-loot-2:
@@ -177,16 +177,16 @@ nusa-lab-loot-6:
   template: templates/mr-loot.js#weaponbox
 nusa-lab-loot-7:
   overrides:
-    feetPosition: {x: -132.39999999999998, y: -195.8, z: -15.800000000000011}
+    feetPosition: {x: -132.39999999999998, y: -189.8, z: -45.8}
     rotation: {yaw: 0}
   template: templates/mr-loot.js#safe
 nusa-lab-loot-8:
   overrides:
-    feetPosition: {x: -132.60000000000002, y: -195.8, z: -4.399999999999977}
+    feetPosition: {x: -132.60000000000002, y: -189.8, z: -40.4}
     rotation: {yaw: 0}
   template: templates/mr-loot.js#core
 nusa-lab-loot-9:
   overrides:
-    feetPosition: {x: -142, y: -195.8, z: -4}
+    feetPosition: {x: -142, y: -189.8, z: -46}
     rotation: {yaw: 0}
   template: templates/mr-loot.js#weaponbox

@@ -8,7 +8,7 @@ tunnel: { w: 5, h: 4.4 }    # bore width / crown height
 # v2 (creator 2026-12-07 «недлинные рельсы, потом огромная пещера… пропасть… 4 моста… туман зелёный», «сделай огромным»): ~110 m of rail, then the hall
 route: [[-400, -10], [-292, -10]]
 cavern: { x: -142, z: -10, w: 300, d: 300, h: 70, edge: 132, island: 60, pit: 90, bridgeW: 6 }   # scripts/gen/nusa-abyss.js; her picks
-building: { x: -142, z: -10, w: 30, d: 20, floorH: 4.2 }
+building: { x: -142, z: -10, w: 80, d: 80, floorH: 10 }   # v3 (creator «почти на весь островок»): 80×80 on the r60 island, hall 10 m tall; her picks
 rad: { name: РАДИОАКТИВНАЯ ПЕЩЕРА, dps: 6, r: 150, below: -150 }   # hp a second at the centre, fading to the rim; only under y below
 lifts:
   # СПУСК: surface → station; adv raiders only. ПОДЪЁМ: station or cavern mouth → surface
@@ -18,6 +18,7 @@ lifts:
 liftSec: 2.2            # the ride: a dark beat, then you stand below
 juggernaut:
   name: ДЖАГГЕРНАУТ
+  home: { x: -142, z: -10 }   # in the middle of the hall (creator «джагернаута внутрь здания»)
   hp: 120000
   enrage: 0.3           # under 30 % hp: faster, harder
   enrageMul: 1.3
