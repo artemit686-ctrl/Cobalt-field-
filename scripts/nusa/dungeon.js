@@ -8,11 +8,11 @@ import D from "../lib/data/nusa-dungeon.yml";
 import R from "../lib/data/royale.yml";
 const CAV = D.cavern, RAD = D.rad, J = D.juggernaut;
 const GEIGER = "cdn/moodboard-realistic-gritty/sfx-geiger-counter-single-sharp-click.mp3";
-const BAR = `<svg viewBox='0 0 600 70' width='5.4m' billboard='full'>
-<text x='300' y='22' text-anchor='middle' font-family='display' font-size='24' fill='#ffd9a8' stroke='#000' stroke-width='4' paint-order='stroke'>ДЖАГГЕРНАУТ</text>
-<rect x='8' y='32' width='584' height='30' fill='#140b08' stroke='#5a4a32' stroke-width='4'/>
-<rect x='14' y='38' width='{{ state.pct | default 100 }}' height='18' transform='scale(5.72,1)' fill='#c2321b'/>
-<rect x='14' y='38' width='572' height='6' fill='#ffffff' opacity='0.12'/></svg>`;
+const BAR = `<svg viewBox='0 0 120 15' width='5.4m' billboard='full'>
+<text x='60' y='5' text-anchor='middle' font-family='display' font-size='5' fill='#ffd9a8' stroke='#000' stroke-width='0.8' paint-order='stroke'>ДЖАГГЕРНАУТ</text>
+<rect x='8' y='7' width='104' height='7' fill='#140b08' stroke='#5a4a32' stroke-width='0.8'/>
+<rect x='10' y='8.5' width='{{ state.pct | default 100 }}' height='4' fill='#c2321b'/>
+<rect x='10' y='8.5' width='100' height='1.2' fill='#ffffff' opacity='0.12'/></svg>`;
 const radImmune = (p) => (p.state?.raid?.kit?.acc ?? []).some((v) => R.acc?.items?.[v]?.radImmune) || !!R.blades?.[p.state?.mr?.blade]?.radImmune;
 export function tick(ctx) {
   const s = ctx.place.state, ps = ctx.place.players ?? [], now = ctx.now();
