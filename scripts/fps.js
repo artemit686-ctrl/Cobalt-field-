@@ -1998,7 +1998,9 @@ function strike(ctx, s, m, W, ray, dir, ign, sniper, now, first, pass = null) {
     if (first) if (s.mag === 0) startReload(ctx);
   }
   if (hit?.id && onRangeP(ctx)) { const pk = ctx.getObject(hit.id); if (pk?.tags?.includes("range-pick") && pk.state?.w && ORDER.includes(pk.state.w)) { // ОРУЖЕЙНОЕ ТАБЛО: a shot on an icon puts that gun in the hands
-    const w = pk.state.w; s.rangeOwned = [...new Set([...(s.rangeOwned ?? ["m4"]), w])]; s.weapon = w; s.mag = stats(s).mag; s.reserve = stats(s).reserve; s.reloading = false; s.ammo = { ...(s.ammo ?? {}), [w]: { mag: s.mag, reserve: s.reserve } };
+    const w = pk.state.w; s.rangeOwned = [...new Set([...(s.rangeOwned ?? ["m4"]), w])];
+    if (!s.ammo) fullAmmo(s); stashAmmo(s); { const W2 = stats({ ...s, weapon: w }); s.ammo = { ...s.ammo, [w]: { mag: W2.mag, reserve: W2.reserve } }; }
+    if (w !== s.weapon) { m.swapPend = { w, at: now + SWAP_MID }; m.swapAt = now; m.nextShotAt = now + SWAP_MS; reachAnim(ctx, now); s.reloading = false; m.adsOn = false; s.ads = false; }
     ctx.emit("flash", { target: pk.id, color: "#ffd27a", duration: 0.35 }, { audience: { player: ctx.self.id } }); ctx.emit("playSound", { clip: "cdn/moodboard-realistic-gritty/sfx-metal-panel-button-press-click.mp3", volume: 0.9 }, { audience: { player: ctx.self.id } });
     return; } }
   if (s.weapon === "rpg7" && first) { rpgBlast(ctx, end, W.dmg); return; } // РПГ: the rocket bursts where the line ends, hit or not
@@ -2434,7 +2436,7 @@ function updateCore(ctx, dt) {
     else if (!bk && now >= (m.backChk ?? 0)) { m.backChk = now + 1000; const o = ctx.getObject(ctx.self.id + "/backgun"); if (o && o.visible) o.visible = false; } } // creator 2026-12-01 «убери у меня за спиной ствол»: no slung rifle in the metro, whatever showed it again
   // the viewmodel, mine alone
   // a viewmodel from an older build (left hand baked into the gun) is replaced once
-  const VM = 11 + ({ sniper: 100, ak74: 200, pm: 300, glock: 400, mp5: 500, saiga: 600, pkm: 700, obrez: 800, ksvk: 900 }[s.weapon] ?? 0) + "|" + skin, RF = RIFLES[s.weapon] ?? RIFLES.m4;
+  const VM = "12|" + (s.weapon ?? "m4") + "|" + skin, RF = RIFLES[s.weapon] ?? RIFLES.m4;
   if (m.gunId && m.vm !== VM) { for (const id of [m.gunId, m.handId, m.magId, m.rArmId]) if (id && ctx.getObject(id)) ctx.destroy(id); m.gunId = m.handId = m.magId = m.rArmId = null; }
   if (s.weapon === "sniper" && !FP.sniper && (!m.gunId || !ctx.getObject(m.gunId) || !m.handId || !ctx.getObject(m.handId))) {
     for (const id of [m.gunId, m.handId, m.magId, m.rArmId]) if (id && ctx.getObject(id)) ctx.destroy(id);
