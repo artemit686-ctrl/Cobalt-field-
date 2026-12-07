@@ -94,31 +94,31 @@ for s, sx in (("Left", 1), ("Right", -1)):
 CUR[0] = "a7"
 for s, sx in (("Left", 1), ("Right", -1)):
     # legs: hip drive on the pelvis, thigh strut + piston, knee drive, shin strut + piston, ankle drive
-    xo = 0.405 * sx
-    cyl(s+"_ehip", (sx * 0.418, 0.02, 0.62), X, 0.075, 0.05, "c7k", HB, 16, 0.006)
-    cyl(s+"_ehipc", (sx * 0.446, 0.02, 0.62), X, 0.032, 0.012, "s7", HB, 12)
-    box(s+"_ethigh", (xo - 0.022, -0.005, 0.36), (xo + 0.022, 0.045, 0.60), "c7d", s+"UpLeg", 0.008, seg=1)
-    cyl(s+"_epist1", (xo, 0.085, 0.47), Z, 0.016, 0.2, "c7k", s+"UpLeg", 8)
-    cyl(s+"_epist1r", (xo, 0.085, 0.53), Z, 0.022, 0.07, "c7", s+"UpLeg", 8)
-    cyl(s+"_eknee", (sx * 0.42, 0.02, 0.335), X, 0.06, 0.05, "c7k", s+"Leg", 16, 0.006)
-    cyl(s+"_eknec", (sx * 0.448, 0.02, 0.335), X, 0.026, 0.012, "s7", s+"Leg", 12)
-    box(s+"_eshin", (xo - 0.022, -0.005, 0.10), (xo + 0.022, 0.045, 0.30), "c7d", s+"Leg", 0.008, seg=1)
-    cyl(s+"_epist2", (xo, 0.085, 0.20), Z, 0.016, 0.18, "c7k", s+"Leg", 8)
-    cyl(s+"_epist2r", (xo, 0.085, 0.15), Z, 0.022, 0.07, "c7", s+"Leg", 8)
-    cyl(s+"_eankle", (sx * 0.418, 0.02, 0.07), X, 0.04, 0.045, "c7k", s+"Foot", 12, 0.004)
-    box(s+"_estirrup", (xo - 0.02, -0.12, -0.01), (xo + 0.02, 0.06, 0.03), "c7d", s+"Foot", 0.006, seg=1)
+    xo = 0.425 * sx
+    cyl(s+"_ehip", (sx * 0.43, 0.02, 0.62), X, 0.1, 0.07, "c7k", HB, 16, 0.006)
+    cyl(s+"_ehipc", (sx * 0.468, 0.02, 0.62), X, 0.045, 0.012, "s7", HB, 12)
+    box(s+"_ethigh", (xo - 0.035, -0.03, 0.36), (xo + 0.035, 0.06, 0.60), "c7d", s+"UpLeg", 0.008, seg=1)
+    cyl(s+"_epist1", (xo, 0.10, 0.47), Z, 0.024, 0.2, "c7k", s+"UpLeg", 8)
+    cyl(s+"_epist1r", (xo, 0.10, 0.53), Z, 0.032, 0.07, "c7", s+"UpLeg", 8)
+    cyl(s+"_eknee", (sx * 0.435, 0.02, 0.335), X, 0.085, 0.07, "c7k", s+"Leg", 16, 0.006)
+    cyl(s+"_eknec", (sx * 0.472, 0.02, 0.335), X, 0.038, 0.012, "s7", s+"Leg", 12)
+    box(s+"_eshin", (xo - 0.035, -0.03, 0.10), (xo + 0.035, 0.06, 0.30), "c7d", s+"Leg", 0.008, seg=1)
+    cyl(s+"_epist2", (xo, 0.10, 0.20), Z, 0.024, 0.18, "c7k", s+"Leg", 8)
+    cyl(s+"_epist2r", (xo, 0.10, 0.15), Z, 0.032, 0.07, "c7", s+"Leg", 8)
+    cyl(s+"_eankle", (sx * 0.43, 0.02, 0.07), X, 0.06, 0.06, "c7k", s+"Foot", 12, 0.004)
+    box(s+"_estirrup", (xo - 0.03, -0.14, -0.01), (xo + 0.03, 0.07, 0.04), "c7d", s+"Foot", 0.006, seg=1)
     # arms: strut along the back of the upper arm, elbow drive, forearm strut, pistons on top
-    armcyl(s+"_eupper", sx, 0.675, TD + 0.065, SZ - 0.01, X, 0.024, 0.25, "c7d", s+"Arm", 8)
-    armcyl(s+"_eupp", sx, 0.66, TD + 0.03, SZ + 0.17, X, 0.014, 0.2, "c7k", s+"Arm", 8)
-    armcyl(s+"_eelbow", sx, X1 + 0.02, TD + 0.07, SZ - 0.01, Y, 0.05, 0.05, "c7k", s+"ForeArm", 16)
-    armcyl(s+"_eelbc", sx, X1 + 0.02, TD + 0.098, SZ - 0.01, Y, 0.022, 0.01, "s7", s+"ForeArm", 12)
-    armcyl(s+"_efore", sx, 0.905, TD + 0.065, SZ - 0.01, X, 0.022, 0.16, "c7d", s+"ForeArm", 8)
-    armcyl(s+"_ewrist", sx, X2 + 0.01, TD + 0.06, SZ - 0.01, Y, 0.032, 0.04, "c7k", s+"Hand", 12)
+    armcyl(s+"_eupper", sx, 0.675, 0.0, SZ + 0.20, X, 0.035, 0.30, "c7d", s+"Arm", 8)
+    armcyl(s+"_eupp", sx, 0.66, TD + 0.05, SZ + 0.12, X, 0.022, 0.24, "c7k", s+"Arm", 8)
+    armcyl(s+"_eelbow", sx, X1 + 0.02, 0.0, SZ + 0.20, Z, 0.07, 0.07, "c7k", s+"ForeArm", 16)
+    armcyl(s+"_eelbc", sx, X1 + 0.02, 0.0, SZ + 0.24, Z, 0.032, 0.012, "s7", s+"ForeArm", 12)
+    armcyl(s+"_efore", sx, 0.905, 0.0, SZ + 0.19, X, 0.03, 0.17, "c7d", s+"ForeArm", 8)
+    armcyl(s+"_ewrist", sx, X2 + 0.01, 0.0, SZ + 0.18, Z, 0.045, 0.05, "c7k", s+"Hand", 12)
     # shoulder link: a drive on the back of the shoulder tying the arm frame to the spine
-    cyl(s+"_eshould", (sx * (TW + 0.03), TD + 0.07, SZ + 0.02), Y, 0.06, 0.05, "c7k", "Spine", 16, 0.006)
-    cyl(s+"_eshc", (sx * (TW + 0.03), TD + 0.098, SZ + 0.02), Y, 0.026, 0.01, "s7", "Spine", 12)
+    cyl(s+"_eshould", (sx * (TW + 0.05), 0.0, SZ + 0.24), Z, 0.08, 0.07, "c7k", "Spine", 16, 0.006)
+    cyl(s+"_eshc", (sx * (TW + 0.05), 0.0, SZ + 0.28), Z, 0.036, 0.012, "s7", "Spine", 12)
 # waist ring the leg frame hangs from
-box("a7_ewaist", (-0.42, -0.06, 0.645), (0.42, 0.26, 0.69), "c7k", HB, 0.01, seg=1)
+box("a7_ewaist", (-0.44, -0.26, 0.64), (0.44, 0.27, 0.69), "c7k", HB, 0.01, seg=1)
 
 # ================= b7: ОГРОМНЫЙ РАМНЫЙ РЮКЗАК ур.7 — rigid on Spine (creator 2026-12-07 «смоделируй рюкзак 7 уровня огромным») =================
 # a towering expedition frame pack: rises well above the helmet, twice the body's depth behind, side pouches, top roll, bedroll, steel panel. Her pick of sizes.
