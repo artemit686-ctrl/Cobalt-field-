@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "basedOnSpecVersion": 2489,
-  "updatedAt": "2026-12-05T23:46:14.976Z",
-  "summary": "Cobalt Field is a multiplayer team shooter built around the shared Cobalt metro, combat maps and solo bot counterparts, mini-event arenas, a firing range, and party-instance CONFLICT ZONE raids. scripts/fps.js coordinates player combat, travel, interactions and creator pose editing; referee.js/bots.js run matches; royale.js owns raid accounts and flow, while ui.js and royale-ui.js present the game.",
+  "basedOnSpecVersion": 2501,
+  "updatedAt": "2026-12-07T18:54:13.514Z",
+  "summary": "Cobalt Field is a multiplayer team shooter built around the shared Cobalt metro, combat maps and their solo bot counterparts, mini-event arenas, a firing range, and party-instance CONFLICT ZONE raids. scripts/fps.js coordinates player combat, travel and interactions; referee.js/bots.js run matches; royale.js owns the raid account and extraction loop, while ui.js and royale-ui.js present the game. Raid gear now includes the distinct level-7 juggernaut set, rendered on the player, represented by 3D inventory icons and configured through the shared raid data.",
   "scriptPaths": [],
   "places": [
     "places/lobby/ (Кобальтовая) - shared, weapon-free metro; platforms, trains, boards, benches and booths span cells/*; duty room has a Godot-image monitor.",
@@ -16,43 +16,43 @@
   ],
   "roots": [
     "world.config.yaml - lobby default entry, player/camera templates, UI theme, actions/axes and touch controls; controls.active is scripts/controls.js; poseLift is a relative left touch pad.",
-    "templates/player.js#player - player script entry runs locomotion, input, fps combat and footsteps; defines R6 body and hidden CZ wearable children for armor levels 4–6.",
+    "templates/player.js#player - player script entry runs locomotion, input, fps combat and footsteps; defines R6 body plus hidden CZ wearable children for armor levels 4–7.",
     "templates/camera.js#camera - scripts/camera.js entry; frames right-shoulder gameplay view and orbits the stationary fighter in pose mode, with vertical orbit and lift.",
     "places/<map>/config.yaml + cells/* - terrain, materials, spawn, atmosphere and placed scenes; place sims connect match/raid logic; range-solo sim generates its target course.",
     "scripts/fps.js - player event/update entry for combat, weapons, travel, progression, interactions, admin actions and creator pose mode; applies and clears pose overlays.",
     "scripts/ui.js + scripts/lib/royale-ui.js + ui/nametag.js - HUD, metro/raid/admin/medal presentation, creator pose panel, language selection, responsive layout and overhead tags.",
-    "scripts/gen/heli.js, pet.js, chaes.js, airdrop.js, blade.js and scorpion.js - procedural extraction, raid, blade and boss geometry; scripts/flicker.js drives lobby lamps.",
-    "scripts/lib/body.js - runtime avatar selector; art/roblox-cz/lvl4.py, lvl5.py and lvl6.py build raid gear fitted to the selected R6 body."
+    "scripts/lib/body.js - runtime avatar selector; art/roblox-cz/lvl4.py through lvl7.py build raid gear fitted to the selected R6 body.",
+    "scripts/gen/heli.js, pet.js, chaes.js, airdrop.js, blade.js and scorpion.js - procedural extraction, raid, blade and boss geometry; scripts/flicker.js drives lobby lamps."
   ],
   "shared": [
     "scripts/lib/data/maps.yml, modes.yml, mini.yml, shop.yml and combat.yml - map/mode selection, mini-event definitions, standard shop/economy and weapon/bot tuning; royale.yml, airdrops.yml and zones/*.yml hold raid data.",
     "scripts/lib/data/baked-poses.js - BAKED_POSES contains creator-authored weapon/stance bone and gun offsets, including crawl, prone-reload and rifle-rest poses, consumed by scripts/fps.js during normal combat stance.",
-    "scripts/lib/data/pose-clips.js - POSE_CLIPS is the creator pose editor's combat-only clip catalog; scripts/fps.js and scripts/ui.js consume it, with emotional clips removed from the editor list.",
-    "scripts/lib/data/skins.js - GEAR_SKINS maps each level-4/5/6 wearable and raid bag to base/Cobra/Steel models; fps.js applies worn kit variant.",
-    "scripts/lib/data/icons3d.js - ICON3D maps raid gun/gear slots to rendered model-image URLs; reused by scripts/lib/royale-ui.js alongside its legacy gear icon fallback.",
+    "scripts/lib/data/pose-clips.js - POSE_CLIPS is the creator pose editor's combat-only clip catalog; scripts/fps.js and scripts/ui.js consume it.",
+    "scripts/lib/data/skins.js - GEAR_SKINS maps level-4/5/6 wearables and raid bags to base/Cobra/Steel models; fps.js applies worn kit variant (level 7 uses its own fixed models).",
+    "scripts/lib/data/icons3d.js - ICON3D maps raid gun and gear slots to rendered model-image URLs; scripts/lib/royale-ui.js uses it before its legacy gear icon fallback, now including level 7 armor, helmet and bag.",
     "scripts/lib/weekend.js - weekend/countdown and luck helpers reused by royale.js, royale-ui.js and ui.js.",
     "scripts/lib/data/cz-icons.yml + preload.yml + preload-places.yml - item/accessory/supply/pet art lookup and lobby/destination asset warming used by royale-ui.js, ui.js and fps.js.",
-    "scripts/lib/match.js + scripts/db.js and scripts/lib/i18n.js + scripts/lib/i18n/<lang>.js - shared match/spawn-seat and persistence helpers; language names, lookup and lazy-loaded dictionaries; scripts/soft-tex.js is reused on placed surfaces across lobby, hub, village and event/raid scenes."
+    "scripts/lib/match.js + scripts/db.js and scripts/lib/i18n.js + scripts/lib/i18n/<lang>.js - shared match/spawn-seat and persistence helpers; language names, lookup and lazy-loaded dictionaries; scripts/soft-tex.js is reused on placed surfaces."
   ],
   "notableExports": [
     "scripts/fps.js - exports ears, kissDone, npcReply, onSpawn, onInput, update, ANN, onAnnSent, onAnnHist, annRetry.",
     "scripts/bots.js - exports decided, update; scripts/player.js - exports onInput, update; scripts/referee.js - exports cadence, tick; places/range-solo/sim.js - exports cadence, tick.",
     "scripts/ui.js - exports padDown, padUp, padGrab, padMove, padDrop, padSet, winGrab, winMove, winDrop, spinDown, spinMove, spinUp.",
     "scripts/gate.js - exports onTriggerEnter, onCross; scripts/preview-idle.js - exports onSpawn (no active lobby display placement).",
-    "scripts/lib/royale.js - exports ZONES, zoneOk, zoneOf, TIER, tierOf, kitWorth, ROYALE, RAID_PLACE, HUB_PLACE, isHub, isRaid, gearName, priceOf, mrState, mrInput, adminGive, ADMIN_LOOT.",
+    "scripts/lib/royale.js - exports ZONES, zoneOk, TIER, tierOf, kitWorth, zoneOf, ROYALE, RAID_PLACE, HUB_PLACE, isHub, isRaid, gearName.",
     "scripts/lib/royale-ui.js - exports ART, mrSplash, mrBooth, mrMenu, mrScreenFx, mrRaidHud, mrHub, mrFindBanner, mrLegendBanner, kitValue; scripts/lib/data/icons3d.js - exports ICON3D.",
     "scripts/lib/medals.js - exports CAP, RARITY, CATS, MEDALS, MEDAL, medalBonus, perkText, medalImg; scripts/lib/i18n.js - exports LANGS, LANG_NAME, trText, trHtml, warm.",
-    "scripts/soft-tex.js - exports material; scripts/lib/data/skins.js - exports GEAR_SKINS, SKIN_NAMES; scripts/lib/data/baked-poses.js - exports BAKED_POSES; scripts/lib/data/pose-clips.js - exports POSE_CLIPS; scripts/lib/hold.js - exports weapon-grip and stance constants."
+    "scripts/soft-tex.js - exports material; scripts/lib/data/skins.js - exports GEAR_SKINS, SKIN_NAMES; scripts/lib/data/baked-poses.js - exports BAKED_POSES; scripts/lib/data/pose-clips.js - exports POSE_CLIPS; scripts/lib/hold.js - exports weapon grip helpers."
   ],
   "ownership": [
     "scripts/fps.js - player combat/weapons/ammo, movement/actions, travel/progression, downed/revive, radiation, language selection, player-scoped admin status/powers and mini-event acceptance/effects/routing; creator pose controls and pose overlays.",
     "scripts/lib/royale.js - player.state.mr account, stash, variant-item inventory, worn raid kit, gun skins, tickets/blades/contracts and extraction; zone tier selection and raid loadout snapshot.",
+    "scripts/lib/data/royale.yml - CONFLICT ZONE economy and item definitions, gear levels 1–7 armor/helmet/bag stats, prices, capacities and accessory slots; level 7 has fixed visual models, not Cobra/Steel variants.",
     "scripts/lib/medals.js - generated medal catalog, rarity/categories, icon metadata and perk interpretation; fps.js/ui.js drive collection and worn state.",
     "scripts/db.js + scripts/fps.js - persistent bans/admins, admin_log, kills, temporary bans/admin notes and visits; fps.js logs one visit per session and restricts visit query to creator.",
     "scripts/lib/blowout.js - place.state.blow schedule/phase and lightning hit positions; royale.js rolls contents of spawned post-blowout anomaly loot.",
     "scripts/lib/body.js - canonical avatar selection: bots use blocky R6 SPETSNAZ; playerBody selects CZ in raid/hub, creator HEAVY for creator/adminHeavy override, otherwise SPETSNAZ.",
-    "scripts/referee.js - place.state match/round phase, teams, bot seats, bomb, feed and match flow; mini tickets/hill score and one-round closure. scripts/bots.js owns bot tactical memory and nearby raid pursuit.",
-    "scripts/lib/armor.js - hit damage reduction and player armor/helmet durability; worn kit skin stats contribute soak/wear. places/range-solo/sim.js owns target course spawning/reset timing."
+    "scripts/referee.js - place.state match/round phase, teams, bot seats, bomb, feed and match flow; mini tickets/hill score and one-round closure. scripts/bots.js owns bot tactical memory and nearby raid pursuit; range sim owns target course spawning/reset timing."
   ],
   "flows": [
     "world.config.yaml defaultPlace lobby + templates/player.js → fps.js onSpawn/update: metro arrival and player routing; first update reads player.state.travelAt to avoid misrouting a recent game-routed crossing.",
@@ -63,10 +63,10 @@
     "royale-hub UI actions → fps.js onInput → royale.js: market, loadout, squad, zone, tier, contract, gold event and blade actions update player.state.mr/UI state; royale-ui.js kitValue presents selected inventory valuation.",
     "Hub zone/tier selection → royale.js tierOf/kitWorth → raid launch: advanced requires 400,000 kit value (admins bypass); ЧАЭС always uses advanced, and raid snapshot stores tier for loot generation.",
     "mr.vinv shelf + royale-ui.js НАДЕТЬ action vWear → royale.js mrInput: variant armor/helmet/bag moves between shelf and mr.kit.skin; kit and carried variants are lost on raid death, while extracted kit returns per raid flow.",
-    "Raid kit.skin → fps.js update and scripts/lib/armor.js: chosen Cobra/Steel model, weight and armor soak stats come from worn item; level 4–6 wearable children use templates/player.js and data/skins.js.",
+    "Raid kit.skin → fps.js update and scripts/lib/armor.js: worn level selects armor/helmet/bag model and armor stats; levels 4–7 wearable children live in templates/player.js, levels 4–6 variants in data/skins.js, level 7 is fixed-look.",
     "scripts/lib/hold.js grip helpers → fps.js stance/weapon update: long guns attach at RightHand with calibrated grip rotation; fps.js adds arm/reach handling for the pack stance.",
     "Creator admin panel → fps.js onInput admin.pose → player.state pose controls; fps.js updateCore/poseOverlay selects model/animation and layers per-clip bone/gun tweaks and translations; leaving pose mode removes those tweaks and resets clip state.",
-    "In pose mode, world.config.yaml poseLift axis and relative left touch pad → fps.js onInput clamps player.state.poseLift (with session fps lift); scripts/camera.js eases camera aim height and orbits over/under the still fighter."
+    "Raid container loot → scripts/lib/royale.js loot roll using royale.yml: level-7 gear can roll only from airdrop/core, as an uncommon promotion of a level-6 roll; royale-ui.js uses ICON3D and tier color for shop, stash and raid display, while scripts/ui.js admin gear picker offers levels 1–7."
   ],
   "behaviorFamilies": [
     "scripts/lib/anims.js + scripts/humanoid-locomotion.js - authored straight-limb idle, directional walk/run, sprint, crouch-walk, turn-step and prone/crawl clips; locomotion selects by speed, direction, pose, turn and model hip offset.",
@@ -74,9 +74,9 @@
     "scripts/humanoid-locomotion.js + scripts/fps.js - shared fighter gait/facing and crouch/prone poses; locomotion returns for tpose/hold outside lobby/hub except holstered hold allows gait; downed forces prone crawl.",
     "scripts/camera.js + scripts/fps.js - player.state.tpv selects right-shoulder framing outside royale-hub across lobby and arenas, and in raids once s.raid.at; hub fixed, scoped ADS/death suppress tpv; pose mode permits vertical orbit and lift.",
     "scripts/fps.js + scripts/bots.js + scripts/lib/data/player.yml - straightened Basic Shooter Pack/SP2/Pack3 clips supply player and bot fighter stances; rifle rest remains a royale-hub stance.",
-    "scripts/fps.js + scripts/lib/hold.js + scripts/lib/data/baked-poses.js - weapon grip geometry attaches long guns at RightHand; BAKED_POSES overlays weapon/stance bone and gun offsets, including crawlFwd/crawlBack/proneReload and rifle rest shared by M4, AK-74 and VAL.",
-    "scripts/fps.js + scripts/lib/data/pose-clips.js + scripts/ui.js - creator pose mode offers combat clips only (emotional clips removed), suppresses normal player HUD/input, and layers per-clip bone/gun tweaks and per-bone translation; camera moves around the fighter.",
-    "scripts/fps.js + templates/player.js + scripts/lib/data/skins.js - R6 raid armor/helmet/bag children toggle by level and kit; worn base/Cobra/Steel selects models and contributes variant-specific combat/weight stats; icons3d supplies UI models."
+    "scripts/fps.js + scripts/lib/hold.js + scripts/lib/data/baked-poses.js - weapon grip geometry attaches long guns at RightHand; BAKED_POSES overlays weapon/stance bone and gun offsets, including crawlFwd/crawlBack/proneReload and rifle-rest poses.",
+    "scripts/fps.js + scripts/lib/data/pose-clips.js + scripts/ui.js - creator pose mode offers combat clips, suppresses normal player HUD/input, and layers per-clip bone/gun tweaks and translations; camera orbits the still fighter.",
+    "scripts/fps.js + templates/player.js + scripts/lib/data/skins.js + icons3d.js - R6 raid wearables toggle by kit level; levels 4–6 select base/Cobra/Steel models and stats, while level 7 uses its own silver juggernaut set and 3D shop icons."
   ],
   "probableOrphans": [
     "scripts/twin-demo.js - no template, place config, sim or placed entity reference found; demo callbacks are not connected in the tree.",
@@ -85,11 +85,11 @@
   ],
   "migrationNotes": [
     "scripts/lib/body.js is the canonical body selector: SPETSNAZ is the R6 blocky model, HEAVY is blocky stormtrooper and CZ is blocky raid fighter; playerBody chooses CZ in raid/hub. Wearable attachments must remain fitted/skinned to this rig.",
-    "art/roblox-cz/lvl4.py, lvl5.py and lvl6.py generate fitted raid wearables with base/Cobra/Steel variants; scripts/lib/data/skins.js URLs and templates/player.js child IDs must stay aligned. Level 6 is full-coverage heavy assault.",
+    "art/roblox-cz/lvl4.py, lvl5.py and lvl6.py generate level-4/5/6 gear; art/roblox-cz/lvl7.py generates the distinct level-7 juggernaut from the level-6 build base. Keep generated model URLs, a7h/a7v/a7b child IDs in templates/player.js and fps.js visibility synchronized; level 7 has no Cobra/Steel swap.",
     "Straight-limb clip URLs are shared across fps.js, bots.js, locomotion, console-bot, emotes.yml, player.yml and preload-places.yml; keep them aligned and warmed. Runtime anims.js separately adjusts procedural prone/crawl and gait leg channels.",
     "Long-gun grip calibration is shared through scripts/lib/hold.js; fps.js bakedOverlay runs after poseOverlay and updateCore, reading holdPosed/spBase/gripKey from session.fps. Baked poses apply to drawn alive holds, including crouch/crawl.",
-    "scripts/lib/data/baked-poses.js values use pose-mode units: bone angles in degrees and translations in centimeters (x right, y up, z forward); fps.js divides translations by 100 and negates z. Gun offsets are rotated in longInHand's local coordinates. The added rest pose is mapped from M4 to AK-74 and VAL.",
-    "world.config.yaml defines poseLift as a relative left touch pad; fps.js clamps its player.state value to -1.2..1.6 m and scripts/camera.js eases toward that lift. Pose orbit pitch spans -1.5..1.45 rad; camera height still clamps to at least the standing target."
+    "scripts/lib/data/baked-poses.js values use pose-mode units: bone angles in degrees and translations in centimeters (x right, y up, z forward); fps.js divides translations by 100 and negates z. Gun offsets are rotated in longInHand's local frame.",
+    "world.config.yaml defines poseLift as a relative left touch pad; fps.js clamps its player.state value to -1.2..1.6 m and scripts/camera.js eases toward that lift. Pose orbit pitch spans -1.5..1.45 rad; camera height remains clamped."
   ],
-  "basedOnManifest": "49ad5ab8577c4482fcba4512a0aad145ae73953b3125e1c194bce9c2a9d57749"
+  "basedOnManifest": "41d7d7af1fadd5934fc9bf5fb48159756e9ed6b5f11d8d4d594bc14ebb8f04e5"
 }
