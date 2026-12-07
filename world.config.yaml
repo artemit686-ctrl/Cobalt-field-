@@ -255,18 +255,22 @@ buyables:
     name: "Рюкзак +1 000 мест"
     onPurchase: scripts/buyables/bag.js
     priceSpoins: 49
+    imageUrl: /cdn/value.7c9746b37dca9a05df41e8fc738ad095186f805f947f2475bf4ee4aa1b40ae98.png
   bag-10k:
     description: "Навсегда +10 000 мест в рюкзаке в КОНФЛИКТ ЗОНЕ"
     name: "Рюкзак +10 000 мест"
     onPurchase: scripts/buyables/bag.js
     priceSpoins: 349
+    imageUrl: /cdn/value.7c9746b37dca9a05df41e8fc738ad095186f805f947f2475bf4ee4aa1b40ae98.png
   bag-20k:
     description: "Навсегда +20 000 мест в рюкзаке в КОНФЛИКТ ЗОНЕ"
     name: "Рюкзак +20 000 мест"
     onPurchase: scripts/buyables/bag.js
     priceSpoins: 599
+    imageUrl: /cdn/value.7c9746b37dca9a05df41e8fc738ad095186f805f947f2475bf4ee4aa1b40ae98.png
   bag-5k:
     description: "Навсегда +5 000 мест в рюкзаке в КОНФЛИКТ ЗОНЕ"
     name: "Рюкзак +5 000 мест"
     onPurchase: scripts/buyables/bag.js
     priceSpoins: 199
+    imageUrl: /cdn/value.7c9746b37dca9a05df41e8fc738ad095186f805f947f2475bf4ee4aa1b40ae98.png
