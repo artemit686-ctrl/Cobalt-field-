@@ -1,0 +1,11 @@
+# spawn-scene v2 yaml x3z-2
+nusa-f-m-se:
+  feetPosition: {x: 320, y: {terrain: 0}, z: -260}
+  id: nusa-f-m-se
+  scatter: {bounds: {innerRadius: 70, outerRadius: 150, shape: ring}, count: 60, seed: 611, templates: [{castShadow: true, material: {alphaTest: 0.5, pbr: true}, physics: static, primitive: {kind: scripted, params: {h: 21, kind: fir}, script: scripts/gen/nusa-tree.js, seed: 43}, visibleRange: {max: 420}, weight: 5}, {castShadow: true, material: {alphaTest: 0.5, pbr: true}, physics: static, primitive: {kind: scripted, params: {h: 18, kind: fir}, script: scripts/gen/nusa-tree.js, seed: 44}, visibleRange: {max: 420}, weight: 5}, {castShadow: true, material: {alphaTest: 0.5, pbr: true}, physics: static, primitive: {kind: scripted, params: {h: 17, kind: pine}, script: scripts/gen/nusa-tree.js, seed: 45}, visibleRange: {max: 420}, weight: 2}, {castShadow: true, material: {alphaTest: 0.5, pbr: true}, physics: static, primitive: {kind: scripted, params: {h: 15, kind: pine}, script: scripts/gen/nusa-tree.js, seed: 46}, visibleRange: {max: 420}, weight: 2}], variation: {scale: [0.8, 1.2], yaw: [0, 360]}}
+  tags: [nusa-land]
+nusa-rocks-1:
+  feetPosition: {x: 320, y: {terrain: 0}, z: -260}
+  id: nusa-rocks-1
+  scatter: {bounds: {innerRadius: 25, outerRadius: 120, shape: ring}, count: 40, seed: 71, templates: [{castShadow: true, material: {pbr: true}, physics: static, primitive: {kind: scripted, params: {kind: rock, s: 1.2, v: 1}, script: scripts/gen/nusa-bld.js, seed: 0}, visibleRange: {max: 260}, weight: 3}, {castShadow: true, material: {pbr: true}, physics: static, primitive: {kind: scripted, params: {kind: rock, s: 2.2, v: 4}, script: scripts/gen/nusa-bld.js, seed: 1}, visibleRange: {max: 260}, weight: 2}, {castShadow: true, material: {pbr: true}, physics: static, primitive: {kind: scripted, params: {kind: rock, s: 3.5, v: 7}, script: scripts/gen/nusa-bld.js, seed: 2}, visibleRange: {max: 260}, weight: 1}], variation: {scale: [0.7, 1.4], yaw: [0, 360]}}
+  tags: [nusa-land]

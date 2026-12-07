@@ -1,0 +1,6 @@
+# spawn-scene v2 yaml x0z2
+nusa-blight-3:
+  feetPosition: {x: -40, y: {terrain: 0}, z: 220}
+  id: nusa-blight-3
+  scatter: {bounds: {innerRadius: 24, outerRadius: 50, shape: ring}, count: 12, seed: 53, templates: [{castShadow: true, material: {alphaTest: 0.5, pbr: true}, physics: static, primitive: {kind: scripted, params: {h: 9, kind: dead}, script: scripts/gen/nusa-tree.js, seed: 93}, visibleRange: {max: 420}, weight: 1}, {castShadow: true, material: {alphaTest: 0.5, pbr: true}, physics: static, primitive: {kind: scripted, params: {h: 9, kind: dead}, script: scripts/gen/nusa-tree.js, seed: 98}, visibleRange: {max: 420}, weight: 1}], variation: {scale: [0.8, 1.2], yaw: [0, 360]}}
+  tags: [nusa-land]

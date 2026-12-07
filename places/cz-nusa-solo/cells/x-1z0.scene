@@ -1,4 +1,9 @@
 # spawn-scene v2 yaml x-1z0
+nusa-blight-1:
+  feetPosition: {x: -170, y: {terrain: 0}, z: 30}
+  id: nusa-blight-1
+  scatter: {bounds: {innerRadius: 24, outerRadius: 50, shape: ring}, count: 12, seed: 51, templates: [{castShadow: true, material: {alphaTest: 0.5, pbr: true}, physics: static, primitive: {kind: scripted, params: {h: 10, kind: dead}, script: scripts/gen/nusa-tree.js, seed: 91}, visibleRange: {max: 420}, weight: 1}, {castShadow: true, material: {alphaTest: 0.5, pbr: true}, physics: static, primitive: {kind: scripted, params: {h: 10, kind: dead}, script: scripts/gen/nusa-tree.js, seed: 96}, visibleRange: {max: 420}, weight: 1}], variation: {scale: [0.8, 1.2], yaw: [0, 360]}}
+  tags: [nusa-land]
 nusa-cl-1:
   audio: {clip: cdn/moodboard-realistic-gritty/sfx-crystal-resonance-hum-low-eerie-loop.mp3, gain: 0.18, loop: true, maxDistance: 45, spatial: true}
   feetPosition: {x: -167, y: {terrain: 5}, z: 33}
@@ -141,3 +146,8 @@ nusa-drill-1:
   rotation: {yaw: 92}
   state: {crater: 1}
   tags: [nusa-drill]
+nusa-f-birch:
+  feetPosition: {x: -80, y: {terrain: 0}, z: -50}
+  id: nusa-f-birch
+  scatter: {bounds: {radius: 45, shape: circle}, count: 35, seed: 507, templates: [{castShadow: true, material: {alphaTest: 0.5, pbr: true}, physics: static, primitive: {kind: scripted, params: {h: 14, kind: birch}, script: scripts/gen/nusa-tree.js, seed: 35}, visibleRange: {max: 420}, weight: 4}, {castShadow: true, material: {alphaTest: 0.5, pbr: true}, physics: static, primitive: {kind: scripted, params: {h: 13, kind: birch}, script: scripts/gen/nusa-tree.js, seed: 36}, visibleRange: {max: 420}, weight: 4}, {castShadow: true, material: {alphaTest: 0.5, pbr: true}, physics: static, primitive: {kind: scripted, params: {h: 17, kind: pine}, script: scripts/gen/nusa-tree.js, seed: 37}, visibleRange: {max: 420}, weight: 1}, {castShadow: true, material: {alphaTest: 0.5, pbr: true}, physics: static, primitive: {kind: scripted, params: {h: 15, kind: pine}, script: scripts/gen/nusa-tree.js, seed: 38}, visibleRange: {max: 420}, weight: 1}], variation: {scale: [0.8, 1.2], yaw: [0, 360]}}
+  tags: [nusa-land]
