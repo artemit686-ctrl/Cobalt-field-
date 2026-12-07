@@ -1,4 +1,38 @@
 # spawn-scene v2 yaml x1z-1
+nusa-geo-cc0:
+  overrides:
+    feetPosition: {x: 185, y: 0, z: -93}
+    rotation: {yaw: 20}
+    state.crystal: true
+    state.kind: crate
+    tags: [mr-loot, nusa-land]
+    visibleRange: {max: 90}
+  template: templates/mr-loot.js#crate
+nusa-geo-cc1:
+  overrides:
+    feetPosition: {x: 187, y: 0, z: -94.5}
+    rotation: {yaw: 70}
+    state.crystal: true
+    state.kind: crate
+    tags: [mr-loot, nusa-land]
+    visibleRange: {max: 90}
+  template: templates/mr-loot.js#crate
+nusa-geo-ccg0:
+  feetPosition: {x: 185, y: 0.72, z: -93}
+  id: nusa-geo-ccg0
+  material: {color: oklch(0.7 0.25 305), emissive: oklch(0.7 0.25 305), emissiveIntensity: 1.6, roughness: 0.2}
+  primitive: {kind: octahedron, radius: 0.22}
+  scale: {x: 0.7, y: 1.6, z: 0.7}
+  tags: [nusa-land]
+  visibleRange: {max: 70}
+nusa-geo-ccg1:
+  feetPosition: {x: 187, y: 0.72, z: -94.5}
+  id: nusa-geo-ccg1
+  material: {color: oklch(0.7 0.25 305), emissive: oklch(0.7 0.25 305), emissiveIntensity: 1.6, roughness: 0.2}
+  primitive: {kind: octahedron, radius: 0.22}
+  scale: {x: 0.7, y: 1.6, z: 0.7}
+  tags: [nusa-land]
+  visibleRange: {max: 70}
 nusa-geo-lw0:
   overrides:
     feetPosition: {x: 174.2297473139472, y: 0.5, z: -84.03721812861838}

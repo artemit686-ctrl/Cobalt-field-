@@ -22,7 +22,7 @@ nusa-les-l6:
   template: templates/mr-loot.js#weaponbox
 nusa-les-l7:
   overrides:
-    feetPosition: {x: -187, y: 0, z: -147}
+    feetPosition: {x: -181, y: 0, z: -158}
     rotation: {yaw: 320}
     tags: [mr-loot, nusa-land]
     visibleRange: {max: 90}
@@ -46,7 +46,7 @@ nusa-les-office:
   visibleRange: {max: 230}
 nusa-les-sign:
   castShadow: true
-  feetPosition: {x: -180, y: 0, z: -133}
+  feetPosition: {x: -176, y: 0, z: -138}
   id: nusa-les-sign
   material: {pbr: true}
   physics: static
@@ -56,7 +56,7 @@ nusa-les-sign:
   tags: [nusa-land, building]
   visibleRange: {max: 120}
 nusa-les-sign-t:
-  feetPosition: {x: -180, y: 2.1, z: -133}
+  feetPosition: {x: -176, y: 2.1, z: -138}
   id: nusa-les-sign-t
   rotation: {yaw: 220}
   tags: [nusa-land]
@@ -64,7 +64,7 @@ nusa-les-sign-t:
   visibleRange: {max: 90}
 nusa-les-truck:
   castShadow: true
-  feetPosition: {x: -190, y: 0, z: -142}
+  feetPosition: {x: -184, y: 0, z: -154}
   id: nusa-les-truck
   material: {pbr: true}
   physics: static
