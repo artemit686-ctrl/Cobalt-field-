@@ -246,6 +246,11 @@ function roll(ctx, kind) { // a container's contents, rolled once
     return out0; }
   const T = /-solo$/.test(RAID_PLACE) || String(ctx.place.mintedFrom ?? ctx.place.id ?? "").endsWith("-solo") ? R.containersSolo ?? R.containers : R.containers; // solo raid: poor pickings
   const C = T[kind] ?? T.crate, out = [];
+  if (C.crystals) { // НУСА (creator 2026-12-07): the drill spills crystals, rare to mythic
+    const K = { rare: "c_rare", epic: "c_epic", legendary: "c_legend", mythic: "c_myth" }, Lc = luck(), [lo, hi] = C.count ?? [3, 5], n = lo + Math.floor(ctx.random() * (hi - lo + 1));
+    for (let i = 0; i < n; i++) { let r = ctx.random(), pick = "rare"; const ent = Object.entries(C.crystals).reverse(); // rarest first, luck lifts them
+      for (const [rk, w] of ent) { const ww = rk === "rare" ? w : w * Lc; if (r < ww) { pick = rk; break; } r -= ww; } out.push({ k: K[pick] }); }
+    return out; }
   const AB = ctx.world.state?.adminBoost, L = luck() * (AB?.loot && Date.now() < (AB.until ?? 0) ? 2 : 1); // ВЫХОДНЫЕ УДАЧИ: ×2 on every rare roll below; АДМИН: двойной лут
   const TT = TIER[ctx.self.state?.raid?.tier === "adv" ? "adv" : "basic"]; // РЕЖИМ: базовый беднее, продвинутый богаче
   const byTier = [1, 2, 3, 4].map((t) => Object.keys(R.items).filter((k) => R.items[k].tier === t && (!C.meds || t > 1 || k === "meds" || k === "canned")));
@@ -259,6 +264,8 @@ function roll(ctx, kind) { // a container's contents, rolled once
   if (kind === "scorpion") { if (ctx.random() < (R.scorpion?.tailChance ?? 0) * L) out.push({ k: "t_tail" }); if (ctx.self.state?.forceTicket || ctx.random() < (R.scorpion?.ticketChance ?? 0) * L) { out.push({ k: "gticket" }); if (ctx.self.state?.forceTicket) ctx.self.state.forceTicket = false; } } // the boss's own: its tail, the golden ticket
   if (ctx.random() < (R.trophyChance?.[kind] ?? 0) * LT) { const ts = Object.keys(R.items).filter((k) => R.items[k].trophy && !R.items[k].odds && !R.items[k].boss && !R.items[k].art), rare = Object.keys(R.items).find((k) => R.items[k].odds && !R.items[k].boss && !R.items[k].art && ctx.random() < R.items[k].odds * L); out.push({ k: rare ?? ts[Math.floor(ctx.random() * ts.length)] }); } // РЕДКИЙ ТРОФЕЙ (creator 2026-12-01): sold, it goes into the cabinet
   if (ctx.random() < (C.gear ?? 0)) { const g = ["armor", "helmet", "bag"][Math.floor(ctx.random() * 3)], lvl0 = 1 + Math.floor(Math.pow(ctx.random(), 1.8) * (kind === "weaponbox" || kind === "core" || kind === "airdrop" ? 6 : 4)), lvl1 = lvl0 > 3 && ctx.random() > TT.gearKeep ? 3 : lvl0, lvl = lvl1 === 6 && (kind === "airdrop" || kind === "core") && ctx.random() < 0.12 * TT.gearKeep ? 7 : lvl1; out.push({ g, lvl }); } // ур.7: only from an airdrop or a core, ~1 in 8 of the ур.6 rolls there (her pick)
+  if (kind === "nusaboss") { out.push({ k: "k_plate" }); if (ctx.random() < 0.5) out.push({ k: "k_plate" }); } // НУСА: компоненты с босса
+  if (C.best) { out.push({ k: "k_core" }, { k: "k_plate" }, { k: "k_plate" }, { k: "c_legend" }); for (const g of ["armor", "helmet", "bag"]) out.push({ g, lvl: ctx.random() < 0.5 ? 7 : 6 }); } // ДЖАГГЕРНАУТ: самое лучшее снаряжение
   if (ctx.random() < (C.gun ?? 0)) { const ws = Object.keys(R.guns); out.push({ g: "gun", w: ws[Math.floor(Math.pow(ctx.random(), 1.4) * ws.length)] }); }
   return out;
 }
