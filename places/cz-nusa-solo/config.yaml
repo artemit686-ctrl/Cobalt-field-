@@ -5,7 +5,7 @@ mode: 3d
 gravity: { x: 0, y: -24, z: 0 }
 defaultSpawnPoint: { x: -430, y: { terrain: 0.3 }, z: -430 }
 defaultSpawnRotation: { yaw: -135 }
-worldBounds: { bottom: -40 }
+worldBounds: { bottom: -400 }
 terrain:
   kind: heightmap
   generator: scripts/terrain-nusa.js
