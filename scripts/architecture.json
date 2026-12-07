@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "basedOnSpecVersion": 2558,
-  "updatedAt": "2026-12-07T20:03:52.259Z",
-  "summary": "Cobalt Field is a multiplayer team shooter built around the shared Cobalt metro, combat maps and solo bot counterparts, mini-event arenas, a firing range, and party-instance CONFLICT ZONE raids. scripts/fps.js coordinates player combat, travel and presentation; referee.js/bots.js run matches, while royale.js owns raid accounts and extraction. Nusa combines shared raid systems and deterministic terrain with an increasingly built-out island of roads, forests, settlements, crystal craters and interactive drills.",
+  "basedOnSpecVersion": 2621,
+  "updatedAt": "2026-12-07T20:48:00.812Z",
+  "summary": "Cobalt Field is a multiplayer team shooter built around the shared Cobalt metro, combat maps and solo bot counterparts, mini-event arenas, a firing range, and party-instance CONFLICT ZONE raids. scripts/fps.js coordinates player combat, travel and presentation; referee.js/bots.js run matches, while royale.js owns raid accounts and extraction. Nusa is a surface raid island with a substantial underground mine, cavern, radiation, wildlife, and roaming bosses layered onto shared raid systems.",
   "scriptPaths": [],
   "places": [
     "places/lobby/ (Кобальтовая) - shared, weapon-free metro; platforms, trains, boards, benches and booths span cells/*.",
@@ -11,8 +11,8 @@
     "places/ev-roulette/, places/ev-pistol/, places/ev-onehp/, places/ev-grenade/, places/ev-koth/ - mini-event arenas; match sims use scripts/lib/data/mini.yml.",
     "places/royale-hub/ (CONFLICT ZONE) - ephemeral party bunker/menu; workshop, plinth, quarters and trophy showcase span cells/*.",
     "places/royale-solo/, places/cz-sever-solo/, places/cz-chaes-solo/, places/cz-gavan-solo/, places/cz-nerpa-solo/ - CONFLICT ZONE raid/hideout places; scripts/lib/data/zones/*.yml holds zone rules and coordinates.",
-    "places/cz-nusa-solo/ (НУСА) - party-instance ephemeral raid on deterministic heightmap; roads, forest scatters, logging/geology/farm settlements and towers span cells/*, with crystal craters and interactive drills among the placed scenes.",
-    "places/range-solo/ - firing range and generated target course; white pose studio in cells/x3z3.scene at (400, 1.2, 400); places/<map>/cells/* holds each place's terrain and placed scenes."
+    "places/cz-nusa-solo/ (НУСА) - ephemeral party raid, 48 cells; surface roads, clearings, craters and settlements plus a mine shaft/station and a -200 m cavern with island, bridges, central building and huts span cells/*; config terrain marks shape roads and scatter clearing.",
+    "places/range-solo/ - firing range and generated target course; white pose studio at (400, 1.2, 400); places/<map>/cells/* holds each place's terrain and placed scenes."
   ],
   "roots": [
     "world.config.yaml - lobby default entry, player/camera templates, UI theme, actions/axes and touch controls; controls.active is scripts/controls.js.",
@@ -22,7 +22,7 @@
     "places/cz-nusa-solo/sim.js - Nusa place sim entry combines referee cadence/tick, blowout and Nusa fauna/boss/dungeon tick modules.",
     "scripts/fps.js - player event/update entry for combat, weapons, travel, progression, interactions, admin actions and creator pose mode; applies animation and armor visuals.",
     "scripts/look-ultra.js - place look(ctx) postprocess entry; high adds grade/contact occlusion, ultra adds volumetric air and grain, low/medium return the scene unchanged.",
-    "scripts/ui.js + scripts/lib/royale-ui.js + ui/nametag.js - HUD, metro/raid/admin/medal presentation, creator pose panel, language selection, responsive layout and overhead tags."
+    "scripts/ui.js + scripts/lib/royale-ui.js + ui/nametag.js - HUD, metro/raid/admin/medal presentation, minimap/full raid map, creator pose panel, language selection, responsive layout and overhead tags."
   ],
   "shared": [
     "scripts/lib/data/maps.yml, modes.yml, mini.yml, shop.yml and combat.yml - map/mode selection, mini-event definitions, standard shop/economy and weapon/bot tuning; royale.yml, airdrops.yml and zones/*.yml hold raid data.",
@@ -32,7 +32,7 @@
     "scripts/lib/weekend.js - weekend/countdown and luck helpers reused by royale.js, royale-ui.js and ui.js.",
     "scripts/lib/data/cz-icons.yml + preload.yml + preload-places.yml - item/accessory/supply/pet art lookup and lobby/destination asset warming used by royale-ui.js, ui.js and fps.js.",
     "scripts/lib/match.js + scripts/db.js - shared match/spawn-seat and persistence helpers; scripts/lib/i18n.js + scripts/lib/i18n/<lang>.js provide lazy-loaded language dictionaries.",
-    "scripts/soft-tex.js + scripts/ground-material.js - shared surface material helpers; ground-material.js is used by place terrain material configs; scripts/gen/nusa-geo.js supplies reusable mesh primitives for procedural Nusa models."
+    "scripts/lib/data/nusa-fauna.yml, nusa-bosses.yml and nusa-dungeon.yml - tuning and positions for Nusa crater fauna/drills, four bosses, mine lifts/radiation and cavern Juggernaut; consumed by scripts/nusa/*.js and terrain-nusa.js."
   ],
   "notableExports": [
     "scripts/fps.js - exports ears, kissDone, npcReply, onSpawn, onInput, update, ANN, onAnnSent, onAnnHist, annRetry.",
@@ -42,17 +42,17 @@
     "scripts/lib/royale.js - exports ZONES, zoneOk, TIER, tierOf, kitWorth, zoneOf, raidSecOf, ROYALE, RAID_PLACE, HUB_PLACE, isHub, isRaid.",
     "scripts/lib/royale-ui.js - exports ART, mrSplash, mrBooth, mrMenu, mrScreenFx, mrRaidHud, mrHub, mrFindBanner, mrLegendBanner, kitValue; scripts/look-ultra.js - exports look.",
     "scripts/terrain-nusa.js - exports MOUNTS, CRATERS, CR, crater, heightAt, materialAt; scripts/nusa/fauna.js, bosses.js and dungeon.js each export tick; scripts/nusa/drill.js exports onSpawn, update.",
-    "scripts/gen/nusa-tree.js, nusa-bld.js, nusa-crystal.js, nusa-drill.js - export procedural geometry and applicable collider; Nusa boss generators expose skeleton/geometry/collider, nusa-geo.js exports mesh helpers."
+    "scripts/nusa/bosses.js - exports spawnBosses; scripts/gen/nusa-tree.js, nusa-bld.js, nusa-abyss.js and Nusa boss generators export procedural geometry/colliders; scripts/gen/nusa-geo.js exports shared mesh helpers."
   ],
   "ownership": [
-    "scripts/fps.js - player combat/weapons/ammo, travel/progression, downed/revive, radiation, language, admin powers, event effects/routing and creator pose state; applies body, armor and weapon visuals.",
+    "scripts/fps.js - player combat/weapons/ammo, travel/progression, downed/revive, radiation hit attribution, language, admin powers, event effects/routing and creator pose state; applies body, armor and weapon visuals.",
     "scripts/player.js - movement intent and sprint state from input; reads player.state.mrArmor and place to enforce level-7 movement limits.",
     "scripts/lib/royale.js - player.state.mr account, stash, variant inventory, worn raid kit, gun skins, tickets/blades/contracts and extraction; tier selection, zone-specific launch threshold and raid timer.",
     "scripts/lib/data/royale.yml - CONFLICT ZONE economy/items, gear levels 1–7 armor/helmet/bag stats, prices, capacities, accessory slots and raid-container loot tables including Nusa crystals/boss rewards.",
     "scripts/lib/medals.js - generated medal catalog, rarity/categories, icon metadata and perk interpretation; fps.js/ui.js drive collection and worn state.",
     "scripts/db.js + scripts/fps.js - persistent bans/admins, admin_log, kills, temporary bans/admin notes and visits; fps.js logs one visit per session and restricts visit query to creator.",
-    "scripts/lib/blowout.js - place.state.blow schedule/phase and lightning hit positions; royale.js rolls contents of spawned post-blowout anomaly loot.",
-    "scripts/nusa/drill.js owns drill panel state (busy/left/end and one-use flags), countdown and spawned nusa-crystals loot; scripts/terrain-nusa.js owns Nusa height/material sampling and layout."
+    "scripts/nusa/fauna.js manager - place.state.nusaFauna initialization and spawned beast state; scripts/nusa/bosses.js publishes place.state.nusaBosses; scripts/nusa/dungeon.js owns place.state.dng tier, lift-panel gating, radiation cadence and Juggernaut spawn flag.",
+    "scripts/terrain-nusa.js owns deterministic Nusa height/material sampling and crater/site layout; scripts/nusa/drill.js owns each drill's busy/countdown/one-use state and spawned crystal loot."
   ],
   "flows": [
     "world.config.yaml defaultPlace lobby + templates/player.js → fps.js onSpawn/update: metro arrival and player routing; first update reads player.state.travelAt to avoid misrouting recent game-routed crossings.",
@@ -63,10 +63,10 @@
     "royale-hub UI actions → fps.js onInput → royale.js: market, loadout, squad, zone, tier, contract, gold event and blade actions update player.state.mr/UI state; royale-ui.js kitValue presents inventory valuation.",
     "Hub zone/tier selection → royale.js tierOf/kitWorth and ZONES data: zone-specific advMin gates launch; raidSecOf chooses duration, consumed by raid state and royale-ui.js.",
     "mr.vinv shelf + royale-ui.js НАДЕТЬ action vWear → royale.js mrInput: variant armor/helmet/bag moves between shelf and mr.kit.skin; carried variants are lost on raid death, extracted kit returns through raid flow.",
-    "Raid kit.skin → fps.js update and scripts/lib/armor.js: worn level selects armor/helmet/bag model and stats; templates/player.js supplies skinned level-7 a7h/a7v/a7b; scripts/player.js applies level-7 movement limits in zone places.",
-    "places/cz-nusa-solo/sim.js tick → scripts/referee.js, scripts/lib/blowout.js when place.state.blow, then fauna/bosses/dungeon tick hooks; Nusa map-life modules run alongside shared raid logic.",
-    "Nusa drill panel ui:start → scripts/nusa/drill.js onSpawn handler/start/update: panel state drives a 15-second drill and visual/audio effects, then spawns scripts/gen/nusa-crystal.js loot tagged mr-loot + nusa-crystals.",
-    "Place config look.script → scripts/look-ultra.js look(ctx): high runs contact occlusion and grade, ultra additionally ray-marches air from sun/ambient/local lighting and adds grain; low/medium pass through scene."
+    "Raid kit.skin → fps.js update and scripts/lib/armor.js: worn level selects armor/helmet/bag model and stats; templates/player.js supplies level-7 a7h/a7v/a7b; scripts/player.js applies level-7 movement limits in zone places.",
+    "places/cz-nusa-solo/sim.js tick → scripts/referee.js and blowout when place.state.blow, then fauna/bosses/dungeon ticks; fauna and four bosses initialize on first raider, and boss positions/alive state feed place.state.nusaBosses.",
+    "Nusa drill ui:start → scripts/nusa/drill.js onSpawn/start/update: panel state drives 15-second drill, while fauna manager reads busy drill state as a lure; completion spawns mr-loot nusa-crystals via scripts/gen/nusa-crystal.js.",
+    "Nusa dungeon tick reads raid tier and nusa-dungeon.yml → lift-down panel and (advanced only) Juggernaut; below y=-150 it applies center-weighted radiation damage unless kit accessory/blade grants rad immunity; scripts/ui.js raidMap reads Nusa bosses and raid zone data, fps.js pick.mapOpen toggles full map."
   ],
   "behaviorFamilies": [
     "scripts/lib/anims.js + scripts/humanoid-locomotion.js - authored straight-limb idle, directional walk/run, sprint, crouch-walk, turn-step and prone/crawl clips; locomotion selects by pace, direction, pose, turn and model hip offset.",
@@ -74,24 +74,22 @@
     "scripts/humanoid-locomotion.js + scripts/fps.js - shared fighter gait/facing and crouch/prone poses; locomotion returns for tpose/hold outside lobby/hub except holstered hold allows gait; downed forces prone crawl.",
     "scripts/camera.js + scripts/fps.js - player.state.tpv selects right-shoulder framing outside royale-hub across lobby/arenas and raids once s.raid.at; hub fixed, scoped ADS/death suppress tpv; pose mode orbits with vertical lift.",
     "scripts/fps.js + scripts/bots.js + scripts/lib/data/player.yml - straightened Basic Shooter Pack/SP2/Pack3 clips supply player and bot fighter stances; rifle rest remains a royale-hub stance.",
-    "scripts/fps.js + scripts/lib/hold.js + scripts/lib/data/baked-poses.js - calibrated long-gun RightHand grips; BAKED_POSES overlays weapon/stance bone and gun offsets, smoothed across stance transitions; hub uses its own chest-mounted two-hand pose.",
+    "scripts/fps.js + scripts/lib/hold.js + scripts/lib/data/baked-poses.js - calibrated long-gun RightHand grips; BAKED_POSES overlays weapon/stance bone and gun offsets, smoothed across stance transitions; hub uses its own chest-mounted stance.",
     "scripts/fps.js + scripts/lib/data/pose-clips.js + scripts/ui.js - creator pose mode offers combat-only clips, suppresses normal player HUD/input, and layers per-clip bone/gun tweaks and translations; camera orbits the still fighter.",
-    "scripts/gen/nusa-tree.js, nusa-bld.js, nusa-crystal.js and nusa-drill.js - procedural tree species/structures/crystal forms/drill parts reused by Nusa cell scenes, varied by kind, dimensions, seed and LOD; tree foliage uses scripts/tex-leaves.js."
+    "scripts/gen/nusa-tree.js, nusa-bld.js, nusa-abyss.js and nusa-mine*.js - procedural trees, structures, cavern/bridges and mine components reused across Nusa cells; boss and beast models/behaviors also share nusa-geo.js or boss-core.js and vary by kind/data."
   ],
   "probableOrphans": [
     "scripts/twin-demo.js - no template, place config, sim or placed entity reference found; demo callbacks are not connected in the tree.",
     "scripts/gen/rifle.js - procedural third-person rifle geometry has no active caller; player/bot children use authored weapon models.",
-    "scripts/preview-idle.js - lobby showcase actor and lights were removed from places/lobby/cells/x0z0.scene; no active placed caller remains.",
-    "scripts/gen/nusa-boss-exo.js, scripts/gen/nusa-boss-golem.js, scripts/gen/nusa-boss-matka.js and scripts/gen/nusa-boss-strazh.js - procedural boss models have no current placed-scene or runtime references.",
-    "scripts/gen/nusa-mine.js and scripts/gen/nusa-mine-cavern.js - underground room/cavern geometry has no current placed-scene or runtime entry."
+    "scripts/preview-idle.js - lobby showcase actor and lights were removed from places/lobby/cells/x0z0.scene; no active placed caller remains."
   ],
   "migrationNotes": [
     "scripts/lib/body.js is the canonical body selector: SPETSNAZ is the R6 blocky model, HEAVY is blocky stormtrooper and CZ is blocky raid fighter; wearable attachments must remain fitted/skinned to this rig.",
     "art/roblox-cz/lvl4.py–lvl7.py generate raid gear; lvl7.py consumes forged/canvas texture maps generated by forged_tex.py and canvas_tex.py. Keep generated model URLs and a7h/a7v/a7b ids in templates/player.js aligned with attachment slots.",
     "Level-7 mobility is place-scoped: scripts/player.js checks mrArmor.lvl === 7 and a mintedFrom/place id matching royale-solo or cz-*; player.yml heavy7Speed=0.45 and heavy7Jump=0.5 scale normal walk/jump values.",
     "Straight-limb clip URLs are shared across fps.js, bots.js, locomotion, console-bot, emotes.yml, player.yml and preload-places.yml; keep aligned and warmed. Runtime anims.js separately adjusts procedural prone/crawl and gait leg channels.",
-    "scripts/lib/data/baked-poses.js values use pose-mode units: bone angles in degrees and translations in centimeters (x right, y up, z forward); fps.js divides translations by 100 and negates z. Gun offsets are rotated in longInHand's local grip frame.",
-    "scripts/terrain-nusa.js owns deterministic height/material functions over x/z −500..500; config.yaml marks carve roads/clear-scatter corridors and cells place structures/craters on this terrain. Keep Nusa cell coordinates, terrain marks, and Nusa-specific spawn/exit/zone sites aligned."
+    "scripts/lib/data/baked-poses.js values use pose-mode units: bone angles in degrees and translations in centimeters (x right, y up, z forward); fps.js divides translations by 100 and negates z. Gun offsets are rotated in longInHand's local frame.",
+    "Nusa surface terrain uses deterministic x/z coordinates roughly -500..500; the underground floor is y=-200 and places/cz-nusa-solo/config.yaml worldBounds.bottom is -400. Keep nusa-dungeon.yml positions, vertical scene cells, lift destinations and terrain carve/clear marks aligned."
   ],
-  "basedOnManifest": "305bd6cc145696d607e696da532bad3ec41b793b5806315e2b140fcc8ce5250c"
+  "basedOnManifest": "55891d948e6a5c21ba3c1c736dafd4929adb07235c85bbaaaf04c2c775fce56f"
 }
