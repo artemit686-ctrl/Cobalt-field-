@@ -693,576 +693,2416 @@ nusa-lab-loot-0:
     feetPosition: {x: -150, y: -199.8, z: -8}
     rotation: {yaw: 90}
   template: templates/mr-loot.js#weaponbox
+nusa-lab-loot-0/glow:
+  castShadow: false
+  feetPosition: {x: 0, y: 0, z: 0}
+  id: nusa-lab-loot-0/glow
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 4}
+  parent: nusa-lab-loot-0
+  physics: none
+  primitive: {depth: 1.2799999760400207, height: 0.05, kind: box, width: 0.5800000239599792}
+nusa-lab-loot-0/glow2:
+  castShadow: false
+  feetPosition: {x: 0, y: 0.42, z: 0}
+  id: nusa-lab-loot-0/glow2
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 3}
+  parent: nusa-lab-loot-0
+  physics: none
+  primitive: {depth: 1.2399999760400207, height: 0.03, kind: box, width: 0.5400000239599793}
 nusa-lab-loot-1:
   overrides:
     feetPosition: {x: -151.60000000000002, y: -199.8, z: -4.199999999999989}
     rotation: {yaw: 0}
   template: templates/mr-loot.js#safe
+nusa-lab-loot-1/glow:
+  castShadow: false
+  feetPosition: {x: 0, y: 0, z: 0}
+  id: nusa-lab-loot-1/glow
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 4}
+  parent: nusa-lab-loot-1
+  physics: none
+  primitive: {depth: 0.6799999999999999, height: 0.05, kind: box, width: 0.7799999999999999}
+nusa-lab-loot-1/glow2:
+  castShadow: false
+  feetPosition: {x: 0, y: 0.8, z: 0}
+  id: nusa-lab-loot-1/glow2
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 3}
+  parent: nusa-lab-loot-1
+  physics: none
+  primitive: {depth: 0.64, height: 0.03, kind: box, width: 0.74}
 nusa-lab-loot-10:
   overrides:
     feetPosition: {x: -151, y: -189.8, z: -46}
     rotation: {yaw: 0}
   template: templates/mr-loot.js#crate
+nusa-lab-loot-10/glow:
+  castShadow: false
+  feetPosition: {x: 0, y: 0, z: 0}
+  id: nusa-lab-loot-10/glow
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 4}
+  parent: nusa-lab-loot-10
+  physics: none
+  primitive: {depth: 0.7799999999999999, height: 0.05, kind: box, width: 0.98}
+nusa-lab-loot-10/glow2:
+  castShadow: false
+  feetPosition: {x: 0, y: 0.7, z: 0}
+  id: nusa-lab-loot-10/glow2
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 3}
+  parent: nusa-lab-loot-10
+  physics: none
+  primitive: {depth: 0.74, height: 0.03, kind: box, width: 0.9400000000000001}
 nusa-lab-loot-11:
   overrides:
     feetPosition: {x: -151.60000000000002, y: -189.8, z: -45}
     rotation: {yaw: 90}
   template: templates/mr-loot.js#core
+nusa-lab-loot-11/glow:
+  castShadow: false
+  feetPosition: {x: 0, y: 0, z: 0}
+  id: nusa-lab-loot-11/glow
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 4}
+  parent: nusa-lab-loot-11
+  physics: none
+  primitive: {depth: 1.1799999880200105, height: 0.05, kind: box, width: 0.8300000119799896}
+nusa-lab-loot-11/glow2:
+  castShadow: false
+  feetPosition: {x: 0, y: 0.75, z: 0}
+  id: nusa-lab-loot-11/glow2
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 3}
+  parent: nusa-lab-loot-11
+  physics: none
+  primitive: {depth: 1.1399999880200105, height: 0.03, kind: box, width: 0.7900000119799897}
 nusa-lab-loot-12:
   overrides:
     feetPosition: {x: -137, y: -189.8, z: -42.5}
     rotation: {yaw: 90}
   template: templates/mr-loot.js#weaponbox
+nusa-lab-loot-12/glow:
+  castShadow: false
+  feetPosition: {x: 0, y: 0, z: 0}
+  id: nusa-lab-loot-12/glow
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 4}
+  parent: nusa-lab-loot-12
+  physics: none
+  primitive: {depth: 1.2799999760400207, height: 0.05, kind: box, width: 0.5800000239599792}
+nusa-lab-loot-12/glow2:
+  castShadow: false
+  feetPosition: {x: 0, y: 0.42, z: 0}
+  id: nusa-lab-loot-12/glow2
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 3}
+  parent: nusa-lab-loot-12
+  physics: none
+  primitive: {depth: 1.2399999760400207, height: 0.03, kind: box, width: 0.5400000239599793}
 nusa-lab-loot-13:
   overrides:
     feetPosition: {x: -148, y: -189.8, z: -41.5}
     rotation: {yaw: 0}
   template: templates/mr-loot.js#safe
+nusa-lab-loot-13/glow:
+  castShadow: false
+  feetPosition: {x: 0, y: 0, z: 0}
+  id: nusa-lab-loot-13/glow
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 4}
+  parent: nusa-lab-loot-13
+  physics: none
+  primitive: {depth: 0.6799999999999999, height: 0.05, kind: box, width: 0.7799999999999999}
+nusa-lab-loot-13/glow2:
+  castShadow: false
+  feetPosition: {x: 0, y: 0.8, z: 0}
+  id: nusa-lab-loot-13/glow2
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 3}
+  parent: nusa-lab-loot-13
+  physics: none
+  primitive: {depth: 0.64, height: 0.03, kind: box, width: 0.74}
 nusa-lab-loot-2:
   overrides:
     feetPosition: {x: -134, y: -199.8, z: -15}
     rotation: {yaw: 0}
   template: templates/mr-loot.js#core
+nusa-lab-loot-2/glow:
+  castShadow: false
+  feetPosition: {x: 0, y: 0, z: 0}
+  id: nusa-lab-loot-2/glow
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 4}
+  parent: nusa-lab-loot-2
+  physics: none
+  primitive: {depth: 0.83, height: 0.05, kind: box, width: 1.1800000000000002}
+nusa-lab-loot-2/glow2:
+  castShadow: false
+  feetPosition: {x: 0, y: 0.75, z: 0}
+  id: nusa-lab-loot-2/glow2
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 3}
+  parent: nusa-lab-loot-2
+  physics: none
+  primitive: {depth: 0.79, height: 0.03, kind: box, width: 1.1400000000000001}
 nusa-lab-loot-3:
   overrides:
     feetPosition: {x: -132.8, y: -199.8, z: -5.399999999999977}
     rotation: {yaw: 90}
   template: templates/mr-loot.js#core
+nusa-lab-loot-3/glow:
+  castShadow: false
+  feetPosition: {x: 0, y: 0, z: 0}
+  id: nusa-lab-loot-3/glow
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 4}
+  parent: nusa-lab-loot-3
+  physics: none
+  primitive: {depth: 1.1799999880200105, height: 0.05, kind: box, width: 0.8300000119799896}
+nusa-lab-loot-3/glow2:
+  castShadow: false
+  feetPosition: {x: 0, y: 0.75, z: 0}
+  id: nusa-lab-loot-3/glow2
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 3}
+  parent: nusa-lab-loot-3
+  physics: none
+  primitive: {depth: 1.1399999880200105, height: 0.03, kind: box, width: 0.7900000119799897}
 nusa-lab-loot-4:
   overrides:
     feetPosition: {x: -137, y: -199.8, z: -4.100000000000023}
     rotation: {yaw: 0}
   template: templates/mr-loot.js#crate
+nusa-lab-loot-4/glow:
+  castShadow: false
+  feetPosition: {x: 0, y: 0, z: 0}
+  id: nusa-lab-loot-4/glow
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 4}
+  parent: nusa-lab-loot-4
+  physics: none
+  primitive: {depth: 0.7799999999999999, height: 0.05, kind: box, width: 0.98}
+nusa-lab-loot-4/glow2:
+  castShadow: false
+  feetPosition: {x: 0, y: 0.7, z: 0}
+  id: nusa-lab-loot-4/glow2
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 3}
+  parent: nusa-lab-loot-4
+  physics: none
+  primitive: {depth: 0.74, height: 0.03, kind: box, width: 0.9400000000000001}
 nusa-lab-loot-5:
   overrides:
     feetPosition: {x: -144, y: -199.8, z: -4}
     rotation: {yaw: 0}
   template: templates/mr-loot.js#medbox
+nusa-lab-loot-5/glow:
+  castShadow: false
+  feetPosition: {x: 0, y: 0, z: 0}
+  id: nusa-lab-loot-5/glow
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 4}
+  parent: nusa-lab-loot-5
+  physics: none
+  primitive: {depth: 0.48000000000000004, height: 0.05, kind: box, width: 0.6799999999999999}
+nusa-lab-loot-5/glow2:
+  castShadow: false
+  feetPosition: {x: 0, y: 0.35, z: 0}
+  id: nusa-lab-loot-5/glow2
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 3}
+  parent: nusa-lab-loot-5
+  physics: none
+  primitive: {depth: 0.44, height: 0.03, kind: box, width: 0.64}
 nusa-lab-loot-6:
   overrides:
     feetPosition: {x: -140, y: -199.8, z: -15.899999999999977}
     rotation: {yaw: 0}
   template: templates/mr-loot.js#weaponbox
+nusa-lab-loot-6/glow:
+  castShadow: false
+  feetPosition: {x: 0, y: 0, z: 0}
+  id: nusa-lab-loot-6/glow
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 4}
+  parent: nusa-lab-loot-6
+  physics: none
+  primitive: {depth: 0.58, height: 0.05, kind: box, width: 1.28}
+nusa-lab-loot-6/glow2:
+  castShadow: false
+  feetPosition: {x: 0, y: 0.42, z: 0}
+  id: nusa-lab-loot-6/glow2
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 3}
+  parent: nusa-lab-loot-6
+  physics: none
+  primitive: {depth: 0.54, height: 0.03, kind: box, width: 1.24}
 nusa-lab-loot-7:
   overrides:
     feetPosition: {x: -132.39999999999998, y: -189.8, z: -45.8}
     rotation: {yaw: 0}
   template: templates/mr-loot.js#safe
+nusa-lab-loot-7/glow:
+  castShadow: false
+  feetPosition: {x: 0, y: 0, z: 0}
+  id: nusa-lab-loot-7/glow
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 4}
+  parent: nusa-lab-loot-7
+  physics: none
+  primitive: {depth: 0.6799999999999999, height: 0.05, kind: box, width: 0.7799999999999999}
+nusa-lab-loot-7/glow2:
+  castShadow: false
+  feetPosition: {x: 0, y: 0.8, z: 0}
+  id: nusa-lab-loot-7/glow2
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 3}
+  parent: nusa-lab-loot-7
+  physics: none
+  primitive: {depth: 0.64, height: 0.03, kind: box, width: 0.74}
 nusa-lab-loot-8:
   overrides:
     feetPosition: {x: -132.60000000000002, y: -189.8, z: -40.4}
     rotation: {yaw: 0}
   template: templates/mr-loot.js#core
+nusa-lab-loot-8/glow:
+  castShadow: false
+  feetPosition: {x: 0, y: 0, z: 0}
+  id: nusa-lab-loot-8/glow
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 4}
+  parent: nusa-lab-loot-8
+  physics: none
+  primitive: {depth: 0.83, height: 0.05, kind: box, width: 1.1800000000000002}
+nusa-lab-loot-8/glow2:
+  castShadow: false
+  feetPosition: {x: 0, y: 0.75, z: 0}
+  id: nusa-lab-loot-8/glow2
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 3}
+  parent: nusa-lab-loot-8
+  physics: none
+  primitive: {depth: 0.79, height: 0.03, kind: box, width: 1.1400000000000001}
 nusa-lab-loot-9:
   overrides:
     feetPosition: {x: -142, y: -189.8, z: -46}
     rotation: {yaw: 0}
   template: templates/mr-loot.js#weaponbox
+nusa-lab-loot-9/glow:
+  castShadow: false
+  feetPosition: {x: 0, y: 0, z: 0}
+  id: nusa-lab-loot-9/glow
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 4}
+  parent: nusa-lab-loot-9
+  physics: none
+  primitive: {depth: 0.58, height: 0.05, kind: box, width: 1.28}
+nusa-lab-loot-9/glow2:
+  castShadow: false
+  feetPosition: {x: 0, y: 0.42, z: 0}
+  id: nusa-lab-loot-9/glow2
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 3}
+  parent: nusa-lab-loot-9
+  physics: none
+  primitive: {depth: 0.54, height: 0.03, kind: box, width: 1.24}
 nusa-lab-stack-0:
   overrides:
     feetPosition: {x: -129, y: -199.8, z: -47}
     rotation: {yaw: 0}
   template: templates/mr-loot.js#weaponbox
+nusa-lab-stack-0/glow:
+  castShadow: false
+  feetPosition: {x: 0, y: 0, z: 0}
+  id: nusa-lab-stack-0/glow
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 4}
+  parent: nusa-lab-stack-0
+  physics: none
+  primitive: {depth: 0.58, height: 0.05, kind: box, width: 1.28}
+nusa-lab-stack-0/glow2:
+  castShadow: false
+  feetPosition: {x: 0, y: 0.42, z: 0}
+  id: nusa-lab-stack-0/glow2
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 3}
+  parent: nusa-lab-stack-0
+  physics: none
+  primitive: {depth: 0.54, height: 0.03, kind: box, width: 1.24}
 nusa-lab-stack-1:
   overrides:
     feetPosition: {x: -127.7, y: -199.8, z: -47}
     rotation: {yaw: 0}
   template: templates/mr-loot.js#crate
+nusa-lab-stack-1/glow:
+  castShadow: false
+  feetPosition: {x: 0, y: 0, z: 0}
+  id: nusa-lab-stack-1/glow
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 4}
+  parent: nusa-lab-stack-1
+  physics: none
+  primitive: {depth: 0.7799999999999999, height: 0.05, kind: box, width: 0.98}
+nusa-lab-stack-1/glow2:
+  castShadow: false
+  feetPosition: {x: 0, y: 0.7, z: 0}
+  id: nusa-lab-stack-1/glow2
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 3}
+  parent: nusa-lab-stack-1
+  physics: none
+  primitive: {depth: 0.74, height: 0.03, kind: box, width: 0.9400000000000001}
 nusa-lab-stack-10:
   overrides:
     feetPosition: {x: -173.7, y: -199.8, z: 27}
     rotation: {yaw: 0}
   template: templates/mr-loot.js#crate
+nusa-lab-stack-10/glow:
+  castShadow: false
+  feetPosition: {x: 0, y: 0, z: 0}
+  id: nusa-lab-stack-10/glow
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 4}
+  parent: nusa-lab-stack-10
+  physics: none
+  primitive: {depth: 0.7799999999999999, height: 0.05, kind: box, width: 0.98}
+nusa-lab-stack-10/glow2:
+  castShadow: false
+  feetPosition: {x: 0, y: 0.7, z: 0}
+  id: nusa-lab-stack-10/glow2
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 3}
+  parent: nusa-lab-stack-10
+  physics: none
+  primitive: {depth: 0.74, height: 0.03, kind: box, width: 0.9400000000000001}
 nusa-lab-stack-100:
   overrides:
     feetPosition: {x: -114.8, y: -189.8, z: 26}
     rotation: {yaw: 0}
   template: templates/mr-loot.js#crate
+nusa-lab-stack-100/glow:
+  castShadow: false
+  feetPosition: {x: 0, y: 0, z: 0}
+  id: nusa-lab-stack-100/glow
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 4}
+  parent: nusa-lab-stack-100
+  physics: none
+  primitive: {depth: 0.7799999999999999, height: 0.05, kind: box, width: 0.98}
+nusa-lab-stack-100/glow2:
+  castShadow: false
+  feetPosition: {x: 0, y: 0.7, z: 0}
+  id: nusa-lab-stack-100/glow2
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 3}
+  parent: nusa-lab-stack-100
+  physics: none
+  primitive: {depth: 0.74, height: 0.03, kind: box, width: 0.9400000000000001}
 nusa-lab-stack-11:
   overrides:
     feetPosition: {x: -175, y: -199.10000000000002, z: 27}
     rotation: {yaw: 8}
   template: templates/mr-loot.js#crate
+nusa-lab-stack-11/glow:
+  castShadow: false
+  feetPosition: {x: 0, y: 0, z: 0}
+  id: nusa-lab-stack-11/glow
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 4}
+  parent: nusa-lab-stack-11
+  physics: none
+  primitive: {depth: 0.8984434373895582, height: 0.05, kind: box, width: 1.0686624316098718}
+nusa-lab-stack-11/glow2:
+  castShadow: false
+  feetPosition: {x: 0, y: 0.7, z: 0}
+  id: nusa-lab-stack-11/glow2
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 3}
+  parent: nusa-lab-stack-11
+  physics: none
+  primitive: {depth: 0.8584434373895583, height: 0.03, kind: box, width: 1.0286624316098718}
 nusa-lab-stack-12:
   overrides:
     feetPosition: {x: -174.4, y: -199.8, z: 25.799999999999997}
     rotation: {yaw: 15}
   template: templates/mr-loot.js#medbox
+nusa-lab-stack-12/glow:
+  castShadow: false
+  feetPosition: {x: 0, y: 0, z: 0}
+  id: nusa-lab-stack-12/glow
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 4}
+  parent: nusa-lab-stack-12
+  physics: none
+  primitive: {depth: 0.6216617543451338, height: 0.05, kind: box, width: 0.7630831129101057}
+nusa-lab-stack-12/glow2:
+  castShadow: false
+  feetPosition: {x: 0, y: 0.35, z: 0}
+  id: nusa-lab-stack-12/glow2
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 3}
+  parent: nusa-lab-stack-12
+  physics: none
+  primitive: {depth: 0.5816617543451339, height: 0.03, kind: box, width: 0.7230831129101057}
 nusa-lab-stack-13:
   overrides:
     feetPosition: {x: -166, y: -199.8, z: 27}
     rotation: {yaw: 0}
   template: templates/mr-loot.js#core
+nusa-lab-stack-13/glow:
+  castShadow: false
+  feetPosition: {x: 0, y: 0, z: 0}
+  id: nusa-lab-stack-13/glow
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 4}
+  parent: nusa-lab-stack-13
+  physics: none
+  primitive: {depth: 0.83, height: 0.05, kind: box, width: 1.1800000000000002}
+nusa-lab-stack-13/glow2:
+  castShadow: false
+  feetPosition: {x: 0, y: 0.75, z: 0}
+  id: nusa-lab-stack-13/glow2
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 3}
+  parent: nusa-lab-stack-13
+  physics: none
+  primitive: {depth: 0.79, height: 0.03, kind: box, width: 1.1400000000000001}
 nusa-lab-stack-14:
   overrides:
     feetPosition: {x: -164.7, y: -199.8, z: 27}
     rotation: {yaw: 0}
   template: templates/mr-loot.js#crate
+nusa-lab-stack-14/glow:
+  castShadow: false
+  feetPosition: {x: 0, y: 0, z: 0}
+  id: nusa-lab-stack-14/glow
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 4}
+  parent: nusa-lab-stack-14
+  physics: none
+  primitive: {depth: 0.7799999999999999, height: 0.05, kind: box, width: 0.98}
+nusa-lab-stack-14/glow2:
+  castShadow: false
+  feetPosition: {x: 0, y: 0.7, z: 0}
+  id: nusa-lab-stack-14/glow2
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 3}
+  parent: nusa-lab-stack-14
+  physics: none
+  primitive: {depth: 0.74, height: 0.03, kind: box, width: 0.9400000000000001}
 nusa-lab-stack-15:
   overrides:
     feetPosition: {x: -165.4, y: -199.8, z: 25.799999999999997}
     rotation: {yaw: 15}
   template: templates/mr-loot.js#weaponbox
+nusa-lab-stack-15/glow:
+  castShadow: false
+  feetPosition: {x: 0, y: 0, z: 0}
+  id: nusa-lab-stack-15/glow
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 4}
+  parent: nusa-lab-stack-15
+  physics: none
+  primitive: {depth: 0.8735457596782527, height: 0.05, kind: box, width: 1.3685205146556545}
+nusa-lab-stack-15/glow2:
+  castShadow: false
+  feetPosition: {x: 0, y: 0.42, z: 0}
+  id: nusa-lab-stack-15/glow2
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 3}
+  parent: nusa-lab-stack-15
+  physics: none
+  primitive: {depth: 0.8335457596782527, height: 0.03, kind: box, width: 1.3285205146556545}
 nusa-lab-stack-16:
   overrides:
     feetPosition: {x: -157, y: -199.8, z: 27}
     rotation: {yaw: 0}
   template: templates/mr-loot.js#crate
+nusa-lab-stack-16/glow:
+  castShadow: false
+  feetPosition: {x: 0, y: 0, z: 0}
+  id: nusa-lab-stack-16/glow
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 4}
+  parent: nusa-lab-stack-16
+  physics: none
+  primitive: {depth: 0.7799999999999999, height: 0.05, kind: box, width: 0.98}
+nusa-lab-stack-16/glow2:
+  castShadow: false
+  feetPosition: {x: 0, y: 0.7, z: 0}
+  id: nusa-lab-stack-16/glow2
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 3}
+  parent: nusa-lab-stack-16
+  physics: none
+  primitive: {depth: 0.74, height: 0.03, kind: box, width: 0.9400000000000001}
 nusa-lab-stack-17:
   overrides:
     feetPosition: {x: -155.7, y: -199.8, z: 27}
     rotation: {yaw: 0}
   template: templates/mr-loot.js#crate
+nusa-lab-stack-17/glow:
+  castShadow: false
+  feetPosition: {x: 0, y: 0, z: 0}
+  id: nusa-lab-stack-17/glow
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 4}
+  parent: nusa-lab-stack-17
+  physics: none
+  primitive: {depth: 0.7799999999999999, height: 0.05, kind: box, width: 0.98}
+nusa-lab-stack-17/glow2:
+  castShadow: false
+  feetPosition: {x: 0, y: 0.7, z: 0}
+  id: nusa-lab-stack-17/glow2
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 3}
+  parent: nusa-lab-stack-17
+  physics: none
+  primitive: {depth: 0.74, height: 0.03, kind: box, width: 0.9400000000000001}
 nusa-lab-stack-18:
   overrides:
     feetPosition: {x: -157, y: -199.10000000000002, z: 27}
     rotation: {yaw: 8}
   template: templates/mr-loot.js#crate
+nusa-lab-stack-18/glow:
+  castShadow: false
+  feetPosition: {x: 0, y: 0, z: 0}
+  id: nusa-lab-stack-18/glow
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 4}
+  parent: nusa-lab-stack-18
+  physics: none
+  primitive: {depth: 0.8984434373895582, height: 0.05, kind: box, width: 1.0686624316098718}
+nusa-lab-stack-18/glow2:
+  castShadow: false
+  feetPosition: {x: 0, y: 0.7, z: 0}
+  id: nusa-lab-stack-18/glow2
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 3}
+  parent: nusa-lab-stack-18
+  physics: none
+  primitive: {depth: 0.8584434373895583, height: 0.03, kind: box, width: 1.0286624316098718}
 nusa-lab-stack-19:
   overrides:
     feetPosition: {x: -156.4, y: -199.8, z: 25.799999999999997}
     rotation: {yaw: 15}
   template: templates/mr-loot.js#cabinet
+nusa-lab-stack-19/glow:
+  castShadow: false
+  feetPosition: {x: 0, y: 0, z: 0}
+  id: nusa-lab-stack-19/glow
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 4}
+  parent: nusa-lab-stack-19
+  physics: none
+  primitive: {depth: 0.7182543373491387, height: 0.05, kind: box, width: 0.7889650166316247}
+nusa-lab-stack-19/glow2:
+  castShadow: false
+  feetPosition: {x: 0, y: 1.8, z: 0}
+  id: nusa-lab-stack-19/glow2
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 3}
+  parent: nusa-lab-stack-19
+  physics: none
+  primitive: {depth: 0.6782543373491388, height: 0.03, kind: box, width: 0.7489650166316247}
 nusa-lab-stack-2:
   overrides:
     feetPosition: {x: -128.4, y: -199.8, z: -45.8}
     rotation: {yaw: 15}
   template: templates/mr-loot.js#crate
+nusa-lab-stack-2/glow:
+  castShadow: false
+  feetPosition: {x: 0, y: 0, z: 0}
+  id: nusa-lab-stack-2/glow
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 4}
+  parent: nusa-lab-stack-2
+  physics: none
+  primitive: {depth: 0.9890852145217055, height: 0.05, kind: box, width: 1.1305065730866777}
+nusa-lab-stack-2/glow2:
+  castShadow: false
+  feetPosition: {x: 0, y: 0.7, z: 0}
+  id: nusa-lab-stack-2/glow2
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 3}
+  parent: nusa-lab-stack-2
+  physics: none
+  primitive: {depth: 0.9490852145217056, height: 0.03, kind: box, width: 1.0905065730866776}
 nusa-lab-stack-20:
   overrides:
     feetPosition: {x: -129, y: -199.8, z: 27}
     rotation: {yaw: 0}
   template: templates/mr-loot.js#safe
+nusa-lab-stack-20/glow:
+  castShadow: false
+  feetPosition: {x: 0, y: 0, z: 0}
+  id: nusa-lab-stack-20/glow
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 4}
+  parent: nusa-lab-stack-20
+  physics: none
+  primitive: {depth: 0.6799999999999999, height: 0.05, kind: box, width: 0.7799999999999999}
+nusa-lab-stack-20/glow2:
+  castShadow: false
+  feetPosition: {x: 0, y: 0.8, z: 0}
+  id: nusa-lab-stack-20/glow2
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 3}
+  parent: nusa-lab-stack-20
+  physics: none
+  primitive: {depth: 0.64, height: 0.03, kind: box, width: 0.74}
 nusa-lab-stack-21:
   overrides:
     feetPosition: {x: -127.7, y: -199.8, z: 27}
     rotation: {yaw: 0}
   template: templates/mr-loot.js#crate
+nusa-lab-stack-21/glow:
+  castShadow: false
+  feetPosition: {x: 0, y: 0, z: 0}
+  id: nusa-lab-stack-21/glow
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 4}
+  parent: nusa-lab-stack-21
+  physics: none
+  primitive: {depth: 0.7799999999999999, height: 0.05, kind: box, width: 0.98}
+nusa-lab-stack-21/glow2:
+  castShadow: false
+  feetPosition: {x: 0, y: 0.7, z: 0}
+  id: nusa-lab-stack-21/glow2
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 3}
+  parent: nusa-lab-stack-21
+  physics: none
+  primitive: {depth: 0.74, height: 0.03, kind: box, width: 0.9400000000000001}
 nusa-lab-stack-22:
   overrides:
     feetPosition: {x: -128.4, y: -199.8, z: 25.799999999999997}
     rotation: {yaw: 15}
   template: templates/mr-loot.js#weaponbox
+nusa-lab-stack-22/glow:
+  castShadow: false
+  feetPosition: {x: 0, y: 0, z: 0}
+  id: nusa-lab-stack-22/glow
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 4}
+  parent: nusa-lab-stack-22
+  physics: none
+  primitive: {depth: 0.8735457596782527, height: 0.05, kind: box, width: 1.3685205146556545}
+nusa-lab-stack-22/glow2:
+  castShadow: false
+  feetPosition: {x: 0, y: 0.42, z: 0}
+  id: nusa-lab-stack-22/glow2
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 3}
+  parent: nusa-lab-stack-22
+  physics: none
+  primitive: {depth: 0.8335457596782527, height: 0.03, kind: box, width: 1.3285205146556545}
 nusa-lab-stack-23:
   overrides:
     feetPosition: {x: -120, y: -199.8, z: 27}
     rotation: {yaw: 0}
   template: templates/mr-loot.js#crate
+nusa-lab-stack-23/glow:
+  castShadow: false
+  feetPosition: {x: 0, y: 0, z: 0}
+  id: nusa-lab-stack-23/glow
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 4}
+  parent: nusa-lab-stack-23
+  physics: none
+  primitive: {depth: 0.7799999999999999, height: 0.05, kind: box, width: 0.98}
+nusa-lab-stack-23/glow2:
+  castShadow: false
+  feetPosition: {x: 0, y: 0.7, z: 0}
+  id: nusa-lab-stack-23/glow2
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 3}
+  parent: nusa-lab-stack-23
+  physics: none
+  primitive: {depth: 0.74, height: 0.03, kind: box, width: 0.9400000000000001}
 nusa-lab-stack-24:
   overrides:
     feetPosition: {x: -118.7, y: -199.8, z: 27}
     rotation: {yaw: 0}
   template: templates/mr-loot.js#crate
+nusa-lab-stack-24/glow:
+  castShadow: false
+  feetPosition: {x: 0, y: 0, z: 0}
+  id: nusa-lab-stack-24/glow
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 4}
+  parent: nusa-lab-stack-24
+  physics: none
+  primitive: {depth: 0.7799999999999999, height: 0.05, kind: box, width: 0.98}
+nusa-lab-stack-24/glow2:
+  castShadow: false
+  feetPosition: {x: 0, y: 0.7, z: 0}
+  id: nusa-lab-stack-24/glow2
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 3}
+  parent: nusa-lab-stack-24
+  physics: none
+  primitive: {depth: 0.74, height: 0.03, kind: box, width: 0.9400000000000001}
 nusa-lab-stack-25:
   overrides:
     feetPosition: {x: -120, y: -199.10000000000002, z: 27}
     rotation: {yaw: 8}
   template: templates/mr-loot.js#crate
+nusa-lab-stack-25/glow:
+  castShadow: false
+  feetPosition: {x: 0, y: 0, z: 0}
+  id: nusa-lab-stack-25/glow
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 4}
+  parent: nusa-lab-stack-25
+  physics: none
+  primitive: {depth: 0.8984434373895582, height: 0.05, kind: box, width: 1.0686624316098718}
+nusa-lab-stack-25/glow2:
+  castShadow: false
+  feetPosition: {x: 0, y: 0.7, z: 0}
+  id: nusa-lab-stack-25/glow2
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 3}
+  parent: nusa-lab-stack-25
+  physics: none
+  primitive: {depth: 0.8584434373895583, height: 0.03, kind: box, width: 1.0286624316098718}
 nusa-lab-stack-26:
   overrides:
     feetPosition: {x: -119.4, y: -199.8, z: 25.799999999999997}
     rotation: {yaw: 15}
   template: templates/mr-loot.js#crate
+nusa-lab-stack-26/glow:
+  castShadow: false
+  feetPosition: {x: 0, y: 0, z: 0}
+  id: nusa-lab-stack-26/glow
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 4}
+  parent: nusa-lab-stack-26
+  physics: none
+  primitive: {depth: 0.9890852145217055, height: 0.05, kind: box, width: 1.1305065730866777}
+nusa-lab-stack-26/glow2:
+  castShadow: false
+  feetPosition: {x: 0, y: 0.7, z: 0}
+  id: nusa-lab-stack-26/glow2
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 3}
+  parent: nusa-lab-stack-26
+  physics: none
+  primitive: {depth: 0.9490852145217056, height: 0.03, kind: box, width: 1.0905065730866776}
 nusa-lab-stack-27:
   overrides:
     feetPosition: {x: -111, y: -199.8, z: 27}
     rotation: {yaw: 0}
   template: templates/mr-loot.js#medbox
+nusa-lab-stack-27/glow:
+  castShadow: false
+  feetPosition: {x: 0, y: 0, z: 0}
+  id: nusa-lab-stack-27/glow
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 4}
+  parent: nusa-lab-stack-27
+  physics: none
+  primitive: {depth: 0.48000000000000004, height: 0.05, kind: box, width: 0.6799999999999999}
+nusa-lab-stack-27/glow2:
+  castShadow: false
+  feetPosition: {x: 0, y: 0.35, z: 0}
+  id: nusa-lab-stack-27/glow2
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 3}
+  parent: nusa-lab-stack-27
+  physics: none
+  primitive: {depth: 0.44, height: 0.03, kind: box, width: 0.64}
 nusa-lab-stack-28:
   overrides:
     feetPosition: {x: -109.7, y: -199.8, z: 27}
     rotation: {yaw: 0}
   template: templates/mr-loot.js#crate
+nusa-lab-stack-28/glow:
+  castShadow: false
+  feetPosition: {x: 0, y: 0, z: 0}
+  id: nusa-lab-stack-28/glow
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 4}
+  parent: nusa-lab-stack-28
+  physics: none
+  primitive: {depth: 0.7799999999999999, height: 0.05, kind: box, width: 0.98}
+nusa-lab-stack-28/glow2:
+  castShadow: false
+  feetPosition: {x: 0, y: 0.7, z: 0}
+  id: nusa-lab-stack-28/glow2
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 3}
+  parent: nusa-lab-stack-28
+  physics: none
+  primitive: {depth: 0.74, height: 0.03, kind: box, width: 0.9400000000000001}
 nusa-lab-stack-29:
   overrides:
     feetPosition: {x: -110.4, y: -199.8, z: 25.799999999999997}
     rotation: {yaw: 15}
   template: templates/mr-loot.js#core
+nusa-lab-stack-29/glow:
+  castShadow: false
+  feetPosition: {x: 0, y: 0, z: 0}
+  id: nusa-lab-stack-29/glow
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 4}
+  parent: nusa-lab-stack-29
+  physics: none
+  primitive: {depth: 1.0891453134667461, height: 0.05, kind: box, width: 1.3366326909554471}
+nusa-lab-stack-29/glow2:
+  castShadow: false
+  feetPosition: {x: 0, y: 0.75, z: 0}
+  id: nusa-lab-stack-29/glow2
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 3}
+  parent: nusa-lab-stack-29
+  physics: none
+  primitive: {depth: 1.049145313466746, height: 0.03, kind: box, width: 1.296632690955447}
 nusa-lab-stack-3:
   overrides:
     feetPosition: {x: -120, y: -199.8, z: -47}
     rotation: {yaw: 0}
   template: templates/mr-loot.js#cabinet
+nusa-lab-stack-3/glow:
+  castShadow: false
+  feetPosition: {x: 0, y: 0, z: 0}
+  id: nusa-lab-stack-3/glow
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 4}
+  parent: nusa-lab-stack-3
+  physics: none
+  primitive: {depth: 0.58, height: 0.05, kind: box, width: 0.6799999999999999}
+nusa-lab-stack-3/glow2:
+  castShadow: false
+  feetPosition: {x: 0, y: 1.8, z: 0}
+  id: nusa-lab-stack-3/glow2
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 3}
+  parent: nusa-lab-stack-3
+  physics: none
+  primitive: {depth: 0.54, height: 0.03, kind: box, width: 0.64}
 nusa-lab-stack-30:
   overrides:
     feetPosition: {x: -105, y: -199.8, z: -43}
     rotation: {yaw: 90}
   template: templates/mr-loot.js#weaponbox
+nusa-lab-stack-30/glow:
+  castShadow: false
+  feetPosition: {x: 0, y: 0, z: 0}
+  id: nusa-lab-stack-30/glow
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 4}
+  parent: nusa-lab-stack-30
+  physics: none
+  primitive: {depth: 1.2799999760400207, height: 0.05, kind: box, width: 0.5800000239599792}
+nusa-lab-stack-30/glow2:
+  castShadow: false
+  feetPosition: {x: 0, y: 0.42, z: 0}
+  id: nusa-lab-stack-30/glow2
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 3}
+  parent: nusa-lab-stack-30
+  physics: none
+  primitive: {depth: 1.2399999760400207, height: 0.03, kind: box, width: 0.5400000239599793}
 nusa-lab-stack-31:
   overrides:
     feetPosition: {x: -105, y: -199.8, z: -41.7}
     rotation: {yaw: 90}
   template: templates/mr-loot.js#crate
+nusa-lab-stack-31/glow:
+  castShadow: false
+  feetPosition: {x: 0, y: 0, z: 0}
+  id: nusa-lab-stack-31/glow
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 4}
+  parent: nusa-lab-stack-31
+  physics: none
+  primitive: {depth: 0.9799999931542916, height: 0.05, kind: box, width: 0.7800000068457082}
+nusa-lab-stack-31/glow2:
+  castShadow: false
+  feetPosition: {x: 0, y: 0.7, z: 0}
+  id: nusa-lab-stack-31/glow2
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 3}
+  parent: nusa-lab-stack-31
+  physics: none
+  primitive: {depth: 0.9399999931542917, height: 0.03, kind: box, width: 0.7400000068457083}
 nusa-lab-stack-32:
   overrides:
     feetPosition: {x: -106.2, y: -199.8, z: -42.4}
     rotation: {yaw: 105}
   template: templates/mr-loot.js#crate
+nusa-lab-stack-32/glow:
+  castShadow: false
+  feetPosition: {x: 0, y: 0, z: 0}
+  id: nusa-lab-stack-32/glow
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 4}
+  parent: nusa-lab-stack-32
+  physics: none
+  primitive: {depth: 1.1305065062740358, height: 0.05, kind: box, width: 0.9890851415269355}
+nusa-lab-stack-32/glow2:
+  castShadow: false
+  feetPosition: {x: 0, y: 0.7, z: 0}
+  id: nusa-lab-stack-32/glow2
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 3}
+  parent: nusa-lab-stack-32
+  physics: none
+  primitive: {depth: 1.0905065062740358, height: 0.03, kind: box, width: 0.9490851415269356}
 nusa-lab-stack-33:
   overrides:
     feetPosition: {x: -105, y: -199.8, z: -34}
     rotation: {yaw: 90}
   template: templates/mr-loot.js#cabinet
+nusa-lab-stack-33/glow:
+  castShadow: false
+  feetPosition: {x: 0, y: 0, z: 0}
+  id: nusa-lab-stack-33/glow
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 4}
+  parent: nusa-lab-stack-33
+  physics: none
+  primitive: {depth: 0.6799999965771457, height: 0.05, kind: box, width: 0.5800000034228542}
+nusa-lab-stack-33/glow2:
+  castShadow: false
+  feetPosition: {x: 0, y: 1.8, z: 0}
+  id: nusa-lab-stack-33/glow2
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 3}
+  parent: nusa-lab-stack-33
+  physics: none
+  primitive: {depth: 0.6399999965771458, height: 0.03, kind: box, width: 0.5400000034228543}
 nusa-lab-stack-34:
   overrides:
     feetPosition: {x: -105, y: -199.8, z: -32.7}
     rotation: {yaw: 90}
   template: templates/mr-loot.js#crate
+nusa-lab-stack-34/glow:
+  castShadow: false
+  feetPosition: {x: 0, y: 0, z: 0}
+  id: nusa-lab-stack-34/glow
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 4}
+  parent: nusa-lab-stack-34
+  physics: none
+  primitive: {depth: 0.9799999931542916, height: 0.05, kind: box, width: 0.7800000068457082}
+nusa-lab-stack-34/glow2:
+  castShadow: false
+  feetPosition: {x: 0, y: 0.7, z: 0}
+  id: nusa-lab-stack-34/glow2
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 3}
+  parent: nusa-lab-stack-34
+  physics: none
+  primitive: {depth: 0.9399999931542917, height: 0.03, kind: box, width: 0.7400000068457083}
 nusa-lab-stack-35:
   overrides:
     feetPosition: {x: -106.2, y: -199.8, z: -33.4}
     rotation: {yaw: 105}
   template: templates/mr-loot.js#safe
+nusa-lab-stack-35/glow:
+  castShadow: false
+  feetPosition: {x: 0, y: 0, z: 0}
+  id: nusa-lab-stack-35/glow
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 4}
+  parent: nusa-lab-stack-35
+  physics: none
+  primitive: {depth: 0.9114394481059196, height: 0.05, kind: box, width: 0.8407287657323695}
+nusa-lab-stack-35/glow2:
+  castShadow: false
+  feetPosition: {x: 0, y: 0.8, z: 0}
+  id: nusa-lab-stack-35/glow2
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 3}
+  parent: nusa-lab-stack-35
+  physics: none
+  primitive: {depth: 0.8714394481059197, height: 0.03, kind: box, width: 0.8007287657323696}
 nusa-lab-stack-36:
   overrides:
     feetPosition: {x: -105, y: -199.8, z: -25}
     rotation: {yaw: 90}
   template: templates/mr-loot.js#weaponbox
+nusa-lab-stack-36/glow:
+  castShadow: false
+  feetPosition: {x: 0, y: 0, z: 0}
+  id: nusa-lab-stack-36/glow
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 4}
+  parent: nusa-lab-stack-36
+  physics: none
+  primitive: {depth: 1.2799999760400207, height: 0.05, kind: box, width: 0.5800000239599792}
+nusa-lab-stack-36/glow2:
+  castShadow: false
+  feetPosition: {x: 0, y: 0.42, z: 0}
+  id: nusa-lab-stack-36/glow2
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 3}
+  parent: nusa-lab-stack-36
+  physics: none
+  primitive: {depth: 1.2399999760400207, height: 0.03, kind: box, width: 0.5400000239599793}
 nusa-lab-stack-37:
   overrides:
     feetPosition: {x: -105, y: -199.8, z: -23.7}
     rotation: {yaw: 90}
   template: templates/mr-loot.js#crate
+nusa-lab-stack-37/glow:
+  castShadow: false
+  feetPosition: {x: 0, y: 0, z: 0}
+  id: nusa-lab-stack-37/glow
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 4}
+  parent: nusa-lab-stack-37
+  physics: none
+  primitive: {depth: 0.9799999931542916, height: 0.05, kind: box, width: 0.7800000068457082}
+nusa-lab-stack-37/glow2:
+  castShadow: false
+  feetPosition: {x: 0, y: 0.7, z: 0}
+  id: nusa-lab-stack-37/glow2
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 3}
+  parent: nusa-lab-stack-37
+  physics: none
+  primitive: {depth: 0.9399999931542917, height: 0.03, kind: box, width: 0.7400000068457083}
 nusa-lab-stack-38:
   overrides:
     feetPosition: {x: -106.2, y: -199.8, z: -24.4}
     rotation: {yaw: 105}
   template: templates/mr-loot.js#crate
+nusa-lab-stack-38/glow:
+  castShadow: false
+  feetPosition: {x: 0, y: 0, z: 0}
+  id: nusa-lab-stack-38/glow
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 4}
+  parent: nusa-lab-stack-38
+  physics: none
+  primitive: {depth: 1.1305065062740358, height: 0.05, kind: box, width: 0.9890851415269355}
+nusa-lab-stack-38/glow2:
+  castShadow: false
+  feetPosition: {x: 0, y: 0.7, z: 0}
+  id: nusa-lab-stack-38/glow2
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 3}
+  parent: nusa-lab-stack-38
+  physics: none
+  primitive: {depth: 1.0905065062740358, height: 0.03, kind: box, width: 0.9490851415269356}
 nusa-lab-stack-39:
   overrides:
     feetPosition: {x: -105, y: -199.8, z: 3}
     rotation: {yaw: 90}
   template: templates/mr-loot.js#crate
+nusa-lab-stack-39/glow:
+  castShadow: false
+  feetPosition: {x: 0, y: 0, z: 0}
+  id: nusa-lab-stack-39/glow
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 4}
+  parent: nusa-lab-stack-39
+  physics: none
+  primitive: {depth: 0.9799999931542916, height: 0.05, kind: box, width: 0.7800000068457082}
+nusa-lab-stack-39/glow2:
+  castShadow: false
+  feetPosition: {x: 0, y: 0.7, z: 0}
+  id: nusa-lab-stack-39/glow2
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 3}
+  parent: nusa-lab-stack-39
+  physics: none
+  primitive: {depth: 0.9399999931542917, height: 0.03, kind: box, width: 0.7400000068457083}
 nusa-lab-stack-4:
   overrides:
     feetPosition: {x: -118.7, y: -199.8, z: -47}
     rotation: {yaw: 0}
   template: templates/mr-loot.js#crate
+nusa-lab-stack-4/glow:
+  castShadow: false
+  feetPosition: {x: 0, y: 0, z: 0}
+  id: nusa-lab-stack-4/glow
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 4}
+  parent: nusa-lab-stack-4
+  physics: none
+  primitive: {depth: 0.7799999999999999, height: 0.05, kind: box, width: 0.98}
+nusa-lab-stack-4/glow2:
+  castShadow: false
+  feetPosition: {x: 0, y: 0.7, z: 0}
+  id: nusa-lab-stack-4/glow2
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 3}
+  parent: nusa-lab-stack-4
+  physics: none
+  primitive: {depth: 0.74, height: 0.03, kind: box, width: 0.9400000000000001}
 nusa-lab-stack-40:
   overrides:
     feetPosition: {x: -105, y: -199.8, z: 4.300000000000001}
     rotation: {yaw: 90}
   template: templates/mr-loot.js#crate
+nusa-lab-stack-40/glow:
+  castShadow: false
+  feetPosition: {x: 0, y: 0, z: 0}
+  id: nusa-lab-stack-40/glow
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 4}
+  parent: nusa-lab-stack-40
+  physics: none
+  primitive: {depth: 0.9799999931542916, height: 0.05, kind: box, width: 0.7800000068457082}
+nusa-lab-stack-40/glow2:
+  castShadow: false
+  feetPosition: {x: 0, y: 0.7, z: 0}
+  id: nusa-lab-stack-40/glow2
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 3}
+  parent: nusa-lab-stack-40
+  physics: none
+  primitive: {depth: 0.9399999931542917, height: 0.03, kind: box, width: 0.7400000068457083}
 nusa-lab-stack-41:
   overrides:
     feetPosition: {x: -105, y: -199.10000000000002, z: 3}
     rotation: {yaw: 98}
   template: templates/mr-loot.js#crate
+nusa-lab-stack-41/glow:
+  castShadow: false
+  feetPosition: {x: 0, y: 0, z: 0}
+  id: nusa-lab-stack-41/glow
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 4}
+  parent: nusa-lab-stack-41
+  physics: none
+  primitive: {depth: 1.0686624992197795, height: 0.05, kind: box, width: 0.8984435135789698}
+nusa-lab-stack-41/glow2:
+  castShadow: false
+  feetPosition: {x: 0, y: 0.7, z: 0}
+  id: nusa-lab-stack-41/glow2
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 3}
+  parent: nusa-lab-stack-41
+  physics: none
+  primitive: {depth: 1.0286624992197795, height: 0.03, kind: box, width: 0.8584435135789699}
 nusa-lab-stack-42:
   overrides:
     feetPosition: {x: -106.2, y: -199.8, z: 3.5999999999999996}
     rotation: {yaw: 105}
   template: templates/mr-loot.js#medbox
+nusa-lab-stack-42/glow:
+  castShadow: false
+  feetPosition: {x: 0, y: 0, z: 0}
+  id: nusa-lab-stack-42/glow
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 4}
+  parent: nusa-lab-stack-42
+  physics: none
+  primitive: {depth: 0.7630830723113535, height: 0.05, kind: box, width: 0.6216617075642534}
+nusa-lab-stack-42/glow2:
+  castShadow: false
+  feetPosition: {x: 0, y: 0.35, z: 0}
+  id: nusa-lab-stack-42/glow2
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 3}
+  parent: nusa-lab-stack-42
+  physics: none
+  primitive: {depth: 0.7230830723113536, height: 0.03, kind: box, width: 0.5816617075642535}
 nusa-lab-stack-43:
   overrides:
     feetPosition: {x: -105, y: -199.8, z: 12}
     rotation: {yaw: 90}
   template: templates/mr-loot.js#core
+nusa-lab-stack-43/glow:
+  castShadow: false
+  feetPosition: {x: 0, y: 0, z: 0}
+  id: nusa-lab-stack-43/glow
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 4}
+  parent: nusa-lab-stack-43
+  physics: none
+  primitive: {depth: 1.1799999880200105, height: 0.05, kind: box, width: 0.8300000119799896}
+nusa-lab-stack-43/glow2:
+  castShadow: false
+  feetPosition: {x: 0, y: 0.75, z: 0}
+  id: nusa-lab-stack-43/glow2
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 3}
+  parent: nusa-lab-stack-43
+  physics: none
+  primitive: {depth: 1.1399999880200105, height: 0.03, kind: box, width: 0.7900000119799897}
 nusa-lab-stack-44:
   overrides:
     feetPosition: {x: -105, y: -199.8, z: 13.3}
     rotation: {yaw: 90}
   template: templates/mr-loot.js#crate
+nusa-lab-stack-44/glow:
+  castShadow: false
+  feetPosition: {x: 0, y: 0, z: 0}
+  id: nusa-lab-stack-44/glow
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 4}
+  parent: nusa-lab-stack-44
+  physics: none
+  primitive: {depth: 0.9799999931542916, height: 0.05, kind: box, width: 0.7800000068457082}
+nusa-lab-stack-44/glow2:
+  castShadow: false
+  feetPosition: {x: 0, y: 0.7, z: 0}
+  id: nusa-lab-stack-44/glow2
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 3}
+  parent: nusa-lab-stack-44
+  physics: none
+  primitive: {depth: 0.9399999931542917, height: 0.03, kind: box, width: 0.7400000068457083}
 nusa-lab-stack-45:
   overrides:
     feetPosition: {x: -106.2, y: -199.8, z: 12.600000000000001}
     rotation: {yaw: 105}
   template: templates/mr-loot.js#weaponbox
+nusa-lab-stack-45/glow:
+  castShadow: false
+  feetPosition: {x: 0, y: 0, z: 0}
+  id: nusa-lab-stack-45/glow
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 4}
+  parent: nusa-lab-stack-45
+  physics: none
+  primitive: {depth: 1.3685204512016913, height: 0.05, kind: box, width: 0.8735456745868407}
+nusa-lab-stack-45/glow2:
+  castShadow: false
+  feetPosition: {x: 0, y: 0.42, z: 0}
+  id: nusa-lab-stack-45/glow2
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 3}
+  parent: nusa-lab-stack-45
+  physics: none
+  primitive: {depth: 1.3285204512016913, height: 0.03, kind: box, width: 0.8335456745868408}
 nusa-lab-stack-46:
   overrides:
     feetPosition: {x: -105, y: -199.8, z: 21}
     rotation: {yaw: 90}
   template: templates/mr-loot.js#crate
+nusa-lab-stack-46/glow:
+  castShadow: false
+  feetPosition: {x: 0, y: 0, z: 0}
+  id: nusa-lab-stack-46/glow
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 4}
+  parent: nusa-lab-stack-46
+  physics: none
+  primitive: {depth: 0.9799999931542916, height: 0.05, kind: box, width: 0.7800000068457082}
+nusa-lab-stack-46/glow2:
+  castShadow: false
+  feetPosition: {x: 0, y: 0.7, z: 0}
+  id: nusa-lab-stack-46/glow2
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 3}
+  parent: nusa-lab-stack-46
+  physics: none
+  primitive: {depth: 0.9399999931542917, height: 0.03, kind: box, width: 0.7400000068457083}
 nusa-lab-stack-47:
   overrides:
     feetPosition: {x: -105, y: -199.8, z: 22.299999999999997}
     rotation: {yaw: 90}
   template: templates/mr-loot.js#crate
+nusa-lab-stack-47/glow:
+  castShadow: false
+  feetPosition: {x: 0, y: 0, z: 0}
+  id: nusa-lab-stack-47/glow
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 4}
+  parent: nusa-lab-stack-47
+  physics: none
+  primitive: {depth: 0.9799999931542916, height: 0.05, kind: box, width: 0.7800000068457082}
+nusa-lab-stack-47/glow2:
+  castShadow: false
+  feetPosition: {x: 0, y: 0.7, z: 0}
+  id: nusa-lab-stack-47/glow2
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 3}
+  parent: nusa-lab-stack-47
+  physics: none
+  primitive: {depth: 0.9399999931542917, height: 0.03, kind: box, width: 0.7400000068457083}
 nusa-lab-stack-48:
   overrides:
     feetPosition: {x: -105, y: -199.10000000000002, z: 21}
     rotation: {yaw: 98}
   template: templates/mr-loot.js#crate
+nusa-lab-stack-48/glow:
+  castShadow: false
+  feetPosition: {x: 0, y: 0, z: 0}
+  id: nusa-lab-stack-48/glow
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 4}
+  parent: nusa-lab-stack-48
+  physics: none
+  primitive: {depth: 1.0686624992197795, height: 0.05, kind: box, width: 0.8984435135789698}
+nusa-lab-stack-48/glow2:
+  castShadow: false
+  feetPosition: {x: 0, y: 0.7, z: 0}
+  id: nusa-lab-stack-48/glow2
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 3}
+  parent: nusa-lab-stack-48
+  physics: none
+  primitive: {depth: 1.0286624992197795, height: 0.03, kind: box, width: 0.8584435135789699}
 nusa-lab-stack-49:
   overrides:
     feetPosition: {x: -106.2, y: -199.8, z: 21.6}
     rotation: {yaw: 105}
   template: templates/mr-loot.js#cabinet
+nusa-lab-stack-49/glow:
+  castShadow: false
+  feetPosition: {x: 0, y: 0, z: 0}
+  id: nusa-lab-stack-49/glow
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 4}
+  parent: nusa-lab-stack-49
+  physics: none
+  primitive: {depth: 0.7889649701183589, height: 0.05, kind: box, width: 0.7182542877448088}
+nusa-lab-stack-49/glow2:
+  castShadow: false
+  feetPosition: {x: 0, y: 1.8, z: 0}
+  id: nusa-lab-stack-49/glow2
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 3}
+  parent: nusa-lab-stack-49
+  physics: none
+  primitive: {depth: 0.7489649701183589, height: 0.03, kind: box, width: 0.6782542877448089}
 nusa-lab-stack-5:
   overrides:
     feetPosition: {x: -119.4, y: -199.8, z: -45.8}
     rotation: {yaw: 15}
   template: templates/mr-loot.js#safe
+nusa-lab-stack-5/glow:
+  castShadow: false
+  feetPosition: {x: 0, y: 0, z: 0}
+  id: nusa-lab-stack-5/glow
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 4}
+  parent: nusa-lab-stack-5
+  physics: none
+  primitive: {depth: 0.8407288240746627, height: 0.05, kind: box, width: 0.9114395033571485}
+nusa-lab-stack-5/glow2:
+  castShadow: false
+  feetPosition: {x: 0, y: 0.8, z: 0}
+  id: nusa-lab-stack-5/glow2
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 3}
+  parent: nusa-lab-stack-5
+  physics: none
+  primitive: {depth: 0.8007288240746627, height: 0.03, kind: box, width: 0.8714395033571486}
 nusa-lab-stack-50:
   overrides:
     feetPosition: {x: -179, y: -199.8, z: -43}
     rotation: {yaw: 90}
   template: templates/mr-loot.js#safe
+nusa-lab-stack-50/glow:
+  castShadow: false
+  feetPosition: {x: 0, y: 0, z: 0}
+  id: nusa-lab-stack-50/glow
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 4}
+  parent: nusa-lab-stack-50
+  physics: none
+  primitive: {depth: 0.7799999965771458, height: 0.05, kind: box, width: 0.680000003422854}
+nusa-lab-stack-50/glow2:
+  castShadow: false
+  feetPosition: {x: 0, y: 0.8, z: 0}
+  id: nusa-lab-stack-50/glow2
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 3}
+  parent: nusa-lab-stack-50
+  physics: none
+  primitive: {depth: 0.7399999965771459, height: 0.03, kind: box, width: 0.6400000034228541}
 nusa-lab-stack-51:
   overrides:
     feetPosition: {x: -179, y: -199.8, z: -41.7}
     rotation: {yaw: 90}
   template: templates/mr-loot.js#crate
+nusa-lab-stack-51/glow:
+  castShadow: false
+  feetPosition: {x: 0, y: 0, z: 0}
+  id: nusa-lab-stack-51/glow
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 4}
+  parent: nusa-lab-stack-51
+  physics: none
+  primitive: {depth: 0.9799999931542916, height: 0.05, kind: box, width: 0.7800000068457082}
+nusa-lab-stack-51/glow2:
+  castShadow: false
+  feetPosition: {x: 0, y: 0.7, z: 0}
+  id: nusa-lab-stack-51/glow2
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 3}
+  parent: nusa-lab-stack-51
+  physics: none
+  primitive: {depth: 0.9399999931542917, height: 0.03, kind: box, width: 0.7400000068457083}
 nusa-lab-stack-52:
   overrides:
     feetPosition: {x: -177.8, y: -199.8, z: -42.4}
     rotation: {yaw: 105}
   template: templates/mr-loot.js#weaponbox
+nusa-lab-stack-52/glow:
+  castShadow: false
+  feetPosition: {x: 0, y: 0, z: 0}
+  id: nusa-lab-stack-52/glow
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 4}
+  parent: nusa-lab-stack-52
+  physics: none
+  primitive: {depth: 1.3685204512016913, height: 0.05, kind: box, width: 0.8735456745868407}
+nusa-lab-stack-52/glow2:
+  castShadow: false
+  feetPosition: {x: 0, y: 0.42, z: 0}
+  id: nusa-lab-stack-52/glow2
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 3}
+  parent: nusa-lab-stack-52
+  physics: none
+  primitive: {depth: 1.3285204512016913, height: 0.03, kind: box, width: 0.8335456745868408}
 nusa-lab-stack-53:
   overrides:
     feetPosition: {x: -179, y: -199.8, z: -34}
     rotation: {yaw: 90}
   template: templates/mr-loot.js#crate
+nusa-lab-stack-53/glow:
+  castShadow: false
+  feetPosition: {x: 0, y: 0, z: 0}
+  id: nusa-lab-stack-53/glow
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 4}
+  parent: nusa-lab-stack-53
+  physics: none
+  primitive: {depth: 0.9799999931542916, height: 0.05, kind: box, width: 0.7800000068457082}
+nusa-lab-stack-53/glow2:
+  castShadow: false
+  feetPosition: {x: 0, y: 0.7, z: 0}
+  id: nusa-lab-stack-53/glow2
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 3}
+  parent: nusa-lab-stack-53
+  physics: none
+  primitive: {depth: 0.9399999931542917, height: 0.03, kind: box, width: 0.7400000068457083}
 nusa-lab-stack-54:
   overrides:
     feetPosition: {x: -179, y: -199.8, z: -32.7}
     rotation: {yaw: 90}
   template: templates/mr-loot.js#crate
+nusa-lab-stack-54/glow:
+  castShadow: false
+  feetPosition: {x: 0, y: 0, z: 0}
+  id: nusa-lab-stack-54/glow
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 4}
+  parent: nusa-lab-stack-54
+  physics: none
+  primitive: {depth: 0.9799999931542916, height: 0.05, kind: box, width: 0.7800000068457082}
+nusa-lab-stack-54/glow2:
+  castShadow: false
+  feetPosition: {x: 0, y: 0.7, z: 0}
+  id: nusa-lab-stack-54/glow2
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 3}
+  parent: nusa-lab-stack-54
+  physics: none
+  primitive: {depth: 0.9399999931542917, height: 0.03, kind: box, width: 0.7400000068457083}
 nusa-lab-stack-55:
   overrides:
     feetPosition: {x: -179, y: -199.10000000000002, z: -34}
     rotation: {yaw: 98}
   template: templates/mr-loot.js#crate
+nusa-lab-stack-55/glow:
+  castShadow: false
+  feetPosition: {x: 0, y: 0, z: 0}
+  id: nusa-lab-stack-55/glow
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 4}
+  parent: nusa-lab-stack-55
+  physics: none
+  primitive: {depth: 1.0686624992197795, height: 0.05, kind: box, width: 0.8984435135789698}
+nusa-lab-stack-55/glow2:
+  castShadow: false
+  feetPosition: {x: 0, y: 0.7, z: 0}
+  id: nusa-lab-stack-55/glow2
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 3}
+  parent: nusa-lab-stack-55
+  physics: none
+  primitive: {depth: 1.0286624992197795, height: 0.03, kind: box, width: 0.8584435135789699}
 nusa-lab-stack-56:
   overrides:
     feetPosition: {x: -177.8, y: -199.8, z: -33.4}
     rotation: {yaw: 105}
   template: templates/mr-loot.js#crate
+nusa-lab-stack-56/glow:
+  castShadow: false
+  feetPosition: {x: 0, y: 0, z: 0}
+  id: nusa-lab-stack-56/glow
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 4}
+  parent: nusa-lab-stack-56
+  physics: none
+  primitive: {depth: 1.1305065062740358, height: 0.05, kind: box, width: 0.9890851415269355}
+nusa-lab-stack-56/glow2:
+  castShadow: false
+  feetPosition: {x: 0, y: 0.7, z: 0}
+  id: nusa-lab-stack-56/glow2
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 3}
+  parent: nusa-lab-stack-56
+  physics: none
+  primitive: {depth: 1.0905065062740358, height: 0.03, kind: box, width: 0.9490851415269356}
 nusa-lab-stack-57:
   overrides:
     feetPosition: {x: -179, y: -199.8, z: -25}
     rotation: {yaw: 90}
   template: templates/mr-loot.js#medbox
+nusa-lab-stack-57/glow:
+  castShadow: false
+  feetPosition: {x: 0, y: 0, z: 0}
+  id: nusa-lab-stack-57/glow
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 4}
+  parent: nusa-lab-stack-57
+  physics: none
+  primitive: {depth: 0.6799999931542915, height: 0.05, kind: box, width: 0.48000000684570837}
+nusa-lab-stack-57/glow2:
+  castShadow: false
+  feetPosition: {x: 0, y: 0.35, z: 0}
+  id: nusa-lab-stack-57/glow2
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 3}
+  parent: nusa-lab-stack-57
+  physics: none
+  primitive: {depth: 0.6399999931542916, height: 0.03, kind: box, width: 0.44000000684570834}
 nusa-lab-stack-58:
   overrides:
     feetPosition: {x: -179, y: -199.8, z: -23.7}
     rotation: {yaw: 90}
   template: templates/mr-loot.js#crate
+nusa-lab-stack-58/glow:
+  castShadow: false
+  feetPosition: {x: 0, y: 0, z: 0}
+  id: nusa-lab-stack-58/glow
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 4}
+  parent: nusa-lab-stack-58
+  physics: none
+  primitive: {depth: 0.9799999931542916, height: 0.05, kind: box, width: 0.7800000068457082}
+nusa-lab-stack-58/glow2:
+  castShadow: false
+  feetPosition: {x: 0, y: 0.7, z: 0}
+  id: nusa-lab-stack-58/glow2
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 3}
+  parent: nusa-lab-stack-58
+  physics: none
+  primitive: {depth: 0.9399999931542917, height: 0.03, kind: box, width: 0.7400000068457083}
 nusa-lab-stack-59:
   overrides:
     feetPosition: {x: -177.8, y: -199.8, z: -24.4}
     rotation: {yaw: 105}
   template: templates/mr-loot.js#core
+nusa-lab-stack-59/glow:
+  castShadow: false
+  feetPosition: {x: 0, y: 0, z: 0}
+  id: nusa-lab-stack-59/glow
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 4}
+  parent: nusa-lab-stack-59
+  physics: none
+  primitive: {depth: 1.3366326155386492, height: 0.05, kind: box, width: 1.0891452272312239}
+nusa-lab-stack-59/glow2:
+  castShadow: false
+  feetPosition: {x: 0, y: 0.75, z: 0}
+  id: nusa-lab-stack-59/glow2
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 3}
+  parent: nusa-lab-stack-59
+  physics: none
+  primitive: {depth: 1.2966326155386492, height: 0.03, kind: box, width: 1.0491452272312238}
 nusa-lab-stack-6:
   overrides:
     feetPosition: {x: -111, y: -199.8, z: -47}
     rotation: {yaw: 0}
   template: templates/mr-loot.js#weaponbox
+nusa-lab-stack-6/glow:
+  castShadow: false
+  feetPosition: {x: 0, y: 0, z: 0}
+  id: nusa-lab-stack-6/glow
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 4}
+  parent: nusa-lab-stack-6
+  physics: none
+  primitive: {depth: 0.58, height: 0.05, kind: box, width: 1.28}
+nusa-lab-stack-6/glow2:
+  castShadow: false
+  feetPosition: {x: 0, y: 0.42, z: 0}
+  id: nusa-lab-stack-6/glow2
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 3}
+  parent: nusa-lab-stack-6
+  physics: none
+  primitive: {depth: 0.54, height: 0.03, kind: box, width: 1.24}
 nusa-lab-stack-60:
   overrides:
     feetPosition: {x: -179, y: -199.8, z: 3}
     rotation: {yaw: 90}
   template: templates/mr-loot.js#weaponbox
+nusa-lab-stack-60/glow:
+  castShadow: false
+  feetPosition: {x: 0, y: 0, z: 0}
+  id: nusa-lab-stack-60/glow
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 4}
+  parent: nusa-lab-stack-60
+  physics: none
+  primitive: {depth: 1.2799999760400207, height: 0.05, kind: box, width: 0.5800000239599792}
+nusa-lab-stack-60/glow2:
+  castShadow: false
+  feetPosition: {x: 0, y: 0.42, z: 0}
+  id: nusa-lab-stack-60/glow2
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 3}
+  parent: nusa-lab-stack-60
+  physics: none
+  primitive: {depth: 1.2399999760400207, height: 0.03, kind: box, width: 0.5400000239599793}
 nusa-lab-stack-61:
   overrides:
     feetPosition: {x: -179, y: -199.8, z: 4.300000000000001}
     rotation: {yaw: 90}
   template: templates/mr-loot.js#crate
+nusa-lab-stack-61/glow:
+  castShadow: false
+  feetPosition: {x: 0, y: 0, z: 0}
+  id: nusa-lab-stack-61/glow
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 4}
+  parent: nusa-lab-stack-61
+  physics: none
+  primitive: {depth: 0.9799999931542916, height: 0.05, kind: box, width: 0.7800000068457082}
+nusa-lab-stack-61/glow2:
+  castShadow: false
+  feetPosition: {x: 0, y: 0.7, z: 0}
+  id: nusa-lab-stack-61/glow2
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 3}
+  parent: nusa-lab-stack-61
+  physics: none
+  primitive: {depth: 0.9399999931542917, height: 0.03, kind: box, width: 0.7400000068457083}
 nusa-lab-stack-62:
   overrides:
     feetPosition: {x: -177.8, y: -199.8, z: 3.5999999999999996}
     rotation: {yaw: 105}
   template: templates/mr-loot.js#crate
+nusa-lab-stack-62/glow:
+  castShadow: false
+  feetPosition: {x: 0, y: 0, z: 0}
+  id: nusa-lab-stack-62/glow
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 4}
+  parent: nusa-lab-stack-62
+  physics: none
+  primitive: {depth: 1.1305065062740358, height: 0.05, kind: box, width: 0.9890851415269355}
+nusa-lab-stack-62/glow2:
+  castShadow: false
+  feetPosition: {x: 0, y: 0.7, z: 0}
+  id: nusa-lab-stack-62/glow2
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 3}
+  parent: nusa-lab-stack-62
+  physics: none
+  primitive: {depth: 1.0905065062740358, height: 0.03, kind: box, width: 0.9490851415269356}
 nusa-lab-stack-63:
   overrides:
     feetPosition: {x: -179, y: -199.8, z: 12}
     rotation: {yaw: 90}
   template: templates/mr-loot.js#cabinet
+nusa-lab-stack-63/glow:
+  castShadow: false
+  feetPosition: {x: 0, y: 0, z: 0}
+  id: nusa-lab-stack-63/glow
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 4}
+  parent: nusa-lab-stack-63
+  physics: none
+  primitive: {depth: 0.6799999965771457, height: 0.05, kind: box, width: 0.5800000034228542}
+nusa-lab-stack-63/glow2:
+  castShadow: false
+  feetPosition: {x: 0, y: 1.8, z: 0}
+  id: nusa-lab-stack-63/glow2
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 3}
+  parent: nusa-lab-stack-63
+  physics: none
+  primitive: {depth: 0.6399999965771458, height: 0.03, kind: box, width: 0.5400000034228543}
 nusa-lab-stack-64:
   overrides:
     feetPosition: {x: -179, y: -199.8, z: 13.3}
     rotation: {yaw: 90}
   template: templates/mr-loot.js#crate
+nusa-lab-stack-64/glow:
+  castShadow: false
+  feetPosition: {x: 0, y: 0, z: 0}
+  id: nusa-lab-stack-64/glow
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 4}
+  parent: nusa-lab-stack-64
+  physics: none
+  primitive: {depth: 0.9799999931542916, height: 0.05, kind: box, width: 0.7800000068457082}
+nusa-lab-stack-64/glow2:
+  castShadow: false
+  feetPosition: {x: 0, y: 0.7, z: 0}
+  id: nusa-lab-stack-64/glow2
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 3}
+  parent: nusa-lab-stack-64
+  physics: none
+  primitive: {depth: 0.9399999931542917, height: 0.03, kind: box, width: 0.7400000068457083}
 nusa-lab-stack-65:
   overrides:
     feetPosition: {x: -177.8, y: -199.8, z: 12.600000000000001}
     rotation: {yaw: 105}
   template: templates/mr-loot.js#safe
+nusa-lab-stack-65/glow:
+  castShadow: false
+  feetPosition: {x: 0, y: 0, z: 0}
+  id: nusa-lab-stack-65/glow
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 4}
+  parent: nusa-lab-stack-65
+  physics: none
+  primitive: {depth: 0.9114394481059196, height: 0.05, kind: box, width: 0.8407287657323695}
+nusa-lab-stack-65/glow2:
+  castShadow: false
+  feetPosition: {x: 0, y: 0.8, z: 0}
+  id: nusa-lab-stack-65/glow2
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 3}
+  parent: nusa-lab-stack-65
+  physics: none
+  primitive: {depth: 0.8714394481059197, height: 0.03, kind: box, width: 0.8007287657323696}
 nusa-lab-stack-66:
   overrides:
     feetPosition: {x: -179, y: -199.8, z: 21}
     rotation: {yaw: 90}
   template: templates/mr-loot.js#weaponbox
+nusa-lab-stack-66/glow:
+  castShadow: false
+  feetPosition: {x: 0, y: 0, z: 0}
+  id: nusa-lab-stack-66/glow
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 4}
+  parent: nusa-lab-stack-66
+  physics: none
+  primitive: {depth: 1.2799999760400207, height: 0.05, kind: box, width: 0.5800000239599792}
+nusa-lab-stack-66/glow2:
+  castShadow: false
+  feetPosition: {x: 0, y: 0.42, z: 0}
+  id: nusa-lab-stack-66/glow2
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 3}
+  parent: nusa-lab-stack-66
+  physics: none
+  primitive: {depth: 1.2399999760400207, height: 0.03, kind: box, width: 0.5400000239599793}
 nusa-lab-stack-67:
   overrides:
     feetPosition: {x: -179, y: -199.8, z: 22.299999999999997}
     rotation: {yaw: 90}
   template: templates/mr-loot.js#crate
+nusa-lab-stack-67/glow:
+  castShadow: false
+  feetPosition: {x: 0, y: 0, z: 0}
+  id: nusa-lab-stack-67/glow
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 4}
+  parent: nusa-lab-stack-67
+  physics: none
+  primitive: {depth: 0.9799999931542916, height: 0.05, kind: box, width: 0.7800000068457082}
+nusa-lab-stack-67/glow2:
+  castShadow: false
+  feetPosition: {x: 0, y: 0.7, z: 0}
+  id: nusa-lab-stack-67/glow2
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 3}
+  parent: nusa-lab-stack-67
+  physics: none
+  primitive: {depth: 0.9399999931542917, height: 0.03, kind: box, width: 0.7400000068457083}
 nusa-lab-stack-68:
   overrides:
     feetPosition: {x: -177.8, y: -199.8, z: 21.6}
     rotation: {yaw: 105}
   template: templates/mr-loot.js#crate
+nusa-lab-stack-68/glow:
+  castShadow: false
+  feetPosition: {x: 0, y: 0, z: 0}
+  id: nusa-lab-stack-68/glow
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 4}
+  parent: nusa-lab-stack-68
+  physics: none
+  primitive: {depth: 1.1305065062740358, height: 0.05, kind: box, width: 0.9890851415269355}
+nusa-lab-stack-68/glow2:
+  castShadow: false
+  feetPosition: {x: 0, y: 0.7, z: 0}
+  id: nusa-lab-stack-68/glow2
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 3}
+  parent: nusa-lab-stack-68
+  physics: none
+  primitive: {depth: 1.0905065062740358, height: 0.03, kind: box, width: 0.9490851415269356}
 nusa-lab-stack-69:
   overrides:
     feetPosition: {x: -120.98259723923667, y: -199.8, z: -3.49855545345053}
     rotation: {yaw: 0}
   template: templates/mr-loot.js#crate
+nusa-lab-stack-69/glow:
+  castShadow: false
+  feetPosition: {x: 0, y: 0, z: 0}
+  id: nusa-lab-stack-69/glow
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 4}
+  parent: nusa-lab-stack-69
+  physics: none
+  primitive: {depth: 0.7799999999999999, height: 0.05, kind: box, width: 0.98}
+nusa-lab-stack-69/glow2:
+  castShadow: false
+  feetPosition: {x: 0, y: 0.7, z: 0}
+  id: nusa-lab-stack-69/glow2
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 3}
+  parent: nusa-lab-stack-69
+  physics: none
+  primitive: {depth: 0.74, height: 0.03, kind: box, width: 0.9400000000000001}
 nusa-lab-stack-7:
   overrides:
     feetPosition: {x: -109.7, y: -199.8, z: -47}
     rotation: {yaw: 0}
   template: templates/mr-loot.js#crate
+nusa-lab-stack-7/glow:
+  castShadow: false
+  feetPosition: {x: 0, y: 0, z: 0}
+  id: nusa-lab-stack-7/glow
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 4}
+  parent: nusa-lab-stack-7
+  physics: none
+  primitive: {depth: 0.7799999999999999, height: 0.05, kind: box, width: 0.98}
+nusa-lab-stack-7/glow2:
+  castShadow: false
+  feetPosition: {x: 0, y: 0.7, z: 0}
+  id: nusa-lab-stack-7/glow2
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 3}
+  parent: nusa-lab-stack-7
+  physics: none
+  primitive: {depth: 0.74, height: 0.03, kind: box, width: 0.9400000000000001}
 nusa-lab-stack-70:
   overrides:
     feetPosition: {x: -119.98259723923667, y: -199.8, z: -3.0985554534505297}
     rotation: {yaw: 10}
   template: templates/mr-loot.js#crate
+nusa-lab-stack-70/glow:
+  castShadow: false
+  feetPosition: {x: 0, y: 0, z: 0}
+  id: nusa-lab-stack-70/glow
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 4}
+  parent: nusa-lab-stack-70
+  physics: none
+  primitive: {depth: 0.925648793099252, height: 0.05, kind: box, width: 1.087880706605914}
+nusa-lab-stack-70/glow2:
+  castShadow: false
+  feetPosition: {x: 0, y: 0.7, z: 0}
+  id: nusa-lab-stack-70/glow2
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 3}
+  parent: nusa-lab-stack-70
+  physics: none
+  primitive: {depth: 0.885648793099252, height: 0.03, kind: box, width: 1.047880706605914}
 nusa-lab-stack-71:
   overrides:
     feetPosition: {x: -131.7356675113088, y: -199.8, z: 9.458763541438046}
     rotation: {yaw: 37}
   template: templates/mr-loot.js#weaponbox
+nusa-lab-stack-71/glow:
+  castShadow: false
+  feetPosition: {x: 0, y: 0, z: 0}
+  id: nusa-lab-stack-71/glow
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 4}
+  parent: nusa-lab-stack-71
+  physics: none
+  primitive: {depth: 1.2014958154699724, height: 0.05, kind: box, width: 1.3392701191112204}
+nusa-lab-stack-71/glow2:
+  castShadow: false
+  feetPosition: {x: 0, y: 0.42, z: 0}
+  id: nusa-lab-stack-71/glow2
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 3}
+  parent: nusa-lab-stack-71
+  physics: none
+  primitive: {depth: 1.1614958154699724, height: 0.03, kind: box, width: 1.2992701191112204}
 nusa-lab-stack-72:
   overrides:
     feetPosition: {x: -130.7356675113088, y: -199.8, z: 9.858763541438044}
     rotation: {yaw: 47}
   template: templates/mr-loot.js#crate
+nusa-lab-stack-72/glow:
+  castShadow: false
+  feetPosition: {x: 0, y: 0, z: 0}
+  id: nusa-lab-stack-72/glow
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 4}
+  parent: nusa-lab-stack-72
+  physics: none
+  primitive: {depth: 1.2156171931832485, height: 0.05, kind: box, width: 1.205746114579263}
+nusa-lab-stack-72/glow2:
+  castShadow: false
+  feetPosition: {x: 0, y: 0.7, z: 0}
+  id: nusa-lab-stack-72/glow2
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 3}
+  parent: nusa-lab-stack-72
+  physics: none
+  primitive: {depth: 1.1756171931832484, height: 0.03, kind: box, width: 1.165746114579263}
 nusa-lab-stack-73:
   overrides:
     feetPosition: {x: -148.50144454654946, y: -199.8, z: 11.017402760763332}
     rotation: {yaw: 74}
   template: templates/mr-loot.js#crate
+nusa-lab-stack-73/glow:
+  castShadow: false
+  feetPosition: {x: 0, y: 0, z: 0}
+  id: nusa-lab-stack-73/glow
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 4}
+  parent: nusa-lab-stack-73
+  physics: none
+  primitive: {depth: 1.138081640508909, height: 0.05, kind: box, width: 1.0009567616446626}
+nusa-lab-stack-73/glow2:
+  castShadow: false
+  feetPosition: {x: 0, y: 0.7, z: 0}
+  id: nusa-lab-stack-73/glow2
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 3}
+  parent: nusa-lab-stack-73
+  physics: none
+  primitive: {depth: 1.0980816405089089, height: 0.03, kind: box, width: 0.9609567616446627}
 nusa-lab-stack-74:
   overrides:
     feetPosition: {x: -147.50144454654946, y: -199.8, z: 11.41740276076333}
     rotation: {yaw: 84}
   template: templates/mr-loot.js#crate
+nusa-lab-stack-74/glow:
+  castShadow: false
+  feetPosition: {x: 0, y: 0, z: 0}
+  id: nusa-lab-stack-74/glow
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 4}
+  parent: nusa-lab-stack-74
+  physics: none
+  primitive: {depth: 1.0482396026172527, height: 0.05, kind: box, width: 0.8702409061478621}
+nusa-lab-stack-74/glow2:
+  castShadow: false
+  feetPosition: {x: 0, y: 0.7, z: 0}
+  id: nusa-lab-stack-74/glow2
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 3}
+  parent: nusa-lab-stack-74
+  physics: none
+  primitive: {depth: 1.0082396026172527, height: 0.03, kind: box, width: 0.8302409061478622}
 nusa-lab-stack-75:
   overrides:
     feetPosition: {x: -161.45876354143803, y: -199.8, z: 0.26433248869119375}
     rotation: {yaw: 111}
   template: templates/mr-loot.js#weaponbox
+nusa-lab-stack-75/glow:
+  castShadow: false
+  feetPosition: {x: 0, y: 0, z: 0}
+  id: nusa-lab-stack-75/glow
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 4}
+  parent: nusa-lab-stack-75
+  physics: none
+  primitive: {depth: 1.3794804984892917, height: 0.05, kind: box, width: 0.9768317425165053}
+nusa-lab-stack-75/glow2:
+  castShadow: false
+  feetPosition: {x: 0, y: 0.42, z: 0}
+  id: nusa-lab-stack-75/glow2
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 3}
+  parent: nusa-lab-stack-75
+  physics: none
+  primitive: {depth: 1.3394804984892916, height: 0.03, kind: box, width: 0.9368317425165054}
 nusa-lab-stack-76:
   overrides:
     feetPosition: {x: -160.45876354143803, y: -199.8, z: 0.6643324886911941}
     rotation: {yaw: 121}
   template: templates/mr-loot.js#crate
+nusa-lab-stack-76/glow:
+  castShadow: false
+  feetPosition: {x: 0, y: 0, z: 0}
+  id: nusa-lab-stack-76/glow
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 4}
+  parent: nusa-lab-stack-76
+  physics: none
+  primitive: {depth: 1.2119773270154464, height: 0.05, kind: box, width: 1.143551495086525}
+nusa-lab-stack-76/glow2:
+  castShadow: false
+  feetPosition: {x: 0, y: 0.7, z: 0}
+  id: nusa-lab-stack-76/glow2
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 3}
+  parent: nusa-lab-stack-76
+  physics: none
+  primitive: {depth: 1.1719773270154463, height: 0.03, kind: box, width: 1.103551495086525}
 nusa-lab-stack-77:
   overrides:
     feetPosition: {x: -163.01740276076333, y: -199.8, z: -16.501444546549465}
     rotation: {yaw: 148}
   template: templates/mr-loot.js#crate
+nusa-lab-stack-77/glow:
+  castShadow: false
+  feetPosition: {x: 0, y: 0, z: 0}
+  id: nusa-lab-stack-77/glow
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 4}
+  parent: nusa-lab-stack-77
+  physics: none
+  primitive: {depth: 1.1505609896315532, height: 0.05, kind: box, width: 1.2141867508786839}
+nusa-lab-stack-77/glow2:
+  castShadow: false
+  feetPosition: {x: 0, y: 0.7, z: 0}
+  id: nusa-lab-stack-77/glow2
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 3}
+  parent: nusa-lab-stack-77
+  physics: none
+  primitive: {depth: 1.1105609896315531, height: 0.03, kind: box, width: 1.1741867508786838}
 nusa-lab-stack-78:
   overrides:
     feetPosition: {x: -162.01740276076333, y: -199.8, z: -16.101444546549466}
     rotation: {yaw: 158}
   template: templates/mr-loot.js#crate
+nusa-lab-stack-78/glow:
+  castShadow: false
+  feetPosition: {x: 0, y: 0, z: 0}
+  id: nusa-lab-stack-78/glow
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 4}
+  parent: nusa-lab-stack-78
+  physics: none
+  primitive: {depth: 1.0661745812491465, height: 0.05, kind: box, width: 1.1766900208376172}
+nusa-lab-stack-78/glow2:
+  castShadow: false
+  feetPosition: {x: 0, y: 0.7, z: 0}
+  id: nusa-lab-stack-78/glow2
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 3}
+  parent: nusa-lab-stack-78
+  physics: none
+  primitive: {depth: 1.0261745812491465, height: 0.03, kind: box, width: 1.1366900208376172}
 nusa-lab-stack-79:
   overrides:
     feetPosition: {x: -152.2643324886912, y: -199.8, z: -29.458763541438042}
     rotation: {yaw: 185}
   template: templates/mr-loot.js#weaponbox
+nusa-lab-stack-79/glow:
+  castShadow: false
+  feetPosition: {x: 0, y: 0, z: 0}
+  id: nusa-lab-stack-79/glow
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 4}
+  parent: nusa-lab-stack-79
+  physics: none
+  primitive: {depth: 0.68268426318936, height: 0.05, kind: box, width: 1.3190115639797813}
+nusa-lab-stack-79/glow2:
+  castShadow: false
+  feetPosition: {x: 0, y: 0.42, z: 0}
+  id: nusa-lab-stack-79/glow2
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 3}
+  parent: nusa-lab-stack-79
+  physics: none
+  primitive: {depth: 0.6426842631893601, height: 0.03, kind: box, width: 1.2790115639797812}
 nusa-lab-stack-8:
   overrides:
     feetPosition: {x: -110.4, y: -199.8, z: -45.8}
     rotation: {yaw: 15}
   template: templates/mr-loot.js#crate
+nusa-lab-stack-8/glow:
+  castShadow: false
+  feetPosition: {x: 0, y: 0, z: 0}
+  id: nusa-lab-stack-8/glow
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 4}
+  parent: nusa-lab-stack-8
+  physics: none
+  primitive: {depth: 0.9890852145217055, height: 0.05, kind: box, width: 1.1305065730866777}
+nusa-lab-stack-8/glow2:
+  castShadow: false
+  feetPosition: {x: 0, y: 0.7, z: 0}
+  id: nusa-lab-stack-8/glow2
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 3}
+  parent: nusa-lab-stack-8
+  physics: none
+  primitive: {depth: 0.9490852145217056, height: 0.03, kind: box, width: 1.0905065730866776}
 nusa-lab-stack-80:
   overrides:
     feetPosition: {x: -151.2643324886912, y: -199.8, z: -29.058763541438044}
     rotation: {yaw: 195}
   template: templates/mr-loot.js#crate
+nusa-lab-stack-80/glow:
+  castShadow: false
+  feetPosition: {x: 0, y: 0, z: 0}
+  id: nusa-lab-stack-80/glow
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 4}
+  parent: nusa-lab-stack-80
+  physics: none
+  primitive: {depth: 0.9890852795119764, height: 0.05, kind: box, width: 1.1305066566455975}
+nusa-lab-stack-80/glow2:
+  castShadow: false
+  feetPosition: {x: 0, y: 0.7, z: 0}
+  id: nusa-lab-stack-80/glow2
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 3}
+  parent: nusa-lab-stack-80
+  physics: none
+  primitive: {depth: 0.9490852795119765, height: 0.03, kind: box, width: 1.0905066566455974}
 nusa-lab-stack-81:
   overrides:
     feetPosition: {x: -135.49855545345054, y: -199.8, z: -31.017402760763336}
     rotation: {yaw: 222}
   template: templates/mr-loot.js#crate
+nusa-lab-stack-81/glow:
+  castShadow: false
+  feetPosition: {x: 0, y: 0, z: 0}
+  id: nusa-lab-stack-81/glow
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 4}
+  parent: nusa-lab-stack-81
+  physics: none
+  primitive: {depth: 1.2024188328065906, height: 0.05, kind: box, width: 1.2172216597026522}
+nusa-lab-stack-81/glow2:
+  castShadow: false
+  feetPosition: {x: 0, y: 0.7, z: 0}
+  id: nusa-lab-stack-81/glow2
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 3}
+  parent: nusa-lab-stack-81
+  physics: none
+  primitive: {depth: 1.1624188328065905, height: 0.03, kind: box, width: 1.1772216597026521}
 nusa-lab-stack-82:
   overrides:
     feetPosition: {x: -134.49855545345054, y: -199.8, z: -30.617402760763337}
     rotation: {yaw: 232}
   template: templates/mr-loot.js#crate
+nusa-lab-stack-82/glow:
+  castShadow: false
+  feetPosition: {x: 0, y: 0, z: 0}
+  id: nusa-lab-stack-82/glow
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 4}
+  parent: nusa-lab-stack-82
+  physics: none
+  primitive: {depth: 1.2201727476087707, height: 0.05, kind: box, width: 1.1857028949145285}
+nusa-lab-stack-82/glow2:
+  castShadow: false
+  feetPosition: {x: 0, y: 0.7, z: 0}
+  id: nusa-lab-stack-82/glow2
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 3}
+  parent: nusa-lab-stack-82
+  physics: none
+  primitive: {depth: 1.1801727476087707, height: 0.03, kind: box, width: 1.1457028949145285}
 nusa-lab-stack-83:
   overrides:
     feetPosition: {x: -122.54123645856195, y: -199.8, z: -20.264332488691196}
     rotation: {yaw: 259}
   template: templates/mr-loot.js#weaponbox
+nusa-lab-stack-83/glow:
+  castShadow: false
+  feetPosition: {x: 0, y: 0, z: 0}
+  id: nusa-lab-stack-83/glow
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 4}
+  parent: nusa-lab-stack-83
+  physics: none
+  primitive: {depth: 1.3533570954825154, height: 0.05, kind: box, width: 0.7997843209665052}
+nusa-lab-stack-83/glow2:
+  castShadow: false
+  feetPosition: {x: 0, y: 0.42, z: 0}
+  id: nusa-lab-stack-83/glow2
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 3}
+  parent: nusa-lab-stack-83
+  physics: none
+  primitive: {depth: 1.3133570954825153, height: 0.03, kind: box, width: 0.7597843209665053}
 nusa-lab-stack-84:
   overrides:
     feetPosition: {x: -121.54123645856195, y: -199.8, z: -19.864332488691197}
     rotation: {yaw: 269}
   template: templates/mr-loot.js#crate
+nusa-lab-stack-84/glow:
+  castShadow: false
+  feetPosition: {x: 0, y: 0, z: 0}
+  id: nusa-lab-stack-84/glow
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 4}
+  parent: nusa-lab-stack-84
+  physics: none
+  primitive: {depth: 0.9920796303015943, height: 0.05, kind: box, width: 0.7956005772961172}
+nusa-lab-stack-84/glow2:
+  castShadow: false
+  feetPosition: {x: 0, y: 0.7, z: 0}
+  id: nusa-lab-stack-84/glow2
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 3}
+  parent: nusa-lab-stack-84
+  physics: none
+  primitive: {depth: 0.9520796303015944, height: 0.03, kind: box, width: 0.7556005772961173}
 nusa-lab-stack-85:
   overrides:
     feetPosition: {x: -168, y: -189.8, z: 26}
     rotation: {yaw: 0}
   template: templates/mr-loot.js#crate
+nusa-lab-stack-85/glow:
+  castShadow: false
+  feetPosition: {x: 0, y: 0, z: 0}
+  id: nusa-lab-stack-85/glow
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 4}
+  parent: nusa-lab-stack-85
+  physics: none
+  primitive: {depth: 0.7799999999999999, height: 0.05, kind: box, width: 0.98}
+nusa-lab-stack-85/glow2:
+  castShadow: false
+  feetPosition: {x: 0, y: 0.7, z: 0}
+  id: nusa-lab-stack-85/glow2
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 3}
+  parent: nusa-lab-stack-85
+  physics: none
+  primitive: {depth: 0.74, height: 0.03, kind: box, width: 0.9400000000000001}
 nusa-lab-stack-86:
   overrides:
     feetPosition: {x: -106, y: -189.8, z: -36}
     rotation: {yaw: 90}
   template: templates/mr-loot.js#medbox
+nusa-lab-stack-86/glow:
+  castShadow: false
+  feetPosition: {x: 0, y: 0, z: 0}
+  id: nusa-lab-stack-86/glow
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 4}
+  parent: nusa-lab-stack-86
+  physics: none
+  primitive: {depth: 0.6799999931542915, height: 0.05, kind: box, width: 0.48000000684570837}
+nusa-lab-stack-86/glow2:
+  castShadow: false
+  feetPosition: {x: 0, y: 0.35, z: 0}
+  id: nusa-lab-stack-86/glow2
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 3}
+  parent: nusa-lab-stack-86
+  physics: none
+  primitive: {depth: 0.6399999931542916, height: 0.03, kind: box, width: 0.44000000684570834}
 nusa-lab-stack-87:
   overrides:
     feetPosition: {x: -178, y: -189.8, z: -36}
     rotation: {yaw: 90}
   template: templates/mr-loot.js#core
+nusa-lab-stack-87/glow:
+  castShadow: false
+  feetPosition: {x: 0, y: 0, z: 0}
+  id: nusa-lab-stack-87/glow
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 4}
+  parent: nusa-lab-stack-87
+  physics: none
+  primitive: {depth: 1.1799999880200105, height: 0.05, kind: box, width: 0.8300000119799896}
+nusa-lab-stack-87/glow2:
+  castShadow: false
+  feetPosition: {x: 0, y: 0.75, z: 0}
+  id: nusa-lab-stack-87/glow2
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 3}
+  parent: nusa-lab-stack-87
+  physics: none
+  primitive: {depth: 1.1399999880200105, height: 0.03, kind: box, width: 0.7900000119799897}
 nusa-lab-stack-88:
   overrides:
     feetPosition: {x: -166.8, y: -189.8, z: 26}
     rotation: {yaw: 0}
   template: templates/mr-loot.js#crate
+nusa-lab-stack-88/glow:
+  castShadow: false
+  feetPosition: {x: 0, y: 0, z: 0}
+  id: nusa-lab-stack-88/glow
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 4}
+  parent: nusa-lab-stack-88
+  physics: none
+  primitive: {depth: 0.7799999999999999, height: 0.05, kind: box, width: 0.98}
+nusa-lab-stack-88/glow2:
+  castShadow: false
+  feetPosition: {x: 0, y: 0.7, z: 0}
+  id: nusa-lab-stack-88/glow2
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 3}
+  parent: nusa-lab-stack-88
+  physics: none
+  primitive: {depth: 0.74, height: 0.03, kind: box, width: 0.9400000000000001}
 nusa-lab-stack-89:
   overrides:
     feetPosition: {x: -158, y: -189.8, z: 26}
     rotation: {yaw: 0}
   template: templates/mr-loot.js#weaponbox
+nusa-lab-stack-89/glow:
+  castShadow: false
+  feetPosition: {x: 0, y: 0, z: 0}
+  id: nusa-lab-stack-89/glow
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 4}
+  parent: nusa-lab-stack-89
+  physics: none
+  primitive: {depth: 0.58, height: 0.05, kind: box, width: 1.28}
+nusa-lab-stack-89/glow2:
+  castShadow: false
+  feetPosition: {x: 0, y: 0.42, z: 0}
+  id: nusa-lab-stack-89/glow2
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 3}
+  parent: nusa-lab-stack-89
+  physics: none
+  primitive: {depth: 0.54, height: 0.03, kind: box, width: 1.24}
 nusa-lab-stack-9:
   overrides:
     feetPosition: {x: -175, y: -199.8, z: 27}
     rotation: {yaw: 0}
   template: templates/mr-loot.js#crate
+nusa-lab-stack-9/glow:
+  castShadow: false
+  feetPosition: {x: 0, y: 0, z: 0}
+  id: nusa-lab-stack-9/glow
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 4}
+  parent: nusa-lab-stack-9
+  physics: none
+  primitive: {depth: 0.7799999999999999, height: 0.05, kind: box, width: 0.98}
+nusa-lab-stack-9/glow2:
+  castShadow: false
+  feetPosition: {x: 0, y: 0.7, z: 0}
+  id: nusa-lab-stack-9/glow2
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 3}
+  parent: nusa-lab-stack-9
+  physics: none
+  primitive: {depth: 0.74, height: 0.03, kind: box, width: 0.9400000000000001}
 nusa-lab-stack-90:
   overrides:
     feetPosition: {x: -106, y: -189.8, z: -26}
     rotation: {yaw: 90}
   template: templates/mr-loot.js#crate
+nusa-lab-stack-90/glow:
+  castShadow: false
+  feetPosition: {x: 0, y: 0, z: 0}
+  id: nusa-lab-stack-90/glow
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 4}
+  parent: nusa-lab-stack-90
+  physics: none
+  primitive: {depth: 0.9799999931542916, height: 0.05, kind: box, width: 0.7800000068457082}
+nusa-lab-stack-90/glow2:
+  castShadow: false
+  feetPosition: {x: 0, y: 0.7, z: 0}
+  id: nusa-lab-stack-90/glow2
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 3}
+  parent: nusa-lab-stack-90
+  physics: none
+  primitive: {depth: 0.9399999931542917, height: 0.03, kind: box, width: 0.7400000068457083}
 nusa-lab-stack-91:
   overrides:
     feetPosition: {x: -178, y: -189.8, z: -26}
     rotation: {yaw: 90}
   template: templates/mr-loot.js#cabinet
+nusa-lab-stack-91/glow:
+  castShadow: false
+  feetPosition: {x: 0, y: 0, z: 0}
+  id: nusa-lab-stack-91/glow
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 4}
+  parent: nusa-lab-stack-91
+  physics: none
+  primitive: {depth: 0.6799999965771457, height: 0.05, kind: box, width: 0.5800000034228542}
+nusa-lab-stack-91/glow2:
+  castShadow: false
+  feetPosition: {x: 0, y: 1.8, z: 0}
+  id: nusa-lab-stack-91/glow2
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 3}
+  parent: nusa-lab-stack-91
+  physics: none
+  primitive: {depth: 0.6399999965771458, height: 0.03, kind: box, width: 0.5400000034228543}
 nusa-lab-stack-92:
   overrides:
     feetPosition: {x: -156.8, y: -189.8, z: 26}
     rotation: {yaw: 0}
   template: templates/mr-loot.js#crate
+nusa-lab-stack-92/glow:
+  castShadow: false
+  feetPosition: {x: 0, y: 0, z: 0}
+  id: nusa-lab-stack-92/glow
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 4}
+  parent: nusa-lab-stack-92
+  physics: none
+  primitive: {depth: 0.7799999999999999, height: 0.05, kind: box, width: 0.98}
+nusa-lab-stack-92/glow2:
+  castShadow: false
+  feetPosition: {x: 0, y: 0.7, z: 0}
+  id: nusa-lab-stack-92/glow2
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 3}
+  parent: nusa-lab-stack-92
+  physics: none
+  primitive: {depth: 0.74, height: 0.03, kind: box, width: 0.9400000000000001}
 nusa-lab-stack-93:
   overrides:
     feetPosition: {x: -126, y: -189.8, z: 26}
     rotation: {yaw: 0}
   template: templates/mr-loot.js#safe
+nusa-lab-stack-93/glow:
+  castShadow: false
+  feetPosition: {x: 0, y: 0, z: 0}
+  id: nusa-lab-stack-93/glow
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 4}
+  parent: nusa-lab-stack-93
+  physics: none
+  primitive: {depth: 0.6799999999999999, height: 0.05, kind: box, width: 0.7799999999999999}
+nusa-lab-stack-93/glow2:
+  castShadow: false
+  feetPosition: {x: 0, y: 0.8, z: 0}
+  id: nusa-lab-stack-93/glow2
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 3}
+  parent: nusa-lab-stack-93
+  physics: none
+  primitive: {depth: 0.64, height: 0.03, kind: box, width: 0.74}
 nusa-lab-stack-94:
   overrides:
     feetPosition: {x: -106, y: -189.8, z: 6}
     rotation: {yaw: 90}
   template: templates/mr-loot.js#weaponbox
+nusa-lab-stack-94/glow:
+  castShadow: false
+  feetPosition: {x: 0, y: 0, z: 0}
+  id: nusa-lab-stack-94/glow
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 4}
+  parent: nusa-lab-stack-94
+  physics: none
+  primitive: {depth: 1.2799999760400207, height: 0.05, kind: box, width: 0.5800000239599792}
+nusa-lab-stack-94/glow2:
+  castShadow: false
+  feetPosition: {x: 0, y: 0.42, z: 0}
+  id: nusa-lab-stack-94/glow2
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 3}
+  parent: nusa-lab-stack-94
+  physics: none
+  primitive: {depth: 1.2399999760400207, height: 0.03, kind: box, width: 0.5400000239599793}
 nusa-lab-stack-95:
   overrides:
     feetPosition: {x: -178, y: -189.8, z: 6}
     rotation: {yaw: 90}
   template: templates/mr-loot.js#crate
+nusa-lab-stack-95/glow:
+  castShadow: false
+  feetPosition: {x: 0, y: 0, z: 0}
+  id: nusa-lab-stack-95/glow
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 4}
+  parent: nusa-lab-stack-95
+  physics: none
+  primitive: {depth: 0.9799999931542916, height: 0.05, kind: box, width: 0.7800000068457082}
+nusa-lab-stack-95/glow2:
+  castShadow: false
+  feetPosition: {x: 0, y: 0.7, z: 0}
+  id: nusa-lab-stack-95/glow2
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 3}
+  parent: nusa-lab-stack-95
+  physics: none
+  primitive: {depth: 0.9399999931542917, height: 0.03, kind: box, width: 0.7400000068457083}
 nusa-lab-stack-96:
   overrides:
     feetPosition: {x: -124.8, y: -189.8, z: 26}
     rotation: {yaw: 0}
   template: templates/mr-loot.js#crate
+nusa-lab-stack-96/glow:
+  castShadow: false
+  feetPosition: {x: 0, y: 0, z: 0}
+  id: nusa-lab-stack-96/glow
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 4}
+  parent: nusa-lab-stack-96
+  physics: none
+  primitive: {depth: 0.7799999999999999, height: 0.05, kind: box, width: 0.98}
+nusa-lab-stack-96/glow2:
+  castShadow: false
+  feetPosition: {x: 0, y: 0.7, z: 0}
+  id: nusa-lab-stack-96/glow2
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 3}
+  parent: nusa-lab-stack-96
+  physics: none
+  primitive: {depth: 0.74, height: 0.03, kind: box, width: 0.9400000000000001}
 nusa-lab-stack-97:
   overrides:
     feetPosition: {x: -116, y: -189.8, z: 26}
     rotation: {yaw: 0}
   template: templates/mr-loot.js#crate
+nusa-lab-stack-97/glow:
+  castShadow: false
+  feetPosition: {x: 0, y: 0, z: 0}
+  id: nusa-lab-stack-97/glow
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 4}
+  parent: nusa-lab-stack-97
+  physics: none
+  primitive: {depth: 0.7799999999999999, height: 0.05, kind: box, width: 0.98}
+nusa-lab-stack-97/glow2:
+  castShadow: false
+  feetPosition: {x: 0, y: 0.7, z: 0}
+  id: nusa-lab-stack-97/glow2
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 3}
+  parent: nusa-lab-stack-97
+  physics: none
+  primitive: {depth: 0.74, height: 0.03, kind: box, width: 0.9400000000000001}
 nusa-lab-stack-98:
   overrides:
     feetPosition: {x: -106, y: -189.8, z: 16}
     rotation: {yaw: 90}
   template: templates/mr-loot.js#medbox
+nusa-lab-stack-98/glow:
+  castShadow: false
+  feetPosition: {x: 0, y: 0, z: 0}
+  id: nusa-lab-stack-98/glow
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 4}
+  parent: nusa-lab-stack-98
+  physics: none
+  primitive: {depth: 0.6799999931542915, height: 0.05, kind: box, width: 0.48000000684570837}
+nusa-lab-stack-98/glow2:
+  castShadow: false
+  feetPosition: {x: 0, y: 0.35, z: 0}
+  id: nusa-lab-stack-98/glow2
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 3}
+  parent: nusa-lab-stack-98
+  physics: none
+  primitive: {depth: 0.6399999931542916, height: 0.03, kind: box, width: 0.44000000684570834}
 nusa-lab-stack-99:
   overrides:
     feetPosition: {x: -178, y: -189.8, z: 16}
     rotation: {yaw: 90}
   template: templates/mr-loot.js#core
+nusa-lab-stack-99/glow:
+  castShadow: false
+  feetPosition: {x: 0, y: 0, z: 0}
+  id: nusa-lab-stack-99/glow
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 4}
+  parent: nusa-lab-stack-99
+  physics: none
+  primitive: {depth: 1.1799999880200105, height: 0.05, kind: box, width: 0.8300000119799896}
+nusa-lab-stack-99/glow2:
+  castShadow: false
+  feetPosition: {x: 0, y: 0.75, z: 0}
+  id: nusa-lab-stack-99/glow2
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 3}
+  parent: nusa-lab-stack-99
+  physics: none
+  primitive: {depth: 1.1399999880200105, height: 0.03, kind: box, width: 0.7900000119799897}
 nusa-lab-up-0:
   feetPosition: {x: -114, y: -190, z: -47.2625}
   id: nusa-lab-up-0
@@ -1301,21 +3141,85 @@ nusa-lab-up-13:
     feetPosition: {x: -110, y: -189.9, z: -43}
     rotation: {yaw: 0}
   template: templates/mr-loot.js#safe
+nusa-lab-up-13/glow:
+  castShadow: false
+  feetPosition: {x: 0, y: 0, z: 0}
+  id: nusa-lab-up-13/glow
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 4}
+  parent: nusa-lab-up-13
+  physics: none
+  primitive: {depth: 0.6799999999999999, height: 0.05, kind: box, width: 0.7799999999999999}
+nusa-lab-up-13/glow2:
+  castShadow: false
+  feetPosition: {x: 0, y: 0.8, z: 0}
+  id: nusa-lab-up-13/glow2
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 3}
+  parent: nusa-lab-up-13
+  physics: none
+  primitive: {depth: 0.64, height: 0.03, kind: box, width: 0.74}
 nusa-lab-up-14:
   overrides:
     feetPosition: {x: -108, y: -189.9, z: -41}
     rotation: {yaw: 0}
   template: templates/mr-loot.js#core
+nusa-lab-up-14/glow:
+  castShadow: false
+  feetPosition: {x: 0, y: 0, z: 0}
+  id: nusa-lab-up-14/glow
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 4}
+  parent: nusa-lab-up-14
+  physics: none
+  primitive: {depth: 0.83, height: 0.05, kind: box, width: 1.1800000000000002}
+nusa-lab-up-14/glow2:
+  castShadow: false
+  feetPosition: {x: 0, y: 0.75, z: 0}
+  id: nusa-lab-up-14/glow2
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 3}
+  parent: nusa-lab-up-14
+  physics: none
+  primitive: {depth: 0.79, height: 0.03, kind: box, width: 1.1400000000000001}
 nusa-lab-up-15:
   overrides:
     feetPosition: {x: -104, y: -189.9, z: -45}
     rotation: {yaw: 0}
   template: templates/mr-loot.js#crate
+nusa-lab-up-15/glow:
+  castShadow: false
+  feetPosition: {x: 0, y: 0, z: 0}
+  id: nusa-lab-up-15/glow
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 4}
+  parent: nusa-lab-up-15
+  physics: none
+  primitive: {depth: 0.7799999999999999, height: 0.05, kind: box, width: 0.98}
+nusa-lab-up-15/glow2:
+  castShadow: false
+  feetPosition: {x: 0, y: 0.7, z: 0}
+  id: nusa-lab-up-15/glow2
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 3}
+  parent: nusa-lab-up-15
+  physics: none
+  primitive: {depth: 0.74, height: 0.03, kind: box, width: 0.9400000000000001}
 nusa-lab-up-16:
   overrides:
     feetPosition: {x: -104, y: -189.9, z: -47.5}
     rotation: {yaw: 90}
   template: templates/mr-loot.js#weaponbox
+nusa-lab-up-16/glow:
+  castShadow: false
+  feetPosition: {x: 0, y: 0, z: 0}
+  id: nusa-lab-up-16/glow
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 4}
+  parent: nusa-lab-up-16
+  physics: none
+  primitive: {depth: 1.2799999760400207, height: 0.05, kind: box, width: 0.5800000239599792}
+nusa-lab-up-16/glow2:
+  castShadow: false
+  feetPosition: {x: 0, y: 0.42, z: 0}
+  id: nusa-lab-up-16/glow2
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 3}
+  parent: nusa-lab-up-16
+  physics: none
+  primitive: {depth: 1.2399999760400207, height: 0.03, kind: box, width: 0.5400000239599793}
 nusa-lab-up-17:
   feetPosition: {x: -114, y: -190, z: 20.4875}
   id: nusa-lab-up-17
@@ -1421,26 +3325,106 @@ nusa-lab-up-32:
     feetPosition: {x: -111, y: -189.9, z: 24}
     rotation: {yaw: 0}
   template: templates/mr-loot.js#medbox
+nusa-lab-up-32/glow:
+  castShadow: false
+  feetPosition: {x: 0, y: 0, z: 0}
+  id: nusa-lab-up-32/glow
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 4}
+  parent: nusa-lab-up-32
+  physics: none
+  primitive: {depth: 0.48000000000000004, height: 0.05, kind: box, width: 0.6799999999999999}
+nusa-lab-up-32/glow2:
+  castShadow: false
+  feetPosition: {x: 0, y: 0.35, z: 0}
+  id: nusa-lab-up-32/glow2
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 3}
+  parent: nusa-lab-up-32
+  physics: none
+  primitive: {depth: 0.44, height: 0.03, kind: box, width: 0.64}
 nusa-lab-up-33:
   overrides:
     feetPosition: {x: -108, y: -189.9, z: 24}
     rotation: {yaw: 0}
   template: templates/mr-loot.js#crate
+nusa-lab-up-33/glow:
+  castShadow: false
+  feetPosition: {x: 0, y: 0, z: 0}
+  id: nusa-lab-up-33/glow
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 4}
+  parent: nusa-lab-up-33
+  physics: none
+  primitive: {depth: 0.7799999999999999, height: 0.05, kind: box, width: 0.98}
+nusa-lab-up-33/glow2:
+  castShadow: false
+  feetPosition: {x: 0, y: 0.7, z: 0}
+  id: nusa-lab-up-33/glow2
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 3}
+  parent: nusa-lab-up-33
+  physics: none
+  primitive: {depth: 0.74, height: 0.03, kind: box, width: 0.9400000000000001}
 nusa-lab-up-34:
   overrides:
     feetPosition: {x: -108, y: -189.9, z: 24.9}
     rotation: {yaw: 0}
   template: templates/mr-loot.js#crate
+nusa-lab-up-34/glow:
+  castShadow: false
+  feetPosition: {x: 0, y: 0, z: 0}
+  id: nusa-lab-up-34/glow
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 4}
+  parent: nusa-lab-up-34
+  physics: none
+  primitive: {depth: 0.7799999999999999, height: 0.05, kind: box, width: 0.98}
+nusa-lab-up-34/glow2:
+  castShadow: false
+  feetPosition: {x: 0, y: 0.7, z: 0}
+  id: nusa-lab-up-34/glow2
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 3}
+  parent: nusa-lab-up-34
+  physics: none
+  primitive: {depth: 0.74, height: 0.03, kind: box, width: 0.9400000000000001}
 nusa-lab-up-35:
   overrides:
     feetPosition: {x: -105.5, y: -189.9, z: 21}
     rotation: {yaw: 0}
   template: templates/mr-loot.js#cabinet
+nusa-lab-up-35/glow:
+  castShadow: false
+  feetPosition: {x: 0, y: 0, z: 0}
+  id: nusa-lab-up-35/glow
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 4}
+  parent: nusa-lab-up-35
+  physics: none
+  primitive: {depth: 0.58, height: 0.05, kind: box, width: 0.6799999999999999}
+nusa-lab-up-35/glow2:
+  castShadow: false
+  feetPosition: {x: 0, y: 1.8, z: 0}
+  id: nusa-lab-up-35/glow2
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 3}
+  parent: nusa-lab-up-35
+  physics: none
+  primitive: {depth: 0.54, height: 0.03, kind: box, width: 0.64}
 nusa-lab-up-36:
   overrides:
     feetPosition: {x: -111, y: -189.9, z: 21}
     rotation: {yaw: 0}
   template: templates/mr-loot.js#crate
+nusa-lab-up-36/glow:
+  castShadow: false
+  feetPosition: {x: 0, y: 0, z: 0}
+  id: nusa-lab-up-36/glow
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 4}
+  parent: nusa-lab-up-36
+  physics: none
+  primitive: {depth: 0.7799999999999999, height: 0.05, kind: box, width: 0.98}
+nusa-lab-up-36/glow2:
+  castShadow: false
+  feetPosition: {x: 0, y: 0.7, z: 0}
+  id: nusa-lab-up-36/glow2
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 3}
+  parent: nusa-lab-up-36
+  physics: none
+  primitive: {depth: 0.74, height: 0.03, kind: box, width: 0.9400000000000001}
 nusa-lab-up-37:
   feetPosition: {x: -170, y: -190, z: 20.4875}
   id: nusa-lab-up-37
@@ -1522,6 +3506,22 @@ nusa-lab-up-49:
     feetPosition: {x: -172.5, y: -189.9, z: 28}
     rotation: {yaw: 0}
   template: templates/mr-loot.js#weaponbox
+nusa-lab-up-49/glow:
+  castShadow: false
+  feetPosition: {x: 0, y: 0, z: 0}
+  id: nusa-lab-up-49/glow
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 4}
+  parent: nusa-lab-up-49
+  physics: none
+  primitive: {depth: 0.58, height: 0.05, kind: box, width: 1.28}
+nusa-lab-up-49/glow2:
+  castShadow: false
+  feetPosition: {x: 0, y: 0.42, z: 0}
+  id: nusa-lab-up-49/glow2
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 3}
+  parent: nusa-lab-up-49
+  physics: none
+  primitive: {depth: 0.54, height: 0.03, kind: box, width: 1.24}
 nusa-lab-up-5:
   feetPosition: {x: -108.125, y: -187.7, z: -38}
   id: nusa-lab-up-5
@@ -1533,26 +3533,106 @@ nusa-lab-up-50:
     feetPosition: {x: -175, y: -189.9, z: 28}
     rotation: {yaw: 0}
   template: templates/mr-loot.js#weaponbox
+nusa-lab-up-50/glow:
+  castShadow: false
+  feetPosition: {x: 0, y: 0, z: 0}
+  id: nusa-lab-up-50/glow
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 4}
+  parent: nusa-lab-up-50
+  physics: none
+  primitive: {depth: 0.58, height: 0.05, kind: box, width: 1.28}
+nusa-lab-up-50/glow2:
+  castShadow: false
+  feetPosition: {x: 0, y: 0.42, z: 0}
+  id: nusa-lab-up-50/glow2
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 3}
+  parent: nusa-lab-up-50
+  physics: none
+  primitive: {depth: 0.54, height: 0.03, kind: box, width: 1.24}
 nusa-lab-up-51:
   overrides:
     feetPosition: {x: -177.5, y: -189.9, z: 28}
     rotation: {yaw: 0}
   template: templates/mr-loot.js#weaponbox
+nusa-lab-up-51/glow:
+  castShadow: false
+  feetPosition: {x: 0, y: 0, z: 0}
+  id: nusa-lab-up-51/glow
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 4}
+  parent: nusa-lab-up-51
+  physics: none
+  primitive: {depth: 0.58, height: 0.05, kind: box, width: 1.28}
+nusa-lab-up-51/glow2:
+  castShadow: false
+  feetPosition: {x: 0, y: 0.42, z: 0}
+  id: nusa-lab-up-51/glow2
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 3}
+  parent: nusa-lab-up-51
+  physics: none
+  primitive: {depth: 0.54, height: 0.03, kind: box, width: 1.24}
 nusa-lab-up-52:
   overrides:
     feetPosition: {x: -173, y: -189.9, z: 21}
     rotation: {yaw: 0}
   template: templates/mr-loot.js#safe
+nusa-lab-up-52/glow:
+  castShadow: false
+  feetPosition: {x: 0, y: 0, z: 0}
+  id: nusa-lab-up-52/glow
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 4}
+  parent: nusa-lab-up-52
+  physics: none
+  primitive: {depth: 0.6799999999999999, height: 0.05, kind: box, width: 0.7799999999999999}
+nusa-lab-up-52/glow2:
+  castShadow: false
+  feetPosition: {x: 0, y: 0.8, z: 0}
+  id: nusa-lab-up-52/glow2
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 3}
+  parent: nusa-lab-up-52
+  physics: none
+  primitive: {depth: 0.64, height: 0.03, kind: box, width: 0.74}
 nusa-lab-up-53:
   overrides:
     feetPosition: {x: -178, y: -189.9, z: 21}
     rotation: {yaw: 0}
   template: templates/mr-loot.js#crate
+nusa-lab-up-53/glow:
+  castShadow: false
+  feetPosition: {x: 0, y: 0, z: 0}
+  id: nusa-lab-up-53/glow
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 4}
+  parent: nusa-lab-up-53
+  physics: none
+  primitive: {depth: 0.7799999999999999, height: 0.05, kind: box, width: 0.98}
+nusa-lab-up-53/glow2:
+  castShadow: false
+  feetPosition: {x: 0, y: 0.7, z: 0}
+  id: nusa-lab-up-53/glow2
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 3}
+  parent: nusa-lab-up-53
+  physics: none
+  primitive: {depth: 0.74, height: 0.03, kind: box, width: 0.9400000000000001}
 nusa-lab-up-54:
   overrides:
     feetPosition: {x: -178, y: -189.9, z: 21.9}
     rotation: {yaw: 0}
   template: templates/mr-loot.js#crate
+nusa-lab-up-54/glow:
+  castShadow: false
+  feetPosition: {x: 0, y: 0, z: 0}
+  id: nusa-lab-up-54/glow
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 4}
+  parent: nusa-lab-up-54
+  physics: none
+  primitive: {depth: 0.7799999999999999, height: 0.05, kind: box, width: 0.98}
+nusa-lab-up-54/glow2:
+  castShadow: false
+  feetPosition: {x: 0, y: 0.7, z: 0}
+  id: nusa-lab-up-54/glow2
+  material: {color: "#ffd27a", emissive: "#ffb43a", emissiveIntensity: 3}
+  parent: nusa-lab-up-54
+  physics: none
+  primitive: {depth: 0.74, height: 0.03, kind: box, width: 0.9400000000000001}
 nusa-lab-up-6:
   feetPosition: {x: -108.125, y: -186.8, z: -43.875}
   id: nusa-lab-up-6
