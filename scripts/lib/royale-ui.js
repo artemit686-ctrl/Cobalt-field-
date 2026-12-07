@@ -493,9 +493,13 @@ function trade(s, mr, team) {
 
 export function mrFindBanner(ctx, now) { // «ВЫТАЩИЛИ РЕДКИЙ ТРОФЕЙ»: top of the screen, 6 s, for everyone in this raid copy (you and your squad)
   const f = ctx.place.state?.mrFind; if (!f || !(now - f.at < 6000) || now < f.at - 1000) return "";
-  const I = R.items[f.k] ?? {}, t = (now - f.at) / 6000, op = t < 0.06 ? t / 0.06 : t > 0.85 ? (1 - t) / 0.15 : 1;
+  const t = (now - f.at) / 6000, op = t < 0.06 ? t / 0.06 : t > 0.85 ? (1 - t) / 0.15 : 1;
+  if (f.jugg) return `<div style="position:fixed;top:max(10px,2vh);left:50%;transform:translateX(-50%) scale(${(0.92 + 0.08 * Math.min(1, op)).toFixed(3)});opacity:${op.toFixed(2)};z-index:40;pointer-events:none;padding:10px 28px;background:linear-gradient(90deg,#0a0503f0,#2a0c06f0 50%,#0a0503f0);border:2px solid #ff6a3a;box-shadow:0 0 28px #ff4a2a88;text-align:center;font-family:inherit">
+    <div style="font-size:10px;letter-spacing:3px;color:#ff9a6a;font-weight:900">ВСЕМУ РЕЙДУ</div><div style="font-size:20px;font-weight:900;color:#fff3d6;letter-spacing:2px">ДЖАГГЕРНАУТ ПОВЕРЖЕН</div>
+    <div style="font-size:11px;color:#d8c8a0">${esc(f.who ?? "")} · эвакуация открыта в центре зала</div></div>`; // creator 2026-12-07 «сообщение всему рейду о том что джагернаут повержен»
+  const TH = f.t ? thing(f.t) : null, I = f.k ? (R.items[f.k] ?? {}) : { name: TH?.name, value: TH?.val };
   return `<div style="position:fixed;top:max(10px,2vh);left:50%;transform:translateX(-50%) scale(${(0.92 + 0.08 * Math.min(1, op)).toFixed(3)});opacity:${op.toFixed(2)};z-index:40;pointer-events:none;display:flex;align-items:center;gap:12px;padding:8px 22px 8px 10px;background:linear-gradient(90deg,#1a1408f0,#3a2a0cf0 50%,#1a1408f0);border:2px solid #e0a03a;border-radius:4px;box-shadow:0 0 24px #e0a03a88;max-width:86vw">
-    <div style="width:min(64px,11vh);height:min(64px,11vh);flex:none;display:flex;align-items:center;justify-content:center">${ticon(f.k, 60)}</div>
+    <div style="width:min(64px,11vh);height:min(64px,11vh);flex:none;display:flex;align-items:center;justify-content:center">${f.k ? ticon(f.k, 60) : thing(f.t).icon.replace(/26px/g, "60px")}</div>
     <div><div style="font-size:10px;letter-spacing:3px;color:#e0a03a;font-weight:900">ВЫТАЩИЛИ РЕДКИЙ ТРОФЕЙ</div>
     <div style="font-size:16px;font-weight:900;color:#fff3d6">${I.name ?? f.k}</div>
     <div style="font-size:11px;color:#d8c8a0">${f.who}, ${((I.value ?? 0) >= 1e15 ? money(I.value) : (I.value ?? 0) / 1e6 >= 1 ? ((I.value / 1e6).toFixed(1).replace(".0", "") + " млн") : (I.value ?? 0).toLocaleString("ru-RU"))}</div></div></div>`;

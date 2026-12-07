@@ -186,6 +186,8 @@ export function wreck(ctx) {
   ctx.emit("shockwave", { position: { x: f.x, y: f.y + 1, z: f.z }, speed: 26, thickness: 3, intensity: 1 }, { audience: { place: ctx.place.id } });
   o.fx = { script: SMOLDER }; animate(ctx, o.id, { "feetPosition.y": f.y - 0.6 }, { duration: 1.4, easing: "easeInQuad" });
   const b = kid(ctx, "bar"); if (b) b.visible = false;
+  { const by = o.state.lastBy ?? o.state.killer ?? null; ctx.place.state.mrFind = { jugg: true, who: typeof by === "string" ? by : by?.name ?? "", at: ctx.now() };
+    ctx.emit("playSound", { clip: "cdn/moodboard-realistic-gritty/sfx-rare-treasure-found-golden-shimmer-fanfare.mp3", volume: 0.8 }, { audience: { place: ctx.place.id } }); }
   { const PS = ctx.place.state; if (!PS.juggExit) { const c = D.juggernaut.home; PS.juggExit = { id: "jugg", name: "ЭВАКУАЦИЯ: ЗАЛ ДЖАГГЕРНАУТА", x: c.x, z: c.z + 14, y: D.floorY, r: 6 };
     ctx.spawn("nusa-jugg-exit", { tags: ["jugg-exit"], feetPosition: { x: c.x, y: D.floorY + 0.25, z: c.z + 14 }, children: [
       { id: "ring", primitive: { kind: "torus", radius: 6, tube: 0.12, radialSegments: 8, tubularSegments: 48 }, rotation: { pitch: 90 }, feetPosition: { x: 0, y: 0.15, z: 0 }, material: { color: "#7ee08a", emissive: "#7ee08a", emissiveIntensity: 3 } },
