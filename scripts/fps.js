@@ -1080,7 +1080,7 @@ const backBone = (ctx) => (isCZ(ctx) ? "Spine1" : "Spine"); // creator 2026-12-0
 const backRot = (ctx) => (isCZ(ctx) ? (czBag(ctx) ? { yaw: 0, pitch: -60, roll: 0 } : { yaw: 0, pitch: 0, roll: 0 }) : bodyFor(ctx) === SPETSNAZ ? { x: -0.464, y: -0.605, z: -0.041, w: 0.645 } /* measured on the blocky body: diagonal across the back, muzzle to the left hip */ : BACK_GUN.rotation);
 const backPos = (ctx) => (isCZ(ctx) ? (czBag(ctx) ? { x: -0.35, y: -0.05, z: 0.14 } /* seen beside the vest, moved ~14 cm back onto the pack side */ : { x: 0, y: 0, z: 0 }) : bodyFor(ctx) === SPETSNAZ ? { x: -0.131, y: 0.039, z: -0.323 } /* 27 cm behind the chest on Spine */ : BACK_GUN.feetPosition); // creator 2026-11-30 «на спине тоже»: out over the backpack, muzzle above the shoulder (her pick, tried on the twin)
 const ORDER = ["m4", "ak74", "val", "bizon", "svd", "mk14", "aps", "mp5", "saiga", "pm", "glock", "sniper", "pkm", "obrez", "ksvk", "m249", "mg3", "rpg7"];
-const SCOPED = (w) => w === "sniper" || w === "ksvk"; // the guns that look through glass (КСВК: creator's new guns, 2026-11-29)
+const SCOPED = (w) => w === "sniper" || w === "ksvk" || w === "svd" || w === "mk14"; /* СВД and МК14 carry optics too (creator 2026-12-07) */ // the guns that look through glass (КСВК: creator's new guns, 2026-11-29)
 const REST = { gx: 0, gy: 0, gz: 0, yaw: 0, pitch: 0, roll: 0, hx: 0, hy: 0, hz: 0, mx: 0, my: 0, mz: 0, mr: 0, mp: 0, mv: true };
 function reloadPose(u, on, m, ctx) {
   if (!on || u <= 0) { m.relBeat = 0; return REST; }

@@ -92,7 +92,7 @@ export function update(ctx, dt) {
     ctx.self.rotation = { yaw: yaw * RAD, pitch: pitch * RAD }
     return
   }
-  const raidTp = !!st.tpv
+  const raidTp = !!st.tpv && !(st.ads && !st.dead && ["sniper", "ksvk", "svd", "mk14"].includes(st.weapon)) // creator 2026-12-07 «исправь прицеливание снайперских винтовок»: a sniper aims down the glass in first person, the shoulder view comes back on release
   if (raidTp) {
     const v = ctx.self.view, yaw = v?.yaw ?? 0, pitch = Math.max(-1.1, Math.min(0.9, v?.pitch ?? 0))
     c.sh = (c.sh ?? 0) + ((st.ads ? 1 : 0) - (c.sh ?? 0)) * Math.min(1, dt * 10)
