@@ -45,7 +45,7 @@ export function geometry(ctx) {
       for (let k = 0; k < 4; k++) {
         const t0 = k * 1.5708, t1 = t0 + 1.5708, e0 = add(add(f, s, Math.cos(t0) * w), o, Math.sin(t0) * w), e1 = add(add(f, s, Math.cos(t1) * w), o, Math.sin(t1) * w);
         const nn = unit(add(add(add([0, 0, 0], s, Math.cos(t0 + 0.785)), o, Math.sin(t0 + 0.785)), up, 0.3));
-        quad([e0, e1, tip, tip], [nn, nn, nn, nn], [[0, 0], [1, 0], [0.5, 1], [0.5, 1]]);
+        quad([e1, e0, tip, tip], [nn, nn, nn, nn], [[0, 0], [1, 0], [0.5, 1], [0.5, 1]]);
       }
     }
     ctx.emissive(null);
