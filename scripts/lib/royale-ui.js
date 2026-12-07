@@ -7,7 +7,7 @@ const ico = (src, alt, px) => (src ? `<img src="${src}" style="width:${px}px;hei
 import { WNAME } from "./extras.js";
 import SHOTS from "./data/mega-shots.yml";
 import { weekend, span } from "./weekend.js";
-import { ZONES, exitsOf, raidSecOf, BOARD_SPANS, repairCost, bagW, contractsFor, TIER as ZTIER, tierOf } from "./royale.js";
+import { ZONES, exitsOf, BAG_BUYS, bagBuy, raidSecOf, BOARD_SPANS, repairCost, bagW, contractsFor, TIER as ZTIER, tierOf } from "./royale.js";
 
 export const ART = { vest: "/cdn/value.a3035644d883572ccdd72f4b0987cdafaca11051f398a9ed8b5ef8f645434194.png", helmet: "/cdn/value.c27c8c9977d974479c64ea038ca33e26110cc91aa1d078b80fe2c7111730688b.png", bag: "/cdn/value.172108293c138671ae83c81e7ec8c49f5632a97bac3150d61ed6d280b85604e7.png",
   maps: { // creator 2026-12-05 «карточки по снимкам самой карты»: real frames of each map, shot in the game
@@ -294,6 +294,10 @@ export function mrHub(s, team = [], metro = []) {
   for (const p of team) h += `<div style="display:flex;align-items:center;gap:4px;background:${PANEL};border:1px solid ${p.party?.leader ? ACC : LINE};border-radius:3px;padding:2px 6px 2px 2px">${p.portraitUrl ? `<img src="${esc(p.portraitUrl)}" style="width:22px;height:22px;border-radius:2px;object-fit:cover">` : ""}<span style="font-size:11px;font-weight:800;max-width:90px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${p.party?.leader ? "★ " : ""}${esc(p.displayName)}</span></div>`;
   if (team.length < 4) h += btn(act({ op: "metro" }), s.mrMetro ? "✕ ЗАКРЫТЬ" : "＋ ПОЗВАТЬ ИЗ МЕТРО", "", `background:#2a241acc;border:1px solid ${ACC};color:${ACC};padding:5px 9px;font-size:11px;border-radius:3px`);
   h += `</div>`;
+  if (!s.mrMetro) { const have = bagBuy(s); // ДОНАТ: место в рюкзаке за спойны (creator 2026-12-07)
+    h += `<div data-interactive style="pointer-events:auto;position:absolute;left:calc(min(290px,30vw) + 22px);right:calc(min(500px,44vw) + 70px);top:min(100px,18vh);display:flex;flex-wrap:wrap;gap:5px;align-items:center;justify-content:center;background:#0d0c0ad0;border:1px solid ${ACC};border-radius:3px;padding:5px 7px">
+      <div style="flex:1 1 100%;text-align:center;font-size:10px;letter-spacing:2px;color:${ACC};font-weight:900">МЕСТО В РЮКЗАКЕ${have ? ` · КУПЛЕНО +${have.toLocaleString("ru-RU")}` : ""}</div>
+      ${BAG_BUYS.map(([id, n, sp]) => btn(act({ op: "donate", id }), `+${n / 1000}К · ${sp} SP`, "", `background:#2a241acc;border:1px solid ${ACC};color:#ffd27a;padding:5px 8px;font-size:11px;font-weight:900;border-radius:3px`)).join("")}</div>`; }
   if (s.mrMetro && team.length < 4) { // В МЕТРО СЕЙЧАС: who stands on the platforms of this room; ПОЗВАТЬ sends Spawn's party ask (friends on Spawn)
     const inTeam = new Set(team.map((p) => p.id)), asked = s.mrAsked ?? {};
     h += `<div data-interactive style="pointer-events:auto;position:absolute;left:calc(min(290px,30vw) + 22px);right:calc(min(500px,44vw) + 70px);top:min(96px,17vh);max-height:46vh;overflow:auto;background:#0d0c0ae8;border:1px solid ${ACC};border-radius:3px;padding:6px"><div style="font-size:9px;letter-spacing:3px;color:${DIM};margin-bottom:4px">В МЕТРО СЕЙЧАС</div>`;

@@ -72,10 +72,13 @@ function vMigrate(mr) { if (mr.vMig) return; mr.vMig = true; const own = mr.skin
 const put = (inv, k, n = 1) => { const v = (inv[k] ?? 0) + n; if (v > 0) inv[k] = v; else delete inv[k]; return inv; };
 
 // ── the metro: the menu's buttons ──
+export const BAG_BUYS = [["bag-1k", 1000, 49], ["bag-5k", 5000, 199], ["bag-10k", 10000, 349], ["bag-20k", 20000, 599]]; // id, slots, Spoins (her picks)
+export const bagBuy = (s) => BAG_BUYS.reduce((a, [id, n]) => { const P = s.purchases?.[id]; return a + (P ? (P.count ?? 1) * n : 0); }, 0); // the platform's record: every rise in count is one more buy
 export function mrInput(ctx, d, h) {
   const s = ctx.self.state, mr = { ...mrState(s) }, op = d?.op;
   if (!mr.vMig) { mr.kit = { ...mr.kit }; vMigrate(mr); s.mr = mr; }
   mr.inv = { ...mr.inv }; mr.loot = { ...mr.loot }; mr.kit = { ...mr.kit };
+  if (op === "donate" && BAG_BUYS.some(([id]) => id === d.id)) { ctx.proposePurchase(ctx.self, d.id); return; } // РЮКЗАК ЗА СПОЙНЫ: the platform's checkout
   if (op === "hub") { if (!isHub(ctx)) h.goHub(); return; } // the metro window: into the mode
   if (op === "leave") { s.mrMenu = null; s.hub = false; h.goLobby(); return; } // В МЕТРО
   if (op === "menu" && d.tab === "coll") { mr.collSeen = ctx.now(); s.mr = mr; }
@@ -237,7 +240,7 @@ function goRaid(ctx, mr, h, ins = null, mm = null) { // mm: { place, followers }
   s.mr = mr;
   const mp = squad(ctx).length > 1 || !!mm; // с отрядом живых игроков рейд мультиплеерный: смерть забирает всё
   const zk = zoneOk(ctx, s.mrZone, mm) ? s.mrZone : "blockade", Z = zoneOf(zk);
-  s.raid = { at: null, kit, sup, slots: Math.max(s.bagBoost ?? 0, (kit.bag ? R.bag[kit.bag].cap : R.pockets) + accPlus(kit, "slots")), bag: [], /* АДМИН-РЮКЗАК (creator 2026-12-02 «10000 места в рюкзаке»): player.state.bagBoost floors the raid capacity */ open: null, lent, mp, zone: zk, tier, ins: ins ?? Math.floor(ctx.random() * Z.inserts.length), mm: mm?.followers?.length ? mm.followers : null }; // the squad lands together at one point
+  s.raid = { at: null, kit, sup, slots: Math.max(s.bagBoost ?? 0, (kit.bag ? R.bag[kit.bag].cap : R.pockets) + accPlus(kit, "slots")) + bagBuy(s), bag: [], /* АДМИН-РЮКЗАК (creator 2026-12-02 «10000 места в рюкзаке»): player.state.bagBoost floors the raid capacity */ open: null, lent, mp, zone: zk, tier, ins: ins ?? Math.floor(ctx.random() * Z.inserts.length), mm: mm?.followers?.length ? mm.followers : null }; // the squad lands together at one point
   s.mrMenu = null; s.emote = null; ctx.self.anim.emote = null;
   s.pick = { map: Z.map, mode: "royale", online: false, at: ctx.now() };
   s.menu = false; s.use = false; s.team = null;
