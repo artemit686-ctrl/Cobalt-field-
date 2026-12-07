@@ -97,7 +97,7 @@ function strikeP(ctx, o, p, dmg, kind, pow) {
 export function onSpawn(ctx) { if (ctx.self.state?.mgr) MEM.clear(); }
 export function update(ctx, dt) {
   if (!ctx.self.state?.mgr) return;
-  const now = ctx.now(), players = (ctx.place.players ?? []).filter(alive);
+  const now = ctx.now(), players = (ctx.place.players ?? []).filter((p) => alive(p) && (p.feetPosition?.y ?? 0) > -150) /* creator 2026-12-07 «от кого я урон получаю»: a wolf on the surface bit through 200 m of rock; the underground is out of reach */;
   const awake = CRATERS.map(([cx, cz]) => players.some((p) => Math.hypot(p.feetPosition.x - cx, p.feetPosition.z - cz) < F.wake));
   const rows = ctx.query({ tags: ["nusa-beast"], center: { x: 0, y: 0, z: 0 } });
   // a corpse past its time goes; nothing awake → sleep a second
@@ -151,7 +151,7 @@ function walker(ctx, o, st, m, dt, now, prey, lure) {
 }
 function shout(ctx, f) { ctx.emit("screenShake", { intensity: 0.25, duration: 0.6 }, { audience: { nearby: f, radius: 25 } }); }
 function landAttack(ctx, o, st, m) {
-  const f = o.feetPosition, S = F[st.kind], players = (ctx.place.players ?? []).filter(alive);
+  const f = o.feetPosition, S = F[st.kind], players = (ctx.place.players ?? []).filter((p) => alive(p) && (p.feetPosition?.y ?? 0) > -150) /* creator 2026-12-07 «от кого я урон получаю»: a wolf on the surface bit through 200 m of rock; the underground is out of reach */;
   if (st.kind === "wolf") { snd(ctx, SND.bite, f, 0.9, 40, 0.9 + ctx.random() * 0.2);
     const p = players.find((q) => q.id === m.atk.prey); if (p && Math.hypot(p.feetPosition.x - f.x, p.feetPosition.z - f.z) < S.reach + 0.6) strikeP(ctx, o, p, S.bite, "wolf", 2); return; }
   // werewolf slam: the ground in front breaks, everyone in the area is hurt and thrown back

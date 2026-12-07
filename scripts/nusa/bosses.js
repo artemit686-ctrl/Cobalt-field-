@@ -25,7 +25,7 @@ export function spawnBosses(ctx, tier, persist) {
 }
 let at = 0, last = "";
 export function tick(ctx) {
-  const s = ctx.place.state, players = ctx.place.players ?? [];
+  const s = ctx.place.state, players = (ctx.place.players ?? []).filter((p) => (p.feetPosition?.y ?? 0) > -150); // surface bosses never reach the underground
   if (!s.nusaBossIds) {
     const r = players.find((p) => p.state?.raid?.at); if (!r) return;
     s.nusaBossIds = spawnBosses(ctx, r.state.raid.tier);
