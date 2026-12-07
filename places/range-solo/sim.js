@@ -78,6 +78,9 @@ export function tick(ctx) {
   // fps.js fires only in phase "live" and only for a player with a side: the range is always live, you are blue, the targets red
   if (s.phase !== "live") s.phase = "live";
   for (const p of ctx.place.players) if (p.state.team !== "blue" && p.state.menu === false) p.state.team = "blue";
+  // a target gone (cleared, destroyed) stands back at its mark: s.laid alone left the range empty (creator 2026-12-07 «где боты на стрельбище»)
+  if (s.laid && now >= (s.dummyCheck ?? 0)) { s.dummyCheck = now + 2000; LINES.forEach((d) => { for (let i = 0; i < PER; i++) { const id = `dummy-${d}-${i}`; if (ctx.place.objects[id]) continue; const x = (i - (PER - 1) / 2) * 6;
+    ctx.spawn(id, { model: MODEL, physics: { body: "character", collider: "capsule", capsule: { height: 1.68, radius: 0.32 } }, tags: ["bot", "dummy"], rotation: 0, feetPosition: { x, z: -d, y: { terrain: 0 } }, state: { hp: 100, team: "red", name: `Мишень ${d} м`, home: { x, z: -d } } }); } }); }
   if (!s.laid) {
     s.laid = true;
     LINES.forEach((d, li) => {
