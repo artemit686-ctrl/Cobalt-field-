@@ -44,9 +44,9 @@ function air(ctx, c) {
     const floorY = ctx.param("mistFloor", 0);
     Loop(16, ({ i }) => {
       const p = cameraPosition.add(dir.mul(float(i).add(start).mul(dt)));
-      const fog = ctx.param("density", 0.035).mul(p.y.sub(floorY).max(0).div(-3).exp()).mul(mx_noise_float(p.sub(wind).mul(0.18)).add(1));
+      const fog = ctx.param("density", 0.015).mul(p.y.sub(floorY).max(0).div(-3).exp()).mul(mx_noise_float(p.sub(wind).mul(0.18)).add(1));
       const through = fog.mul(dt).negate().exp();
-      light.addAssign(sunRadiance.mul(sunVisibility(p)).mul(toSun).add(ambientRadiance.mul(0.1)).add(lightsAt(p, { shadow: false }).mul(0.35)).mul(clear).mul(float(1).sub(through)));
+      light.addAssign(sunRadiance.mul(sunVisibility(p)).mul(toSun).add(ambientRadiance.mul(0.55)).add(lightsAt(p, { shadow: false }).mul(0.35)).mul(clear).mul(float(1).sub(through)));
       clear.mulAssign(through);
     });
     return vec4(light, clear);
