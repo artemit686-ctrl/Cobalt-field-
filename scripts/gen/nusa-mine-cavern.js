@@ -87,7 +87,10 @@ function wallsBig(P) { // НУСА v3 (creator 2026-12-07 «здание поч�
   // the gallery: a ring 12 m wide round the walls, the boss's hall open to the roof in the middle
   const G = 12; out.push([-hx, fh - 0.3, -hz, hx, fh, -hz + G], [-hx, fh - 0.3, hz - G, hx, fh, hz], [-hx, fh - 0.3, -hz + G, -hx + G, fh, hz - G], [hx - G, fh - 0.3, -hz + G, hx, fh, hz - G]);
   for (let i = 0; i < steps - 1; i++) out.push([sx0 + i * tread, 0.2, sz0, sx0 + (i + 1) * tread, rise * (i + 1), sz1]); // the stair climbs under the north gallery up to it
-  out.push([-hx + G, fh, -hz + G - 0.1, hx - G, fh + 1.1, -hz + G], [-hx + G, fh, hz - G, hx - G, fh + 1.1, hz - G + 0.1], [-hx + G - 0.1, fh, -hz + G, -hx + G, fh + 1.1, hz - G], [hx - G, fh, -hz + G, hx - G + 0.1, fh + 1.1, hz - G]); // gallery rails
+  const SW = 2; // creator 2026-12-07 «лестницы на второй этаж»: two more stairs from the hall up to the gallery's east and west edges, the rail open where they land; her picks
+  out.push([-hx + G, fh, -hz + G - 0.1, hx - G, fh + 1.1, -hz + G], [-hx + G, fh, hz - G, hx - G, fh + 1.1, hz - G + 0.1], [-hx + G - 0.1, fh, -hz + G, -hx + G, fh + 1.1, -SW], [-hx + G - 0.1, fh, SW, -hx + G, fh + 1.1, hz - G], [hx - G, fh, -hz + G, hx - G + 0.1, fh + 1.1, -SW], [hx - G, fh, SW, hx - G + 0.1, fh + 1.1, hz - G]); // gallery rails
+  for (const sx of [-1, 1]) { const top = sx * (hx - G); for (let i = 0; i < steps; i++) { const a = top - sx * (steps - i) * tread, b = a + sx * tread; out.push([Math.min(a, b), 0.2, -SW, Math.max(a, b), rise * (i + 1), SW]); }
+    for (const z of [-SW - 0.08, SW]) out.push([Math.min(top, top - sx * steps * tread), rise * 2, z, Math.max(top, top - sx * steps * tread), fh + 0.9, z + 0.08]); } // the side rails up the flight
   out.push([-hx - T / 2, H, -hz - T / 2, hx + T / 2, H + 0.4, hz + T / 2]);
   for (const x of [-hx + G, hx - G]) for (const z of [-hz + G, 0, hz - G]) out.push([x - 0.5, 0.2, z - 0.5, x + 0.5, fh - 0.3, z + 0.5]); // the gallery's columns
   return out.filter((b) => b[3] - b[0] > 0.01 && b[4] - b[1] > 0.01 && b[5] - b[2] > 0.01);
