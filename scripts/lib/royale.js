@@ -5,6 +5,8 @@ import { modesLocked } from "./launch.js"; // ЗАПУСК
 // mr = { cash, inv: { "armor:3": 1, "helmet:2": 1, "bag:1": 1, "gun:m4": 1 }, loot: { goldbar: 2 }, kit: { armor, helmet, bag, gun }, raids, outs, last }
 // raid = { at, slots, bag: [{ k } | { g: "armor"|"helmet"|"bag"|"gun", lvl?, w? }], kit, open: id|null }
 import R from "./data/royale.yml";
+import CB from "./data/combat.yml"; // magazine sizes for each gun's own ammo
+const magOf = (w) => CB[w]?.mag ?? CB.mag ?? 30;
 import { medalBonus } from "./medals.js"; // МЕДАЛИ: +% к продаже добычи
 import { dropSpec } from "./drop-models.js";
 import Z_SEVER from "./data/zones/sever.yml";
@@ -449,8 +451,9 @@ export function mrTick(ctx, now, h) {
     if (raid.mm?.length) { const n = Z.inserts.length; raid.mm.forEach((id, i) => { const row = (ctx.world.players ?? []).find((p) => p.id === id); if (row && row.state?.mrSearch && !row.state?.raid) row.state.mrJoin = { place: ctx.self.place, zone: raid.zone, ins: ((raid.ins ?? 0) + i + 1) % n, at: now }; }); s.raid.mm = null; } // ПОДБОР: each matched fighter lands at his own insertion point, one by one across the map
     h.arm(raid.kit.gun || "pm");
     { // only the rounds you bought: each pack is one full magazine of the gun you carry; none bought, an empty gun
-      const w = s.weapon, full = s.mag ?? 0, rounds = (sup.ammo ?? 0) * full; s.raid.magSize = full || 30;
-      s.mag = Math.min(full, rounds); s.reserve = Math.max(0, rounds - full); s.ammo = { ...(s.ammo ?? {}), [w]: { mag: s.mag, reserve: s.reserve } };
+      // СВОИ ПАТРОНЫ (creator 2026-12-07): each gun loads only its own packs (ammo_<gun>); the old universal packs feed the primary
+      const am = {}; for (const g of [raid.kit.gun || "pm", raid.kit.gun2].filter(Boolean)) { const n = magOf(g), rounds = ((sup["ammo_" + g] ?? 0) + (g === (raid.kit.gun || "pm") ? sup.ammo ?? 0 : 0)) * n; am[g] = { mag: Math.min(n, rounds), reserve: Math.max(0, rounds - n) }; }
+      const w = s.weapon; s.raid.magSize = magOf(w); s.ammo = am; s.mag = am[w]?.mag ?? 0; s.reserve = am[w]?.reserve ?? 0;
       s.nades = sup.he ? { he: sup.he } : {}; s.nadeSel = sup.he ? "he" : null; }
     s.hp = h.maxHp; s.dead = false;
     /* raid-entry voice muted with the match radio (creator 2026-12-01) */
@@ -565,10 +568,10 @@ function dropTick(ctx, now) {
   }
 }
 function leftovers(s, raid) { // what's still unspent: whole magazines, grenades, the bought meds
-  const size = raid.magSize || 30; let rounds = 0;
-  for (const [w, a] of Object.entries(s.ammo ?? {})) if (w !== s.weapon) rounds += (a?.mag ?? 0) + (a?.reserve ?? 0);
-  rounds += (s.mag ?? 0) + (s.reserve ?? 0);
-  return { ammo: Math.floor(rounds / size), he: s.nades?.he ?? 0, meds: raid.meds ?? 0 };
+  const out = { he: s.nades?.he ?? 0, meds: raid.meds ?? 0 }; // СВОИ ПАТРОНЫ: whole magazines go back as that gun's own packs
+  const am = { ...(s.ammo ?? {}) }; if (s.weapon) am[s.weapon] = { mag: s.mag ?? 0, reserve: s.reserve ?? 0 };
+  for (const [w, a] of Object.entries(am)) { if (!R.supplies?.["ammo_" + w]) continue; const n = Math.floor(((a?.mag ?? 0) + (a?.reserve ?? 0)) / magOf(w)); if (n > 0) out["ammo_" + w] = n; }
+  return out;
 }
 function finish(ctx, ok, why, h) { // the end of a raid: an exit keeps it all, a death loses it all
   const s = ctx.self.state, raid = { ...(s.raid ?? {}) }, mr = { ...mrState(s) };

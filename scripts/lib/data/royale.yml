@@ -74,7 +74,26 @@ acc:
 weight: { gunPer: 0.03, armorPerLvl: 0.04, helmetPerLvl: 0.015, bagFull: 0.25, min: 0.55 }   # creator «сильнее»: ур.6 броня+шлем ≈ −33%, полный рюкзак ещё −25%, не медленнее 55%
 # РАСХОДНИКИ (creator 2026-11-30: «докупать расходники, аптечки, патроны, гранаты; без патронов в бой — их и не будет»); her prices
 supplies:
-  ammo: { name: Магазин патронов,   icon: "🔸", price: 1200,  note: "полный магазин под твой ствол" }
+  ammo: { name: Магазин под основной, icon: "🔸", price: 1200,  note: "старые универсальные: под основной ствол" }
+  # СВОИ ПАТРОНЫ (creator 2026-12-07 «добавь каждому оружию отдельные боеприпасы»): one magazine of that gun alone; price ≈ 2% of the gun (her pick)
+  ammo_pm: { name: "Патроны ПМ", icon: "🔸", price: 600, gun: pm, note: "магазин 9×18 только под ПМ" }
+  ammo_glock: { name: "Патроны GLOCK 17", icon: "🔸", price: 600, gun: glock, note: "магазин 9×19 только под GLOCK 17" }
+  ammo_aps: { name: "Патроны СТЕЧКИН", icon: "🔸", price: 600, gun: aps, note: "магазин 9×18 только под СТЕЧКИН" }
+  ammo_obrez: { name: "Патроны ОБРЕЗ", icon: "🔸", price: 600, gun: obrez, note: "магазин 12/70 только под ОБРЕЗ" }
+  ammo_mp5: { name: "Патроны MP5", icon: "🔸", price: 600, gun: mp5, note: "магазин 9×19 только под MP5" }
+  ammo_bizon: { name: "Патроны БИЗОН", icon: "🔸", price: 700, gun: bizon, note: "магазин 9×18 только под БИЗОН" }
+  ammo_saiga: { name: "Патроны САЙГА-12", icon: "🔸", price: 800, gun: saiga, note: "магазин 12/70 только под САЙГА-12" }
+  ammo_ak74: { name: "Патроны АК-74М", icon: "🔸", price: 1300, gun: ak74, note: "магазин 5.45×39 только под АК-74М" }
+  ammo_m4: { name: "Патроны M4A4", icon: "🔸", price: 1500, gun: m4, note: "магазин 5.56×45 только под M4A4" }
+  ammo_val: { name: "Патроны ВАЛ", icon: "🔸", price: 2000, gun: val, note: "магазин 9×39 только под ВАЛ" }
+  ammo_svd: { name: "Патроны СВД", icon: "🔸", price: 2500, gun: svd, note: "магазин 7.62×54R только под СВД" }
+  ammo_mk14: { name: "Патроны МК14", icon: "🔸", price: 3000, gun: mk14, note: "магазин 7.62×51 только под МК14" }
+  ammo_pkm: { name: "Патроны ПКМ", icon: "🔸", price: 3300, gun: pkm, note: "магазин 7.62×54R лента только под ПКМ" }
+  ammo_sniper: { name: "Патроны СНАЙПЕРКА", icon: "🔸", price: 1800, gun: sniper, note: "магазин .338 только под СНАЙПЕРКА" }
+  ammo_ksvk: { name: "Патроны АВП", icon: "🔸", price: 5700, gun: ksvk, note: "магазин 12.7×108 только под АВП" }
+  ammo_m249: { name: "Патроны M249", icon: "🔸", price: 3800, gun: m249, note: "магазин 5.56×45 лента только под M249" }
+  ammo_mg3: { name: "Патроны MG3", icon: "🔸", price: 4600, gun: mg3, note: "магазин 7.62×51 лента только под MG3" }
+  ammo_rpg7: { name: "Выстрел ПГ-7В", icon: "🔸", price: 8000, gun: rpg7, note: "одна ракета к РПГ-7" }
   meds: { name: Аптечка,            icon: "🩹", price: 4500, note: "+60 здоровья, только в рейде" }
   he:   { name: Осколочная граната, icon: "💣", price: 7500, note: "зажми ГРАНАТА, целься по дуге, отпусти" }              # slots with no backpack at all
 
