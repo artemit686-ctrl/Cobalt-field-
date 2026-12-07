@@ -108,7 +108,11 @@ function bit(ctx, lod) {
   for (const y of fine ? [1.6, 2.6, 3.6, 4.6] : [1.6, 4.6]) tube(ctx, [[0, y, 0], [0, y + 0.14, 0]], [0.13, 0.13], n, DARK);
   ctx.metalness(null); ctx.roughness(null);
 }
-export function geometry(ctx) { const lod = ctx.lod ?? 1; (ctx.params?.part === "bit" ? bit : frame)(ctx, lod); }
+function hull(ctx) { // level 5: deck, a four-sided spire for the derrick, the motor block
+  box(ctx, -1.4, 0, -1.5, 1.4, DECK, 1.5, DARK, 0); box(ctx, 1.0, DECK, 0.1, 1.95, DECK + 0.95, 1.35, YEL, 0);
+  tube(ctx, [[0, DECK, 0], [0, H + 0.2, 0]], [BASE * 1.3, TOP * 1.3], 4, YEL2, false, true);
+}
+export function geometry(ctx) { const lod = ctx.lod ?? 1, bitP = ctx.params?.part === "bit"; if (lod >= 5) return bitP ? (ctx.color(STEEL), tube(ctx, [[0, 0, 0], [0, 4.8, 0]], [0.12, 0.1], 4, STEEL)) : hull(ctx); (bitP ? bit : frame)(ctx, lod); }
 export function collider(ctx) {
   if (ctx.params?.part === "bit") return null;
   return [{ kind: "box", width: 2.9, height: DECK, depth: 3.1, center: [0, DECK / 2, 0] }, { kind: "box", width: 2.2, height: H - DECK, depth: 2.2, center: [0, DECK + (H - DECK) / 2, 0] },
