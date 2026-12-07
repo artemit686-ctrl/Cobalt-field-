@@ -139,7 +139,7 @@ function rack(ctx, p, P) {
   for (const x of [-1.5, 1.5]) for (const z of [-0.35, 0.35]) box(ctx, x - 0.04, 0, z - 0.04, x + 0.04, 1.9, z + 0.04);
   for (const y of [0.3, 0.95, 1.6]) { box(ctx, -1.55, y, -0.4, 1.55, y + 0.04, 0.4);
     if (P.solid) continue; P.mat(PLANK, "oklch(0.62 0.05 60)"); for (let i = 0; i < 3; i++) { const z = -0.3 + i * 0.22; box(ctx, -1.45, y + 0.04, z - 0.09, 1.45, y + 0.16, z + 0.09);
-      if (P.fine) { P.mat(CONC, "oklch(0.55 0.02 h)".replace("h", 40 + i * 40)); cylX(ctx, y + 0.13, z, 0.055, -1.4, 1.4, 6); P.mat(PLANK, "oklch(0.62 0.05 60)"); } }
+      if (P.fine) { P.mat(CONC, `oklch(0.55 0.02 ${40 + i * 40})`); cylX(ctx, y + 0.13, z, 0.055, -1.4, 1.4, 6); P.mat(PLANK, "oklch(0.62 0.05 60)"); } }
     P.mat(STEEL, "oklch(0.45 0.06 140)", 0.6, 0.5); }
 }
 function rock(ctx, p, P) {
