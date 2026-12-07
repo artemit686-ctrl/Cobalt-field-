@@ -4,7 +4,7 @@ import CAMERA from './lib/data/camera.yml'
 import { raycast } from 'builtin/physics'
 const RAD = 180 / Math.PI
 export function update(ctx, dt) {
-  ctx.self.hideLocalPlayer = !ctx.player?.state?.dead && !(ctx.self.state.tp > 0.05) && !ctx.player?.state?.tpv // dead: the death cam watches your own thrown body; your own soldier body never draws from your eye (creator, 2026-11-28: "убери ноги от первого лица"); others still see it
+  ctx.self.hideLocalPlayer = !ctx.player?.state?.dead && !(ctx.self.state.tp > 0.05) && (!ctx.player?.state?.tpv || (ctx.player.state.ads && ["sniper", "ksvk", "svd", "mk14"].includes(ctx.player.state.weapon))) // dead: the death cam watches your own thrown body; your own soldier body never draws from your eye (creator, 2026-11-28: "убери ноги от первого лица"); others still see it
   const target = ctx.self.target
   if (!target) return
   const st = ctx.player?.state ?? {}, c = ctx.self.state
