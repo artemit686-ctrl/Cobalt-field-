@@ -15,6 +15,37 @@ terrain:
     - { id: dirt, albedo: cdn/texture-terrain-dirt-road-realistic-albedo.png, textureScale: 2.5, tint: oklch(0.7 0.04 65) }
     - { id: rock, albedo: cdn/texture-terrain-rock-cliff-realistic-albedo.png, textureScale: 4, tint: oklch(0.66 0.02 60) }
     - { id: crystal, albedo: cdn/texture-terrain-cracked-dry-earth-realistic-albedo.png, textureScale: 2.5, tint: oklch(0.5 0.12 310) }
+  marks:
+    nusa-road-heli: { clearScatter: true, falloff: 1.5, kind: road, material: dirt, points: [ [ 0, -440 ], [ 30, -330 ], [ 40, -170 ], [ 10, -90 ], [ -10, -10 ], [ -20, 40 ] ], width: 6 }
+    nusa-clear-0: { center: { x: -20, z: 40 }, kind: clear-scatter, shape: { kind: circle, radius: 44 } }
+    nusa-clear-1: { center: { x: -200, z: -150 }, kind: clear-scatter, shape: { kind: circle, radius: 32 } }
+    nusa-clear-10: { center: { x: 0, z: -440 }, kind: clear-scatter, shape: { kind: circle, radius: 14 } }
+    nusa-clear-11: { center: { x: 440, z: 0 }, kind: clear-scatter, shape: { kind: circle, radius: 14 } }
+    nusa-clear-12: { center: { x: -440, z: 40 }, kind: clear-scatter, shape: { kind: circle, radius: 14 } }
+    nusa-clear-13: { center: { x: 70, z: -40 }, kind: clear-scatter, shape: { kind: circle, radius: 28 } }
+    nusa-clear-14: { center: { x: -170, z: 30 }, kind: clear-scatter, shape: { kind: circle, radius: 28 } }
+    nusa-clear-15: { center: { x: 200, z: 110 }, kind: clear-scatter, shape: { kind: circle, radius: 28 } }
+    nusa-clear-16: { center: { x: -40, z: 220 }, kind: clear-scatter, shape: { kind: circle, radius: 28 } }
+    nusa-clear-17: { center: { x: 130, z: -230 }, kind: clear-scatter, shape: { kind: circle, radius: 28 } }
+    nusa-clear-2: { center: { x: 190, z: -80 }, kind: clear-scatter, shape: { kind: circle, radius: 30 } }
+    nusa-clear-3: { center: { x: 80, z: 250 }, kind: clear-scatter, shape: { kind: circle, radius: 30 } }
+    nusa-clear-4: { center: { x: -250, z: 160 }, kind: clear-scatter, shape: { kind: circle, radius: 26 } }
+    nusa-clear-5: { center: { x: -390, z: -10 }, kind: clear-scatter, shape: { kind: circle, radius: 28 } }
+    nusa-clear-6: { center: { x: -430, z: -430 }, kind: clear-scatter, shape: { kind: circle, radius: 16 } }
+    nusa-clear-7: { center: { x: 430, z: -430 }, kind: clear-scatter, shape: { kind: circle, radius: 16 } }
+    nusa-clear-8: { center: { x: -430, z: 430 }, kind: clear-scatter, shape: { kind: circle, radius: 16 } }
+    nusa-clear-9: { center: { x: 430, z: 430 }, kind: clear-scatter, shape: { kind: circle, radius: 16 } }
+    nusa-road-east: { clearScatter: true, falloff: 1.5, kind: road, material: dirt, points: [ [ 190, -80 ], [ 300, -60 ], [ 380, -10 ], [ 440, 0 ] ], width: 6 }
+    nusa-road-farm: { clearScatter: true, falloff: 1.5, kind: road, material: dirt, points: [ [ -20, 40 ], [ 10, 130 ], [ 60, 190 ], [ 80, 250 ] ], width: 5 }
+    nusa-road-geo: { clearScatter: true, falloff: 1.5, kind: road, material: dirt, points: [ [ -20, 40 ], [ 60, 30 ], [ 130, -10 ], [ 190, -80 ] ], width: 6 }
+    nusa-road-insNE: { clearScatter: true, falloff: 1.5, kind: road, material: dirt, points: [ [ 430, 430 ], [ 400, 180 ], [ 270, 40 ], [ 190, -80 ] ], width: 4 }
+    nusa-road-insNW: { clearScatter: true, falloff: 1.5, kind: road, material: dirt, points: [ [ -430, 430 ], [ -330, 200 ], [ -250, 160 ] ], width: 4 }
+    nusa-road-insSE: { clearScatter: true, falloff: 1.5, kind: road, material: dirt, points: [ [ 430, -430 ], [ 420, -200 ], [ 380, -10 ] ], width: 4 }
+    nusa-road-insSW: { clearScatter: true, falloff: 1.5, kind: road, material: dirt, points: [ [ -430, -430 ], [ -440, -260 ], [ -280, -110 ] ], width: 4 }
+    nusa-road-les: { clearScatter: true, falloff: 1.5, kind: road, material: dirt, points: [ [ -20, 40 ], [ -90, -40 ], [ -150, -110 ], [ -200, -150 ] ], width: 6 }
+    nusa-road-mine: { clearScatter: true, falloff: 1.5, kind: road, material: dirt, points: [ [ -200, -150 ], [ -280, -110 ], [ -350, -50 ], [ -390, -10 ], [ -440, 40 ] ], width: 5 }
+    nusa-road-ridge: { clearScatter: true, falloff: 1.5, kind: road, material: dirt, points: [ [ -250, 160 ], [ -330, 80 ], [ -390, -10 ] ], width: 4 }
+    nusa-road-tower: { clearScatter: true, falloff: 1.5, kind: road, material: dirt, points: [ [ -20, 40 ], [ -100, 110 ], [ -180, 140 ], [ -250, 160 ] ], width: 5 }
 atmosphere:
   timeOfDay: 13.2
   sky: { kind: realistic, model: hosek }
