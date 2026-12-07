@@ -11,11 +11,12 @@ import Z_SEVER from "./data/zones/sever.yml";
 import Z_GAVAN from "./data/zones/gavan.yml";
 import Z_NERPA from "./data/zones/nerpa.yml";
 import Z_CHAES from "./data/zones/chaes.yml";
+import Z_NUSA from "./data/zones/nusa.yml";
 import AD from "./data/airdrops.yml";
 import { luck } from "./weekend.js";
 // ЗОНЫ (creator 2026-12-01: «названия карт на те, которые ты предпочитаешь», «помощники смоделируют остальные карты»): her names
 export const ZONES = { blockade: { ...R.map, name: "ГЛУХОЙ КВАРТАЛ", place: "royale-solo", map: "royale", sub: "городок за стеной, рейдеры, три выхода", open: true },
-  sever: { ...Z_SEVER, map: "cz-sever" }, gavan: { ...Z_GAVAN, map: "cz-gavan" }, nerpa: { ...Z_NERPA, map: "cz-nerpa" }, chaes: { ...Z_CHAES, map: "cz-chaes" } };
+  sever: { ...Z_SEVER, map: "cz-sever" }, gavan: { ...Z_GAVAN, map: "cz-gavan" }, nerpa: { ...Z_NERPA, map: "cz-nerpa" }, chaes: { ...Z_CHAES, map: "cz-chaes" }, nusa: { ...Z_NUSA, map: "cz-nusa" } };
 // ЧАЭС (creator 2026-12-01 «доступна будет только в мультиплеере»): mpOnly zones open to a squad of live players (2+ in the bunker or matched)
 const isAdm = (ctx) => !!ctx.self?.state?.isAdmin || ctx.self?.userId === "pa_9de45b835f50d39793df38dc9b01b2e4";
 // АДМИН: closed zones stay shut to players (НА ОБСЛУЖИВАНИИ); admins walk into ЧАЭС alone to test it
@@ -31,6 +32,8 @@ export function kitWorth(mr) { const K = mr?.kit ?? {}, P = (g, v) => (g === "gu
   for (const [k, n] of Object.entries(mr?.sup ?? {})) v += (R.supplies?.[k]?.price ?? 0) * (n || 0); return v; }
 const RAID_SET = new Set(Object.values(ZONES).map((z) => z.place));
 export const zoneOf = (k) => ZONES[k] ?? ZONES.blockade;
+// НУСА (creator 2026-12-07): a zone may set its own length, 45 min base and an hour advanced
+export const raidSecOf = (zk, tier) => { const Z = ZONES[zk] ?? {}; return (tier === "adv" ? Z.raidSecAdv : null) ?? Z.raidSec ?? R.raidSec; };
 
 export const ROYALE = R;
 export const RAID_PLACE = "royale-solo";
@@ -213,7 +216,7 @@ export const squad = (ctx) => [...(ctx.place.players ?? [])].sort((a, b) => (b.p
 function goRaid(ctx, mr, h, ins = null, mm = null) { // mm: { place, followers } from ПОДБОР ИГРОКОВ // В РЕЙД: the loadout goes on you; it comes back only through an exit
   if (modesLocked(ctx.self)) { ctx.self.state.launchLock = ctx.now(); return; } // ЗАПУСК: no raid till the countdown ends
   const s = ctx.self.state, lent = !mr.kit.gun, kit = { ...mr.kit, gun: mr.kit.gun || "pm" };
-  const zk0 = zoneOk(ctx, s.mrZone, mm) ? s.mrZone : "blockade"; let tier = tierOf(zk0, s.mrTier); if (tier === "adv" && zk0 !== "chaes" && kitWorth(mr) < TIER.advMin && !isAdm(ctx)) tier = "basic"; // a follower short of the bar walks the basic raid // no gun bought: the market lends a ПМ
+  const zk0 = zoneOk(ctx, s.mrZone, mm) ? s.mrZone : "blockade"; let tier = tierOf(zk0, s.mrTier); if (tier === "adv" && zk0 !== "chaes" && kitWorth(mr) < (ZONES[zk0]?.advMin ?? TIER.advMin) && !isAdm(ctx)) tier = "basic"; // a follower short of the bar walks the basic raid // no gun bought: the market lends a ПМ
   s.mrPrev = { mr: JSON.parse(JSON.stringify(mr)), at: Date.now() }; // ОТКАТ (admin): the account as it stood at the raid's door
   ctx.self.session.mr = { going: ctx.now() }; s.raidGo = ctx.now(); // mates in the bunker follow this stamp
   const sup = { ...(mr.sup ?? {}) }; mr.sup = {}; // the supplies go in with you, used or lost there
@@ -413,7 +416,7 @@ export function mrTick(ctx, now, h) {
     s.mrHelmet = raid.kit.helmet ? { lvl: raid.kit.helmet, dur: raid.kit.dur?.helmet ?? R.helmet[raid.kit.helmet].dur } : null;
     s.armor = 0; s.helmet = false;
     const sup = raid.sup ?? {};
-    s.raid = { ...raid, at: now, ends: now + R.raidSec * 1000, opens: now + R.exitOpenSec * 1000, meds: sup.meds ?? 0, k0: s.kills ?? 0 };
+    s.raid = { ...raid, at: now, ends: now + raidSecOf(raid.zone, raid.tier) * 1000, opens: now + R.exitOpenSec * 1000, meds: sup.meds ?? 0, k0: s.kills ?? 0 };
     if (raid.mm?.length) { const n = Z.inserts.length; raid.mm.forEach((id, i) => { const row = (ctx.world.players ?? []).find((p) => p.id === id); if (row && row.state?.mrSearch && !row.state?.raid) row.state.mrJoin = { place: ctx.self.place, zone: raid.zone, ins: ((raid.ins ?? 0) + i + 1) % n, at: now }; }); s.raid.mm = null; } // ПОДБОР: each matched fighter lands at his own insertion point, one by one across the map
     h.arm(raid.kit.gun || "pm");
     { // only the rounds you bought: each pack is one full magazine of the gun you carry; none bought, an empty gun

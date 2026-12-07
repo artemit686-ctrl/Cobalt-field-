@@ -1,0 +1,26 @@
+# НУСА (CONFLICT ZONE raid, creator 2026-12-07): огромная карта, горы, пять кристальных кратеров. A copy per Spawn party, solo when alone.
+instance: party
+persistence: ephemeral
+mode: 3d
+gravity: { x: 0, y: -24, z: 0 }
+defaultSpawnPoint: { x: -430, y: { terrain: 0.3 }, z: -430 }
+defaultSpawnRotation: { yaw: -135 }
+worldBounds: { bottom: -40 }
+terrain:
+  kind: heightmap
+  generator: scripts/terrain-nusa.js
+  material: { kind: scripted, script: scripts/ground-material.js }
+  materials:
+    - { id: grass, albedo: cdn/texture-terrain-dry-dead-grass-realistic-albedo.png, textureScale: 3, tint: oklch(0.66 0.06 115) }
+    - { id: dirt, albedo: cdn/texture-terrain-dirt-road-realistic-albedo.png, textureScale: 2.5, tint: oklch(0.7 0.04 65) }
+    - { id: rock, albedo: cdn/texture-terrain-rock-cliff-realistic-albedo.png, textureScale: 4, tint: oklch(0.66 0.02 60) }
+    - { id: crystal, albedo: cdn/texture-terrain-cracked-dry-earth-realistic-albedo.png, textureScale: 2.5, tint: oklch(0.5 0.12 310) }
+atmosphere:
+  timeOfDay: 16.2
+  sky: { kind: realistic, model: hosek }
+  clouds: { enabled: true, density: 0.6, opacity: 0.85, altitude: 480, thickness: 380, speed: 5, color: "#9a93a6", shadow: 1 }
+  fog: { kind: linear, near: 60, far: 420, color: oklch(0.74 0.03 300) }
+  wind: { direction: 220, speed: 6 }
+  look:
+    script: scripts/look-ultra.js
+    params: { bloomStrength: 0.15, vignette: 0.28, mistReach: 80 }
