@@ -99,7 +99,7 @@ export function update(ctx, dt) {
     const head = { x: pos.x, y: pos.y + (st.prone ? 0.6 : st.crouch ? 1.15 : 1.6), z: pos.z }
     const back = { x: Math.sin(yaw) * Math.cos(pitch), y: -Math.sin(pitch) * 0.8, z: Math.cos(yaw) * Math.cos(pitch) }, right = { x: Math.cos(yaw), z: -Math.sin(yaw) }
     c.ln = (c.ln ?? 0) + ((st.dead ? 0 : st.lean ?? 0) - (c.ln ?? 0)) * Math.min(1, dt * 9) // ВЫГЛЯДЫВАНИЕ: the shoulder camera slides out the same side
-    const side = 0.6 - 0.15 * c.sh + c.ln * (c.ln < 0 ? 1.45 : 0.75), want = 2.6 - 1.35 * c.sh + Math.abs(c.ln) * (c.ln < 0 ? 0.75 : 0.45) * (1 - c.sh) /* creator 2026-12-01 «наклон влево... персонаж собой закрывает мушку»: left lean swings the eye over the LEFT shoulder (−0.85 m) and 0.75 m further back, her picks */ // creator 2026-12-01 «камера чутка дальше отходит»: on a lean it slides 0.75 m out and 0.45 m back, her picks
+    const side = 0.6 - 0.15 * c.sh + c.ln * (c.ln < 0 ? 1.45 : 0.75), want = 3.4 - 2.15 * c.sh + /* creator 2026-12-07 «камеру немного дальше»: 2.6 → 3.4 m, aiming still 1.25 m */ Math.abs(c.ln) * (c.ln < 0 ? 0.75 : 0.45) * (1 - c.sh) /* creator 2026-12-01 «наклон влево... персонаж собой закрывает мушку»: left lean swings the eye over the LEFT shoulder (−0.85 m) and 0.75 m further back, her picks */ // creator 2026-12-01 «камера чутка дальше отходит»: on a lean it slides 0.75 m out and 0.45 m back, her picks
     const pivot = { x: head.x + right.x * side, y: head.y, z: head.z + right.z * side }
     { c.shFar = want; try { const hit = raycast(ctx, pivot, back, { distance: want + 0.3, ignoreEntities: [target.id], physicsOnly: true }); if (hit) c.shFar = Math.max(0.5, hit.distance - 0.25) } catch (err) {} }
     const d = Math.min(want, c.shFar ?? want)
