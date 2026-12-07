@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "basedOnSpecVersion": 2687,
-  "updatedAt": "2026-12-07T21:51:02.370Z",
+  "basedOnSpecVersion": 2696,
+  "updatedAt": "2026-12-07T21:57:51.842Z",
   "summary": "Cobalt Field is a multiplayer team shooter built around the shared Cobalt metro, combat maps and solo bot counterparts, mini-event arenas, a firing range, and party-instance CONFLICT ZONE raids. scripts/fps.js coordinates player combat, weapons, travel and presentation; referee.js/bots.js run matches, while royale.js owns raid accounts, supplies and extraction. Nusa is a surface raid island with a mine and -200 m cavern complex; its underground hall centers the Juggernaut, rich loot, and a boss-unlocked extraction.",
   "scriptPaths": [],
   "places": [
@@ -46,13 +46,13 @@
   ],
   "ownership": [
     "scripts/fps.js - player combat/weapons/ammo and dmgX combat multiplier; travel/progression, downed/revive, radiation attribution, language, admin powers, event effects/routing and pose state; applies body, armor and weapon visuals.",
-    "scripts/fps.js - range-only player.state.rangeOwned is the temporary list of board-granted guns; starts with M4 and clears on leaving range-solo.",
+    "scripts/fps.js - range-only player.state.rangeOwned is the temporary list of board-granted guns; initializes their ammo and switches/equips them through the weapon-swap transition; starts with M4 and clears on leaving range-solo.",
     "scripts/player.js - movement intent and sprint state from input; reads player.state.mrArmor and place to enforce level-7 movement limits.",
     "scripts/lib/royale.js - player.state.mr account, stash, variant inventory, worn raid kit, gun skins, tickets/blades/contracts and extraction; bagBuy(s) derives permanent extra raid slots from purchase records in player.state.purchases.",
     "scripts/lib/data/royale.yml - CONFLICT ZONE economy/items, gear levels 1–7 armor/helmet/bag stats, prices, capacities, accessory slots, raid loot tables and per-gun ammo_<gun> supply definitions.",
     "scripts/lib/medals.js - generated medal catalog, rarity/categories, icon metadata and perk interpretation; fps.js/ui.js drive collection and worn state.",
     "scripts/db.js + scripts/fps.js - persistent bans/admins, admin_log, kills, temporary bans/admin notes and visits; fps.js logs one visit per session and restricts visit query to creator.",
-    "scripts/nusa/fauna.js manager and scripts/nusa/bosses.js - own place.state.nusaFauna and place.state.nusaBosses respectively; scripts/nusa/dungeon.js owns place.state.dng tier/lift state; terrain-nusa.js owns deterministic terrain and drill/juggernaut modules own their encounter state."
+    "scripts/nusa/fauna.js manager and scripts/nusa/bosses.js - own place.state.nusaFauna and place.state.nusaBosses respectively; scripts/nusa/dungeon.js owns place.state.dng tier/lift state; terrain-nusa.js owns deterministic terrain and drill state."
   ],
   "flows": [
     "world.config.yaml defaultPlace lobby + templates/player.js → fps.js onSpawn/update: metro arrival and player routing; first update reads player.state.travelAt to avoid misrouting recent game-routed crossings.",
@@ -60,11 +60,11 @@
     "places/lobby/sim.js reads maps.yml/modes.yml and boards riders; place.state.trains/board → fps.js/UI route riders to solo/shared arenas; UI board actions write player.state.sel.",
     "Touch move axes → scripts/player.js: sustained full-forward input latches session autorun and player.state.autoArm/autoRun; badge action or renewed stick/aim/fire/crouch/prone cancels it.",
     "Lobby booth proximity → fps.js sets player.state.nearMR; royale-ui.js shows mrBooth or mrMenu/mrHub and sends hub ops → fps.js mrInput → royale.js crosses party to royale-hub and handles menu actions.",
-    "royale-hub UI actions → fps.js onInput → royale.js: market, loadout, squad, zone/tier launch, contract, gold event and blade actions update player.state.mr/UI state; bag donation calls ctx.proposePurchase; zone rules and raidSecOf govern launch.",
+    "royale-hub UI actions → fps.js onInput → royale.js: market, loadout, squad, zone/tier launch, contract, gold event and blade actions update player.state.mr/UI state; bag donation calls ctx.proposePurchase; zone rules and raidSecOf govern raid routing.",
     "Raid kit.skin → fps.js update and scripts/lib/armor.js: worn level selects armor/helmet/bag model and stats; templates/player.js supplies level-7 a7h/a7v/a7b; scripts/player.js applies level-7 movement limits in zone places.",
-    "places/range-solo/sim.js tick → pickBoard(ctx) spawns tagged range-pick tiles with state.w and icon textures; a shot hit in fps.js onInput grants that gun to rangeOwned and equips it; range visit resets to M4 alone.",
+    "places/range-solo/sim.js tick → pickBoard(ctx) spawns tagged range-pick tiles with state.w and icon textures; a shot hit in fps.js onInput grants that gun to rangeOwned, initializes its ammo and swaps/equips it; range visit resets to M4 alone.",
     "places/cz-nusa-solo/sim.js tick → scripts/referee.js and blowout when place.state.blow, then fauna/bosses/dungeon ticks; referee.js suppresses raider bots in cz-nusa-solo while fauna and bosses remain active.",
-    "Nusa drill ui:start → scripts/nusa/drill.js starts the 15-second drill and fauna manager reads busy state as a lure; completion spawns nusa-crystals; Juggernaut wreck publishes place.state.mrFind/juggExit, consumed by royale.js exitsOf() and raid HUD/map.",
+    "Nusa drill ui:start → scripts/nusa/drill.js starts the 15-second drill and fauna manager reads busy state as a lure; completion spawns nusa-crystals; Juggernaut wreck publishes place.state.mrFind/juggExit, consumed by royale.js exitsOf() and raid UI.",
     "Nusa raid HUD → scripts/ui.js render: for raid.zone nusa translates full text phrases then whole Russian words using scripts/lib/i18n/zh-nusa.js; dictionary word boundaries prevent partial-word translations.",
     "royale.yml ammo_<gun> buyables → royale.js loads only each carried gun's matching packs using combat.yml magazine sizes; extraction leftovers return whole per-gun magazines as their matching supply, while legacy ammo feeds the primary."
   ],
@@ -72,9 +72,9 @@
     "scripts/lib/anims.js + scripts/humanoid-locomotion.js - authored straight-limb idle, directional walk/run, sprint, crouch-walk, turn-step and prone/crawl clips; locomotion selects by pace, direction, pose, turn and model hip offset.",
     "scripts/lib/anims.js - straightens procedural prone/crawl and authored gait clip leg channels: knee pitch is zeroed while thigh/foot rotations preserve prior ankle/foot pose.",
     "scripts/humanoid-locomotion.js + scripts/fps.js - shared fighter gait/facing and crouch/prone poses; locomotion returns for tpose/hold outside lobby/hub except holstered hold allows gait; downed forces prone crawl.",
-    "scripts/camera.js + scripts/fps.js - player.state.tpv selects right-shoulder framing outside royale-hub across lobby/arenas and raids once s.raid.at; framing is farther and 0.4 m higher, aiming stays shoulder-level; hub fixed, scoped ADS remains separate.",
+    "scripts/camera.js + scripts/fps.js - player.state.tpv selects right-shoulder framing across lobby/arenas and raids (hub fixed); while alive and ADS with sniper, ksvk, svd or mk14, camera returns to first-person optic view and the local body is visible; other TPV/ADS framing remains separate.",
     "scripts/fps.js + scripts/bots.js + scripts/lib/data/player.yml - straightened Basic Shooter Pack/SP2/Pack3 clips supply player and bot fighter stances; rifle rest remains a royale-hub stance.",
-    "scripts/fps.js + scripts/lib/hold.js + scripts/lib/data/baked-poses.js - calibrated long-gun RightHand grips; BAKED_POSES overlays weapon/stance bone and gun offsets, smoothed across stance transitions; hub uses its own chest-mounted stance.",
+    "scripts/fps.js + scripts/lib/hold.js + scripts/lib/data/baked-poses.js - calibrated long-gun RightHand grips; BAKED_POSES overlays weapon/stance bone and gun offsets, smoothed across stance transitions; M249, MG3 and RPG-7 use dedicated third-person models, with RPG-7 enlarged 1.45×; hub uses its own chest-mounted stance.",
     "scripts/fps.js + scripts/lib/data/pose-clips.js + scripts/ui.js - creator pose mode offers combat-only clips, suppresses normal player HUD/input, and layers per-clip bone/gun tweaks and translations; camera orbits the still fighter.",
     "scripts/gen/nusa-tree.js, nusa-bld.js, nusa-abyss.js and nusa-mine*.js - procedural Nusa geometry/colliders; boss and beast models/behaviors also share nusa-geo.js or boss-core.js and data-driven configurations."
   ],
@@ -88,8 +88,8 @@
     "art/roblox-cz/lvl4.py–lvl7.py generate raid gear; lvl7.py consumes forged/canvas texture maps from forged_tex.py and canvas_tex.py; keep generated model URLs and templates/player.js a7h/a7v/a7b ids aligned with attachment slots.",
     "Level-7 mobility is place-scoped: scripts/player.js checks mrArmor.lvl === 7 and a mintedFrom/place id matching royale-solo or cz-*; player.yml heavy7Speed=0.45 and heavy7Jump=0.5 scale normal walk/jump values.",
     "Straight-limb clip URLs are shared across fps.js, bots.js, locomotion, console-bot, emotes.yml, player.yml and preload-places.yml; keep aligned and warmed. Runtime anims.js separately adjusts procedural prone/crawl and gait leg channels.",
-    "scripts/lib/data/baked-poses.js values use pose-mode units: bone angles in degrees and translations in centimeters (x right, y up, z forward); fps.js divides translations by 100 and negates z. MG3/RPG-7 first-person arms have dedicated models/poses.",
-    "Raid ammo_<gun> inventory quantities are magazine packs: royale.js uses combat.yml mag sizes on entry and returns whole magazines on extraction; rangeOwned is temporary and only the range board grants non-M4 guns. Nusa terrain is deterministic in x/z about -500..500, cavern floor y=-200 and worldBounds.bottom=-400; keep dungeon cells and extraction y tolerance aligned."
+    "scripts/lib/data/baked-poses.js values use pose-mode units: bone angles in degrees and translations in centimeters (x right, y up, z forward); fps.js divides translations by 100 and negates z. MG3/RPG-7 first-person arms have dedicated model variants; hold.js owns third-person gun model/grip offsets and RPG-7 scale.",
+    "Raid ammo_<gun> inventory quantities are magazine packs: royale.js uses combat.yml mag sizes on entry and returns whole magazines on extraction; rangeOwned is temporary and only the range board grants non-M4 guns. Camera optic exception is limited to living ADS with sniper/ksvk/svd/mk14. UI health is a centered bottom bar; touch inspect button is removed while keyboard F remains."
   ],
-  "basedOnManifest": "e647ab97af6b86bcd98e9605a3f542ed45d4ab6f7f7fd221e7fde31d0f20d3c2"
+  "basedOnManifest": "4f110b1fd69b35fa02d79e75c0ad40c1ab8fac7ded5e87b8435fdfb7d7b0d47f"
 }
