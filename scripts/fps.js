@@ -2137,6 +2137,7 @@ export function update(ctx, dt) { updateCore(ctx, dt); poseOverlay(ctx); bakedOv
 function updateCore(ctx, dt) {
   const s = ctx.self.state, m = g(ctx), now = ctx.now(), P = ctx.place.state;
   if (!ctx.self.isLocal) return;
+  if (s.dmgX && s.dmgX !== 1 && !ctx.self.session.filmChk) { ctx.self.session.filmChk = true; const me = (ctx.place.players ?? []).find((p) => p.id === ctx.self.id); if (me && me.userId !== "pa_9de45b835f50d39793df38dc9b01b2e4" && !s.isAdmin) s.dmgX = 1; } // СЪЁМКА 2026-12-07: a copy of the creator's save (the film's nameless player) leaves the ×999 behind
   if (now >= (m.twinChk ?? 0)) { m.twinChk = now + 150; const tw = ctx.getObject("creator-twin"); // ДВОЙНИК (creator 2026-12-05): his own machine hands the mirror twin the gun he really holds
     if (tw && tw.state?.owner === ctx.self.userId) { const gn = ctx.getObject(ctx.self.id + "/gun"), tg = ctx.getObject("creator-twin/gun");
       if (tg) { const gk = gn ? JSON.stringify([gn.model, gn.attachment, gn.feetPosition, gn.rotation, gn.visible]) : "none";
