@@ -533,9 +533,9 @@ const FIT = `<style>#cf-fit{position:fixed;inset:0;pointer-events:none;contain:l
 @media (max-width:560px) and (orientation:portrait){#cf-fit{zoom:.78}}
 @media (max-width:400px) and (orientation:portrait){#cf-fit{zoom:.7}}
 @media (max-width:820px) and (orientation:portrait){#cf-fit{right:calc((var(--spawn-chrome-reservation-right-inset, 50px) + 6px) * 1.45)}}
-@media (min-width:1700px) and (min-height:850px){#cf-fit{zoom:1.2}}
-@media (min-width:2300px) and (min-height:1200px){#cf-fit{zoom:1.5}}
-@media (min-width:3200px) and (min-height:1700px){#cf-fit{zoom:2}}
+@media (min-width:1700px) and (min-height:850px){#cf-fit{zoom:1.2;right:auto;bottom:auto;width:83.334vw;height:83.334vh}}
+@media (min-width:2300px) and (min-height:1200px){#cf-fit{zoom:1.5;right:auto;bottom:auto;width:66.667vw;height:66.667vh}}
+@media (min-width:3200px) and (min-height:1700px){#cf-fit{zoom:2;right:auto;bottom:auto;width:50vw;height:50vh}}
 #cf-fit button,#cf-fit [data-interactive]{touch-action:manipulation}
 @media (pointer:coarse){#cf-fit button{min-height:28px}}
 @media (max-width:820px) and (orientation:portrait){#cf-fit .cf-board{left:auto!important;right:10px;top:66px!important;transform:none!important;white-space:normal!important;max-width:min(44%,240px);box-sizing:border-box;padding:6px 10px!important}
