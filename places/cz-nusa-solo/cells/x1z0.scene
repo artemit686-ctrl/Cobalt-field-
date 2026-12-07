@@ -101,3 +101,14 @@ nusa-drill-0:
   rotation: {yaw: 20}
   state: {crater: 0}
   tags: [nusa-drill]
+nusa-geo-mast:
+  castShadow: true
+  feetPosition: {x: 190, y: 0, z: -62}
+  id: nusa-geo-mast
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {h: 18, kind: tower}, script: scripts/gen/nusa-bld.js}
+  receiveShadow: true
+  rotation: {yaw: 0}
+  tags: [nusa-land, building]
+  visibleRange: {max: 400}

@@ -1,0 +1,88 @@
+# spawn-scene v2 yaml x-2z-1
+nusa-les-crane:
+  castShadow: true
+  feetPosition: {x: -222, y: 0, z: -158}
+  id: nusa-les-crane
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: crane}, script: scripts/gen/nusa-bld.js}
+  receiveShadow: true
+  rotation: {yaw: 70}
+  tags: [nusa-land, building]
+  visibleRange: {max: 300}
+nusa-les-l1:
+  overrides:
+    feetPosition: {x: -206, y: 0.15, z: -160.5}
+    rotation: {yaw: 180}
+    tags: [mr-loot, nusa-land]
+    visibleRange: {max: 90}
+  template: templates/mr-loot.js#crate
+nusa-les-l2:
+  overrides:
+    feetPosition: {x: -193, y: 0.15, z: -160.5}
+    rotation: {yaw: 180}
+    tags: [mr-loot, nusa-land]
+    visibleRange: {max: 90}
+  template: templates/mr-loot.js#crate
+nusa-les-l3:
+  overrides:
+    feetPosition: {x: -217, y: 0, z: -158}
+    rotation: {yaw: 250}
+    tags: [mr-loot, nusa-land]
+    visibleRange: {max: 90}
+  template: templates/mr-loot.js#crate
+nusa-les-logs0:
+  castShadow: true
+  feetPosition: {x: -226, y: 0.27829955233201176, z: -162}
+  id: nusa-les-logs0
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: logs, len: 9}, script: scripts/gen/nusa-bld.js}
+  receiveShadow: true
+  rotation: {yaw: 70}
+  tags: [nusa-land, building]
+  visibleRange: {max: 180}
+nusa-les-logs1:
+  castShadow: true
+  feetPosition: {x: -220, y: 0, z: -152}
+  id: nusa-les-logs1
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: logs, len: 8}, script: scripts/gen/nusa-bld.js}
+  receiveShadow: true
+  rotation: {yaw: 70}
+  tags: [nusa-land, building]
+  visibleRange: {max: 180}
+nusa-les-logs2:
+  castShadow: true
+  feetPosition: {x: -214, y: 0, z: -170}
+  id: nusa-les-logs2
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: logs, len: 7}, script: scripts/gen/nusa-bld.js}
+  receiveShadow: true
+  rotation: {yaw: 0}
+  tags: [nusa-land, building]
+  visibleRange: {max: 180}
+nusa-les-logs3:
+  castShadow: true
+  feetPosition: {x: -228, y: 0.051335341312280715, z: -148}
+  id: nusa-les-logs3
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: logs, len: 6}, script: scripts/gen/nusa-bld.js}
+  receiveShadow: true
+  rotation: {yaw: 70}
+  tags: [nusa-land, building]
+  visibleRange: {max: 180}
+nusa-les-shed:
+  castShadow: true
+  feetPosition: {x: -200, y: 0, z: -164}
+  id: nusa-les-shed
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: shed}, script: scripts/gen/nusa-bld.js}
+  receiveShadow: true
+  rotation: {yaw: 0}
+  tags: [nusa-land, building]
+  visibleRange: {max: 260}

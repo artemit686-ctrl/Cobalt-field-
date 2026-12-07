@@ -1,0 +1,84 @@
+# spawn-scene v2 yaml x2z-1
+nusa-geo-cc0:
+  overrides:
+    feetPosition: {x: 192, y: 0, z: -82}
+    rotation: {yaw: 20}
+    state.crystal: true
+    state.kind: crate
+    tags: [mr-loot, nusa-land]
+    visibleRange: {max: 90}
+  template: templates/mr-loot.js#crate
+nusa-geo-cc1:
+  overrides:
+    feetPosition: {x: 193.5, y: 0, z: -81}
+    rotation: {yaw: 70}
+    state.crystal: true
+    state.kind: crate
+    tags: [mr-loot, nusa-land]
+    visibleRange: {max: 90}
+  template: templates/mr-loot.js#crate
+nusa-geo-ccg0:
+  feetPosition: {x: 192, y: 0.72, z: -82}
+  id: nusa-geo-ccg0
+  material: {color: oklch(0.7 0.25 305), emissive: oklch(0.7 0.25 305), emissiveIntensity: 1.6, roughness: 0.2}
+  primitive: {kind: octahedron, radius: 0.22}
+  scale: {x: 0.7, y: 1.6, z: 0.7}
+  tags: [nusa-land]
+  visibleRange: {max: 70}
+nusa-geo-ccg1:
+  feetPosition: {x: 193.5, y: 0.72, z: -81}
+  id: nusa-geo-ccg1
+  material: {color: oklch(0.7 0.25 305), emissive: oklch(0.7 0.25 305), emissiveIntensity: 1.6, roughness: 0.2}
+  primitive: {kind: octahedron, radius: 0.22}
+  scale: {x: 0.7, y: 1.6, z: 0.7}
+  tags: [nusa-land]
+  visibleRange: {max: 70}
+nusa-geo-core1:
+  overrides:
+    feetPosition: {x: 205.55497495011363, y: 0.12, z: -73.48057522750175}
+    rotation: {yaw: 238.3924977537511}
+    tags: [mr-loot, nusa-land]
+    visibleRange: {max: 90}
+  template: templates/mr-loot.js#core
+nusa-geo-core2:
+  overrides:
+    feetPosition: {x: 202.93448782179195, y: 0.12, z: -69.22228364397903}
+    rotation: {yaw: 238.3924977537511}
+    tags: [mr-loot, nusa-land]
+    visibleRange: {max: 90}
+  template: templates/mr-loot.js#core
+nusa-geo-lab:
+  castShadow: true
+  feetPosition: {x: 203, y: 0, z: -72}
+  id: nusa-geo-lab
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {d: 5, h: 2.8, kind: cabin, style: hut, tint: oklch(0.8 0.02 90), w: 8}, script: scripts/gen/nusa-bld.js}
+  receiveShadow: true
+  rotation: {yaw: 58.392497753751094}
+  tags: [nusa-land, building]
+  visibleRange: {max: 230}
+nusa-geo-lamp:
+  feetPosition: {x: 203, y: 2.5, z: -72}
+  id: nusa-geo-lamp
+  light: {color: oklch(0.85 0.1 75), distance: 9, intensity: 2.2, kind: point}
+  tags: [nusa-land]
+  visibleRange: {max: 60}
+nusa-geo-lw3:
+  overrides:
+    feetPosition: {x: 195.66354210390438, y: 0.5, z: -95.26185738490902}
+    rotation: {yaw: 334}
+    tags: [mr-loot, nusa-land]
+    visibleRange: {max: 90}
+  template: templates/mr-loot.js#crate
+nusa-geo-wag3:
+  castShadow: true
+  feetPosition: {x: 197.01393834862523, y: 0, z: -94.38070474078667}
+  id: nusa-geo-wag3
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {d: 2.6, kind: cabin, style: wagon, tint: oklch(0.68 0.05 30), w: 6}, script: scripts/gen/nusa-bld.js}
+  receiveShadow: true
+  rotation: {yaw: 154.00000000000003}
+  tags: [nusa-land, building]
+  visibleRange: {max: 230}

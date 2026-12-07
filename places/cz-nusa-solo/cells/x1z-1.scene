@@ -1,0 +1,106 @@
+# spawn-scene v2 yaml x1z-1
+nusa-geo-lw0:
+  overrides:
+    feetPosition: {x: 174.2297473139472, y: 0.5, z: -84.03721812861838}
+    rotation: {yaw: 70.00000000000003}
+    tags: [mr-loot, nusa-land]
+    visibleRange: {max: 90}
+  template: templates/mr-loot.js#cabinet
+nusa-geo-lw1:
+  overrides:
+    feetPosition: {x: 178.7654668939536, y: 0.5, z: -91.78071584790784}
+    rotation: {yaw: 37.99999999999997}
+    tags: [mr-loot, nusa-land]
+    visibleRange: {max: 90}
+  template: templates/mr-loot.js#medbox
+nusa-geo-lw2:
+  overrides:
+    feetPosition: {x: 186.71540386247477, y: 0.5, z: -95.94400916373779}
+    rotation: {yaw: 6}
+    tags: [mr-loot, nusa-land]
+    visibleRange: {max: 90}
+  template: templates/mr-loot.js#weaponbox
+nusa-geo-rack0:
+  castShadow: true
+  feetPosition: {x: 184, y: 0, z: -82}
+  id: nusa-geo-rack0
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: rack}, script: scripts/gen/nusa-bld.js}
+  receiveShadow: true
+  rotation: {yaw: 90}
+  tags: [nusa-land, building]
+  visibleRange: {max: 150}
+nusa-geo-rack1:
+  castShadow: true
+  feetPosition: {x: 184, y: 0, z: -78}
+  id: nusa-geo-rack1
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: rack}, script: scripts/gen/nusa-bld.js}
+  receiveShadow: true
+  rotation: {yaw: 90}
+  tags: [nusa-land, building]
+  visibleRange: {max: 150}
+nusa-geo-rack2:
+  castShadow: true
+  feetPosition: {x: 188, y: 0, z: -86}
+  id: nusa-geo-rack2
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: rack}, script: scripts/gen/nusa-bld.js}
+  receiveShadow: true
+  rotation: {yaw: 0}
+  tags: [nusa-land, building]
+  visibleRange: {max: 150}
+nusa-geo-sign:
+  castShadow: true
+  feetPosition: {x: 168, y: 0, z: -68}
+  id: nusa-geo-sign
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {W: 3, kind: sign}, script: scripts/gen/nerpa-props.js}
+  receiveShadow: true
+  rotation: {yaw: 120}
+  tags: [nusa-land, building]
+  visibleRange: {max: 120}
+nusa-geo-sign-t:
+  feetPosition: {x: 168, y: 2.1, z: -68}
+  id: nusa-geo-sign-t
+  rotation: {yaw: 120}
+  tags: [nusa-land]
+  vector: "<svg billboard='yaw' viewBox='0 0 300 110' width='2.8m'><rect x='3' y='3' width='294' height='104' fill='#d9d2bf' stroke='#3c4a2c' stroke-width='7'/><text x='150' y='50' font-family='sans-serif' font-size='34' font-weight='bold' fill='#2b2b2b' text-anchor='middle'>БАЗА ГЕОЛОГОВ</text><text x='150' y='88' font-family='sans-serif' font-size='22' fill='#8a1f17' text-anchor='middle'>ПОСТОРОННИМ ВХОД ВОСПРЕЩЁН</text></svg>"
+  visibleRange: {max: 90}
+nusa-geo-wag0:
+  castShadow: true
+  feetPosition: {x: 174.96491806742546, y: 0, z: -85.4723222932107}
+  id: nusa-geo-wag0
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {d: 2.6, kind: cabin, style: wagon, tint: oklch(0.72 0.06 150), w: 6}, script: scripts/gen/nusa-bld.js}
+  receiveShadow: true
+  rotation: {yaw: -109.99999999999997}
+  tags: [nusa-land, building]
+  visibleRange: {max: 230}
+nusa-geo-wag1:
+  castShadow: true
+  feetPosition: {x: 180.14941639478948, y: 0, z: -92.60817205770755}
+  id: nusa-geo-wag1
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {d: 2.6, kind: cabin, style: wagon, tint: oklch(0.7 0.07 240), w: 6}, script: scripts/gen/nusa-bld.js}
+  receiveShadow: true
+  rotation: {yaw: -142.00000000000003}
+  tags: [nusa-land, building]
+  visibleRange: {max: 230}
+nusa-geo-wag2:
+  castShadow: true
+  feetPosition: {x: 188.32754458771754, y: 0, z: -95.91235032589238}
+  id: nusa-geo-wag2
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {d: 2.6, kind: cabin, style: wagon, tint: oklch(0.75 0.08 80), w: 6}, script: scripts/gen/nusa-bld.js}
+  receiveShadow: true
+  rotation: {yaw: -174}
+  tags: [nusa-land, building]
+  visibleRange: {max: 230}
