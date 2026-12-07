@@ -1964,7 +1964,7 @@ function strike(ctx, s, m, W, ray, dir, ign, sniper, now, first, pass = null) {
     const far = { x: ctx.self.feetPosition.x + dir.x * 0.7, y: ctx.self.feetPosition.y + 1.45, z: ctx.self.feetPosition.z + dir.z * 0.7 };
     if (first) if ((ctx.place.players?.length ?? 1) > 1 && !s.att?.[s.weapon]?.sup) ctx.emit("fx", { position: far, script: MUZZLE, params: { dir } }, { audience: { nearby: far, radius: 150 } }); // others' view of my muzzle: nobody else, no emit
     const dist = Math.hypot(end.x - from.x, end.y - from.y, end.z - from.z);
-    if (first || ctx.random() < 0.3) ctx.emit("fx", { position: from, script: TRACER, params: { dir, life: Math.max(0.02, dist / 420) } }); // pellets: ~3 tracers a blast, not 9
+    if (first ? (m.trN = (m.trN ?? 0) + 1) % 2 === 1 || W.pellets > 1 || sniper : ctx.random() < 0.3) ctx.emit("fx", { position: from, script: TRACER, params: { dir, life: Math.max(0.02, dist / 420) } }); // pellets: ~3 tracers a blast, not 9
     if (first) ctx.emit("cameraPunch", { direction: { x: 0, y: 0.3, z: -1 }, intensity: (m.ads > 0.5 ? 0.12 : 0.22) * (sniper ? 2.2 : 1) }, { audience: { player: ctx.self.id } });
     if (first) gunSound(ctx, s, m, ray.origin, sniper);
     if (first) if (s.mag === 0) startReload(ctx);
