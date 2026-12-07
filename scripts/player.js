@@ -50,7 +50,9 @@ export function onInput(ctx, input) {
   if (input.pressed.sprint && touch) w.sprintT = !w.sprintT
   const fwd = moveZ > 0.45 && Math.abs(moveX) < 0.8
   if (!fwd || input.held.fire || input.held.aim || s.ads || s.dead) w.sprintT = false
-  const want = fwd && !s.ads && !s.dead && !input.held.fire && (input.held.sprint && !touch || w.sprintT || touch && mag > 0.96)
+  const heavy7 = s.mrArmor?.lvl === 7 && /^(royale-solo|cz-)/.test(String(ctx.place.mintedFrom ?? ctx.place.id ?? '')) // БРОНЯ ур.7: no run, a slow heavy step
+  if (heavy7) w.sprintT = false
+  const want = !heavy7 && fwd && !s.ads && !s.dead && !input.held.fire && (input.held.sprint && !touch || w.sprintT || touch && mag > 0.96)
   if (want && s.crouch) s.crouch = false
   if (!!s.sprint !== want) s.sprint = want
   // gas-mask breath on the body (others nearby hear it too): calm, the same while running
@@ -58,7 +60,8 @@ export function onInput(ctx, input) {
   const br = null // breathing cut at the creator's word (2026-11-29: «Убери дыхание персонажа»)
   if (w.breath !== br) { w.breath = br; ctx.self.audio = br ? { clip: BREATH[br], gain: br === 'heavy' ? 0.35 : 0.14, loop: true, spatial: true, maxDistance: 12, bus: 'sfx' } : null }
   const k = s.dead ? 0 : want ? PLAYER.runSpeed / PLAYER.walkSpeed : s.crouch ? C.crouchSpeed : s.ads ? C.adsSpeed : 1 * ((s.isAdmin || ctx.self.userId === 'pa_9de45b835f50d39793df38dc9b01b2e4') ? (s.adminSpeed || 1) : 1) // АДМИН: СКОРОСТЬ ×2 ×3
-  walkOf(ctx).moveIntent = { x: (facingCos * nx - facingSin * nz) * PLAYER.walkSpeed * k, z: -(facingSin * nx + facingCos * nz) * PLAYER.walkSpeed * k }
+  const kh = heavy7 ? k * (PLAYER.heavy7Speed ?? 0.45) : k
+  walkOf(ctx).moveIntent = { x: (facingCos * nx - facingSin * nz) * PLAYER.walkSpeed * kh, z: -(facingSin * nx + facingCos * nz) * PLAYER.walkSpeed * kh }
   // flight: stick flies where you look, ПРЫЖОК held climbs, ПРИСЕД held sinks (her pick: 9 m/s level, 6 m/s up/down)
   if (s.flying) {
     const w2 = walkOf(ctx), F = 9 / PLAYER.walkSpeed
@@ -68,7 +71,7 @@ export function onInput(ctx, input) {
   }
   if (input.pressed.jump && ctx.self.grounded && !ctx.self.parent && !s.dead) {
     const v = ctx.self.velocity
-    ctx.self.velocity = { x: v.x, y: PLAYER.jumpSpeed * (s.adminSpeed > 1 && (s.isAdmin || ctx.self.userId === 'pa_9de45b835f50d39793df38dc9b01b2e4') ? 1 + (s.adminSpeed - 1) * 0.35 : 1), z: v.z }
+    ctx.self.velocity = { x: v.x, y: (heavy7 ? (PLAYER.heavy7Jump ?? 0.5) : 1) * PLAYER.jumpSpeed * (s.adminSpeed > 1 && (s.isAdmin || ctx.self.userId === 'pa_9de45b835f50d39793df38dc9b01b2e4') ? 1 + (s.adminSpeed - 1) * 0.35 : 1), z: v.z }
   }
 }
 export function update(ctx, dt) {
