@@ -132,6 +132,14 @@ items:
   a_slime:    { name: Артефакт «Слизь»,           icon: "🟢", value: 4000000,  tier: 5, trophy: true, art: true, w: 4,   desc: "зелёная слизь. годами не сохнет" }
   a_monolith: { name: Осколок монолита,           icon: "🔷", value: 30000000, tier: 5, trophy: true, art: true, odds: 0.02, desc: "редкость даже для Зоны. говорят, исполняет желания" }
   a_bigmono:  { name: Артефакт «МОНОЛИТ»,         icon: "⬛", value: 100000000, tier: 5, trophy: true, art: true, odds: 0.0001, desc: "сердце Зоны. таких один на всю игру" } # creator 2026-12-02: 100 млн, 0.01% на аномалию
+  # КРИСТАЛЛЫ НУСЫ (creator 2026-12-07): из буровых в кратерах. Цены её выбор; цвет редкости: синий, фиолетовый, золото-розовый
+  c_rare:     { name: Кристалл редкий,        icon: "🔹", value: 90000,    tier: 3, crystal: rare,      desc: "фиолетовый осколок из кратера НУСЫ" }
+  c_epic:     { name: Кристалл эпический,     icon: "🔮", value: 400000,   tier: 4, crystal: epic,      desc: "тяжёлый, светится изнутри" }
+  c_legend:   { name: Кристалл легендарный,   icon: "💠", value: 1800000,  tier: 5, crystal: legendary, desc: "гудит в руке. звери чуют его за километр" }
+  c_myth:     { name: Кристалл мифический,    icon: "💎", value: 9000000,  tier: 5, crystal: mythic, trophy: true, desc: "сердце кратера. таких выпадает один на много бурений" }
+  # КОМПОНЕНТЫ (creator 2026-12-07 «компоненты»): с боссов НУСЫ и джаггернаута
+  k_core:     { name: Ядро джаггернаута,      icon: "⚙", value: 25000000, tier: 5, trophy: true, boss: true, desc: "сердце джаггернаута из подземелья НУСЫ" }
+  k_plate:    { name: Бронепластина босса,    icon: "🛡", value: 1500000,  tier: 5, desc: "компонент: кусок брони босса НУСЫ" }
 
 # a trophy's chance per opened container (her picks: a safe about one in ten, a fallen raider one in twenty-five)
 # creator 2026-12-01 «уменьши шанс выпадения трофеев»: cut to about a third (her numbers)
@@ -139,6 +147,11 @@ trophyChance: { airdrop: 0.06, core: 0.04, safe: 0.03, weaponbox: 0.015, raider:
 
 # containers the map lays (tag mr-loot, state.kind): how many rolls, and the chance of each tier per roll
 containers:
+  # НУСА (creator 2026-12-07): буровая, заражённые звери, боссы, джаггернаут. Её числа
+  drill:      { name: БУРОВАЯ,               rolls: 0, crystals: { rare: 0.60, epic: 0.28, legendary: 0.10, mythic: 0.02 }, count: [3, 5] }
+  beast:      { name: Заражённый зверь,      rolls: 1, tiers: [0.50, 0.40, 0.10, 0.00], gear: 0.0 }
+  nusaboss:   { name: ОСТАНКИ БОССА,         rolls: 7, tiers: [0.00, 0.20, 0.45, 0.35], gear: 1.0, gun: 1.0, meds: true }
+  juggernaut: { name: ОСТАНКИ ДЖАГГЕРНАУТА,  rolls: 14, tiers: [0.00, 0.00, 0.40, 0.60], gear: 1.0, gun: 1.0, meds: true, best: true }
   crate:     { name: Ящик,             rolls: 3, tiers: [0.70, 0.25, 0.05, 0.00], gear: 0.10 }
   cabinet:   { name: Шкаф,             rolls: 2, tiers: [0.55, 0.35, 0.10, 0.00], gear: 0.05 }
   medbox:    { name: Медицинский ящик, rolls: 2, tiers: [0.90, 0.10, 0.00, 0.00], gear: 0.00, meds: true }
@@ -153,6 +166,10 @@ containers:
 
 # the solo raid's containers: poor pickings (creator 2026-11-30: «лут с ящиков плохим, а в мультиплеере солидным»); the table above is the multiplayer raid's. Her numbers
 containersSolo:
+  drill:      { name: БУРОВАЯ,               rolls: 0, crystals: { rare: 0.65, epic: 0.25, legendary: 0.08, mythic: 0.02 }, count: [3, 5] }
+  beast:      { name: Заражённый зверь,      rolls: 1, tiers: [0.60, 0.35, 0.05, 0.00], gear: 0.0 }
+  nusaboss:   { name: ОСТАНКИ БОССА,         rolls: 6, tiers: [0.00, 0.25, 0.45, 0.30], gear: 1.0, gun: 1.0, meds: true }
+  juggernaut: { name: ОСТАНКИ ДЖАГГЕРНАУТА,  rolls: 12, tiers: [0.00, 0.00, 0.40, 0.60], gear: 1.0, gun: 1.0, meds: true, best: true }
   crate:     { name: Ящик,             rolls: 1, tiers: [0.92, 0.08, 0.00, 0.00], gear: 0.03 }
   cabinet:   { name: Шкаф,             rolls: 1, tiers: [0.85, 0.15, 0.00, 0.00], gear: 0.02 }
   medbox:    { name: Медицинский ящик, rolls: 1, tiers: [1.00, 0.00, 0.00, 0.00], gear: 0.00, meds: true }
