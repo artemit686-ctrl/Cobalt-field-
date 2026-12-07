@@ -1,0 +1,5 @@
+# spawn-scene v2 yaml x3y-2z2
+nusa-cavern-light-3:
+  feetPosition: {x: 344, y: -191, z: 302}
+  id: nusa-cavern-light-3
+  light: {color: "#9cff5a", distance: 55, intensity: 14, kind: point}

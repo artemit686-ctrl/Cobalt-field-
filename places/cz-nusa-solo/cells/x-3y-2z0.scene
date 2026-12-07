@@ -23,6 +23,22 @@ nusa-cage-1:
   material: {pbr: true}
   physics: static
   primitive: {kind: scripted, params: {kind: cage}, script: scripts/gen/nusa-mine-head.js}
+nusa-cart-0:
+  feetPosition: {x: -396, y: -200, z: -10}
+  id: nusa-cart-0
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: cart}, script: scripts/gen/nusa-mine-head.js}
+  rotation: {yaw: 90}
+  visibleRange: {max: 70}
+nusa-cart-1:
+  feetPosition: {x: -393.6, y: -200, z: -10}
+  id: nusa-cart-1
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {kind: cart}, script: scripts/gen/nusa-mine-head.js}
+  rotation: {yaw: 90}
+  visibleRange: {max: 70}
 nusa-lift-up:
   behavior: scripts/gen/nusa-mine-lift.js
   feetPosition: {x: -403.4, y: -199.1, z: -14.6}
