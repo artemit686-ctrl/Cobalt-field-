@@ -128,4 +128,4 @@ export function die(ctx, K, opt = {}) {
     state: { kind: "nusaboss", reach: B.wreckReach, name: opt.wreck ?? "ОСТАНКИ БОССА", boss: K.kind } });
   for (const q of ctx.self.session.ai?.proj ?? []) if (ctx.getObject(q.id)) ctx.destroy(q.id);
 }
-export function settle(ctx) { const o = ctx.self; o.physics = "none"; o.anim.body = null; ctx.sleep(); } // the corpse stops blocking: walk up to its remains and search
+export function settle(ctx) { const o = ctx.self; o.physics = "none"; ctx.sleep(); } // the corpse stops blocking: walk up to its remains and search
