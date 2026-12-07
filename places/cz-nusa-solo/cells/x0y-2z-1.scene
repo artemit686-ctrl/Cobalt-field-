@@ -1,0 +1,5 @@
+# spawn-scene v2 yaml x0y-2z-1
+nusa-pit-glow-95--95:
+  feetPosition: {x: -47, y: -245, z: -105}
+  id: nusa-pit-glow-95--95
+  light: {color: "#7dff4a", distance: 120, intensity: 30, kind: point}

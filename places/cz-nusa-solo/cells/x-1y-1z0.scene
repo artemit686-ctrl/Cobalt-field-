@@ -1,0 +1,13 @@
+# spawn-scene v2 yaml x-1y-1z0
+nusa-hall-light--40--40:
+  feetPosition: {x: -182, y: -160, z: -50}
+  id: nusa-hall-light--40--40
+  light: {color: "#a8ff6a", distance: 110, intensity: 22, kind: point}
+nusa-hall-light-0-0:
+  feetPosition: {x: -142, y: -160, z: -10}
+  id: nusa-hall-light-0-0
+  light: {color: "#a8ff6a", distance: 110, intensity: 22, kind: point}
+nusa-hall-light-40-40:
+  feetPosition: {x: -102, y: -160, z: 30}
+  id: nusa-hall-light-40-40
+  light: {color: "#a8ff6a", distance: 110, intensity: 22, kind: point}

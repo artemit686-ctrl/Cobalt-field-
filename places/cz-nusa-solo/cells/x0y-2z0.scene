@@ -1,0 +1,12 @@
+# spawn-scene v2 yaml x0y-2z0
+nusa-bridge-e:
+  feetPosition: {x: -9, y: -200, z: -10}
+  id: nusa-bridge-e
+  material: {pbr: true}
+  physics: static
+  primitive: {kind: scripted, params: {bw: 6, kind: bridge, len: 74}, script: scripts/gen/nusa-abyss.js}
+  rotation: {yaw: 90}
+nusa-bridge-light-e:
+  feetPosition: {x: -46.24000000000001, y: -196.4, z: -10}
+  id: nusa-bridge-light-e
+  light: {color: "#ffd59a", distance: 22, intensity: 4, kind: point}

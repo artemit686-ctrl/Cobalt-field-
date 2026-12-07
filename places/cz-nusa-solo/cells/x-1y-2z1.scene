@@ -1,54 +1,12 @@
 # spawn-scene v2 yaml x-1y-2z1
-nusa-bore-10:
-  feetPosition: {x: -85.5, y: -200, z: 150}
-  id: nusa-bore-10
+nusa-bridge-light-s:
+  feetPosition: {x: -142, y: -196.4, z: 85.75999999999999}
+  id: nusa-bridge-light-s
+  light: {color: "#ffd59a", distance: 22, intensity: 4, kind: point}
+nusa-bridge-s:
+  feetPosition: {x: -142, y: -200, z: 123}
+  id: nusa-bridge-s
   material: {pbr: true}
   physics: static
-  primitive: {kind: scripted, params: {kind: leg, lampAt: 12.5, len: 48.2, seed: 11}, script: scripts/gen/nusa-mine.js}
-  rotation: {yaw: -90}
-nusa-bore-8:
-  feetPosition: {x: -90, y: -200, z: 70}
-  id: nusa-bore-8
-  material: {pbr: true}
-  physics: static
-  primitive: {kind: scripted, params: {kind: leg, lampAt: 12.5, len: 37.75, seed: 9}, script: scripts/gen/nusa-mine.js}
-  rotation: {yaw: 180}
-nusa-bore-9:
-  feetPosition: {x: -90, y: -200, z: 107.75}
-  id: nusa-bore-9
-  material: {pbr: true}
-  physics: static
-  primitive: {kind: scripted, params: {kind: leg, lampAt: 12.5, len: 37.75, seed: 10}, script: scripts/gen/nusa-mine.js}
-  rotation: {yaw: 180}
-nusa-bore-light-10:
-  feetPosition: {x: -90, y: -196.4, z: 120.25}
-  id: nusa-bore-light-10
-  light: {color: "#ffc070", distance: 14, intensity: 3, kind: point}
-nusa-bore-loot-4:
-  overrides:
-    feetPosition: {x: -93.4, y: -200, z: 153.4}
-    rotation: {yaw: 0}
-  template: templates/mr-loot.js#crate
-nusa-bore-loot-5:
-  overrides:
-    feetPosition: {x: -93.4, y: -200, z: 152.2}
-    rotation: {yaw: 0}
-  template: templates/mr-loot.js#medbox
-nusa-cart-2:
-  feetPosition: {x: -90, y: -200, z: 70}
-  id: nusa-cart-2
-  material: {pbr: true}
-  physics: static
-  primitive: {kind: scripted, params: {kind: cart}, script: scripts/gen/nusa-mine-head.js}
+  primitive: {kind: scripted, params: {bw: 6, kind: bridge, len: 74}, script: scripts/gen/nusa-abyss.js}
   rotation: {yaw: 0}
-  visibleRange: {max: 70}
-nusa-junction-1:
-  feetPosition: {x: -90, y: -200, z: 150}
-  id: nusa-junction-1
-  material: {pbr: true}
-  physics: static
-  primitive: {kind: scripted, params: {d: 9, h: 5, kind: room, open: "n,e", w: 9}, script: scripts/gen/nusa-mine.js}
-nusa-junction-light-1:
-  feetPosition: {x: -90, y: -196, z: 150}
-  id: nusa-junction-light-1
-  light: {color: "#ffc98a", distance: 16, intensity: 4, kind: point}

@@ -1,31 +1,37 @@
 # spawn-scene v2 yaml x-2y-2z0
-nusa-bore-2:
-  feetPosition: {x: -292.1666666666667, y: -200, z: -10}
-  id: nusa-bore-2
+nusa-bridge-light-w:
+  feetPosition: {x: -237.76, y: -196.4, z: -10}
+  id: nusa-bridge-light-w
+  light: {color: "#ffd59a", distance: 22, intensity: 4, kind: point}
+nusa-bridge-w:
+  feetPosition: {x: -275, y: -200, z: -10}
+  id: nusa-bridge-w
   material: {pbr: true}
   physics: static
-  primitive: {kind: scripted, params: {kind: leg, lampAt: 12.5, len: 49.42, seed: 3}, script: scripts/gen/nusa-mine.js}
+  primitive: {kind: scripted, params: {bw: 6, kind: bridge, len: 74}, script: scripts/gen/nusa-abyss.js}
   rotation: {yaw: -90}
-nusa-bore-3:
-  feetPosition: {x: -242.75, y: -200, z: -10}
-  id: nusa-bore-3
+nusa-cage-2:
+  feetPosition: {x: -280, y: -200, z: -22}
+  id: nusa-cage-2
   material: {pbr: true}
   physics: static
-  primitive: {kind: scripted, params: {kind: leg, lampAt: 12.5, len: 49.42, seed: 4}, script: scripts/gen/nusa-mine.js}
-  rotation: {yaw: -90}
-nusa-bore-4:
-  feetPosition: {x: -193.33333333333334, y: -200, z: -10}
-  id: nusa-bore-4
-  material: {pbr: true}
+  primitive: {kind: scripted, params: {kind: cage}, script: scripts/gen/nusa-mine-head.js}
+nusa-cage-2-light:
+  feetPosition: {x: -279, y: -195.8, z: -22}
+  id: nusa-cage-2-light
+  light: {color: "#ffd59a", distance: 14, intensity: 4, kind: point}
+nusa-lift-up2:
+  behavior: scripts/gen/nusa-mine-lift.js
+  feetPosition: {x: -278.4, y: -199.5, z: -24.600000000000023}
+  id: nusa-lift-up2
+  material: {color: "#2a2d2f", metalness: 0.6, roughness: 0.6, texture: cdn/texture-rusted-metal-sheet.png}
   physics: static
-  primitive: {kind: scripted, params: {kind: leg, lampAt: 12.5, len: 49.42, seed: 5}, script: scripts/gen/nusa-mine.js}
+  primitive: {depth: 0.12, height: 1.5, kind: box, width: 1.1}
   rotation: {yaw: -90}
-nusa-bore-light-4:
-  feetPosition: {x: -230.25, y: -196.4, z: -10}
-  id: nusa-bore-light-4
-  light: {color: "#ffc070", distance: 14, intensity: 3, kind: point}
-nusa-bore-loot-10:
-  overrides:
-    feetPosition: {x: -250, y: -200, z: -8.1}
-    rotation: {yaw: 0}
-  template: templates/mr-loot.js#crate
+  state: {btn: "ПОДЪЁМ", lift: up2, title: "ПОДЪЁМНИК"}
+  tags: [nusa-lift]
+  ui: "<div face=\"front\" emissive width=\"1.04m\" style=\"font-family:sans-serif;padding:14px;background:#141613;color:#e8d9a0;border:6px solid #3a3a2a;text-align:center\"><div style=\"font-size:60px;font-weight:800;letter-spacing:3px\">{{ state.title }}</div><div style=\"height:10px;background:repeating-linear-gradient(45deg,#d9b21c 0 14px,#111 14px 28px);margin:12px 0\"></div><button id=\"go\" style=\"width:100%;padding:110px 6px;font-size:{{ state.small | default 120 }}px;font-weight:900;background:#7a1d12;color:#ffe9c0;border:5px solid #c9a227\">{{ state.btn }}</button></div>"
+nusa-mouth-light:
+  feetPosition: {x: -282, y: -195.5, z: -14}
+  id: nusa-mouth-light
+  light: {color: "#ffd59a", distance: 20, intensity: 5, kind: point}
