@@ -1,2 +1,46 @@
-// НУСА: dungeon (filled by its builder). export function tick(ctx) runs from places/cz-nusa-solo/sim.js
-export function tick(ctx) {}
+// НУСА: ПОДЗЕМЕЛЬЕ (creator 2026-12-07 «в продвинутом режиме… вход в подземелье… радиоактивная зона… джагернаут 120к»).
+// Runs from places/cz-nusa-solo/sim.js every 200 ms, once per party copy:
+//  • the СПУСК panel at the mine head reads the copy's tier: open for an advanced raid, «ЗАКРЫТО: ТОЛЬКО ПРОДВИНУТЫЙ» for basic;
+//  • an advanced copy wakes the ДЖАГГЕРНАУТ in the cavern (scripts/nusa/juggernaut.js, model scripts/gen/nusa-juggernaut.js);
+//  • the cavern's radiation: dose eases from 0 at the rim to dps at the centre, once a second, only below rad.below (fps.js judges rad by x,z only).
+// The scene (mine head, cage, 1 km bore, cavern, lab, crates) is placed in cells; numbers: scripts/lib/data/nusa-dungeon.yml.
+import D from "../lib/data/nusa-dungeon.yml";
+import R from "../lib/data/royale.yml";
+const CAV = D.cavern, RAD = D.rad, J = D.juggernaut;
+const GEIGER = "cdn/moodboard-realistic-gritty/sfx-geiger-counter-single-sharp-click.mp3";
+const BAR = `<svg viewBox='0 0 600 70' width='5.4m' billboard='full'>
+<text x='300' y='22' text-anchor='middle' font-family='display' font-size='24' fill='#ffd9a8' stroke='#000' stroke-width='4' paint-order='stroke'>ДЖАГГЕРНАУТ</text>
+<rect x='8' y='32' width='584' height='30' fill='#140b08' stroke='#5a4a32' stroke-width='4'/>
+<rect x='14' y='38' width='{{ state.pct | default 100 }}' height='18' transform='scale(5.72,1)' fill='#c2321b'/>
+<rect x='14' y='38' width='572' height='6' fill='#ffffff' opacity='0.12'/></svg>`;
+const radImmune = (p) => (p.state?.raid?.kit?.acc ?? []).some((v) => R.acc?.items?.[v]?.radImmune) || !!R.blades?.[p.state?.mr?.blade]?.radImmune;
+export function tick(ctx) {
+  const s = ctx.place.state, ps = ctx.place.players ?? [], now = ctx.now();
+  const raiders = ps.filter((p) => p.state?.raid?.at);
+  if (!raiders.length) return;
+  const g = (s.dng ??= {});
+  if (!g.tier) { g.tier = raiders.some((p) => p.state.raid.tier === "adv") ? "adv" : "basic"; } // first raider names the copy's tier
+  if (!g.panel || (now >= (g.panelAt ?? 0))) { g.panelAt = now + 5000;
+    const dn = ctx.getObject("nusa-lift-down");
+    if (dn) { const open = g.tier === "adv", btn = open ? (D.lifts.down.label ?? "СПУСК") : D.lifts.down.closed;
+      if (dn.state.btn !== btn) dn.state = { ...dn.state, btn, small: open ? 46 : 22 }; g.panel = true; } }
+  if (g.tier === "adv" && !g.jug) { g.jug = true; spawnJugg(ctx); }
+  // radiation, once a second, under the plain only
+  if (now >= (g.radAt ?? 0)) { g.radAt = now + 1000;
+    for (const p of raiders) { const f = p.feetPosition; if (!f || f.y > RAD.below || p.state.dead || p.state.downed || p.state.adminGod) continue;
+      const k = 1 - Math.hypot(f.x - CAV.x, f.z - CAV.z) / RAD.r; if (k <= 0) continue;
+      ctx.emit("playSound", { clip: GEIGER, position: { x: f.x, y: f.y + 1.2, z: f.z }, volume: 0.3 + k * 0.4, pitch: 0.9 + k * 0.4 }, { audience: { player: p.id } });
+      if (radImmune(p)) continue;
+      const dose = Math.round(RAD.dps * (k * 0.75 + k * k * 0.25) * 10) / 10;
+      p.state.hp = (p.state.hp ?? 100) - dose; p.state.lastBy = { id: null, name: "РАДИАЦИЯ", team: null, head: false, w: "rad" };
+      if (k > 0.25) ctx.emit("damageNumber", { position: { x: f.x, y: f.y + 2, z: f.z }, value: dose, color: "#b6ff3c", size: 0.8, lifetime: 0.8 }, { audience: { player: p.id } }); } }
+}
+function spawnJugg(ctx) {
+  const id = "nusa-jugg", y = D.floorY ?? -200, h = J.home ?? { x: CAV.x - 32, z: CAV.z };
+  if (ctx.getObject(id)) return;
+  ctx.spawn(id, { tags: ["boss", "nusa-boss", "jugg"], feetPosition: { x: h.x, y, z: h.z }, rotation: { yaw: 90 },
+    primitive: { kind: "scripted", script: "scripts/gen/nusa-juggernaut.js" }, material: { pbr: true }, physics: "kinematic", castShadow: true,
+    behavior: "scripts/nusa/juggernaut.js", state: { hp: J.hp, max: J.hp, home: h, name: J.name } });
+  ctx.spawn("bar", { parent: id, feetPosition: { x: 0, y: 8.2, z: 0 }, vector: BAR, state: { pct: 100 } });
+  ctx.spawn("muzzle", { parent: id, feetPosition: { x: 2.45, y: 2.75, z: -4.45 } });
+}
