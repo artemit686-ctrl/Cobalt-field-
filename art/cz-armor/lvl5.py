@@ -180,3 +180,113 @@ def strip_rows(name, F, tc, half, zs, radf, mat, wt, hgt=.025, th=.004):   # MOL
         for a, b in ((tc - half, tc - half / 3 - .01), (tc - half / 3 + .01, tc + half / 3 - .01), (tc + half / 3 + .01, tc + half)):
             panel(name, F, (a + b) / 2, (b - a) / 2, z - hgt / 2, z + hgt / 2, radf, th, [mat], wt, nt=6, ns=1)
 R_ = math.radians
+# ======================= a5h: green ballistic helmet =======================
+CUR[0] = "a5h"; HW = "bone:Head"
+hi = BODY.vertex_groups["Head"].index
+HP = np.array([(BODY.matrix_world @ v.co)[:] for v in BODY.data.vertices if any(g.group == hi and g.weight > .5 for g in v.groups)])
+lo_, hi_ = HP.min(0), HP.max(0); HC = Vector(((lo_[0] + hi_[0]) / 2, (lo_[1] + hi_[1]) / 2, (lo_[2] + hi_[2]) / 2 + .01))
+print("HEAD bbox", lo_.round(3), hi_.round(3), "centre", HC)
+HB = region_bvh([BODY] + [o for o in CHAR if o.name not in ("glasses", "Human", "Human.male_casualsuit05", "Human.shoes03")], ("Head",), .3)
+AZ = np.radians(np.arange(0, 360, 7.5)); EL = np.radians(np.arange(-40, 90.1, 5))
+def hdir(a, e): return Vector((math.sin(a) * math.cos(e), -math.cos(a) * math.cos(e), math.sin(e)))
+RH = np.full((len(EL), len(AZ)), np.nan)
+for i, e in enumerate(EL):
+    for j, a in enumerate(AZ):
+        d = hdir(a, e); h = HB.ray_cast(HC + d * .4, -d, .4)
+        if h[0] is not None: RH[i, j] = (h[0] - HC).length
+raw, sm = fill_smooth(RH, 8); RH = np.maximum(raw, sm); RH[-1, :] = RH[-1].max()
+def hr(a, e):
+    fi = np.clip((e - EL[0]) / (EL[1] - EL[0]), 0, len(EL) - 1.001); i = int(fi); u = fi - i
+    fj = (a % (2 * math.pi)) / (AZ[1] - AZ[0]); j = int(fj) % len(AZ); b = fj - int(fj); j2 = (j + 1) % len(AZ)
+    return (RH[i, j] * (1 - b) + RH[i, j2] * b) * (1 - u) + (RH[i + 1, j] * (1 - b) + RH[i + 1, j2] * b) * u
+HM, HT = .022, .011          # air gap, shell thickness
+CUTT = [(0, 30), (35, 24), (60, 14), (80, 22), (105, 22), (125, 4), (150, -14), (180, -20)]   # mid-cut rim: brow, temple, over the ear, nape
+def ecut(a):
+    d = abs(((math.degrees(a) + 180) % 360) - 180); xs, ys = zip(*CUTT); return R_(np.interp(d, xs, ys))
+def hpt(a, e, off=0.0): return HC + hdir(a, e) * (hr(a, e) + HM + off)
+def hframe(a, e, off=0.0):
+    Y = hdir(a, e); Z = (hdir(a, e + .02) - hdir(a, e - .02)).normalized(); X = Y.cross(Z); M = Matrix.Identity(4); p = hpt(a, e, off)
+    for k in range(3): M[k][0], M[k][1], M[k][2], M[k][3] = X[k], Y[k], Z[k], p[k]
+    return M
+def hshell(name, mats, off, th, e_lo, e_hi, a0=0, a1=2 * math.pi, na=48, ne=14, cap=True):
+    bm = bmesh.new(); O, I = [], []; full = cap
+    for k in range(ne + 1):
+        v = k / ne; ro, ri = [], []
+        for m in range(na if full else na + 1):
+            a = a0 + (a1 - a0) * m / na; lo = e_lo(a); e = lo + (e_hi(a) - lo) * v
+            ro.append(bm.verts.new(hpt(a, e, off + th))); ri.append(bm.verts.new(hpt(a, e, off)))
+        O.append(ro); I.append(ri)
+    M_ = na if full else na + 1; rim = []
+    for k in range(ne):
+        for m in range(na):
+            m2 = (m + 1) % M_
+            bm.faces.new((O[k][m], O[k][m2], O[k + 1][m2], O[k + 1][m])); bm.faces.new((I[k][m], I[k + 1][m], I[k + 1][m2], I[k][m2]))
+    for m in range(na):
+        m2 = (m + 1) % M_; rim.append(bm.faces.new((O[0][m], I[0][m], I[0][m2], O[0][m2])))
+    if cap:
+        to = bm.verts.new(HC + Vector((0, 0, RH[-1, 0] + HM + off + th))); ti = bm.verts.new(HC + Vector((0, 0, RH[-1, 0] + HM + off)))
+        for m in range(na):
+            m2 = (m + 1) % M_; bm.faces.new((O[ne][m], O[ne][m2], to)); bm.faces.new((I[ne][m2], I[ne][m], ti))
+    else:
+        rim.append(bm.faces.new([O[ne][m] for m in range(M_)][::-1] + [I[ne][m] for m in range(M_)]) if False else None); rim = [f for f in rim if f]
+        for k in range(ne):
+            rim.append(bm.faces.new((O[k][0], O[k + 1][0], I[k + 1][0], I[k][0]))); rim.append(bm.faces.new((O[k][na], I[k][na], I[k + 1][na], O[k + 1][na])))
+        for m in range(na): rim.append(bm.faces.new((O[ne][m], O[ne][m + 1], I[ne][m + 1], I[ne][m])))
+    if len(mats) > 1:
+        for f in rim: f.material_index = 1
+    return mk(name, bm, mats, HW)
+TOP = lambda a: R_(84)
+hshell("a5h_shell", ["helmet", "hw"], 0, HT, ecut, TOP, ne=16)
+# rubber edge trim round the rim
+rp = [hpt(a, ecut(a) + R_(1.2), HT * .5) for a in np.linspace(0, 2 * math.pi, 73)]
+sweep("a5h_trim", rp, [hdir(a, ecut(a)) for a in np.linspace(0, 2 * math.pi, 73)], .014, .008, "hw", HW)
+# cover bands (stretch cord): one round the crown, two over the top, cobra/base stripe down the centre
+hshell("a5h_band", ["web"], HT, .004, lambda a: R_(38), lambda a: R_(44), na=48, ne=1)
+for a0 in (R_(-28), R_(22)):
+    hshell("a5h_bandtop", ["web"], HT, .004, lambda a: R_(-25) if abs(((math.degrees(a)+180)%360)-180) > 90 else R_(30), lambda a: R_(84), a0=a0, a1=a0 + R_(5), na=2, ne=10, cap=False)
+hshell("a5h_stripe", ["stripe"], HT, .003, lambda a: R_(28) if abs(((math.degrees(a)+180)%360)-180) < 90 else R_(-12), lambda a: R_(83), a0=R_(-4), a1=R_(4), na=2, ne=14, cap=False)
+for s_ in (-1, 1):   # bold side stripes along the rim
+    hshell("a5h_stripe", ["stripe"], HT, .003, lambda a: ecut(a) + R_(7), lambda a: ecut(a) + R_(13), a0=R_(s_ * 40), a1=R_(s_ * 140), na=12, ne=1, cap=False)
+# ARC side rails with slots and end bolts
+for s_ in (-1, 1):
+    a = R_(90 * s_)
+    for i, aa in enumerate(np.linspace(R_(70), R_(118), 7)):
+        box("a5h_rail", hframe(s_ * aa, R_(26), HT), .028, .012, .026, "hw", HW, bev=.003, seg=1)
+    for aa in (R_(66), R_(122)): cyl("a5h_bolt", hpt(s_ * aa, R_(26), HT), hpt(s_ * aa, R_(26), HT + .016), .006, "metal", HW, 8)
+    box("a5h_velcro_side", hframe(s_ * R_(95), R_(50), HT + .003), .07, .003, .05, "velcro", HW, bev=0)
+# NVG shroud on the brow, mount arm, flipped-up twin tubes
+box("a5h_shroud", hframe(0, R_(38), HT), .075, .012, .055, "hw", HW, bev=.006)
+for bx in (-.022, .022): cyl("a5h_shbolt", hframe(0, R_(38), HT + .012) @ V3(bx, 0, -.015), hframe(0, R_(38), HT + .016) @ V3(bx, 0, -.015), .005, "metal", HW, 8)
+M0 = hframe(0, R_(40), HT + .012)
+box("a5h_mount", M0 @ Matrix.Translation((0, 0, .0)), .05, .03, .045, "hw", HW, bev=.006)
+box("a5h_arm", M0 @ Matrix.Translation((0, .028, .02)), .03, .02, .06, "hw", HW, bev=.005)
+for tx in (-.032, .032):
+    p0 = M0 @ V3(tx, .045, .015); p1 = M0 @ V3(tx, .06, .095)
+    cyl("a5h_tube", p0, p1, .019, "hw", HW, 14); cyl("a5h_lens", p1, p1 + (p1 - p0).normalized() * .004, .015, "glass", HW, 14)
+    cyl("a5h_ring", p1 - (p1 - p0).normalized() * .01, p1, .021, "metal", HW, 14)
+box("a5h_bridge", M0 @ Matrix.Translation((0, .045, .045)), .06, .03, .03, "hw", HW, bev=.006)
+# counterweight battery pouch on the back, velcro and IR strobe on top
+Mb = hframe(R_(180), R_(18), HT)
+box("a5h_cw", Mb, .11, .035, .065, "pad", HW, bev=.012, seg=3); box("a5h_cwflap", Mb @ Matrix.Translation((0, .03, .02)), .112, .008, .03, "pad", HW, bev=.004)
+box("a5h_cwstripe", Mb @ Matrix.Translation((0, .035, -.012)), .112, .003, .012, "stripe", HW, bev=0)
+box("a5h_velcro_top", hframe(R_(180), R_(55), HT + .003), .09, .003, .06, "velcro", HW, bev=0)
+box("a5h_ir", hframe(R_(180), R_(55), HT + .006), .025, .014, .025, "hw", HW, bev=.004)
+box("a5h_patch", hframe(R_(180), R_(55), HT + .007) @ Matrix.Translation((0, 0, -.022)), .05, .002, .012, "patch", HW, bev=0)
+# chin strap: from the ear down under the jaw, pushed out of his face
+def push(ps, bvh, m):
+    out = []
+    for p in ps:
+        q, n, _, dist = bvh.find_nearest(p)
+        if q is not None and (p - q).dot(n) < m: p = q + n * m
+        out.append(p)
+    return out
+CS = []
+for s_ in (-1, 1):
+    p0 = hpt(R_(100) * s_, ecut(R_(100)), 0); p1 = HC + Vector((s_ * .075, -.035, -.075)); p2 = HC + Vector((s_ * .035, -.07, -.125)); p3 = HC + Vector((0, -.075, -.135))
+    CS += [p0 + (p1 - p0) * u for u in np.linspace(0, 1, 5)][:-1] + [p1 + (p2 - p1) * u for u in np.linspace(0, 1, 4)][:-1] + [p2 + (p3 - p2) * u for u in np.linspace(0, 1, 3)]
+    if s_ < 0: CS = CS[::-1][:-1]
+CS = push(push(CS, HB, .009), HB, .009)
+sweep("a5h_chin", CS, [(p - HC).normalized() for p in CS], .02, .004, "web", HW)
+box("a5h_buckle", Matrix.Translation(CS[len(CS) // 2 + 2]) @ Vector((0, -1, 0)).rotation_difference((CS[len(CS) // 2 + 2] - HC).normalized()).to_matrix().to_4x4() @ Matrix.Rotation(R_(90), 4, "X") if False else
+    Matrix.Translation(CS[len(CS) // 2 + 2]), .03, .012, .02, "hw", HW, bev=.003)
+print("HELMET parts", len(PARTS["a5h"]))
