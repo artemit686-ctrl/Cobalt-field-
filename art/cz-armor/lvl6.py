@@ -172,7 +172,7 @@ class Shell:
             R[1:-1] = (R[:-2] + 2 * R[1:-1] + R[2:]) / 4
         R = np.maximum(R, raw)
         for _ in range(2): R = np.maximum((np.roll(R, 1, 1) + 2 * R + np.roll(R, -1, 1)) / 4, raw)
-        R += margin
+        R += (np.array([margin(TAU * j / segs) for j in range(segs)])[None, :] if callable(margin) else margin)
         if flare: R *= np.array([flare(i * s.step, s.len) for i in range(n)])[:, None]
         s.R0 = R.copy()
         if quilt: R = R + quilt * (np.sin(np.arange(n) * s.step / qper * math.pi) ** 2)[:, None]
@@ -190,7 +190,7 @@ class Shell:
         T = s.T[i].lerp(s.T[i + 1], t).normalized(); d = N * math.cos(a) + B * math.sin(a)
         return C + d * r, d, T, (-N * math.sin(a) + B * math.cos(a))
     def normal(s, sm, a, base=True):
-        p, d, T, A = s.at(s, sm, a, base) if False else s.at(sm, a, base)
+        p, d, T, A = s.at(sm, a, base)
         e = .01; pa = s.at(sm, a + e / max(.05, (p - s.C[0]).length), base)[0]; ps = s.at(sm + e, a, base)[0]
         nn = (ps - p).cross(pa - p)
         if nn.length < 1e-9: return d
@@ -273,12 +273,134 @@ def panel(name, sh, s0, s1, a0, a1, off, thick, slot, ns=12, na=14, round_=.18, 
     o = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(o); me.materials.append(mat(slot)); cube_uv(o)
     me.shade_smooth(); fix_normals(o); return o
 def stripe(name, sh, s0, s1, a, width, off, slot="yellow", ns=20):
-    """flat raised band along a shell (cobra line) at angle a, width in m"""
-    V = []; F = []
+    """flat raised band along a shell (cobra line) at angle a (or a(u)), width in m"""
+    V = []; F = []; af = a if callable(a) else (lambda u, a=a: a)
     for i in range(ns + 1):
-        sm = s0 + (s1 - s0) * i / ns; p, d, T, A = sh.at(sm, a, False); n = sh.normal(sm, a, False); r = max(.03, (p - sh.at(sm, a + math.pi)[0]).length / 2)
+        sm = s0 + (s1 - s0) * i / ns; a = af(i / ns); p, d, T, A = sh.at(sm, a, False); n = sh.normal(sm, a, False); r = max(.03, (p - sh.at(sm, a + math.pi)[0]).length / 2)
         da = width / 2 / r
         for k in (-1, 1):
             pp, *_ = sh.at(sm, a + k * da, False); nn = sh.normal(sm, a + k * da, False); V.append(pp + nn * off)
     for i in range(ns): F.append((2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2))
     o = build(name, V, F, slot); return o
+
+def slab(name, f, ns, na, thick, slot, round_=.15):
+    """closed pillowed slab: f(u,w)->(point, outward normal) for u,w in 0..1"""
+    V = []; F = []; grid = {}
+    for side in (1, 0):
+        for i in range(ns + 1):
+            for j in range(na + 1):
+                u, w = i / ns, j / na; p, n = f(u, w); e = min(u, 1 - u, w, 1 - w); k = math.sin(min(1, e / round_) * math.pi / 2)
+                grid[side, i, j] = len(V); V.append(p + n * (thick * (.25 + .75 * k) if side else 0))
+    for side in (1, 0):
+        for i in range(ns):
+            for j in range(na):
+                q = (grid[side, i, j], grid[side, i, j + 1], grid[side, i + 1, j + 1], grid[side, i + 1, j]); F.append(q if side else q[::-1])
+    ring = [(i, 0) for i in range(ns)] + [(ns, j) for j in range(na)] + [(i, na) for i in range(ns, 0, -1)] + [(0, j) for j in range(na, 0, -1)]
+    for k in range(len(ring)):
+        a = ring[k]; b = ring[(k + 1) % len(ring)]; F.append((grid[1, a[0], a[1]], grid[0, a[0], a[1]], grid[0, b[0], b[1]], grid[1, b[0], b[1]]))
+    return build(name, V, F, slot)
+def band(name, sh, s0, w, off, thick, slot, a0=0.0, a1=TAU, na=24):
+    return panel(name, sh, s0, s0 + w, a0, a1, off, thick, slot, ns=2, na=na, round_=0.01)
+
+# ================= THE SUIT (a6-Spine2) =================
+PARTS = {"suit": [], "helm": [], "bag": [], "y_suit": [], "y_helm": [], "y_bag": []}
+def add(group, o, mode="cloth"): o["mode"] = mode; PARTS[group].append(o); return o
+TRUNK = ["Hips", "Spine", "Spine1", "Spine2", "LeftShoulder", "RightShoulder", "Neck"]
+cy = float(np.median(vpts(BODY, ["Spine1", "Spine2"])[:, 1]))
+def tmargin(a):  # bulky in front (blast padding), slimmer at the sides where the arms hang
+    c = math.cos(a); return .028 + .03 * max(0, c) + .012 * max(0, -c)
+TOR = Shell([(0, cy, .90), (0, cy, 1.53)], 44, .022, region_bvh(TRUNK), tmargin, .45, quilt=.006, qper=.1, rmin=.06)
+add("suit", TOR.mesh("jacket", "pad"))
+PEL = Shell([(0, cy, .80), (0, cy, 1.05)], 44, .025, region_bvh(["Hips", "Spine", "LeftUpLeg", "RightUpLeg"], th=.3), lambda a: .03 + .012 * max(0, math.cos(a)), .45, rmin=.06)
+add("suit", PEL.mesh("trouser_top", "cloth"))
+ARM = {}; LEG = {}
+for side, sg in (("Left", 1), ("Right", -1)):
+    bn = rig.data.bones; W = rig.matrix_world
+    h = W @ bn[side + "Arm"].head_local; e = W @ bn[side + "ForeArm"].head_local; w = W @ bn[side + "Hand"].head_local
+    ARM[side] = Shell([h - (e - h).normalized() * .06, e, w + (w - e).normalized() * .005], 26, .022, region_bvh([side + "Arm", side + "ForeArm"]), .026, .17, quilt=.005, qper=.09, rmin=.035,
+                      flare=lambda s, L: 1 + .16 * max(0, (s - (L - .07)) / .07))
+    add("suit", ARM[side].mesh(side + "_sleeve", "pad"))
+    hp = W @ bn[side + "UpLeg"].head_local; k = W @ bn[side + "Leg"].head_local; an = W @ bn[side + "Foot"].head_local
+    LEG[side] = Shell([hp + Vector((0, 0, -.02)), k, an + Vector((0, 0, .035))], 30, .024, region_bvh([side + "UpLeg", side + "Leg", side + "Foot"]), .03, .2, quilt=.005, qper=.1, rmin=.05,
+                      flare=lambda s, L: 1 + .22 * max(0, (s - (L - .1)) / .1) ** 1.5)
+    add("suit", LEG[side].mesh(side + "_trouser", "pad"))
+TL = TOR.len
+# -- big rigid blast panel, chest to belly, narrowing to the throat; spine plate behind
+add("suit", panel("chest_panel", TOR, .07, TL - .03, -1.0, 1.0, .004, .034, "plate", ns=16, na=16, taper_top=.55), "trunk")
+add("suit", panel("back_plate", TOR, .12, TL - .05, math.pi - .62, math.pi + .62, .003, .02, "plate", ns=12, na=10), "trunk")
+add("suit", band("belt", TOR, .045, .05, .0, .008, "web", 1.15, TAU - 1.15, 22), "trunk")
+add("suit", band("belt_b", PEL, .20, .045, .0, .008, "web"), "trunk")
+add("suit", rbox("belt_buckle", frame_at(TOR, .07, 1.12, .012), (.07, .055, .018), "rubber", .006), "trunk")
+add("suit", rbox("belt_buckle2", frame_at(TOR, .07, -1.12, .012), (.07, .055, .018), "rubber", .006), "trunk")
+# MOLLE rows on the lower panel, both sides, with bar tacks
+for r in range(3):
+    for sgn in (1, -1):
+        sm = .13 + r * .045
+        add("suit", stripe(f"molle{r}{sgn}", TOR, sm, sm + .028, (lambda u, sgn=sgn: sgn * (.30 + .45 * u)) if False else sgn * .55, .32, .042, "web", 2), "trunk")
+        for t in range(5):
+            add("suit", rbox(f"tack{r}{sgn}{t}", frame_at(TOR, sm + .014, sgn * (.33 + .11 * t), .04), (.006, .03, .006), "web", .002, 1), "trunk")
+# radio pouch on the left chest + antenna, admin/velcro EOD patch centre, quick-release tab right
+rp = frame_at(TOR, .40, .62, .036); add("suit", rbox("radio_pouch", rp, (.085, .15, .055), "web", .012), "trunk")
+add("suit", rbox("radio", rp @ Matrix.Translation((0, .085, .012)), (.06, .05, .035), "rubber", .008), "trunk")
+add("suit", rbox("radio_knob", rp @ Matrix.Translation((.018, .11, .025)), (.014, .02, .014), "metal", .004, 1), "trunk")
+ant0 = rp @ Vector((-.016, .11, .03)); add("suit", cyl("antenna", ant0, ant0 + Vector((.05, .03, .30)), .0045, "rubber", 6, .0025), "trunk")
+pm = frame_at(TOR, .43, 0, .040); add("suit", rbox("patch", pm, (.12, .07, .004), "patch", .002, 1), "trunk")
+o = PARTS["suit"][-1]; me = o.data; uvl = me.uv_layers["UVMap"]; Pi = pm.inverted()
+for p in me.polygons:
+    for li in p.loop_indices:
+        c = Pi @ me.vertices[me.loops[li].vertex_index].co; uvl.data[li].uv = (c.x / .12 + .5, c.y / .07 + .5)
+add("suit", rbox("qr_tab", frame_at(TOR, .50, -.55, .036), (.05, .07, .012), "web", .006), "trunk")
+add("suit", rbox("qr_ring", frame_at(TOR, .46, -.55, .046), (.03, .03, .01), "metal", .006), "trunk")
+# drag handle at the upper back
+dh = frame_at(TOR, TL - .10, math.pi, .02); add("suit", rbox("drag_handle", dh, (.16, .04, .03), "web", .012), "trunk")
+# -- high blast collar (rigid on the trunk), lower at the chin, tall at the back
+nk = vpts(BODY, ["Neck"]); nc = Vector((float(nk[:, 0].mean()), float(nk[:, 1].mean()), 0)); nr = float(np.percentile(np.hypot(nk[:, 0] - nc.x, nk[:, 1] - nc.y), 90))
+V = []; F = []; NA = 36; NB = 12
+for i in range(NA):
+    a = TAU * i / NA; d = Vector((math.sin(a), -math.cos(a), 0)); back = (1 - math.cos(a)) / 2
+    rc = nr + .072 + .012 * back; zc = 1.505 + .03 * back; hz = .045 + .028 * back; hr = .05
+    for j in range(NB):
+        b = TAU * j / NB; V.append(nc + d * (rc + hr * math.cos(b)) + Vector((0, 0, zc + hz * math.sin(b))))
+for i in range(NA):
+    for j in range(NB): F.append((i * NB + j, ((i + 1) % NA) * NB + j, ((i + 1) % NA) * NB + (j + 1) % NB, i * NB + (j + 1) % NB))
+add("suit", build("collar", V, F, "pad"), "trunk")
+# -- groin flap: rigid at the top, the bottom half shared with the thighs so a raised knee pushes it
+yf = min(LEG["Left"].at(.25, 0)[0].y, PEL.at(.05, 0)[0].y) - .012
+def flap(u, w):
+    z = 1.0 - u * .40; hw = .20 - .07 * u; x = (w * 2 - 1) * hw
+    y = yf - .03 + .045 * (w * 2 - 1) ** 2 - .02 * (1 - u)
+    return Vector((x, y, z)), Vector((0, -1, 0))
+add("suit", slab("groin_flap", flap, 12, 10, .028, "plate"), "flap")
+add("suit", rbox("flap_strap", Matrix.Translation((0, yf - .062, .985)) @ Matrix.Rotation(math.pi / 2, 4, "X"), (.30, .03, .008), "web", .003), "trunk")
+# -- arms: big quilted shoulder pads, elbow cops, velcro flag patch, wrist straps
+for side, out in (("Left", -math.pi / 2), ("Right", math.pi / 2)):
+    A = ARM[side]; L = A.len; ek = .06 + (rig.matrix_world @ rig.data.bones[side + "ForeArm"].head_local - rig.matrix_world @ rig.data.bones[side + "Arm"].head_local).length
+    add("suit", panel(side + "_pauldron", A, .0, .17, out - 1.45, out + 1.45, .004, .03, "plate", ns=10, na=14, round_=.25))
+    add("suit", panel(side + "_pauldron2", A, .15, .22, out - 1.2, out + 1.2, .004, .022, "plate", ns=4, na=12, round_=.3))
+    add("suit", rbox(side + "_flag", frame_at(A, .26, out, .012), (.07, .05, .004), "velcro", .002, 1))
+    add("suit", panel(side + "_elbow", A, ek - .07, ek + .07, math.pi - 1.1, math.pi + 1.1, .004, .03, "plate", ns=8, na=10, round_=.3))
+    add("suit", band(side + "_wrist", A, L - .07, .03, .0, .007, "web"))
+    add("suit", rbox(side + "_wbuckle", frame_at(A, L - .055, out, .012), (.03, .035, .012), "rubber", .004, 1))
+# -- legs: thigh blast panels, side cargo pocket, knee cops, shin guards, ankle straps
+for side, out in (("Left", -math.pi / 2), ("Right", math.pi / 2)):
+    G = LEG[side]; L = G.len; kn = .02 + (rig.matrix_world @ rig.data.bones[side + "Leg"].head_local - rig.matrix_world @ rig.data.bones[side + "UpLeg"].head_local).length
+    add("suit", panel(side + "_thigh", G, .10, kn - .08, -1.25, 1.25, .004, .03, "plate", ns=12, na=12))
+    add("suit", rbox(side + "_cargo", frame_at(G, .24, out, .01), (.13, .17, .05), "cloth", .012))
+    add("suit", rbox(side + "_cargo_flap", frame_at(G, .30, out, .055), (.135, .06, .01), "velcro", .004, 1))
+    add("suit", panel(side + "_knee", G, kn - .09, kn + .09, -1.15, 1.15, .006, .042, "plate", ns=10, na=10, round_=.3))
+    add("suit", panel(side + "_shin", G, kn + .10, L - .12, -1.0, 1.0, .004, .026, "plate", ns=12, na=10))
+    add("suit", band(side + "_kstrap", G, kn - .02, .03, .0, .006, "web", out - 1.8, out + 1.8, 18))
+    add("suit", band(side + "_astrap", G, L - .09, .03, .0, .007, "web"))
+    add("suit", rbox(side + "_abuckle", frame_at(G, L - .075, out, .012), (.035, .04, .012), "rubber", .004, 1))
+# -- cobra: bold yellow lines (built always, joined only into the cobra export)
+YW = .032
+for sgn in (1, -1):
+    add("y_suit", stripe(f"y_chest{sgn}", TOR, .06, TL - .02, sgn * 1.12, YW, .009), "trunk")
+    add("y_suit", stripe(f"y_back{sgn}", TOR, .10, TL - .06, math.pi + sgn * .72, YW, .009), "trunk")
+    add("y_suit", stripe(f"y_chev{sgn}", TOR, .30, .44, (lambda u, sgn=sgn: sgn * (.12 + .55 * u)), YW, .042), "trunk")
+for side, out in (("Left", -math.pi / 2), ("Right", math.pi / 2)):
+    add("y_suit", stripe("y_arm" + side, ARM[side], .2, ARM[side].len - .1, out, YW, .009))
+    add("y_suit", band("y_fore" + side, ARM[side], ARM[side].len - .14, .03, .009, .003, "yellow"))
+    add("y_suit", stripe("y_leg" + side, LEG[side], .06, LEG[side].len - .12, out, YW + .006, .009))
+    add("y_suit", band("y_shin" + side, LEG[side], LEG[side].len - .16, .03, .03, .003, "yellow", -1.05, 1.05, 12))
+print("SUIT built", len(PARTS["suit"]), "parts")
