@@ -189,7 +189,7 @@ containers:
   drill:      { name: БУРОВАЯ,               rolls: 0, crystals: { rare: 0.60, epic: 0.28, legendary: 0.10, mythic: 0.02 }, count: [3, 5] }
   beast:      { name: Заражённый зверь,      rolls: 1, tiers: [0.50, 0.40, 0.10, 0.00], gear: 0.0 }
   nusaboss:   { name: ОСТАНКИ БОССА,         rolls: 7, tiers: [0.00, 0.20, 0.45, 0.35], gear: 1.0, gun: 1.0, meds: true }
-  juggernaut: { name: ОСТАНКИ ДЖАГГЕРНАУТА,  rolls: 14, tiers: [0.00, 0.00, 0.40, 0.60], gear: 1.0, gun: 1.0, meds: true, best: true, minigun: 0.05 }
+  juggernaut: { name: ОСТАНКИ ДЖАГГЕРНАУТА,  rolls: 14, tiers: [0.00, 0.00, 0.40, 0.60], gear: 1.0, gun: 1.0, meds: true, best: true, minigun: 0.05, jgear: 0.03 }   # jgear: БРОНЯ и ШЛЕМ ДЖАГГЕРНАУТА, 3% каждая (creator 2026-12-08)
   crate:     { name: Ящик,             rolls: 3, tiers: [0.70, 0.25, 0.05, 0.00], gear: 0.10 }
   cabinet:   { name: Шкаф,             rolls: 2, tiers: [0.55, 0.35, 0.10, 0.00], gear: 0.05 }
   medbox:    { name: Медицинский ящик, rolls: 2, tiers: [0.90, 0.10, 0.00, 0.00], gear: 0.00, meds: true }
@@ -207,7 +207,7 @@ containersSolo:
   drill:      { name: БУРОВАЯ,               rolls: 0, crystals: { rare: 0.65, epic: 0.25, legendary: 0.08, mythic: 0.02 }, count: [3, 5] }
   beast:      { name: Заражённый зверь,      rolls: 1, tiers: [0.60, 0.35, 0.05, 0.00], gear: 0.0 }
   nusaboss:   { name: ОСТАНКИ БОССА,         rolls: 6, tiers: [0.00, 0.25, 0.45, 0.30], gear: 1.0, gun: 1.0, meds: true }
-  juggernaut: { name: ОСТАНКИ ДЖАГГЕРНАУТА,  rolls: 12, tiers: [0.00, 0.00, 0.40, 0.60], gear: 1.0, gun: 1.0, meds: true, best: true, minigun: 0.05 }
+  juggernaut: { name: ОСТАНКИ ДЖАГГЕРНАУТА,  rolls: 12, tiers: [0.00, 0.00, 0.40, 0.60], gear: 1.0, gun: 1.0, meds: true, best: true, minigun: 0.05, jgear: 0.03 }   # jgear: БРОНЯ и ШЛЕМ ДЖАГГЕРНАУТА, 3% каждая (creator 2026-12-08)
   crate:     { name: Ящик,             rolls: 1, tiers: [0.92, 0.08, 0.00, 0.00], gear: 0.03 }
   cabinet:   { name: Шкаф,             rolls: 1, tiers: [0.85, 0.15, 0.00, 0.00], gear: 0.02 }
   medbox:    { name: Медицинский ящик, rolls: 1, tiers: [1.00, 0.00, 0.00, 0.00], gear: 0.00, meds: true }
