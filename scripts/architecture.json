@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "basedOnSpecVersion": 2728,
-  "updatedAt": "2026-12-08T06:40:25.704Z",
-  "summary": "Cobalt Field is a multiplayer team shooter built around the shared Cobalt metro, combat maps and solo bot counterparts, mini-event arenas, a firing range, and party-instance CONFLICT ZONE raids. scripts/fps.js coordinates player combat, travel and presentation; referee.js/bots.js run matches, while royale.js owns raid accounts, Honor progression and its persistent season/all-time leaderboard; Nusa is a surface raid island with a mine and -200 m cavern complex centered on the Juggernaut, loot and extraction.",
+  "basedOnSpecVersion": 2730,
+  "updatedAt": "2026-12-08T06:45:43.444Z",
+  "summary": "Cobalt Field is a multiplayer team shooter built around the shared Cobalt metro, combat maps and solo bot counterparts, mini-event arenas, a firing range, and party-instance CONFLICT ZONE raids. scripts/fps.js coordinates player combat, travel and presentation; referee.js/bots.js run matches, while royale.js owns raid inventory, extraction and Honor integration. CONFLICT ZONE weapons now carry one of five quality grades that persist through stash, raid loot and extraction and modify raid damage and value.",
   "scriptPaths": [],
   "places": [
     "places/lobby/ (Кобальтовая) - shared, weapon-free metro; platforms, trains, boards, benches and booths span cells/*.",
@@ -11,48 +11,48 @@
     "places/ev-roulette/, ev-pistol/, ev-onehp/, ev-grenade/, ev-koth/ - mini-event arenas; match sims use scripts/lib/data/mini.yml.",
     "places/royale-hub/ (CONFLICT ZONE) - ephemeral party bunker/menu; workshop, plinth, quarters and trophy showcase span cells/*.",
     "places/royale-solo/, places/cz-sever-solo/, cz-chaes-solo/, cz-gavan-solo/, cz-nerpa-solo/ - CONFLICT ZONE raid/hideout places; scripts/lib/data/zones/*.yml holds zone rules and coordinates.",
-    "places/cz-nusa-solo/ (НУСА) - ephemeral party raid across 48 cells: surface roads, clearings, craters and settlements; mine shaft/station descends to a -200 m cavern with island, bridges, huts and an 80×80 central hall.",
-    "places/range-solo/ - firing range; sim.js maintains its standing-target course and weapon-selection board, replacing missing tagged targets; terrain and placed scenes span cells/*."
+    "places/cz-nusa-solo/ (НУСА) - ephemeral party raid across 48 cells: surface roads/settlements and mine shaft to -200 m cavern, island, bridges, huts and central hall.",
+    "places/range-solo/ - firing range; sim.js maintains its standing-target course and weapon-selection board; terrain and scenes span cells/*."
   ],
   "roots": [
-    "world.config.yaml - lobby default entry, player/camera templates, UI theme, actions/axes, touch controls and configured buyables; controls.active is scripts/controls.js.",
-    "templates/player.js#player - player script entry runs locomotion, input, fps combat and footsteps; defines R6 body and raid wearable children including level-7 a7h/a7v/a7b.",
+    "world.config.yaml - lobby default entry, player/camera templates, UI theme, actions/axes, touch controls and configured buyables.",
+    "templates/player.js#player - player script entry runs locomotion, input, fps combat and footsteps; defines R6 body and raid wearable children including a7h/a7v/a7b.",
     "templates/camera.js#camera - scripts/camera.js entry; frames gameplay and orbits the stationary fighter in pose mode.",
-    "places/<map>/config.yaml + cells/* + sim.js - terrain, materials, spawn and placed scenes; place sims connect match/raid logic, including generated range targets and Nusa systems.",
-    "scripts/fps.js - player event/update entry for combat, weapons, travel, progression, interactions, admin actions, Honor player-kill awards and creator pose mode; applies animation and armor visuals.",
+    "places/<map>/config.yaml + cells/* + sim.js - terrain, materials, spawn and placed scenes; place sims connect match/raid logic, generated range targets and Nusa systems.",
+    "scripts/fps.js - player event/update entry for combat, weapons, travel, progression, interactions, admin actions, Honor kill awards, pose mode and raid weapon-quality damage; applies animation and armor visuals.",
     "scripts/ui.js + scripts/lib/royale-ui.js + ui/nametag.js - HUD, metro/raid/admin/medal presentation, maps, pose panel, language, overhead tags and CONFLICT ZONE Honor event panel.",
     "places/lobby/sim.js - lobby train/board entry reads map and mode data and routes riders toward arenas.",
     "scripts/bots.js + scripts/referee.js - bot behavior and match referee cadence used by arena/place sims."
   ],
   "shared": [
     "scripts/lib/data/maps.yml, modes.yml, mini.yml, shop.yml and combat.yml - map/mode selection, mini-event definitions, standard shop/economy and weapon/bot tuning; royale.yml, airdrops.yml and zones/*.yml hold raid data.",
+    "scripts/lib/data/royale.yml - raid economy, weapons and items; gunQ defines five weapon qualities and gunQOdds their loot weights.",
     "scripts/lib/data/honor.yml + scripts/lib/honor.js - Honor season/week epoch, rank ladder and rewards, missions, medal-token chances, rank/progress calculations and award helpers; royale.js and royale-ui.js consume it.",
-    "scripts/lib/data/baked-poses.js - BAKED_POSES contains creator weapon/stance bone and gun offsets; fps.js eases overlays across stance changes, now including RPG-7 idle grip offsets.",
+    "scripts/lib/data/baked-poses.js - BAKED_POSES contains creator weapon/stance bone and gun offsets; fps.js eases overlays across stance changes.",
     "scripts/lib/data/pose-clips.js - POSE_CLIPS is the combat-only creator pose editor catalog; scripts/fps.js and scripts/ui.js consume it.",
-    "scripts/lib/data/skins.js + scripts/lib/data/icons3d.js - GEAR_SKINS variants and ICON3D rendered raid gear/item and expanded gun model URLs; fps.js and royale-ui.js present them, with level 7 fixed visuals.",
+    "scripts/lib/data/skins.js + scripts/lib/data/icons3d.js - GEAR_SKINS variants and ICON3D rendered raid gear/item and gun model URLs; fps.js and royale-ui.js present them.",
     "scripts/lib/weekend.js - weekend/countdown and luck helpers reused by royale.js, royale-ui.js and ui.js.",
-    "scripts/lib/data/cz-icons.yml + preload.yml + preload-places.yml - item/accessory/supply/pet art lookup and lobby/destination asset warming used by royale-ui.js, ui.js and fps.js.",
-    "scripts/lib/match.js + scripts/db.js - shared match/spawn-seat and persistence helpers; db.js migrates persistent tables including per-player seasonal hon_pts leaderboard rows, written by royale.js; scripts/lib/i18n.js + scripts/lib/i18n/<lang>.js provide language dictionaries, including Nusa Chinese dictionary zh-nusa.js."
+    "scripts/lib/match.js + scripts/db.js - shared match/spawn-seat and persistence helpers; db.js defines hon_pts rows used by royale.js; scripts/lib/i18n.js and preload data support shared UI/localization and warming."
   ],
   "notableExports": [
     "scripts/fps.js - exports ears, kissDone, npcReply, onSpawn, onInput, update, ANN, onAnnSent, onAnnHist, annRetry.",
     "scripts/bots.js - exports decided, update; scripts/referee.js - exports cadence, tick; places/range-solo/sim.js and places/cz-nusa-solo/sim.js - export cadence, tick.",
     "scripts/ui.js - exports padDown, padUp, padGrab, padMove, padDrop, padSet, winGrab, winMove, winDrop, spinDown, spinMove, spinUp.",
     "scripts/gate.js - exports onTriggerEnter, onCross; scripts/preview-idle.js - exports onSpawn.",
-    "scripts/lib/royale.js - exports BAG_BUYS, bagBuy, ZONES, exitsOf, zoneOk, TIER, tierOf, kitWorth, zoneOf, raidSecOf, ROYALE, RAID_PLACE, HUB_PLACE, isHub, isRaid, honorKill, honSync; scripts/buyables/bag.js exports onPurchase.",
+    "scripts/lib/royale.js - exports exitsOf, ZONES, zoneOk, TIER, tierOf, kitWorth, qSplit, qKey, priceOf, zoneOf, raidSecOf, ROYALE, RAID_PLACE, HUB_PLACE, isHub; owns raid actions/state helpers.",
     "scripts/lib/honor.js - exports HONOR, seasonOf, weekOf, honView, honOf, rankOf, rankName, mProgress, grant, honRaid.",
     "scripts/lib/royale-ui.js - exports ART, mrSplash, mrBooth, mrMenu, mrScreenFx, mrRaidHud, mrHub, mrFindBanner, mrLegendBanner, kitValue; scripts/look-ultra.js - exports look.",
-    "scripts/terrain-nusa.js - exports MOUNTS, CRATERS, CR, crater, heightAt, materialAt; scripts/nusa/fauna.js and bosses.js export tick; scripts/nusa/juggernaut.js exports onSpawn, update, blast, wreck; Nusa generators include shared nusa-geo."
+    "scripts/terrain-nusa.js - exports MOUNTS, CRATERS, CR, crater, heightAt, materialAt; scripts/nusa/fauna.js and bosses.js export tick; scripts/nusa/juggernaut.js exports onSpawn, update, blast, wreck."
   ],
   "ownership": [
-    "scripts/fps.js - player combat/weapons/ammo and dmgX combat multiplier; travel/progression, downed/revive, radiation attribution, language, admin powers, event effects/routing and pose state; applies body, armor and weapon visuals.",
-    "scripts/fps.js - range-only player.state.rangeOwned is the temporary list of board-granted guns; initializes their ammo and switches/equips them through the weapon-swap transition; starts with M4 and clears on leaving range-solo.",
+    "scripts/fps.js - player combat/weapons/ammo and dmgX; travel/progression, downed/revive, radiation attribution, language, admin powers, event effects/routing and pose state; applies body, armor and weapon visuals.",
+    "scripts/fps.js - range-only player.state.rangeOwned is the temporary list of board-granted guns; initializes their ammo, equips/swaps them and clears it on leaving range-solo.",
     "scripts/player.js - movement intent and sprint state from input; reads player.state.mrArmor and place to enforce level-7 movement limits.",
-    "scripts/lib/royale.js - player.state.mr account, stash, variant inventory, worn raid kit, gun skins, tickets/blades/contracts, extraction and Honor account integration; bagBuy(s) derives permanent extra raid slots from purchase records in ctx.",
-    "scripts/lib/honor.js - mr.hon season/week ids, season points and claimed rank rewards (s, pts, got), weekly counters/claims (w, k, haul, sec, mg); computes rollover views and writes refreshed counters/reward grants.",
-    "scripts/lib/data/royale.yml - CONFLICT ZONE economy/items, gear levels 1–7 armor/helmet/bag stats, prices, capacities, accessory slots, raid loot tables, per-gun ammo_<gun> supply definitions and Honor medal items.",
-    "scripts/lib/medals.js - generated medal catalog, rarity/categories, icon metadata and perk interpretation; fps.js/ui.js drive collection and worn state.",
-    "scripts/db.js defines hon_pts schema/index; scripts/lib/royale.js writes each player's current-season points/name and reads season or cross-season leaderboard rows; test-account rows are excluded from boards."
+    "scripts/lib/royale.js - player.state.mr raid account, stash, variant inventory, worn kit, gun skins, tickets/blades/contracts, extraction and Honor integration; bagBuy derives extra raid slots from purchase records.",
+    "scripts/lib/royale.js - weapon quality persists in stash keys gun:<weapon>~<1|2|4|5> (quality 3 is the unsuffixed default) and in worn/raid kit.gq by gun/gun2 slot.",
+    "scripts/lib/honor.js - mr.hon season/week ids, season points and claimed rank rewards, weekly counters/claims; computes rollover views and writes refreshed counters/reward grants.",
+    "scripts/lib/data/royale.yml - CONFLICT ZONE economy/items, level 1–7 armor/helmet/bag stats, accessories, gun quality damage/price factors and odds, raid loot tables and supplies.",
+    "scripts/db.js defines hon_pts schema/index; scripts/lib/royale.js writes each player's current-season points/name and reads season or cross-season leaderboard rows; test-account rows are excluded."
   ],
   "flows": [
     "world.config.yaml defaultPlace lobby + templates/player.js → fps.js onSpawn/update: metro arrival and player routing; first update reads player.state.travelAt to avoid misrouting recent game-routed crossings.",
@@ -60,23 +60,23 @@
     "places/lobby/sim.js reads maps.yml/modes.yml and boards riders; place.state.trains/board → fps.js/UI route riders to solo/shared arenas; UI board actions write player.state.sel.",
     "Touch move axes → scripts/player.js: sustained full-forward input latches session autorun and player.state.autoArm/autoRun; badge action or renewed stick/aim/fire/crouch/prone cancels it.",
     "Lobby booth proximity → fps.js sets player.state.nearMR; royale-ui.js shows mrBooth or mrMenu/mrHub and sends hub ops → fps.js mrInput → royale.js crosses party to royale-hub and handles menu actions.",
-    "royale-hub UI actions → fps.js onInput → royale.js: market, loadout, squad, zone/tier launch, contract, gold and Honor event actions update player.state.mr/UI state; bag donation calls ctx.proposePurchase; zone rules and raidSecOf govern raid timing.",
+    "royale-hub UI actions → fps.js onInput → royale.js: market, loadout, squad, zone/tier launch, contracts, gold and Honor event actions update player.state.mr/UI state; zone rules and raidSecOf govern raid routing.",
     "Raid kit.skin → fps.js update and scripts/lib/armor.js: worn level selects armor/helmet/bag model and stats; templates/player.js supplies level-7 a7h/a7v/a7b; scripts/player.js applies level-7 movement limits in zone places.",
-    "places/range-solo/sim.js tick → pickBoard(ctx) spawns tagged range-pick tiles with state.w and icon textures; a shot hit in fps.js onInput grants that gun to rangeOwned, initializes its ammo and swaps/equips it; tick restores missing dummy targets.",
+    "scripts/lib/data/royale.yml gunQ/gunQOdds → royale.js rolls loot quality and serializes quality on stash, kit and bag entries; royale-ui.js labels/colors/prices it; fps.js reads raid kit.gq to scale body/head shot damage.",
+    "places/range-solo/sim.js tick → pickBoard(ctx) spawns tagged range-pick tiles with state.w and icon textures; a shot hit in fps.js onInput grants that gun to rangeOwned, initializes ammo and swaps/equips it; tick restores missing dummy targets.",
     "places/cz-nusa-solo/sim.js tick → scripts/referee.js and blowout when place.state.blow, then fauna/bosses/dungeon ticks; referee.js suppresses raider bots in cz-nusa-solo while fauna and bosses remain active.",
-    "Nusa lift proximity + Enter in fps.js onInput → query nusa-lift within 3 m → emit ui:go to lift; panel interaction also invokes the lift UI action.",
-    "Nusa drill ui:start → scripts/nusa/drill.js starts the 15-second drill and fauna manager reads busy state as a lure; completion spawns nusa-crystals; Juggernaut wreck publishes place.state.mrFind/juggExit, consumed by royale.js exitsOf() at extraction.",
-    "CONFLICT ZONE player kills, Honor-token pickups and point-awarding missions → royale.js updates mr.hon and honSync writes current-season rows to hon_pts; royale-ui.js honBoard action queries season/all-time rows into player.state.mrHonBoard for the Honor event panel."
+    "Nusa lift proximity + Enter in fps.js onInput → query nusa-lift within 3 m → emit ui:go to lift; panel interaction also invokes the lift UI action; drill and Juggernaut state feeds Nusa loot/exits.",
+    "CONFLICT ZONE player kills, Honor-token pickups and point-awarding missions → royale.js updates mr.hon and honSync writes current-season rows to hon_pts; royale-ui.js honBoard action queries season/all-time rows into player.state.mrHonBoard."
   ],
   "behaviorFamilies": [
     "scripts/lib/anims.js + scripts/humanoid-locomotion.js - authored straight-limb idle, directional walk/run, sprint, crouch-walk, turn-step and prone/crawl clips; locomotion selects by pace, direction, pose, turn and model hip offset.",
     "scripts/lib/anims.js - straightens procedural prone/crawl and authored gait clip leg channels: knee pitch is zeroed while thigh/foot rotations preserve prior ankle/foot pose.",
     "scripts/humanoid-locomotion.js + scripts/fps.js - shared fighter gait/facing and crouch/prone poses; locomotion returns for tpose/hold outside lobby/hub except holstered hold allows gait; downed forces prone crawl.",
-    "scripts/camera.js + scripts/fps.js - player.state.tpv selects right-shoulder framing across lobby/arenas and raids (hub fixed); while alive and ADS with sniper, ksvk, svd or mk14, camera returns to first-person optic view and the local body is hidden.",
+    "scripts/camera.js + scripts/fps.js - player.state.tpv selects right-shoulder framing across lobby/arenas and raids (hub fixed); alive ADS with sniper, ksvk, svd or mk14 returns to first-person optic view.",
     "scripts/fps.js + scripts/bots.js + scripts/lib/data/player.yml - straightened Basic Shooter Pack/SP2/Pack3 clips supply player and bot fighter stances; rifle rest remains a royale-hub stance.",
-    "scripts/fps.js + scripts/lib/hold.js + scripts/lib/data/baked-poses.js - calibrated long-gun RightHand grips; BAKED_POSES overlays weapon/stance bone and gun offsets, smoothed across stance transitions; RPG-7 includes creator-calibrated idle offsets.",
-    "scripts/fps.js + scripts/lib/data/pose-clips.js + scripts/ui.js - creator pose mode offers combat-only clips, suppresses normal player HUD/input, and layers per-clip bone/gun tweaks and translations; exit restores muted animation weights and normal controls.",
-    "scripts/gen/nusa-tree.js, nusa-bld.js, nusa-abyss.js and nusa-mine*.js - procedural Nusa geometry/colliders; boss and beast models/behaviors also share nusa-geo.js or boss-core.js and data-driven configurations."
+    "scripts/fps.js + scripts/lib/hold.js + scripts/lib/data/baked-poses.js - calibrated long-gun RightHand grips; BAKED_POSES overlays weapon/stance bone and gun offsets, smoothed across stance transitions.",
+    "scripts/fps.js + scripts/lib/data/pose-clips.js + scripts/ui.js - creator pose mode offers combat-only clips, suppresses normal player HUD/input, layers per-clip bone/gun tweaks and translations, and restores animation weights on exit.",
+    "CONFLICT ZONE weapon quality family: royale.js carries quality through gear operations and raid outcomes; royale-ui.js renders five quality tiers and fps.js applies quality damage multipliers."
   ],
   "probableOrphans": [
     "scripts/twin-demo.js - no template, place config, sim or placed entity reference found; demo callbacks are not connected in the tree.",
@@ -88,8 +88,8 @@
     "art/roblox-cz/lvl4.py–lvl7.py generate raid gear; lvl7.py consumes forged/canvas texture maps from forged_tex.py and canvas_tex.py; keep generated model URLs and templates/player.js a7h/a7v/a7b ids aligned with attachment slots.",
     "Level-7 mobility is place-scoped: scripts/player.js checks mrArmor.lvl === 7 and a mintedFrom/place id matching royale-solo or cz-*; player.yml heavy7Speed=0.45 and heavy7Jump=0.5 scale normal walk/jump values.",
     "Straight-limb clip URLs are shared across fps.js, bots.js, locomotion, console-bot, emotes.yml, player.yml and preload-places.yml; keep aligned and warmed. Runtime anims.js separately adjusts procedural prone/crawl and gait leg channels.",
-    "scripts/lib/data/baked-poses.js values use pose-mode units: bone angles in degrees and translations in centimeters (x right, y up, z forward); fps.js divides translations by 100 and negates z. RPG-7 idle offsets follow those units.",
-    "Honor leaderboard invariant: hon_pts stores one row per user_id and season; royale.js syncs gained points to that season row, season boards read its pts and all-time boards SUM pts across seasons. Points are not capped at Legend; board queries exclude test accounts."
+    "scripts/lib/data/baked-poses.js values use pose-mode units: bone angles in degrees and translations in centimeters (x right, y up, z forward); fps.js divides translations by 100 and negates z.",
+    "CONFLICT ZONE weapon quality invariant: quality 3 is the unsuffixed stash/default value; non-default qualities persist as gun:<weapon>~<q> while kit.gun/kit.gun2 store base weapon ids and kit.gq stores grade per slot. Keep parsing, UI value, loot/extraction and fps damage interpretation aligned."
   ],
-  "basedOnManifest": "9641cefcd3e16daf543e6b321b34ef58a9a6dc2bd0b523536d4dd48acfcd1b69"
+  "basedOnManifest": "ffc7d87c6f14186c42c4b042664b9e65788c5be6430fa27a3499dc1b2105020e"
 }
