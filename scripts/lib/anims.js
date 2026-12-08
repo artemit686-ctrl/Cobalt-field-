@@ -127,7 +127,7 @@ function straightLegs(c) {
 }
 export const proneFor = (model) => {
   const id = String(typeof model === "string" ? model : model?.id ?? ""), u = id.includes("heavy-ct") ? "in" : id.includes("787bb2935cd82fddb237e0b5f2c59a8615e71b85ea6f3263b9dcf621e73053fc") ? "m" : "cm";
-  return PRONE_CACHE[u] ??= { PRONE: straightLegs(mkProne(DROPS[u])), PRONE_CRAWL: straightLegs(mkCrawl(DROPS[u])) };
+  return PRONE_CACHE[u] ??= { PRONE: mkProne(DROPS[u]), PRONE_CRAWL: mkCrawl(DROPS[u]) };
 };
 export const { PRONE, PRONE_CRAWL } = proneFor("");
 
@@ -143,4 +143,5 @@ export const JUMP = { pace: 0, clip: { duration: JD, tracks: {
   LeftFoot: { pitch: keys(JD, JN, () => 22) }, RightFoot: { pitch: keys(JD, JN, () => 18) },
 } } };
 
-for (const c of [WALK, WALK_BACK, RUN_BACK, RUN, SPRINT, CROUCH_WALK, TURN_STEP, IDLE_RIFLE, JUMP]) straightLegs(c);
+// creator 2026-12-08 «да возвращай»: knees and elbows are back; straightLegs stays for a switch back
+// for (const c of [WALK, WALK_BACK, RUN_BACK, RUN, SPRINT, CROUCH_WALK, TURN_STEP, IDLE_RIFLE, JUMP]) straightLegs(c);

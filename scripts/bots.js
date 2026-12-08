@@ -162,19 +162,19 @@ function respawnBot(ctx, b) {
   b.anim.die = null; b.anim.crouch = null; standUp(b);
   mem[b.id] = { mag: B.mag, plan: "advance" };
 }
-const SP = { // the player's own combat pack (fps.js SP): creator 2026-12-01 «все анимации вставь и ботам тоже» idle: "cdn/clip-straight-clip-sp-rifle-aiming-idle-87328d24-loop.glb", walk: "cdn/clip-straight-clip-sp-walking-31477c2d-loop.glb", run: "cdn/clip-straight-clip-sp-rifle-run-b290e12d-loop.glb",
-  walkBack: "cdn/clip-straight-clip-sp-walking-backwards-1110b465-loop.glb", runBack: "cdn/clip-straight-clip-sp-run-backwards-4256a51b-loop.glb",
-  left: "cdn/clip-straight-clip-sp-strafe-left-b1cfff92-loop.glb", right: "cdn/clip-straight-clip-sp-strafe-right-c6eeb6d2-loop.glb",
-  fire: "cdn/clip-straight-clip-sp-firing-rifle-ed10b7ac.glb", reload: "cdn/clip-straight-clip-sp-reloading-92ebaf14.glb", jump: "cdn/clip-straight-clip-sp-rifle-jump-05db10df.glb",
-  hit: "cdn/clip-straight-clip-sp-hit-reaction-97f54250.glb", grenade: "cdn/clip-straight-clip-sp-toss-grenade-6d702ff1.glb",
+const SP = { // the player's own combat pack (fps.js SP): creator 2026-12-01 «все анимации вставь и ботам тоже» idle: "cdn/clip-sp-rifle-aiming-idle-332c914d-loop.glb", walk: "cdn/clip-sp-walking-537f7981-loop.glb", run: "cdn/clip-sp-rifle-run-03f43fd2-loop.glb",
+  walkBack: "cdn/clip-sp-walking-backwards-435863f2-loop.glb", runBack: "cdn/clip-sp-run-backwards-209b0108-loop.glb",
+  left: "cdn/clip-sp-strafe-left-817d76ba-loop.glb", right: "cdn/clip-sp-strafe-right-badf6bb9-loop.glb",
+  fire: "cdn/clip-sp-firing-rifle-80616c4f.glb", reload: "cdn/clip-sp-reloading-7b69b30a.glb", jump: "cdn/clip-sp-rifle-jump-3be9d6ac.glb",
+  hit: "cdn/clip-sp-hit-reaction-59eef6b1.glb", grenade: "cdn/clip-sp-toss-grenade-db0a6219.glb",
   // ДОП ПАК (creator 2026-11-30 «держи доп анимации»): crouch and prone in the fight stance
-  crouch: "cdn/clip-straight-crouch-aim-5a98563e-loop.glb", crouchWalk: "cdn/clip-straight-clip-sp2-crouch-walking-169d464c-loop.glb", crouchBack: "cdn/clip-straight-clip-sp2-walk-crouching-backward-02f31e9-5c04a232.glb", crouchFire: "cdn/clip-straight-clip-sp2-crouch-rapid-fire-6f62f5b4-loop.glb",
-  prone: "cdn/clip-straight-clip-sp2-prone-idle-898e4457-loop.glb", proneFire: "cdn/clip-straight-clip-sp2-prone-firing-rifle-0b3c361c-loo-99196e23.glb", proneHit: "cdn/clip-straight-clip-sp2-rifle-prone-hit-reaction-bd273a-43fc9fe5.glb", proneBackStop: "cdn/clip-straight-clip-sp2-prone-backwards-stop-3a9daefe.glb",
-  toProne: "cdn/clip-straight-clip-sp2-rifle-kneel-to-prone-e1783bae.glb", fromProne: "cdn/clip-straight-clip-sp2-rifle-prone-to-kneel-920e39a0.glb",
+  crouch: "cdn/clip-straight-crouch-aim-5a98563e-loop.glb", crouchWalk: "cdn/clip-sp2-crouch-walking-eaee03e6-loop.glb", crouchBack: "cdn/clip-sp2-walk-crouching-backward-02f31e92-loop.glb", crouchFire: "cdn/clip-sp2-crouch-rapid-fire-6c3b0157-loop.glb",
+  prone: "cdn/clip-sp2-prone-idle-e8fa7f76-loop.glb", proneFire: "cdn/clip-sp2-prone-firing-rifle-0b3c361c-loop.glb", proneHit: "cdn/clip-sp2-rifle-prone-hit-reaction-bd273aed-loop.glb", proneBackStop: "cdn/clip-sp2-prone-backwards-stop-b0fe72c9.glb",
+  toProne: "cdn/clip-sp2-rifle-kneel-to-prone-bc69c31e.glb", fromProne: "cdn/clip-sp2-rifle-prone-to-kneel-e37e2d1d.glb",
   // ПАК 3 (creator 2026-12-01, pack-animations(1).zip): forward/back crawl, prone reload, the pistol stance and death
-  crawlFwd: "cdn/clip-straight-clip-pack3-prone-forward-a0f33379-loop.glb", crawlBack: "cdn/clip-straight-clip-pack3-crawl-backwards-in-prone-8922-a2efc517.glb", proneReload: "cdn/clip-straight-clip-pack3-prone-reloading-3591afdc-loop.glb",
-  pIdle: "cdn/clip-straight-clip-pack3-pistol-idle-e0ce4eca-loop.glb", pRun: "cdn/clip-straight-clip-pack3-pistol-run-2393c378-loop.glb", pBack: "cdn/clip-straight-clip-pack3-pistol-walk-backward-0103193d.glb", pStrafe: "cdn/clip-straight-clip-pack3-pistol-strafe-0f2f2b68-loop.glb", pJump: "cdn/clip-straight-clip-pack3-pistol-jump-0b04fbbf-loop.glb",
-  death: "cdn/clip-straight-clip-pack3-death-from-right-6cef0372.glb" };
+  crawlFwd: "cdn/clip-pack3-prone-forward-5441eded-loop.glb", crawlBack: "cdn/clip-pack3-crawl-backwards-in-prone-89226e10-loop.glb", proneReload: "cdn/clip-pack3-prone-reloading-f850046b-loop.glb",
+  pIdle: "cdn/clip-pack3-pistol-idle-cffb0ef7-loop.glb", pRun: "cdn/clip-pack3-pistol-run-4da1f891-loop.glb", pBack: "cdn/clip-pack3-pistol-walk-backward-69837e67-loop.glb", pStrafe: "cdn/clip-pack3-pistol-strafe-a941578c-loop.glb", pJump: "cdn/clip-pack3-pistol-jump-bdf787a9-loop.glb",
+  death: "cdn/clip-pack3-death-from-right-9ba5c2ea.glb" };
 const PISTOLS = new Set(["pm", "glock", "aps"]);
 const PBASE = { idle: "pIdle", walk: "pRun", run: "pRun", walkBack: "pBack", runBack: "pBack", left: "pStrafe", right: "pStrafe", jump: "pJump" }; // pistol in hand: the pack's pistol takes stand in
 
@@ -277,7 +277,7 @@ export function update(ctx, dt) {
     spBot(ctx, b, m, now);
     // crouch behind cover while not shooting or reloading
     const wantCrouch = m.inCover && (!target || m.reloadUntil > now); // behind cover he crouches to reload, peeks up to fight
-    if (wantCrouch !== !!b.state.crouch) { b.state.crouch = wantCrouch; b.anim.crouch = wantCrouch ? { clip: "cdn/clip-straight-clip-crouch-idle-b73ee0b3-loop.glb", weight: 3 } : null; const g = ctx.getObject(b.id + "/gun"); if (g && !g.attachment) g.feetPosition = wantCrouch ? { x: GUN_AT.x, y: GUN_AT.y - 0.44, z: GUN_AT.z - 0.08 } : GUN_AT; } // the rifle sinks to chest height with the crouch
+    if (wantCrouch !== !!b.state.crouch) { b.state.crouch = wantCrouch; b.anim.crouch = wantCrouch ? { clip: "cdn/clip-crouch-idle-loop.glb", weight: 3 } : null; const g = ctx.getObject(b.id + "/gun"); if (g && !g.attachment) g.feetPosition = wantCrouch ? { x: GUN_AT.x, y: GUN_AT.y - 0.44, z: GUN_AT.z - 0.08 } : GUN_AT; } // the rifle sinks to chest height with the crouch
     // the trigger
     if (m.reloadUntil && now >= m.reloadUntil) { m.reloadUntil = 0; m.mag = B.mag; }
     if (!target || (b.state.blindUntil ?? 0) > now || m.reloadUntil || now - (m.spotAt ?? now) < B.reactionMs || now < (m.nextShot ?? 0)) continue;

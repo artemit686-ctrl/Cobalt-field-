@@ -5,7 +5,7 @@ import { SPETSNAZ } from "../../scripts/lib/body.js";
 export const cadence = "250ms";
 const MODEL = SPETSNAZ; // creator 2026-12-05 «на стрельбище поменяй ботов на новые модели»: the blocky R6 spetsnaz every bot wears; the stormtrooper is the creator's alone
 const LINES = [10, 25, 50, 100], PER = 5, BACK_MS = 3000; // her picks
-const IDLE = { clip: "cdn/clip-straight-clip-rifle-aiming-idle-b7a81a35-loop.glb", weight: 1, loop: true };
+const IDLE = { clip: "cdn/clip-rifle-aiming-idle-loop.glb", weight: 1, loop: true };
 const SIGN = (d) => `<svg viewBox='0 0 120 60' width='1.4m' billboard='none'><rect x='2' y='2' width='116' height='56' rx='4' fill='#1d1a14' stroke='#e8d9b0' stroke-width='3'/><text x='60' y='44' font-family='display' font-size='36' text-anchor='middle' fill='#f3ead8'>${d} м</text></svg>`;
 // ДУЭЛЬ (creator's ask): whoever downs the most targets in 40 s wins; a 3 s countdown first, the result stands 10 s
 const DUEL_S = 40, COUNT_S = 3, SHOW_S = 10;

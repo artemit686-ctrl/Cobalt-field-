@@ -5,11 +5,11 @@ import { knock, standUp } from "./lib/ragdoll.js";
 export const POSES = {
   stand:  { name: "стоя",    gun: true },
   crouch: { name: "присед",  gun: true, crouch: true },
-  sit:    { name: "сидя",    clip: "cdn/clip-straight-clip-sit-floor-960eb465-loop.glb" },
-  lie:    { name: "лёжа",    clip: "cdn/clip-straight-clip-sleep-65160c72-loop.glb" },
-  dance:  { name: "танец",   clip: "cdn/clip-straight-clip-dance-1bf3fc6d-loop.glb" },
-  wave:   { name: "привет",  clip: "cdn/clip-straight-clip-waving-single-hand-2c11adca-loop.glb" },
-  up:     { name: "руки вверх", clip: "cdn/clip-straight-clip-cheer-ff92c726-loop.glb" },
+  sit:    { name: "сидя",    clip: "cdn/clip-sit-floor-loop.glb" },
+  lie:    { name: "лёжа",    clip: "cdn/clip-sleep-loop.glb" },
+  dance:  { name: "танец",   clip: "cdn/clip-dance-loop.glb" },
+  wave:   { name: "привет",  clip: "cdn/clip-waving-single-hand-loop.glb" },
+  up:     { name: "руки вверх", clip: "cdn/clip-cheer-loop.glb" },
 };
 export const POSE_WORDS = { stand: "stand", стоя: "stand", стой: "stand", crouch: "crouch", присед: "crouch", сесть: "sit", sit: "sit", сидя: "sit", сидит: "sit", lie: "lie", лежа: "lie", лёжа: "lie", лежит: "lie", prone: "lie", dance: "dance", танец: "dance", танцует: "dance", wave: "wave", привет: "wave", up: "up", руки: "up", сдаюсь: "up" };
 const HP = 100, BACK_MS = 3000;

@@ -68,7 +68,7 @@ const kid = (ctx, n) => ctx.getObject(`${ctx.self.id}/${n}`);
 // creator's sent minigun hold over them (baked-poses.js), so he holds it as the creator does; the attack beats keep their keys, renamed onto his bones
 // (arms and gun tracks drop: the hold owns the arms)
 import { BAKED_POSES } from "../lib/data/baked-poses.js";
-const GAIT = { idle: "cdn/clip-straight-clip-sp-rifle-aiming-idle-87328d24-loop.glb", walk: "cdn/clip-straight-clip-sp-walking-31477c2d-loop.glb", run: "cdn/clip-straight-clip-sp-rifle-run-b290e12d-loop.glb" };
+const GAIT = { idle: "cdn/clip-sp-rifle-aiming-idle-332c914d-loop.glb", walk: "cdn/clip-sp-walking-537f7981-loop.glb", run: "cdn/clip-sp-rifle-run-03f43fd2-loop.glb" };
 const BONE = { hips: "Hips", torso: "Spine1", head: "Head", legL: "LeftUpLeg", legR: "RightUpLeg" };
 function mix(c) { const tr = {}; for (const b in c.tracks) if (BONE[b]) tr[BONE[b]] = c.tracks[b]; return { duration: c.duration, tracks: tr }; }
 function hold(o) { const B = {}; for (const [k, v] of Object.entries(BAKED_POSES.minigun.idle)) if (k !== "Gun") B[k] = { pitch: v.pitch ?? 0, yaw: v.yaw ?? 0, roll: v.roll ?? 0, x: (v.x ?? 0) / 100, y: (v.y ?? 0) / 100, z: -(v.z ?? 0) / 100 }; o.bones = B; }

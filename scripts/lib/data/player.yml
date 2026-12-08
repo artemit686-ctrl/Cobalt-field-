@@ -14,7 +14,7 @@ turnTo: camera
 walkSpeed: 5.2
 runSpeed: 8.4    # sprint, her pick
 clips:
-  idle: cdn/clip-straight-clip-rifle-aiming-idle-b7a81a35-loop.glb   # a soldier's stance, rifle up, for every player and bot (creator: "культурные" анимации)
+  idle: cdn/clip-rifle-aiming-idle-loop.glb   # a soldier's stance, rifle up, for every player and bot (creator: "культурные" анимации)
 # БРОНЯ ур.7 (creator 2026-12-07 «очень сильное понижение скорости, бег невозможен, движения ограничены»): her picks
 heavy7Speed: 0.45   # walk at 45 % of normal
 heavy7Jump: 0.5     # a jump half as high
