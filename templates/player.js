@@ -23,8 +23,8 @@ export const player = {
     { id: "a7v", tags: ["a7"], visible: false, visibleInFirstPerson: false, castShadow: true, visibleRange: { max: 60 }, attachment: { skin: true }, model: "/cdn/value.116fd63441f4e7507e5fef2ce444491ff9ee636b851d37beb5468c4a54f1945a.glb" },
     { id: "a7b", tags: ["a7"], visible: false, visibleInFirstPerson: false, castShadow: true, visibleRange: { max: 60 }, attachment: { skin: true }, model: "/cdn/value.6d5933a24aef04ffff4b1b9e3d0ac373ae82ed9eab010e597bb7fc43badc9c06.glb" },
     // ДЖАГГЕРНАУТ (creator 2026-12-08 «выбить броню и шлем джагернаута с шансом 3%»): his suit + helmet on the fighter's own skeleton (art/juggernaut/wear.py)
-    { id: "ajv", tags: ["ajug"], visible: false, visibleInFirstPerson: false, castShadow: true, visibleRange: { max: 60 }, attachment: { skin: true }, model: "/cdn/value.fe290fd616b2d5c14525fa431495d3c9b3255bb1726fb72dd0c801eb17fae058.glb" },
-    { id: "ajh", tags: ["ajug"], visible: false, visibleInFirstPerson: false, castShadow: true, visibleRange: { max: 60 }, attachment: { skin: true }, model: "/cdn/value.8ccf313d0ab32a4ece3be5ec654a3dcb21667ecd527e08a5782467724b7db0df.glb" },
+    { id: "ajv", tags: ["ajug"], visible: false, visibleInFirstPerson: false, castShadow: true, visibleRange: { max: 60 }, attachment: { skin: true }, model: "/cdn/value.12e4a01e7b608f0c0bb482b92737f0aaf2b84aa85eefbd1eda11c81fbaa77a4f.glb" },
+    { id: "ajh", tags: ["ajug"], visible: false, visibleInFirstPerson: false, castShadow: true, visibleRange: { max: 60 }, attachment: { skin: true }, model: "/cdn/value.ae9b497cea7c7c3df6af98ff6ee3113b3e7a0b63c6e60e618154d4f1ead7d45e.glb" },
     // ОЧКИ блочного бойца зоны: on his forehead while no ур.4–6 helmet sits there (fps.js)
     { id: "czgog", tags: ["czgog"], visible: false, visibleInFirstPerson: false, castShadow: true, visibleRange: { max: 60 }, attachment: { skin: true }, model: "/cdn/value.9dd05ebe99be88ce5907c8254c8e2cff9a22a4b304bac3203d43d49aabc6c9fb.glb" },
     // raid backpack (any level): fps.js toggles "bag"

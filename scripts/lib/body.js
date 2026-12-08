@@ -29,4 +29,7 @@ const isSavi = (ctx) => !!ctx.self?.tags?.includes?.("helper") || String(ctx.sel
 const CZ_BODY = { id: CZ, forward: "+z" };
 import { CHAR } from "./data/characters.js";
 const picked = (ctx) => CHAR[ctx.self?.state?.charSkin]?.model ?? null; // ГАРДЕРОБ: the fighter the player chose wears everywhere
-export const playerBody = (ctx) => picked(ctx) ?? ((ctx.self?.state?.adminHeavy ?? 0) > Date.now() ? CZ_BODY : isCZ(ctx) ? CZ_BODY : isDev(ctx) && !isSavi(ctx) ? CZ_BODY : SPETSNAZ);
+// БРОНЯ ДЖАГГЕРНАУТА (creator 2026-12-08): the suit is gloves to boots, so under it the fighter is his head alone (art/juggernaut/wear.py), any skin picked
+const JUGG_BODY = { id: "/cdn/value.119d280e81f4fdc26e1ce857ffe861ce4423157f5814bd0eabb40ead0104d9fa.glb", forward: "+z" };
+const juggSuit = (ctx) => { const s = ctx.self?.state; if (!s || !isCZ(ctx)) return false; const raidK = s.raid?.kit, K = raidK ?? s.mr?.kit; return (raidK ? s.mrArmor?.lvl === 7 : K?.armor === 7) && K?.skin?.armor === "jugg"; };
+export const playerBody = (ctx) => (juggSuit(ctx) ? JUGG_BODY : null) ?? picked(ctx) ?? ((ctx.self?.state?.adminHeavy ?? 0) > Date.now() ? CZ_BODY : isCZ(ctx) ? CZ_BODY : isDev(ctx) && !isSavi(ctx) ? CZ_BODY : SPETSNAZ);
