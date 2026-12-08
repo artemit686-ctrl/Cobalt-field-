@@ -571,6 +571,10 @@ if STOP not in ("b", "v", "h"):
         bpy.ops.object.join(); J = bpy.context.view_layer.objects.active; J.name = f"{pid}_{v}"
         bpy.ops.object.mode_set(mode="EDIT"); bpy.ops.mesh.select_all(action="SELECT"); bpy.ops.mesh.remove_doubles(threshold=0.0003); bpy.ops.object.mode_set(mode="OBJECT")
         for p in J.data.polygons: p.use_smooth = True
+        tris = sum(len(p.vertices) - 2 for p in J.data.polygons)
+        if tris > 24000:      # tablet budget: collapse to 24k, UV seams and material borders kept
+            d = J.modifiers.new("dec", "DECIMATE"); d.ratio = 23500 / tris; d.delimit = {"UV", "MATERIAL", "SEAM"}
+            act(J); bpy.ops.object.modifier_apply(modifier="dec")
         if pid == "a4h": skin_rigid(J, "Head")
         elif pid == "a4b":
             skin_rigid(J, "Spine2")
