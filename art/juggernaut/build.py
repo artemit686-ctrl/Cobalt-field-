@@ -190,7 +190,7 @@ for s in (-1, 1):
 # helmet: a cut dome with a rim
 bpy.ops.mesh.primitive_uv_sphere_add(segments=32, ring_count=16, radius=1, location=B((0, 1.755, 0.0), "head")); hm = bpy.context.object
 HF = globals().get("HEADFIT") or (1, -0.012, 1); hm.location = B((0, 1.755, 0.0), "head"); hm.scale = (0.13 * S * HF[0], 0.138 * S * HF[2], 0.128 * S * (HF[0] + HF[2]) / 2); bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
-bm = bmesh.new(); bm.from_mesh(hm.data); zc = B((0, 1.755, 0), "head").z
+bm = bmesh.new(); bm.from_mesh(hm.data); zc = 0.0  # the dome's own centre: its verts are local
 bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.z < zc - 0.0 * S or (v.co.y < -0.06 * S and v.co.z < zc + 0.02 * S)], context="VERTS"); bm.to_mesh(hm.data); bm.free()
 sol = hm.modifiers.new("sol", "SOLIDIFY"); sol.thickness = 0.012 * S; finish(hm, "helmet", "head", sub=1)
 for s in (-1, 1):
