@@ -2119,10 +2119,18 @@ const BAKE_AX = ["pitch", "yaw", "roll", "x", "y", "z"], BAKE_RATE = 12; // her 
 function bakeWant(v) { return v ? { pitch: v.pitch ?? 0, yaw: v.yaw ?? 0, roll: v.roll ?? 0, x: (v.x ?? 0) / 100, y: (v.y ?? 0) / 100, z: -(v.z ?? 0) / 100 } : { pitch: 0, yaw: 0, roll: 0, x: 0, y: 0, z: 0 }; }
 function bakeStep(cur, want, k) { let moved = false; const o = {}; for (const a of BAKE_AX) { const c = cur[a] ?? 0, w = want[a], eps = a.length === 1 ? 0.0005 : 0.05, n = Math.abs(w - c) < eps ? w : c + (w - c) * k; if (n !== c) moved = true; o[a] = n; } return { o, moved }; }
 function bakeZero(v) { return BAKE_AX.every((a) => !v[a]); }
+// creator 2026-12-08 «положения рук и оружия минигана должно было применяться только на миниган»: the bunker and the pose editor dropped the
+// overlay's memory but left its bends on the body, so the minigun's arms rode every gun after it. Now the bends go with the memory.
+function bakedClear(ctx, m) {
+  const bk = m.bk; m.bk = null; m.bakedGun = null; if (!bk) return;
+  const B0 = ctx.self.bones ?? {}; let B = null;
+  for (const name of Object.keys(bk.bones ?? {})) { if (!B0[name]) continue; B ??= { ...B0 }; const { pitch, yaw, roll, x, y, z, ...rest } = B0[name]; B[name] = rest; }
+  if (B) ctx.self.bones = B;
+}
 function bakedOverlay(ctx, dt = 1 / 30) { // the creator's sent poses (data/baked-poses.js) over the stance clip in normal play
   const s = ctx.self.state, m = (ctx.self.session.fps ??= {}); // the stance's own notes (holdPosed, spBase, gripKey) live in session.fps
-  if (s.poseMode) { m.bk = null; m.bakedGun = null; return; } // the pose editor owns the bones while it is open
-  if (isHub(ctx)) { m.bk = null; m.bakedGun = null; return; } // creator 2026-12-07 «руки пофиксь в главном меню»: the bunker holds its own chest grip; easing out of a raid pose here stole the rifle into the right hand while both hands reached for it, so it sank to the hip
+  if (s.poseMode) { bakedClear(ctx, m); return; } // the pose editor owns the bones while it is open
+  if (isHub(ctx)) { bakedClear(ctx, m); return; } // creator 2026-12-07 «руки пофиксь в главном меню»: the bunker holds its own chest grip; easing out of a raid pose here stole the rifle into the right hand while both hands reached for it, so it sank to the hip
   const P = bakedPoseOf(s, m), bk = (m.bk ??= { bones: {}, gun: bakeWant(null), weapon: s.weapon });
   const k = 1 - Math.exp(-BAKE_RATE * Math.min(0.1, dt));
   if (bk.weapon !== s.weapon) { bk.weapon = s.weapon; bk.gun = bakeWant(null); m.bakedGun = null; } // another gun in the hand starts from its own grip
