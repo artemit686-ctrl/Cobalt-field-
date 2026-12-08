@@ -42,6 +42,16 @@ hc = sum(hd, Vector()) / len(hd); top = max(v.z for v in hd)
 hb = [v.co for v in helm.data.vertices]; mn = Vector([min(v[i] for v in hb) for i in range(3)]); mx = Vector([max(v[i] for v in hb) for i in range(3)])
 hcen = (mn + mx) / 2
 helm.data.transform(Matrix.Translation(Vector((hc.x, hc.y, top + 0.05 - mx.z)) - Vector((hcen.x, hcen.y, 0))))
+# the alpha strap cards drew as black shards on the engine's skinned mesh: they go; the suit grows 2.5 cm along its normals so his own camo trousers stay under it
+import bmesh
+for o in (suit, helm):
+    ai = [i for i, m in enumerate(o.data.materials) if m.name == "jugg_alpha"]
+    if ai:
+        bm = bmesh.new(); bm.from_mesh(o.data); kill = [f for f in bm.faces if f.material_index in ai]
+        bmesh.ops.delete(bm, geom=kill, context="FACES"); bm.to_mesh(o.data); bm.free(); print("ALPHA cut", o.name, len(kill))
+bm = bmesh.new(); bm.from_mesh(suit.data); bm.normal_update()
+for v in bm.verts: v.co += v.normal * 0.025
+bm.to_mesh(suit.data); bm.free()
 # suit weights from his body
 bpy.ops.object.select_all(action="DESELECT"); src = []
 for o in body:
