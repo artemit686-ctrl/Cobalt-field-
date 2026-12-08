@@ -24,6 +24,8 @@ k = 1 / 1.05
 dy = (band(fv, 0.45 * k, 0.55 * k, 0.3) - band(sv, 0.45 * k, 0.55 * k, 0.3) + band(fv, 1.25 * k, 1.35 * k, 0.2) - band(sv, 1.25 * k, 1.35 * k, 0.2)) / 2
 suit.data.transform(Matrix.Translation((0, dy, 0)))
 helm = obj(J + "/hsrc/dub_juggernaut_helmet_LOD0.obj")
+# creator 2026-12-08 «шлем джагернаута криво надет»: its visor pointed at his right ear; a quarter turn puts the face forward
+helm.data.transform(Matrix.Rotation(math.radians(90), 4, "Z"))
 TEX = {"mtl_jugg_upperbody": "upperbody", "mtl_jugg_lowerbody": "lowerbody", "mtl_jugg_loadout": "gear", "mtl_jugg_headgear": "headgear", "mtl_jugg_alpha": "alpha"}
 for o in (suit, helm):
     for m in o.data.materials:
