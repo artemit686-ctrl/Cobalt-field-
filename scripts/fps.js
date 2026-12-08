@@ -2294,7 +2294,7 @@ function updateCore(ctx, dt) {
       for (const b of ["Spine2", "Hips", "LeftArm", "RightArm", "LeftForeArm", "RightForeArm", "LeftUpLeg", "RightUpLeg", "LeftLeg", "RightLeg"]) { const o = ctx.getObject(ctx.self.id + "/a6-" + b); if (o) o.visible = suit && b === "Spine2"; } /* blocky ур.6 suit (2026-12-05) is one piece on a6-Spine2 */
       const h6 = ctx.getObject(ctx.self.id + "/a6h"); if (h6) h6.visible = helm; }
     const bl = hub ? (s.mr?.kit?.bag ?? 0) : raid ? (s.raid?.kit?.bag ?? 0) : 0, bag = bl > 0 && bl !== 4 && bl !== 5 && bl !== 7; // РЮКЗАК (creator 2026-11-30: «вот такой рюкзак»): on the back while one is worn; ур.4/5 wear their own
-    { const gog = isCZ(ctx) && !(hl6(s, hub, raid) >= 4); if (gog !== m.gogOn) { m.gogOn = gog; const go = ctx.getObject(ctx.self.id + "/czgog"); if (go) go.visible = gog; } } // ОЧКИ: on his forehead unless a ур.4–6 helmet covers it
+    { const gog = false; /* СТАРЫЕ МОДЕЛИ (2026-12-08): the realistic CZ fighter wears his own glasses; the blocky goggles stay off */ if (gog !== m.gogOn) { m.gogOn = gog; const go = ctx.getObject(ctx.self.id + "/czgog"); if (go) go.visible = gog; } } // ОЧКИ: on his forehead unless a ур.4–6 helmet covers it
     if (bag !== m.bagOn) { m.bagOn = bag; const bo = ctx.getObject(ctx.self.id + "/bag"); if (bo) bo.visible = bag; }
     { // КОМПЛЕКТЫ ур.4 / ур.5 (creator 2026-11-30 screenshots): each worn piece shows its own level's model
       const al = hub ? (s.mr?.kit?.armor ?? 0) : raid ? (s.mrArmor?.lvl ?? 0) : 0, hl = hub ? (s.mr?.kit?.helmet ?? 0) : raid ? (s.mrHelmet?.lvl ?? 0) : 0;
