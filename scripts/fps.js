@@ -701,7 +701,8 @@ const MENU_ANIMS = [
 const stats0 = (s) => (s.weapon === "sniper" ? C.sniper : C[s.weapon] && s.weapon !== "m4" ? { ...C, ...C[s.weapon] } : C);
 const gunVar = (s, w = s.weapon) => (s.raid || s.hub) ? s.mr?.wearGun?.[w] ?? null : null; // МЕГАОРУЖИЕ: КОБРА / СТАЛЬНОЙ ФРОНТ, CONFLICT ZONE only
 const gunVS = (s) => (s.raid ? ROYALE.gunStats?.[gunVar(s)] ?? null : null);
-const stats1 = (s) => { const b = stats0(s), v = gunVS(s); if (!v) return b; return { ...b, dmg: b.dmg * (v.dmg ?? 1), headDmg: (b.headDmg ?? b.dmg) * (v.dmg ?? 1) * (v.head ?? 1), reloadMs: (b.reloadMs ?? C.reloadMs) * (v.reload ?? 1) }; };
+const gunQX = (s) => { if (!s.raid) return 1; const K = s.raid.kit ?? {}, q = K.gun2 === s.weapon ? K.gq?.gun2 : K.gun === s.weapon ? K.gq?.gun : 3; return ROYALE.gunQ?.[q ?? 3]?.dmg ?? 1; }; // КАЧЕСТВО ОРУЖИЯ (creator 2026-12-08): урон ствола по его качеству
+const stats1 = (s) => { const b0 = stats0(s), qx = gunQX(s), b = qx === 1 ? b0 : { ...b0, dmg: b0.dmg * qx, headDmg: (b0.headDmg ?? b0.dmg) * qx }, v = gunVS(s); if (!v) return b; return { ...b, dmg: b.dmg * (v.dmg ?? 1), headDmg: (b.headDmg ?? b.dmg) * (v.dmg ?? 1) * (v.head ?? 1), reloadMs: (b.reloadMs ?? C.reloadMs) * (v.reload ?? 1) }; };
 const stats = (s) => { const b = stats1(s), x = +s.dmgX || 1; return x === 1 ? b : { ...b, dmg: b.dmg * x, headDmg: (b.headDmg ?? b.dmg) * x }; }; // УРОН ×N (creator 2026-12-07 «выдай мне урон 999х»): player.state.dmgX, set for the creator alone
 function stashAmmo(s) { s.ammo = { ...(s.ammo ?? {}), [s.weapon ?? "m4"]: { mag: s.mag, reserve: s.reserve } }; }
 const RPG_BOOM = `fx
