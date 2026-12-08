@@ -80,7 +80,7 @@ for o in body:
     bm = bmesh.new(); bm.from_mesh(o.data); kill = []
     for f in bm.faces:
         c = o.matrix_world @ f.calc_center_median(); hit = bv.find_nearest(c)
-        if hit[0] is not None and hit[3] < 0.06: kill.append(f)
+        if True: kill.append(f)  # v3: the suit covers him head to boot; every face of his went poking at the shins and fingers, so only his skeleton and weights carry the suit
     bmesh.ops.delete(bm, geom=kill, context="FACES"); bm.to_mesh(o.data); bm.free(); print("HID", o.name, len(kill), len(o.data.polygons))
 print("SUITW", len(suit.vertex_groups), "unweighted", sum(1 for v in suit.data.vertices if not v.groups))
 if not POSE:
