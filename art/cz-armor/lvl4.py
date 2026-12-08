@@ -359,7 +359,7 @@ def hw_back(z): return .145 - .04 * smooth01((z - 1.40) / .08)
 FZ0, FZ1, BZ0, BZ1 = 1.10, 1.445, 1.08, 1.47
 NUF, NVF = 22, 26
 OUTF = lambda p: (0, -1, 0); OUTB = lambda p: (0, 1, 0)
-PF = conform(NUF, NVF, lambda i, j: ((-1 + 2 * i / (NUF - 1)) * hw_front(FZ0 + (FZ1 - FZ0) * j / (NVF - 1)), -1, FZ0 + (FZ1 - FZ0) * j / (NVF - 1)), (0, 1, 0)), (BV_JK, BV_BODY), .013, 8)
+PF = conform(NUF, NVF, lambda i, j: (((-1 + 2 * i / (NUF - 1)) * hw_front(FZ0 + (FZ1 - FZ0) * j / (NVF - 1)), -1, FZ0 + (FZ1 - FZ0) * j / (NVF - 1)), (0, 1, 0)), (BV_JK, BV_BODY), .013, 8)
 front = sheet("v_front", PF, "fabric", .030, out=OUTF, bev=.006, tile=.25)
 PB = conform(NUF, NVF, lambda i, j: (((-1 + 2 * i / (NUF - 1)) * hw_back(BZ0 + (BZ1 - BZ0) * j / (NVF - 1)), 1, BZ0 + (BZ1 - BZ0) * j / (NVF - 1)), (0, -1, 0)), (BV_JK, BV_BODY), .013, 8)
 back = sheet("v_back", PB, "fabric", .028, out=OUTB, bev=.006, tile=.25)
