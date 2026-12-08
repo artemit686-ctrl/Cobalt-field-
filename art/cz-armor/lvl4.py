@@ -281,12 +281,12 @@ hstrip("h_velT", -28, 28, 46, 74, .0, .004, "velcro", nu=14, nv=8)
 hstrip("h_velB", 150, 210, 4, 30, .0, .004, "velcro", nu=14, nv=8)
 pt = hpt(math.radians(8), math.radians(62), .004); rbox("h_irtab", .022, .016, .006, frame(pt, hdir(math.radians(8), math.radians(62)), (0, -1, .3)), "plastic", bev=.002)
 # NVG shroud: plate on the brow curve, two screws
-hstrip("h_shroud", -16, 16, 16, 31, .0, .006, "plastic", nu=10, nv=6, bev=.002)
-q = hpt(0, math.radians(22), .006); rbox("h_shroudM", .03, .018, .012, frame(q, hdir(0, math.radians(22))), "plastic", bev=.003)
-for s in (-1, 1): cyl(f"h_scr{s}", .004, .003, frame(hpt(math.radians(s * 11), math.radians(27), .006), hdir(math.radians(s * 11), math.radians(27))), "metal", seg=8, bev=0)
+hstrip("h_shroud", -16, 16, 36, 50, .0, .006, "plastic", nu=10, nv=6, bev=.002)
+q = hpt(0, math.radians(43), .006); rbox("h_shroudM", .03, .018, .012, frame(q, hdir(0, math.radians(43))), "plastic", bev=.003)
+for s in (-1, 1): cyl(f"h_scr{s}", .004, .003, frame(hpt(math.radians(s * 11), math.radians(47), .006), hdir(math.radians(s * 11), math.radians(47))), "metal", seg=8, bev=0)
 # goggles pushed up on the brow: band around the shell, foam-backed frame, two smoked lenses, vents
 hstrip("h_gband", 38, 322, lambda p: max(math.degrees(elmin(p)) + 4, 14 if 70 < abs(((math.degrees(p) + 180) % 360) - 180) < 110 else 13) + 10, lambda p: max(math.degrees(elmin(p)) + 4, 14) + 18 if False else max(math.degrees(elmin(p)) + 4, 14 if 70 < abs(((math.degrees(p) + 180) % 360) - 180) < 110 else 13) + 16, .013, .003, "web", nu=48, nv=3)
-GE0, GE1 = 32, 47
+GE0, GE1 = 13, 31
 hstrip("h_gframe", -44, 44, lambda p: GE0 - 4 * math.cos(p * 2.2), lambda p: GE1 - 2 * abs(math.sin(p * 2)), .006, .022, "rubber", nu=28, nv=7, bev=.004)
 for s in (-1, 1):
     a, b = (-39, -4) if s < 0 else (4, 39)
@@ -328,3 +328,130 @@ for s in (-1, 1):
     keep = [i for i in range(40) if all(math.asin(max(-1, min(1, (Vector(P2[i, j]) - HC).normalized().z))) > elmin(math.atan2((Vector(P2[i, j]) - HC).x, -(Vector(P2[i, j]) - HC).y)) + math.radians(3) for j in range(3))]
     o = sheet(f"h_cobra{s}", P2[keep[0]:keep[-1] + 1], "stripe", .0015, out=hout, bev=0, tile=.08); COBRA_ONLY.add(o.name)
 print("HELMET parts", len(PIECE["a4h"]))
+pass
+# ======================= a4v: olive plate carrier / chest rig =======================
+def conform(nu, nv, ray, bvs, margin, passes=6, inward=True, fallback=None):
+    """ray(i,j)->(origin, dir). inward: ray comes from outside, surface sits `margin` before the hit; else from inside, margin past it."""
+    O = np.zeros((nu, nv, 3)); Dv = np.zeros((nu, nv, 3)); D = np.full((nu, nv), np.nan)
+    for i in range(nu):
+        for j in range(nv):
+            o, d = ray(i, j); d = Vector(d).normalized(); O[i, j] = o; Dv[i, j] = d; h = cast(o, d, bvs)
+            if h: D[i, j] = h[3]
+    if np.isnan(D).any(): D[np.isnan(D)] = np.nanmean(D) if fallback is None else fallback
+    if inward: R = -(D - margin); R = smooth_grid(R, R.copy(), passes); D2 = -R
+    else: R = D + margin; R = smooth_grid(R, R.copy(), passes); D2 = R
+    return O + Dv * D2[..., None]
+def border(P, out, k):
+    L = list(P[:, 0]) + list(P[-1, 1:]) + list(P[-2::-1, -1]) + list(P[0, -2:0:-1]); L.append(L[0])
+    return [tuple(Vector(p) + Vector(out(Vector(p))).normalized() * k) for p in L]
+def bvh_of(objs):
+    V, F = [], []
+    for o in objs:
+        me = o.data; base = len(V); V += [o.matrix_world @ v.co for v in me.vertices]; F += [[base + i for i in p.vertices] for p in me.polygons]
+    return BVHTree.FromPolygons(V, F)
+def onsurf(bv, x, z, front=True):
+    o = Vector((x, -1 if front else 1, z)); h = bv.ray_cast(o, Vector((0, 1 if front else -1, 0)), 2)
+    return (h[0], h[1]) if h[0] is not None else (None, None)
+CUR[0] = "a4v"
+def smooth01(t): t = max(0, min(1, t)); return t * t * (3 - 2 * t)
+def hw_front(z): return .138 - .06 * smooth01((z - 1.35) / .10)
+def hw_back(z): return .145 - .04 * smooth01((z - 1.40) / .08)
+FZ0, FZ1, BZ0, BZ1 = 1.10, 1.445, 1.08, 1.47
+NUF, NVF = 22, 26
+OUTF = lambda p: (0, -1, 0); OUTB = lambda p: (0, 1, 0)
+PF = conform(NUF, NVF, lambda i, j: ((-1 + 2 * i / (NUF - 1)) * hw_front(FZ0 + (FZ1 - FZ0) * j / (NVF - 1)), -1, FZ0 + (FZ1 - FZ0) * j / (NVF - 1)), (0, 1, 0)), (BV_JK, BV_BODY), .013, 8)
+front = sheet("v_front", PF, "fabric", .030, out=OUTF, bev=.006, tile=.25)
+PB = conform(NUF, NVF, lambda i, j: (((-1 + 2 * i / (NUF - 1)) * hw_back(BZ0 + (BZ1 - BZ0) * j / (NVF - 1)), 1, BZ0 + (BZ1 - BZ0) * j / (NVF - 1)), (0, -1, 0)), (BV_JK, BV_BODY), .013, 8)
+back = sheet("v_back", PB, "fabric", .028, out=OUTB, bev=.006, tile=.25)
+tube("v_bindF", border(PF, OUTF, .015), .0065, "bind", seg=6); tube("v_bindB", border(PB, OUTB, .014), .0065, "bind", seg=6)
+# cummerbund: from inside his trunk outward, so the hanging arms never catch a ray; tucks under both plates
+AX = lambda z: Vector((0, -.02, z))
+for s, nm in ((1, "L"), (-1, "R")):
+    NU_, NV_ = 16, 8
+    def cray(i, j, s=s):
+        th = math.radians(28 + 124 * i / (NU_ - 1)); z = 1.095 + .16 * j / (NV_ - 1)
+        return AX(z), (s * math.sin(th), -math.cos(th), 0)
+    PC = conform(NU_, NV_, cray, (BV_JK,), .011, 6, inward=False)
+    outc = lambda p: (p.x, p.y + .02, 0)
+    sheet(f"v_cumm{nm}", PC, "fabric", .011, out=outc, bev=.003, tile=.25)
+    tube(f"v_cbind{nm}", border(PC, outc, .0055), .004, "bind", seg=6)
+    for r in range(2):   # PALS rows on the cummerbund
+        PR = PC[2:-2, 2 + r * 3:4 + r * 3]; sheet(f"v_cmolle{nm}{r}", conform(PR.shape[0], 2, lambda i, j, PR=PR: (AX(PR[i, j][2]), Vector(PR[i, j]) - AX(PR[i, j][2])), (bvh_of([o for o in PIECE["a4v"] if o.name == f"v_cumm{nm}"]),), .0008, 0, inward=False), "web", .0022, out=outc, bev=0, tile=.1)
+# shoulder straps: padded, over the trapezius from the front plate to the back plate
+SC = lambda x: Vector((x, -.012, 1.36))
+for s, nm in ((1, "L"), (-1, "R")):
+    NU_, NV_ = 5, 22
+    def sray(i, j, s=s):
+        x = s * (.055 + .06 * i / (NU_ - 1)); a = math.radians(14 + 150 * j / (NV_ - 1)); d = Vector((0, -math.cos(a), math.sin(a)))
+        return SC(x) + d * .6, -d
+    PS = conform(NU_, NV_, sray, (BV_JK, BV_BODY), .015, 6)
+    outs = lambda p: (0, p.y + .012, p.z - 1.36)
+    sheet(f"v_strap{nm}", PS, "fabricD", .012, out=outs, bev=.004, tile=.2)
+    tube(f"v_sbind{nm}", border(PS, outs, .006), .0042, "bind", seg=6)
+VBV = bvh_of([front])
+def on_front(x, z, lift=0):
+    p, n = onsurf(VBV, x, z); return p + n * lift, n
+# MOLLE / PALS rows across the front (behind the pouches) with bar tacks
+def molle_row(name, bv, x0, x1, z, front_=True, h=.025, key="web", tack=.038):
+    NU_ = max(4, int((x1 - x0) / .02))
+    P_ = conform(NU_, 2, lambda i, j: (Vector((x0 + (x1 - x0) * i / (NU_ - 1), -1 if front_ else 1, z + h * (j - .5))), (0, 1 if front_ else -1, 0)), (bv,), .0006, 0)
+    sheet(name, P_, key, .0024, out=OUTF if front_ else OUTB, bev=0, tile=.1)
+    x = x0 + tack * .5
+    while x < x1 - .005:
+        o = Vector((x, -1 if front_ else 1, z)); hh = bv.ray_cast(o, Vector((0, 1 if front_ else -1, 0)), 2)
+        if hh[0] is not None: rbox(f"{name}t{x:.2f}", .0035, h * .96, .0034, frame(hh[0], hh[1]), "bind", bev=0)
+        x += tack
+for k, z in enumerate((1.145, 1.19, 1.235, 1.28, 1.325, 1.37)): molle_row(f"v_mf{k}", VBV, -.128, .128, z)
+BBV = bvh_of([back])
+for k, z in enumerate((1.12, 1.165, 1.21, 1.255, 1.30, 1.345, 1.39)): molle_row(f"v_mb{k}", BBV, -.13, .13, z, front_=False)
+# drag handle at the back collar
+p0, n0 = onsurf(BBV, -.05, 1.43, False); p1, n1 = onsurf(BBV, .05, 1.43, False)
+tube("v_drag", [tuple(p0), tuple((p0 + p1) / 2 + n0 * .035 + Vector((0, 0, .01))), tuple(p1)], .008, "web")
+# layer 2: three rifle mag pouches (middle one open-top bungee with its mag showing), pistol mag, admin velcro + ID patch
+for k, x in enumerate((-.084, 0, .084)):
+    p, n = on_front(x, 1.135, .002); M = frame(p, n)
+    rbox(f"v_mag{k}", .074, .12, .048, M @ Matrix.Translation((0, .06, 0)), "pouch", bev=.008, tile=.15)
+    for sx in (-.03, .03): rbox(f"v_magseam{k}{sx}", .002, .116, .0015, M @ Matrix.Translation((sx, .06, .048)), "bind", bev=0)
+    rbox(f"v_magweb{k}", .076, .024, .0025, M @ Matrix.Translation((0, .035, .048)), "web", bev=0)
+    if k == 1:
+        rbox("v_mag1m", .062, .065, .024, M @ Matrix.Translation((0, .14, .012)), "mag", bev=.004)
+        rbox("v_mag1r", .058, .012, .026, M @ Matrix.Translation((0, .115, .011)), "mag", bev=.002)
+        tube("v_bungee", [tuple(M @ Vector((-.033, .118, .045))), tuple(M @ Vector((0, .175, .036))), tuple(M @ Vector((.033, .118, .045)))], .0035, "rubber")
+        rbox("v_bpull", .018, .018, .006, M @ Matrix.Translation((0, .178, .03)), "rubber", bev=.002)
+    else:
+        rbox(f"v_flap{k}", .078, .052, .012, M @ Matrix.Translation((0, .108, .04)) @ Matrix.Rotation(math.radians(-8), 4, "X"), "flap", bev=.004, tile=.15)
+        rbox(f"v_tab{k}", .022, .016, .003, M @ Matrix.Translation((0, .088, .051)), "velcro", bev=.001)
+p, n = on_front(.072, 1.305, .002); M = frame(p, n)
+rbox("v_pmag", .044, .08, .03, M @ Matrix.Translation((0, .04, 0)), "pouch", bev=.006, tile=.15)
+rbox("v_pmagF", .048, .03, .008, M @ Matrix.Translation((0, .075, .028)), "flap", bev=.003, tile=.15)
+p, n = on_front(-.06, 1.31, .002); M = frame(p, n)
+rbox("v_velc", .11, .072, .004, M @ Matrix.Translation((0, .036, 0)), "velcro", bev=.002)
+rbox("v_patch", .075, .045, .004, M @ Matrix.Translation((0, .036, .004)), "fabricD", bev=.002)
+for i in range(3): rbox(f"v_pstr{i}", .068, .006, .001, M @ Matrix.Translation((0, .022 + i * .014, .008)), "bind" if i != 1 else "red", bev=0)
+# carabiner off the plate's lower left + a dangling ring
+p, n = on_front(.115, 1.112, .01)
+tube("v_carab", [tuple(p + Vector((dx, -.004, dz))) for dx, dz in ((0, 0), (.012, -.01), (.012, -.05), (0, -.062), (-.012, -.05), (-.012, -.01), (0, 0))], .0028, "metal")
+# layer 3: buckles on the shoulder straps, PTT on the left, tourniquet on the right
+for s, nm in ((1, "L"), (-1, "R")):
+    x = s * .087; o = Vector((x, -1, 1.415)); h = cast(o, (0, 1, 0), (bvh_of([PIECE["a4v"][[q.name for q in PIECE["a4v"]].index(f"v_strap{nm}")]]),))
+    if h:
+        M = frame(h[0], h[1]); rbox(f"v_buck{nm}", .05, .03, .008, M, "plastic", bev=.003)
+        rbox(f"v_buckc{nm}", .03, .008, .003, M @ Matrix.Translation((0, 0, .008)), "plastic", bev=.001)
+        if s > 0:
+            rbox("v_ptt", .03, .04, .016, M @ Matrix.Translation((0, -.048, .004)), "plastic", bev=.005)
+            cyl("v_pttb", .009, .006, M @ Matrix.Translation((0, -.048, .02)), "rubber", seg=12, bev=.002)
+        else:
+            Mt = M @ Matrix.Translation((0, -.055, .02)) @ Matrix.Rotation(math.radians(90), 4, "Y") @ Matrix.Translation((0, 0, -.04))
+            cyl("v_tq", .017, .08, Mt, "plastic", seg=12, bev=.003)
+            rbox("v_tqtab", .02, .025, .004, M @ Matrix.Translation((0, -.085, .012)), "red", bev=.001)
+            for dx in (-.03, .03): rbox(f"v_tqband{dx}", .006, .038, .036, M @ Matrix.Translation((dx, -.055, 0)), "web", bev=.001)
+# radio pouch on the left side, radio, stubby antenna angled back, coiled PTT cable up to the strap
+cb = bvh_of([o for o in PIECE["a4v"] if o.name == "v_cummL"])
+h = cb.ray_cast(AX(1.17), Vector((1, .25, 0)).normalized(), 1)
+if h[0] is not None:
+    M = frame(h[0], h[1]); rbox("v_rpouch", .07, .12, .042, M, "pouch", bev=.006, tile=.15)
+    rbox("v_radio", .056, .07, .032, M @ Matrix.Translation((0, .085, .005)), "plastic", bev=.005)
+    cyl("v_rknob", .007, .014, M @ Matrix.Translation((.014, .12, .02)) @ Matrix.Rotation(math.radians(-90), 4, "X"), "rubber", seg=10, bev=.001)
+    a0 = M @ Vector((-.012, .12, .02)); tube("v_ant", [tuple(a0), tuple(a0 + Vector((0, .02, .09))), tuple(a0 + Vector((-.012, .05, .15)))], .004, "rubber", rr=.002)
+    c0 = M @ Vector((.012, .12, .03)); tube("v_cable", [tuple(c0), tuple(c0 + Vector((-.01, -.06, .06))), tuple(Vector((.105, -.17, 1.36))), tuple(Vector((.09, -.205, 1.40)))], .0028, "rubber")
+print("VEST parts", len(PIECE["a4v"]))
