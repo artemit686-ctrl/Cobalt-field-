@@ -406,3 +406,66 @@ for sx in (-1, 1):
     for p, q in zip(pts, pts[1:]): bar("shstrap", p, q + (q - p).normalized() * .02, .055, .012, "webbing", B, up=V3((0, 0, 1)) if abs((q - p).z) < .5 * (q - p).length else V3((0, -1, 0)))
     if len(pts) > 5: box("sbuckle", pts[-2] + V3((0, -.008, 0)), (.06, .05, .01), "steel", B, z=V3((0, -1, 0)), bev=.003)
 print("STRAP pts", len(pts))
+# ================= join, weld, box-UV, smooth, skin, export =================
+def act(o):
+    for x in bpy.context.view_layer.objects: x.select_set(False)
+    o.select_set(True); bpy.context.view_layer.objects.active = o
+TRIS = {}; FINAL = {}
+for pid, obs in PIECE.items():
+    act(obs[0])
+    for x in obs: x.select_set(True)
+    bpy.ops.object.join(); o = bpy.context.view_layer.objects.active; o.name = pid
+    bm = bmesh.new(); bm.from_mesh(o.data)
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=.0003)
+    uvl = bm.loops.layers.uv.verify(); T = .45   # box projection: a texture tile per 45 cm, every face
+    for f in bm.faces:
+        n = f.normal; ax = max(range(3), key=lambda k: abs(n[k]))
+        for lp in f.loops:
+            c = lp.vert.co; uv = (c.y, c.z) if ax == 0 else (c.x, c.z) if ax == 1 else (c.x, c.y)
+            lp[uvl].uv = (uv[0] / T, uv[1] / T)
+    bm.to_mesh(o.data); bm.free()
+    for p in o.data.polygons: p.use_smooth = True
+    try: bpy.ops.object.shade_smooth_by_angle(angle=math.radians(38))
+    except Exception as e: print("smooth", e)
+    o.parent = rig; o.matrix_parent_inverse = rig.matrix_world.inverted()
+    md = o.modifiers.new("skin", "ARMATURE"); md.object = rig
+    TRIS[pid] = sum(len(p.vertices) - 2 for p in o.data.polygons); FINAL[pid] = o
+print("TRIS", TRIS)
+def export(o, path):
+    for x in bpy.context.view_layer.objects: x.select_set(False)
+    o.select_set(True); rig.select_set(True); bpy.context.view_layer.objects.active = rig
+    bpy.ops.export_scene.gltf(filepath=path, use_selection=True, export_format="GLB", export_skins=True, export_animations=False,
+                              export_apply=True, export_yup=True, export_image_format="JPEG", export_jpeg_quality=85, export_morph=False)
+if STAGE != "proof":
+    for pid, o in FINAL.items(): export(o, f"{OUT}/{pid}.glb")
+# ================= proofs: wearing the set, rest + extreme pose =================
+sc = bpy.context.scene; sc.render.engine = "CYCLES"; sc.cycles.samples = 24; sc.cycles.use_denoising = True
+sc.render.resolution_x = 600; sc.render.resolution_y = 860
+w = bpy.data.worlds.new("w"); sc.world = w; w.use_nodes = True; w.node_tree.nodes["Background"].inputs[1].default_value = .45
+w.node_tree.nodes["Background"].inputs[0].default_value = (.55, .58, .62, 1)
+for loc, e in (((2.5, -3, 3.2), 700), ((-2.5, 3, 2.8), 600), ((-3, -1.5, 1.2), 220), ((3, 2.5, 1.5), 300)):
+    bpy.ops.object.light_add(type="AREA", location=loc); Lt = bpy.context.object; Lt.data.energy = e; Lt.data.size = 2.5
+    Lt.rotation_euler = (Vector((0, 0, 1.2)) - Vector(loc)).to_track_quat("-Z", "Y").to_euler()
+bpy.ops.mesh.primitive_plane_add(size=8); fl = bpy.context.object; fm = bpy.data.materials.new("fl"); fm.use_nodes = True
+fm.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (.3, .3, .32, 1); fl.data.materials.append(fm)
+def cam(loc, tgt, lens):
+    bpy.ops.object.camera_add(location=loc); c = bpy.context.object; c.data.lens = lens
+    c.rotation_euler = (Vector(tgt) - Vector(loc)).to_track_quat("-Z", "Y").to_euler(); sc.camera = c
+def shot(tag, loc, tgt=(0, 0, 1.05), lens=38):
+    cam(loc, tgt, lens); sc.render.filepath = f"{OUT}/proof_{tag}.png"; bpy.ops.render.render(write_still=True)
+VIEWS = sys.argv[sys.argv.index("--") + 2].split(",") if "--" in sys.argv and len(sys.argv) > sys.argv.index("--") + 2 else ["front", "back", "side", "pose"]
+if "front" in VIEWS: shot("front", (1.7, -3.0, 1.45))
+if "back" in VIEWS: shot("back", (-1.5, 3.1, 1.55))
+if "side" in VIEWS: shot("side", (3.4, -.15, 1.35))
+if "head" in VIEWS: shot("head", (.7, -1.1, 1.75), (0, 0, 1.62), 50)
+pb = rig.pose.bones
+def aim(bn, d):
+    bpy.context.view_layer.update(); p = pb[bn]; M = p.matrix.copy(); cur = M.col[1].xyz.normalized()
+    q = cur.rotation_difference(Vector(d).normalized()); T = M.translation.copy()
+    p.matrix = Matrix.Translation(T) @ q.to_matrix().to_4x4() @ Matrix.Translation(-T) @ M; bpy.context.view_layer.update()
+for bn, d in (("Spine1", (0, -.25, 1)), ("RightArm", (-.15, -1, .02)), ("RightForeArm", (.35, -1, .05)), ("LeftArm", (.2, -1, .05)), ("LeftForeArm", (-.45, -1, .1)),
+              ("RightUpLeg", (-.05, -.94, -.34)), ("RightLeg", (0, .12, -1)), ("LeftUpLeg", (.05, -.25, -1)), ("LeftLeg", (0, .3, -1))):
+    aim(bn, d)
+if "pose" in VIEWS: shot("pose", (2.0, -2.6, 1.5), (0, -.1, 1.0))
+if "pose2" in VIEWS: shot("pose2", (-2.4, -1.6, 1.4), (0, -.1, 1.0))
+print("DONE", TRIS)
