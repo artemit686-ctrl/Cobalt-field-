@@ -21,14 +21,17 @@ const SND = {
 };
 const sec = (d, tr) => { for (const b in tr) for (const ax in tr[b]) tr[b][ax] = tr[b][ax].map(([u, v]) => [u * d, v]); return { duration: d, tracks: tr }; };
 const swing = (a) => [[0, a], [0.5, -a], [1, a]];
+// the combat stance (creator 2026-12-08): legs apart, left foot forward, right back, torso a little forward and turned a little right; arms and head undo the lean so the minigun stays level and he looks ahead
+const STANCE = { legL: { pitch: 11 }, legR: { pitch: -9 }, torso: { pitch: -7, yaw: -9 }, armL: { pitch: 7 }, armR: { pitch: 7 }, head: { pitch: 5, yaw: 7 } };
+const stance = (tr) => { for (const b in STANCE) for (const ax in STANCE[b]) { const v = STANCE[b][ax]; tr[b] ??= {}; tr[b][ax] = tr[b][ax] ? tr[b][ax].map(([u, x]) => [u, x + v]) : [[0, v], [1, v]]; } return tr; };
 const CLIP = { // straight limbs: legs and arms swing whole at the hip and shoulder
-  idle: () => sec(3.2, { torso: { pitch: [[0, 0], [0.5, 1.5], [1, 0]] }, head: { yaw: [[0, -4], [0.5, 4], [1, -4]] }, armL: { pitch: [[0, 0], [0.5, -2], [1, 0]] }, armR: { pitch: [[0, 0], [0.5, -2], [1, 0]] } }),
+  idle: () => sec(3.2, stance({ torso: { pitch: [[0, 0], [0.5, 1.5], [1, 0]] }, head: { yaw: [[0, -4], [0.5, 4], [1, -4]] }, armL: { pitch: [[0, 0], [0.5, -2], [1, 0]] }, armR: { pitch: [[0, 0], [0.5, -2], [1, 0]] } })),
   walk: () => sec(1.4, { legL: { pitch: swing(16) }, legR: { pitch: swing(-16) }, armL: { pitch: swing(-9) }, armR: { pitch: swing(5) }, hips: { roll: [[0, -2], [0.5, 2], [1, -2]] }, torso: { yaw: swing(3) } }),
   run: () => sec(0.8, { legL: { pitch: swing(26) }, legR: { pitch: swing(-26) }, armL: { pitch: swing(-16) }, armR: { pitch: swing(8) }, hips: { roll: [[0, -3], [0.5, 3], [1, -3]] }, torso: { pitch: [[0, -8], [0.5, -6], [1, -8]] } }),
-  stomp: (w) => sec(w + 0.7, { legR: { pitch: [[0, 0], [w / (w + 0.7), 38], [(w + 0.15) / (w + 0.7), -4], [1, 0]] }, torso: { pitch: [[0, 0], [w / (w + 0.7), 6], [(w + 0.15) / (w + 0.7), -10], [1, 0]] }, armL: { pitch: [[0, 0], [w / (w + 0.7), 30], [(w + 0.15) / (w + 0.7), -10], [1, 0]] } }),
-  aim: () => sec(0.6, { armR: { pitch: [[0, 0], [1, 6]] }, torso: { pitch: [[0, 0], [1, -4]] }, gun: { roll: [[0, 0], [1, -720]] } }),
-  spin: () => sec(0.25, { armR: { pitch: [[0, 6], [1, 6]] }, gun: { roll: [[0, 0], [1, -360]] }, torso: { pitch: [[0, -4], [0.5, -3], [1, -4]] } }),
-  crouch: (w) => sec(w, { torso: { pitch: [[0, 0], [1, -18]] }, head: { pitch: [[0, 0], [1, 10]] }, armL: { pitch: [[0, 0], [1, 25]] }, legL: { pitch: [[0, 0], [1, 12]] }, legR: { pitch: [[0, 0], [1, -10]] } }),
+  stomp: (w) => sec(w + 0.7, stance({ legR: { pitch: [[0, 0], [w / (w + 0.7), 38], [(w + 0.15) / (w + 0.7), -4], [1, 0]] }, torso: { pitch: [[0, 0], [w / (w + 0.7), 6], [(w + 0.15) / (w + 0.7), -10], [1, 0]] }, armL: { pitch: [[0, 0], [w / (w + 0.7), 30], [(w + 0.15) / (w + 0.7), -10], [1, 0]] } })),
+  aim: () => sec(0.6, stance({ armR: { pitch: [[0, 0], [1, 6]] }, torso: { pitch: [[0, 0], [1, -4]] }, gun: { roll: [[0, 0], [1, -720]] } })),
+  spin: () => sec(0.25, stance({ armR: { pitch: [[0, 6], [1, 6]] }, gun: { roll: [[0, 0], [1, -360]] }, torso: { pitch: [[0, -4], [0.5, -3], [1, -4]] } })),
+  crouch: (w) => sec(w, stance({ torso: { pitch: [[0, 0], [1, -18]] }, head: { pitch: [[0, 0], [1, 10]] }, armL: { pitch: [[0, 0], [1, 25]] }, legL: { pitch: [[0, 0], [1, 12]] }, legR: { pitch: [[0, 0], [1, -10]] } })),
   die: () => sec(3.2, { torso: { pitch: [[0, 0], [0.25, 12], [0.55, -10], [1, -62]], roll: [[0, 0], [0.55, 6], [1, 14]] }, head: { pitch: [[0, 0], [1, -25]] }, armL: { pitch: [[0, 0], [0.5, 40], [1, 70]] }, armR: { pitch: [[0, 0], [0.5, 25], [1, 55]] },
     legL: { pitch: [[0, 0], [0.55, 0], [1, -12]] }, legR: { pitch: [[0, 0], [0.55, 0], [1, 8]] } }),
 };
