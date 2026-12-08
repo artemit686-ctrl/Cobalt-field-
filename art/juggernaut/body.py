@@ -156,6 +156,8 @@ LEGX = kc
 LEGLINE = (abs(L["LeftUpLeg"][0]), L["LeftUpLeg"][1], (abs(L["LeftLeg"][0]) - abs(L["LeftUpLeg"][0])) / (L["LeftUpLeg"][1] - L["LeftLeg"][1]))
 print("GUNBODY", round(GX, 3), round(GY, 3), "LEGLINE", LEGLINE)
 PIVOTS = {"hips": g(L["Hips"]), "torso": g(L["Spine1"]), "head": g(L["Neck"]), "armL": g(L["LeftArm"]), "armR": g(L["RightArm"]), "legL": g(L["LeftUpLeg"]), "legR": g(L["RightUpLeg"])}
-mk=[e for e, r in ev if r == "mask"]; print("MASKBOX", [round(min(e[i] for e in mk),3) for i in range(3)], [round(max(e[i] for e in mk),3) for i in range(3)], "YMAP", [(a, round(b,3)) for a,b in YMAP]); print("LANDMARKS", {k: tuple(round(x, 3) for x in v) for k, v in L.items()}, "TOP", round(top, 3), "GUN", GXY, "ARMS", ARMS)
+mk=[e for e, r in ev if r == "mask" and e[1] > L["Head"][1]]
+HEADFIT = ((max(e[0] for e in mk) - min(e[0] for e in mk)) / 2 / 0.092, ((max(e[2] for e in mk) + min(e[2] for e in mk)) / 2), (max(e[2] for e in mk) - min(e[2] for e in mk)) / 2 / 0.1)
+print("HEADFIT", HEADFIT); print("MASKBOX", [round(min(e[i] for e in mk),3) for i in range(3)], [round(max(e[i] for e in mk),3) for i in range(3)], "YMAP", [(a, round(b,3)) for a,b in YMAP]); print("LANDMARKS", {k: tuple(round(x, 3) for x in v) for k, v in L.items()}, "TOP", round(top, 3), "GUN", GXY, "ARMS", ARMS)
 MPFB_BODY = body
 exec(open("/workspace/world/art/juggernaut/build.py").read())

@@ -18,7 +18,9 @@ def yslope(y):
 OFS = globals().get("OFS") or {}  # body-fit offsets: torso front/back/side, leg front/side, leg centre
 def fit(p, bone):
     x, y, z = p
-    if bone == "torso" and z > 0.19: y = 1.0 + (y - 1.0) * 0.8  # the case rides the back, its lid level with the helmet
+    if bone == "torso" and z > 0.19: y = 1.0 + (y - 1.0) * 0.8
+    HF = globals().get("HEADFIT")
+    if bone == "head" and HF: x = x * HF[0]; z = HF[1] + (z + 0.012) * HF[2]  # head gear sized and seated on the real head  # the case rides the back, its lid level with the helmet
     if bone in ("torso", "hips") and OFS:
         if z < -0.05: z -= OFS["zf"]
         elif z > 0.05: z += OFS["zb"]
@@ -104,7 +106,10 @@ for bone, s in (("legL", -1), ("legR", 1)):
         box((x, 0.1, -0.175), (0.06, 0.04, 0.02), "boot", bone, bev=0.018, sub=1)                    # toe cap
         for i in range(4): box((x, 0.115 + i * 0.03, -0.085 + i * 0.004), (0.036, 0.004, 0.006), "fab_black", bone, bev=0.003)  # laces
     else:
-        box((x + math.copysign(0.012, x), 0.012, -0.06), (0.07, 0.014, 0.135), "boot", bone, bev=0.01, bseg=2)   # lugged sole under the foot-shaped boot
+        box((x, 0.165, -0.005), (0.08, 0.085, 0.088), "boot", bone, bev=0.03, sub=1)                  # boot shaft over the ankle
+        box((x, 0.075, -0.05), (0.08, 0.058, 0.15), "boot", bone, bev=0.04, sub=1)                    # the boot's foot, closed over the toes
+        box((x, 0.098, -0.18), (0.064, 0.042, 0.03), "boot", bone, bev=0.02, sub=1)                   # toe cap
+        box((x, 0.016, -0.05), (0.084, 0.017, 0.158), "boot", bone, bev=0.012, bseg=2)                 # lugged sole
         for i in range(5): box((x + math.copysign(0.012, x), 0.13 + i * 0.022, -0.1 + i * 0.006), (0.03, 0.003, 0.004), "fab_black", bone, bev=0.002)  # laces
         box((x, 0.235, 0.0), (0.09, 0.012, 0.095), "boot", bone, bev=0.008, sub=1)  # the shaft's padded collar
     box((x, 0.52, -0.09), (0.072, 0.078, 0.035), "tan", bone, bev=0.03, sub=2, fold=0.003)       # knee pad
@@ -183,9 +188,9 @@ for s in (-1, 1):
     cyl((s * 0.04, 1.72, -0.112), (s * 0.04, 1.72, -0.123), 0.027, "lens", "head", 24)
     box((s * 0.096, 1.72, -0.07), (0.012, 0.02, 0.03), "fab_black", "head", bev=0.006)          # strap clips
 # helmet: a cut dome with a rim
-bpy.ops.mesh.primitive_uv_sphere_add(segments=32, ring_count=16, radius=1, location=B((0, 1.755, 0.0))); hm = bpy.context.object
-hm.scale = (0.13 * S, 0.138 * S, 0.128 * S); bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
-bm = bmesh.new(); bm.from_mesh(hm.data); zc = B((0, 1.755, 0)).z
+bpy.ops.mesh.primitive_uv_sphere_add(segments=32, ring_count=16, radius=1, location=B((0, 1.755, 0.0), "head")); hm = bpy.context.object
+HF = globals().get("HEADFIT") or (1, -0.012, 1); hm.location = B((0, 1.755, 0.0), "head"); hm.scale = (0.13 * S * HF[0], 0.138 * S * HF[2], 0.128 * S * (HF[0] + HF[2]) / 2); bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+bm = bmesh.new(); bm.from_mesh(hm.data); zc = B((0, 1.755, 0), "head").z
 bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.z < zc - 0.0 * S or (v.co.y < -0.06 * S and v.co.z < zc + 0.02 * S)], context="VERTS"); bm.to_mesh(hm.data); bm.free()
 sol = hm.modifiers.new("sol", "SOLIDIFY"); sol.thickness = 0.012 * S; finish(hm, "helmet", "head", sub=1)
 for s in (-1, 1):
