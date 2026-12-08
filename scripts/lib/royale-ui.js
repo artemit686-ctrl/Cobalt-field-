@@ -138,7 +138,7 @@ function market(s, mr) {
   return h + `</div><div style="font-size:11px;color:${DIM};margin-top:8px">купил: сразу на тебя, если слот пуст. иначе на склад</div>`;
 }
 // КОНТЕЙНЕР ВИДОВ (creator 2026-12-01): 2 млн, выбивает вид на броню, шлем или рюкзак (4–6 ур.); выбитое надевается и снимается здесь
-const SKN = { cobra: ["КОБРА", "#f2b81c", "легче: замедление −40%"], steel: ["СТАЛЬНОЙ ФРОНТ", "#7f9bd6", "тяжелее +40%, защита +5%"] }, SLT = { armor: "БРОНЯ", helmet: "ШЛЕМ", bag: "РЮКЗАК" };
+const SKN = { jugg: ["ДЖАГГЕРНАУТ", "#e0482c", "трофей с Джаггернаута, 3%"], cobra: ["КОБРА", "#f2b81c", "легче: замедление −40%"], steel: ["СТАЛЬНОЙ ФРОНТ", "#7f9bd6", "тяжелее +40%, защита +5%"] }, SLT = { armor: "БРОНЯ", helmet: "ШЛЕМ", bag: "РЮКЗАК" };
 function boxView(s, mr) {
   const B = R.gearBox ?? {}, O = B.odds ?? { base: .7, cobra: .15, steel: .15 }, own = mr.skins ?? {}, wear = mr.wearSkin ?? {}, peek = s.mrBoxPeek;
   let h = `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px">`;
@@ -158,7 +158,7 @@ function boxView(s, mr) {
   // КОБРА / СТАЛЬ ОТДЕЛЬНЫМИ ВЕЩАМИ (creator 2026-12-05): the shelf; НАДЕТЬ swaps it into the kit, what was worn goes back
   const shelf = Object.entries(mr.vinv ?? {}).filter(([, n]) => n > 0), K = mr.kit ?? {};
   const worn = ["armor", "helmet", "bag"].filter((g) => K.skin?.[g] && K[g]);
-  if (shelf.length || worn.length) { h += `<div style="font-size:11px;letter-spacing:2px;color:${DIM};margin:10px 0 5px">ПОЛКА: КОБРА И СТАЛЬ</div><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px">`;
+  if (shelf.length || worn.length) { h += `<div style="font-size:11px;letter-spacing:2px;color:${DIM};margin:10px 0 5px">ПОЛКА: КОБРА, СТАЛЬ, ДЖАГГЕРНАУТ</div><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px">`;
     for (const g of worn) { const v = K.skin[g]; if (!SKN[v]) continue; h += `<div style="background:${PANEL};border:1px solid ${SKN[v][1]};border-radius:3px;padding:6px;display:flex;flex-direction:column;gap:3px;align-items:center">${gearPic(g, 36, +K[g])}<div style="font-size:11px;font-weight:900;color:${SKN[v][1]}">${SKN[v][0]}</div><div style="font-size:10px;color:${DIM}">${SLT[g]} ${K[g]} ур.</div><div style="font-size:11px;font-weight:900;color:${INK}">НАДЕТО</div></div>`; }
     for (const [k, n] of shelf) { const [g, l, v] = k.split(":"); if (!SKN[v] || !SLT[g]) continue;
       h += `<div style="background:${PANEL};border:1px solid ${LINE};border-radius:3px;padding:6px;display:flex;flex-direction:column;gap:3px;align-items:center">${gearPic(g, 36, +l)}<div style="font-size:11px;font-weight:900;color:${SKN[v][1]}">${SKN[v][0]}${n > 1 ? ` x${n}` : ""}</div><div style="font-size:10px;color:${DIM}">${SLT[g]} ${l} ур.</div><div style="font-size:9px;color:${SKN[v][1]};text-align:center">${g === "bag" && v === "steel" ? "тяжелее +40%" : SKN[v][2]}</div>${btn(act({ op: "vWear", g, l: +l, v }), "НАДЕТЬ", "", `width:100%;background:#1e2a18;border:1px solid ${CASH};color:${CASH};padding:4px;font-size:11px;font-weight:800;border-radius:3px`)}</div>`; }
@@ -209,7 +209,7 @@ function stash(mr) {
 }
 
 // ── the raid's HUD ──
-const thing = (t) => (t.k ? { icon: ticon(t.k, 26), name: R.items[t.k]?.name ?? t.k, val: R.items[t.k]?.value ?? 0, tier: (R.items[t.k]?.tier ?? 1) + 1 } : { icon: gearPic(t.g === "gun2" ? "gun" : t.g, 26, t.g === "gun" ? t.w : t.lvl), name: label(t.g, t.g === "gun" ? qKey(t.w, t.q) : t.lvl), val: t.g === "gun" ? gPrice("gun", qKey(t.w, t.q)) : R[t.g]?.[t.lvl]?.price ?? 0, tier: t.g === "gun" ? t.q ?? 3 : t.lvl });
+const thing = (t) => (t.k ? { icon: ticon(t.k, 26), name: R.items[t.k]?.name ?? t.k, val: R.items[t.k]?.value ?? 0, tier: (R.items[t.k]?.tier ?? 1) + 1 } : { icon: gearPic(t.g === "gun2" ? "gun" : t.g, 26, t.g === "gun" ? t.w : t.lvl), name: t.v === "jugg" ? (t.g === "helmet" ? "ШЛЕМ ДЖАГГЕРНАУТА" : "БРОНЯ ДЖАГГЕРНАУТА") : label(t.g, t.g === "gun" ? qKey(t.w, t.q) : t.lvl), val: t.g === "gun" ? gPrice("gun", qKey(t.w, t.q)) : R[t.g]?.[t.lvl]?.price ?? 0, tier: t.g === "gun" ? t.q ?? 3 : t.lvl });
 // full-screen tints (ВЫБРОС red, радиация green): drawn on the whole screen, never inside the movable raid panel
 export function mrScreenFx(ctx, s, now) {
   if (!s.raid?.at) return ""; let h = "";

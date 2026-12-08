@@ -2330,9 +2330,10 @@ function updateCore(ctx, dt) {
     if (bag !== m.bagOn) { m.bagOn = bag; const bo = ctx.getObject(ctx.self.id + "/bag"); if (bo) bo.visible = bag; }
     { // КОМПЛЕКТЫ ур.4 / ур.5 (creator 2026-11-30 screenshots): each worn piece shows its own level's model
       const al = hub ? (s.mr?.kit?.armor ?? 0) : raid ? (s.mrArmor?.lvl ?? 0) : 0, hl = hub ? (s.mr?.kit?.helmet ?? 0) : raid ? (s.mrHelmet?.lvl ?? 0) : 0;
-      const key = al + "|" + hl + "|" + bl;
+      const SKJ = (raid ? s.raid?.kit?.skin : s.mr?.kit?.skin) ?? {}, jv = al === 7 && SKJ.armor === "jugg", jh = hl === 7 && SKJ.helmet === "jugg"; // ДЖАГГЕРНАУТ (creator 2026-12-08): his suit and helmet, skinned to the fighter
+      const key = al + "|" + hl + "|" + bl + "|" + jv + jh;
       if (m.a45 !== key) { m.a45 = key;
-        const want = { a4h: hl === 4, a4v: al === 4, a4b: bl === 4, a5h: hl === 5, a5v: al === 5, a5b: bl === 5, a7h: hl === 7, a7v: al === 7, a7b: bl === 7 }; // ур.7 (2026-12-07): one look, no skins
+        const want = { a4h: hl === 4, a4v: al === 4, a4b: bl === 4, a5h: hl === 5, a5v: al === 5, a5b: bl === 5, a7h: hl === 7 && !jh, a7v: al === 7 && !jv, a7b: bl === 7 && !jv, ajv: jv, ajh: jh }; // ур.7 (2026-12-07): one look, no skins
         for (const k in want) { const o = ctx.getObject(ctx.self.id + "/" + k); if (o && o.visible !== want[k]) o.visible = want[k]; } } }
     { // ВИДЫ ур.4–6 (creator 2026-12-01): КОБРА / СТАЛЬНОЙ ФРОНТ swap the worn pieces' models; the ур.1–3 pack stays plain
       const KS = (s.raid?.kit ?? s.mr?.kit) ?? {}, SK = KS.skin; // КОБРА / СТАЛЬ: the worn thing itself (creator 2026-12-05 «отдельными»)
