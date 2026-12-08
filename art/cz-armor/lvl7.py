@@ -340,7 +340,7 @@ plate("crest1", MER, -4, 4, 35, 200, 2, 14, HBV, .3, .038, .02, "steeld", "Head"
 plate("slitv", SPH, -22, 12, -3.5, 3.5, 5, 2, HBV, .3, .05, .006, "glow", "Head", rmin=.11, roll=0, bev=0)
 plate("nape1", SPH, -52, -32, 125, 235, 3, 9, HBV, .3, .05, .012, "steel", "Head", rmin=.1)
 plate("nape2", SPH, -66, -48, 130, 230, 3, 9, HBV, .3, .066, .012, "steeld", "Head", rmin=.1)
-p0, n0 = at("face", -12, 0, .004); bar("ridge", at("face", -48, 0, .002)[0], at("face", 6, 0, .002)[0], .028, .014, "steeld", "Head", up=n0)
+p0, n0 = at("face", -12, 0, .004); bar("ridge", at("face", -48, 0, .002)[0], at("face", -25, 0, .002)[0], .028, .014, "steeld", "Head", up=n0)
 for sg in (1, -1):
     for k in range(3):
         p, n = at("face", -40 + k * 8, sg * 24); box("vent", p, (.004, .05, .012), "rubber", "Head", z=n, y=Vector((0, 0, 1)), bev=0)
