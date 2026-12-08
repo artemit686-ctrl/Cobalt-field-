@@ -551,11 +551,14 @@ def act(o):
     for x in bpy.context.view_layer.objects: x.select_set(False)
     o.select_set(True); bpy.context.view_layer.objects.active = o
 RTRUNK = ("Hips", "Spine", "Spine1", "Spine2", "Neck")
-BW_BV = BVHTree.FromPolygons([BODY.matrix_world @ v.co for v in BODY.data.vertices], [list(p.vertices) for p in BODY.data.polygons])
-BW_NAMES = {g.index: g.name for g in BODY.vertex_groups}
-BW = [{BW_NAMES[g.group]: g.weight for g in v.groups if g.weight > .001} for v in BODY.data.vertices]
-BW_P = [list(p.vertices) for p in BODY.data.polygons]
-BW_CO = [BODY.matrix_world @ v.co for v in BODY.data.vertices]
+BW_CO = []; BW_P = []; BW = []
+for _o in (BODY, JK, SHOES):
+    _nm = {g.index: g.name for g in _o.vertex_groups}; _b = len(BW_CO)
+    BW_CO += [_o.matrix_world @ v.co for v in _o.data.vertices]
+    BW += [{_nm[g.group]: g.weight for g in v.groups if g.weight > .001} for v in _o.data.vertices]
+    _keep = {i for i, v in enumerate(_o.data.vertices) if v.groups}
+    BW_P += [[_b + i for i in p.vertices] for p in _o.data.polygons if all(i in _keep for i in p.vertices)]
+BW_BV = BVHTree.FromPolygons(BW_CO, BW_P)
 def transfer_w(o):
     acc_g = {}; Wm = o.matrix_world
     for v in o.data.vertices:
