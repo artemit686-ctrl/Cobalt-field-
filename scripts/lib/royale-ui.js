@@ -125,7 +125,7 @@ function market(s, mr) {
   if (cat === "acc") return h + accView(mr);
   if (cat === "box") return h + boxView(s, mr);
   h += `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px">`;
-  const rows = cat === "sup" ? Object.entries(R.supplies ?? {}).map(([k, v]) => ({ v: k, price: v.price, lvl: 2, row: v })) : cat === "gun" ? Object.entries(R.guns).map(([w, v]) => ({ v: w, price: v.price, lvl: v.price > 40000 ? 6 : v.price > 20000 ? 5 : v.price > 9000 ? 4 : v.price > 3000 ? 3 : 2 })) : Object.entries(R[cat]).map(([l, v]) => ({ v: +l, price: v.price, lvl: +l, row: v }));
+  const rows = cat === "sup" ? Object.entries(R.supplies ?? {}).map(([k, v]) => ({ v: k, price: v.price, lvl: 2, row: v })) : cat === "gun" ? Object.entries(R.guns).filter(([, v]) => !v.jugg).map(([w, v]) => ({ v: w, price: v.price, lvl: v.price > 40000 ? 6 : v.price > 20000 ? 5 : v.price > 9000 ? 4 : v.price > 3000 ? 3 : 2 })) : Object.entries(R[cat]).map(([l, v]) => ({ v: +l, price: v.price, lvl: +l, row: v }));
   for (const r of rows) {
     const poor = mr.cash < r.price, have = cat === "sup" ? mr.sup?.[r.v] ?? 0 : (mr.inv?.[`${cat}:${r.v}`] ?? 0) + (mr.kit?.[cat] === r.v ? 1 : 0);
     const stat = cat === "sup" ? r.row.note : cat === "armor" || cat === "helmet" ? `−${Math.round(r.row.soak * 100)}% урона, прочн. ${r.row.dur}` : cat === "bag" ? `вместимость ${r.row.cap}` : `${WNAME[r.v] ? "" : ""}с патронами`;
@@ -169,7 +169,7 @@ function boxView(s, mr) {
 const GSK = { cobra: ["КОБРА", "#f2b81c", "отдача −30%, в голову +20%, легче, урон −5%"], steel: ["СТАЛЬНОЙ ФРОНТ", "#7f9bd6", "перезарядка −25%, тяжелее, урон −5%"] };
 const shot = (w, v, h) => SHOTS?.[`${w}:${v}`] ? `<img src="${SHOTS[`${w}:${v}`]}" style="width:100%;height:${h}px;object-fit:cover;border-radius:2px">` : `<div style="height:${h}px;display:flex;align-items:center;justify-content:center;font-weight:900;color:${GSK[v][1]}">${WNAME[w] ?? w}</div>`;
 function megaView(s, mr) {
-  const price = R.megaBox?.price ?? 3000000, own = mr.gunSkins ?? {}, wear = mr.wearGun ?? {}, guns = Object.keys(R.guns), left = guns.length * 2 - Object.keys(own).length, poor = (mr.cash < price && !(mr.megaFree > 0)) || left <= 0;
+  const price = R.megaBox?.price ?? 3000000, own = mr.gunSkins ?? {}, wear = mr.wearGun ?? {}, guns = Object.keys(R.guns).filter((w) => !R.guns[w].jugg), left = guns.length * 2 - Object.keys(own).length, poor = (mr.cash < price && !(mr.megaFree > 0)) || left <= 0;
   let h = `<div style="margin-top:14px;background:linear-gradient(135deg,#1d1608,#0d1220);border:1px solid #f2b81c;border-top:3px solid #f2b81c;border-radius:3px;padding:9px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
     <div style="flex:1;min-width:160px"><div style="font-size:16px;font-weight:900;letter-spacing:2px;color:#f2b81c">МЕГАОРУЖИЕ</div><div style="font-size:10px;color:${DIM};margin-top:2px">любое оружие в виде <b style="color:${GSK.cobra[1]}">КОБРА</b> или <b style="color:${GSK.steel[1]}">СТАЛЬНОЙ ФРОНТ</b>. повторов не бывает, осталось ${left}</div>
     <div style="font-size:10px;margin-top:3px"><b style="color:${GSK.cobra[1]}">КОБРА</b>: ${GSK.cobra[2]}<br><b style="color:${GSK.steel[1]}">СТАЛЬНОЙ ФРОНТ</b>: ${GSK.steel[2]}</div></div>

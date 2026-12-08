@@ -951,7 +951,7 @@ function launchDrone(ctx, now) {
 
 // МИНИ-РЕЖИМЫ (creator 2026-12-02 «устраивать может только я… приглашение, принять или отклонить»): world.state.miniEv = { k, id, inviteUntil }
 const miniKey = (ctx) => { const k = String(ctx.place.mintedFrom ?? ctx.place.id ?? ""); return MINI[k] ? k : null; };
-const miniGuns = () => ORDER.filter((w) => w !== "ksvk"); // рулетка: every gun but the anti-materiel rifle (her pick); read lazily, ORDER is declared further down
+const miniGuns = () => ORDER.filter((w) => w !== "ksvk" && w !== "minigun"); // the minigun lives only in CONFLICT ZONE (creator 2026-12-08) // рулетка: every gun but the anti-materiel rifle (her pick); read lazily, ORDER is declared further down
 function miniAnswer(ctx, a) {
   const s = ctx.self.state, ev = ctx.world.state?.miniEv; if (!ev || !MINI[ev.k]) return;
   s.miniSeen = ev.id; if (a !== "yes" || isRaid(ctx)) return;
@@ -1068,10 +1068,11 @@ const VM_KICK = { m4: { push: 1, flip: 1, snap: 1 }, ak74: { push: 1.2, flip: 1.
 RIFLES.m249 = LONG({ id: "/cdn/value.a19d3463652a027248ed9bc0002b638d0883bda2e47e353ff3d10d8eae6bee94.glb", offset: [0.005, -0.14, -0.178] }, { id: "/cdn/value.dd9bc79aa6b9fcc3e0df89c51556ece8eae4919dcdf5268cc4de4b8851493a37.glb", offset: [-0.04, -0.16, -0.07] }, [0, 0.09, 0.04], [0, 0.036, -0.73]);
 RIFLES.mg3 = LONG({ id: "/cdn/value.1ee89a79530ee5b241b78031961235dab00e20d3114eab4ec42fb1a99c6f9d9d.glb", offset: [0.012, -0.14, -0.083] }, { id: "/cdn/value.70490da161b7a7049043a7adc1887b8264a870bda6cea6af6b6e1a64100285b0.glb", offset: [-0.052, -0.06, -0.04] }, [0, 0.082, 0.1], [0, 0.034, -0.6]);
 RIFLES.rpg7 = LONG({ id: "/cdn/value.9034940d559317e9fd51b4a326874ecad48405ffcee523ad36101d3596670bfc.glb", offset: [-0.016, -0.116, 0.132] }, { id: "/cdn/value.b04e03624e9c127b5204d177689ca813131258978d1308ee371f311d382e04ac.glb", offset: [0, 0.002, -0.53] }, [0, 0.091, 0.005], [0, 0.045, -0.76]);
+RIFLES.minigun = LONG({ id: "/cdn/value.35ae1e40aa8f99f915bc0a26649a099a04cf9ffd68699a4a44102d881bb339a6.glb", offset: [0.017, -0.14, -0.218] }, { id: "/cdn/value.d4e93ac9e9fe10a529d9ae468ee08a8911a268b88c0b55c0ffb5ea46bc890f03.glb", offset: [-0.114, -0.13, 0.05] }, [0, 0.185, 0.02], [0, 0.045, -0.69]); // МИНИГАН (creator 2026-12-08; art/weapons/minigun/build.py), CONFLICT ZONE only
 FP.m249 = { id: "/cdn/value.25947185a8249e92ab70d4722e83ba00bbe6d4b59eac792bb7a9154259d5d24c.glb", offset: [0, -0.9508, 0] }; // art/fp-arms-rig/cfg_m249.py
 FP.mg3 = { id: "/cdn/value.56410d8f72a7bb003f40eba91b41162209fc4fc6f814238c83eaf267d110ba4a.glb", offset: [0, -0.9508, 0] }; FP.rpg7 = { id: "/cdn/value.c9a9df431ebe110713c7493587b94c57f141fc556c136bb9da42db716e1fc843.glb", offset: [0, -0.9508, 0] }; // art/fp-arms-rig/cfg_mg3.py, cfg_rpg7.py
-for (const k of ["m249", "mg3", "rpg7"]) { RIFLES[k].ADS = { ...RIFLES.pkm.ADS, ...RIFLES[k].ADS, depth: 0.32 }; RIFLES[k].HIP = RIFLES.pkm.HIP; FP[k] ??= FP.pkm; }
-VM_KICK.m249 = { push: 1.1, flip: 0.8, snap: 0.9 }; VM_KICK.mg3 = { push: 1.2, flip: 1.0, snap: 1.0 }; VM_KICK.rpg7 = { push: 3, flip: 2.5, snap: 0.5 };
+for (const k of ["m249", "mg3", "rpg7", "minigun"]) { RIFLES[k].ADS = { ...RIFLES.pkm.ADS, ...RIFLES[k].ADS, depth: 0.32 }; RIFLES[k].HIP = RIFLES.pkm.HIP; FP[k] ??= FP.pkm; }
+VM_KICK.m249 = { push: 1.1, flip: 0.8, snap: 0.9 }; VM_KICK.mg3 = { push: 1.2, flip: 1.0, snap: 1.0 }; VM_KICK.rpg7 = { push: 3, flip: 2.5, snap: 0.5 }; VM_KICK.minigun = { push: 0.9, flip: 0.45, snap: 1.2 };
 const BACK_GUN = { feetPosition: { x: 0, y: -0.05, z: -0.24 }, rotation: { yaw: 90, pitch: -55, roll: 0 } }; // her pick, tuned on a range dummy
 // the spetsnaz (CONFLICT ZONE) wears it at a flatter slant, stock over the right shoulder, muzzle down to the left hip (creator 2026-11-30 «и на спине тоже»; fitted on her body in the raid)
 // creator 2026-12-01 «оружие за спиной по бокам рюкзака, а когда рюкзака нет, то на спину»: the CZ fighter slings on Spine1 (below the aiming chest); with the pack the gun stands upright on the pack's right side, without it lies across the back (values measured on his body)
@@ -1080,7 +1081,7 @@ const czBag = (ctx) => !!ctx.getObject(ctx.self.id + "/bag")?.visible;
 const backBone = (ctx) => (isCZ(ctx) ? "Spine1" : "Spine"); // creator 2026-12-05 «положение оружия всё ище криво»: the blocky rig has no Spine2, so the sling hung off nothing and floated beside him; Spine is its upper chest
 const backRot = (ctx) => (isCZ(ctx) ? (czBag(ctx) ? { yaw: 0, pitch: -60, roll: 0 } : { yaw: 0, pitch: 0, roll: 0 }) : bodyFor(ctx) === SPETSNAZ ? { x: -0.464, y: -0.605, z: -0.041, w: 0.645 } /* measured on the blocky body: diagonal across the back, muzzle to the left hip */ : BACK_GUN.rotation);
 const backPos = (ctx) => (isCZ(ctx) ? (czBag(ctx) ? { x: -0.35, y: -0.05, z: 0.14 } /* seen beside the vest, moved ~14 cm back onto the pack side */ : { x: 0, y: 0, z: 0 }) : bodyFor(ctx) === SPETSNAZ ? { x: -0.131, y: 0.039, z: -0.323 } /* 27 cm behind the chest on Spine */ : BACK_GUN.feetPosition); // creator 2026-11-30 «на спине тоже»: out over the backpack, muzzle above the shoulder (her pick, tried on the twin)
-const ORDER = ["m4", "ak74", "val", "bizon", "svd", "mk14", "aps", "mp5", "saiga", "pm", "glock", "sniper", "pkm", "obrez", "ksvk", "m249", "mg3", "rpg7"];
+const ORDER = ["m4", "ak74", "val", "bizon", "svd", "mk14", "aps", "mp5", "saiga", "pm", "glock", "sniper", "pkm", "obrez", "ksvk", "m249", "mg3", "rpg7", "minigun"];
 const SCOPED = (w) => w === "sniper" || w === "ksvk" || w === "svd" || w === "mk14"; /* СВД and МК14 carry optics too (creator 2026-12-07) */ // the guns that look through glass (КСВК: creator's new guns, 2026-11-29)
 const REST = { gx: 0, gy: 0, gz: 0, yaw: 0, pitch: 0, roll: 0, hx: 0, hy: 0, hz: 0, mx: 0, my: 0, mz: 0, mr: 0, mp: 0, mv: true };
 function reloadPose(u, on, m, ctx) {
@@ -1558,7 +1559,7 @@ function petFox(ctx) {
   ctx.emit("damageNumber", { position: head, text: m.pets % 5 === 0 ? words[4] : words[Math.floor(ctx.random() * 4)], color: "#ff9ec4", size: 1.2 });
 }
 // ---- КОНСОЛЬ (creator's ask): ~ opens it, a line runs here; cheats in solo copies, the range, or for builders ----
-const NAMES = { m4: "m4", ak: "ak74", ak74: "ak74", mp5: "mp5", saiga: "saiga", pm: "pm", glock: "glock", sniper: "sniper", awp: "sniper", mosin: "sniper", pkm: "pkm", pk: "pkm", obrez: "obrez", ksvk: "ksvk", m249: "m249", mg3: "mg3", rpg7: "rpg7", rpg: "rpg7" };
+const NAMES = { m4: "m4", ak: "ak74", ak74: "ak74", mp5: "mp5", saiga: "saiga", pm: "pm", glock: "glock", sniper: "sniper", awp: "sniper", mosin: "sniper", pkm: "pkm", pk: "pkm", obrez: "obrez", ksvk: "ksvk", m249: "m249", mg3: "mg3", rpg7: "rpg7", rpg: "rpg7", minigun: "minigun" };
 // КОМАНДЫ: no list in the game (creator's ask, 2026-11-29): whoever doesn't know them goes to the creator's Telegram channel
 const TG = "https://t.me/SPIRITofficialCHANNEL"; // the creator's channel (#2026-11-29)
 const TG_HINT = () => "команды знают в телеграм-канале автора" + (TG ? ": " + TG : " (ссылка скоро)");
@@ -1914,7 +1915,7 @@ function tirShot(ctx, input) {
   ctx.emit("playSound", { clip: SND.impact, position: hit.position, volume: 0.35, pitch: 1.6 });
 }
 // ПРОБИТИЕ (creator's pick #20): how thick a wall each round goes through, m (her picks); the round keeps part of its punch
-const PEN = { pm: 0.08, glock: 0.08, aps: 0.1, mp5: 0.1, bizon: 0.1, obrez: 0.05, saiga: 0.06, val: 0.18, m4: 0.22, ak74: 0.25, pkm: 0.35, svd: 0.35, mk14: 0.33, sniper: 0.45, ksvk: 0.6, m249: 0.3, mg3: 0.35, rpg7: 1 };
+const PEN = { pm: 0.08, glock: 0.08, aps: 0.1, mp5: 0.1, bizon: 0.1, obrez: 0.05, saiga: 0.06, val: 0.18, m4: 0.22, ak74: 0.25, pkm: 0.35, svd: 0.35, mk14: 0.33, sniper: 0.45, ksvk: 0.6, m249: 0.3, mg3: 0.35, rpg7: 1, minigun: 0.3 };
 const SPARK = `fx
 pop spark burst=?low:8|16 life=.12..0.3 v=<%normal|0,1,0>*(2..5)+sdir()*3.5 size=.012..0.025 acc=grav()*.8 col=hdr(8,5,1.6)>hdr(3,1.2,.2) a=1>0 floor=bounce(.3) r=sprite(ember,add,velocity,.03)
 pop flash burst=1 life=.05 size=.14 col=hdr(9,7,3) a=1>0 r=sprite(soft-disc,add)`;

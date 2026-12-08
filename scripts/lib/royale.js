@@ -104,7 +104,7 @@ export function mrInput(ctx, d, h) {
       mr.cash -= pr; mr.sup = { ...(mr.sup ?? {}), [v]: (mr.sup?.[v] ?? 0) + 1 }; s.mr = mr; me(ctx, SND.buy, 0.6); return;
     }
     const [w0, q0] = g === "gun" ? qSplit(v) : [v, 3]; // РЫНОК: любое из пяти качеств (creator 2026-12-08), цена по качеству
-    if (!pr || !(g === "gun" ? R.guns[w0] : R[g]?.[v])) return;
+    if (!pr || !(g === "gun" ? R.guns[w0] && !R.guns[w0].jugg : R[g]?.[v])) return; // the minigun is never sold
     if (mr.cash < pr) { me(ctx, SND.deny, 0.6); return; }
     mr.cash -= pr; put(mr.inv, key(g, v));
     if (g === "gun" && mr.kit.gun && !mr.kit.gun2) { mr.kit.gun2 = w0; setQ(mr.kit, "gun2", q0); put(mr.inv, key(g, v), -1); } // the second gun slot
@@ -155,7 +155,7 @@ export function mrInput(ctx, d, h) {
     s.mr = mr; s.mrBoxWon = { g, l: L, v, at: ctx.now() }; me(ctx, v === "base" ? SND.buy : (SND.trophy ?? SND.buy), 0.9); return; }
   if (op === "megaBox") { // МЕГАОРУЖИЕ (creator 2026-12-01): a gun in КОБРА or СТАЛЬНОЙ ФРОНТ you don't own yet; the gun lands in the stash, the look on it
     const free = (mr.megaFree ?? 0) > 0, price = free ? 0 : R.megaBox?.price ?? 3000000, own = { ...(mr.gunSkins ?? {}) }; // АДМИН: подаренный ящик открывается бесплатно
-    const pool = []; for (const w of Object.keys(R.guns)) for (const v of ["cobra", "steel"]) if (!own[`${w}:${v}`]) pool.push([w, v]);
+    const pool = []; for (const w of Object.keys(R.guns).filter((w) => !R.guns[w].jugg)) for (const v of ["cobra", "steel"]) if (!own[`${w}:${v}`]) pool.push([w, v]);
     if (!pool.length || mr.cash < price) { me(ctx, SND.deny, 0.6); return; }
     const [w, v] = pool[Math.floor(ctx.random() * pool.length)];
     mr.cash -= price; if (free) mr.megaFree -= 1; own[`${w}:${v}`] = true; mr.gunSkins = own; mr.wearGun = { ...(mr.wearGun ?? {}), [w]: v };
@@ -302,7 +302,8 @@ function roll(ctx, kind, at) { // a container's contents, rolled once
   if (ctx.random() < (C.gear ?? 0)) { const g = ["armor", "helmet", "bag"][Math.floor(ctx.random() * 3)], lvl0 = 1 + Math.floor(Math.pow(ctx.random(), 1.8) * (kind === "weaponbox" || kind === "core" || kind === "airdrop" ? 6 : 4)), lvl1 = lvl0 > 3 && ctx.random() > TT.gearKeep ? 3 : lvl0, lvl = lvl1 === 6 && (kind === "airdrop" || kind === "core") && ctx.random() < 0.12 * TT.gearKeep ? 7 : lvl1; out.push({ g, lvl }); } // ур.7: only from an airdrop or a core, ~1 in 8 of the ур.6 rolls there (her pick)
   if (kind === "nusaboss") { out.push({ k: "k_plate" }); if (ctx.random() < 0.5) out.push({ k: "k_plate" }); } // НУСА: компоненты с босса
   if (C.best) { out.push({ k: "k_core" }, { k: "k_plate" }, { k: "k_plate" }, { k: "c_legend" }); for (const g of ["armor", "helmet", "bag"]) out.push({ g, lvl: ctx.random() < 0.5 ? 7 : 6 }); } // ДЖАГГЕРНАУТ: самое лучшее снаряжение
-  if (ctx.random() < (C.gun ?? 0)) { const ws = Object.keys(R.guns); out.push({ g: "gun", w: ws[Math.floor(Math.pow(ctx.random(), 1.4) * ws.length)], q: rollQ(ctx, L, C.best || kind === "nusaboss" || kind === "scorpion") }); }
+  if (C.minigun && ctx.random() < C.minigun * L) out.push({ g: "gun", w: "minigun", q: rollQ(ctx, L, true) }); // МИНИГАН (creator 2026-12-08): 5% off the Juggernaut, luck lifts it
+  if (ctx.random() < (C.gun ?? 0)) { const ws = Object.keys(R.guns).filter((w) => !R.guns[w].jugg); out.push({ g: "gun", w: ws[Math.floor(Math.pow(ctx.random(), 1.4) * ws.length)], q: rollQ(ctx, L, C.best || kind === "nusaboss" || kind === "scorpion") }); }
   return out;
 }
 // МЕДАЛИ ЧЕСТИ (creator 2026-12-08): бронзовая 4, серебряная 8, золотая 16; шанс на открытый ящик в honor.yml
