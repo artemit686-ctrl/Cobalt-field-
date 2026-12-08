@@ -24,8 +24,12 @@ def aim(chain, d_world):
 # engine coords → blender: (x, y, z) → (−x, z, y)
 def E2B(p): return Vector((-p[0], p[2], p[1]))
 def B2E(v): return (-v.x, v.z, v.y)
-for side, sx in (("Left", 1), ("Right", -1)):  # Blender +X is the body's left
-    aim([side + "UpLeg", side + "Leg"], Vector((sx * 0.025, -0.02, -1)))
+FD = {sd: (W @ P[f"mixamorig:{sd}Foot"].tail) - head(sd + "Foot") for sd in ("Left", "Right")}
+for side, sx in (("Left", 1), ("Right", -1)):  # Blender +X is the body's left; wide, braced against the gun's weight
+    aim([side + "UpLeg", side + "Leg"], Vector((sx * 0.3, -0.02, -1)))
+    aim([side + "Foot"], FD[side])
+dg = bpy.context.evaluated_depsgraph_get(); ev = body.evaluated_get(dg)
+rig.location.z -= min((ev.matrix_world @ v.co).z for v in ev.data.vertices); bpy.context.view_layer.update()
 shR, shL = head("RightArm"), head("LeftArm")
 hipY = B2E(head("Hips"))[1]
 tR = E2B((0.2, hipY + 0.02, -0.02)); aim(["RightArm", "RightForeArm", "RightHand"], tR - shR)
@@ -89,7 +93,7 @@ for g in list(body.vertex_groups):
     if not g.name.startswith("__"): body.vertex_groups.remove(g)
 for g in body.vertex_groups: g.name = g.name[2:]
 # clothes: inflate + folds
-OFF = {"pants": 0.026, "jacket": 0.034, "mask": 0.006, "glove": 0.008, "boot": 0.02}
+OFF = {"pants": 0.026, "jacket": 0.034, "mask": -0.014, "glove": 0.008, "boot": 0.02}
 AMP = {"pants": 0.011, "jacket": 0.007, "mask": 0.003, "glove": 0.002, "boot": 0.003}
 me = body.data
 for v in me.vertices:
@@ -143,6 +147,8 @@ eL = B2E(wL)
 GXY = (GX, inv(GY))
 ARMS = (g(B2E(shR)), g((eR[0], eR[1], eR[2])), g(B2E(shL)), g(eL))
 LEGX = kc
+LEGLINE = (abs(L["LeftUpLeg"][0]), L["LeftUpLeg"][1], (abs(L["LeftLeg"][0]) - abs(L["LeftUpLeg"][0])) / (L["LeftUpLeg"][1] - L["LeftLeg"][1]))
+print("GUNBODY", round(GX, 3), round(GY, 3), "LEGLINE", LEGLINE)
 PIVOTS = {"hips": g(L["Hips"]), "torso": g(L["Spine1"]), "head": g(L["Neck"]), "armL": g(L["LeftArm"]), "armR": g(L["RightArm"]), "legL": g(L["LeftUpLeg"]), "legR": g(L["RightUpLeg"])}
 print("LANDMARKS", {k: tuple(round(x, 3) for x in v) for k, v in L.items()}, "TOP", round(top, 3), "GUN", GXY, "ARMS", ARMS)
 MPFB_BODY = body

@@ -24,7 +24,10 @@ def fit(p, bone):
         elif z > 0.05: z += OFS["zb"]
         if abs(x) > 0.12: x += math.copysign(OFS["xs"], x)
     elif bone in ("legL", "legR") and OFS:
-        c = math.copysign(OFS["lx"], x); d = x - c
+        LL = globals().get("LEGLINE")
+        xc = LL[0] + (LL[1] - ymap(y)) * LL[2] if LL else OFS["lx"]  # the leg's centre at this height (the stance is wide)
+        x += math.copysign(xc - LEGX, x)
+        c = math.copysign(xc, x); d = x - c
         if abs(d) > 0.04: x += math.copysign(OFS["lw"], d)
         if z < -0.05: z -= OFS["lz"]
         elif z > 0.05: z += OFS["lz"]
@@ -40,6 +43,8 @@ def mat(name, rgb, rough=0.8, metal=0.0):
 mat("fab_black", (38, 39, 41), 0.92); mat("jacket", (44, 45, 48), 0.9); mat("pants", (98, 100, 104), 0.92); mat("tan", (178, 158, 112), 0.9)
 mat("tan_dark", (150, 130, 90), 0.9); mat("carrier", (52, 54, 46), 0.9); mat("helmet", (82, 84, 86), 0.7, 0.1); mat("mask", (96, 97, 99), 0.95)
 mat("lens", (12, 13, 16), 0.08, 0.6); mat("case", (30, 31, 33), 0.55, 0.05); mat("frame", (104, 114, 104), 0.5, 0.6); mat("gun", (28, 29, 31), 0.38, 0.85)
+mat("armor", (66, 68, 71), 0.42, 0.6); mat("visor", (255, 110, 30), 0.3)
+M["visor"].node_tree.nodes["Principled BSDF"].inputs["Emission Color"].default_value = (1.0, 0.32, 0.05, 1); M["visor"].node_tree.nodes["Principled BSDF"].inputs["Emission Strength"].default_value = 6.0
 mat("silver", (170, 172, 176), 0.25, 0.95); mat("boot", (26, 26, 27), 0.75); mat("red", (150, 30, 28), 0.8); mat("patch", (108, 110, 112), 0.85)
 parts = []
 def tex_clouds(scale, depth=2):
@@ -105,7 +110,14 @@ for bone, s in (("legL", -1), ("legR", 1)):
     box((x, 0.52, -0.09), (0.072, 0.078, 0.035), "tan", bone, bev=0.03, sub=2, fold=0.003)       # knee pad
     box((x, 0.52, -0.122), (0.04, 0.05, 0.006), "tan_dark", bone, bev=0.006, sub=1)               # its cap
     for y in (0.575, 0.465): box((x, y, -0.005), (0.094, 0.011, 0.1), "fab_black", bone, bev=0.008, sub=1)  # straps
-    box((x + s * 0.01, 0.775, -0.1), (0.07, 0.11, 0.022), "fab_black", bone, bev=0.018, sub=1)   # thigh plate
+    box((x + s * 0.01, 0.775, -0.1), (0.07, 0.11, 0.022), "armor", bone, bev=0.018, sub=1)   # thigh plate
+    box((x, 0.33, -0.105), (0.062, 0.12, 0.02), "armor", bone, bev=0.015, sub=1)                # shin greave
+    for z0 in (-0.02, 0.02): cyl((x + s * 0.098, 0.52, z0), (x + s * 0.125, 0.52, z0), 0.042 if z0 < 0 else 0.0, "silver", bone, 20, bev=0.004) if z0 < 0 else None
+    cyl((x + s * 0.124, 0.52, -0.02), (x + s * 0.13, 0.52, -0.02), 0.026, "fab_black", bone, 16)  # knee servo hub
+    cyl((x + s * 0.11, 0.9, 0.0), (x + s * 0.112, 0.56, -0.01), 0.018, "fab_black", bone, 12)    # thigh ram
+    cyl((x + s * 0.112, 0.66, -0.01), (x + s * 0.11, 0.5, -0.02), 0.009, "silver", bone, 10)
+    cyl((x + s * 0.11, 0.5, -0.02), (x + s * 0.1, 0.18, 0.0), 0.016, "fab_black", bone, 12)     # shin ram
+    cyl((x + s * 0.104, 0.3, -0.01), (x + s * 0.098, 0.1, 0.01), 0.008, "silver", bone, 10)
     for y in (0.7, 0.85): box((x + s * 0.01, y, -0.124), (0.06, 0.004, 0.004), "fab_black", bone, bev=0.003)
     if s < 0:
         for i in range(3): box((x - 0.108, 0.68, -0.05 + i * 0.05), (0.024, 0.07, 0.022), "tan", bone, bev=0.012, sub=1, fold=0.002)  # drop-leg triple
@@ -147,8 +159,6 @@ for xx in (-0.15, 0.15): box((xx, 1.31, -0.18), (0.012, 0.012, 0.006), "fab_blac
 for s in (-1, 1): box((s * 0.215, 1.19, -0.06), (0.032, 0.012, 0.052), "tan_dark", "torso", bev=0.006, sub=1)  # side pouch flaps
 for s in (-1, 1): box((s * 0.215, 1.14, -0.06), (0.03, 0.05, 0.05), "tan", "torso", bev=0.012, sub=1)
 box((0.1, 1.385, -0.18), (0.035, 0.05, 0.02), "patch", "torso", bev=0.008, sub=1); cyl((0.115, 1.42, -0.185), (0.12, 1.52, -0.175), 0.006, "fab_black", "torso", 8)
-box((0, 1.555, -0.005), (0.122, 0.058, 0.118), "mask", "torso", bev=0.05, fold=0.012, sub=2)    # neck gaiter
-box((0, 1.53, -0.06), (0.1, 0.036, 0.07), "mask", "torso", bev=0.03, fold=0.01, sub=2)
 
 # the pack: frame, shelf, hard case, ribs, latches, tan straps, the hose
 for s in (-1, 1):
@@ -169,37 +179,38 @@ obox((0.17, 1.9, 0.456), (-0.05, 1.6, 0.456), 0.014, 0.003, "tan", "torso")
 for y in (1.2, 1.74): box((0.15, y, 0.462), (0.016, 0.02, 0.004), "fab_black", "torso", bev=0.003)  # buckles
 tube([(0.16, 1.04, 0.28), (0.3, 0.98, 0.3), (0.34, 0.9, 0.18), (GX + 0.03, GY - 0.03, 0.12), (GX + 0.01, GY - 0.02, 0.08)], 0.022, "boot", "torso")
 
-# ── head ──
-if not MPFB: ball((0, 1.685, -0.012), (0.092, 0.106, 0.1), "mask", "head", fold=0.012, seg=28)
-box((0, 1.722, -0.008), (0.099, 0.022, 0.104), "fab_black", "head", bev=0.02, sub=1)
-box((0, 1.72, -0.098), (0.088, 0.032, 0.016), "fab_black", "head", bev=0.014, sub=1)       # goggle frame, one piece over the bridge
+# ── head: a closed robot helm (creator 2026-12-08: «джагернаут робот», the balaclava head was out) ──
+bpy.ops.mesh.primitive_uv_sphere_add(segments=32, ring_count=16, radius=1, location=B((0, 1.75, 0.005))); hm = bpy.context.object
+hm.scale = (0.128 * S, 0.135 * S, 0.13 * S); bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+bm = bmesh.new(); bm.from_mesh(hm.data); zc = B((0, 1.75, 0)).z
+bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.z < zc - 0.075 * S or (v.co.y < -0.035 * S and v.co.z < zc + 0.012 * S)], context="VERTS"); bm.to_mesh(hm.data); bm.free()
+sol = hm.modifiers.new("sol", "SOLIDIFY"); sol.thickness = 0.012 * S; finish(hm, "armor", "head", sub=1)      # the cranium shell
+box((0, 1.695, -0.095), (0.088, 0.075, 0.03), "armor", "head", bev=0.02, sub=1)                          # faceplate
+box((0, 1.742, -0.112), (0.094, 0.014, 0.022), "armor", "head", bev=0.008, sub=1)                        # brow ridge
+box((0, 1.712, -0.122), (0.08, 0.021, 0.006), "fab_black", "head", bev=0.006)                             # visor recess
+box((0, 1.712, -0.127), (0.07, 0.011, 0.004), "visor", "head", bev=0.004)                                 # the burning visor slit
+box((0, 1.65, -0.123), (0.042, 0.024, 0.006), "fab_black", "head", bev=0.005)                             # mouth grille
+for i in range(4): box((0, 1.636 + i * 0.009, -0.128), (0.036, 0.0025, 0.002), "silver", "head")
+box((0, 1.612, -0.09), (0.062, 0.03, 0.042), "armor", "head", bev=0.015, sub=1)                          # chin
 for s in (-1, 1):
-    cyl((s * 0.04, 1.72, -0.108), (s * 0.04, 1.72, -0.12), 0.032, "fab_black", "head", 24, bev=0.004)  # lens rims
-    cyl((s * 0.04, 1.72, -0.112), (s * 0.04, 1.72, -0.123), 0.027, "lens", "head", 24)
-    box((s * 0.096, 1.72, -0.07), (0.012, 0.02, 0.03), "fab_black", "head", bev=0.006)          # strap clips
-# helmet: a cut dome with a rim
-bpy.ops.mesh.primitive_uv_sphere_add(segments=32, ring_count=16, radius=1, location=B((0, 1.755, 0.0))); hm = bpy.context.object
-hm.scale = (0.13 * S, 0.138 * S, 0.128 * S); bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
-bm = bmesh.new(); bm.from_mesh(hm.data); zc = B((0, 1.755, 0)).z
-cut = [v for v in bm.verts if v.co.z < zc + (-0.005 * S if v.co.y > zc * 0 + 0 else 0) and not (v.co.y > 0 and v.co.z > zc - 0.03 * S)]
-bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.z < zc - 0.0 * S or (v.co.y < -0.06 * S and v.co.z < zc + 0.02 * S)], context="VERTS"); bm.to_mesh(hm.data); bm.free()
-sol = hm.modifiers.new("sol", "SOLIDIFY"); sol.thickness = 0.012 * S; finish(hm, "helmet", "head", sub=1)
-for s in (-1, 1):
-    box((s * 0.132, 1.78, 0.0), (0.012, 0.022, 0.07), "fab_black", "head", bev=0.006)
-    box((s * 0.128, 1.76, 0.03), (0.008, 0.03, 0.03), "helmet", "head", bev=0.008)
-box((0, 1.81, 0.125), (0.045, 0.028, 0.02), "helmet", "head", bev=0.01, sub=1)
-box((0, 1.82, -0.128), (0.03, 0.028, 0.016), "fab_black", "head", bev=0.008)
-obox((0, 1.82, -0.128), (0, 1.87, -0.11), 0.012, 0.01, "fab_black", "head", bev=0.004)
-box((0, 1.875, -0.105), (0.06, 0.016, 0.022), "fab_black", "head", bev=0.008)
-for xx in (-0.05, -0.018, 0.018, 0.05):
-    z = -0.1 + abs(xx) * 0.2
-    cyl((xx, 1.878, z), (xx, 1.925, z), 0.014, "fab_black", "head", 14, bev=0.003)
-    cyl((xx, 1.923, z), (xx, 1.928, z), 0.011, "lens", "head", 14)
+    box((s * 0.093, 1.67, -0.05), (0.022, 0.056, 0.062), "armor", "head", bev=0.012, sub=1)              # cheek plates
+    cyl((s * 0.112, 1.71, 0.0), (s * 0.136, 1.71, 0.0), 0.036, "silver", "head", 20, bev=0.004)          # ear servos
+    cyl((s * 0.135, 1.71, 0.0), (s * 0.141, 1.71, 0.0), 0.022, "fab_black", "head", 16)
+    cyl((s * 0.06, 1.53, 0.045), (s * 0.05, 1.645, 0.02), 0.009, "silver", "head", 10)                   # neck pistons
+    cyl((s * 0.06, 1.53, 0.045), (s * 0.056, 1.585, 0.034), 0.016, "fab_black", "head", 10)
+box((0, 1.895, 0.0), (0.014, 0.012, 0.105), "armor", "head", bev=0.008, sub=1)                           # crest
+box((0.132, 1.785, 0.03), (0.016, 0.026, 0.042), "fab_black", "head", bev=0.006)                         # side sensor pod
+cyl((0.148, 1.785, 0.0), (0.15, 1.785, 0.0), 0.012, "visor", "head", 12)
+cyl((0, 1.52, 0.0), (0, 1.585, 0.0), 0.128, "armor", "torso", 28, bev=0.01)                             # armoured collar ring
 
 # ── arms ──
 for bone, s, A, Hd in (("armR", 1, SH_R, HAND_R), ("armL", -1, SH_L, HAND_L)):
     if not MPFB: obox(A, Hd, 0.068, 0.068, "jacket", bone, bev=0.05, fold=0.01, sub=2, t0=0.06, t1=0.92)
-    SX = abs(A[0]) + 0.05; box((s * SX, 1.46, 0), (0.095, 0.1, 0.115), "fab_black", bone, bev=0.06, fold=0.006, sub=2)   # padded shoulder
+    SX = abs(A[0]) + 0.05; box((s * SX, 1.46, 0), (0.095, 0.1, 0.115), "armor", bone, bev=0.05, sub=2)   # armoured shoulder
+    box((s * (SX - 0.01), 1.55, 0), (0.085, 0.02, 0.105), "armor", bone, bev=0.012, sub=1)                    # upper lame
+    box((s * (SX + 0.02), 1.37, 0), (0.08, 0.02, 0.1), "armor", bone, bev=0.012, sub=1)                       # lower lame
+    av = [Hd[i] - A[i] for i in range(3)]; off = (s * 0.085, 0.0, 0.03); P = lambda t: tuple(A[i] + av[i] * t + off[i] for i in range(3))
+    cyl(P(0.12), P(0.55), 0.016, "fab_black", bone, 12); cyl(P(0.5), P(0.86), 0.008, "silver", bone, 10)       # arm ram
     cyl((s * (SX + 0.092), 1.45, -0.01), (s * (SX + 0.098), 1.45, -0.01), 0.048, "patch", bone, 20)
     box((s * (SX + 0.099), 1.45, -0.01), (0.002, 0.024, 0.01), "fab_black", bone); box((s * (SX + 0.099), 1.466, -0.01), (0.002, 0.007, 0.024), "fab_black", bone)
     AR = globals().get("ARMR", 0.07); obox(A, Hd, AR + 0.004, AR + 0.004, "fab_black", bone, bev=0.03, sub=1, t0=0.38, t1=0.56)                  # elbow pad
