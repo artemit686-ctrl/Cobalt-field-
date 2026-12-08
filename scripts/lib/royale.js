@@ -377,6 +377,24 @@ export function mrRaidInput(ctx, d, h) {
   }
   if (op === "close") { rd.open = null; s.raid = rd; return; }
   if (op === "bag") { s.mrBag = !s.mrBag; return; }
+  if (op === "takeAll") { // ВЗЯТЬ ВСЁ (creator 2026-12-08): everything that fits goes into the bag in the box's order, honor medals straight to points, the rest stays
+    const o = rd.open && ctx.getObject(rd.open); if (!o || !Array.isArray(o.state.items)) return;
+    const keep = []; let pts = 0, tk = null, took = 0, rare = null, full = false;
+    for (const t of o.state.items) {
+      if (t.k && HONOR.tokens?.[t.k]) { pts += HONOR.tokens[t.k].pts; tk = t.k; continue; }
+      if (bagW(rd.bag) + wOf(t) > rd.slots) { keep.push(t); full = true; continue; }
+      rd.bag.push(t); took++;
+      if ((t.k && R.items[t.k]?.trophy) || (t.g && t.g !== "gun" && t.g !== "gun2" && (t.lvl ?? 0) >= 6)) rare = t;
+    }
+    if (!took && !pts) { me(ctx, SND.deny, 0.6); s.mrFull = ctx.now(); return; }
+    if (pts) { const mr = { ...mrState(s) }; honOf(mr).pts += pts; s.mr = mr; s.honGain = { n: pts, k: tk, at: ctx.now() }; honSync(ctx, mr); }
+    if (rare) { const who = (ctx.place.players ?? []).find((p) => p.id === ctx.self.id)?.displayName ?? "боец"; ctx.place.state.mrFind = { who, k: rare.k ?? null, t: rare.k ? null : { g: rare.g, lvl: rare.lvl }, at: ctx.now() };
+      if (rare.k === "a_bigmono") ctx.world.state.mrLegend = { who, k: rare.k, at: ctx.now() };
+      ctx.emit("playSound", { clip: "cdn/moodboard-realistic-gritty/sfx-rare-loot-reveal-deep-metallic-hit-rising-crystal-chime-v2.mp3", volume: 0.8 }, { audience: { place: ctx.place.id } }); }
+    if (full) s.mrFull = ctx.now();
+    o.state.items = keep; if (o.state.kind === "drop" && !keep.length) { rd.open = null; ctx.destroy(o.id); }
+    s.raid = rd; me(ctx, SND.take, 0.8, 0.9); return;
+  }
   if (op === "take" || op === "wear") {
     const o = rd.open && ctx.getObject(rd.open); if (!o || !Array.isArray(o.state.items)) return;
     const items = [...o.state.items], t = items[d.i]; if (!t) return;
