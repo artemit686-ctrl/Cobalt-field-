@@ -18,6 +18,7 @@ def yslope(y):
 OFS = globals().get("OFS") or {}  # body-fit offsets: torso front/back/side, leg front/side, leg centre
 def fit(p, bone):
     x, y, z = p
+    if bone == "torso" and z > 0.19: y = 1.0 + (y - 1.0) * 0.8  # the case rides the back, its lid level with the helmet
     if bone in ("torso", "hips") and OFS:
         if z < -0.05: z -= OFS["zf"]
         elif z > 0.05: z += OFS["zb"]
@@ -54,7 +55,7 @@ def box(c, h, m, bone, bev=0.0, fold=0.0, sub=0, bseg=2):
     if max(h) < 0.035: sub = 0
     fold *= 1.8
     bpy.ops.mesh.primitive_cube_add(size=2, location=B(c, bone)); o = bpy.context.object
-    h = (h[0], h[1] * yslope(c[1]), h[2])
+    h = (h[0], h[1] * yslope(c[1]) * (0.8 if bone == "torso" and c[2] > 0.19 else 1), h[2])
     o.scale = (h[0] * S, h[2] * S, h[1] * S); bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
     return finish(o, m, bone, fold, min(bev, min(h) * 0.98), bseg, sub)
 def obox(p0, p1, hw, hd, m, bone, bev=0.0, fold=0.0, sub=0, t0=0.0, t1=1.0):  # a box along p0→p1

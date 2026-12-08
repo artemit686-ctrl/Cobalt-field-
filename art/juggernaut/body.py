@@ -25,7 +25,7 @@ def aim(chain, d_world):
 def E2B(p): return Vector((-p[0], p[2], p[1]))
 def B2E(v): return (-v.x, v.z, v.y)
 for side, sx in (("Left", 1), ("Right", -1)):  # Blender +X is the body's left
-    aim([side + "UpLeg", side + "Leg"], Vector((sx * 0.06, -0.03, -1)))
+    aim([side + "UpLeg", side + "Leg"], Vector((sx * 0.025, -0.02, -1)))
 shR, shL = head("RightArm"), head("LeftArm")
 hipY = B2E(head("Hips"))[1]
 tR = E2B((0.2, hipY + 0.02, -0.02)); aim(["RightArm", "RightForeArm", "RightHand"], tR - shR)
@@ -88,7 +88,7 @@ for g in list(body.vertex_groups):
     if not g.name.startswith("__"): body.vertex_groups.remove(g)
 for g in body.vertex_groups: g.name = g.name[2:]
 # clothes: inflate + folds
-OFF = {"pants": 0.026, "jacket": 0.034, "mask": 0.005, "glove": 0.008, "boot": 0.0}
+OFF = {"pants": 0.026, "jacket": 0.034, "mask": 0.006, "glove": 0.008, "boot": -0.012}
 AMP = {"pants": 0.011, "jacket": 0.007, "mask": 0.003, "glove": 0.002, "boot": 0.0}
 me = body.data
 for v in me.vertices:
@@ -97,6 +97,12 @@ for v in me.vertices:
     small = noise.noise(Vector((c.x * 22, c.y * 22, c.z * 11)))
     off = OFF[r] + AMP[r] * (0.7 * big + 0.45 * small)
     v.co = c + v.normal * off
+# the balaclava smooths the face under it: features soften into knit over a skull
+import bmesh
+bm = bmesh.new(); bm.from_mesh(me); bm.verts.ensure_lookup_table()
+mv = [bm.verts[i] for i, r in enumerate(region) if r == "mask"]
+for _ in range(8): bmesh.ops.smooth_vert(bm, verts=mv, factor=0.6, use_axis_x=True, use_axis_y=True, use_axis_z=True)
+bm.to_mesh(me); bm.free()
 # materials by region (faces take their first vertex's region majority)
 import collections
 REG_MAT = {"pants": "pants", "jacket": "jacket", "mask": "mask", "glove": "boot", "boot": "boot"}
