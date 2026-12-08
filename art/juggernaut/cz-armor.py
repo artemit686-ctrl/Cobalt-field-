@@ -72,7 +72,16 @@ g = helm.vertex_groups.new(name="Head"); g.add(list(range(len(helm.data.vertices
 for o in (suit, helm):
     o.parent = rig; a = o.modifiers.new("skin", "ARMATURE"); a.object = rig
     bpy.ops.object.select_all(action="DESELECT"); o.select_set(True); bpy.context.view_layer.objects.active = o; bpy.ops.object.shade_smooth()
-for o in body: print("W", o.name)
+# his own clothes and skin stay under the suit only where the suit leaves him bare: covered faces go (they poked through at the knees and sleeves)
+from mathutils.bvhtree import BVHTree
+dg = bpy.context.evaluated_depsgraph_get(); bv = BVHTree.FromObject(suit, dg)
+import bmesh
+for o in body:
+    bm = bmesh.new(); bm.from_mesh(o.data); kill = []
+    for f in bm.faces:
+        c = o.matrix_world @ f.calc_center_median(); hit = bv.find_nearest(c)
+        if hit[0] is not None and hit[3] < 0.06: kill.append(f)
+    bmesh.ops.delete(bm, geom=kill, context="FACES"); bm.to_mesh(o.data); bm.free(); print("HID", o.name, len(kill), len(o.data.polygons))
 print("SUITW", len(suit.vertex_groups), "unweighted", sum(1 for v in suit.data.vertices if not v.groups))
 if not POSE:
     bpy.ops.object.select_all(action="DESELECT")
