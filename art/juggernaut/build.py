@@ -92,11 +92,16 @@ for bone, s in (("legL", -1), ("legR", 1)):
         box((x, 0.72, 0), (0.1, 0.21, 0.105), "pants", bone, bev=0.06, fold=0.012, sub=2)            # thigh, baggy, wrinkled
         box((x, 0.36, 0.005), (0.083, 0.2, 0.088), "pants", bone, bev=0.05, fold=0.012, sub=2)       # shin
     box((x + s * 0.098, 0.68, -0.005), (0.018, 0.07, 0.06), "pants", bone, bev=0.012, fold=0.004, sub=1)  # cargo pocket
-    box((x, 0.165, 0.0), (0.078, 0.085, 0.085), "boot", bone, bev=0.03, sub=1)                   # boot shaft
-    box((x, 0.07, -0.045), (0.076, 0.055, 0.145), "boot", bone, bev=0.04, sub=1)                 # foot
-    box((x, 0.016, -0.045), (0.082, 0.018, 0.155), "boot", bone, bev=0.012, bseg=2)              # sole
-    box((x, 0.1, -0.175), (0.06, 0.04, 0.02), "boot", bone, bev=0.018, sub=1)                    # toe cap
-    for i in range(4): box((x, 0.115 + i * 0.03, -0.085 + i * 0.004), (0.036, 0.004, 0.006), "fab_black", bone, bev=0.003)  # laces
+    if not MPFB:
+        box((x, 0.165, 0.0), (0.078, 0.085, 0.085), "boot", bone, bev=0.03, sub=1)                   # boot shaft
+        box((x, 0.07, -0.045), (0.076, 0.055, 0.145), "boot", bone, bev=0.04, sub=1)                 # foot
+        box((x, 0.016, -0.045), (0.082, 0.018, 0.155), "boot", bone, bev=0.012, bseg=2)              # sole
+        box((x, 0.1, -0.175), (0.06, 0.04, 0.02), "boot", bone, bev=0.018, sub=1)                    # toe cap
+        for i in range(4): box((x, 0.115 + i * 0.03, -0.085 + i * 0.004), (0.036, 0.004, 0.006), "fab_black", bone, bev=0.003)  # laces
+    else:
+        box((x + math.copysign(0.012, x), 0.012, -0.06), (0.07, 0.014, 0.135), "boot", bone, bev=0.01, bseg=2)   # lugged sole under the foot-shaped boot
+        for i in range(5): box((x + math.copysign(0.012, x), 0.13 + i * 0.022, -0.1 + i * 0.006), (0.03, 0.003, 0.004), "fab_black", bone, bev=0.002)  # laces
+        box((x, 0.235, 0.0), (0.09, 0.012, 0.095), "boot", bone, bev=0.008, sub=1)  # the shaft's padded collar
     box((x, 0.52, -0.09), (0.072, 0.078, 0.035), "tan", bone, bev=0.03, sub=2, fold=0.003)       # knee pad
     box((x, 0.52, -0.122), (0.04, 0.05, 0.006), "tan_dark", bone, bev=0.006, sub=1)               # its cap
     for y in (0.575, 0.465): box((x, y, -0.005), (0.094, 0.011, 0.1), "fab_black", bone, bev=0.008, sub=1)  # straps
@@ -118,6 +123,8 @@ for px, pz, w, d in ((-0.15, -0.128, 0.05, 0.03), (0.235, -0.04, 0.03, 0.06), (-
     box((px, 0.92, pz), (w, 0.065, d), "tan", "hips", bev=0.015, sub=1, fold=0.003)
     sx = 1.06 if abs(px) < 0.2 else 1.0
     box((px, 0.97, pz + (0.004 if pz > 0 else -0.004)), (w * 1.04, 0.022, d * 1.06), "tan_dark", "hips", bev=0.008, sub=1)
+    ox = 0 if abs(px) < 0.2 else math.copysign(w + 0.002, px); oz = math.copysign(d + 0.003, pz) if abs(px) < 0.2 else 0
+    box((px + ox, 0.948, pz + oz), (0.009 if abs(px) < 0.2 else 0.003, 0.014, 0.003 if abs(px) < 0.2 else 0.009), "fab_black", "hips", bev=0.002)  # buckle tab
 box((0.19, 0.84, -0.09), (0.05, 0.07, 0.036), "tan", "hips", bev=0.018, sub=1, fold=0.003); box((0.13, 0.85, -0.125), (0.03, 0.06, 0.026), "tan", "hips", bev=0.012, sub=1)
 
 # ── torso ──
@@ -134,6 +141,10 @@ for xx in (-0.105, -0.035, 0.035, 0.105):
     box((xx, 1.25, -0.2), (0.031, 0.017, 0.007), "tan_dark", "torso", bev=0.005, sub=1)
     box((xx, 1.226, -0.206), (0.008, 0.012, 0.003), "fab_black", "torso", bev=0.002)
 box((-0.09, 1.37, -0.176), (0.06, 0.038, 0.02), "tan", "torso", bev=0.01, sub=1)
+box((-0.09, 1.375, -0.197), (0.045, 0.022, 0.003), "patch", "torso", bev=0.003)            # velcro ID patch
+box((0, 1.43, -0.176), (0.07, 0.012, 0.004), "tan_dark", "torso", bev=0.002)               # name tape
+for xx in (-0.15, 0.15): box((xx, 1.31, -0.18), (0.012, 0.012, 0.006), "fab_black", "torso", bev=0.003)  # carrier side buckles
+for s in (-1, 1): box((s * 0.215, 1.19, -0.06), (0.032, 0.012, 0.052), "tan_dark", "torso", bev=0.006, sub=1)  # side pouch flaps
 for s in (-1, 1): box((s * 0.215, 1.14, -0.06), (0.03, 0.05, 0.05), "tan", "torso", bev=0.012, sub=1)
 box((0.1, 1.385, -0.18), (0.035, 0.05, 0.02), "patch", "torso", bev=0.008, sub=1); cyl((0.115, 1.42, -0.185), (0.12, 1.52, -0.175), 0.006, "fab_black", "torso", 8)
 box((0, 1.555, -0.005), (0.122, 0.058, 0.118), "mask", "torso", bev=0.05, fold=0.012, sub=2)    # neck gaiter
@@ -161,9 +172,11 @@ tube([(0.16, 1.04, 0.28), (0.3, 0.98, 0.3), (0.34, 0.9, 0.18), (GX + 0.03, GY - 
 # ── head ──
 if not MPFB: ball((0, 1.685, -0.012), (0.092, 0.106, 0.1), "mask", "head", fold=0.012, seg=28)
 box((0, 1.722, -0.008), (0.099, 0.022, 0.104), "fab_black", "head", bev=0.02, sub=1)
+box((0, 1.72, -0.098), (0.088, 0.032, 0.016), "fab_black", "head", bev=0.014, sub=1)       # goggle frame, one piece over the bridge
 for s in (-1, 1):
-    box((s * 0.04, 1.72, -0.1), (0.036, 0.028, 0.014), "fab_black", "head", bev=0.012, sub=1)
-    box((s * 0.04, 1.72, -0.11), (0.03, 0.022, 0.006), "lens", "head", bev=0.008, sub=1)
+    cyl((s * 0.04, 1.72, -0.108), (s * 0.04, 1.72, -0.12), 0.032, "fab_black", "head", 24, bev=0.004)  # lens rims
+    cyl((s * 0.04, 1.72, -0.112), (s * 0.04, 1.72, -0.123), 0.027, "lens", "head", 24)
+    box((s * 0.096, 1.72, -0.07), (0.012, 0.02, 0.03), "fab_black", "head", bev=0.006)          # strap clips
 # helmet: a cut dome with a rim
 bpy.ops.mesh.primitive_uv_sphere_add(segments=32, ring_count=16, radius=1, location=B((0, 1.755, 0.0))); hm = bpy.context.object
 hm.scale = (0.13 * S, 0.138 * S, 0.128 * S); bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)

@@ -83,13 +83,14 @@ for v in body.data.vertices:
     if not acc: bosses["torso"].add([v.index], 1.0, "REPLACE")
     reg = region_of(best) if best else "jacket"
     if reg == "pants" and v.co.z > (hipY + 0.06): reg = "jacket"  # the jacket hangs over the belt line
+    if reg == "pants" and v.co.z < 0.24: reg = "boot"  # boot shafts laced over the trouser hems
     region.append(reg)
 for g in list(body.vertex_groups):
     if not g.name.startswith("__"): body.vertex_groups.remove(g)
 for g in body.vertex_groups: g.name = g.name[2:]
 # clothes: inflate + folds
-OFF = {"pants": 0.026, "jacket": 0.034, "mask": 0.006, "glove": 0.008, "boot": -0.012}
-AMP = {"pants": 0.011, "jacket": 0.007, "mask": 0.003, "glove": 0.002, "boot": 0.0}
+OFF = {"pants": 0.026, "jacket": 0.034, "mask": 0.006, "glove": 0.008, "boot": 0.02}
+AMP = {"pants": 0.011, "jacket": 0.007, "mask": 0.003, "glove": 0.002, "boot": 0.003}
 me = body.data
 for v in me.vertices:
     r = region[v.index]; c = v.co
