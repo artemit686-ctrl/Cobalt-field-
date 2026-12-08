@@ -1284,7 +1284,7 @@ function adminInput0(ctx, d, input) {
   if (d.open != null) { s.adminOpen = !!d.open; if (s.adminOpen) { loadBans(ctx); loadLog(ctx); loadNotes(ctx); if (owner) loadAdmins(ctx); } return; }
   if (d.pose !== undefined) { if (!owner) return; const P = d.pose; // РЕЖИМ ПОЗЫ
     if (P === "on" || P === "off") { const on = P === "on"; if (on === !!s.poseMode) return; s.poseMode = on; const me = ctx.self, here = String(ctx.place.id);
-      if (on) { s.adminOpen = false; s.poseBone ??= "RightArm"; s.poseAxis ??= "pitch"; s.poseStep ??= 5; s.poseCam = "front"; // БЕЛАЯ СТУДИЯ (creator 2026-12-05 «камера появлялась в белой студии, и передо мной будет выбранная мной модель»): range-solo's pose-studio box
+      if (on) { s.pose = poseFor(s.poseSets, s.weapon, s.poseClip); s.poseW = s.weapon ?? null; s.adminOpen = false; s.poseBone ??= "RightArm"; s.poseAxis ??= "pitch"; s.poseStep ??= 5; s.poseCam = "front"; // БЕЛАЯ СТУДИЯ (creator 2026-12-05 «камера появлялась в белой студии, и передо мной будет выбранная мной модель»): range-solo's pose-studio box
         s.poseYaw = Math.round(me.rotation?.yaw ?? 0); poseLook(me, s.poseYaw + 180, -8);
         if (here === "range-solo") { const f = me.worldFeetPosition ?? me.feetPosition; s.poseBack = { x: f.x, y: f.y, z: f.z }; me.velocity = { x: 0, y: 0, z: 0 }; me.feetPosition = { x: 400, y: 1.35, z: 400 }; } }
       else { s.poseCam = null; if (s.poseBack && here === "range-solo") { me.velocity = { x: 0, y: 0, z: 0 }; me.feetPosition = s.poseBack; } s.poseBack = null; }
@@ -1293,7 +1293,7 @@ function adminInput0(ctx, d, input) {
     if (P.bone) { s.poseBone = String(P.bone); return; } if (P.axis) { s.poseAxis = String(P.axis); return; } if (P.step) { s.poseStep = Number(P.step) || 5; return; }
     if (P.cam !== undefined) { s.poseCam = P.cam || null; const b = s.poseYaw ?? 0, V = { "": [b, -8], front: [b + 180, -8], right: [b + 90, -8], left: [b - 90, -8], top: [b + 180, -55] }[P.cam || ""] ?? [b + 180, -8]; poseLook(ctx.self, V[0], V[1]); return; }
     if (P.list !== undefined) { s.poseList = !!P.list; return; }
-    if (P.clip !== undefined) { const sets = { ...(s.poseSets ?? {}) }; sets[s.poseClip || "_"] = s.pose ?? {}; const c = P.clip || null; s.poseClip = c; s.pose = sets[c || "_"] ?? {}; s.poseSets = sets; s.poseList = false; return; } // each clip keeps its own tweak
+    if (P.clip !== undefined) { const sets = { ...(s.poseSets ?? {}) }; sets[poseKey(s.weapon, s.poseClip)] = s.pose ?? {}; const c = P.clip || null; s.poseClip = c; s.pose = poseFor(sets, s.weapon, c); s.poseSets = sets; s.poseList = false; return; } // each gun and clip keeps its own tweak
     if (P.nudge) { const b = s.poseBone ?? "RightArm", a = s.poseAxis ?? "pitch", cur = { ...(s.pose ?? {}) }, row = { ...(cur[b] ?? {}) }; row[a] = Math.max(-180, Math.min(180, Math.round(((row[a] ?? 0) + Number(P.nudge)) * 10) / 10)); cur[b] = row; s.pose = cur; return; }
     if (P.reset === "bone") { const cur = { ...(s.pose ?? {}) }; delete cur[s.poseBone]; s.pose = cur; return; }
     if (P.reset === "all") { s.pose = {}; return; }
@@ -2091,8 +2091,18 @@ function poseQmul(a, b) { return { x: a.w * b.x + a.x * b.w + a.y * b.z - a.z * 
 function poseQrot(q, v) { const r = poseQmul(poseQmul(q, { x: v.x, y: v.y, z: v.z, w: 0 }), { x: -q.x, y: -q.y, z: -q.z, w: q.w }); return { x: r.x, y: r.y, z: r.z }; }
 function poseEuler(p, y, r) { const h = Math.PI / 360, X = { x: Math.sin(p * h), y: 0, z: 0, w: Math.cos(p * h) }, Y = { x: 0, y: Math.sin(y * h), z: 0, w: Math.cos(y * h) }, Z = { x: 0, y: 0, z: Math.sin(r * h), w: Math.cos(r * h) }; return poseQmul(poseQmul(Y, X), Z); }
 function poseLook(me, yaw, pitch) { try { const c = me.camera; if (c?.rotation) c.rotation = { ...c.rotation, yaw, pitch }; } catch (e) {} }
+// creator 2026-12-08 «положения рук и оружия минигана должно было применяться только на миниган, не другие оружия»: the pose editor kept one
+// tweak per clip, so the minigun's arms and gun came up on every rifle opened on the same idle. Now a tweak belongs to its gun and clip, and a
+// gun with nothing of its own opens on its sent pose (data/baked-poses.js) or clean.
+function poseKey(w, clip) { return (w || "_") + "|" + (clip || "_"); }
+function poseFor(sets, w, clip) {
+  const own = sets?.[poseKey(w, clip)]; if (own) return own;
+  const st = Object.keys(SP).find((k) => SP[k] === clip) ?? (clip ? null : "idle"), b = st && BAKED_POSES[w]?.[st];
+  return b ? JSON.parse(JSON.stringify(b)) : {};
+}
 function poseOverlay(ctx) {
-  const s = ctx.self.state, m = ctx.self.session, F = (ctx.self.session.fps ??= {}); // F: the stance's own notes (session.fps); creator 2026-12-07 «после выхода анимации остаются поломаными»: the resets used to land on session, the stance never saw them
+  const s = ctx.self.state, m = ctx.self.session, F = (ctx.self.session.fps ??= {});
+  if (s.poseMode && (s.poseW ?? null) !== (s.weapon ?? null)) { const sets = { ...(s.poseSets ?? {}) }; sets[poseKey(s.poseW, s.poseClip)] = s.pose ?? {}; s.poseSets = sets; s.poseW = s.weapon ?? null; s.pose = poseFor(sets, s.weapon, s.poseClip); m.poseGunKey = null; } // a gun swapped inside the editor takes its own tweak // F: the stance's own notes (session.fps); creator 2026-12-07 «после выхода анимации остаются поломаными»: the resets used to land on session, the stance never saw them
   if (!s.poseMode && s.pose && !m.poseWiped) { m.poseOn = true; m.poseWiped = true; } // a body that left the mode before this fix still wore its tweaks: wiped once
   if (s.poseMode) m.poseWiped = false;
   if (!s.poseMode) { if (m.poseOn) { m.poseOn = false; /* creator 2026-12-05 «всё ище в присяде даже стоя»: the mode's bone tweaks were left on the body after it closed */ { const B = { ...(ctx.self.bones ?? {}) }; for (const k of new Set([...Object.keys(s.pose ?? {}), ...Object.keys(m.poseTouched ?? {}), ...Object.values(s.poseSets ?? {}).flatMap((o) => Object.keys(o ?? {}))])) { if (k === "Gun" || !B[k]) continue; const { pitch, yaw, roll, x, y, z, ...rest } = B[k]; B[k] = rest; } ctx.self.bones = B; F.lhKey = null; F.bakedBones = null; F.bakedGun = null; F.bk = null; } if (m.poseClipOn) { m.poseClipOn = false; ctx.self.anim.pose = null; } { const A = ctx.self.anim; for (const [k, w] of Object.entries(m.poseMuted ?? {})) if (A[k]) A[k] = { ...A[k], weight: w }; m.poseMuted = null; m.poseTouched = null; } /* creator 2026-12-07 «после выхода анимации остаются поломанными»: the channels the mode muted get their weight back */ m.poseKey = null; m.poseGunKey = null; F.gripKey = null; F.holdPosed = null; F.spBase = null; F.lhKey = null; F.lookShown = null; F.spProne = null; F.spTransUntil = null; F.holsterArms = null; F.tpWeapon = null; } return; } // a fresh stance: bones, clips, grip and gun model rebuilt as on arrival
