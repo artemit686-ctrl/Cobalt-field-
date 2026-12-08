@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "basedOnSpecVersion": 2827,
-  "updatedAt": "2026-12-08T12:55:02.251Z",
-  "summary": "Cobalt Field is a multiplayer team shooter built around the shared Cobalt metro, combat maps and solo bot counterparts, mini-event arenas, a firing range, and party-instance CONFLICT ZONE raids. scripts/fps.js coordinates player combat, travel and presentation; referee.js/bots.js run matches, while scripts/lib/royale.js owns raid inventory, extraction and Honor integration. Realistic CZ fighter wearables attach to the Human.rig; levels 4–6 have base/Cobra/Steel Front model variants, and level 7 uses its own heavy suit set.",
+  "basedOnSpecVersion": 2844,
+  "updatedAt": "2026-12-08T13:06:32.379Z",
+  "summary": "Cobalt Field is a multiplayer team shooter built around the shared Cobalt metro, combat maps and solo bot counterparts, mini-event arenas, a firing range, and party-instance CONFLICT ZONE raids. scripts/fps.js coordinates player combat, travel and presentation; referee.js/bots.js run matches, while scripts/lib/royale.js owns raid inventory, extraction and Honor integration. Realistic CZ fighter wearables are attached to the Human.rig: level 6 has base/Cobra/Steel Front fitted EOD gear, and level 7 is an olive-suited exoskeleton with restrained armor plates.",
   "scriptPaths": [],
   "places": [
     "places/lobby/ (Кобальтовая) - shared, weapon-free metro; platforms, trains, boards, benches and booths span cells/*.",
@@ -16,7 +16,7 @@
   ],
   "roots": [
     "world.config.yaml - lobby default entry, player/camera templates, UI theme, actions/axes, touch controls and configured buyables.",
-    "templates/player.js#player - player script entry runs locomotion, input, fps combat and footsteps; defines realistic spetsnaz body and attached CZ raid wearable children a4h–a7b.",
+    "templates/player.js#player - player script entry runs locomotion, input, fps combat and footsteps; defines realistic fighter and attached CZ wearable children a4h–a7b plus bag.",
     "templates/camera.js#camera - scripts/camera.js entry; frames gameplay and orbits the stationary fighter in pose mode.",
     "places/<map>/config.yaml + cells/* + sim.js - terrain, materials, spawn and placed scenes; place sims connect match/raid logic, generated range targets and Nusa systems.",
     "scripts/fps.js - player event/update entry for combat, weapons, travel, progression, interactions, admin actions, Honor awards, pose mode and raid weapon-quality damage; applies animation and armor visuals.",
@@ -30,7 +30,7 @@
     "scripts/lib/data/honor.yml + scripts/lib/honor.js - Honor season/week epoch, rank ladder and rewards, missions, medal-token chances, rank/progress calculations and award helpers; royale.js and royale-ui.js consume it.",
     "scripts/lib/data/baked-poses.js - BAKED_POSES contains creator weapon/stance bone and gun offsets; fps.js eases overlays across stance changes.",
     "scripts/lib/data/pose-clips.js - POSE_CLIPS is the combat-only creator pose editor catalog; scripts/fps.js and scripts/ui.js consume it.",
-    "scripts/lib/data/skins.js + scripts/lib/data/icons3d.js - GEAR_SKINS maps base/Cobra/Steel Front models for a4/a5/a6 gear pieces and bag; ICON3D holds rendered raid gear/item and gun URLs; fps.js and royale-ui.js present them.",
+    "scripts/lib/data/skins.js + scripts/lib/data/icons3d.js - GEAR_SKINS maps base/Cobra/Steel Front models for a4/a5/a6 gear and bag; ICON3D holds rendered raid gear/item and gun URLs; fps.js and royale-ui.js present them.",
     "scripts/lib/weekend.js - weekend/countdown and luck helpers reused by royale.js, royale-ui.js and ui.js.",
     "scripts/lib/match.js + scripts/db.js - shared match/spawn-seat and persistence helpers; db.js defines hon_pts rows used by royale.js; scripts/lib/i18n.js and scripts/lib/data/preload-places.yml support shared localization and place asset warming."
   ],
@@ -65,7 +65,7 @@
     "Raid kit.skin → fps.js update and scripts/lib/armor.js: worn level selects armor/helmet/bag model and stats; templates/player.js supplies attached CZ wearable children; scripts/player.js applies level-7 movement limits in zone places.",
     "scripts/lib/data/royale.yml gunQ/gunQOdds → royale.js rolls loot quality and serializes quality on stash, kit and bag entries; royale-ui.js labels/colors/prices it; fps.js reads raid kit.gq to scale body/head shot damage.",
     "places/range-solo/sim.js tick → pickBoard(ctx) spawns tagged range-pick tiles with state.w and icon textures; a shot hit in fps.js onInput grants that gun to rangeOwned, initializes ammo and swaps/equips it; tick restores missing dummy targets.",
-    "places/cz-nusa-solo/sim.js tick → scripts/referee.js, fauna, bosses and dungeon; dungeon.js handles cavern radiation and spawns the tier-gated 120k-HP Juggernaut with a ~2.7 m Blender GLB from art/juggernaut/body.py + build.py; scripts/nusa/juggernaut.js owns its attacks and wreck.",
+    "places/cz-nusa-solo/sim.js tick → scripts/referee.js, fauna, bosses and dungeon; dungeon.js handles cavern radiation and spawns the tier-gated Juggernaut; Nusa terrain and structures use terrain-nusa.js and place data.",
     "royale-ui.js loot-window ВЗЯТЬ ВСЁ action → fps.js raid input → royale.js takeAll: puts fitting loot into bag in box order, converts Honor tokens to points and leaves overflow in the box."
   ],
   "behaviorFamilies": [
@@ -76,7 +76,7 @@
     "scripts/fps.js + scripts/bots.js + scripts/lib/data/player.yml - straightened Basic Shooter Pack/SP2/Pack3 clips supply player and bot fighter stances; rifle rest remains a royale-hub stance.",
     "scripts/fps.js + scripts/lib/hold.js + scripts/lib/data/baked-poses.js - calibrated long-gun RightHand grips; BAKED_POSES overlays weapon/stance bone and gun offsets, smoothed across stance transitions.",
     "scripts/fps.js + scripts/lib/data/pose-clips.js + scripts/ui.js - creator pose mode offers combat-only clips, suppresses normal player HUD/input, layers per-clip bone/gun tweaks and translations, and restores animation weights on exit.",
-    "Realistic CZ armor family: art/cz-armor/lvl4.py–lvl7.py builds fitted Human.rig pieces; levels 4–6 generate base/Cobra/Steel variants and level 7 builds the separate super-heavy exoskeleton set."
+    "Realistic CZ armor family: art/cz-armor/lvl4.py–lvl7.py builds fitted Human.rig pieces; levels 4–6 generate base/Cobra/Steel variants and level 7 builds the separate heavy exoskeleton set."
   ],
   "probableOrphans": [
     "scripts/twin-demo.js - no template, place config, sim or placed entity reference found; demo callbacks are not connected in the tree.",
@@ -84,12 +84,12 @@
     "scripts/preview-idle.js - lobby showcase actor and lights were removed from places/lobby/cells/x0z0.scene; no active placed caller remains."
   ],
   "migrationNotes": [
-    "scripts/lib/body.js is the active body selector: SPETSNAZ, HEAVY and CZ are realistic legacy GLBs; *_BLOCK constants preserve the Roblox-style meshes. fps.js applies playerBody while bots.js uses bodyFor; do not assume all body paths share a rig.",
-    "Raid wearable children a4h/a4v/a4b through a7h/a7v/a7b live in templates/player.js and attach with skin:true to the realistic CZ fighter; art/cz-armor/lvl4.py–lvl7.py are their current realistic Human.rig builders, distinct from art/roblox-cz/build.py blocky assets.",
-    "GEAR_SKINS in scripts/lib/data/skins.js maps base/Cobra/Steel Front models for a4, a5 and a6 pieces plus bag; keep its a4h/a4v/a4b URLs aligned with the matching child model URLs in templates/player.js. Current a4 models were replaced by the lvl4.py exports.",
-    "art/cz-armor/lvl6.py exports fitted skinned a6h, a6-Spine2 and bag pieces plus Cobra overlays; its bag transform deliberately maps local x to -x world. Base/Cobra geometry is triangle-budgeted together, so preserve paired export sizing and the orientation.",
-    "art/cz-armor/lvl4.py limits generated piece geometry to about 24k triangles while preserving UV/material/seam boundaries; level-6 pair budgeting also accounts for the Cobra overlay when decimating.",
-    "Level-7 mobility is place-scoped: scripts/player.js checks mrArmor.lvl === 7 and a mintedFrom/place id matching royale-solo or cz-*; player.yml heavy7Speed=0.45 and heavy7Jump=0.5 scale normal walk/jump values. Straight-limb clip URLs are shared across fps.js, bots.js, locomotion, console-bot, emotes.yml, player.yml and preload-places.yml; baked-poses.js uses degrees and centimeter translations (x right, y up, z forward; fps.js divides by 100 and negates z)."
+    "scripts/lib/body.js is the active body selector: SPETSNAZ, HEAVY and CZ are realistic legacy GLBs; *_BLOCK constants preserve the Roblox-style meshes. fps.js applies playerBody while bots.js uses bodyFor; do not assume all body paths share one selector.",
+    "Raid wearable children a4h/a4v/a4b through a7h/a7v/a7b live in templates/player.js and attach with skin:true to the realistic CZ fighter; art/cz-armor/lvl4.py–lvl7.py are the current realistic Human.rig builders, distinct from art/roblox-cz assets.",
+    "GEAR_SKINS in scripts/lib/data/skins.js maps base/Cobra/Steel Front models for a4, a5 and a6 pieces plus bag; keep its a6h/a6-Spine2/bag URLs aligned with templates/player.js child model URLs. The current level-6 set was replaced with fitted EOD models.",
+    "art/cz-armor/lvl6.py exports fitted skinned a6h, a6-Spine2 and bag pieces plus Cobra/Steel variants; its bag transform deliberately maps local x to -x world. Base/Cobra geometry is triangle-budgeted together, so preserve paired export sizing and skin attachment.",
+    "art/cz-armor/lvl7.py now builds an olive undersuit/plate-carrier exoskeleton, not a full suit of knight-like limb plates; a7b pack geometry is scaled to 72% around its seat, and selected limb plates were removed. Keep a7h/a7v/a7b URLs in templates/player.js aligned with exports.",
+    "Level-7 mobility is place-scoped: scripts/player.js checks mrArmor.lvl === 7 and a mintedFrom/place id matching royale-solo or cz-*; player.yml heavy7Speed=0.45 and heavy7Jump=0.5 scale normal walk/jump values."
   ],
-  "basedOnManifest": "40599b9a142dfa170e36170bc2946b64b6c85a6efd6018bcaabd79bec060d171"
+  "basedOnManifest": "b400170a46ba8458862090a894124b14777677ced3e2c4238f4ef51036838761"
 }
