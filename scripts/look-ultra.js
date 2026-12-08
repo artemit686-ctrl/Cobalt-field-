@@ -104,6 +104,7 @@ export function look(ctx) {
   const q = ctx.device?.quality ?? ctx.quality;
   if (q !== "high" && q !== "ultra") return ctx.scene;
   let c = ctx.scene.mul(occlusion(ctx));
+  c = mix(c, vec3(0, 1, 0), ctx.param("ssrDebug", 0).mul(0.25)); // DBG
   if (q === "ultra") c = reflections(ctx, c);
   if (q === "ultra") c = air(ctx, c);
   c = grade(c, {
