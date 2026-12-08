@@ -97,13 +97,12 @@ function reflections(ctx, c) {
   const wet = smoothstep(0.75, 0.97, N.y).mul(ctx.param("wetFloor", 0.3));
   const near = float(1).sub(smoothstep(60, 110, P.sub(cameraPosition).length()));
   const k = fres.add(wet).mul(ctx.param("reflect", 0.75)).mul(near).mul(soft.w).clamp(0, 0.85);
-  return mix(c, vec3(1, 0, 0), soft.w.mul(0.8)); // DEBUG
+  return mix(c, soft.rgb, k);
 }
 
 export function look(ctx) {
   const q = ctx.device?.quality ?? ctx.quality;
   if (q !== "high" && q !== "ultra") return ctx.scene;
-  if (q !== "ultra") return vec3(0, 0, 1); // DEBUG
   let c = ctx.scene.mul(occlusion(ctx));
   if (q === "ultra") c = reflections(ctx, c);
   if (q === "ultra") c = air(ctx, c);
