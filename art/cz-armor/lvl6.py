@@ -459,8 +459,8 @@ def back_y(z):
     hit = SB.ray_cast(Vector((0, 1.0, z)), Vector((0, -1, 0)), 2); return hit[0].y if hit[0] else .2
 yb0, yb1 = back_y(1.02), back_y(1.42); zb0, zb1 = .93, 1.60
 tilt = math.atan2(yb1 - yb0, 1.42 - 1.02)      # pack leans with the back
-BM = Matrix.Translation((0, max(yb0, yb1) + .02, zb0)) @ Matrix.Rotation(-tilt, 4, "X") @ Matrix.Rotation(math.pi / 2, 4, "X")
-# BM local: x = right(+x world), y = up, z = out (behind him, +y world)
+BM = Matrix.Translation((0, max(yb0, yb1) + .02, zb0)) @ Matrix.Rotation(-tilt, 4, "X") @ Matrix.Rotation(math.pi, 4, "Z") @ Matrix.Rotation(math.pi / 2, 4, "X")
+# BM local: x = -x world, y = up, z = out (behind him, +y world)
 def B(m=Matrix()): return BM @ m
 T_ = Matrix.Translation
 add("bag", rbox("pack_pad", B(T_((0, .10, 0))), (.32, .46, .03), "bagweb", .012), "Spine2")
@@ -534,3 +534,109 @@ def shot(path, loc, tgt=(0, 0, 1.0), lens=45):
 if "stage1" in ARGS:
     T = make_textures("base"); set_variant_images(T)
     shot(OUT + "/s1_front.png", (1.4, -3.4, 1.4)); shot(OUT + "/s1_back.png", (-1.2, 3.4, 1.4)); shot(OUT + "/s1_head.png", (.6, -1.2, 1.7), (0, 0, 1.62), 50); shot(OUT + "/s1_side.png", (3.4, -.2, 1.3)); sys.exit(0)
+
+# ================= FIT (push out of him), SKIN, JOIN =================
+dg = bpy.context.evaluated_depsgraph_get()
+BV = [BVHTree.FromObject(o, dg) for o in (BODY, JK, SHOES)]
+def push_out(o, margin=.012):
+    n = 0
+    for v in o.data.vertices:
+        for bvh in BV:
+            p, nrm, _, dist = bvh.find_nearest(v.co)
+            if p is None or dist > .2: continue
+            sd = (v.co - p).dot(nrm)
+            if sd < margin: v.co = p + nrm * margin + (v.co - p - nrm * sd); n += 1
+    return n
+def act(o):
+    for x in bpy.context.view_layer.objects: x.select_set(False)
+    o.select_set(True); bpy.context.view_layer.objects.active = o
+RTRUNK = ("Hips", "Spine", "Spine1", "Spine2", "Neck")
+def skin(o):
+    mode = o.get("mode", "cloth"); o.vertex_groups.clear(); nv = len(o.data.vertices)
+    if mode in ("cloth", "trunk", "flap"):
+        md = o.modifiers.new("dt", "DATA_TRANSFER"); md.object = BODY; md.use_vert_data = True; md.data_types_verts = {"VGROUP_WEIGHTS"}
+        md.vert_mapping = "POLYINTERP_NEAREST"; md.layers_vgroup_select_src = "ALL"; md.layers_vgroup_select_dst = "NAME"
+        act(o); bpy.ops.object.datalayout_transfer(modifier="dt"); bpy.ops.object.modifier_apply(modifier="dt")
+    if mode == "trunk":
+        idx = {g.index: g.name for g in o.vertex_groups}
+        for v in o.data.vertices:
+            ws = {idx[g.group]: g.weight for g in v.groups}; t = sum(w for k, w in ws.items() if k in RTRUNK)
+            for k, w in ws.items():
+                if k not in RTRUNK: o.vertex_groups[k].remove([v.index])
+                elif t > 0: o.vertex_groups[k].add([v.index], w / t, "REPLACE")
+            if t == 0: (o.vertex_groups.get("Spine2") or o.vertex_groups.new(name="Spine2")).add([v.index], 1.0, "REPLACE")
+    elif mode == "flap":
+        o.vertex_groups.clear(); g = {k: o.vertex_groups.new(name=k) for k in ("Hips", "LeftUpLeg", "RightUpLeg")}
+        for v in o.data.vertices:
+            u = min(1, max(0, (1.0 - v.co.z) / .40)); sv = .7 * u ** 1.4; wl = min(1, max(0, .5 + v.co.x / .12))
+            g["Hips"].add([v.index], 1 - sv, "REPLACE"); g["LeftUpLeg"].add([v.index], sv * wl, "REPLACE"); g["RightUpLeg"].add([v.index], sv * (1 - wl), "REPLACE")
+    elif mode in ("Head", "Spine2"):
+        o.vertex_groups.new(name=mode).add(list(range(nv)), 1.0, "REPLACE")
+    act(o)
+    if mode in ("cloth", "trunk", "flap"):
+        bpy.ops.object.vertex_group_clean(group_select_mode="ALL", limit=.01)
+        bpy.ops.object.vertex_group_limit_total(group_select_mode="ALL", limit=4)
+        bpy.ops.object.vertex_group_normalize_all(lock_active=False)
+for o in PARTS["suit"] + PARTS["y_suit"]:
+    if o.get("mode", "cloth") != "flap": push_out(o, .012 if o.get("mode") != "trunk" else .02)
+for grp in PARTS.values():
+    for o in grp: skin(o)
+def join(objs, name):
+    act(objs[0])
+    for x in objs: x.select_set(True)
+    bpy.ops.object.join(); J = bpy.context.view_layer.objects.active; J.name = name; J.data.name = name
+    bm = bmesh.new(); bm.from_mesh(J.data); bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=.0002); bm.to_mesh(J.data); bm.free()
+    J.parent = rig; J.matrix_parent_inverse = rig.matrix_world.inverted()
+    J.modifiers.new("skin", "ARMATURE").object = rig; return J
+def tris(o): return sum(len(p.vertices) - 2 for p in o.data.polygons)
+PIECE = {"a6h": join(PARTS["helm"], "a6h"), "a6-Spine2": join(PARTS["suit"], "a6-Spine2"), "bag": join(PARTS["bag"], "bag")}
+YP = {"a6h": join(PARTS["y_helm"], "y_a6h"), "a6-Spine2": join(PARTS["y_suit"], "y_suit"), "bag": join(PARTS["y_bag"], "y_bag")}
+for k, o in PIECE.items():
+    t = tris(o) + tris(YP[k])
+    if t > 25000:
+        act(o); md = o.modifiers.new("dec", "DECIMATE"); md.ratio = (24500 - tris(YP[k])) / tris(o); bpy.ops.object.modifier_move_to_index(modifier="dec", index=0); bpy.ops.object.modifier_apply(modifier="dec")
+    print("TRIS", k, tris(o), "+cobra", tris(YP[k]))
+for y in YP.values(): y.hide_render = True
+# ================= PROOF RIG =================
+sc = bpy.context.scene; sc.render.engine = "CYCLES"; sc.cycles.samples = 24; sc.cycles.use_denoising = True
+sc.render.resolution_x = 656; sc.render.resolution_y = 900
+wd = bpy.data.worlds.new("w"); sc.world = wd; wd.use_nodes = True; wd.node_tree.nodes["Background"].inputs[0].default_value = (.8, .8, .82, 1); wd.node_tree.nodes["Background"].inputs[1].default_value = .35
+for loc, e in (((2.2, -3, 3.2), 700), ((-2.5, 2.5, 2.6), 500), ((-3, -2, 1.2), 250), ((3, 2.2, 1.6), 300)):
+    bpy.ops.object.light_add(type="AREA", location=loc); Lt = bpy.context.object; Lt.data.energy = e; Lt.data.size = 2.5
+    Lt.rotation_euler = (Vector((0, 0, 1.1)) - Vector(loc)).to_track_quat("-Z", "Y").to_euler()
+bpy.ops.mesh.primitive_plane_add(size=8); bpy.context.object.data.materials.append(bpy.data.materials.new("floor"))
+def cam(loc, tgt, lens=45):
+    c = bpy.data.objects.get("PCam")
+    if not c: bpy.ops.object.camera_add(); c = bpy.context.object; c.name = "PCam"
+    c.location = loc; c.data.lens = lens; c.rotation_euler = (Vector(tgt) - Vector(loc)).to_track_quat("-Z", "Y").to_euler(); sc.camera = c
+def shot(path, loc, tgt=(0, 0, 1.0), lens=45):
+    cam(loc, tgt, lens); sc.render.filepath = path; bpy.ops.render.render(write_still=True)
+def export(o, path):
+    for x in bpy.context.view_layer.objects: x.select_set(False)
+    o.select_set(True); rig.select_set(True); bpy.context.view_layer.objects.active = rig
+    bpy.ops.export_scene.gltf(filepath=path, use_selection=True, export_format="GLB", export_skins=True, export_animations=False, export_apply=True,
+                              export_yup=True, export_image_format="JPEG", export_jpeg_quality=88, export_morph=False)
+def aim(name, d):
+    bpy.context.view_layer.update(); pb = rig.pose.bones[name]; M = pb.matrix.copy()
+    q = Vector(M.col[1][:3]).normalized().rotation_difference(Vector(d).normalized())
+    NM = (q.to_matrix() @ M.to_3x3()).to_4x4(); NM.translation = M.translation; pb.matrix = NM; bpy.context.view_layer.update()
+def rest():
+    for pb in rig.pose.bones: pb.matrix_basis = Matrix()
+    bpy.context.view_layer.update()
+def extreme():
+    rest(); aim("Spine1", (0, -.12, 1))
+    aim("LeftArm", (.12, -1, -.02)); aim("LeftForeArm", (-.45, -1, .08)); aim("RightArm", (-.15, -1, -.05)); aim("RightForeArm", (.35, -1, .1))
+    aim("RightUpLeg", (0, -.94, -.34)); aim("RightLeg", (0, .15, -1)); aim("LeftUpLeg", (.05, -.25, -1)); aim("LeftLeg", (.08, .3, -1))
+PROOF = "noproof" not in ARGS
+for v in ("base", "steel", "cobra"):
+    T = make_textures(v); set_variant_images(T)
+    if v == "cobra":
+        for k in PIECE:
+            YP[k].hide_render = False; act(PIECE[k]); YP[k].select_set(True); bpy.ops.object.join()
+    for k, o in PIECE.items(): export(o, f"{OUT}/{k}_{v}.glb")
+    if PROOF:
+        rest(); shot(f"{OUT}/p_{v}_front.png", (1.5, -3.4, 1.35))
+        if v == "base":
+            shot(f"{OUT}/p_base_back.png", (-1.4, 3.3, 1.35)); shot(f"{OUT}/p_base_side.png", (3.5, -.3, 1.3)); shot(f"{OUT}/p_base_head.png", (.7, -1.3, 1.72), (0, 0, 1.6), 50)
+            extreme(); shot(f"{OUT}/p_base_pose.png", (1.9, -2.8, 1.3)); shot(f"{OUT}/p_base_pose_side.png", (3.4, .4, 1.2)); shot(f"{OUT}/p_base_pose_back.png", (-1.8, 2.9, 1.3)); rest()
+print("DONE")
