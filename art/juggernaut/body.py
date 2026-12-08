@@ -101,7 +101,7 @@ for v in me.vertices:
 import bmesh
 bm = bmesh.new(); bm.from_mesh(me); bm.verts.ensure_lookup_table()
 mv = [bm.verts[i] for i, r in enumerate(region) if r == "mask"]
-for _ in range(8): bmesh.ops.smooth_vert(bm, verts=mv, factor=0.6, use_axis_x=True, use_axis_y=True, use_axis_z=True)
+for _ in range(30): bmesh.ops.smooth_vert(bm, verts=mv, factor=0.7, use_axis_x=True, use_axis_y=True, use_axis_z=True)
 bm.to_mesh(me); bm.free()
 # materials by region (faces take their first vertex's region majority)
 import collections
