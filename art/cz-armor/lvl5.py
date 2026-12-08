@@ -50,7 +50,7 @@ def save_img(name, rgb):
 SURF = {"carrier": ("cordura", .85, 0), "pack": ("cordura", .85, 0), "helmet": ("paint", .55, 0), "web": ("web", .8, 0),
         "hw": ("plastic", .45, 0), "metal": ("metal", .35, 1), "velcro": ("velcro", .95, 0), "patch": ("cordura", .85, 0),
         "stripe": ("paint", .45, 0), "orange": ("plastic", .6, 0), "roll": ("cordura", .9, 0), "pad": ("cordura", .9, 0), "glass": (None, .05, 0)}
-COL = {"base": {"carrier": (80, 83, 86), "pack": (66, 69, 68), "helmet": (62, 80, 50), "web": (34, 35, 36), "hw": (20, 20, 21), "metal": (120, 122, 124),
+COL = {"base": {"carrier": (118, 122, 124), "pack": (108, 112, 110), "helmet": (62, 80, 50), "web": (34, 35, 36), "hw": (20, 20, 21), "metal": (120, 122, 124),
                 "velcro": (60, 62, 60), "patch": (140, 122, 86), "stripe": (58, 60, 62), "orange": (196, 84, 24), "roll": (70, 82, 52), "pad": (50, 52, 54), "glass": (8, 14, 10)},
        "cobra": {"carrier": (34, 34, 36), "pack": (34, 34, 36), "helmet": (30, 30, 32), "web": (250, 196, 12), "hw": (18, 18, 19), "metal": (90, 90, 92),
                  "velcro": (42, 42, 42), "patch": (250, 196, 12), "stripe": (255, 204, 0), "orange": (250, 196, 12), "roll": (40, 40, 42), "pad": (28, 28, 30), "glass": (8, 10, 12)},
