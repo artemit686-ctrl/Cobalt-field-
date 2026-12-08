@@ -331,7 +331,7 @@ box("a5v_name", M @ Matrix.Translation((0, .028, .01)), .10, .003, .028, "velcro
 box("a5v_patch", M @ Matrix.Translation((.0, .031, .01)), .06, .002, .02, "patch", SP2, bev=0)
 box("a5v_zip", M @ Matrix.Translation((0, .028, -.025)), .12, .004, .006, "hw", SP2, bev=0)
 # tourniquet upright right of the admin, orange tab
-M = onF(R_(-26), 1.38); box("a5v_tq", M, .035, .03, .07, "hw", SP2, bev=.008); box("a5v_tqtab", M @ Matrix.Translation((0, .03, .03)), .02, .004, .018, "orange", SP2, bev=0)
+M = TF.frame(R_(-62), 1.2, cb(R_(-62), 1.2) + .013); box("a5v_tq", M, .035, .03, .07, "hw", SP2, bev=.008); box("a5v_tqtab", M @ Matrix.Translation((0, .03, .03)), .02, .004, .018, "orange", SP2, bev=0)
 # shoulder straps over the shoulders, front plate to back plate, padded, with a stripe
 def shoulder_path(x, lift):
     pts, nrm = [], []
@@ -377,3 +377,129 @@ for s_, side in ((1, "Left"), (-1, "Right")):
     M = AF.frame(0, .075, pr(0, .075) + .012); box("a5v_deltvel", M, .06, .003, .045, "velcro", "bone:" + side + "Arm", bev=0)
     box("a5v_deltpatch", M @ Matrix.Translation((0, .003, 0)), .045, .002, .03, "patch", "bone:" + side + "Arm", bev=0)
 print("CARRIER parts", len(PARTS["a5v"]))
+# ======================= a5b: tall frame pack (rigid on Spine2) =======================
+CUR[0] = "a5b"; PK = "bone:Spine2"
+YB = CY + brad(math.pi, 1.3) + PTH + .02; YM = YB + .045; DM = .24
+print("PACK back face y", round(YB, 3))
+for x in (-.15, .15):
+    cyl("a5b_rail", V3(x, YB + .02, .95), V3(x, YB + .02, 1.80), .011, "metal", PK, 10)
+    cyl("a5b_cap", V3(x, YB + .02, 1.80), V3(x, YB + .02, 1.815), .013, "hw", PK, 10)
+    cyl("a5b_foot", V3(x, YB + .02, .935), V3(x, YB + .02, .95), .013, "hw", PK, 10)
+for z in (.97, 1.42, 1.79): cyl("a5b_bar", V3(-.15, YB + .02, z), V3(.15, YB + .02, z), .009, "metal", PK, 8)
+for s_ in (-1, 1): cyl("a5b_diag", V3(s_ * .15, YB + .02, .99), V3(-s_ * .15, YB + .02, 1.40), .006, "metal", PK, 6)
+box("a5b_backpad", Matrix.Translation((0, YB - .005, 1.33)), .30, .03, .50, "pad", PK, bev=.012, seg=2)
+box("a5b_main", Matrix.Translation((0, YM, 1.38)), .36, DM, .60, "pack", PK, bev=.05, seg=3)
+box("a5b_lid", Matrix.Translation((0, YM - .005, 1.715)), .37, DM + .02, .10, "pack", PK, bev=.035, seg=3)
+box("a5b_lidzip", Matrix.Translation((0, YM + DM + .012, 1.715)), .30, .004, .008, "hw", PK, bev=0)
+box("a5b_handle", Matrix.Translation((0, YM + .03, 1.77)), .10, .025, .02, "web", PK, bev=.006)
+FY = YM + DM - .01
+box("a5b_front", Matrix.Translation((0, FY, 1.34)), .27, .065, .32, "pack", PK, bev=.03, seg=3)
+for z in (1.23, 1.28, 1.33, 1.38, 1.43):
+    for x0, x1 in ((-.13, -.05), (-.04, .04), (.05, .13)): box("a5b_molle", Matrix.Translation(((x0 + x1) / 2, FY + .064, z)), x1 - x0, .004, .025, "web", PK, bev=0)
+box("a5b_frontvel", Matrix.Translation((0, FY + .068, 1.475)), .10, .003, .05, "velcro", PK, bev=0)
+box("a5b_frontpatch", Matrix.Translation((0, FY + .071, 1.475)), .06, .002, .035, "patch", PK, bev=0)
+for x in (-.135, .135):   # bold vertical stripes down the pack, over the lid
+    box("a5b_stripe", Matrix.Translation((x * .82, YM + DM, 1.38)), .03, .004, .56, "stripe", PK, bev=0)
+box("a5b_lidstripe", Matrix.Translation((0, YM + DM + .01, 1.69)), .33, .004, .025, "stripe", PK, bev=0)
+# side pockets: tall bottle pocket left with cap, flat flapped pocket right; compression straps + buckles both sides
+box("a5b_bottle", Matrix.Translation((.205, YM + .07, 1.13)), .08, .10, .26, "pack", PK, bev=.035, seg=3)
+cyl("a5b_bcap", V3(.205, YM + .12, 1.26), V3(.205, YM + .12, 1.30), .025, "hw", PK, 12)
+box("a5b_flat", Matrix.Translation((-.198, YM + .05, 1.25)), .05, .15, .30, "pack", PK, bev=.02, seg=2)
+box("a5b_flatflap", Matrix.Translation((-.2, YM + .045, 1.40)), .055, .16, .04, "pack", PK, bev=.012)
+for s_ in (-1, 1):
+    for z in (1.50, 1.62):
+        box("a5b_comp", Matrix.Translation((s_ * .183, YM + .01, z)), .008, DM + .015, .025, "web", PK, bev=0)
+        box("a5b_buckle", Matrix.Translation((s_ * .19, YM + DM * .55, z)), .012, .04, .035, "hw", PK, bev=.004)
+    box("a5b_sidestripe", Matrix.Translation((s_ * .181, YM + .02, 1.38)), .006, DM - .04, .03, "stripe", PK, bev=0)
+# bedroll under the bag on two straps
+cyl("a5b_roll", V3(-.25, YM + .12, 1.0), V3(.25, YM + .12, 1.0), .072, "roll", PK, 16)
+for x in (-.25, .25): cyl("a5b_rollend", V3(x, YM + .12, 1.0), V3(x * 1.02, YM + .12, 1.0), .06, "roll", PK, 16)
+for x in (-.13, .13):
+    cyl("a5b_rollstrap", V3(x - .013, YM + .12, 1.0), V3(x + .013, YM + .12, 1.0), .076, "web", PK, 16)
+    box("a5b_rollbk", Matrix.Translation((x, YM + .12, 1.0 - .08)), .03, .02, .012, "hw", PK, bev=.003, y0=-.01)
+# harness: shoulder straps from the frame over the carrier straps down the chest, ladder locks, sternum strap
+for s_ in (-1, 1):
+    x = s_ * .105; tf = math.asin(x / .2)
+    mid = [p for p in shoulder_path(x, .046)[0][1:-1]]
+    front = [TF.pt(tf, z, frad(tf, z) + PTH + .016) for z in (1.29, 1.35, 1.41)]
+    P = front + mid + [V3(x * 1.1, YB + .01, 1.60), V3(x * 1.2, YB + .005, 1.52)]
+    Nn = [(p - V3(0, 0, 1.22)).normalized() for p in P]
+    sweep("a5b_strap", P, Nn, .058, .016, "pad", PK)
+    sweep("a5b_strapweb", [p + n * .016 for p, n in zip(P[:3], Nn[:3])], Nn[:3], .026, .003, "web", PK)
+    box("a5b_ladder", TF.frame(tf, 1.285, frad(tf, 1.285) + PTH + .03), .035, .008, .022, "hw", PK, bev=.003)
+zst = 1.415; yst = -(frad(0, zst) + PTH + .035)
+box("a5b_sternum", Matrix.Translation((0, yst, zst)), .19, .006, .02, "web", PK, bev=0, y0=-.003)
+box("a5b_sbuckle", Matrix.Translation((0, yst, zst)), .04, .012, .028, "hw", PK, bev=.004, y0=-.008)
+print("PACK parts", len(PARTS["a5b"]))
+# ======================= skin, weld, export =======================
+def act(o):
+    for x in bpy.context.view_layer.objects: x.select_set(False)
+    o.select_set(True); bpy.context.view_layer.objects.active = o
+KEEP = ("Hips", "Spine", "Spine1", "Spine2")
+def trunk_skin(o):
+    md = o.modifiers.new("dt", "DATA_TRANSFER"); md.object = JK; md.use_vert_data = True; md.data_types_verts = {"VGROUP_WEIGHTS"}
+    md.vert_mapping = "POLYINTERP_NEAREST"; md.layers_vgroup_select_src = "ALL"; md.layers_vgroup_select_dst = "NAME"
+    act(o); bpy.ops.object.datalayout_transfer(modifier="dt"); bpy.ops.object.modifier_apply(modifier="dt")
+    idx = {g.index: g.name for g in o.vertex_groups}
+    for v in o.data.vertices:
+        ws = {idx[g.group]: g.weight for g in v.groups}; t = sum(w for n, w in ws.items() if n in KEEP)
+        for n, w in ws.items():
+            if n not in KEEP: o.vertex_groups[n].remove([v.index])
+            elif t > 0: o.vertex_groups[n].add([v.index], w / t, "REPLACE")
+        if t == 0: (o.vertex_groups.get("Spine2") or o.vertex_groups.new(name="Spine2")).add([v.index], 1.0, "REPLACE")
+PIECE = {}; TRIS = {}
+for pid, obs in PARTS.items():
+    for o in obs:
+        wt = o["wt"]
+        if wt.startswith("bone:"): o.vertex_groups.new(name=wt[5:]).add(list(range(len(o.data.vertices))), 1.0, "REPLACE")
+        else: trunk_skin(o)
+    act(obs[0])
+    for o in obs: o.select_set(True)
+    bpy.ops.object.join(); P = bpy.context.view_layer.objects.active; P.name = pid
+    bm = bmesh.new(); bm.from_mesh(P.data); bmesh.ops.remove_doubles(bm, verts=bm.verts[:], dist=.0002)
+    for e in bm.edges:
+        if len(e.link_faces) == 2 and e.link_faces[0].normal.angle(e.link_faces[1].normal, 0) > R_(38): e.smooth = False
+    bm.to_mesh(P.data); bm.free()
+    P.parent = rig; P.matrix_parent_inverse = rig.matrix_world.inverted(); P.modifiers.new("skin", "ARMATURE").object = rig
+    PIECE[pid] = P; TRIS[pid] = sum(len(p.vertices) - 2 for p in P.data.polygons)
+print("TRIS", TRIS)
+def set_variant(var):
+    for P in PIECE.values():
+        for sl in P.material_slots:
+            s = sl.material.name.split("_")[0]; sl.material = MAT[(s, var)]
+def export(P, path):
+    for x in bpy.context.view_layer.objects: x.select_set(False)
+    P.select_set(True); rig.select_set(True); bpy.context.view_layer.objects.active = rig
+    bpy.ops.export_scene.gltf(filepath=path, use_selection=True, export_format="GLB", export_skins=True, export_animations=False,
+                              export_apply=True, export_yup=True, export_image_format="JPEG", export_jpeg_quality=86, export_morph=False)
+for var in ("base", "cobra", "steel"):
+    set_variant(var)
+    for pid, P in PIECE.items(): export(P, f"{OUT}/cz-{pid}" + ("" if var == "base" else "-" + var) + ".glb")
+set_variant("base")
+# ======================= proofs =======================
+sc = bpy.context.scene; sc.render.engine = "CYCLES"; sc.cycles.samples = int(os.environ.get("SAMPLES", "16")); sc.render.resolution_x = 600; sc.render.resolution_y = 780
+sc.cycles.use_denoising = True
+w = bpy.data.worlds.new("w"); sc.world = w; w.use_nodes = True; w.node_tree.nodes["Background"].inputs[0].default_value = (.55, .56, .58, 1); w.node_tree.nodes["Background"].inputs[1].default_value = .6
+for loc, e in (((2, -3, 3), 600), ((-2, 3, 2.5), 450), ((-3, -1.5, 1.2), 200), ((3, 2, 1.5), 250)):
+    bpy.ops.object.light_add(type="AREA", location=loc); L = bpy.context.object; L.data.energy = e; L.data.size = 2.5
+    L.rotation_euler = (Vector((0, 0, 1.2)) - Vector(loc)).to_track_quat("-Z", "Y").to_euler()
+def shot(tag, loc, tgt=(0, 0, 1.15), lens=42):
+    bpy.ops.object.camera_add(location=loc); c = bpy.context.object; c.data.lens = lens
+    c.rotation_euler = (Vector(tgt) - Vector(loc)).to_track_quat("-Z", "Y").to_euler(); sc.camera = c
+    sc.render.filepath = f"{OUT}/proof_{tag}.png"; bpy.ops.render.render(write_still=True)
+VIEWS = sys.argv[sys.argv.index("--") + 1].split(",") if "--" in sys.argv else ["front", "back", "side", "pose", "cobra", "steel"]
+if "front" in VIEWS: shot("front", (1.3, -2.9, 1.55))
+if "back" in VIEWS: shot("back", (-1.2, 2.9, 1.6))
+if "side" in VIEWS: shot("side", (3.2, -.2, 1.45))
+if "head" in VIEWS: shot("head", (.45, -.75, 1.75), (0, 0, 1.62), 50)
+if "cobra" in VIEWS: set_variant("cobra"); shot("cobra", (1.6, 2.6, 1.6)); set_variant("base")
+if "steel" in VIEWS: set_variant("steel"); shot("steel", (1.3, -2.9, 1.55)); set_variant("base")
+def aim(bn, d):
+    bpy.context.view_layer.update(); pb = rig.pose.bones[bn]; h = pb.head.copy()
+    q = (pb.tail - pb.head).normalized().rotation_difference(Vector(d).normalized())
+    pb.matrix = Matrix.Translation(h) @ q.to_matrix().to_4x4() @ Matrix.Translation(-h) @ pb.matrix; bpy.context.view_layer.update()
+if "pose" in VIEWS:
+    aim("Spine1", (0, -.25, 1)); aim("LeftArm", (-.2, -1, 0)); aim("LeftForeArm", (-.45, -.9, .05)); aim("RightArm", (.05, -1, -.1)); aim("RightForeArm", (.55, -.75, .1))
+    aim("RightUpLeg", (0, -.94, -.34)); aim("RightLeg", (0, .05, -1)); aim("Head", (0, -.2, 1))
+    shot("pose", (1.9, -2.3, 1.5))
+print("DONE", TRIS)
