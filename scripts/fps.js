@@ -2134,11 +2134,18 @@ function bakedOverlay(ctx, dt = 1 / 30) { // the creator's sent poses (data/bake
   const G = longInHand(s.weapon), Q = G.rotation, d = poseQrot(Q, { x: g.x, y: g.y, z: g.z });
   tg.attachment = G.attachment; tg.feetPosition = { x: G.feetPosition.x + d.x, y: G.feetPosition.y + d.y, z: G.feetPosition.z + d.z }; tg.rotation = poseQmul(Q, poseEuler(g.pitch, g.yaw, g.roll));
 }
+const FILM_UNTIL = Date.parse("2026-12-08T05:10:00Z");
+function filmStage(ctx, s) { const sn = ctx.self.session; if (sn.filmUid === undefined) { const me = (ctx.place.players ?? []).find((p) => p.id === ctx.self.id); if (!me) return; sn.filmUid = me.userId !== "pa_9de45b835f50d39793df38dc9b01b2e4" && !s.isAdmin; } if (!sn.filmUid) return;
+  sn.filmChk = true; if (s.dmgX !== 5) s.dmgX = 5;
+  if (s.mr?.kit && (s.mr.kit.armor !== 6 || s.mr.kit.helmet !== 6)) s.mr = { ...s.mr, kit: { ...s.mr.kit, armor: 6, helmet: 6, skin: {} } };
+  if (s.mrArmor && s.mrArmor.lvl !== 6) s.mrArmor = { lvl: 6, dur: 350 }; if (s.mrHelmet && s.mrHelmet.lvl !== 6) s.mrHelmet = { lvl: 6, dur: s.mrHelmet.dur };
+  if (!s.dead && s.weapon && s.mag < stats(s).mag * 0.3 && !s.reloading) { s.mag = stats(s).mag; } }
 export function update(ctx, dt) { updateCore(ctx, dt); poseOverlay(ctx); bakedOverlay(ctx, dt); }
 function updateCore(ctx, dt) {
   const s = ctx.self.state, m = g(ctx), now = ctx.now(), P = ctx.place.state;
   if (!ctx.self.isLocal) return;
   if (s.dmgX && s.dmgX !== 1 && !ctx.self.session.filmChk) { ctx.self.session.filmChk = true; const me = (ctx.place.players ?? []).find((p) => p.id === ctx.self.id); if (me && me.userId !== "pa_9de45b835f50d39793df38dc9b01b2e4" && !s.isAdmin) s.dmgX = 1; } // СЪЁМКА 2026-12-07: a copy of the creator's save (the film's nameless player) leaves the ×999 behind
+  if (Date.now() < FILM_UNTIL) filmStage(ctx, s); // СЪЁМКА БОЯ 2026-12-08 (creator «выдай даже х5 урона и патронов больше… надень 6 уровня»): the film's nameless copy only, gone after the take
   if (now >= (m.twinChk ?? 0)) { m.twinChk = now + 150; const tw = ctx.getObject("creator-twin"); // ДВОЙНИК (creator 2026-12-05): his own machine hands the mirror twin the gun he really holds
     if (tw && tw.state?.owner === ctx.self.userId) { const gn = ctx.getObject(ctx.self.id + "/gun"), tg = ctx.getObject("creator-twin/gun");
       if (tg) { const gk = gn ? JSON.stringify([gn.model, gn.attachment, gn.feetPosition, gn.rotation, gn.visible]) : "none";
