@@ -160,7 +160,7 @@ def plate(name, frame, u0, u1, v0, v1, nu, nv, bvh, R, margin, thick, m, bone, w
     for i in range(nu - 1):
         for j in range(nv if wrap else nv - 1):
             jj = (j + 1) % nv; bm.faces.new((G[i][j], G[i + 1][j], G[i + 1][jj], G[i][jj]))
-    bm.normal_update(); f = bm.faces[0]; c = f.calc_center_median()
+    bm.normal_update(); bm.faces.ensure_lookup_table(); f = bm.faces[0]
     if f.normal.dot(dr(us[0], vs[0])) < 0: bmesh.ops.reverse_faces(bm, faces=bm.faces[:])
     o = link(name, bm)
     s = o.modifiers.new("s", "SOLIDIFY"); s.thickness = thick; s.offset = 1; s.use_rim = True; s.use_even_offset = True
