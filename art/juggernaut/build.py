@@ -5,9 +5,17 @@ import bpy, bmesh, math, os, sys
 from mathutils import Vector
 S = 3.6
 OUT = "/workspace/jugg"; PROOF = "/tmp/jugg"
-bpy.ops.wm.read_factory_settings(use_empty=True)
+MPFB = globals().get("MPFB_BODY") is not None
+if not MPFB: bpy.ops.wm.read_factory_settings(use_empty=True)
 sc = bpy.context.scene
-def B(p): return Vector((p[0] * S, p[2] * S, p[1] * S))
+YM = globals().get("YMAP") or [(0, 0), (3, 3)]  # my gear heights → the body's heights (piecewise linear)
+def ymap(y):
+    for (a0, b0), (a1, b1) in zip(YM, YM[1:]):
+        if y <= a1 or (a1, b1) == YM[-1]: return b0 + (y - a0) * (b1 - b0) / (a1 - a0)
+def yslope(y):
+    for (a0, b0), (a1, b1) in zip(YM, YM[1:]):
+        if y <= a1 or (a1, b1) == YM[-1]: return (b1 - b0) / (a1 - a0)
+def B(p): return Vector((-p[0] * S, p[2] * S, ymap(p[1]) * S))  # engine right (+x) is the model's right: Blender −X (it turns 180° on placing)
 def lin(c): return tuple(((x / 255) ** 2.2) for x in c)
 M = {}
 def mat(name, rgb, rough=0.8, metal=0.0):
@@ -31,6 +39,7 @@ def box(c, h, m, bone, bev=0.0, fold=0.0, sub=0, bseg=2):
     if max(h) < 0.035: sub = 0
     fold *= 1.8
     bpy.ops.mesh.primitive_cube_add(size=2, location=B(c)); o = bpy.context.object
+    h = (h[0], h[1] * yslope(c[1]), h[2])
     o.scale = (h[0] * S, h[2] * S, h[1] * S); bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
     return finish(o, m, bone, fold, min(bev, min(h) * 0.98), bseg, sub)
 def obox(p0, p1, hw, hd, m, bone, bev=0.0, fold=0.0, sub=0, t0=0.0, t1=1.0):  # a box along p0→p1
@@ -55,14 +64,17 @@ def tube(pts, r, m, bone, ribs=0):
     bpy.context.view_layer.objects.active = o; o.select_set(True); bpy.ops.object.convert(target="MESH"); o.select_set(False)
     return finish(o, m, bone)
 
-GX, GY = 0.21, 1.0
-SH_R, HAND_R, SH_L, HAND_L = (0.28, 1.45, 0.0), (GX, GY - 0.035, 0.07), (-0.28, 1.45, 0.0), (GX - 0.085, GY + 0.085, -0.36)
+GX, GY = globals().get("GXY", (0.21, 1.0))
+SH_R, HAND_R, SH_L, HAND_L = globals().get("ARMS", ((0.28, 1.45, 0.0), (GX, GY - 0.035, 0.07), (-0.28, 1.45, 0.0), (GX - 0.085, GY + 0.085, -0.36)))
+LEGX = globals().get("LEGX", 0.13)
+if MPFB: BODY_HOOK(M, parts, finish)
 
 # ── legs ──
 for bone, s in (("legL", -1), ("legR", 1)):
-    x = s * 0.13
-    box((x, 0.72, 0), (0.1, 0.21, 0.105), "pants", bone, bev=0.06, fold=0.012, sub=2)            # thigh, baggy, wrinkled
-    box((x, 0.36, 0.005), (0.083, 0.2, 0.088), "pants", bone, bev=0.05, fold=0.012, sub=2)       # shin
+    x = s * LEGX
+    if not MPFB:
+        box((x, 0.72, 0), (0.1, 0.21, 0.105), "pants", bone, bev=0.06, fold=0.012, sub=2)            # thigh, baggy, wrinkled
+        box((x, 0.36, 0.005), (0.083, 0.2, 0.088), "pants", bone, bev=0.05, fold=0.012, sub=2)       # shin
     box((x + s * 0.098, 0.68, -0.005), (0.018, 0.07, 0.06), "pants", bone, bev=0.012, fold=0.004, sub=1)  # cargo pocket
     box((x, 0.165, 0.0), (0.078, 0.085, 0.085), "boot", bone, bev=0.03, sub=1)                   # boot shaft
     box((x, 0.07, -0.045), (0.076, 0.055, 0.145), "boot", bone, bev=0.04, sub=1)                 # foot
@@ -83,7 +95,7 @@ for bone, s in (("legL", -1), ("legR", 1)):
         box((x + 0.102, 0.72, -0.04), (0.022, 0.012, 0.026), "fab_black", bone, bev=0.006)
 
 # ── hips ──
-box((0, 0.89, 0.005), (0.23, 0.1, 0.13), "pants", "hips", bev=0.07, fold=0.01, sub=2)
+if not MPFB: box((0, 0.89, 0.005), (0.23, 0.1, 0.13), "pants", "hips", bev=0.07, fold=0.01, sub=2)
 box((0, 0.975, 0), (0.245, 0.035, 0.145), "fab_black", "hips", bev=0.02, sub=1)
 box((0, 0.975, -0.148), (0.032, 0.024, 0.008), "silver", "hips", bev=0.004)
 for px, pz, w, d in ((-0.15, -0.128, 0.05, 0.03), (0.235, -0.04, 0.03, 0.06), (-0.245, -0.02, 0.03, 0.06), (-0.11, 0.142, 0.06, 0.03), (0.11, 0.142, 0.06, 0.03), (0.2, 0.1, 0.035, 0.04)):
@@ -93,8 +105,9 @@ for px, pz, w, d in ((-0.15, -0.128, 0.05, 0.03), (0.235, -0.04, 0.03, 0.06), (-
 box((0.19, 0.84, -0.09), (0.05, 0.07, 0.036), "tan", "hips", bev=0.018, sub=1, fold=0.003); box((0.13, 0.85, -0.125), (0.03, 0.06, 0.026), "tan", "hips", bev=0.012, sub=1)
 
 # ── torso ──
-box((0, 1.25, 0), (0.262, 0.28, 0.172), "jacket", "torso", bev=0.12, fold=0.014, sub=2)
-box((0, 1.48, 0.01), (0.22, 0.07, 0.15), "jacket", "torso", bev=0.06, fold=0.01, sub=2)
+if not MPFB:
+    box((0, 1.25, 0), (0.262, 0.28, 0.172), "jacket", "torso", bev=0.12, fold=0.014, sub=2)
+    box((0, 1.48, 0.01), (0.22, 0.07, 0.15), "jacket", "torso", bev=0.06, fold=0.01, sub=2)
 box((0, 1.29, -0.118), (0.2, 0.17, 0.055), "carrier", "torso", bev=0.025, sub=1, fold=0.003)
 box((0, 1.31, 0.118), (0.2, 0.18, 0.05), "carrier", "torso", bev=0.025, sub=1, fold=0.003)
 box((0, 1.14, 0), (0.238, 0.05, 0.158), "carrier", "torso", bev=0.02, sub=1)
@@ -130,7 +143,7 @@ for y in (1.2, 1.74): box((0.15, y, 0.462), (0.016, 0.02, 0.004), "fab_black", "
 tube([(0.16, 1.04, 0.28), (0.3, 0.98, 0.3), (0.34, 0.9, 0.18), (GX + 0.03, GY - 0.03, 0.12), (GX + 0.01, GY - 0.02, 0.08)], 0.022, "boot", "torso")
 
 # ── head ──
-ball((0, 1.685, -0.012), (0.092, 0.106, 0.1), "mask", "head", fold=0.012, seg=28)
+if not MPFB: ball((0, 1.685, -0.012), (0.092, 0.106, 0.1), "mask", "head", fold=0.012, seg=28)
 box((0, 1.722, -0.008), (0.099, 0.022, 0.104), "fab_black", "head", bev=0.02, sub=1)
 for s in (-1, 1):
     box((s * 0.04, 1.72, -0.1), (0.036, 0.028, 0.014), "fab_black", "head", bev=0.012, sub=1)
@@ -156,7 +169,7 @@ for xx in (-0.05, -0.018, 0.018, 0.05):
 
 # ── arms ──
 for bone, s, A, Hd in (("armR", 1, SH_R, HAND_R), ("armL", -1, SH_L, HAND_L)):
-    obox(A, Hd, 0.068, 0.068, "jacket", bone, bev=0.05, fold=0.01, sub=2, t0=0.06, t1=0.92)
+    if not MPFB: obox(A, Hd, 0.068, 0.068, "jacket", bone, bev=0.05, fold=0.01, sub=2, t0=0.06, t1=0.92)
     box((s * 0.3, 1.46, 0), (0.088, 0.098, 0.108), "fab_black", bone, bev=0.06, fold=0.006, sub=2)   # padded shoulder
     cyl((s * 0.384, 1.45, -0.01), (s * 0.39, 1.45, -0.01), 0.045, "patch", bone, 20)
     box((s * 0.391, 1.45, -0.01), (0.002, 0.024, 0.01), "fab_black", bone); box((s * 0.391, 1.466, -0.01), (0.002, 0.007, 0.024), "fab_black", bone)
@@ -186,13 +199,13 @@ cyl((GX, GY, -1.1), (GX, GY, -1.075), 0.052, "gun", "gun", 24, bev=0.004)
 
 # ── apply, join, rig ──
 for o in parts:
-    vg = o.vertex_groups.new(name=o["bone"]); vg.add(list(range(len(o.data.vertices))), 1.0, "REPLACE")
+    if o.get("bone"): vg = o.vertex_groups.new(name=o["bone"]); vg.add(list(range(len(o.data.vertices))), 1.0, "REPLACE")
 bpy.ops.object.select_all(action="DESELECT")
 for o in parts: o.select_set(True)
 bpy.context.view_layer.objects.active = parts[0]
 bpy.ops.object.convert(target="MESH")
 for o in parts:
-    vg = o.vertex_groups.get(o["bone"])
+    vg = o.vertex_groups.get(o["bone"]) if o.get("bone") else None
     if vg: vg.add(list(range(len(o.data.vertices))), 1.0, "REPLACE")
 for o in parts:
     ws=[o.matrix_world @ v.co for v in o.data.vertices]
@@ -202,8 +215,9 @@ bpy.ops.object.shade_auto_smooth(angle=math.radians(40))
 bpy.ops.object.mode_set(mode="EDIT"); bpy.ops.mesh.select_all(action="SELECT"); bpy.ops.uv.cube_project(cube_size=1.0 * S / 3.6 * 1.0, scale_to_bounds=False); bpy.ops.object.mode_set(mode="OBJECT")
 arm = bpy.data.armatures.new("rig"); rig = bpy.data.objects.new("rig", arm); sc.collection.objects.link(rig)
 bpy.context.view_layer.objects.active = rig; bpy.ops.object.mode_set(mode="EDIT")
-BONES = {"hips": (None, (0, 0.92, 0)), "torso": ("hips", (0, 1.2, 0)), "head": ("torso", (0, 1.6, 0)), "armL": ("torso", (-0.27, 1.47, 0)), "armR": ("torso", (0.27, 1.47, 0)),
-         "gun": ("armR", (GX, GY, 0)), "legL": ("hips", (-0.13, 0.92, 0)), "legR": ("hips", (0.13, 0.92, 0))}
+PIV = globals().get("PIVOTS") or {"hips": (0, 0.92, 0), "torso": (0, 1.2, 0), "head": (0, 1.6, 0), "armL": (-0.27, 1.47, 0), "armR": (0.27, 1.47, 0), "legL": (-0.13, 0.92, 0), "legR": (0.13, 0.92, 0)}
+PAR = {"hips": None, "torso": "hips", "head": "torso", "armL": "torso", "armR": "torso", "gun": "armR", "legL": "hips", "legR": "hips"}
+BONES = {n: (PAR[n], PIV.get(n, (GX, GY, 0))) for n in PAR}
 for n, (par, p) in BONES.items():
     e = arm.edit_bones.new(n); e.head = B(p); e.tail = B(p) + Vector((0, 0, 0.3 * S / 3.6 * 3.6 * 0.3)); e.roll = 0
     if par: e.parent = arm.edit_bones[par]
