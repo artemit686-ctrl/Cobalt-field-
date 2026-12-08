@@ -537,3 +537,77 @@ for s, nm in ((1, "L"), (-1, "R")):
     M = frame(f0 + Vector((0, -.012, -.005)), (0, -1, .2)); rbox(f"b_slock{nm}", .03, .035, .008, M, "plastic", bev=.002)
     rbox(f"b_dring{nm}", .02, .02, .004, frame(Vector(PS2[NU_ // 2, 4]) + Vector((0, -.01, 0)), (0, -1, .3)), "metal", bev=.002)
 print("PACK parts", len(PIECE["a4b"]), "y", round(PY0, 3))
+
+# ======================= skin, variants, export =======================
+if STOP not in ("b", "v", "h"):
+    def act(o):
+        for x in bpy.context.view_layer.objects: x.select_set(False)
+        o.select_set(True); bpy.context.view_layer.objects.active = o
+    TRUNK = ("Hips", "Spine", "Spine1", "Spine2", "Neck")
+    def skin_trunk(o):          # body weights from his jacket, kept to the trunk so an arm reaching for the rifle never drags the carrier
+        md = o.modifiers.new("dt", "DATA_TRANSFER"); md.object = JK; md.use_vert_data = True; md.data_types_verts = {"VGROUP_WEIGHTS"}
+        md.vert_mapping = "POLYINTERP_NEAREST"; md.layers_vgroup_select_src = "ALL"; md.layers_vgroup_select_dst = "NAME"
+        act(o); bpy.ops.object.datalayout_transfer(modifier="dt"); bpy.ops.object.modifier_apply(modifier="dt")
+        idx = {g.index: g.name for g in o.vertex_groups}
+        for v in o.data.vertices:
+            ws = {idx[g.group]: g.weight for g in v.groups}; t = sum(w for n, w in ws.items() if n in TRUNK)
+            for n, w in ws.items():
+                if n not in TRUNK or t == 0: o.vertex_groups[n].remove([v.index])
+                else: o.vertex_groups[n].add([v.index], w / t, "REPLACE")
+            if t == 0: (o.vertex_groups.get("Spine2") or o.vertex_groups.new(name="Spine2")).add([v.index], 1.0, "REPLACE")
+    def skin_rigid(o, bn):
+        o.vertex_groups.clear(); o.vertex_groups.new(name=bn).add(list(range(len(o.data.vertices))), 1.0, "REPLACE")
+    def build_variant(pid, v):
+        src = [o for o in PIECE[pid] if v == "cobra" or o.name not in COBRA_ONLY]
+        cp = []
+        for o in src:
+            c = o.copy(); c.data = o.data.copy(); bpy.context.scene.collection.objects.link(c)
+            for i, m in enumerate(c.data.materials): c.data.materials[i] = mat(m["key"], v)
+            cp.append(c)
+        act(cp[0])
+        for x in cp: x.select_set(True)
+        bpy.ops.object.join(); J = bpy.context.view_layer.objects.active; J.name = f"{pid}_{v}"
+        bpy.ops.object.mode_set(mode="EDIT"); bpy.ops.mesh.select_all(action="SELECT"); bpy.ops.mesh.remove_doubles(threshold=0.0003); bpy.ops.object.mode_set(mode="OBJECT")
+        for p in J.data.polygons: p.use_smooth = True
+        if pid == "a4h": skin_rigid(J, "Head")
+        elif pid == "a4b":
+            skin_rigid(J, "Spine2")
+        else: skin_trunk(J)
+        J.parent = rig; J.matrix_parent_inverse = rig.matrix_world.inverted()
+        J.modifiers.new("skin", "ARMATURE").object = rig
+        return J
+    def export(o, path):
+        for x in bpy.context.view_layer.objects: x.select_set(False)
+        o.select_set(True); rig.select_set(True); bpy.context.view_layer.objects.active = rig
+        bpy.ops.export_scene.gltf(filepath=path, use_selection=True, export_format="GLB", export_skins=True, export_animations=False,
+                                  export_apply=False, export_yup=True, export_image_format="JPEG", export_jpeg_quality=85, export_morph=False)
+    for o in [o for L in PIECE.values() for o in L]: o.hide_render = True
+    BUILT = {}
+    for pid in PIECE:
+        for v in ("base", "cobra", "steel"):
+            J = build_variant(pid, v); BUILT[(pid, v)] = J; J.hide_render = True
+            export(J, f"{OUT}/{pid}_{v}.glb")
+            print("TRIS", pid, v, sum(len(p.vertices) - 2 for p in J.data.polygons))
+    # ---------- proofs: the fighter wearing each set; front 3/4, back, side, extreme pose ----------
+    sc = bpy.context.scene; sc.render.engine = "CYCLES"; sc.cycles.samples = 16; sc.render.resolution_x = sc.render.resolution_y = 656
+    w = bpy.data.worlds.new("w"); sc.world = w; w.use_nodes = True; w.node_tree.nodes["Background"].inputs[0].default_value = (.16, .17, .18, 1); w.node_tree.nodes["Background"].inputs[1].default_value = .6
+    for loc, e in (((2, -3, 3), 500), ((-2, 3, 2.5), 400), ((-3, -1, 1), 150), ((3, 2, 1.5), 200)):
+        bpy.ops.object.light_add(type="AREA", location=loc); L = bpy.context.object; L.data.energy = e; L.data.size = 2
+        L.rotation_euler = (Vector((0, 0, 1.2)) - Vector(loc)).to_track_quat("-Z", "Y").to_euler()
+    bpy.ops.object.camera_add(); CAM = bpy.context.object; CAM.data.lens = 45; sc.camera = CAM
+    def shot(loc, tgt, f):
+        CAM.location = loc; CAM.rotation_euler = (Vector(tgt) - Vector(loc)).to_track_quat("-Z", "Y").to_euler()
+        sc.render.filepath = f"{OUT}/proof_{f}.png"; bpy.ops.render.render(write_still=True)
+    def wear(v):
+        for (pid, vv), J in BUILT.items(): J.hide_render = vv != v
+    wear("base")
+    shot((1.25, -2.2, 1.45), (0, 0, 1.25), "base_a"); shot((-1.25, 2.2, 1.45), (0, 0, 1.25), "base_b"); shot((2.5, -.05, 1.35), (0, 0, 1.25), "base_c")
+    pb = rig.pose.bones
+    for b in pb: b.rotation_mode = "XYZ"
+    for b, e in POSE: pb[b].rotation_euler = tuple(math.radians(a) for a in e)
+    bpy.context.view_layer.update(); shot((2.0, -2.2, 1.35), (0, 0, 1.15), "base_pose"); shot((-2.4, -1.3, 1.5), (0, 0, 1.15), "base_pose2")
+    for b in pb: b.rotation_euler = (0, 0, 0)
+    bpy.context.view_layer.update()
+    for v in ("cobra", "steel"):
+        wear(v); shot((1.25, -2.2, 1.45), (0, 0, 1.25), f"{v}_a"); shot((-1.25, 2.2, 1.45), (0, 0, 1.25), f"{v}_b")
+    print("DONE")
