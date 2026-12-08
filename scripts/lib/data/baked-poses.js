@@ -84,7 +84,8 @@ BAKED_POSES.val = BAKED_POSES.m4;
 // creator 2026-12-08 «поза м249 тоже испорчена»: a sent pose is bone turns in the skeleton it was made on. The M249 and minigun poses were sent
 // from НУСА on the CZ fighter; the штурмовик's bones point other ways, so the same turns threw the gun up or out. Each pose now names its body
 // and plays on that body only; a body without its own pose holds the gun plainly until one is sent from it.
-export const BAKED_BODY = { m249: "straight", minigun: "straight", m4: "straight", ak74: "straight", val: "straight", rpg7: "straight" };
+// creator 2026-12-08 «а стойка с миниганом где моя»: the minigun and M249 poses were sent on the CZ fighter, so they play on it again
+export const BAKED_BODY = { m249: "cz", minigun: "cz", m4: "straight", ak74: "straight", val: "straight", rpg7: "straight" };
 // 2026-12-08 «да возвращай» (knees and elbows back): every sent pose was made on straight arms; on bent arms they twist, so they rest until a pose is sent again on these arms
 // creator 2026-12-08 «даже в бойца конфликт зоны держит М4 так, будто руки выворачивать»: the M4 pose (ak74, val) was sent 2026-12-05 on the штурмовик
 // with straight-armed clips; on the zone fighter with elbows back, the M4 family holds by its clip until a pose is sent from this body
