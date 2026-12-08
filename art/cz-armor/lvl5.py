@@ -242,9 +242,10 @@ rp = [hpt(a, ecut(a) + R_(1.2), HT * .5) for a in np.linspace(0, 2 * math.pi, 73
 sweep("a5h_trim", rp, [hdir(a, ecut(a)) for a in np.linspace(0, 2 * math.pi, 73)], .014, .008, "hw", HW)
 # cover bands (stretch cord): one round the crown, two over the top, cobra/base stripe down the centre
 hshell("a5h_band", ["web"], HT, .004, lambda a: R_(38), lambda a: R_(44), na=48, ne=1)
-for a0 in (R_(-28), R_(22)):
+for a0 in (R_(-28), R_(22), R_(152), R_(202)):
     hshell("a5h_bandtop", ["web"], HT, .004, lambda a: R_(-25) if abs(((math.degrees(a)+180)%360)-180) > 90 else R_(30), lambda a: R_(84), a0=a0, a1=a0 + R_(5), na=2, ne=10, cap=False)
-hshell("a5h_stripe", ["stripe"], HT, .003, lambda a: R_(28) if abs(((math.degrees(a)+180)%360)-180) < 90 else R_(-12), lambda a: R_(83), a0=R_(-4), a1=R_(4), na=2, ne=14, cap=False)
+for a0 in (R_(-5), R_(175)):
+    hshell("a5h_stripe", ["stripe"], HT, .003, lambda a: R_(28) if abs(((math.degrees(a)+180)%360)-180) < 90 else R_(-12), lambda a: R_(83), a0=a0, a1=a0 + R_(10), na=2, ne=14, cap=False)
 for s_ in (-1, 1):   # bold side stripes along the rim
     hshell("a5h_stripe", ["stripe"], HT, .003, lambda a: ecut(a) + R_(7), lambda a: ecut(a) + R_(13), a0=R_(s_ * 40), a1=R_(s_ * 140), na=12, ne=1, cap=False)
 # ARC side rails with slots and end bolts
@@ -288,5 +289,91 @@ for s_ in (-1, 1):
 CS = push(push(CS, HB, .009), HB, .009)
 sweep("a5h_chin", CS, [(p - HC).normalized() for p in CS], .02, .004, "web", HW)
 box("a5h_buckle", Matrix.Translation(CS[len(CS) // 2 + 2]) @ Vector((0, -1, 0)).rotation_difference((CS[len(CS) // 2 + 2] - HC).normalized()).to_matrix().to_4x4() @ Matrix.Rotation(R_(90), 4, "X") if False else
-    Matrix.Translation(CS[len(CS) // 2 + 2]), .03, .012, .02, "hw", HW, bev=.003)
+    Matrix.Translation(CS[len(CS) // 2 + 2]), .03, .012, .02, "hw", HW, bev=.003, y0=-.012)
 print("HELMET parts", len(PARTS["a5h"]))
+# ======================= a5v: grey plate carrier =======================
+CUR[0] = "a5v"; SP2 = "bone:Spine2"; TRW = "trunk"
+def plate_rad(tc, half, s0, s1, m):
+    ts = np.linspace(tc - half - .1, tc + half + .1, 40); rr = np.array([max(TF.r(t, z) for z in np.linspace(s0, s1, 12)) for t in ts])
+    rr = np.maximum(rr, np.convolve(np.pad(rr, 3, mode="edge"), np.ones(7) / 7, "valid")) + m
+    return lambda t, z: float(np.interp(t, ts, rr))
+PTH = .028
+FP = (0, R_(37), 1.13, 1.45); BP = (math.pi, R_(40), 1.10, 1.47)
+frad = plate_rad(FP[0], FP[1], FP[2], FP[3], .02); brad = plate_rad(BP[0], BP[1], BP[2], BP[3], .02)
+shooter = lambda v: 1 if v < .62 else 1 - (v - .62) / .38 * .5
+panel("a5v_front", TF, FP[0], FP[1], FP[2], FP[3], frad, PTH, ["carrier", "web"], SP2, nt=22, ns=12, cut=shooter)
+panel("a5v_back", TF, BP[0], BP[1], BP[2], BP[3], brad, PTH, ["carrier", "web"], SP2, nt=22, ns=12, cut=lambda v: 1 if v < .8 else 1 - (v - .8) / .2 * .25)
+cb = lambda t, z: TF.r(t, z) + .017
+for s_ in (-1, 1):
+    panel("a5v_cummer", TF, s_ * R_(91), R_(56), 1.10, 1.29, cb, .013, ["carrier", "web"], TRW, nt=20, ns=6)
+    strip_rows("a5v_molle", TF, s_ * R_(91), R_(40), (1.14, 1.18, 1.22, 1.26), lambda t, z: cb(t, z) + .013, "web", TRW)
+    panel("a5v_stripe", TF, s_ * R_(91), R_(48), 1.105, 1.12, lambda t, z: cb(t, z) + .013, .003, ["stripe"], TRW, nt=16, ns=1)
+# MOLLE + bold stripe across both plates, binding shows on the rims (web material)
+strip_rows("a5v_molle", TF, math.pi, R_(30), (1.17, 1.21, 1.25, 1.29, 1.33, 1.37), lambda t, z: brad(t, z) + PTH, "web", SP2)
+panel("a5v_stripe", TF, math.pi, R_(38), 1.415, 1.445, lambda t, z: brad(t, z) + PTH, .003, ["stripe"], SP2, nt=16, ns=1, cut=None)
+panel("a5v_stripe", TF, 0, R_(35), 1.135, 1.16, lambda t, z: frad(t, z) + PTH, .003, ["stripe"], SP2, nt=16, ns=1)
+for s_ in (-1, 1):
+    panel("a5v_stripe", TF, s_ * R_(31), R_(3.5), 1.16, 1.36, lambda t, z: frad(t, z) + PTH, .003, ["stripe"], SP2, nt=2, ns=6)
+def onF(t, z, off=0.0): return TF.frame(t, z, frad(t, z) + PTH + off)
+def onB(t, z, off=0.0): return TF.frame(t, z, brad(t, z) + PTH + off)
+# three rifle-mag pouches: body, flap, pull tab, bungee, stitch bands
+for i, xo in enumerate((-.08, 0, .08)):
+    t = math.asin(xo / .19); M = onF(t, 1.215)
+    box("a5v_mag", M, .07, .045, .12, "carrier", SP2, bev=.008, seg=2)
+    box("a5v_magflap", M @ Matrix.Translation((0, .0, .045)), .074, .05, .034, "carrier", SP2, bev=.006)
+    box("a5v_magvel", M @ Matrix.Translation((0, .049, .04)), .03, .003, .022, "velcro", SP2, bev=0)
+    box("a5v_tab", M @ Matrix.Translation((0, .044, .02)), .022, .006, .03, "web", SP2, bev=.002)
+    box("a5v_bungee", M @ Matrix.Translation((0, .044, -.02)), .074, .004, .006, "hw", SP2, bev=0)
+    box("a5v_magband", M @ Matrix.Translation((0, .044, -.045)), .072, .003, .012, "stripe", SP2, bev=0)
+# admin pouch, name tape, unit patch
+M = onF(0, 1.35); box("a5v_admin", M, .14, .028, .075, "carrier", SP2, bev=.008)
+box("a5v_name", M @ Matrix.Translation((0, .028, .01)), .10, .003, .028, "velcro", SP2, bev=0)
+box("a5v_patch", M @ Matrix.Translation((.0, .031, .01)), .06, .002, .02, "patch", SP2, bev=0)
+box("a5v_zip", M @ Matrix.Translation((0, .028, -.025)), .12, .004, .006, "hw", SP2, bev=0)
+# tourniquet upright right of the admin, orange tab
+M = onF(R_(-26), 1.38); box("a5v_tq", M, .035, .03, .07, "hw", SP2, bev=.008); box("a5v_tqtab", M @ Matrix.Translation((0, .03, .03)), .02, .004, .018, "orange", SP2, bev=0)
+# shoulder straps over the shoulders, front plate to back plate, padded, with a stripe
+def shoulder_path(x, lift):
+    pts, nrm = [], []
+    for y in np.linspace(-.20, .20, 33):
+        h = TB.ray_cast(Vector((x, y, 1.95)), Vector((0, 0, -1)), 1.0)
+        if h[0] is not None and h[0].z > 1.455: pts.append(h[0] + h[1] * lift); nrm.append(h[1])
+    tf = math.asin(x / .2); tb = math.pi - math.asin(x / .2)
+    pf = TF.pt(tf, 1.43, frad(tf, 1.43) + PTH * .5); pb = TF.pt(tb, 1.45, brad(tb, 1.45) + PTH * .5)
+    P = [pf] + pts + [pb]; Nn = [TF.dir(tf)] + nrm + [TF.dir(tb)]
+    # smooth and keep clear of him
+    for _ in range(3): P = [P[0]] + [(P[i - 1] + P[i] * 2 + P[i + 1]) / 4 for i in range(1, len(P) - 1)] + [P[-1]]
+    P = push(P, TB, lift); return P, Nn
+SH = {}
+for s_ in (-1, 1):
+    P, Nn = shoulder_path(s_ * .105, .016); SH[s_] = (P, Nn)
+    sweep("a5v_strap", P, Nn, .065, .014, "carrier", SP2)
+    sweep("a5v_strapstripe", push(P, TB, .029), Nn, .022, .003, "stripe", SP2)
+# radio in its pouch on the left-back, antenna up behind the shoulder, cable to a PTT on the strap
+M = TF.frame(R_(128), 1.20, cb(R_(128), 1.20) + .013)
+box("a5v_radiopouch", M, .075, .045, .13, "carrier", SP2, bev=.008)
+box("a5v_radio", M @ Matrix.Translation((0, .005, .07)), .06, .036, .04, "hw", SP2, bev=.005)
+top = M @ V3(-.015, .025, .09); cyl("a5v_knob", M @ V3(.015, .025, .09), M @ V3(.015, .025, .105), .008, "hw", SP2, 10)
+cyl("a5v_antbase", top, top + V3(0, .01, .03), .007, "hw", SP2, 8)
+cyl("a5v_antenna", top + V3(0, .01, .03), top + V3(.02, .05, .40), .0035, "hw", SP2, 6, r2=.002)
+cab = [top + V3(0, 0, .005)] + [SH[1][0][len(SH[1][0]) // 2 + k] + V3(0, 0, .01) for k in (2, 0, -2, -4)]
+sweep("a5v_cable", cab, [V3(0, 0, 1)] * len(cab), .007, .007, "hw", SP2)
+pt = SH[1][0][len(SH[1][0]) // 2 - 5]; box("a5v_ptt", Matrix.Translation(pt), .035, .02, .035, "hw", SP2, bev=.005, y0=-.01)
+# grenade pouch and dump roll on the right
+M = TF.frame(R_(-118), 1.19, cb(R_(-118), 1.19) + .013); box("a5v_gren", M, .07, .055, .09, "carrier", SP2, bev=.015, seg=3)
+box("a5v_grenflap", M @ Matrix.Translation((0, 0, .04)), .072, .06, .02, "carrier", SP2, bev=.006)
+# drag handle and IFAK on the back plate
+M = onB(math.pi, 1.44); box("a5v_drag", M, .12, .02, .03, "web", SP2, bev=.006)
+M = onB(math.pi, 1.155); box("a5v_ifak", M, .16, .045, .07, "carrier", SP2, bev=.012, seg=3)
+box("a5v_ifakcross", M @ Matrix.Translation((0, .045, 0)), .04, .003, .04, "orange", SP2, bev=0)
+# deltoid pads on the upper arms
+for s_, side in ((1, "Left"), (-1, "Right")):
+    b = rig.data.bones[side + "Arm"]; h0 = b.head_local; ax = (b.tail_local - b.head_local)
+    out = Vector((s_, 0, 1)); AB = region_bvh([JK], (side + "Arm",), .5)
+    AF = Field(h0, ax, out, -.02, .20, .01, 6, AB, passes=2)
+    pr = lambda t, z, AF=AF: AF.r(t, z) + .017
+    panel("a5v_delt", AF, 0, R_(80), .025, .16, pr, .012, ["carrier", "web"], "bone:" + side + "Arm", nt=16, ns=8, cut=lambda v: 1 - .3 * abs(v - .5))
+    panel("a5v_deltstripe", AF, 0, R_(74), .125, .145, lambda t, z, pr=pr: pr(t, z) + .012, .003, ["stripe"], "bone:" + side + "Arm", nt=12, ns=1)
+    M = AF.frame(0, .075, pr(0, .075) + .012); box("a5v_deltvel", M, .06, .003, .045, "velcro", "bone:" + side + "Arm", bev=0)
+    box("a5v_deltpatch", M @ Matrix.Translation((0, .003, 0)), .045, .002, .03, "patch", "bone:" + side + "Arm", bev=0)
+print("CARRIER parts", len(PARTS["a5v"]))
