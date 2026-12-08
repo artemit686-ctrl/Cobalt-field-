@@ -3,7 +3,7 @@
 # Built in human metres (engine axes: x right, y up, z back, front -Z), scaled by S to ~7 m. Exports /workspace/jugg/juggernaut.glb.
 import bpy, bmesh, math, os, sys
 from mathutils import Vector
-S = 3.6
+S = 1.4  # ~2.7 m: a heavy man, a head over the player (creator 2026-12-08: «пусть он даже не будет огромным»)
 OUT = "/workspace/jugg"; PROOF = "/tmp/jugg"
 MPFB = globals().get("MPFB_BODY") is not None
 if not MPFB: bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -110,14 +110,7 @@ for bone, s in (("legL", -1), ("legR", 1)):
     box((x, 0.52, -0.09), (0.072, 0.078, 0.035), "tan", bone, bev=0.03, sub=2, fold=0.003)       # knee pad
     box((x, 0.52, -0.122), (0.04, 0.05, 0.006), "tan_dark", bone, bev=0.006, sub=1)               # its cap
     for y in (0.575, 0.465): box((x, y, -0.005), (0.094, 0.011, 0.1), "fab_black", bone, bev=0.008, sub=1)  # straps
-    box((x + s * 0.01, 0.775, -0.1), (0.07, 0.11, 0.022), "armor", bone, bev=0.018, sub=1)   # thigh plate
-    box((x, 0.33, -0.105), (0.062, 0.12, 0.02), "armor", bone, bev=0.015, sub=1)                # shin greave
-    for z0 in (-0.02, 0.02): cyl((x + s * 0.098, 0.52, z0), (x + s * 0.125, 0.52, z0), 0.042 if z0 < 0 else 0.0, "silver", bone, 20, bev=0.004) if z0 < 0 else None
-    cyl((x + s * 0.124, 0.52, -0.02), (x + s * 0.13, 0.52, -0.02), 0.026, "fab_black", bone, 16)  # knee servo hub
-    cyl((x + s * 0.11, 0.9, 0.0), (x + s * 0.112, 0.56, -0.01), 0.018, "fab_black", bone, 12)    # thigh ram
-    cyl((x + s * 0.112, 0.66, -0.01), (x + s * 0.11, 0.5, -0.02), 0.009, "silver", bone, 10)
-    cyl((x + s * 0.11, 0.5, -0.02), (x + s * 0.1, 0.18, 0.0), 0.016, "fab_black", bone, 12)     # shin ram
-    cyl((x + s * 0.104, 0.3, -0.01), (x + s * 0.098, 0.1, 0.01), 0.008, "silver", bone, 10)
+    box((x + s * 0.01, 0.775, -0.1), (0.07, 0.11, 0.022), "fab_black", bone, bev=0.018, sub=1)   # thigh plate
     for y in (0.7, 0.85): box((x + s * 0.01, y, -0.124), (0.06, 0.004, 0.004), "fab_black", bone, bev=0.003)
     if s < 0:
         for i in range(3): box((x - 0.108, 0.68, -0.05 + i * 0.05), (0.024, 0.07, 0.022), "tan", bone, bev=0.012, sub=1, fold=0.002)  # drop-leg triple
@@ -179,39 +172,38 @@ obox((0.17, 1.9, 0.456), (-0.05, 1.6, 0.456), 0.014, 0.003, "tan", "torso")
 for y in (1.2, 1.74): box((0.15, y, 0.462), (0.016, 0.02, 0.004), "fab_black", "torso", bev=0.003)  # buckles
 tube([(0.16, 1.04, 0.28), (0.3, 0.98, 0.3), (0.34, 0.9, 0.18), (GX + 0.03, GY - 0.03, 0.12), (GX + 0.01, GY - 0.02, 0.08)], 0.022, "boot", "torso")
 
-# ── head: a closed robot helm (creator 2026-12-08: «джагернаут робот», the balaclava head was out) ──
-bpy.ops.mesh.primitive_uv_sphere_add(segments=32, ring_count=16, radius=1, location=B((0, 1.75, 0.005))); hm = bpy.context.object
-hm.scale = (0.128 * S, 0.135 * S, 0.13 * S); bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
-bm = bmesh.new(); bm.from_mesh(hm.data); zc = B((0, 1.75, 0)).z
-bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.z < zc - 0.075 * S or (v.co.y < -0.035 * S and v.co.z < zc + 0.012 * S)], context="VERTS"); bm.to_mesh(hm.data); bm.free()
-sol = hm.modifiers.new("sol", "SOLIDIFY"); sol.thickness = 0.012 * S; finish(hm, "armor", "head", sub=1)      # the cranium shell
-box((0, 1.695, -0.095), (0.088, 0.075, 0.03), "armor", "head", bev=0.02, sub=1)                          # faceplate
-box((0, 1.742, -0.112), (0.094, 0.014, 0.022), "armor", "head", bev=0.008, sub=1)                        # brow ridge
-box((0, 1.712, -0.124), (0.092, 0.026, 0.008), "fab_black", "head", bev=0.006)                             # visor recess
-box((0, 1.712, -0.131), (0.084, 0.016, 0.004), "visor", "head", bev=0.004)
-for xx in (-0.03, 0, 0.03): box((xx, 1.712, -0.134), (0.003, 0.017, 0.002), "fab_black", "head")   # visor ribs                                 # the burning visor slit
-box((0, 1.65, -0.123), (0.042, 0.024, 0.006), "fab_black", "head", bev=0.005)                             # mouth grille
-for i in range(4): box((0, 1.636 + i * 0.009, -0.128), (0.036, 0.0025, 0.002), "silver", "head")
-box((0, 1.612, -0.09), (0.062, 0.03, 0.042), "armor", "head", bev=0.015, sub=1)                          # chin
+# ── head: helmet over goggles and a balaclava, after the creator's photo (#122630) ──
+box((0, 1.555, -0.005), (0.122, 0.058, 0.118), "mask", "torso", bev=0.05, fold=0.012, sub=2)    # neck gaiter
+box((0, 1.53, -0.06), (0.1, 0.036, 0.07), "mask", "torso", bev=0.03, fold=0.01, sub=2)
+if not MPFB: ball((0, 1.685, -0.012), (0.092, 0.106, 0.1), "mask", "head", fold=0.012, seg=28)
+box((0, 1.722, -0.008), (0.099, 0.022, 0.104), "fab_black", "head", bev=0.02, sub=1)
+box((0, 1.72, -0.098), (0.088, 0.032, 0.016), "fab_black", "head", bev=0.014, sub=1)       # goggle frame, one piece over the bridge
 for s in (-1, 1):
-    box((s * 0.093, 1.67, -0.05), (0.022, 0.056, 0.062), "armor", "head", bev=0.012, sub=1)              # cheek plates
-    cyl((s * 0.112, 1.71, 0.0), (s * 0.136, 1.71, 0.0), 0.036, "silver", "head", 20, bev=0.004)          # ear servos
-    cyl((s * 0.135, 1.71, 0.0), (s * 0.141, 1.71, 0.0), 0.022, "fab_black", "head", 16)
-    cyl((s * 0.06, 1.53, 0.045), (s * 0.05, 1.645, 0.02), 0.009, "silver", "head", 10)                   # neck pistons
-    cyl((s * 0.06, 1.53, 0.045), (s * 0.056, 1.585, 0.034), 0.016, "fab_black", "head", 10)
-box((0, 1.895, 0.0), (0.014, 0.012, 0.105), "armor", "head", bev=0.008, sub=1)                           # crest
-box((0.132, 1.785, 0.03), (0.016, 0.026, 0.042), "fab_black", "head", bev=0.006)                         # side sensor pod
-cyl((0.148, 1.785, 0.0), (0.15, 1.785, 0.0), 0.012, "visor", "head", 12)
-cyl((0, 1.52, 0.0), (0, 1.585, 0.0), 0.128, "armor", "torso", 28, bev=0.01)                             # armoured collar ring
+    cyl((s * 0.04, 1.72, -0.108), (s * 0.04, 1.72, -0.12), 0.032, "fab_black", "head", 24, bev=0.004)  # lens rims
+    cyl((s * 0.04, 1.72, -0.112), (s * 0.04, 1.72, -0.123), 0.027, "lens", "head", 24)
+    box((s * 0.096, 1.72, -0.07), (0.012, 0.02, 0.03), "fab_black", "head", bev=0.006)          # strap clips
+# helmet: a cut dome with a rim
+bpy.ops.mesh.primitive_uv_sphere_add(segments=32, ring_count=16, radius=1, location=B((0, 1.755, 0.0))); hm = bpy.context.object
+hm.scale = (0.13 * S, 0.138 * S, 0.128 * S); bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+bm = bmesh.new(); bm.from_mesh(hm.data); zc = B((0, 1.755, 0)).z
+bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.z < zc - 0.0 * S or (v.co.y < -0.06 * S and v.co.z < zc + 0.02 * S)], context="VERTS"); bm.to_mesh(hm.data); bm.free()
+sol = hm.modifiers.new("sol", "SOLIDIFY"); sol.thickness = 0.012 * S; finish(hm, "helmet", "head", sub=1)
+for s in (-1, 1):
+    box((s * 0.132, 1.78, 0.0), (0.012, 0.022, 0.07), "fab_black", "head", bev=0.006)          # side rails
+    box((s * 0.128, 1.76, 0.03), (0.008, 0.03, 0.03), "helmet", "head", bev=0.008)
+box((0, 1.81, 0.125), (0.045, 0.028, 0.02), "helmet", "head", bev=0.01, sub=1)                  # counterweight
+box((0, 1.82, -0.128), (0.03, 0.028, 0.016), "fab_black", "head", bev=0.008)                     # NVG shroud
+obox((0, 1.82, -0.128), (0, 1.87, -0.11), 0.012, 0.01, "fab_black", "head", bev=0.004)
+box((0, 1.875, -0.105), (0.06, 0.016, 0.022), "fab_black", "head", bev=0.008)                    # NVG bridge, flipped up
+for xx in (-0.05, -0.018, 0.018, 0.05):
+    z = -0.1 + abs(xx) * 0.2
+    cyl((xx, 1.878, z), (xx, 1.925, z), 0.014, "fab_black", "head", 14, bev=0.003)
+    cyl((xx, 1.923, z), (xx, 1.928, z), 0.011, "lens", "head", 14)
 
 # ── arms ──
 for bone, s, A, Hd in (("armR", 1, SH_R, HAND_R), ("armL", -1, SH_L, HAND_L)):
     if not MPFB: obox(A, Hd, 0.068, 0.068, "jacket", bone, bev=0.05, fold=0.01, sub=2, t0=0.06, t1=0.92)
-    SX = abs(A[0]) + 0.05; box((s * SX, 1.46, 0), (0.095, 0.1, 0.115), "armor", bone, bev=0.05, sub=2)   # armoured shoulder
-    box((s * (SX - 0.01), 1.55, 0), (0.085, 0.02, 0.105), "armor", bone, bev=0.012, sub=1)                    # upper lame
-    box((s * (SX + 0.02), 1.37, 0), (0.08, 0.02, 0.1), "armor", bone, bev=0.012, sub=1)                       # lower lame
-    av = [Hd[i] - A[i] for i in range(3)]; off = (s * 0.085, 0.0, 0.03); P = lambda t: tuple(A[i] + av[i] * t + off[i] for i in range(3))
-    cyl(P(0.12), P(0.55), 0.016, "fab_black", bone, 12); cyl(P(0.5), P(0.86), 0.008, "silver", bone, 10)       # arm ram
+    SX = abs(A[0]) + 0.05; box((s * SX, 1.46, 0), (0.095, 0.1, 0.115), "fab_black", bone, bev=0.06, fold=0.006, sub=2)   # padded shoulder
     cyl((s * (SX + 0.092), 1.45, -0.01), (s * (SX + 0.098), 1.45, -0.01), 0.048, "patch", bone, 20)
     box((s * (SX + 0.099), 1.45, -0.01), (0.002, 0.024, 0.01), "fab_black", bone); box((s * (SX + 0.099), 1.466, -0.01), (0.002, 0.007, 0.024), "fab_black", bone)
     AR = globals().get("ARMR", 0.07); obox(A, Hd, AR + 0.004, AR + 0.004, "fab_black", bone, bev=0.03, sub=1, t0=0.38, t1=0.56)                  # elbow pad
@@ -250,7 +242,7 @@ for o in parts:
     if vg: vg.add(list(range(len(o.data.vertices))), 1.0, "REPLACE")
 for o in parts:
     ws=[o.matrix_world @ v.co for v in o.data.vertices]
-    if ws and (min(w.z for w in ws) < -0.05 or max(w.z for w in ws) > 7.4 or max(abs(w.x) for w in ws) > 2.5 or max(abs(w.y) for w in ws) > 4.5): print("STRAY", o.name, o.get("bone"), [round(min(w[i] for w in ws),2) for i in range(3)], [round(max(w[i] for w in ws),2) for i in range(3)], tuple(round(x,2) for x in o.location))
+    if ws and (min(w.z for w in ws) < -0.05 or max(w.z for w in ws) > 2.06 * S or max(abs(w.x) for w in ws) > 0.7 * S or max(abs(w.y) for w in ws) > 1.25 * S): print("STRAY", o.name, o.get("bone"), [round(min(w[i] for w in ws),2) for i in range(3)], [round(max(w[i] for w in ws),2) for i in range(3)], tuple(round(x,2) for x in o.location))
 bpy.ops.object.join(); body = bpy.context.object; body.name = "Juggernaut"
 bpy.ops.object.shade_auto_smooth(angle=math.radians(40))
 bpy.ops.object.mode_set(mode="EDIT"); bpy.ops.mesh.select_all(action="SELECT"); bpy.ops.uv.cube_project(cube_size=1.0 * S / 3.6 * 1.0, scale_to_bounds=False); bpy.ops.object.mode_set(mode="OBJECT")
@@ -265,7 +257,7 @@ for n, (par, p) in BONES.items():
 bpy.ops.object.mode_set(mode="OBJECT")
 body.parent = rig; md = body.modifiers.new("skin", "ARMATURE"); md.object = rig
 dg = bpy.context.evaluated_depsgraph_get(); tris = sum(len(p.vertices) - 2 for p in body.evaluated_get(dg).data.polygons)
-zs = [v.co.z for v in body.data.vertices]; print("TRIS", tris, "HEIGHT", round(max(zs) - min(zs), 2), "MIN", round(min(zs), 3))
+zs = [v.co.z for v in body.data.vertices]; print("MUZZLE", round(-GX * S, 3), round(ymap(GY) * S, 3), round(1.12 * S, 3), "HAND", ARMS[1]); print("TRIS", tris, "HEIGHT", round(max(zs) - min(zs), 2), "MIN", round(min(zs), 3))
 bpy.ops.object.select_all(action="DESELECT"); body.select_set(True); rig.select_set(True)
 os.makedirs(OUT, exist_ok=True)
 bpy.ops.export_scene.gltf(filepath=OUT + "/juggernaut.glb", use_selection=True, export_apply=False, export_yup=True, export_animations=False)
@@ -275,10 +267,12 @@ if "--proof" in sys.argv:
     sc.render.engine = "CYCLES"; sc.cycles.samples = 24; sc.cycles.use_denoising = True; sc.render.resolution_x = 900; sc.render.resolution_y = 1100
     w = bpy.data.worlds.new("w"); sc.world = w; w.use_nodes = True; w.node_tree.nodes["Background"].inputs[0].default_value = (0.9, 0.9, 0.92, 1); w.node_tree.nodes["Background"].inputs[1].default_value = 0.6
     bpy.ops.mesh.primitive_plane_add(size=200); fl = bpy.context.object; fm = bpy.data.materials.new("fl"); fm.use_nodes = True; fm.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (0.85, 0.85, 0.86, 1); fl.data.materials.append(fm)
+    K3 = S / 3.6
     for loc, en in (((-12, -14, 16), 2500), ((14, -6, 10), 1200), ((4, 16, 14), 1500)):
-        L = bpy.data.lights.new("l", "AREA"); L.energy = en * 2; L.size = 10; lo = bpy.data.objects.new("l", L); sc.collection.objects.link(lo); lo.location = loc
+        loc = tuple(c * K3 for c in loc); en *= K3 * K3
+        L = bpy.data.lights.new("l", "AREA"); L.energy = en * 2; L.size = 10 * K3; lo = bpy.data.objects.new("l", L); sc.collection.objects.link(lo); lo.location = loc
         lo.rotation_mode = "QUATERNION"; lo.rotation_quaternion = (Vector((0, 0, 3.5)) - Vector(loc)).to_track_quat("-Z", "Y")
     cam = bpy.data.cameras.new("c"); cam.lens = 60; co = bpy.data.objects.new("c", cam); sc.collection.objects.link(co); sc.camera = co
     for name, loc in (("a", (-10, -16, 6.5)), ("b", (19, -2, 5.5)), ("c", (9, 17, 7))):
-        co.location = loc; co.rotation_mode = "QUATERNION"; co.rotation_quaternion = (Vector((0, 0, 3.4)) - Vector(loc)).to_track_quat("-Z", "Y")
+        loc = tuple(c * K3 for c in loc); co.location = loc; co.rotation_mode = "QUATERNION"; co.rotation_quaternion = (Vector((0, 0, 3.4 * K3)) - Vector(loc)).to_track_quat("-Z", "Y")
         sc.render.filepath = f"{PROOF}/p_{name}.png"; bpy.ops.render.render(write_still=True)

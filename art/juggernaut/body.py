@@ -26,7 +26,7 @@ def E2B(p): return Vector((-p[0], p[2], p[1]))
 def B2E(v): return (-v.x, v.z, v.y)
 FD = {sd: (W @ P[f"mixamorig:{sd}Foot"].tail) - head(sd + "Foot") for sd in ("Left", "Right")}
 for side, sx in (("Left", 1), ("Right", -1)):  # Blender +X is the body's left; wide, braced against the gun's weight
-    aim([side + "UpLeg", side + "Leg"], Vector((sx * 0.3, -0.02, -1)))
+    aim([side + "UpLeg", side + "Leg"], Vector((sx * 0.17, -0.02, -1)))
     aim([side + "Foot"], FD[side])
 dg = bpy.context.evaluated_depsgraph_get(); ev = body.evaluated_get(dg)
 rig.location.z -= min((ev.matrix_world @ v.co).z for v in ev.data.vertices); bpy.context.view_layer.update()
@@ -93,9 +93,15 @@ for g in list(body.vertex_groups):
     if not g.name.startswith("__"): body.vertex_groups.remove(g)
 for g in body.vertex_groups: g.name = g.name[2:]
 # clothes: inflate + folds
-OFF = {"pants": 0.026, "jacket": 0.034, "mask": -0.014, "glove": 0.008, "boot": 0.02}
+OFF = {"pants": 0.03, "jacket": 0.04, "mask": 0.006, "glove": 0.01, "boot": 0.03}
 AMP = {"pants": 0.011, "jacket": 0.007, "mask": 0.003, "glove": 0.002, "boot": 0.003}
 me = body.data
+import bmesh as _bm
+_b = _bm.new(); _b.from_mesh(me); _b.verts.ensure_lookup_table()
+for reg, it in (("jacket", 14), ("pants", 8), ("boot", 40), ("glove", 10)):  # cloth hides anatomy: no pecs, no toes
+    vs = [_b.verts[i] for i, r in enumerate(region) if r == reg]
+    for _ in range(it): _bm.ops.smooth_vert(_b, verts=vs, factor=0.6, use_axis_x=True, use_axis_y=True, use_axis_z=True)
+_b.to_mesh(me); _b.free(); me.update()
 for v in me.vertices:
     r = region[v.index]; c = v.co
     big = noise.noise(Vector((c.x * 7, c.y * 7, c.z * 3.5)))
@@ -117,7 +123,7 @@ def BODY_HOOK(M, parts, finish):
     for poly in body.data.polygons:
         cnt = collections.Counter(region[i] for i in poly.vertices); poly.material_index = order.index(REG_MAT[cnt.most_common(1)[0][0]])
     d = body.modifiers.new("dec", "DECIMATE"); d.ratio = 0.6
-    body.scale = (3.6, 3.6, 3.6); bpy.context.view_layer.objects.active = body
+    SS = 1.4; body.scale = (SS, SS, SS); bpy.context.view_layer.objects.active = body
     bpy.ops.object.select_all(action="DESELECT"); body.select_set(True); bpy.ops.object.transform_apply(scale=True)
     for poly in body.data.polygons: poly.use_smooth = True
     body["bone"] = ""; parts.append(body)
