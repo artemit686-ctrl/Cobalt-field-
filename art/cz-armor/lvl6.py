@@ -1,0 +1,284 @@
+# art/cz-armor/lvl6.py: CONFLICT ZONE ур.6 — тяжёлый сапёрный костюм (EOD bomb suit) + бронешлем с забралом + большой каркасный рюкзак,
+# fitted to the realistic CZ fighter (/workspace/czsoldier/cz_soldier.glb, Human.rig). Ring-shells raycast onto his surface, pushed out
+# by a margin, skinned by his own weights (cloth) or one bone (plates, helmet=Head, bag=Spine2). Variants: base, cobra (black+yellow), steel (navy).
+# run: /opt/blender/blender -b --factory-startup --python-exit-code 1 --python art/cz-armor/lvl6.py   (-- noproof to skip renders)
+import bpy, bmesh, math, os, sys
+import numpy as np
+from mathutils import Vector, Matrix
+from mathutils.bvhtree import BVHTree
+from PIL import Image, ImageDraw, ImageFont, ImageFilter
+OUT = "/workspace/czarmor/lvl6"; TEX = OUT + "/tex"; os.makedirs(TEX, exist_ok=True)
+ARGS = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+TAU = math.tau
+bpy.ops.wm.read_factory_settings(use_empty=True)
+bpy.ops.import_scene.gltf(filepath="/workspace/czsoldier/cz_soldier.glb")
+rig = next(o for o in bpy.context.scene.objects if o.type == "ARMATURE")
+BODY = bpy.data.objects["Human"]; JK = bpy.data.objects["Human.male_casualsuit05"]; SHOES = bpy.data.objects["Human.shoes03"]; GL = bpy.data.objects["glasses"]
+CHAR = [o for o in bpy.context.scene.objects if o.type == "MESH"]
+RNG = np.random.default_rng(6)
+
+# ================= TEXTURES (numpy, tiling, PBR-ish albedo) =================
+def noise(n, scale, oct=4, seed=0):
+    r = np.random.default_rng(seed); acc = np.zeros((n, n)); amp = 1; tot = 0
+    for o in range(oct):
+        k = max(2, int(scale * 2 ** o)); g = r.random((k, k))
+        im = np.array(Image.fromarray((g * 255).astype(np.uint8)).resize((n, n), Image.BICUBIC), float) / 255
+        # make tiling: blend with rolled copy
+        acc += amp * im; tot += amp; amp *= .5
+    a = acc / tot; return (a - a.min()) / (np.ptp(a) + 1e-6)
+def tile(a):  # cheap seamless: average with half-rolled mirror
+    w = np.linspace(0, 1, a.shape[0]); m = np.minimum(w, 1 - w) * 2
+    b = np.roll(np.roll(a, a.shape[0] // 2, 0), a.shape[1] // 2, 1); W = np.minimum.outer(m, m)[..., None] if a.ndim == 3 else np.minimum.outer(m, m)
+    return a * W + b * (1 - W)
+def save(name, rgb):
+    Image.fromarray(np.clip(rgb * 255, 0, 255).astype(np.uint8)).save(f"{TEX}/{name}.png"); return f"{TEX}/{name}.png"
+def weave(n, freq):
+    y, x = np.mgrid[0:n, 0:n] / n * TAU * freq
+    w = .5 + .25 * np.sin(x) * np.sign(np.sin(y / 2 + .3)) + .25 * np.sin(y) * np.sign(np.sin(x / 2))
+    return w
+def cloth_tex(n, base, freq=160, grime=.35, seed=1, stitch_rows=0, scuffs=.0):
+    c = np.array(base, float)
+    wv = weave(n, freq); g = tile(noise(n, 4, 5, seed)); fine = tile(noise(n, 40, 2, seed + 7))
+    v = (0.86 + 0.14 * wv) * (1 - grime * (g - .5) * .9) * (0.95 + 0.1 * fine)
+    img = c[None, None, :] * v[..., None]
+    if scuffs:
+        s = tile(noise(n, 12, 3, seed + 3)); m = np.clip((s - (1 - scuffs)) * 8, 0, 1)
+        img = img * (1 - m[..., None] * .35) + m[..., None] * c * .35 * 1.6
+    if stitch_rows:
+        yy = (np.arange(n) / n * stitch_rows) % 1; xx = np.arange(n)
+        for off in (.0, .03):
+            d = np.abs(yy - off - .015) < .5 / n * stitch_rows * 2.2
+            dash = ((xx // 6) % 2 == 0)
+            img[np.ix_(d, dash)] *= .55
+        sh = np.exp(-((yy - .015) % 1) * 30)[:, None]   # seam shadow
+        img *= (1 - .25 * sh)[..., None]
+    return np.clip(img, 0, 1)
+def paint_tex(n, base, under, seed=4):
+    g = tile(noise(n, 5, 5, seed)); s = tile(noise(n, 22, 3, seed + 1)); fine = tile(noise(n, 90, 2, seed + 2))
+    img = np.array(base)[None, None] * (0.9 + 0.12 * g[..., None]) * (0.96 + .06 * fine[..., None])
+    chip = np.clip((s - .74) * 10, 0, 1) * np.clip((g - .35) * 3, 0, 1)
+    img = img * (1 - chip[..., None]) + np.array(under)[None, None] * chip[..., None]
+    # long scratches
+    im = Image.fromarray(np.zeros((n, n), np.uint8)); d = ImageDraw.Draw(im); r = np.random.default_rng(seed)
+    for _ in range(70):
+        x, y = r.random(2) * n; a = r.random() * TAU; L = r.random() * n * .12
+        d.line([(x, y), (x + math.cos(a) * L, y + math.sin(a) * L)], fill=int(120 + r.random() * 135), width=1)
+    sc = np.array(im, float) / 255; img = img * (1 - sc[..., None] * .45) + np.array(under)[None, None] * .6 * sc[..., None] * .45 + sc[..., None] * .08
+    return np.clip(img, 0, 1)
+def metal_tex(n, base, seed=5):
+    g = tile(noise(n, 6, 5, seed)); br = tile(noise(n, 60, 2, seed + 1))
+    img = np.array(base)[None, None] * (0.75 + .4 * g[..., None]) * (0.92 + .16 * br[..., None]); return np.clip(img, 0, 1)
+def web_tex(n, base, seed=6):
+    y, x = np.mgrid[0:n, 0:n] / n
+    rib = .82 + .18 * (np.sin(x * TAU * 96) > 0); edge = .9 + .1 * np.sin(y * TAU * 300)
+    g = tile(noise(n, 6, 4, seed)); img = np.array(base)[None, None] * (rib * edge * (0.9 + .2 * g))[..., None]; return np.clip(img, 0, 1)
+def velcro_tex(n, base, seed=7):
+    f = tile(noise(n, 120, 1, seed)); g = tile(noise(n, 8, 3, seed + 1))
+    img = np.array(base)[None, None] * (0.7 + .45 * f[..., None]) * (0.9 + .15 * g[..., None]); return np.clip(img, 0, 1)
+def patch_tex(n, base, ink, text):
+    img = cloth_tex(n, base, freq=50, grime=.2, seed=9)
+    im = Image.fromarray((img * 255).astype(np.uint8)); d = ImageDraw.Draw(im)
+    f = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", int(n * .42))
+    tw = d.textlength(text, font=f); d.text(((n - tw) / 2, n * .22), text, fill=tuple(int(c * 255) for c in ink), font=f)
+    for i in range(0, n, 10): d.line([(i, 8), (i + 5, 8)], fill=(40, 36, 30)); d.line([(i, n - 9), (i + 5, n - 9)], fill=(40, 36, 30))
+    return np.array(im, float) / 255
+
+PAL = {  # base (sand/khaki EOD), cobra (black + yellow), steel (navy) per slot
+ "base":  dict(cloth=(.64, .56, .40), pad=(.60, .52, .37), plate=(.56, .49, .35), web=(.40, .36, .26), rubber=(.06, .06, .06), metal=(.20, .20, .21),
+               paint=(.62, .55, .40), velcro=(.48, .43, .31), bag=(.29, .30, .20), bagweb=(.08, .08, .08), yellow=(.98, .80, .05), ink=(.08, .07, .05)),
+ "cobra": dict(cloth=(.12, .12, .12), pad=(.10, .10, .10), plate=(.08, .08, .085), web=(.05, .05, .05), rubber=(.04, .04, .04), metal=(.16, .16, .17),
+               paint=(.10, .10, .10), velcro=(.14, .14, .14), bag=(.09, .09, .09), bagweb=(.05, .05, .05), yellow=(1., .82, .02), ink=(1., .82, .02)),
+ "steel": dict(cloth=(.13, .17, .32), pad=(.11, .15, .29), plate=(.09, .12, .25), web=(.07, .09, .19), rubber=(.03, .035, .06), metal=(.16, .19, .27),
+               paint=(.12, .16, .31), velcro=(.10, .13, .24), bag=(.10, .13, .26), bagweb=(.04, .05, .10), yellow=(.98, .80, .05), ink=(.75, .78, .85)),
+}
+def make_textures(v):
+    p = PAL[v]; T = {}
+    T["cloth"] = save(f"{v}_cloth", cloth_tex(1024, p["cloth"], seed=1, scuffs=.12))
+    T["pad"] = save(f"{v}_pad", cloth_tex(1024, p["pad"], seed=2, stitch_rows=5))       # quilt seam every 10 cm (UV = m*2)
+    T["plate"] = save(f"{v}_plate", cloth_tex(1024, p["plate"], freq=120, grime=.5, seed=3, scuffs=.2))
+    T["web"] = save(f"{v}_web", web_tex(512, p["web"]))
+    T["rubber"] = save(f"{v}_rubber", metal_tex(256, p["rubber"], 11))
+    T["metal"] = save(f"{v}_metal", paint_tex(512, p["metal"], (.45, .45, .46), 12))
+    T["paint"] = save(f"{v}_paint", paint_tex(1024, p["paint"], (.10, .10, .10) if v != "cobra" else (.35, .35, .35), 13))
+    T["velcro"] = save(f"{v}_velcro", velcro_tex(256, p["velcro"]))
+    T["bag"] = save(f"{v}_bag", cloth_tex(1024, p["bag"], seed=21, scuffs=.15))
+    T["bagweb"] = save(f"{v}_bagweb", web_tex(512, p["bagweb"], 22))
+    T["yellow"] = save(f"{v}_yellow", cloth_tex(256, p["yellow"], freq=40, grime=.25, seed=23, scuffs=.15))
+    T["patch"] = save(f"{v}_patch", patch_tex(256, p["velcro"] if v != "base" else (.70, .62, .45), p["ink"], "EOD"))
+    return T
+ROUGH = dict(cloth=.9, pad=.9, plate=.85, web=.8, rubber=.6, metal=.45, paint=.55, velcro=.95, bag=.9, bagweb=.8, yellow=.7, patch=.9, visor=.05)
+MATS = {}
+def mat(slot):
+    if slot in MATS: return MATS[slot]
+    m = bpy.data.materials.new(slot); m.use_nodes = True; nt = m.node_tree; bs = nt.nodes["Principled BSDF"]
+    bs.inputs["Roughness"].default_value = ROUGH.get(slot, .8)
+    if slot == "visor":
+        bs.inputs["Base Color"].default_value = (.015, .03, .028, 1); bs.inputs["Metallic"].default_value = .6
+    else:
+        tx = nt.nodes.new("ShaderNodeTexImage"); tx.name = "TEX"; nt.links.new(tx.outputs[0], bs.inputs["Base Color"])
+        if slot in ("metal",): bs.inputs["Metallic"].default_value = .7
+    MATS[slot] = m; return m
+def set_variant_images(T):
+    for slot, m in MATS.items():
+        if slot in T: m.node_tree.nodes["TEX"].image = bpy.data.images.load(T[slot], check_existing=True)
+
+# ================= SAMPLING THE BODY =================
+def region_bvh(groups, th=.45, objs=None):
+    objs = objs or (BODY, JK, SHOES); V = []; F = []
+    for o in objs:
+        idx = {o.vertex_groups[n].index for n in groups if n in o.vertex_groups}
+        mw = o.matrix_world; base = len(V)
+        keep = [sum(g.weight for g in v.groups if g.group in idx) >= th for v in o.data.vertices]
+        V += [mw @ v.co for v in o.data.vertices]
+        F += [[base + i for i in p.vertices] for p in o.data.polygons if all(keep[i] for i in p.vertices)]
+    return BVHTree.FromPolygons(V, F)
+def vpts(o, groups, th=.5):
+    idx = {o.vertex_groups[n].index for n in groups if n in o.vertex_groups}
+    return np.array([(o.matrix_world @ v.co)[:] for v in o.data.vertices if sum(g.weight for g in v.groups if g.group in idx) >= th])
+def resample(pts, step):
+    pts = [Vector(p) for p in pts]; L = [0]
+    for a, b in zip(pts, pts[1:]): L.append(L[-1] + (b - a).length)
+    n = max(2, int(round(L[-1] / step)) + 1); out = []
+    for k in range(n):
+        s = L[-1] * k / (n - 1); i = max(0, min(len(pts) - 2, next((j for j in range(len(L) - 1) if L[j + 1] >= s), len(L) - 2)))
+        t = (s - L[i]) / max(1e-6, L[i + 1] - L[i]); out.append(pts[i].lerp(pts[i + 1], t))
+    return out, L[-1]
+
+class Shell:
+    """tube of rings round a polyline axis; r(i,j) = outermost body surface (region bvh) + margin. angle 0 = ref (front)."""
+    def __init__(s, axis, segs, step, bvh, margin, rout, ref=(0, -1, 0), quilt=0.0, qper=.1, rmin=.03, flare=None, smooth=2):
+        s.C, s.len = resample(axis, step); n = len(s.C); s.segs = segs; s.step = s.len / (n - 1)
+        s.T = []
+        for i in range(n):
+            a = s.C[max(0, i - 2)]; b = s.C[min(n - 1, i + 2)]; s.T.append((b - a).normalized())
+        for _ in range(3): s.T = [(s.T[max(0, i - 1)] + s.T[i] * 2 + s.T[min(n - 1, i + 1)]).normalized() for i in range(n)]
+        s.N = []; s.B = []
+        for t in s.T:
+            nn = Vector(ref) - t * Vector(ref).dot(t); nn.normalize(); s.N.append(nn); s.B.append(t.cross(nn))
+        R = np.full((n, segs), np.nan)
+        for i in range(n):
+            for j in range(segs):
+                d = s.dir(i, j); o = s.C[i] + d * rout
+                hit = bvh.ray_cast(o, -d, rout)
+                if hit[0] is not None: R[i, j] = rout - hit[3]
+        for i in range(n):   # fill misses round the ring
+            row = R[i]; ok = ~np.isnan(row)
+            if ok.sum() == 0: R[i] = rmin; continue
+            if ok.sum() < segs:
+                xs = np.arange(segs); R[i] = np.interp(xs, np.concatenate([xs[ok] - segs, xs[ok], xs[ok] + segs]), np.concatenate([row[ok]] * 3))
+        R = np.maximum(R, rmin); raw = R.copy()
+        for _ in range(smooth):
+            R = (np.roll(R, 1, 1) + 2 * R + np.roll(R, -1, 1)) / 4
+            R[1:-1] = (R[:-2] + 2 * R[1:-1] + R[2:]) / 4
+        R = np.maximum(R, raw)
+        for _ in range(2): R = np.maximum((np.roll(R, 1, 1) + 2 * R + np.roll(R, -1, 1)) / 4, raw)
+        R += margin
+        if flare: R *= np.array([flare(i * s.step, s.len) for i in range(n)])[:, None]
+        s.R0 = R.copy()
+        if quilt: R = R + quilt * (np.sin(np.arange(n) * s.step / qper * math.pi) ** 2)[:, None]
+        s.R = R
+    def dir(s, i, j, a=None):
+        a = TAU * j / s.segs if a is None else a
+        return s.N[i] * math.cos(a) + s.B[i] * math.sin(a)
+    def at(s, sm, a, base=True):
+        """surface point at arc length sm (m) and angle a (rad): (point, normal, along, around)"""
+        R = s.R0 if base else s.R; n = len(s.C)
+        fi = min(max(sm / s.step, 0), n - 1.001); i = int(fi); t = fi - i
+        fj = (a % TAU) / TAU * s.segs; j = int(fj) % s.segs; u = fj - int(fj); j2 = (j + 1) % s.segs
+        r = (R[i, j] * (1 - u) + R[i, j2] * u) * (1 - t) + (R[i + 1, j] * (1 - u) + R[i + 1, j2] * u) * t
+        C = s.C[i].lerp(s.C[i + 1], t); N = s.N[i].lerp(s.N[i + 1], t).normalized(); B = s.B[i].lerp(s.B[i + 1], t).normalized()
+        T = s.T[i].lerp(s.T[i + 1], t).normalized(); d = N * math.cos(a) + B * math.sin(a)
+        return C + d * r, d, T, (-N * math.sin(a) + B * math.cos(a))
+    def normal(s, sm, a, base=True):
+        p, d, T, A = s.at(s, sm, a, base) if False else s.at(sm, a, base)
+        e = .01; pa = s.at(sm, a + e / max(.05, (p - s.C[0]).length), base)[0]; ps = s.at(sm + e, a, base)[0]
+        nn = (ps - p).cross(pa - p)
+        if nn.length < 1e-9: return d
+        nn.normalize(); return nn if nn.dot(d) > 0 else -nn
+    def mesh(s, name, slot, s0=0, s1=None, cap0=False, cap1=False):
+        n = len(s.C); i0 = int(s0 / s.step); i1 = n - 1 if s1 is None else min(n - 1, int(round(s1 / s.step)))
+        V = []; F = []; UV = []
+        circ = float(np.mean(s.R)) * TAU
+        for i in range(i0, i1 + 1):
+            for j in range(s.segs): V.append(s.C[i] + s.dir(i, j) * s.R[i, j])
+        rows = i1 - i0 + 1
+        for i in range(rows - 1):
+            for j in range(s.segs):
+                j2 = (j + 1) % s.segs; F.append((i * s.segs + j, i * s.segs + j2, (i + 1) * s.segs + j2, (i + 1) * s.segs + j))
+                u0 = j / s.segs * circ * 2; u1 = (j + 1) / s.segs * circ * 2; v0 = (i0 + i) * s.step * 2; v1 = v0 + s.step * 2
+                UV.append(((u0, v0), (u1, v0), (u1, v1), (u0, v1)))
+        return build(name, V, F, slot, UV)
+
+def build(name, V, F, slot, UV=None, smooth=True):
+    me = bpy.data.meshes.new(name); me.from_pydata([tuple(v) for v in V], [], F); me.update()
+    o = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(o)
+    me.materials.append(mat(slot))
+    if UV:
+        uvl = me.uv_layers.new(name="UVMap")
+        for p, uvs in zip(me.polygons, UV):
+            for li, uv in zip(p.loop_indices, uvs): uvl.data[li].uv = uv
+    else: cube_uv(o)
+    if smooth: me.shade_smooth()
+    fix_normals(o); return o
+def fix_normals(o):
+    bm = bmesh.new(); bm.from_mesh(o.data); bmesh.ops.recalc_face_normals(bm, faces=bm.faces); bm.to_mesh(o.data); bm.free()
+def cube_uv(o, k=2.0):
+    me = o.data; uvl = me.uv_layers.get("UVMap") or me.uv_layers.new(name="UVMap")
+    for p in me.polygons:
+        n = p.normal; ax = max(range(3), key=lambda i: abs(n[i])); a, b = [(1, 2), (0, 2), (0, 1)][ax]
+        for li in p.loop_indices:
+            co = me.vertices[me.loops[li].vertex_index].co; uvl.data[li].uv = (co[a] * k, co[b] * k)
+def rbox(name, M, size, slot, bevel=.008, seg=2):
+    """rounded box, local x=width y=height z=depth, its back face at local z=0, placed by 4x4 M"""
+    bm = bmesh.new(); bmesh.ops.create_cube(bm, size=1)
+    for v in bm.verts: v.co = Vector((v.co.x * size[0], v.co.y * size[1], (v.co.z + .5) * size[2]))
+    if bevel > 0: bmesh.ops.bevel(bm, geom=bm.edges[:] + bm.verts[:], offset=min(bevel, min(size) * .45), segments=seg, affect="EDGES", profile=.6)
+    bm.transform(M); me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free()
+    o = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(o); me.materials.append(mat(slot)); cube_uv(o)
+    for p in me.polygons: p.use_smooth = True
+    return o
+def cyl(name, a, b, r, slot, n=12, r2=None):
+    a, b = Vector(a), Vector(b); bm = bmesh.new()
+    bmesh.ops.create_cone(bm, cap_ends=True, segments=n, radius1=r, radius2=r if r2 is None else r2, depth=(b - a).length)
+    q = Vector((0, 0, 1)).rotation_difference((b - a).normalized())
+    bm.transform(Matrix.Translation((a + b) / 2) @ q.to_matrix().to_4x4()); me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free()
+    o = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(o); me.materials.append(mat(slot)); cube_uv(o)
+    for p in me.polygons: p.use_smooth = len(p.vertices) == 4
+    return o
+def frame_at(sh, sm, a, out=0.0, base=False, roll=0.0):
+    p, d, T, A = sh.at(sm, a, base); n = sh.normal(sm, a, base); A = (A - n * A.dot(n)).normalized(); T2 = n.cross(A)
+    if roll: q = Matrix.Rotation(roll, 3, n); A = q @ A; T2 = q @ T2
+    M = Matrix((A, T2, n)).transposed().to_4x4(); M.translation = p + n * out; return M
+def panel(name, sh, s0, s1, a0, a1, off, thick, slot, ns=12, na=14, round_=.18, taper_top=0.0):
+    """pillowed rigid panel lying on a shell: arc s0..s1 (m), angle a0..a1 (rad), raised off, thick at centre"""
+    V = []; F = []; UV = []
+    def pt(u, w, outer):
+        sm = s0 + (s1 - s0) * u; aa0 = a0 + (a1 - a0) * (taper_top * u * .5); aa1 = a1 - (a1 - a0) * (taper_top * u * .5)
+        a = aa0 + (aa1 - aa0) * w; p, d, T, A = sh.at(sm, a, False); n = sh.normal(sm, a, False)
+        e = min(u, 1 - u, w, 1 - w); k = math.sin(min(1, e / round_) * math.pi / 2) if round_ > 0 else 1
+        return p + n * (off + (thick * (.25 + .75 * k) if outer else 0)), (a * (p - sh.at(sm, 0)[0]).length * 0 + a * .2 * 2, sm * 2)
+    grid = {}
+    for side in (1, 0):
+        for i in range(ns + 1):
+            for j in range(na + 1):
+                p, uv = pt(i / ns, j / na, side); grid[side, i, j] = len(V); V.append(p); UV.append(uv)
+    def q(a, b, c, d, flip): F.append((a, b, c, d) if not flip else (d, c, b, a))
+    for side in (1, 0):
+        for i in range(ns):
+            for j in range(na): q(grid[side, i, j], grid[side, i, j + 1], grid[side, i + 1, j + 1], grid[side, i + 1, j], side == 0)
+    ring = [(i, 0) for i in range(ns)] + [(ns, j) for j in range(na)] + [(i, na) for i in range(ns, 0, -1)] + [(0, j) for j in range(na, 0, -1)]
+    for k in range(len(ring)):
+        a = ring[k]; b = ring[(k + 1) % len(ring)]; q(grid[1, a[0], a[1]], grid[0, a[0], a[1]], grid[0, b[0], b[1]], grid[1, b[0], b[1]], False)
+    me = bpy.data.meshes.new(name); me.from_pydata([tuple(v) for v in V], [], F); me.update()
+    o = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(o); me.materials.append(mat(slot)); cube_uv(o)
+    me.shade_smooth(); fix_normals(o); return o
+def stripe(name, sh, s0, s1, a, width, off, slot="yellow", ns=20):
+    """flat raised band along a shell (cobra line) at angle a, width in m"""
+    V = []; F = []
+    for i in range(ns + 1):
+        sm = s0 + (s1 - s0) * i / ns; p, d, T, A = sh.at(sm, a, False); n = sh.normal(sm, a, False); r = max(.03, (p - sh.at(sm, a + math.pi)[0]).length / 2)
+        da = width / 2 / r
+        for k in (-1, 1):
+            pp, *_ = sh.at(sm, a + k * da, False); nn = sh.normal(sm, a + k * da, False); V.append(pp + nn * off)
+    for i in range(ns): F.append((2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2))
+    o = build(name, V, F, slot); return o
