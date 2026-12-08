@@ -89,14 +89,13 @@ for g in list(body.vertex_groups):
 for g in body.vertex_groups: g.name = g.name[2:]
 # clothes: inflate + folds
 OFF = {"pants": 0.026, "jacket": 0.034, "mask": 0.005, "glove": 0.008, "boot": 0.0}
-AMP = {"pants": 0.011, "jacket": 0.01, "mask": 0.003, "glove": 0.002, "boot": 0.0}
+AMP = {"pants": 0.011, "jacket": 0.007, "mask": 0.003, "glove": 0.002, "boot": 0.0}
 me = body.data
 for v in me.vertices:
     r = region[v.index]; c = v.co
     big = noise.noise(Vector((c.x * 7, c.y * 7, c.z * 3.5)))
     small = noise.noise(Vector((c.x * 22, c.y * 22, c.z * 11)))
     off = OFF[r] + AMP[r] * (0.7 * big + 0.45 * small)
-    if r == "jacket" and abs(c.x) < 0.3 and c.z > 1.15: off += 0.02  # the padded chest
     v.co = c + v.normal * off
 # materials by region (faces take their first vertex's region majority)
 import collections
@@ -115,7 +114,20 @@ def BODY_HOOK(M, parts, finish):
 top = max(v.co.z for v in me.vertices)
 hd = L["Head"][1]
 YMAP = [(0, 0), (0.52, L["LeftLeg"][1]), (0.92, L["LeftUpLeg"][1]), (0.975, L["Hips"][1] + 0.06), (1.47, L["RightArm"][1] - 0.01), (1.555, L["Neck"][1] + 0.0),
-        (1.685, hd + 0.07), (1.79, top + 0.005), (2.1, top + 0.32)]
+        (1.72, hd + 0.085), (1.755, top - 0.07), (1.95, top + 0.12), (2.1, top + 0.3)]
+# body-fit offsets, measured on the dressed body (engine coords): gear was laid out for a jacket 0.172 deep, 0.262 wide, a shin 0.088 deep, 0.1 wide
+def E(v): return B2E(v.co)
+ev = [(E(v), region[v.index]) for v in me.vertices]
+torso_y = L["Spine1"][1] + 0.1
+band = [e for e, r in ev if r == "jacket" and abs(e[1] - torso_y) < 0.04 and abs(e[0]) < 0.14]
+front = -min(e[2] for e in band); back = max(e[2] for e in band)
+side = max(abs(e[0]) for e, r in ev if r == "jacket" and abs(e[1] - (L["Hips"][1] + 0.12)) < 0.04)
+knee = [e for e, r in ev if r == "pants" and abs(e[1] - L["LeftLeg"][1]) < 0.03 and e[0] < 0]
+kf = -min(e[2] for e in knee); kw = (max(e[0] for e in knee) - min(e[0] for e in knee)) / 2; kc = -(max(e[0] for e in knee) + min(e[0] for e in knee)) / 2
+arm = [e for e, r in ev if r == "jacket" and e[0] > abs(L["RightArm"][0]) + 0.12]
+OFS = {"zf": front - 0.172, "zb": back - 0.172, "xs": side - 0.245, "lz": kf - 0.088, "lw": kw - 0.1, "lx": kc}
+ARMR = 0.085
+print("FIT", {k: round(v, 3) for k, v in OFS.items()}, "front", round(front, 3), "back", round(back, 3), "side", round(side, 3))
 def inv(y):
     for (a0, b0), (a1, b1) in zip(YMAP, YMAP[1:]):
         if y <= b1 or (a1, b1) == YMAP[-1]: return a0 + (y - b0) * (a1 - a0) / (b1 - b0)
@@ -123,7 +135,7 @@ def g(e): return (e[0], inv(e[1]), e[2])
 eL = B2E(wL)
 GXY = (GX, inv(GY))
 ARMS = (g(B2E(shR)), g((eR[0], eR[1], eR[2])), g(B2E(shL)), g(eL))
-LEGX = abs(L["LeftUpLeg"][0])
+LEGX = kc
 PIVOTS = {"hips": g(L["Hips"]), "torso": g(L["Spine1"]), "head": g(L["Neck"]), "armL": g(L["LeftArm"]), "armR": g(L["RightArm"]), "legL": g(L["LeftUpLeg"]), "legR": g(L["RightUpLeg"])}
 print("LANDMARKS", {k: tuple(round(x, 3) for x in v) for k, v in L.items()}, "TOP", round(top, 3), "GUN", GXY, "ARMS", ARMS)
 MPFB_BODY = body

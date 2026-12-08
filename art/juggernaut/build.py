@@ -15,7 +15,22 @@ def ymap(y):
 def yslope(y):
     for (a0, b0), (a1, b1) in zip(YM, YM[1:]):
         if y <= a1 or (a1, b1) == YM[-1]: return (b1 - b0) / (a1 - a0)
-def B(p): return Vector((-p[0] * S, p[2] * S, ymap(p[1]) * S))  # engine right (+x) is the model's right: Blender −X (it turns 180° on placing)
+OFS = globals().get("OFS") or {}  # body-fit offsets: torso front/back/side, leg front/side, leg centre
+def fit(p, bone):
+    x, y, z = p
+    if bone in ("torso", "hips") and OFS:
+        if z < -0.05: z -= OFS["zf"]
+        elif z > 0.05: z += OFS["zb"]
+        if abs(x) > 0.12: x += math.copysign(OFS["xs"], x)
+    elif bone in ("legL", "legR") and OFS:
+        c = math.copysign(OFS["lx"], x); d = x - c
+        if abs(d) > 0.04: x += math.copysign(OFS["lw"], d)
+        if z < -0.05: z -= OFS["lz"]
+        elif z > 0.05: z += OFS["lz"]
+    return (x, y, z)
+def B(p, bone=None):
+    x, y, z = fit(p, bone)
+    return Vector((-x * S, z * S, ymap(y) * S))  # engine right (+x) is the model's right: Blender −X (it turns 180° on placing)
 def lin(c): return tuple(((x / 255) ** 2.2) for x in c)
 M = {}
 def mat(name, rgb, rough=0.8, metal=0.0):
@@ -38,28 +53,28 @@ def finish(o, m, bone, fold=0.0, bev=0.0, bseg=2, sub=0):
 def box(c, h, m, bone, bev=0.0, fold=0.0, sub=0, bseg=2):
     if max(h) < 0.035: sub = 0
     fold *= 1.8
-    bpy.ops.mesh.primitive_cube_add(size=2, location=B(c)); o = bpy.context.object
+    bpy.ops.mesh.primitive_cube_add(size=2, location=B(c, bone)); o = bpy.context.object
     h = (h[0], h[1] * yslope(c[1]), h[2])
     o.scale = (h[0] * S, h[2] * S, h[1] * S); bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
     return finish(o, m, bone, fold, min(bev, min(h) * 0.98), bseg, sub)
 def obox(p0, p1, hw, hd, m, bone, bev=0.0, fold=0.0, sub=0, t0=0.0, t1=1.0):  # a box along p0→p1
-    A0, A1 = B(p0), B(p1); a, b = A0.lerp(A1, t0), A0.lerp(A1, t1); d = b - a
+    A0, A1 = B(p0, bone), B(p1, bone); a, b = A0.lerp(A1, t0), A0.lerp(A1, t1); d = b - a
     bpy.ops.mesh.primitive_cube_add(size=2, location=(a + b) / 2); o = bpy.context.object
     o.scale = (hw * S, hd * S, d.length / 2); bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
     o.rotation_mode = "QUATERNION"; o.rotation_quaternion = d.to_track_quat("Z", "Y")
     return finish(o, m, bone, fold * 1.8, min(bev, hw * 0.98, hd * 0.98), 2, sub)
 def cyl(p0, p1, r, m, bone, n=16, bev=0.0):
-    a, b = B(p0), B(p1); d = b - a
+    a, b = B(p0, bone), B(p1, bone); d = b - a
     bpy.ops.mesh.primitive_cylinder_add(vertices=n, radius=r * S, depth=d.length, location=(a + b) / 2); o = bpy.context.object
     o.rotation_mode = "QUATERNION"; o.rotation_quaternion = d.to_track_quat("Z", "Y")
     return finish(o, m, bone, 0, bev, 2)
 def ball(c, h, m, bone, fold=0.0, seg=20):
-    bpy.ops.mesh.primitive_uv_sphere_add(segments=seg, ring_count=seg // 2, radius=1, location=B(c)); o = bpy.context.object
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=seg, ring_count=seg // 2, radius=1, location=B(c, bone)); o = bpy.context.object
     o.scale = (h[0] * S, h[2] * S, h[1] * S); bpy.ops.object.transform_apply(location=False, rotation=False, scale=True); return finish(o, m, bone, fold)
 def tube(pts, r, m, bone, ribs=0):
     cu = bpy.data.curves.new("hose", "CURVE"); cu.dimensions = "3D"; cu.bevel_depth = r * S; cu.bevel_resolution = 3
     sp = cu.splines.new("NURBS"); sp.points.add(len(pts) - 1)
-    for i, p in enumerate(pts): sp.points[i].co = (*B(p), 1)
+    for i, p in enumerate(pts): sp.points[i].co = (*B(p, bone if i < 2 else None), 1)
     sp.use_endpoint_u = True; sp.order_u = 3; o = bpy.data.objects.new("hose", cu); sc.collection.objects.link(o)
     bpy.context.view_layer.objects.active = o; o.select_set(True); bpy.ops.object.convert(target="MESH"); o.select_set(False)
     return finish(o, m, bone)
@@ -170,13 +185,13 @@ for xx in (-0.05, -0.018, 0.018, 0.05):
 # ── arms ──
 for bone, s, A, Hd in (("armR", 1, SH_R, HAND_R), ("armL", -1, SH_L, HAND_L)):
     if not MPFB: obox(A, Hd, 0.068, 0.068, "jacket", bone, bev=0.05, fold=0.01, sub=2, t0=0.06, t1=0.92)
-    box((s * 0.3, 1.46, 0), (0.088, 0.098, 0.108), "fab_black", bone, bev=0.06, fold=0.006, sub=2)   # padded shoulder
-    cyl((s * 0.384, 1.45, -0.01), (s * 0.39, 1.45, -0.01), 0.045, "patch", bone, 20)
-    box((s * 0.391, 1.45, -0.01), (0.002, 0.024, 0.01), "fab_black", bone); box((s * 0.391, 1.466, -0.01), (0.002, 0.007, 0.024), "fab_black", bone)
-    obox(A, Hd, 0.07, 0.07, "fab_black", bone, bev=0.03, sub=1, t0=0.33, t1=0.53)                  # elbow pad
-    obox(A, Hd, 0.071, 0.071, "fab_black", bone, bev=0.025, sub=1, t0=0.62, t1=0.86)                # gauntlet
-    obox(A, Hd, 0.073, 0.073, "tan", bone, bev=0.01, t0=0.575, t1=0.605)
-    box(Hd, (0.042, 0.045, 0.05), "boot", bone, bev=0.025, sub=1)                                  # glove
+    SX = abs(A[0]) + 0.05; box((s * SX, 1.46, 0), (0.095, 0.1, 0.115), "fab_black", bone, bev=0.06, fold=0.006, sub=2)   # padded shoulder
+    cyl((s * (SX + 0.092), 1.45, -0.01), (s * (SX + 0.098), 1.45, -0.01), 0.048, "patch", bone, 20)
+    box((s * (SX + 0.099), 1.45, -0.01), (0.002, 0.024, 0.01), "fab_black", bone); box((s * (SX + 0.099), 1.466, -0.01), (0.002, 0.007, 0.024), "fab_black", bone)
+    AR = globals().get("ARMR", 0.07); obox(A, Hd, AR + 0.004, AR + 0.004, "fab_black", bone, bev=0.03, sub=1, t0=0.38, t1=0.56)                  # elbow pad
+    obox(A, Hd, AR, AR, "fab_black", bone, bev=0.025, sub=1, t0=0.64, t1=0.88)                # gauntlet
+    obox(A, Hd, AR + 0.003, AR + 0.003, "tan", bone, bev=0.01, t0=0.6, t1=0.625)
+    box(Hd, (0.05, 0.055, 0.06), "boot", bone, bev=0.03, sub=1)                                  # glove
     for i in range(4): obox((Hd[0] - 0.03 + i * 0.02, Hd[1] + 0.035, Hd[2] - 0.02), (Hd[0] - 0.03 + i * 0.02, Hd[1] + 0.035, Hd[2] + 0.04), 0.011, 0.013, "boot", bone, bev=0.009)
 cyl((-0.2, 1.47, 0.12), (-0.23, 1.93, 0.16), 0.005, "fab_black", "armL", 8)                        # antenna
 
