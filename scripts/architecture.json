@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "basedOnSpecVersion": 2871,
-  "updatedAt": "2026-12-08T13:59:09.750Z",
-  "summary": "Cobalt Field is a multiplayer team shooter built around the shared Cobalt metro, combat maps and solo bot counterparts, mini-event arenas, a firing range, and party-instance CONFLICT ZONE raids. scripts/fps.js coordinates player combat, travel and presentation; referee.js/bots.js run matches, while scripts/lib/royale.js owns raid inventory, extraction and Honor integration. Nusa adds its own raid terrain, dungeon and bosses, including a Juggernaut with a minigun.",
+  "basedOnSpecVersion": 2879,
+  "updatedAt": "2026-12-08T14:03:39.117Z",
+  "summary": "Cobalt Field is a multiplayer team shooter built around the shared Cobalt metro, combat maps and solo bot counterparts, mini-event arenas, a firing range, and party-instance CONFLICT ZONE raids. scripts/fps.js coordinates player combat, travel and presentation; referee.js/bots.js run matches, while scripts/lib/royale.js owns raid inventory, extraction and Honor integration. Nusa adds its own raid terrain, dungeon and bosses, including a Juggernaut with a minigun; scripts/look-ultra.js provides quality-gated post-processing with screen-space reflections on ultra.",
   "scriptPaths": [],
   "places": [
     "places/lobby/ (Кобальтовая) - shared, weapon-free metro; platforms, trains, boards, benches and booths span cells/*.",
@@ -32,7 +32,7 @@
     "scripts/lib/data/pose-clips.js - POSE_CLIPS is the combat-only creator pose editor catalog; scripts/lib/fps.js and scripts/ui.js consume it.",
     "scripts/lib/data/skins.js + scripts/lib/data/icons3d.js - weapon/gear material-slot skins and rendered raid gear/item/gun URLs; fps.js and royale-ui.js present them.",
     "scripts/lib/weekend.js - weekend/countdown and luck helpers reused by royale.js, royale-ui.js and ui.js.",
-    "scripts/lib/match.js + scripts/db.js - shared match/spawn-seat and persistence helpers; db.js defines hon_pts rows used by royale.js; scripts/lib/i18n.js and scripts/lib/data/preload-places.yml support localization and place asset warmup."
+    "scripts/lib/match.js + scripts/db.js - shared match/spawn-seat and persistence helpers; db.js defines hon_pts rows used by royale.js; scripts/lib/i18n.js and scripts/lib/data/preload-places.yml support localization and place asset warmup; scripts/look-ultra.js supplies quality-gated frame post-processing."
   ],
   "notableExports": [
     "scripts/fps.js - exports ears, kissDone, npcReply, onSpawn, onInput, update, ANN, onAnnSent, onAnnHist, annRetry.",
@@ -66,17 +66,17 @@
     "scripts/lib/data/royale.yml loot tables → royale.js rolls/serializes gun quality; Juggernaut minigun chance is 0.05 × luck multiplier L, while generic gun rolls filter jugg weapons; royale-ui.js presents resulting loot.",
     "scripts/lib/data/royale.yml gunQ/gunQOdds → royale.js rolls quality and serializes it on stash, kit and bag entries; royale-ui.js labels/colors/prices it; fps.js reads raid kit.gq to scale body/head shot damage.",
     "Held fire with minigun in fps.js reads combat.yml minigun.spinUpMs/spinDownMs → player weapon state m.spin/m.spinning; spin-up/down play nearby sounds, and shot processing waits until spin reaches 1.",
-    "places/range-solo/sim.js tick → pickBoard(ctx) spawns tagged weapon-pick tiles; a shot hit in fps.js onInput grants that gun to rangeOwned; places/cz-nusa-solo/sim.js tick runs referee/fauna/boss/dungeon, while UI Nusa HTML keeps ADM-marked admin/pose panels in player's language and translates surrounding text to Chinese."
+    "places/range-solo/sim.js tick → pickBoard(ctx) spawns tagged weapon-pick tiles; a shot hit in fps.js onInput grants that gun to rangeOwned; places/cz-nusa-solo/sim.js tick runs referee/fauna/boss/dungeon, while UI Nusa HTML keeps ADM-marked systems."
   ],
   "behaviorFamilies": [
-    "scripts/lib/anims.js + scripts/humanoid-locomotion.js - authored straight-limb idle, directional walk/run, sprint, crouch-walk, turn-step and prone/crawl clips; locomotion selects by pace, direction, pose, turn and model hip offset.",
-    "scripts/lib/anims.js - straightens procedural prone/crawl and authored gait clip leg channels: knee pitch is zeroed while thigh/foot rotations preserve prior ankle/foot pose.",
+    "scripts/lib/anims.js + scripts/humanoid-locomotion.js - authored straight-limb idle, directional walk/run, sprint, crouch-walk, turn-step and prone/crawl clips; locomotion selects by pace, direction, pose, turn and model hip offset; gait leg processing straightens knee channels while preserving thigh/foot pose.",
     "scripts/humanoid-locomotion.js + scripts/fps.js - shared fighter gait/facing and crouch/prone poses; locomotion returns for tpose/hold outside lobby/hub except holstered hold allows gait; downed forces prone crawl.",
     "scripts/camera.js + scripts/fps.js - player.state.tpv selects right-shoulder framing across lobby/arenas and raids (hub fixed); alive ADS with sniper, ksvk, svd or mk14 returns to first-person optic view.",
     "scripts/fps.js + scripts/bots.js + scripts/lib/data/player.yml - straightened Basic Shooter Pack/SP2/Pack3 clips supply player and bot fighter stances; rifle rest remains a royale-hub stance.",
-    "scripts/fps.js + scripts/lib/hold.js + scripts/lib/data/baked-poses.js - calibrated long-gun RightHand grips; BAKED_POSES overlays weapon/stance bone and gun offsets smoothed across stance changes; creator minigun and M249 hold poses are also applied to walk, walkBack, left and right.",
+    "scripts/fps.js + scripts/lib/hold.js + scripts/lib/data/baked-poses.js - calibrated long-gun RightHand grips; BAKED_POSES overlays weapon/stance bone and gun offsets smoothed across stance changes; creator minigun and M249 hold poses are also represented.",
     "scripts/fps.js + scripts/lib/data/pose-clips.js + scripts/ui.js - creator pose mode offers combat-only clips, suppresses normal player HUD/input, layers per-clip bone/gun tweaks and translations, and restores animation weights on exit.",
-    "scripts/nusa/juggernaut.js - boss stance overlays a two-handed, level-at-right-hip minigun hold on idle and on walk/run; HOLD limits gait stance additions to armL, armR and gun so leg/torso locomotion remains."
+    "scripts/nusa/juggernaut.js - boss stance overlays a two-handed, level-at-right-hip minigun hold on idle and on walk/run; HOLD limits gait stance additions to armL, armR and gun so leg/torso locomotion remains.",
+    "scripts/look-ultra.js - look(ctx) returns the plain scene on low/medium, adds grade and contact occlusion on high, and adds screen-space reflections plus marched air and grain on ultra; reflections use jittered projected rays, low-resolution targets, temporal reprojection and edge/distance fading."
   ],
   "probableOrphans": [
     "scripts/twin-demo.js - no template, place config, sim or placed entity reference found; demo callbacks are not connected in the tree.",
@@ -85,11 +85,11 @@
   ],
   "migrationNotes": [
     "scripts/lib/body.js is the active body selector: SPETSNAZ, HEAVY and CZ are realistic legacy GLBs; *_BLOCK constants preserve Roblox-style meshes. fps.js applies playerBody while bots.js uses bodyFor; CZ_PLACES and KEEP also cover Nusa.",
-    "Raid wearable children a4h/a4v/a4b through a7h/a7v/a7b live in templates/player.js and attach with skin:true to realistic CZ fighter; art/cz-armor/lvl4.py–lvl7.py are current realistic Human.rig builders, distinct from art/roblox assets.",
-    "GEAR_SKINS in scripts/lib/data/skins.js maps base/Cobra/Steel Front models for a4, a5 and a6 pieces plus bag; keep its a6h/a6-Spine2/bag URLs aligned with templates/player.js child model URLs.",
+    "Raid wearable children a4h/a4v/a4b through a7h/a7v/a7b live in templates/player.js and attach with skin:true to realistic CZ fighter; art/cz-armor/lvl4.py–lvl7.py are current realistic Human.rig builders, distinct from art/roblox assets. GEAR_SKINS in scripts/lib/data/skins.js maps base/Cobra/Steel Front models; keep its a6h/a6-Spine2/bag URLs aligned with template children.",
     "art/cz-armor/lvl7.py exports the plated exoskeleton set; template children a7h/a7v/a7b point at light cz-a7h-light/cz-a7v-light GLBs. Keep model URLs paired with uploaded asset records when re-exporting.",
     "Level-7 mobility is place-scoped: scripts/player.js checks mrArmor.lvl === 7 and a mintedFrom/place id matching royale-solo or cz-*; player.yml heavy7Speed=0.45 and heavy7Jump=0.5 scale normal walk/jump values.",
-    "Minigun support spans art/weapons/minigun assets, fps.js RIFLES/ORDER, combat.yml, hold.js, fx.js, skins.js, ICON3D and royale.yml; preserve jugg:true exclusion from market, mega-box and generic gun-loot pools, the m.spin full-spin firing gate, and creator pose units (degrees; offsets in cm)."
+    "Minigun support spans art/weapons/minigun assets, fps.js RIFLES/ORDER, combat.yml, hold.js, fx.js, skins.js, ICON3D and royale.yml; preserve jugg:true exclusion from market, mega-box and generic gun-loot pools, the m.spin full-spin firing gate and dedicated holds.",
+    "scripts/look-ultra.js reflection rays project world-space mirror samples with cameraProjectionMatrix/cameraViewMatrix and compare against ctx.worldPosition; temporal blending reads ctx.previousUv and prior acc target. Preserve the low-resolution targets, history/reprojection dependency and low/medium early return when changing the quality path."
   ],
-  "basedOnManifest": "0025254127b628425e59b284c7b068e640f7cc2962beb05eebf536f2c66c8dfa"
+  "basedOnManifest": "d59fb85028b6479a7c603141645c2586b6f9aca0b72c7b27dd47be0819f123e1"
 }
