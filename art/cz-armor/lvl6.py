@@ -646,7 +646,7 @@ def extreme():
     rest(); aim("Spine1", (0, -.12, 1))
     aim("LeftArm", (.12, -1, -.02)); aim("LeftForeArm", (-.45, -1, .08)); aim("RightArm", (-.15, -1, -.05)); aim("RightForeArm", (.35, -1, .1))
     aim("RightUpLeg", (0, -.94, -.34)); aim("RightLeg", (0, .15, -1)); aim("LeftUpLeg", (.05, -.25, -1)); aim("LeftLeg", (.08, .3, -1))
-PROOF = "noproof" not in ARGS
+PROOF = "noproof" not in ARGS; sc.view_settings.exposure = -0.5
 for v in ("base", "steel", "cobra"):
     T = make_textures(v); set_variant_images(T)
     if v == "cobra":
