@@ -163,6 +163,7 @@ def from_bm(name, bm, key, tile=0.12, uvmode="box"):
                 p = l.vert.co
                 l[uv].uv = (p.y / tile, p.z / tile) if nx >= ny and nx >= nz else ((p.x / tile, p.z / tile) if ny >= nz else (p.x / tile, p.y / tile))
     for f in bm.faces: f.smooth = True
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     bm.to_mesh(me); bm.free(); o = bpy.data.objects.new(name, me); return link(o, key)
 def frame(p, n, up=(0, 0, 1)):
     z = Vector(n).normalized(); u = Vector(up); y = (u - z * u.dot(z)).normalized() if abs(u.dot(z)) < .99 else Vector((0, 1, 0))
@@ -351,7 +352,9 @@ def bvh_of(objs):
     return BVHTree.FromPolygons(V, F)
 def onsurf(bv, x, z, front=True):
     o = Vector((x, -1 if front else 1, z)); h = bv.ray_cast(o, Vector((0, 1 if front else -1, 0)), 2)
-    return (h[0], h[1]) if h[0] is not None else (None, None)
+    if h[0] is None: return None, None
+    n = h[1] if h[1].y * (1 if front else -1) < 0 else -h[1]
+    return h[0], n
 CUR[0] = "a4v"
 def smooth01(t): t = max(0, min(1, t)); return t * t * (3 - 2 * t)
 def hw_front(z): return .138 - .06 * smooth01((z - 1.35) / .10)
@@ -382,9 +385,9 @@ SC = lambda x: Vector((x, -.012, 1.36))
 for s, nm in ((1, "L"), (-1, "R")):
     NU_, NV_ = 5, 22
     def sray(i, j, s=s):
-        x = s * (.055 + .06 * i / (NU_ - 1)); a = math.radians(14 + 150 * j / (NV_ - 1)); d = Vector((0, -math.cos(a), math.sin(a)))
-        return SC(x) + d * .6, -d
-    PS = conform(NU_, NV_, sray, (BV_JK, BV_BODY), .015, 6)
+        x = s * (.062 + .055 * i / (NU_ - 1)); a = math.radians(14 + 150 * j / (NV_ - 1)); d = Vector((0, -math.cos(a), math.sin(a)))
+        return SC(x), d
+    PS = conform(NU_, NV_, sray, (BV_JK,), .015, 6, inward=False)
     outs = lambda p: (0, p.y + .012, p.z - 1.36)
     sheet(f"v_strap{nm}", PS, "fabricD", .012, out=outs, bev=.004, tile=.2)
     tube(f"v_sbind{nm}", border(PS, outs, .006), .0042, "bind", seg=6)
@@ -399,7 +402,7 @@ def molle_row(name, bv, x0, x1, z, front_=True, h=.025, key="web", tack=.038):
     x = x0 + tack * .5
     while x < x1 - .005:
         o = Vector((x, -1 if front_ else 1, z)); hh = bv.ray_cast(o, Vector((0, 1 if front_ else -1, 0)), 2)
-        if hh[0] is not None: rbox(f"{name}t{x:.2f}", .0035, h * .96, .0034, frame(hh[0], hh[1]), "bind", bev=0)
+        if hh[0] is not None: rbox(f"{name}t{x:.2f}", .0035, h * .96, .0034, frame(hh[0], hh[1] if hh[1].y * (1 if front_ else -1) < 0 else -hh[1]), "bind", bev=0)
         x += tack
 for k, z in enumerate((1.145, 1.19, 1.235, 1.28, 1.325, 1.37)): molle_row(f"v_mf{k}", VBV, -.128, .128, z)
 BBV = bvh_of([back])
@@ -435,7 +438,7 @@ tube("v_carab", [tuple(p + Vector((dx, -.004, dz))) for dx, dz in ((0, 0), (.012
 for s, nm in ((1, "L"), (-1, "R")):
     x = s * .087; o = Vector((x, -1, 1.415)); h = cast(o, (0, 1, 0), (bvh_of([PIECE["a4v"][[q.name for q in PIECE["a4v"]].index(f"v_strap{nm}")]]),))
     if h:
-        M = frame(h[0], h[1]); rbox(f"v_buck{nm}", .05, .03, .008, M, "plastic", bev=.003)
+        M = frame(h[0], h[1] if h[1].y < 0 else -h[1]); rbox(f"v_buck{nm}", .05, .03, .008, M, "plastic", bev=.003)
         rbox(f"v_buckc{nm}", .03, .008, .003, M @ Matrix.Translation((0, 0, .008)), "plastic", bev=.001)
         if s > 0:
             rbox("v_ptt", .03, .04, .016, M @ Matrix.Translation((0, -.048, .004)), "plastic", bev=.005)
@@ -449,7 +452,7 @@ for s, nm in ((1, "L"), (-1, "R")):
 cb = bvh_of([o for o in PIECE["a4v"] if o.name == "v_cummL"])
 h = cb.ray_cast(AX(1.17), Vector((1, .25, 0)).normalized(), 1)
 if h[0] is not None:
-    M = frame(h[0], h[1]); rbox("v_rpouch", .07, .12, .042, M, "pouch", bev=.006, tile=.15)
+    M = frame(h[0], h[1] if h[1].x > 0 else -h[1]); rbox("v_rpouch", .07, .12, .042, M, "pouch", bev=.006, tile=.15)
     rbox("v_radio", .056, .07, .032, M @ Matrix.Translation((0, .085, .005)), "plastic", bev=.005)
     cyl("v_rknob", .007, .014, M @ Matrix.Translation((.014, .12, .02)) @ Matrix.Rotation(math.radians(-90), 4, "X"), "rubber", seg=10, bev=.001)
     a0 = M @ Vector((-.012, .12, .02)); tube("v_ant", [tuple(a0), tuple(a0 + Vector((0, .02, .09))), tuple(a0 + Vector((-.012, .05, .15)))], .004, "rubber", rr=.002)
