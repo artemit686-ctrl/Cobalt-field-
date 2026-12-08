@@ -254,8 +254,7 @@ for S, sg in (("Left", 1), ("Right", -1)):
     TH = cylframe(head(S + "UpLeg"), tail(S + "UpLeg")); SH = cylframe(head(S + "Leg"), tail(S + "Leg"))
     FT = cylframe(head(S + "Foot"), tail(S + "ToeBase"), Vector((0, 0, 1)))
     o = -90 * sg
-    plate(S + "tasset", TH, -.02, .26, o - 75 * sg, o + 70 * sg if sg < 0 else o + 70, 5, 10, LB, .3, .05, .012, "steel", S + "UpLeg") if False else None
-    v0, v1 = sorted((o - 80, o + 65)) if sg > 0 else sorted((o + 80, o - 65))
+    v0, v1 = (o - 60, o + 105) if sg > 0 else (o - 105, o + 60)
     plate(S + "tasset", TH, -.04, .24, v0, v1, 5, 10, LB, .3, .052, .012, "steel", S + "UpLeg")
     plate(S + "tasset2", TH, .20, .36, v0, v1, 3, 10, LB, .3, .042, .012, "steeld", S + "UpLeg")
     plate(S + "cuisse", TH, .30, .86, 0, 360, 9, 18, LB, .3, .026, .014, "steel", S + "UpLeg", wrap=True)
@@ -321,3 +320,89 @@ for sx in (-1, 1):
     sp = Vector((sx * .17, yb + .01, 1.47))
     bar("yoke", Vector((0, yb + .03, 1.47)), sp, .05, .03, "exo", "Spine2", up=Vector((0, 1, 0)))
     disc("eshould", sp + Vector((0, .02, 0)), Vector((0, 1, 0)), .06, .045, "yellow", "Spine2"); disc("eshc", sp + Vector((0, .045, 0)), Vector((0, 1, 0)), .025, .015, "glow", "Spine2", 10)
+# ================= a7h: CLOSED CRESTED HELMET, chrome face plate, one glowing slit =================
+CUR[0] = "a7h"
+HV = [BODY.matrix_world @ v.co for v, w in zip(BODY.data.vertices, wsum(BODY, ["Head"])) if w > .6]
+HC = Vector(((min(p.x for p in HV) + max(p.x for p in HV)) / 2, (min(p.y for p in HV) + max(p.y for p in HV)) / 2 + .01, 1.70))
+HBV = bvh_region(["Head"], .55, (BODY, GL))
+F, L, U = Vector((0, -1, 0)), Vector((1, 0, 0)), Vector((0, 0, 1))
+def rad(a): return math.radians(a)
+SPH = (lambda u: HC, lambda u, v: (F * math.cos(rad(v)) + L * math.sin(rad(v))) * math.cos(rad(u)) + U * math.sin(rad(u)))
+MER = (lambda u: HC, lambda u, v: (F * math.cos(rad(v)) + U * math.sin(rad(v))) * math.cos(rad(u)) + L * math.sin(rad(u)))
+plate("dome", SPH, -58, 87, 0, 360, 13, 26, HBV, .3, .026, .014, "steel", "Head", wrap=True, rmin=.095)
+plate("face", SPH, -52, 9, -52, 52, 7, 11, HBV, .3, .047, .014, "steel", "Head", rmin=.11)
+plate("slit", SPH, 11, 18, -40, 40, 2, 9, HBV, .3, .036, .006, "glow", "Head", rmin=.1, roll=0, bev=0)
+plate("brow", SPH, 19, 31, -75, 75, 3, 14, HBV, .3, .044, .012, "steeld", "Head", rmin=.11)
+for sg in (1, -1):
+    v0, v1 = sorted((sg * 58, sg * 112)); plate("cheek", SPH, -50, 6, v0, v1, 6, 5, HBV, .3, .05, .014, "steeld", "Head", rmin=.11)
+    for vv in (sg * 66, sg * 104): p, n = at("cheek", 0, vv); bolt(p, n, "Head", .008)
+for i, uu in enumerate((-22, 0, 22)):
+    plate(f"crest{i}", MER, uu - 2.5, uu + 2.5, 28, 215, 2, 16, HBV, .3, .046 if i == 1 else .04, .022 if i == 1 else .016, "steeld", "Head", rmin=.11, roll=.15)
+plate("nape1", SPH, -52, -32, 125, 235, 3, 9, HBV, .3, .05, .012, "steel", "Head", rmin=.1)
+plate("nape2", SPH, -66, -48, 130, 230, 3, 9, HBV, .3, .066, .012, "steeld", "Head", rmin=.1)
+p0, n0 = at("face", -12, 0, .004); bar("ridge", at("face", -48, 0, .002)[0], at("face", 6, 0, .002)[0], .028, .014, "steeld", "Head", up=n0)
+for sg in (1, -1):
+    for k in range(3):
+        p, n = at("face", -40 + k * 8, sg * 24); box("vent", p, (.004, .05, .012), "rubber", "Head", z=n, y=Vector((0, 0, 1)), bev=0)
+    for uu in (-40, 2): p, n = at("face", uu, sg * 42); bolt(p, n, "Head", .008)
+p, n = at("dome", 0, 90); box("comms", p + n * .015, (.07, .05, .03), "exo", "Head", z=n, bev=.006, seg=2)
+cyl("ant", p + n * .03 + Vector((0, .02, 0)), p + n * .05 + Vector((0, .05, .16)), .004, "rubber", "Head", 6)
+# ================= a7b: TOWERING FRAME PACK + POWER UNIT, rigid on Spine2 =================
+CUR[0] = "a7b"; B = "Spine2"
+y0 = yb + .075; V3 = Vector
+for sx in (-1, 1):
+    box("up", V3((sx * .21, y0 + .018, 1.38)), (.04, .036, 1.20), "steeld", B, bev=.008)
+    box("shpad", V3((sx * .11, y0 - .02, 1.36)), (.07, .04, .34), "canvasd", B, bev=.015, seg=2)
+for zz in (.82, 1.30, 1.96): box("cross", V3((0, y0 + .018, zz)), (.46, .03, .035), "steeld", B, bev=.006)
+# power unit
+box("pu", V3((0, y0 + .125, .93)), (.40, .18, .25), "exo", B, bev=.02, seg=2)
+for k in range(3):
+    cyl("cell", V3((-.17, y0 + .2 - k * .0, .865 + k * .065)), V3((.17, y0 + .2, .865 + k * .065)), .022, "glow", B, 10)
+    box("grille", V3((0, y0 + .218, .865 + k * .065)), (.36, .012, .012), "steeld", B, bev=.002) if False else None
+for k in range(7): box("grille", V3((-.15 + k * .05, y0 + .222, .93)), (.012, .014, .22), "steeld", B, bev=.003)
+for k in range(5): box("fin", V3((0, y0 + .12, 1.075 + k * .016)), (.36, .15, .006), "steel", B, bev=0)
+for sx in (-1, 1): box("ycap", V3((sx * .21, y0 + .125, .93)), (.025, .19, .26), "yellow", B, bev=.006)
+# bag
+box("main", V3((0, y0 + .19, 1.37)), (.44, .30, .58), "canvas", B, bev=.05, seg=3)
+box("lid", V3((0, y0 + .2, 1.69)), (.46, .33, .12), "canvasd", B, bev=.04, seg=3)
+box("pocket", V3((0, y0 + .375, 1.27)), (.32, .09, .30), "canvasd", B, bev=.03, seg=2)
+box("pflap", V3((0, y0 + .38, 1.40)), (.33, .105, .07), "canvas", B, bev=.015, seg=2)
+for sx in (-1, 1):
+    box("strap", V3((sx * .1, y0 + .43, 1.34)), (.035, .008, .62), "webbing", B, bev=.002)
+    for zz in (1.12, 1.38, 1.62): box("buck", V3((sx * .1, y0 + .437, zz)), (.045, .01, .035), "steel", B, bev=.003)
+    for z0 in (1.17, 1.48):
+        box("side", V3((sx * .27, y0 + .19, z0)), (.10, .22, .26), "canvas", B, bev=.03, seg=2)
+        box("sflap", V3((sx * .27, y0 + .19, z0 + .12)), (.11, .23, .05), "canvasd", B, bev=.012, seg=2)
+        box("sbuck", V3((sx * .325, y0 + .19, z0 + .06)), (.01, .035, .045), "steel", B, bev=.002)
+    for zz in (1.15, 1.47, 1.6): box("molle", V3((sx * .224, y0 + .19, zz)), (.006, .26, .022), "webbing", B, bev=0)
+box("panel", V3((0, y0 + .432, 1.56)), (.30, .018, .14), "steel", B, bev=.006, seg=2)
+for bx in (-.12, .12): bolt(V3((bx, y0 + .442, 1.53)), V3((0, 1, 0)), B, .008); bolt(V3((bx, y0 + .442, 1.6)), V3((0, 1, 0)), B, .008)
+cyl("roll", V3((-.25, y0 + .2, 1.84)), V3((.25, y0 + .2, 1.84)), .095, "roll", B, 14)
+for px in (-.16, .16): cyl("rstrap", V3((px - .015, y0 + .2, 1.84)), V3((px + .015, y0 + .2, 1.84)), .1, "webbing", B, 14)
+box("handle", V3((0, y0 + .02, 2.0)), (.16, .025, .03), "webbing", B, bev=.008)
+# radio + whip antenna, left side; hoses power unit -> shoulder drives
+box("radio", V3((.33, y0 + .27, 1.62)), (.07, .09, .17), "exo", B, bev=.01, seg=2)
+cyl("knob", V3((.33, y0 + .25, 1.705)), V3((.33, y0 + .25, 1.73)), .012, "rubber", B, 8)
+cyl("whip", V3((.33, y0 + .29, 1.70)), V3((.40, y0 + .34, 2.42)), .0045, "rubber", B, 6, r2=.002)
+for sx in (-1, 1):
+    a, c = V3((sx * .19, y0 + .12, 1.06)), V3((sx * .17, yb + .055, 1.47)); m = V3((sx * .33, y0 + .05, 1.25))
+    P = [(1 - t) ** 2 * a + 2 * (1 - t) * t * m + t * t * c for t in np.linspace(0, 1, 7)]
+    for p, q in zip(P, P[1:]): cyl("hose", p, q + (q - p) * .08, .013, "rubber", B, 8)
+# shoulder straps over the armour: ride the top of a7v
+VV, FF = [], []
+for o in PIECE["a7v"]:
+    b = len(VV); VV += [v.co.copy() for v in o.data.vertices]; FF += [[b + i for i in p.vertices] for p in o.data.polygons]
+ARM = BVHTree.FromPolygons(VV, FF)
+for sx in (-1, 1):
+    pts = []
+    for yy in (y0 - .03,):
+        pts.append(V3((sx * .11, yy, 1.36)))
+    for yy in (.12, .06, 0, -.06):
+        h = ARM.ray_cast(V3((sx * .115, yy, 2.0)), V3((0, 0, -1)), 1.0)
+        if h[0] and h[0].z < 1.62: pts.append(h[0] + V3((0, 0, .012)))
+    for zz in (1.40, 1.30, 1.21):
+        h = ARM.ray_cast(V3((sx * .12, -.6, zz)), V3((0, 1, 0)), 1.0)
+        if h[0]: pts.append(h[0] + V3((0, -.012, 0)))
+    for p, q in zip(pts, pts[1:]): bar("shstrap", p, q + (q - p).normalized() * .02, .055, .012, "webbing", B, up=V3((0, 0, 1)) if abs((q - p).z) < .5 * (q - p).length else V3((0, -1, 0)))
+    if len(pts) > 5: box("sbuckle", pts[-2] + V3((0, -.008, 0)), (.06, .05, .01), "steel", B, z=V3((0, -1, 0)), bev=.003)
+print("STRAP pts", len(pts))
