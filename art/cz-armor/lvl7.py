@@ -220,7 +220,7 @@ TB = bvh_region(["Hips", "Spine", "Spine1", "Spine2", "Neck", "LeftShoulder", "R
 TOR = cylframe(Vector((0, 0, .86)), Vector((0, 0, 1.56)))
 def tu(z): return (z - .86) / .70
 # chest frame plate (steel) + 2x3 ceramic tiles, sternum ridge
-plate("chest", TOR, tu(1.16), tu(1.50), -64, 64, 12, 15, TB, .45, .026, .014, "canvasd", "Spine2")
+plate("chest", TOR, tu(1.16), tu(1.50), -64, 64, 12, 15, TB, .45, .026, .014, "steeld", "Spine2")
 for r, (z0, z1) in enumerate(((1.375, 1.47), (1.275, 1.365), (1.18, 1.265))):
     for c, (v0, v1) in enumerate(((-52, -6), (6, 52))):
         nm = f"cer{r}{c}"; plate(nm, TOR, tu(z0), tu(z1), v0, v1, 5, 6, TB, .45, .042, .018, "ceramic", "Spine2", roll=.6)
@@ -236,7 +236,7 @@ for sg in (1, -1):
 # gorget: steel collar, two rings
 NB = bvh_region(["Neck", "Spine2"], .5, (BODY, JK))
 NECK = cylframe(Vector((0, -.01, 1.46)), Vector((0, -.01, 1.62)))
-plate("gorget", NECK, .12, .62, 0, 360, 6, 22, NB, .35, .028, .014, "canvasd", "Spine2", wrap=True, rmin=.085)
+plate("gorget", NECK, .12, .62, 0, 360, 6, 22, NB, .35, .028, .014, "steel", "Spine2", wrap=True, rmin=.085)
 plate("gorget2", NECK, .55, .85, 0, 360, 3, 22, NB, .35, .022, .01, "steeld", "Neck", wrap=True, rmin=.075)
 # belt, buckle, pouches, groin plate, butt plate, exo waist ring
 HB = bvh_region(["Hips"], .5)
@@ -407,14 +407,7 @@ PIV = Vector((0, y0, 1.12))
 for o in PIECE["a7b"]:
     if o.name.startswith(("shstrap", "sbuckle")): continue
     for v in o.data.vertices: v.co = PIV + (v.co - PIV) * .72
-# creator 2026-12-08 «на мне всё та же груда металла»: a soldier in an exoskeleton, not a knight. The limb tubes, lames and
-# side plates were only scaffolding the struts measure from; they leave now, so the olive undersuit, the plate carrier and the exo read
-DROP = ("lame", "side", "kidney", "gorget2", "tasset", "cuisse", "greave", "grib", "sabaton", "toecap", "prim", "plame", "rere", "couter", "vamb", "butt")
-keep = []
-for o in PIECE["a7v"]:
-    if any(d in o.name for d in DROP): bpy.data.objects.remove(o, do_unlink=True)
-    else: keep.append(o)
-PIECE["a7v"] = keep
+# creator 2026-12-08 «Пластины верни»: the plates stay (tried a plateless suit, he asked them back)
 # ================= join, weld, box-UV, smooth, skin, export =================
 def act(o):
     for x in bpy.context.view_layer.objects: x.select_set(False)
