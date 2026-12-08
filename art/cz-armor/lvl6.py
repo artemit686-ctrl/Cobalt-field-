@@ -404,3 +404,21 @@ for side, out in (("Left", -math.pi / 2), ("Right", math.pi / 2)):
     add("y_suit", stripe("y_leg" + side, LEG[side], .06, LEG[side].len - .12, out, YW + .006, .009))
     add("y_suit", band("y_shin" + side, LEG[side], LEG[side].len - .16, .03, .03, .003, "yellow", -1.05, 1.05, 12))
 print("SUIT built", len(PARTS["suit"]), "parts")
+
+# ================= PROOF RIG =================
+sc = bpy.context.scene; sc.render.engine = "CYCLES"; sc.cycles.samples = 24; sc.cycles.use_denoising = True
+sc.render.resolution_x = 656; sc.render.resolution_y = 900
+wd = bpy.data.worlds.new("w"); sc.world = wd; wd.use_nodes = True; wd.node_tree.nodes["Background"].inputs[0].default_value = (.8, .8, .82, 1); wd.node_tree.nodes["Background"].inputs[1].default_value = .35
+for loc, e in (((2.2, -3, 3.2), 700), ((-2.5, 2.5, 2.6), 500), ((-3, -2, 1.2), 250), ((3, 2.2, 1.6), 300)):
+    bpy.ops.object.light_add(type="AREA", location=loc); Lt = bpy.context.object; Lt.data.energy = e; Lt.data.size = 2.5
+    Lt.rotation_euler = (Vector((0, 0, 1.1)) - Vector(loc)).to_track_quat("-Z", "Y").to_euler()
+bpy.ops.mesh.primitive_plane_add(size=8); bpy.context.object.data.materials.append(bpy.data.materials.new("floor"))
+def cam(loc, tgt, lens=45):
+    c = bpy.data.objects.get("PCam")
+    if not c: bpy.ops.object.camera_add(); c = bpy.context.object; c.name = "PCam"
+    c.location = loc; c.data.lens = lens; c.rotation_euler = (Vector(tgt) - Vector(loc)).to_track_quat("-Z", "Y").to_euler(); sc.camera = c
+def shot(path, loc, tgt=(0, 0, 1.0), lens=45):
+    cam(loc, tgt, lens); sc.render.filepath = path; bpy.ops.render.render(write_still=True)
+if "stage1" in ARGS:
+    T = make_textures("base"); set_variant_images(T)
+    shot(OUT + "/s1_front.png", (1.4, -3.4, 1.4)); shot(OUT + "/s1_back.png", (-1.2, 3.4, 1.4)); sys.exit(0)
