@@ -154,7 +154,7 @@ export function gripRoot(w, crouch) { const A = GRIP_AT[crouch ? "crouch" : "sta
 // creator 2026-12-05 «оружие должно быть вместе с руками, а не отдельным объектом»: every long gun rides the right hand bone; the right hand
 // reaches a fixed point on the body (GRIP_AT) with the turn measured on a test fighter, so the gun lands where it stood, and now moves with the arm
 const QH = { x: -0.658, y: -0.422, z: 0.0705, w: 0.62 }, QH_INV = { x: 0.658, y: 0.422, z: -0.0705, w: 0.62 }; // RightHand's measured turn in the body frame when gripping a straight barrel
-export function longInHand(w) { return handGrip(w); /* creator 2026-12-05 «локтей и колен нету»: arms are one rigid block now, the clips' own straight arm carries the gun in the fist, no reach */ }
+export function longInHand(w) { if (!LONG_TP[w]) return longInHandOld(w); /* creator 2026-12-08: elbows back, the pre-straight grip puts the stock in the shoulder (looked on a CZ dummy) */ return handGrip(w); /* creator 2026-12-05 «локтей и колен нету»: arms are one rigid block now, the clips' own straight arm carries the gun in the fist, no reach */ }
 export function longInHandOld(w) { const R = gripOf(w).R; return { attachment: { bone: "RightHand" }, feetPosition: qrot(QH_INV, { x: 0, y: -R.y, z: -R.z }), rotation: { ...QH_INV } }; }
 export function longReach(id, w, crouch) { return {}; } // rigid arms: a reach would bend an elbow that no longer exists
 export function longReachOld(id, w, crouch) {
