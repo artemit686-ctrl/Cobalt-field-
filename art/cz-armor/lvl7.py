@@ -33,7 +33,7 @@ def scratches(img, n, N, lo, hi, seed):
 def save(name, rgb):
     Image.fromarray((np.clip(rgb, 0, 1) * 255).astype(np.uint8)).convert("RGB").save(f"{TEX}/{name}.jpg", quality=88); return f"{TEX}/{name}.jpg"
 N = 1024
-if not os.path.exists(f"{TEX}/steel.jpg"):
+if True:
     y, x = np.mgrid[0:512, 0:512].astype(np.float32); H = np.zeros((512, 512), np.float32)
     for _ in range(420):   # hammer blows: hand-forged
         cx, cy, r = rng.uniform(0, 512), rng.uniform(0, 512), rng.uniform(7, 24)
@@ -46,7 +46,7 @@ if not os.path.exists(f"{TEX}/steel.jpg"):
     im = scratches(im, 60, N, 30, 70, 2); g = np.asarray(im, np.float32) / 255
     rust = np.clip(fbm(N, 9) - .62, 0, 1) * 2.2   # forge scale / rust bloom in the worst spots
     def tint(c, k=1.0): return g[..., None] * np.array(c) * k * (1 - rust[..., None] * .5) + rust[..., None] * np.array((.30, .17, .08)) * .5
-    save("steel", tint((.80, .81, .83))); save("steeld", tint((.58, .59, .61))); save("exo", tint((.20, .205, .215)))
+    save("steel", tint((.64, .63, .62))); save("steeld", tint((.44, .43, .42))); save("exo", tint((.20, .205, .215)))
     gx = np.roll(H, -1, 1) - np.roll(H, 1, 1); gy = np.roll(H, -1, 0) - np.roll(H, 1, 0); k = 6.0
     nrm = np.dstack((-gx * k, -gy * k, np.ones_like(H))); nrm /= np.linalg.norm(nrm, axis=2, keepdims=True); save("steel_n", nrm * .5 + .5)
     chip = (fbm(N, 21, (8, 16, 32, 64, 128)) > .60).astype(np.float32); edge = ((fbm(N, 21, (8, 16, 32, 64, 128)) > .57) & (chip < .5)).astype(np.float32)
@@ -108,7 +108,7 @@ def mat(name, tex, rough, metal, nrm=False, emit=None):
     if emit:
         b.inputs["Base Color"].default_value = (.01, .02, .03, 1); b.inputs["Emission Color"].default_value = (*emit, 1); b.inputs["Emission Strength"].default_value = 4.0
     MATS[name] = m; return m
-mat("steel", "steel", .38, .75, True); mat("steeld", "steeld", .45, .7, True); mat("exo", "exo", .5, .6, True); mat("yellow", "yellow", .55, .2)
+mat("steel", "steel", .48, .7, True); mat("steeld", "steeld", .55, .65, True); mat("exo", "exo", .5, .6, True); mat("yellow", "yellow", .55, .2)
 mat("ceramic", "ceramic", .75, 0); mat("canvas", "canvas", .9, 0); mat("canvasd", "canvasd", .9, 0); mat("roll", "roll", .92, 0)
 mat("under", "under", .85, 0); mat("webbing", "webbing", .8, 0); mat("rubber", "rubber", .7, 0); mat("glow", None, .2, 0, emit=(.25, .75, 1.0))
 PIECE = {"a7h": [], "a7v": [], "a7b": []}; CUR = ["a7v"]
@@ -213,8 +213,8 @@ def shell_copy(src, keepnames, th, off, m, dec=None):
     if dec: d = o.modifiers.new("d", "DECIMATE"); d.ratio = dec; apply_mods(o)
     o.data.materials.clear(); o.data.materials.append(MATS[m]); PIECE["a7v"].append(o); return o
 FING = [b.name for b in rig.data.bones if "Hand" in b.name and ("Left" in b.name or "Right" in b.name)]
-shell_copy(JK, None, 0, .008, "under", .5)
-shell_copy(BODY, FING, .3, .004, "rubber", .6)
+shell_copy(JK, None, 0, .008, "under", .28)
+shell_copy(BODY, FING, .3, .004, "rubber", .4)
 shell_copy(BODY, ["Neck"], .25, .010, "under", .7)
 TB = bvh_region(["Hips", "Spine", "Spine1", "Spine2", "Neck", "LeftShoulder", "RightShoulder"])
 TOR = cylframe(Vector((0, 0, .86)), Vector((0, 0, 1.56)))
@@ -349,7 +349,7 @@ p, n = at("dome", 0, 90); box("comms", p + n * .015, (.07, .05, .03), "exo", "He
 cyl("ant", p + n * .03 + Vector((0, .02, 0)), p + n * .05 + Vector((0, .05, .16)), .004, "rubber", "Head", 6)
 # ================= a7b: TOWERING FRAME PACK + POWER UNIT, rigid on Spine2 =================
 CUR[0] = "a7b"; B = "Spine2"
-y0 = yb + .075; V3 = Vector
+y0 = yb + .04; V3 = Vector
 for sx in (-1, 1):
     box("up", V3((sx * .21, y0 + .018, 1.38)), (.04, .036, 1.20), "steeld", B, bev=.008)
     box("shpad", V3((sx * .11, y0 - .02, 1.36)), (.07, .04, .34), "canvasd", B, bev=.015, seg=2)
