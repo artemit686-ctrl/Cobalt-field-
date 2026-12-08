@@ -5,12 +5,12 @@ export const BAKED_POSES = {
     // creator 2026-12-08 13:45, «ОТПРАВИТЬ САВЕ» with the minigun on sp-rifle-aiming-idle: «Я сделаю ему положение рук и самого минигана»
     idle: {
       RightArm: { pitch: 15, yaw: 180, roll: -55 },
-      RightForeArm: { pitch: 20, yaw: 20, roll: -5 },
+      RightForeArm: { pitch: 15, yaw: 10, roll: -5 },
       RightShoulder: { pitch: -10, yaw: -5, roll: -35 },
       LeftShoulder: { pitch: -15, yaw: -15 },
       LeftArm: { pitch: 5, yaw: 10, roll: -35, x: 15, y: -10 },
       LeftForeArm: { pitch: 60, yaw: 20, roll: -30 },
-      Gun: { y: -20, z: 5, pitch: -80, yaw: 29, roll: 150 },
+      Gun: { y: -20, z: 5, pitch: -80, yaw: 39, roll: 150 }, // resent 13:47: yaw 29→39, right forearm pitch 20→15, yaw 20→10
     },
   },
   m249: {
