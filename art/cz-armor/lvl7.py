@@ -198,3 +198,126 @@ def bar(name, p0, p1, w, h, m, bone, up=None, bev=.005, piece=None):   # a box f
     d = p1 - p0; up = up or Vector((0, 0, 1))
     return box(name, (p0 + p1) / 2, (h, w, d.length), m, bone, z=d, y=up.cross(d).normalized(), bev=bev, piece=piece)
 def bolt(c, n, bone, r=.008, piece=None): return disc("bolt", c + n * .004, n, r, .008, "steeld", bone, 6, piece)
+# ================= a7v: SUPER-HEAVY SUIT + EXOSKELETON =================
+CUR[0] = "a7v"
+# --- undersuit: his own suit, neck and hands pushed out, keeping HIS weights: ballistic quilted layer, rubber gloves
+def shell_copy(src, keepnames, th, off, m, dec=None):
+    o = src.copy(); o.data = src.data.copy(); bpy.context.collection.objects.link(o); o.modifiers.clear(); o.parent = None
+    o.matrix_world = src.matrix_world.copy()
+    bm = bmesh.new(); bm.from_mesh(o.data)
+    if keepnames:
+        w = wsum(src, keepnames); bmesh.ops.delete(bm, geom=[v for v in bm.verts if w[v.index] < th], context="VERTS")
+    bm.normal_update()
+    for v in bm.verts: v.co += v.normal * off
+    bm.to_mesh(o.data); bm.free(); o.data.transform(o.matrix_world); o.matrix_world = Matrix()
+    if dec: d = o.modifiers.new("d", "DECIMATE"); d.ratio = dec; apply_mods(o)
+    o.data.materials.clear(); o.data.materials.append(MATS[m]); PIECE["a7v"].append(o); return o
+FING = [b.name for b in rig.data.bones if "Hand" in b.name and ("Left" in b.name or "Right" in b.name)]
+shell_copy(JK, None, 0, .008, "under", .5)
+shell_copy(BODY, FING, .3, .004, "rubber", .6)
+shell_copy(BODY, ["Neck"], .25, .010, "under", .7)
+TB = bvh_region(["Hips", "Spine", "Spine1", "Spine2", "Neck", "LeftShoulder", "RightShoulder"])
+TOR = cylframe(Vector((0, 0, .86)), Vector((0, 0, 1.56)))
+def tu(z): return (z - .86) / .70
+# chest frame plate (steel) + 2x3 ceramic tiles, sternum ridge
+plate("chest", TOR, tu(1.16), tu(1.50), -64, 64, 12, 15, TB, .45, .026, .014, "steeld", "Spine2")
+for r, (z0, z1) in enumerate(((1.375, 1.47), (1.275, 1.365), (1.18, 1.265))):
+    for c, (v0, v1) in enumerate(((-52, -6), (6, 52))):
+        nm = f"cer{r}{c}"; plate(nm, TOR, tu(z0), tu(z1), v0, v1, 5, 6, TB, .45, .042, .018, "ceramic", "Spine2", roll=.6)
+        for vv in (v0 + 5, v1 - 5): p, n = at(nm, tu(z1) - .01, vv); bolt(p, n, "Spine2", .006)
+plate("stern", TOR, tu(1.17), tu(1.49), -4, 4, 8, 3, TB, .45, .042, .022, "steel", "Spine2", roll=.2)
+# abdomen: three overlapping lames, lower first; back plate, kidney plate, side plates
+for i, (z0, z1, mg, bn) in enumerate(((.99, 1.08, .030, "Spine"), (1.06, 1.15, .038, "Spine1"), (1.13, 1.21, .046, "Spine1"))):
+    plate(f"lame{i}", TOR, tu(z0), tu(z1), -60, 60, 4, 13, TB, .45, mg, .012, "steel" if i % 2 == 0 else "steeld", bn, roll=.3)
+plate("back", TOR, tu(1.14), tu(1.52), 118, 242, 11, 13, TB, .45, .026, .016, "steel", "Spine2")
+plate("kidney", TOR, tu(.97), tu(1.16), 124, 236, 5, 12, TB, .45, .032, .014, "steeld", "Spine1")
+for sg in (1, -1):
+    plate("side", TOR, tu(1.0), tu(1.27), sg * 64 if sg > 0 else -116, 116 if sg > 0 else -64, 7, 7, TB, .45, .03, .014, "steel", "Spine1")
+# gorget: steel collar, two rings
+NB = bvh_region(["Neck", "Spine2"], .5, (BODY, JK))
+NECK = cylframe(Vector((0, -.01, 1.46)), Vector((0, -.01, 1.62)))
+plate("gorget", NECK, .12, .62, 0, 360, 6, 22, NB, .35, .028, .014, "steel", "Spine2", wrap=True, rmin=.085)
+plate("gorget2", NECK, .55, .85, 0, 360, 3, 22, NB, .35, .022, .01, "steeld", "Neck", wrap=True, rmin=.075)
+# belt, buckle, pouches, groin plate, butt plate, exo waist ring
+HB = bvh_region(["Hips"], .5)
+plate("belt", TOR, tu(.895), tu(.995), 0, 360, 3, 26, HB, .45, .022, .016, "webbing", "Hips", wrap=True, roll=.1)
+p, n = at("belt", tu(.945), 0); box("buckle", p + n * .006, (.075, .06, .012), "steel", "Hips", z=n, bev=.003)
+for v in (-120, -150, 150, 120, 35, -35):
+    p, n = at("belt", tu(.94), v); box("pouch", p + n * .03, (.09, .11, .055), "canvas", "Hips", z=n, bev=.012, seg=2)
+    box("pflap", p + n * .032 + Vector((0, 0, .045)), (.096, .03, .062), "canvasd", "Hips", z=n, bev=.006)
+plate("groin", TOR, tu(.79), tu(.905), -22, 22, 5, 5, HB, .45, .03, .014, "ceramic", "Hips", rmin=.0)
+plate("butt", TOR, tu(.80), tu(.92), 140, 220, 4, 9, HB, .45, .028, .014, "steeld", "Hips")
+plate("waist", TOR, tu(.995), tu(1.03), 0, 360, 2, 26, HB, .45, .045, .012, "exo", "Hips", wrap=True, roll=0)
+# --- legs
+for S, sg in (("Left", 1), ("Right", -1)):
+    LB = bvh_region([S + "UpLeg"], .5); KB = bvh_region([S + "Leg"], .5); FB = bvh_region([S + "Foot", S + "ToeBase"], .4, (SHOE, JK, BODY))
+    TH = cylframe(head(S + "UpLeg"), tail(S + "UpLeg")); SH = cylframe(head(S + "Leg"), tail(S + "Leg"))
+    FT = cylframe(head(S + "Foot"), tail(S + "ToeBase"), Vector((0, 0, 1)))
+    o = -90 * sg
+    plate(S + "tasset", TH, -.02, .26, o - 75 * sg, o + 70 * sg if sg < 0 else o + 70, 5, 10, LB, .3, .05, .012, "steel", S + "UpLeg") if False else None
+    v0, v1 = sorted((o - 80, o + 65)) if sg > 0 else sorted((o + 80, o - 65))
+    plate(S + "tasset", TH, -.04, .24, v0, v1, 5, 10, LB, .3, .052, .012, "steel", S + "UpLeg")
+    plate(S + "tasset2", TH, .20, .36, v0, v1, 3, 10, LB, .3, .042, .012, "steeld", S + "UpLeg")
+    plate(S + "cuisse", TH, .30, .86, 0, 360, 9, 18, LB, .3, .026, .014, "steel", S + "UpLeg", wrap=True)
+    for uu in (.45, .72):
+        plate(S + f"cband{uu}", TH, uu, uu + .05, 0, 360, 2, 18, LB, .3, .042, .006, "webbing", S + "UpLeg", wrap=True, roll=0, bev=0)
+    plate(S + "poleyn", SH, -.14, .14, -95, 95, 6, 10, KB, .3, .038, .016, "steel", S + "Leg", rmin=.07)
+    plate(S + "boss", SH, -.05, .06, -35, 35, 3, 5, KB, .3, .058, .012, "steeld", S + "Leg", rmin=.09)
+    plate(S + "greave", SH, .14, .93, 0, 360, 9, 18, KB, .3, .024, .014, "steel", S + "Leg", wrap=True)
+    p, n = at(S + "greave", .5, 0); bar(S + "grib", *(at(S + "greave", .2, 0, .004)[0], at(S + "greave", .85, 0, .004)[0]), .025, .012, "steeld", S + "Leg", up=n)
+    plate(S + "sabaton", FT, -.15, .52, -125, 125, 6, 11, FB, .3, .018, .014, "steeld", S + "Foot", rmin=.05)
+    plate(S + "toecap", FT, .48, 1.06, -120, 120, 5, 11, FB, .3, .02, .014, "steel", S + "ToeBase", rmin=.03)
+    # exo leg: hip drive, thigh strut + piston, knee drive, shin strut + piston, ankle drive, heel stirrup
+    out = Vector((sg, 0, 0)); hp = head(S + "UpLeg") + Vector((sg * .135, .0, .0))
+    disc(S + "ehip", hp, out, .085, .05, "yellow", "Hips"); disc(S + "ehipc", hp + out * .03, out, .035, .02, "glow", "Hips", 12)
+    for k in range(6):
+        a = k * math.pi / 3; bolt(hp + out * .026 + Vector((0, math.cos(a), math.sin(a))) * .064, out, "Hips", .007)
+    t0, _ = at(S + "cuisse", .3, o, .03); t1, _ = at(S + "cuisse", .86, o, .03)
+    bar(S + "ethigh", hp + out * .01 - Vector((0, 0, .06)), t1, .05, .03, "exo", S + "UpLeg", up=out)
+    kp = head(S + "Leg") + Vector((sg * .115, .0, 0))
+    disc(S + "eknee", kp, out, .07, .05, "yellow", S + "Leg"); disc(S + "ekc", kp + out * .03, out, .03, .02, "glow", S + "Leg", 12)
+    s1, _ = at(S + "greave", .85, o, .03); bar(S + "eshin", kp - Vector((0, 0, .05)), s1, .045, .03, "exo", S + "Leg", up=out)
+    ap = head(S + "Foot") + Vector((sg * .085, .01, 0)); disc(S + "eankle", ap, out, .045, .04, "exo", S + "Foot", 12)
+    bar(S + "estir", s1 + Vector((0, 0, -.02)), ap + Vector((0, 0, .01)), .035, .025, "exo", S + "Leg", up=out)
+    bk = Vector((0, .06, 0))
+    cyl(S + "pist1", hp + out * .02 + bk + Vector((0, 0, -.08)), kp + out * .02 + bk + Vector((0, 0, .2)), .024, "exo", S + "UpLeg", 8)
+    cyl(S + "pist1r", kp + out * .02 + bk + Vector((0, 0, .24)), kp + out * .02 + bk, .013, "steel", S + "Leg", 8)
+    cyl(S + "pist2", kp + out * .015 + bk + Vector((0, 0, -.06)), ap + out * .02 + bk + Vector((0, 0, .18)), .02, "exo", S + "Leg", 8)
+    cyl(S + "pist2r", ap + out * .02 + bk + Vector((0, 0, .2)), ap + out * .02 + bk, .011, "steel", S + "Foot", 8)
+# --- arms
+for S, sg in (("Left", 1), ("Right", -1)):
+    AB = bvh_region([S + "Arm", S + "Shoulder"], .4); FB = bvh_region([S + "ForeArm"], .45)
+    HB2 = bvh_region([S + "Hand"] + [f for f in FING if f.startswith(S)], .3, (BODY,))
+    UA = cylframe(head(S + "Arm") - (tail(S + "Arm") - head(S + "Arm")) * .0, tail(S + "Arm")); FA = cylframe(head(S + "ForeArm"), tail(S + "ForeArm"), Vector((0, 0, 1)))
+    HA = cylframe(head(S + "Hand"), head(S + "Hand") + (tail(S + "Hand") - head(S + "Hand")).normalized() * .1, Vector((0, 0, 1)))
+    o = -90 * sg; v0, v1 = sorted((o - 100, o + 100))
+    plate(S + "pauldron", UA, -.38, .30, v0, v1, 9, 13, AB, .3, .05, .016, "steel", S + "Arm", rmin=.075)
+    plate(S + "prim", UA, .22, .30, v0, v1, 2, 13, AB, .3, .07, .006, "steeld", S + "Arm", rmin=.09, roll=0)
+    for i in range(2): plate(S + f"plame{i}", UA, .28 + i * .1, .40 + i * .1, v0 + 15, v1 - 15, 3, 10, AB, .3, .05 - i * .008, .012, "steeld" if i == 0 else "steel", S + "Arm", rmin=.06)
+    plate(S + "rere", UA, .48, .95, 0, 360, 6, 14, AB, .3, .022, .012, "steel", S + "Arm", wrap=True)
+    plate(S + "couter", FA, -.18, .16, 0, 360, 6, 14, FB, .3, .032, .014, "steeld", S + "ForeArm", wrap=True, rmin=.06)
+    plate(S + "vamb", FA, .14, .96, 0, 360, 8, 14, FB, .3, .022, .012, "steel", S + "ForeArm", wrap=True)
+    plate(S + "vstrap", FA, .4, .48, 0, 360, 2, 14, FB, .3, .036, .005, "webbing", S + "ForeArm", wrap=True, roll=0, bev=0)
+    plate(S + "cuff", HA, -.25, .35, 0, 360, 4, 14, HB2, .2, .018, .01, "steeld", S + "Hand", wrap=True)
+    # exo arm: upper strut, elbow drive, forearm strut, wrist ring
+    a0, n0 = at(S + "rere", .5, o + 40 * sg, .02); a1, _ = at(S + "rere", .95, o + 40 * sg, .02)
+    bar(S + "eupper", a0, a1, .04, .025, "exo", S + "Arm", up=n0)
+    ep = head(S + "ForeArm"); en = Vector((sg * .7, .5, .1)).normalized()
+    disc(S + "eelbow", ep + en * .065, en, .05, .04, "yellow", S + "ForeArm"); disc(S + "eelc", ep + en * .088, en, .022, .015, "glow", S + "ForeArm", 10)
+    f0, nf = at(S + "vamb", .2, -90 * sg, .015); f1, _ = at(S + "vamb", .9, -90 * sg, .015)
+    bar(S + "efore", f0, f1, .035, .02, "exo", S + "ForeArm", up=nf)
+    cyl(S + "eapist", a0 + n0 * .03, ep + en * .07 + (a0 - ep) * .25, .016, "exo", S + "Arm", 8)
+# --- exo spine: vertebrae per bone on the back plate, shoulder yoke with drives, side pistons
+yb = max((v.co.y for o in PIECE["a7v"] if o.get("S") and o.name.startswith(("back", "kidney")) for v in o.data.vertices), default=.16)
+VERT = [("Hips", .93, 1.0), ("Spine", 1.0, 1.10), ("Spine1", 1.10, 1.20), ("Spine1", 1.20, 1.30), ("Spine2", 1.30, 1.40), ("Spine2", 1.40, 1.50)]
+for bn, z0, z1 in VERT:
+    yy = yb + .02 if z0 >= 1.14 else yb - .005
+    box("evert", Vector((0, yy + .015, (z0 + z1) / 2)), (.11, .035, z1 - z0 - .012), "exo", bn, bev=.006)
+    box("evcap", Vector((0, yy + .036, (z0 + z1) / 2)), (.05, .012, z1 - z0 - .03), "yellow", bn, bev=.003)
+    for sx in (-1, 1): bolt(Vector((sx * .042, yy + .034, (z0 + z1) / 2)), Vector((0, 1, 0)), bn, .007)
+for sx in (-1, 1):
+    cyl("spist", Vector((sx * .075, yb + .03, .98)), Vector((sx * .075, yb + .03, 1.26)), .017, "exo", "Spine1", 8)
+    cyl("spistr", Vector((sx * .075, yb + .045, 1.24)), Vector((sx * .075, yb + .045, 1.46)), .010, "steel", "Spine2", 8)
+    sp = Vector((sx * .17, yb + .01, 1.47))
+    bar("yoke", Vector((0, yb + .03, 1.47)), sp, .05, .03, "exo", "Spine2", up=Vector((0, 1, 0)))
+    disc("eshould", sp + Vector((0, .02, 0)), Vector((0, 1, 0)), .06, .045, "yellow", "Spine2"); disc("eshc", sp + Vector((0, .045, 0)), Vector((0, 1, 0)), .025, .015, "glow", "Spine2", 10)
