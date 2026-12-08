@@ -1,0 +1,39 @@
+# НАГРАДЫ ЗА ЧЕСТЬ (creator 2026-12-08): событие CONFLICT ZONE. Ранги, награды, задания и очки — его; пороги рангов и шансы медалей — её выбор (Savi).
+title: НАГРАДЫ ЗА ЧЕСТЬ
+bg: /cdn/value.ec698d0d43584611b1eb342a8bfb103bbd2ffc4c94abdc1f82f295cfd5d34d7c.png
+# сезон: месяц от старта (8 декабря, 00:00 МСК), потом следующий, номера бесконечно; задания недели обновляются каждые 7 дней от старта
+epoch: "2026-12-07T21:00:00Z"
+# убийство настоящего игрока в рейде: сразу от kill[0] до kill[1] очков (creator)
+kill: [100, 300]
+# медали чести из ящиков: места не занимают, очки сразу при подборе (creator: 4 / 8 / 16). chance на открытый ящик — её выбор
+tokens:
+  h_bronze: { pts: 4,  chance: 0.30 }
+  h_silver: { pts: 8,  chance: 0.12 }
+  h_gold:   { pts: 16, chance: 0.04 }
+# ранги: от Авантюрист V до Легенды. step = очков на одну ступень (V → IV → … → I → следующий ранг), её выбор
+ranks:
+  - { name: Авантюрист, step: 200,  icon: /cdn/value.2a85887ac1f7445ff38029bed113fc5acd1552691a4608c1295f8691fa9162b9.png, col: "#a89a86" }
+  - { name: Новичок,    step: 300,  icon: /cdn/value.1d5e96d3865b011f1a1cd964d95610edd4cbd3b549dcbe239fcf81b3e775af66.png, col: "#c98a52" }
+  - { name: Ветеран,    step: 500,  icon: /cdn/value.cbdb0e6a27f44315c4cdd474b15f042bda1e029933a37b0b50c2c16ced6fc36a.png, col: "#c8ccd4" }
+  - { name: Боец,       step: 700,  icon: /cdn/value.6e4d7281c850a659c21b3a906f8ead3e78891e77433a470a9002bc70bf0aad04.png, col: "#7fb2ff" }
+  - { name: Элита,      step: 900,  icon: /cdn/value.dd7d7bfe045c60dc48fa9ce2184434c237dc4dd3eca584ad89025c88c99aa174.png, col: "#c07aff" }
+  - { name: Герой,      step: 1200, icon: /cdn/value.f7f8c1018bc3dfa2cdbdddb17c9a66650cd78537dda3f3747d3ab07bf4b62201.png, col: "#ffd77a" }
+  - { name: Легенда,    step: 0,    icon: /cdn/value.c78594e0ad2ff774be01d2d059283e40731bdf90d1ac12d1f64fa2e3d11ed42e.png, col: "#ff7a4a" }
+# награды за ранг (creator): at = индекс ранга, достигнутого на ступени V (Легенда без ступеней)
+rankRewards:
+  - { id: r1, at: 1, text: "3 купона рулетки",           icon: /cdn/value.e491a4f47291b9388cd8a999bdc8d6c49c457c8def891049769a3a2a7e0d1cfd.png, give: { cpn: 3 } }
+  - { id: r2, at: 2, text: "3 купона премиум рулетки",   icon: /cdn/value.8fecc164fe524bfe8e2ebea9224a01dc25e0655d1be8a22802c4c83def279b10.png, give: { cpnP: 3 } }
+  - { id: r3, at: 3, text: "60 UC",                      icon: /cdn/value.0714582c01b45446776928e1ab9a3785ea995cc8e2db7cd2503e2947a5ecf29c.png, give: { uc: 60 } }
+  - { id: r4, at: 4, text: "Рамка аватара CONFLICT ZONE", icon: /cdn/value.924920d1ce75e9e6a050a07c6ffc6063d36429fb917dd42c71d2fc4010e7d369.png, give: { frame: cz } }
+  - { id: r5, at: 5, text: "Золотой билет",              icon: /cdn/value.07715206860ceded7cfb87d3a79e0ee51fd99696d39e779c0e4dc7d99535f3f7.png, give: { gold: 1 }, ticket: true }
+  - { id: r6, at: 6, text: "30 купонов премиум рулетки и золотой именной жетон «Сезон {s}»", icon: /cdn/value.07715206860ceded7cfb87d3a79e0ee51fd99696d39e779c0e4dc7d99535f3f7.png, give: { cpnP: 30, tag: true } }
+# задания недели (creator)
+missions:
+  - { id: m1, text: "2 ящика снаряжения 6 уровня", cond: "убей 20 врагов в конфликт зоне",              kind: kill, n: 20,      icon: /cdn/value.fb675d8abaf3e5bef6cb3d5f3cf044705081e8383095af7746c3685001921f52.png, give: { gear6: 2 } }
+  - { id: m2, text: "2 ящика мегаоружия",          cond: "вынеси в сумме 2 000 000 метровалюты",         kind: haul, n: 2000000, icon: /cdn/value.2121fdb032f682a0a874f8f355d58070c97279bb3aff2e0ed3b7f0a12a9cdee7.png, give: { mega: 2 } }
+  - { id: m3, text: "2 000 очков чести",            cond: "проведи в сумме 60 минут в рейдах",            kind: min,  n: 60,      icon: /cdn/value.e9adab4fa8b2f712449f20efd2e3be022b162ae5e046316ad3bcb947e93ac947.png, give: { pts: 2000 } }
+icons:
+  h_bronze: /cdn/value.ef8fd5feb5def05ff7ad280899f04c452c5122af21db06debdc366e731f2da30.png
+  h_silver: /cdn/value.f860eecc3a246cb7ff5cb7dbb554244417cc6897525d35a49213ed4090b661cd.png
+  h_gold:   /cdn/value.e9adab4fa8b2f712449f20efd2e3be022b162ae5e046316ad3bcb947e93ac947.png
+  ticket:   /cdn/value.07715206860ceded7cfb87d3a79e0ee51fd99696d39e779c0e4dc7d99535f3f7.png
