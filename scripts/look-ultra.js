@@ -1,8 +1,8 @@
 // ULTRA look (creator 2026-11-29 «ультра HDR», 2026-12-07 «графику на ультра, как на Unreal Engine 5», «полный реализм»).
 // low / medium: the plain frame, so the tablet stays fast (rulings #5453 / #5199). high: grade + contact shadows.
-// ultra: + volumetric air marched through the lamps and the sun, film grain.
+// ultra: + screen-traced reflections, volumetric air marched through the lamps and the sun, film grain.
 import { grade, vignette, grain } from "builtin/postfx";
-import { vec2, vec3, vec4, float, Loop, mix, select, smoothstep, mx_noise_float, cameraPosition, screenUV, time, deltaTime } from "builtin/tsl";
+import { vec2, vec3, vec4, float, Loop, If, mix, select, smoothstep, mx_noise_float, cameraPosition, screenUV, time, deltaTime, texture } from "builtin/tsl";
 import { sunDirection, sunRadiance, ambientRadiance, sunVisibility, lightsAt, windTravel } from "builtin/lighting";
 
 const TAPS = 10;
@@ -60,10 +60,51 @@ function air(ctx, c) {
   return c.mul(fog.w).add(fog.rgb);
 }
 
+// РЕАЛИСТИЧНЫЕ ОТРАЖЕНИЯ (creator 2026-12-08 «на графике ультра сделай реалистичное отражение света, трассировку лучей»), ultra only:
+// each pixel shoots its mirror ray through the depth of the frame, 28 growing steps; where it meets a surface it takes that light.
+// Fresnel: grazing angles reflect most, the wet floor a little more; rays that leave the screen fade, never cut.
+function reflections(ctx, c) {
+  const t = ctx.target("ssr", { scale: 0.5 }), acc = ctx.target("ssrAcc", { scale: 0.5 });
+  const ray = ctx.pass(t, (uv) => {
+    const P = ctx.worldPosition(uv), N = ctx.normal(uv, { shading: true });
+    const V = P.sub(cameraPosition).normalize(), R = V.sub(N.mul(V.dot(N).mul(2))).normalize();
+    const jit = uv.mul(t.size).dot(vec2(0.0671, 0.0058)).fract().mul(52.98).add(time.mul(3.17)).fract();
+    const hit = vec3(0).toVar(), w = float(0).toVar(), step = float(0.18).toVar(), s = jit.mul(0.18).add(0.06).toVar();
+    Loop(28, () => {
+      If(w.equal(0), () => {
+        const Q = P.add(R.mul(s)), q = ctx.previousUv(Q);
+        const inside = q.sub(0.5).abs().lessThanEqual(vec2(0.5)).all();
+        const d = Q.sub(cameraPosition).length().sub(ctx.worldPosition(q).sub(cameraPosition).length());
+        If(inside.and(d.greaterThan(0)).and(d.lessThan(step.mul(1.6).add(0.12))), () => {
+          const e = q.sub(0.5).abs().mul(2), edge = float(1).sub(smoothstep(0.82, 1, e.x.max(e.y)));
+          hit.assign(texture(ctx.scene, q).rgb); w.assign(edge.mul(float(1).sub(smoothstep(20, 34, s))).max(0.0001));
+        });
+        s.addAssign(step); step.mulAssign(1.16);
+      });
+    });
+    return vec4(hit, w.min(1));
+  });
+  // a short temporal blend + 4-tap blur hides the step noise
+  const soft = ctx.pass(acc, (uv) => {
+    let n = ray.sample(uv);
+    for (const [x, y] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) n = n.add(ray.sample(uv.add(vec2(x, y).div(acc.size))));
+    n = n.div(5);
+    const at = ctx.previousUv(ctx.worldPosition(uv)), seen = at.sub(0.5).abs().lessThanEqual(vec2(0.5)).all();
+    return mix(n, select(seen, acc.previous.sample(at), n), 0.6);
+  }).sample(screenUV);
+  const P = ctx.worldPosition(screenUV), N = ctx.normal(screenUV, { shading: true }), V = cameraPosition.sub(P).normalize();
+  const fres = float(1).sub(V.dot(N).max(0)).pow(5).mul(0.9).add(0.06);
+  const wet = smoothstep(0.75, 0.97, N.y).mul(ctx.param("wetFloor", 0.3));
+  const near = float(1).sub(smoothstep(60, 110, P.sub(cameraPosition).length()));
+  const k = fres.add(wet).mul(ctx.param("reflect", 0.75)).mul(near).mul(soft.w).clamp(0, 0.85);
+  return mix(c, soft.rgb, k);
+}
+
 export function look(ctx) {
   const q = ctx.device?.quality ?? ctx.quality;
   if (q !== "high" && q !== "ultra") return ctx.scene;
   let c = ctx.scene.mul(occlusion(ctx));
+  if (q === "ultra") c = reflections(ctx, c);
   if (q === "ultra") c = air(ctx, c);
   c = grade(c, {
     exposure: ctx.param("exposure", 1.06),
