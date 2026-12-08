@@ -386,7 +386,7 @@ cyl("knob", V3((.33, y0 + .25, 1.705)), V3((.33, y0 + .25, 1.73)), .012, "rubber
 cyl("whip", V3((.33, y0 + .29, 1.70)), V3((.40, y0 + .34, 2.42)), .0045, "rubber", B, 6, r2=.002)
 for sx in (-1, 1):
     a, c = V3((sx * .19, y0 + .12, 1.06)), V3((sx * .17, yb + .055, 1.47)); m = V3((sx * .33, y0 + .05, 1.25))
-    P = [(1 - t) ** 2 * a + 2 * (1 - t) * t * m + t * t * c for t in np.linspace(0, 1, 7)]
+    P = [(1 - t) ** 2 * a + 2 * (1 - t) * t * m + t * t * c for t in map(float, np.linspace(0, 1, 7))]
     for p, q in zip(P, P[1:]): cyl("hose", p, q + (q - p) * .08, .013, "rubber", B, 8)
 # shoulder straps over the armour: ride the top of a7v
 VV, FF = [], []
