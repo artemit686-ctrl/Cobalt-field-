@@ -7,7 +7,7 @@ export const SPETSNAZ = "cdn/model-humanoid-spetsnaz-soldier-gas-mask-helmet-tac
 // БЛОЧНЫЙ ШТУРМОВИК (creator 2026-12-05 «делай, только в стиле роблокс пальцев нет»): art/roblox-storm/build.py
 export const HEAVY_BLOCK = { id: "/cdn/value.0a188684301e7290bf601ffc058d02222613beba6965e223e5862a5f368eeb2b.glb", forward: "+z" };
 export const HEAVY = "/cdn/model-humanoid-heavy-ct-agent-green-armor-zxiesuwz.glb";
-const KEEP = new Set(["lobby", "royale-hub", "royale-solo", "cz-sever-solo", "cz-gavan-solo", "cz-nerpa-solo", "cz-chaes-solo"]);
+const KEEP = new Set(["lobby", "royale-hub", "royale-solo", "cz-sever-solo", "cz-gavan-solo", "cz-nerpa-solo", "cz-chaes-solo", "cz-nusa-solo"]); // creator 2026-12-08 «запускаюсь, и модель превращается в груду металла»: НУСА was missing, so the raid body fell to HEAVY
 // ВСЕМ СПЕЦНАЗ (creator 2026-12-02: «поставь всем модельки спецназовцев, только в меня будет модель штурмовика»): bots and players everywhere wear the spetsnaz; the heavy stormtrooper is the creator's alone
 export const bodyFor = (ctx) => SPETSNAZ;
 const DEV = "pa_9de45b835f50d39793df38dc9b01b2e4";
@@ -17,7 +17,7 @@ const isDev = (ctx) => ctx.self?.userId === DEV || String(ctx.self?.id ?? "").in
 // БЛОЧНЫЙ БОЕЦ ЗОНЫ (creator 2026-12-05 «займись человеком в балаклаве ... перестроить броню, шлемы и рюкзаки»): art/roblox-cz/build.py, on the blocky spetsnaz rig
 export const CZ_BLOCK = "/cdn/value.8383e86de5d484e1f38b1467947d00fcf661c609c6729638d08210c19e951d7c.glb";
 export const CZ = "/cdn/value.787bb2935cd82fddb237e0b5f2c59a8615e71b85ea6f3263b9dcf621e73053fc.glb";
-const CZ_PLACES = new Set(["royale-hub", "royale-solo", "cz-sever-solo", "cz-gavan-solo", "cz-nerpa-solo", "cz-chaes-solo"]);
+const CZ_PLACES = new Set(["royale-hub", "royale-solo", "cz-sever-solo", "cz-gavan-solo", "cz-nerpa-solo", "cz-chaes-solo", "cz-nusa-solo"]); // creator 2026-12-08 «запускаюсь, и модель превращается в груду металла»: НУСА was missing, so the raid body fell to HEAVY
 export const isCZ = (ctx) => CZ_PLACES.has(String(ctx.place.mintedFrom ?? ctx.place.id ?? ""));
 // МЕТРО (creator 2026-12-01: «надень на меня модель штурмовика в метро»): players in the lobby wear the heavy agent; lobby NPCs/bots keep bodyFor
 const inMetro = (ctx) => String(ctx.place.mintedFrom ?? ctx.place.id ?? "") === "lobby";
