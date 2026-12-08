@@ -7,6 +7,7 @@ const ico = (src, alt, px) => (src ? `<img src="${src}" style="width:${px}px;hei
 import { WNAME } from "./extras.js";
 import SHOTS from "./data/mega-shots.yml";
 import { weekend, span } from "./weekend.js";
+import { HONOR as HN, honView, rankOf, rankName, mProgress } from "./honor.js"; // НАГРАДЫ ЗА ЧЕСТЬ
 import { ZONES, exitsOf, BAG_BUYS, bagBuy, raidSecOf, BOARD_SPANS, repairCost, bagW, contractsFor, TIER as ZTIER, tierOf } from "./royale.js";
 
 export const ART = { vest: "/cdn/value.a3035644d883572ccdd72f4b0987cdafaca11051f398a9ed8b5ef8f645434194.png", helmet: "/cdn/value.c27c8c9977d974479c64ea038ca33e26110cc91aa1d078b80fe2c7111730688b.png", bag: "/cdn/value.172108293c138671ae83c81e7ec8c49f5632a97bac3150d61ed6d280b85604e7.png",
@@ -137,12 +138,12 @@ const SKN = { cobra: ["КОБРА", "#f2b81c", "легче: замедление
 function boxView(s, mr) {
   const B = R.gearBox ?? {}, O = B.odds ?? { base: .7, cobra: .15, steel: .15 }, own = mr.skins ?? {}, wear = mr.wearSkin ?? {}, peek = s.mrBoxPeek;
   let h = `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px">`;
-  for (const L of [4, 5, 6]) { const price = B[L]?.price ?? L * 250000, poor = mr.cash < price, on = peek === L;
+  for (const L of [4, 5, 6]) { const price = B[L]?.price ?? L * 250000, free = L === 6 && (mr.gearFree6 ?? 0) > 0, poor = mr.cash < price && !free, on = peek === L;
     h += `<div style="background:${PANEL};border:${on ? 2 : 1}px solid ${on ? ACC : LINE};border-top:3px solid ${tierCol(L)};border-radius:3px;padding:7px;display:flex;flex-direction:column;align-items:center;gap:4px">
       <div style="width:64px;height:52px;position:relative"><div style="position:absolute;inset:6px 2px 2px;background:linear-gradient(#5a5040,#3a3226);border:2px solid ${tierCol(L)};border-radius:3px"></div><div style="position:absolute;left:2px;right:2px;top:20px;height:4px;background:${tierCol(L)}"></div><div style="position:absolute;left:25px;top:15px;width:14px;height:14px;background:#14110b;border:2px solid ${tierCol(L)};border-radius:2px"></div></div>
       <div style="font-size:13px;font-weight:900;text-align:center">КОНТЕЙНЕР УР.${L}</div><div style="font-size:10px;color:${DIM};text-align:center">броня, шлем или рюкзак ${L} ур.</div>
       ${btn(act({ op: "boxPeek", v: on ? 0 : L }), on ? "СКРЫТЬ" : "СОДЕРЖИМОЕ", "", `width:100%;background:transparent;border:1px solid ${LINE};color:${INK};padding:4px;font-size:11px;border-radius:3px`)}
-      ${btn(act({ op: "gearBox", v: L }), `${MC}${money(price)}`, poor ? "disabled" : "", `width:100%;background:${poor ? "#221d16" : "#2e3a1e"};border:1px solid ${poor ? LINE : CASH};color:${poor ? "#7a5a4a" : CASH};padding:5px;font-size:13px;font-weight:800;border-radius:3px`)}</div>`; }
+      ${btn(act({ op: "gearBox", v: L }), free ? `ПОДАРОК ×${mr.gearFree6}` : `${MC}${money(price)}`, poor ? "disabled" : "", `width:100%;background:${poor ? "#221d16" : "#2e3a1e"};border:1px solid ${poor ? LINE : CASH};color:${poor ? "#7a5a4a" : CASH};padding:5px;font-size:13px;font-weight:800;border-radius:3px`)}</div>`; }
   h += `</div>`;
   if (peek) { const pct = (x) => `${Math.round(x * 1000 / 3) / 10}%`;
     h += `<div style="margin-top:8px;background:${PANEL};border:1px solid ${ACC};border-radius:3px;padding:8px"><div style="font-size:11px;letter-spacing:3px;color:${DIM};margin-bottom:6px">ЧТО ВНУТРИ: КОНТЕЙНЕР УР.${peek}</div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:5px">`;
@@ -218,7 +219,10 @@ export function mrScreenFx(ctx, s, now) {
 export function mrRaidHud(ctx, s, now, me) {
   const r = s.raid; if (!r?.at) return "";
   const left = Math.max(0, Math.ceil((r.ends - now) / 1000)), open = now >= r.opens, mm = String(Math.floor(left / 60)).padStart(2, "0"), ss = String(left % 60).padStart(2, "0");
-  let h = `<div style="position:absolute;top:8px;left:50%;transform:translateX(-50%);text-align:center;pointer-events:none;background:#0d0c0acc;border:1px solid ${LINE};padding:3px 14px;border-radius:3px">
+  let h = "";
+  if (s.honGain && now - s.honGain.at < 2600) { const g = s.honGain, k = (now - g.at) / 2600, ic = g.k === "kill" ? HN.ranks[rankOf(honView(s.mr).pts).i].icon : HN.icons?.[g.k]; // НАГРАДЫ ЗА ЧЕСТЬ: +очки
+    h += `<div style="position:absolute;top:32%;left:50%;transform:translate(-50%,${Math.round(-k * 30)}px) scale(${k < 0.1 ? 0.7 + k * 3 : 1});opacity:${k > 0.75 ? (1 - k) * 4 : 1};pointer-events:none;display:flex;align-items:center;gap:8px;background:linear-gradient(90deg,#3a1210e8,#140b09e8);border:2px solid #ffb04a;padding:5px 14px;border-radius:3px;box-shadow:0 0 18px #c9302c88"><img src="${ic}" style="width:34px;height:34px;object-fit:contain"><div style="font-size:20px;font-weight:900;color:#ffd0a0;text-shadow:0 2px 0 #000">+${g.n} ЧЕСТИ</div></div>`; }
+  h += `<div style="position:absolute;top:8px;left:50%;transform:translateX(-50%);text-align:center;pointer-events:none;background:#0d0c0acc;border:1px solid ${LINE};padding:3px 14px;border-radius:3px">
     <div style="font-size:10px;letter-spacing:4px;color:${DIM}">${(ZONES[r.zone] ?? ZONES.blockade).name}</div><div style="font-size:22px;font-weight:900;letter-spacing:2px;color:${left < 120 ? "#e0503a" : INK}">${mm}:${ss}</div>${weekend().on ? `<div style="font-size:10px;font-weight:900;letter-spacing:1px;color:#4ade80">ВЫХОДНЫЕ УДАЧИ ×${R.weekend?.mult ?? 2}</div>` : ""}</div>`;
   if (s.rad) { const R2 = s.rad, hot = R2.lead ? "#8fe08a" : R2.l > 5 ? "#ff5a3a" : "#ffd23a"; // ДОЗИМЕТР
     h += `<div style="position:absolute;top:64px;left:50%;transform:translateX(-50%);pointer-events:none;background:#14120bdd;border:2px solid ${hot};color:${hot};padding:3px 12px;border-radius:3px;font-weight:900;font-size:13px;letter-spacing:1px;white-space:nowrap">☢ ${R2.n}, ${R2.lead ? "СВИНЦОВАЯ ПЛАСТИНА ДЕРЖИТ" : `−${R2.l} ЗД/С`}</div>`; }
@@ -356,6 +360,12 @@ export function mrHub(s, team = [], metro = []) {
   }
   // ЗОЛОТОЕ ВООРУЖЕНИЕ (creator 2026-12-01): the event's gold tile under the squad strip, the tickets on it
   h += `<div data-interactive ${act({ op: "gold" })} style="pointer-events:auto;cursor:pointer;position:absolute;right:${evRight};top:${evTop};width:${evW};border:2px solid #e0a03a;border-radius:3px;overflow:hidden;background:linear-gradient(135deg,#3a2a0c,#120d05);box-shadow:0 0 16px #e0a03a55"><div style="display:flex;justify-content:center;gap:2px;padding:4px 4px 0">${Object.values(R.blades ?? {}).map((B) => `<img src="${B.art}" style="width:30%;height:min(${evOpen ? 32 : 44}px,${evOpen ? 6 : 8}vh);object-fit:contain;filter:drop-shadow(0 0 5px ${B.col}aa)">`).join("")}</div><div style="padding:2px 6px 4px;text-align:center"><div style="font-size:${evOpen ? 8.5 : 10}px;font-weight:900;letter-spacing:${evOpen ? 1 : 2}px;color:#ffd77a">ЗОЛОТОЕ ВООРУЖЕНИЕ</div><div style="font-size:9px;color:#d8c8a0">билетов: ${mr.gold ?? 0}</div></div></div>`;
+  { // НАГРАДЫ ЗА ЧЕСТЬ (creator 2026-12-08): the event's tile under the weekend card: the rank, the points
+    const v = honView(mr), rk = rankOf(v.pts), ready = (HN.rankRewards ?? []).some((x) => !v.got[x.id] && rk.i >= x.at) || (HN.missions ?? []).some((M) => !v.mg[M.id] && mProgress(v, M) >= M.n);
+    h += `<div data-interactive ${act({ op: "honor" })} style="pointer-events:auto;cursor:pointer;position:absolute;right:${evRight};top:calc(${evTop} + min(${evOpen ? 70 : 86}px,${evOpen ? 13 : 15}vh) + min(${evOpen ? 40 : 62}px,${evOpen ? 8 : 12}vh));width:${evW};border:2px solid #c9302c;border-radius:3px;overflow:hidden;background:linear-gradient(135deg,#3a1210,#100a09);box-shadow:0 0 14px #c9302c55;display:flex;align-items:center;gap:4px;padding:3px 5px">
+      <img src="${rk.R.icon}" style="width:min(${evOpen ? 30 : 40}px,8vh);height:min(${evOpen ? 30 : 40}px,8vh);object-fit:contain;filter:drop-shadow(0 2px 3px #000)"><div style="flex:1;min-width:0;text-align:left"><div style="font-size:${evOpen ? 8 : 9.5}px;font-weight:900;letter-spacing:1px;color:#ffb0a0;white-space:nowrap">НАГРАДЫ ЗА ЧЕСТЬ</div><div style="font-size:${evOpen ? 9 : 11}px;font-weight:900;color:${rk.R.col};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${rk.name}</div>${evOpen ? "" : `<div style="font-size:9px;color:#d8c0b8">сезон ${v.S.n}, ${money(v.pts)} очков</div>`}</div>${ready ? `<div style="width:9px;height:9px;border-radius:50%;background:#ff4a3a;box-shadow:0 0 6px #ff4a3a;flex:none"></div>` : ""}</div>`;
+  }
+  if (s.mrHonor) h += honorView(s, mr);
   if (s.mrGold) h += goldView(s, mr);
   if (s.mrZones) h += zonesView(s, (team?.length ?? 1) < 2);
   if (s.mrAbout) h += aboutView(s);
@@ -392,6 +402,53 @@ function goldView(s, mr) {
   h += `<div style="display:flex;flex-direction:column;align-items:center;margin-top:min(12px,2vh);gap:6px"><div style="background:#1e2128;border:1px solid #4a4f5a;padding:2px 12px;font-size:12px">билетов за раз: ${G.cost ?? 1}</div>
     ${btn(act({ op: "goldSpin" }), spinning ? "КОВКА…" : "КОВАТЬ", have < (G.cost ?? 1) || spinning ? "disabled" : "", `min-width:min(260px,60vw);background:linear-gradient(#ffe39a,#d9a640);color:#2a1d05;border:2px solid #fff1c4;padding:min(12px,2.2vh) 24px;font-size:min(20px,3.6vh);font-weight:900;border-radius:3px;text-shadow:none;box-shadow:0 0 20px #e0a03a77${have < (G.cost ?? 1) ? ";filter:grayscale(.7) brightness(.7)" : ""}`)}
     ${have < (G.cost ?? 1) ? `<div style="font-size:11px;color:#c8c8cc">билета нет. падает со скорпиона, шанс 3%</div>` : ""}</div></div></div>`;
+  return h;
+}
+// НАГРАДЫ ЗА ЧЕСТЬ (creator 2026-12-08): на весь экран, на фоне подземелье метро; слева ранги и их награды, справа задания недели
+const left_ = (ms) => { const m = Math.max(0, Math.floor(ms / 60000)), d = Math.floor(m / 1440), hh = Math.floor(m / 60) % 24, mm = m % 60; return d ? `${d}д ${hh}ч` : hh ? `${hh}ч ${mm}м` : `${mm}м`; };
+function honorView(s, mr) {
+  const t = Date.now(), v = honView(mr, t), rk = rankOf(v.pts), W = s.mrHonWon && _now - s.mrHonWon.at < 2500 ? s.mrHonWon.id : null;
+  const plate = `background:linear-gradient(#1b1714ee,#0e0c0bee);border:1px solid #4a3a30;border-radius:3px;box-shadow:inset 0 0 0 1px #00000088,0 4px 14px #000a`;
+  const claim = (on, done, got, id) => got ? `<div style="font-size:11px;font-weight:900;color:${DIM};letter-spacing:1px">ПОЛУЧЕНО</div>` : btn(act({ op: on, id }), "ЗАБРАТЬ", done ? "" : "disabled", `background:${done ? "linear-gradient(#ffcf6a,#d8902a)" : "#2a241e"};color:${done ? "#2a1605" : "#6a5e50"};border:${done ? "1px solid #ffe6a8" : `1px solid ${LINE}`};padding:min(7px,1.3vh) 12px;font-size:12px;font-weight:900;border-radius:3px;text-shadow:none;${done ? "box-shadow:0 0 12px #ffb04a88" : ""}`);
+  let h = `<div data-interactive style="pointer-events:auto;position:fixed;inset:0;z-index:27;background:#000 url(${HN.bg}) center/cover;font-family:inherit;color:${INK};overflow:hidden">
+    <div style="position:absolute;inset:0;background:linear-gradient(90deg,#000d 0%,#0009 45%,#0007 70%,#000c 100%)"></div>
+    <div style="position:relative;height:100%;display:flex;flex-direction:column;padding:min(12px,2vh) min(16px,2vw) min(10px,2vh);box-sizing:border-box;max-width:1240px;margin:0 auto">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:min(8px,1.4vh)">
+      <div style="flex:1;min-width:0"><div style="font-size:min(28px,5vh);font-weight:900;letter-spacing:3px;color:#ffd0a0;text-shadow:0 2px 0 #000,0 0 18px #c9302c88">${HN.title ?? "НАГРАДЫ ЗА ЧЕСТЬ"}</div>
+        <div style="font-size:min(11px,2vh);color:#c8b8a8;letter-spacing:1px">СЕЗОН ${v.S.n} · конец через ${left_(v.S.end - t)} · задания обновятся через ${left_(v.W.end - t)}</div></div>
+      <div style="display:flex;gap:6px;font-size:min(11px,2vh);font-weight:900">${[["КУПОНЫ", mr.cpn ?? 0, "#8fe08a"], ["ПРЕМИУМ", mr.cpnP ?? 0, "#d6a0ff"], ["UC", mr.uc ?? 0, "#ffd77a"]].map(([a, n, c]) => `<div style="${plate};padding:3px 9px;color:${c}">${a} ${n}</div>`).join("")}</div>
+      ${btn(act({ op: "honor", open: false }), "✕", "", `background:transparent;border:none;color:${INK};font-size:min(28px,5vh);padding:0 6px`)}</div>
+    <div style="flex:1;min-height:0;display:flex;gap:min(14px,1.6vw)">`;
+  // LEFT: the rank, its bar, the ladder of rewards
+  h += `<div style="flex:1.25;min-width:0;display:flex;flex-direction:column;gap:min(8px,1.4vh)">
+    <div style="${plate};display:flex;align-items:center;gap:12px;padding:min(8px,1.4vh) 12px">
+      <img src="${rk.R.icon}" style="width:min(86px,15vh);height:min(86px,15vh);object-fit:contain;filter:drop-shadow(0 0 12px ${rk.R.col}88) drop-shadow(0 4px 4px #000)">
+      <div style="flex:1;min-width:0"><div style="font-size:min(10px,1.8vh);letter-spacing:3px;color:${DIM}">ТВОЙ РАНГ</div><div style="font-size:min(26px,4.6vh);font-weight:900;color:${rk.R.col};text-shadow:0 2px 0 #000">${rk.name}</div>
+        <div style="display:flex;align-items:center;gap:8px;margin-top:4px"><div style="flex:1;height:min(10px,1.8vh);background:#000a;border:1px solid #4a3a30;border-radius:2px;overflow:hidden"><div style="height:100%;width:${rk.top ? 100 : Math.round(rk.into / rk.need * 100)}%;background:linear-gradient(90deg,#c9302c,#ffb04a)"></div></div><div style="font-size:min(12px,2.2vh);font-weight:900;white-space:nowrap">${rk.top ? "МАКС" : `${rk.into} / ${rk.need}`}</div></div>
+        <div style="font-size:min(10px,1.9vh);color:#c8b8a8;margin-top:3px">очков чести за сезон: <b style="color:#ffd0a0">${money(v.pts)}</b>${rk.top ? "" : ` · дальше: ${rankName(rk.d === 4 ? rk.i + 1 : rk.i, rk.d === 4 ? 0 : rk.d + 1)}`}</div></div></div>
+    <div style="font-size:min(10px,1.8vh);letter-spacing:3px;color:#ffb0a0">НАГРАДЫ ЗА РАНГ</div>
+    <div style="flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:min(5px,1vh)">`;
+  for (const RW of HN.rankRewards ?? []) { const Rr = HN.ranks[RW.at], got = !!v.got[RW.id], done = rk.i >= RW.at, glow = W === RW.id;
+    h += `<div style="${plate};display:flex;align-items:center;gap:10px;padding:min(5px,1vh) 10px;border-color:${got ? "#3a3229" : done ? "#ffb04a" : "#4a3a30"};${got ? "opacity:.6" : ""};${glow ? "box-shadow:0 0 22px #ffd77a" : ""}">
+      <img src="${Rr.icon}" style="width:min(38px,7vh);height:min(38px,7vh);object-fit:contain;flex:none;${done ? "" : "filter:grayscale(.8) brightness(.6)"}">
+      <div style="width:min(110px,16vw);flex:none"><div style="font-size:min(13px,2.4vh);font-weight:900;color:${Rr.col}">${rankName(RW.at, 0)}</div><div style="font-size:min(9px,1.7vh);color:${DIM}">${done ? "ранг достигнут" : "не достигнут"}</div></div>
+      <img src="${RW.icon}" style="width:min(40px,7vh);height:min(40px,7vh);object-fit:contain;flex:none;filter:drop-shadow(0 2px 3px #000)">
+      <div style="flex:1;min-width:0;font-size:min(12px,2.2vh);font-weight:800;line-height:1.2">${String(RW.text).replace("{s}", v.S.n)}</div>${claim("honorRank", done, got, RW.id)}</div>`; }
+  h += `</div></div>`;
+  // RIGHT: the week's three missions, then where honour comes from
+  h += `<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:min(6px,1.2vh)"><div style="display:flex;align-items:baseline"><div style="flex:1;font-size:min(10px,1.8vh);letter-spacing:3px;color:#ffb0a0">ЗАДАНИЯ НЕДЕЛИ</div><div style="font-size:min(10px,1.8vh);color:${DIM}">новые через ${left_(v.W.end - t)}</div></div>
+    <div style="flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:min(6px,1.2vh)">`;
+  for (const M of HN.missions ?? []) { const p = mProgress(v, M), done = p >= M.n, got = !!v.mg[M.id], glow = W === M.id;
+    h += `<div style="${plate};padding:min(7px,1.3vh) 10px;border-color:${got ? "#3a3229" : done ? "#ffb04a" : "#4a3a30"};${got ? "opacity:.6" : ""};${glow ? "box-shadow:0 0 22px #ffd77a" : ""}">
+      <div style="display:flex;align-items:center;gap:10px"><img src="${M.icon}" style="width:min(52px,9vh);height:min(52px,9vh);object-fit:contain;flex:none;filter:drop-shadow(0 3px 4px #000)">
+        <div style="flex:1;min-width:0"><div style="font-size:min(14px,2.6vh);font-weight:900">${M.text}</div><div style="font-size:min(11px,2vh);color:#c8b8a8">${M.cond}</div></div>${claim("honorMis", done, got, M.id)}</div>
+      <div style="display:flex;align-items:center;gap:8px;margin-top:min(5px,1vh)"><div style="flex:1;height:min(7px,1.3vh);background:#000a;border:1px solid #3a3229;border-radius:2px;overflow:hidden"><div style="height:100%;width:${Math.round(p / M.n * 100)}%;background:${done ? "#9be07a" : "linear-gradient(90deg,#c9302c,#ffb04a)"}"></div></div><div style="font-size:min(11px,2vh);color:${DIM};white-space:nowrap">${M.kind === "haul" ? `${money(p)} / ${money(M.n)}` : M.kind === "min" ? `${p} / ${M.n} мин` : `${p} / ${M.n}`}</div></div></div>`; }
+  const T = HN.tokens ?? {}, [ka, kb] = HN.kill ?? [100, 300];
+  h += `<div style="${plate};padding:min(7px,1.3vh) 10px"><div style="font-size:min(10px,1.8vh);letter-spacing:3px;color:${DIM};margin-bottom:4px">ОТКУДА ЧЕСТЬ</div>
+      <div style="font-size:min(12px,2.2vh);font-weight:800;margin-bottom:5px">☠ убийство настоящего игрока в рейде: <span style="color:#ffd0a0">+${ka}…${kb}</span></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">${[["h_bronze", "бронзовая"], ["h_silver", "серебряная"], ["h_gold", "золотая"]].map(([k, n]) => `<div style="display:flex;align-items:center;gap:4px;font-size:min(11px,2vh)"><img src="${HN.icons[k]}" style="width:min(26px,4.6vh);height:min(26px,4.6vh)">${n} <b style="color:#ffd0a0">+${T[k]?.pts ?? 0}</b></div>`).join("")}</div>
+      <div style="font-size:min(9.5px,1.8vh);color:${DIM};margin-top:4px">медали лежат в ящиках, места не занимают. новый сезон: ранг с нуля, полученные награды остаются</div></div>`;
+  h += `</div></div></div></div></div>`;
   return h;
 }
 const ctx_new = (s) => !(s.mr?.collSeen >= (s.mrNewTrophy?.at ?? 0));
