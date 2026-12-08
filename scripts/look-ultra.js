@@ -2,7 +2,7 @@
 // low / medium: the plain frame, so the tablet stays fast (rulings #5453 / #5199). high: grade + contact shadows.
 // ultra: + screen-traced reflections, volumetric air marched through the lamps and the sun, film grain.
 import { grade, vignette, grain } from "builtin/postfx";
-import { vec2, vec3, vec4, float, Loop, If, mix, select, smoothstep, mx_noise_float, cameraPosition, screenUV, time, deltaTime, texture } from "builtin/tsl";
+import { vec2, vec3, vec4, float, Loop, If, mix, select, smoothstep, mx_noise_float, cameraPosition, screenUV, time, deltaTime, texture, cameraProjectionMatrix, cameraViewMatrix } from "builtin/tsl";
 import { sunDirection, sunRadiance, ambientRadiance, sunVisibility, lightsAt, windTravel } from "builtin/lighting";
 
 const TAPS = 10;
@@ -72,8 +72,9 @@ function reflections(ctx, c) {
     const hit = vec3(0).toVar(), w = float(0).toVar(), step = float(0.18).toVar(), s = jit.mul(0.18).add(0.06).toVar();
     Loop(28, () => {
       If(w.equal(0), () => {
-        const Q = P.add(R.mul(s)), q = ctx.previousUv(Q);
-        const inside = q.sub(0.5).abs().lessThanEqual(vec2(0.5)).all();
+        const Q = P.add(R.mul(s)), cl = cameraProjectionMatrix.mul(cameraViewMatrix.mul(vec4(Q, 1)));
+        const q = vec2(cl.x.div(cl.w).mul(0.5).add(0.5), cl.y.div(cl.w).mul(-0.5).add(0.5));
+        const inside = q.sub(0.5).abs().lessThanEqual(vec2(0.5)).all().and(cl.w.greaterThan(0.05));
         const d = Q.sub(cameraPosition).length().sub(ctx.worldPosition(q).sub(cameraPosition).length());
         If(inside.and(d.greaterThan(0)).and(d.lessThan(step.mul(1.6).add(0.12))), () => {
           const e = q.sub(0.5).abs().mul(2), edge = float(1).sub(smoothstep(0.82, 1, e.x.max(e.y)));
