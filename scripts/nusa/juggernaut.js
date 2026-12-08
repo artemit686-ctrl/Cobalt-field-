@@ -64,8 +64,16 @@ const yawTo = (dx, dz) => Math.atan2(-dx, -dz) * 57.2958;
 const angDiff = (a, b) => ((b - a + 540) % 360) - 180;
 const fwd = (yaw) => ({ x: -Math.sin(yaw / 57.2958), z: -Math.cos(yaw / 57.2958) });
 const kid = (ctx, n) => ctx.getObject(`${ctx.self.id}/${n}`);
-function play(o, name, speed = 1) { o.anim.body = { clip: CLIP[name](), loop: name === "die" ? "once" : "loop", weight: 1, blendIn: 0.25, speed, clampWhenFinished: name === "die" }; }
-function act(o, clip, loop = "once") { o.anim.act = { clip, loop, weight: 3, blendIn: 0.12, blend: "override", clampWhenFinished: loop === "once" }; }
+// v2 body (creator 2026-12-08): the CZ fighter's mixamo skeleton under the creator's suit. He walks on the player's own rifle clips with the
+// creator's sent minigun hold over them (baked-poses.js), so he holds it as the creator does; the attack beats keep their keys, renamed onto his bones
+// (arms and gun tracks drop: the hold owns the arms)
+import { BAKED_POSES } from "../lib/data/baked-poses.js";
+const GAIT = { idle: "cdn/clip-straight-clip-sp-rifle-aiming-idle-87328d24-loop.glb", walk: "cdn/clip-straight-clip-sp-walking-31477c2d-loop.glb", run: "cdn/clip-straight-clip-sp-rifle-run-b290e12d-loop.glb" };
+const BONE = { hips: "Hips", torso: "Spine1", head: "Head", legL: "LeftUpLeg", legR: "RightUpLeg" };
+function mix(c) { const tr = {}; for (const b in c.tracks) if (BONE[b]) tr[BONE[b]] = c.tracks[b]; return { duration: c.duration, tracks: tr }; }
+function hold(o) { const B = {}; for (const [k, v] of Object.entries(BAKED_POSES.minigun.idle)) if (k !== "Gun") B[k] = { pitch: v.pitch ?? 0, yaw: v.yaw ?? 0, roll: v.roll ?? 0, x: (v.x ?? 0) / 100, y: (v.y ?? 0) / 100, z: -(v.z ?? 0) / 100 }; o.bones = B; }
+function play(o, name, speed = 1) { if (GAIT[name]) { o.anim.body = { clip: GAIT[name], loop: "loop", weight: 1, blendIn: 0.25, speed }; return; } o.anim.body = { clip: mix(CLIP[name]()), loop: name === "die" ? "once" : "loop", weight: 1, blendIn: 0.25, speed, clampWhenFinished: name === "die" }; }
+function act(o, clip, loop = "once") { o.anim.act = { clip: mix(clip), loop, weight: 3, blendIn: 0.12, blend: "override", clampWhenFinished: loop === "once" }; }
 function snd(ctx, clip, at, vol = 1, max = 140, pitch = 1) { ctx.emit("playSound", { clip, position: at, volume: vol, maxDistance: max, pitch }, { audience: { place: ctx.place.id } }); }
 function strikeP(ctx, p, dmg, from, kind, pow = 5) {
   p.state.hp = p.state.hp ?? 100; const d = hurt(p, dmg, false);
@@ -87,7 +95,7 @@ function seen(ctx, from, p) { const to = { x: p.feetPosition.x, y: p.feetPositio
 
 export function onSpawn(ctx) {
   const o = ctx.self, st = o.state; st.max ??= J.hp; st.hp ??= J.hp; st.home ??= { x: o.feetPosition.x, z: o.feetPosition.z };
-  play(o, "idle");
+  hold(o); play(o, "idle");
 }
 export function update(ctx, dt) {
   const o = ctx.self, st = o.state, now = ctx.now(), m = (o.session.ai ??= {});

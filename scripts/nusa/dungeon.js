@@ -6,6 +6,14 @@
 // The scene (mine head, cage, 1 km bore, cavern, lab, crates) is placed in cells; numbers: scripts/lib/data/nusa-dungeon.yml.
 import D from "../lib/data/nusa-dungeon.yml";
 import R from "../lib/data/royale.yml";
+import { handGrip, LONG_TP } from "../lib/hold.js";
+import { BAKED_POSES } from "../lib/data/baked-poses.js";
+// the minigun in his right fist: the player's grip plus the creator's sent minigun pose (fps.js bakedOverlay's maths)
+const qm = (a, b) => ({ x: a.w * b.x + a.x * b.w + a.y * b.z - a.z * b.y, y: a.w * b.y - a.x * b.z + a.y * b.w + a.z * b.x, z: a.w * b.z + a.x * b.y - a.y * b.x + a.z * b.w, w: a.w * b.w - a.x * b.x - a.y * b.y - a.z * b.z });
+const qr = (q, v) => { const r = qm(qm(q, { ...v, w: 0 }), { x: -q.x, y: -q.y, z: -q.z, w: q.w }); return { x: r.x, y: r.y, z: r.z }; };
+const qe = (p, y, r) => { const h = Math.PI / 360; return qm(qm({ x: 0, y: Math.sin(y * h), z: 0, w: Math.cos(y * h) }, { x: Math.sin(p * h), y: 0, z: 0, w: Math.cos(p * h) }), { x: 0, y: 0, z: Math.sin(r * h), w: Math.cos(r * h) }); };
+function juggGun() { const G = handGrip("minigun"), P = BAKED_POSES.minigun.idle.Gun ?? {}, Q = G.rotation, d = qr(Q, { x: (P.x ?? 0) / 100, y: (P.y ?? 0) / 100, z: -(P.z ?? 0) / 100 });
+  return { attachment: G.attachment, feetPosition: { x: G.feetPosition.x + d.x, y: G.feetPosition.y + d.y, z: G.feetPosition.z + d.z }, rotation: qm(Q, qe(P.pitch ?? 0, P.yaw ?? 0, P.roll ?? 0)) }; }
 const CAV = D.cavern, RAD = D.rad, J = D.juggernaut;
 const GEIGER = "cdn/moodboard-realistic-gritty/sfx-geiger-counter-single-sharp-click.mp3";
 const BAR = `<svg viewBox='0 0 120 15' width='2.6m' billboard='full'>
@@ -36,7 +44,11 @@ export function tick(ctx) {
       if (k > 0.25) ctx.emit("damageNumber", { position: { x: f.x, y: f.y + 2, z: f.z }, value: dose, color: "#b6ff3c", size: 0.8, lifetime: 0.8 }, { audience: { player: p.id } }); } }
 }
 // the realistic Juggernaut: art/juggernaut/body.py + build.py (Blender: mpfb body dressed as clothes, gear on top), rigid rig hips/torso/head/armL/armR/gun/legL/legR; slots dressed with tiled cloth, plastic and metal
-const JUGG_GLB = "/cdn/value.b436a0016eb332386478084e2090a281838e4ef4d5c84238dfc9e3e6de01c384.glb";
+const JUGG_GLB_OLD = "/cdn/value.b436a0016eb332386478084e2090a281838e4ef4d5c84238dfc9e3e6de01c384.glb"; // the 8-bone rigid build (art/juggernaut/build.py), kept for a switch back
+// v2 (creator 2026-12-08 «модель бойца конфликт зоны надень на джагернаута, а эти два файла: броня и шлем»): the CZ fighter's skeleton wearing
+// the creator's suit + helmet, the suit skinned from his body's weights so it bends with him (art/juggernaut/cz-armor.py)
+const JUGG_GLB = "/cdn/value.e393d0170de8cacd683f54aded090695ac98c480d1cdc7ea7a4a971d22602049.glb";
+const JUGG_SCALE = 1.4; // ~2.6 m: a heavy man a head over the player, the size he was
 const T = (tex, color, r = 2) => ({ texture: tex, color, repeat: [r, r], wrap: "repeat" });
 const JUGG_MATS = {
   fab_black: T("cdn/texture-black-nylon-cordura-fabric-weave-worn.png", "oklch(0.32 0.004 250)"), jacket: T("cdn/texture-black-nylon-cordura-fabric-weave-worn.png", "oklch(0.36 0.004 250)"),
@@ -50,9 +62,10 @@ function spawnJugg(ctx) {
   const id = "nusa-jugg", y = D.floorY ?? -200, h = J.home ?? { x: CAV.x - 32, z: CAV.z };
   if (ctx.getObject(id)) return;
   ctx.spawn(id, { tags: ["boss", "nusa-boss", "jugg"], feetPosition: { x: h.x, y, z: h.z }, rotation: { yaw: 90 },
-    model: { id: JUGG_GLB, forward: "+z", materials: JUGG_MATS }, physics: { body: "kinematic", collider: "box" }, castShadow: true,
+    model: { id: JUGG_GLB, forward: "+z" }, scale: JUGG_SCALE, physics: { body: "kinematic", collider: "box" }, castShadow: true,
     behavior: "scripts/nusa/juggernaut.js", state: { hp: J.hp, max: J.hp, home: h, name: J.name } });
-  ctx.spawn("bar", { parent: id, feetPosition: { x: 0, y: 3.4, z: 0 }, vector: BAR, state: { pct: 100 } });
-  ctx.spawn("glow", { parent: id, feetPosition: { x: 0, y: 2.7, z: -0.9 }, light: { kind: "point", color: "#ffe2b8", intensity: 3, distance: 7 } }); // a warm fill so his goggles and pouches read in the cavern
-  ctx.spawn("muzzle", { parent: id, feetPosition: { x: 0.27, y: 1.38, z: -1.57 } });
+  ctx.spawn("gun", { parent: id, ...juggGun(), model: LONG_TP.minigun, castShadow: true }); // the CONFLICT ZONE minigun in his fists, held like the creator's own
+  ctx.spawn("bar", { parent: id, feetPosition: { x: 0, y: 2.25, z: 0 }, vector: BAR, state: { pct: 100 } });
+  ctx.spawn("glow", { parent: id, feetPosition: { x: 0, y: 1.9, z: -0.7 }, light: { kind: "point", color: "#ffe2b8", intensity: 3, distance: 7 } }); // a warm fill so his goggles and pouches read in the cavern
+  ctx.spawn("muzzle", { parent: id, feetPosition: { x: 0.2, y: 1.0, z: -1.1 } }); // scaled with him: ~0.28, 1.4, -1.55 in the hall
 }
