@@ -3,7 +3,7 @@ export const player = {
   behavior: ["scripts/humanoid-locomotion.js", "scripts/player.js", "scripts/fps.js", "scripts/footsteps.js"],
   feetPosition: { x: 0, y: 2, z: 58 },
   physics: { body: "character" },
-  model: { id: "/cdn/value.ef37b4783c36ddd405553fe554f5b089332798c4f44dc1bb4b1ed9e03cf260db.glb", forward: "+z" }, // spetsnaz in a gas mask (creator's ask), rigged with the library clips
+  model: "cdn/model-humanoid-spetsnaz-soldier-gas-mask-helmet-tactical-vest.glb", // spetsnaz in a gas mask (creator's ask), rigged with the library clips
   tags: ["player", "soldier"],
   children: [
     // ТЯЖЁЛЫЙ КОМПЛЕКТ ур.6 (CONFLICT ZONE): fps.js shows these when the level-6 vest / helmet is worn
