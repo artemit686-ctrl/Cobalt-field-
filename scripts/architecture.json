@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "basedOnSpecVersion": 2730,
-  "updatedAt": "2026-12-08T06:45:43.444Z",
-  "summary": "Cobalt Field is a multiplayer team shooter built around the shared Cobalt metro, combat maps and solo bot counterparts, mini-event arenas, a firing range, and party-instance CONFLICT ZONE raids. scripts/fps.js coordinates player combat, travel and presentation; referee.js/bots.js run matches, while royale.js owns raid inventory, extraction and Honor integration. CONFLICT ZONE weapons now carry one of five quality grades that persist through stash, raid loot and extraction and modify raid damage and value.",
+  "basedOnSpecVersion": 2733,
+  "updatedAt": "2026-12-08T06:49:04.349Z",
+  "summary": "Cobalt Field is a multiplayer team shooter built around the shared Cobalt metro, combat maps and solo bot counterparts, mini-event arenas, a firing range, and party-instance CONFLICT ZONE raids. scripts/fps.js coordinates player combat, travel and presentation; referee.js/bots.js run matches, while royale.js owns raid inventory, extraction and Honor integration. CONFLICT ZONE weapons carry one of five quality grades that persist through stash, raid loot, market purchases and extraction and modify raid damage and value.",
   "scriptPaths": [],
   "places": [
     "places/lobby/ (Кобальтовая) - shared, weapon-free metro; platforms, trains, boards, benches and booths span cells/*.",
@@ -60,7 +60,7 @@
     "places/lobby/sim.js reads maps.yml/modes.yml and boards riders; place.state.trains/board → fps.js/UI route riders to solo/shared arenas; UI board actions write player.state.sel.",
     "Touch move axes → scripts/player.js: sustained full-forward input latches session autorun and player.state.autoArm/autoRun; badge action or renewed stick/aim/fire/crouch/prone cancels it.",
     "Lobby booth proximity → fps.js sets player.state.nearMR; royale-ui.js shows mrBooth or mrMenu/mrHub and sends hub ops → fps.js mrInput → royale.js crosses party to royale-hub and handles menu actions.",
-    "royale-hub UI actions → fps.js onInput → royale.js: market, loadout, squad, zone/tier launch, contracts, gold and Honor event actions update player.state.mr/UI state; zone rules and raidSecOf govern raid routing.",
+    "royale-hub UI actions → fps.js onInput → royale.js: market selection chooses base gun plus one of five quality grades, shows grade price/damage, and purchase validates base gun, charges quality price and stores/equips grade in inventory/kit.gq; loadout, squad, zone/tier launch, contracts, gold and Honor actions update player.state.mr/UI state, with zone rules and raidSecOf governing raid routing.",
     "Raid kit.skin → fps.js update and scripts/lib/armor.js: worn level selects armor/helmet/bag model and stats; templates/player.js supplies level-7 a7h/a7v/a7b; scripts/player.js applies level-7 movement limits in zone places.",
     "scripts/lib/data/royale.yml gunQ/gunQOdds → royale.js rolls loot quality and serializes quality on stash, kit and bag entries; royale-ui.js labels/colors/prices it; fps.js reads raid kit.gq to scale body/head shot damage.",
     "places/range-solo/sim.js tick → pickBoard(ctx) spawns tagged range-pick tiles with state.w and icon textures; a shot hit in fps.js onInput grants that gun to rangeOwned, initializes ammo and swaps/equips it; tick restores missing dummy targets.",
@@ -76,7 +76,7 @@
     "scripts/fps.js + scripts/bots.js + scripts/lib/data/player.yml - straightened Basic Shooter Pack/SP2/Pack3 clips supply player and bot fighter stances; rifle rest remains a royale-hub stance.",
     "scripts/fps.js + scripts/lib/hold.js + scripts/lib/data/baked-poses.js - calibrated long-gun RightHand grips; BAKED_POSES overlays weapon/stance bone and gun offsets, smoothed across stance transitions.",
     "scripts/fps.js + scripts/lib/data/pose-clips.js + scripts/ui.js - creator pose mode offers combat-only clips, suppresses normal player HUD/input, layers per-clip bone/gun tweaks and translations, and restores animation weights on exit.",
-    "CONFLICT ZONE weapon quality family: royale.js carries quality through gear operations and raid outcomes; royale-ui.js renders five quality tiers and fps.js applies quality damage multipliers."
+    "CONFLICT ZONE weapon quality family: royale.js persists grade through gear operations and raid outcomes; royale-ui.js offers five selectable market grades with grade-specific price and damage display; fps.js applies quality damage multipliers."
   ],
   "probableOrphans": [
     "scripts/twin-demo.js - no template, place config, sim or placed entity reference found; demo callbacks are not connected in the tree.",
@@ -89,7 +89,7 @@
     "Level-7 mobility is place-scoped: scripts/player.js checks mrArmor.lvl === 7 and a mintedFrom/place id matching royale-solo or cz-*; player.yml heavy7Speed=0.45 and heavy7Jump=0.5 scale normal walk/jump values.",
     "Straight-limb clip URLs are shared across fps.js, bots.js, locomotion, console-bot, emotes.yml, player.yml and preload-places.yml; keep aligned and warmed. Runtime anims.js separately adjusts procedural prone/crawl and gait leg channels.",
     "scripts/lib/data/baked-poses.js values use pose-mode units: bone angles in degrees and translations in centimeters (x right, y up, z forward); fps.js divides translations by 100 and negates z.",
-    "CONFLICT ZONE weapon quality invariant: quality 3 is the unsuffixed stash/default value; non-default qualities persist as gun:<weapon>~<q> while kit.gun/kit.gun2 store base weapon ids and kit.gq stores grade per slot. Keep parsing, UI value, loot/extraction and fps damage interpretation aligned."
+    "CONFLICT ZONE weapon quality invariant: quality 3 is the unsuffixed stash/default value; non-default qualities persist as gun:<weapon>~<q> while kit.gun/kit.gun2 store base weapon ids and kit.gq stores grade per slot. Market selection passes qualified qKey values, while purchases validate and equip the decoded base weapon without losing its grade."
   ],
-  "basedOnManifest": "ffc7d87c6f14186c42c4b042664b9e65788c5be6430fa27a3499dc1b2105020e"
+  "basedOnManifest": "e85ea866adde61f1d87204b4a4042cf015796e3c6ea714f845fcac877a9ba590"
 }
