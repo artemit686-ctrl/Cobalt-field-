@@ -84,12 +84,12 @@ def patch_tex(n, base, ink, text):
     return np.array(im, float) / 255
 
 PAL = {  # base (sand/khaki EOD), cobra (black + yellow), steel (navy) per slot
- "base":  dict(cloth=(.64, .56, .40), pad=(.60, .52, .37), plate=(.56, .49, .35), web=(.40, .36, .26), rubber=(.06, .06, .06), metal=(.20, .20, .21),
+ "base":  dict(cloth=(.60, .52, .36), pad=(.56, .48, .33), plate=(.52, .45, .31), web=(.40, .36, .26), rubber=(.06, .06, .06), metal=(.20, .20, .21),
                paint=(.62, .55, .40), velcro=(.48, .43, .31), bag=(.29, .30, .20), bagweb=(.08, .08, .08), yellow=(.98, .80, .05), ink=(.08, .07, .05)),
  "cobra": dict(cloth=(.12, .12, .12), pad=(.10, .10, .10), plate=(.08, .08, .085), web=(.05, .05, .05), rubber=(.04, .04, .04), metal=(.16, .16, .17),
                paint=(.10, .10, .10), velcro=(.14, .14, .14), bag=(.09, .09, .09), bagweb=(.05, .05, .05), yellow=(1., .82, .02), ink=(1., .82, .02)),
- "steel": dict(cloth=(.13, .17, .32), pad=(.11, .15, .29), plate=(.09, .12, .25), web=(.07, .09, .19), rubber=(.03, .035, .06), metal=(.16, .19, .27),
-               paint=(.12, .16, .31), velcro=(.10, .13, .24), bag=(.10, .13, .26), bagweb=(.04, .05, .10), yellow=(.98, .80, .05), ink=(.75, .78, .85)),
+ "steel": dict(cloth=(.055, .075, .17), pad=(.05, .068, .155), plate=(.042, .058, .135), web=(.03, .04, .09), rubber=(.02, .025, .045), metal=(.11, .13, .19),
+               paint=(.05, .07, .16), velcro=(.045, .06, .13), bag=(.045, .062, .14), bagweb=(.025, .03, .065), yellow=(.98, .80, .05), ink=(.75, .78, .85)),
 }
 def make_textures(v):
     p = PAL[v]; T = {}
@@ -551,12 +551,28 @@ def act(o):
     for x in bpy.context.view_layer.objects: x.select_set(False)
     o.select_set(True); bpy.context.view_layer.objects.active = o
 RTRUNK = ("Hips", "Spine", "Spine1", "Spine2", "Neck")
+BW_BV = BVHTree.FromPolygons([BODY.matrix_world @ v.co for v in BODY.data.vertices], [list(p.vertices) for p in BODY.data.polygons])
+BW_NAMES = {g.index: g.name for g in BODY.vertex_groups}
+BW = [{BW_NAMES[g.group]: g.weight for g in v.groups if g.weight > .001} for v in BODY.data.vertices]
+BW_P = [list(p.vertices) for p in BODY.data.polygons]
+BW_CO = [BODY.matrix_world @ v.co for v in BODY.data.vertices]
+def transfer_w(o):
+    acc_g = {}; Wm = o.matrix_world
+    for v in o.data.vertices:
+        p, n, fi, d = BW_BV.find_nearest(Wm @ v.co)
+        if fi is None: continue
+        ws = {}; tot = 0
+        for vi in BW_P[fi]:
+            k = 1 / max(.002, (BW_CO[vi] - p).length); tot += k
+            for name, w in BW[vi].items(): ws[name] = ws.get(name, 0) + w * k
+        for name, w in ws.items():
+            if w / tot < .01: continue
+            g = acc_g.get(name) or o.vertex_groups.get(name) or o.vertex_groups.new(name=name); acc_g[name] = g
+            g.add([v.index], w / tot, "REPLACE")
 def skin(o):
     mode = o.get("mode", "cloth"); o.vertex_groups.clear(); nv = len(o.data.vertices)
     if mode in ("cloth", "trunk", "flap"):
-        md = o.modifiers.new("dt", "DATA_TRANSFER"); md.object = BODY; md.use_vert_data = True; md.data_types_verts = {"VGROUP_WEIGHTS"}
-        md.vert_mapping = "POLYINTERP_NEAREST"; md.layers_vgroup_select_src = "ALL"; md.layers_vgroup_select_dst = "NAME"
-        act(o); bpy.ops.object.datalayout_transfer(modifier="dt"); bpy.ops.object.modifier_apply(modifier="dt")
+        transfer_w(o)
     if mode == "trunk":
         idx = {g.index: g.name for g in o.vertex_groups}
         for v in o.data.vertices:
