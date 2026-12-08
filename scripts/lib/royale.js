@@ -16,6 +16,7 @@ import Z_CHAES from "./data/zones/chaes.yml";
 import Z_NUSA from "./data/zones/nusa.yml";
 import AD from "./data/airdrops.yml";
 import { luck } from "./weekend.js";
+import { HONOR, honOf, honView, rankOf, grant, honRaid, mProgress } from "./honor.js"; // НАГРАДЫ ЗА ЧЕСТЬ
 // ЗОНЫ (creator 2026-12-01: «названия карт на те, которые ты предпочитаешь», «помощники смоделируют остальные карты»): her names
 // ЭВАКУАЦИЯ ИЗ ПОДЗЕМЕЛЬЯ (creator 2026-12-07 «при победе джагернаута появлялась посередине зона эвакуации»): scripts/nusa/juggernaut.js writes place.state.juggExit
 export function exitsOf(ctx, zk) { const Z = ZONES[zk] ?? ZONES.blockade, j = ctx?.place?.state?.juggExit; return j ? [...(Z.exits ?? []), j] : (Z.exits ?? []); }
@@ -139,9 +140,10 @@ export function mrInput(ctx, d, h) {
   if (op === "boxPeek") { s.mrBoxPeek = [4, 5, 6].includes(d.v) ? d.v : 0; return; }
   if (op === "gearBox") { // КОНТЕЙНЕРЫ СНАРЯЖЕНИЯ (creator 2026-12-01): ур.4 500к, ур.5 1 млн, ур.6 2 млн; обычная вещь или вид
     const L = d.v, B = R.gearBox ?? {}, O = B.odds ?? { base: .7, cobra: .15, steel: .15 }, price = B[L]?.price; if (![4, 5, 6].includes(L) || !price) return;
-    if (mr.cash < price) { me(ctx, SND.deny, 0.6); return; }
+    const free = L === 6 && (mr.gearFree6 ?? 0) > 0; // НАГРАДЫ ЗА ЧЕСТЬ: подаренный ящик ур.6 открывается бесплатно
+    if (!free && mr.cash < price) { me(ctx, SND.deny, 0.6); return; }
     const g = ["armor", "helmet", "bag"][Math.floor(ctx.random() * 3)], x = ctx.random(); let v = x < O.base ? "base" : x < O.base + O.cobra ? "cobra" : "steel";
-    mr.cash -= price;
+    if (free) mr.gearFree6 -= 1; else mr.cash -= price;
     if (v === "base") { put(mr.inv, key(g, L)); if (!mr.kit[g]) { mr.kit[g] = L; put(mr.inv, key(g, L), -1); } }
     else { mr.vinv = { ...(mr.vinv ?? {}) }; put(mr.vinv, vk(g, L, v)); } // a separate thing on the shelf
     s.mr = mr; s.mrBoxWon = { g, l: L, v, at: ctx.now() }; me(ctx, v === "base" ? SND.buy : (SND.trophy ?? SND.buy), 0.9); return; }
@@ -154,6 +156,9 @@ export function mrInput(ctx, d, h) {
     if (mr.kit.gun !== w && mr.kit.gun2 !== w) { put(mr.inv, key("gun", w)); if (!mr.kit.gun) { mr.kit.gun = w; put(mr.inv, key("gun", w), -1); } }
     s.mr = mr; s.mrMegaWon = { w, v, at: ctx.now() }; me(ctx, SND.trophy ?? SND.buy, 0.9); return; }
   if (op === "claim") { const C = ctrOf(ctx, mr), c = contractsFor(C.day).find((x) => x.id === d.id); if (!c || C.got?.[c.id] || (C.p[c.id] ?? 0) < c.n) { me(ctx, SND.deny, 0.6); return; } C.got = { ...(C.got ?? {}), [c.id]: true }; mr.cash += c.pay; s.mr = mr; me(ctx, SND.sell, 1); return; } // КОНТРАКТЫ: забрать награду
+  if (op === "honor") { s.mrHonor = d.open === true ? true : d.open !== false && !s.mrHonor; if (s.mrHonor) s.mrMenu = "play"; return; } // НАГРАДЫ ЗА ЧЕСТЬ: the event on the whole screen
+  if (op === "honorRank") { const RW = (HONOR.rankRewards ?? []).find((x) => x.id === d.id), h = honOf(mr); if (!RW || h.got[RW.id] || rankOf(h.pts).i < RW.at) { me(ctx, SND.deny, 0.6); return; } h.got[RW.id] = true; grant(mr, RW.give, h.s); s.mr = mr; s.mrHonWon = { id: RW.id, at: ctx.now() }; me(ctx, SND.trophy ?? SND.sell, 1); return; }
+  if (op === "honorMis") { const M = (HONOR.missions ?? []).find((x) => x.id === d.id), h = honOf(mr); if (!M || h.mg[M.id] || mProgress(honView(mr), M) < M.n) { me(ctx, SND.deny, 0.6); return; } h.mg[M.id] = true; grant(mr, M.give, h.s); s.mr = mr; s.mrHonWon = { id: M.id, at: ctx.now() }; me(ctx, SND.trophy ?? SND.sell, 1); return; }
   if (op === "gold") { s.mrGold = d.open === true ? true : d.open !== false && !s.mrGold; if (s.mrGold) s.mrMenu = "play"; return; } // ЗОЛОТОЕ ВООРУЖЕНИЕ: the event on the whole screen
   if (op === "goldSpin") { // СЛУЧАЙНАЯ КОВКА: one golden ticket, one of three blades; one you own already pays its dupCash
     const G = R.goldEvent ?? {}, cost = G.cost ?? 1, ks = Object.keys(R.blades ?? {}); if (!ks.length || (mr.gold ?? 0) < cost || (s.mrGoldWon && ctx.now() - s.mrGoldWon.at < 4200)) { me(ctx, SND.deny, 0.6); return; }
@@ -293,6 +298,11 @@ function roll(ctx, kind, at) { // a container's contents, rolled once
   if (ctx.random() < (C.gun ?? 0)) { const ws = Object.keys(R.guns); out.push({ g: "gun", w: ws[Math.floor(Math.pow(ctx.random(), 1.4) * ws.length)] }); }
   return out;
 }
+// МЕДАЛИ ЧЕСТИ (creator 2026-12-08): бронзовая 4, серебряная 8, золотая 16; шанс на открытый ящик в honor.yml
+function honTokens(ctx, kind) { if (kind === "drill" || kind === "anomaly" || kind === "drop") return []; const out = [];
+  for (const [k, T] of Object.entries(HONOR.tokens ?? {}).reverse()) if (ctx.random() < (T.chance ?? 0)) { out.push({ k }); break; } return out; }
+// ЧЕСТЬ ЗА ИГРОКА (creator 2026-12-08): убил настоящего игрока в рейде: сразу 100–300 очков
+export function honorKill(ctx) { const s = ctx.self.state; if (!isRaid(ctx)) return; const [a, b] = HONOR.kill ?? [100, 300], n = Math.round(a + ctx.random() * (b - a)); const mr = { ...mrState(s) }; honOf(mr).pts += n; s.mr = mr; s.honGain = { n, k: "kill", at: ctx.now() }; }
 const thingName = (t) => (t.k ? R.items[t.k]?.name : t.g === "gun" ? null : gearName(t.g, t.lvl));
 const valueOf = (t) => (t.k ? R.items[t.k]?.value ?? 0 : t.g === "gun" ? R.guns[t.w]?.price ?? 0 : priceOf(t.g, t.lvl));
 export const raidValue = (bag) => (bag ?? []).reduce((a, t) => a + valueOf(t), 0);
@@ -334,7 +344,7 @@ export function mrRaidInput(ctx, d, h) {
       if (s.mrPry?.id !== n.id) { s.mrPry = { id: n.id, at: ctx.now() }; me(ctx, "cdn/moodboard-realistic-gritty/sfx-crowbar-prying-open-wooden-crate-rummaging.mp3", 0.6, 1); }
       return;
     }
-    if (!Array.isArray(o.state.items)) o.state.items = roll(ctx, n.kind, o.feetPosition);
+    if (!Array.isArray(o.state.items)) o.state.items = [...roll(ctx, n.kind, o.feetPosition), ...honTokens(ctx, n.kind)];
     if (!o.state.glowed && o.state.items.length) { // ЛУЧИ РЕДКОСТИ (creator 2026-12-01): the box throws light the colour of its rarest thing, grey → mythic, the same palette as the menus
       o.state.glowed = true; const at = o.worldFeetPosition ?? o.feetPosition;
       const grade = Math.max(...o.state.items.map((t) => t.k ? (R.items[t.k]?.trophy || R.items[t.k]?.ticket ? 7 : (R.items[t.k]?.tier ?? 1) + 1) : t.g === "gun" || t.g === "gun2" ? 4 : (t.lvl ?? 1)));
@@ -356,6 +366,9 @@ export function mrRaidInput(ctx, d, h) {
   if (op === "take" || op === "wear") {
     const o = rd.open && ctx.getObject(rd.open); if (!o || !Array.isArray(o.state.items)) return;
     const items = [...o.state.items], t = items[d.i]; if (!t) return;
+    if (t.k && HONOR.tokens?.[t.k]) { // МЕДАЛЬ ЧЕСТИ: места не занимает, очки сразу
+      items.splice(d.i, 1); o.state.items = items; const mr = { ...mrState(s) }, pts = HONOR.tokens[t.k].pts; honOf(mr).pts += pts; s.mr = mr; s.honGain = { n: pts, k: t.k, at: ctx.now() };
+      if (o.state.kind === "drop" && !items.length) { rd.open = null; ctx.destroy(o.id); } s.raid = rd; me(ctx, "cdn/moodboard-realistic-gritty/sfx-loot-box-rarity-reveal-shimmer.mp3", 0.5, t.k === "h_gold" ? 1.25 : t.k === "h_silver" ? 1.1 : 0.95); return; }
     if (op === "wear" && t.g && t.g !== "gun") { // НАДЕТЬ: the old one goes into the box
       const cur = rd.kit[t.g]; items.splice(d.i, 1); if (cur) items.push({ g: t.g, lvl: cur });
       rd.kit = { ...rd.kit, [t.g]: t.lvl };
@@ -599,6 +612,7 @@ function finish(ctx, ok, why, h) { // the end of a raid: an exit keeps it all, a
   }
   const kills = Math.max(0, (s.kills ?? 0) - (raid.k0 ?? s.kills ?? 0));
   if (kills) ctrBump(ctx, mr, "kill", kills);
+  honRaid(mr, kills, ok ? value : 0, raid.at ? (ctx.now() - raid.at) / 1000 : 0); // НАГРАДЫ ЗА ЧЕСТЬ: задания недели
   if (ok) { ctrBump(ctx, mr, "exit", 1, { zone: raid.zone }); ctrBump(ctx, mr, "haul", value); for (const t of raid.bag) if (t.k) ctrBump(ctx, mr, "bring", 1, { k: t.k }); }
   for (const w of raid.opened ?? []) ctrBump(ctx, mr, "open", 1, { what: w });
   if (raid.boss) ctrBump(ctx, mr, "boss", 1);
@@ -618,6 +632,7 @@ function abandon(ctx, why) { // left the zone some other way (☰, a reload): th
     for (const t of raid.bag ?? []) if (keep()) { if (t.k && R.items[t.k]?.ticket) mr.gold = (mr.gold ?? 0) + 1; else if (t.k) put(mr.loot, t.k); else put(mr.inv, key(t.g, t.g === "gun" ? t.w : t.lvl)); saved.push(t); }
     for (const g of SLOTS) { const v = raid.kit?.[g]; if (!v || (g === "gun" && raid.lent)) continue; if (keep()) { backTo(mr, raid.kit, g, v); saved.push(g === "gun" || g === "gun2" ? { g: "gun", w: v } : { g, lvl: v }); } }
   }
+  if (raid?.at) honRaid(mr, Math.max(0, (s.kills ?? 0) - (raid.k0 ?? s.kills ?? 0)), 0, (ctx.now() - raid.at) / 1000); // НАГРАДЫ ЗА ЧЕСТЬ: фраги и минуты и тут
   mr.last = { ok: false, why, value: raidValue(s.raid?.bag), n: s.raid?.bag?.length ?? 0, items: saved ? saved.slice(0, 24) : [], saved: saved ? saved.length : null };
   s.mr = mr; s.raid = null; s.mrArmor = null; s.mrHelmet = null; s.nearLoot = null; s.nades = {}; s.nadeSel = null;
 }
