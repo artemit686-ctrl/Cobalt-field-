@@ -80,3 +80,8 @@ for (const k of ["walk", "walkBack", "left", "right"]) BAKED_POSES.m249[k] = BAK
 // same for the minigun: its sent arms + gun ride every walk
 for (const k of ["walk", "walkBack", "left", "right"]) BAKED_POSES.minigun[k] = BAKED_POSES.minigun.idle;
 BAKED_POSES.val = BAKED_POSES.m4;
+
+// creator 2026-12-08 «поза м249 тоже испорчена»: a sent pose is bone turns in the skeleton it was made on. The M249 and minigun poses were sent
+// from НУСА on the CZ fighter; the штурмовик's bones point other ways, so the same turns threw the gun up or out. Each pose now names its body
+// and plays on that body only; a body without its own pose holds the gun plainly until one is sent from it.
+export const BAKED_BODY = { m249: "cz", minigun: "cz" };

@@ -1,4 +1,4 @@
-import { BAKED_POSES } from "./lib/data/baked-poses.js";
+import { BAKED_POSES, BAKED_BODY } from "./lib/data/baked-poses.js";
 import { MEDAL, medalBonus } from "./lib/medals.js"; // МЕДАЛИ
 import { modesLocked } from "./lib/launch.js"; // ЗАПУСК: modes locked till the countdown ends
 import { PETS, petBuyable, SIZE_MIN, SIZE_MAX } from "./lib/pets.js";
@@ -1284,7 +1284,7 @@ function adminInput0(ctx, d, input) {
   if (d.open != null) { s.adminOpen = !!d.open; if (s.adminOpen) { loadBans(ctx); loadLog(ctx); loadNotes(ctx); if (owner) loadAdmins(ctx); } return; }
   if (d.pose !== undefined) { if (!owner) return; const P = d.pose; // РЕЖИМ ПОЗЫ
     if (P === "on" || P === "off") { const on = P === "on"; if (on === !!s.poseMode) return; s.poseMode = on; const me = ctx.self, here = String(ctx.place.id);
-      if (on) { s.pose = poseFor(s.poseSets, s.weapon, s.poseClip); s.poseW = s.weapon ?? null; s.adminOpen = false; s.poseBone ??= "RightArm"; s.poseAxis ??= "pitch"; s.poseStep ??= 5; s.poseCam = "front"; // БЕЛАЯ СТУДИЯ (creator 2026-12-05 «камера появлялась в белой студии, и передо мной будет выбранная мной модель»): range-solo's pose-studio box
+      if (on) { s.pose = poseFor(s.poseSets, s.weapon, s.poseClip, poseBodyKey(ctx)); s.poseW = s.weapon ?? null; s.adminOpen = false; s.poseBone ??= "RightArm"; s.poseAxis ??= "pitch"; s.poseStep ??= 5; s.poseCam = "front"; // БЕЛАЯ СТУДИЯ (creator 2026-12-05 «камера появлялась в белой студии, и передо мной будет выбранная мной модель»): range-solo's pose-studio box
         s.poseYaw = Math.round(me.rotation?.yaw ?? 0); poseLook(me, s.poseYaw + 180, -8);
         if (here === "range-solo") { const f = me.worldFeetPosition ?? me.feetPosition; s.poseBack = { x: f.x, y: f.y, z: f.z }; me.velocity = { x: 0, y: 0, z: 0 }; me.feetPosition = { x: 400, y: 1.35, z: 400 }; } }
       else { s.poseCam = null; if (s.poseBack && here === "range-solo") { me.velocity = { x: 0, y: 0, z: 0 }; me.feetPosition = s.poseBack; } s.poseBack = null; }
@@ -1293,12 +1293,12 @@ function adminInput0(ctx, d, input) {
     if (P.bone) { s.poseBone = String(P.bone); return; } if (P.axis) { s.poseAxis = String(P.axis); return; } if (P.step) { s.poseStep = Number(P.step) || 5; return; }
     if (P.cam !== undefined) { s.poseCam = P.cam || null; const b = s.poseYaw ?? 0, V = { "": [b, -8], front: [b + 180, -8], right: [b + 90, -8], left: [b - 90, -8], top: [b + 180, -55] }[P.cam || ""] ?? [b + 180, -8]; poseLook(ctx.self, V[0], V[1]); return; }
     if (P.list !== undefined) { s.poseList = !!P.list; return; }
-    if (P.clip !== undefined) { const sets = { ...(s.poseSets ?? {}) }; sets[poseKey(s.weapon, s.poseClip)] = s.pose ?? {}; const c = P.clip || null; s.poseClip = c; s.pose = poseFor(sets, s.weapon, c); s.poseSets = sets; s.poseList = false; return; } // each gun and clip keeps its own tweak
+    if (P.clip !== undefined) { const sets = { ...(s.poseSets ?? {}) }; sets[poseKey(s.weapon, s.poseClip)] = s.pose ?? {}; const c = P.clip || null; s.poseClip = c; s.pose = poseFor(sets, s.weapon, c, poseBodyKey(ctx)); s.poseSets = sets; s.poseList = false; return; } // each gun and clip keeps its own tweak
     if (P.nudge) { const b = s.poseBone ?? "RightArm", a = s.poseAxis ?? "pitch", cur = { ...(s.pose ?? {}) }, row = { ...(cur[b] ?? {}) }; row[a] = Math.max(-180, Math.min(180, Math.round(((row[a] ?? 0) + Number(P.nudge)) * 10) / 10)); cur[b] = row; s.pose = cur; return; }
     if (P.reset === "bone") { const cur = { ...(s.pose ?? {}) }; delete cur[s.poseBone]; s.pose = cur; return; }
     if (P.reset === "all") { s.pose = {}; return; }
     if (P.send) { const now = Date.now(); if (now - (s.poseSentAt ?? 0) < 4000) return; s.poseSentAt = now; const clip = ctx.self.anim?.spBase?.clip ?? ctx.self.anim?.base?.clip ?? "";
-      const rec = { at: new Date(now).toISOString(), place: String(ctx.place.id), weapon: s.weapon ?? null, crouch: !!s.crouch, prone: !!s.prone, clip: s.poseClip || clip, perClip: s.poseSets ?? {}, base: { R_ARM_UP, R_ARM_YAW }, pose: s.pose ?? {}, note: String(P.note ?? "").slice(0, 200) };
+      const rec = { at: new Date(now).toISOString(), place: String(ctx.place.id), weapon: s.weapon ?? null, crouch: !!s.crouch, prone: !!s.prone, clip: s.poseClip || clip, perClip: s.poseSets ?? {}, base: { R_ARM_UP, R_ARM_YAW }, pose: s.pose ?? {}, note: String(P.note ?? "").slice(0, 200), body: poseBodyKey(ctx) };
       s.poseSent = rec; // the record rides player.state; a client files.write held the whole send (2026-12-05)
       ctx.notifyDm?.("ПОЗА от создателя: " + JSON.stringify(rec), { wake: true }); s.poseMsg = { t: "отправлено саве", at: now }; return; }
     return; }
@@ -2094,15 +2094,17 @@ function poseLook(me, yaw, pitch) { try { const c = me.camera; if (c?.rotation) 
 // creator 2026-12-08 «положения рук и оружия минигана должно было применяться только на миниган, не другие оружия»: the pose editor kept one
 // tweak per clip, so the minigun's arms and gun came up on every rifle opened on the same idle. Now a tweak belongs to its gun and clip, and a
 // gun with nothing of its own opens on its sent pose (data/baked-poses.js) or clean.
+function poseBodyKey(ctx) { const pm = ctx.self.state.poseModel; return pm === "cz" ? "cz" : pm === "heavy" ? "heavy" : pm === "spetsnaz" ? "spetsnaz" : bodyKey({ model: playerBody(ctx) }); }
 function poseKey(w, clip) { return (w || "_") + "|" + (clip || "_"); }
-function poseFor(sets, w, clip) {
+function poseFor(sets, w, clip, body) {
   const own = sets?.[poseKey(w, clip)]; if (own) return own;
+  if (BAKED_BODY[w] && body && BAKED_BODY[w] !== body) return {};
   const st = Object.keys(SP).find((k) => SP[k] === clip) ?? (clip ? null : "idle"), b = st && BAKED_POSES[w]?.[st];
   return b ? JSON.parse(JSON.stringify(b)) : {};
 }
 function poseOverlay(ctx) {
   const s = ctx.self.state, m = ctx.self.session, F = (ctx.self.session.fps ??= {});
-  if (s.poseMode && (s.poseW ?? null) !== (s.weapon ?? null)) { const sets = { ...(s.poseSets ?? {}) }; sets[poseKey(s.poseW, s.poseClip)] = s.pose ?? {}; s.poseSets = sets; s.poseW = s.weapon ?? null; s.pose = poseFor(sets, s.weapon, s.poseClip); m.poseGunKey = null; } // a gun swapped inside the editor takes its own tweak // F: the stance's own notes (session.fps); creator 2026-12-07 «после выхода анимации остаются поломаными»: the resets used to land on session, the stance never saw them
+  if (s.poseMode && (s.poseW ?? null) !== (s.weapon ?? null)) { const sets = { ...(s.poseSets ?? {}) }; sets[poseKey(s.poseW, s.poseClip)] = s.pose ?? {}; s.poseSets = sets; s.poseW = s.weapon ?? null; s.pose = poseFor(sets, s.weapon, s.poseClip, poseBodyKey(ctx)); m.poseGunKey = null; } // a gun swapped inside the editor takes its own tweak // F: the stance's own notes (session.fps); creator 2026-12-07 «после выхода анимации остаются поломаными»: the resets used to land on session, the stance never saw them
   if (!s.poseMode && s.pose && !m.poseWiped) { m.poseOn = true; m.poseWiped = true; } // a body that left the mode before this fix still wore its tweaks: wiped once
   if (s.poseMode) m.poseWiped = false;
   if (!s.poseMode) { if (m.poseOn) { m.poseOn = false; /* creator 2026-12-05 «всё ище в присяде даже стоя»: the mode's bone tweaks were left on the body after it closed */ { const B = { ...(ctx.self.bones ?? {}) }; for (const k of new Set([...Object.keys(s.pose ?? {}), ...Object.keys(m.poseTouched ?? {}), ...Object.values(s.poseSets ?? {}).flatMap((o) => Object.keys(o ?? {}))])) { if (k === "Gun" || !B[k]) continue; const { pitch, yaw, roll, x, y, z, ...rest } = B[k]; B[k] = rest; } ctx.self.bones = B; F.lhKey = null; F.bakedBones = null; F.bakedGun = null; F.bk = null; } if (m.poseClipOn) { m.poseClipOn = false; ctx.self.anim.pose = null; } { const A = ctx.self.anim; for (const [k, w] of Object.entries(m.poseMuted ?? {})) if (A[k]) A[k] = { ...A[k], weight: w }; m.poseMuted = null; m.poseTouched = null; } /* creator 2026-12-07 «после выхода анимации остаются поломанными»: the channels the mode muted get their weight back */ m.poseKey = null; m.poseGunKey = null; F.gripKey = null; F.holdPosed = null; F.spBase = null; F.lhKey = null; F.lookShown = null; F.spProne = null; F.spTransUntil = null; F.holsterArms = null; F.tpWeapon = null; } return; } // a fresh stance: bones, clips, grip and gun model rebuilt as on arrival
@@ -2121,7 +2123,8 @@ function poseOverlay(ctx) {
   for (const [k, v] of Object.entries(P)) { if (k === "Gun") continue; (m.poseTouched ??= {})[k] = 1; const cur = B0[k] ?? {}; const want = { pitch: v.pitch ?? 0, yaw: v.yaw ?? 0, roll: v.roll ?? 0, x: (v.x ?? 0) / 100, y: (v.y ?? 0) / 100, z: -(v.z ?? 0) / 100 }; /* сдвиг в см: вправо, вверх, вперёд */ for (const a in want) if ((cur[a] ?? 0) !== want[a]) diff = true; B[k] = { ...cur, ...want }; }
   if (diff) ctx.self.bones = B;
 }
-function bakedPoseOf(s, m) { const k = m.spRel ? (s.prone ? "proneReload" : null) : m.spBase; return !s.poseMode && !s.holstered && !s.dead && m.holdPosed && k ? BAKED_POSES[s.weapon]?.[k] ?? null : null; } // creator 2026-12-05: a prone reload wears its own sent pose
+function bodyKey(self) { const md = self?.model, id = typeof md === "string" ? md : md?.id; return id === CZ ? "cz" : id === HEAVY ? "heavy" : id === SPETSNAZ ? "spetsnaz" : "other"; }
+function bakedPoseOf(s, m, self) { const k = m.spRel ? (s.prone ? "proneReload" : null) : m.spBase; if (BAKED_BODY[s.weapon] && self && BAKED_BODY[s.weapon] !== bodyKey(self)) return null; return !s.poseMode && !s.holstered && !s.dead && m.holdPosed && k ? BAKED_POSES[s.weapon]?.[k] ?? null : null; } // creator 2026-12-05: a prone reload wears its own sent pose
 // creator 2026-12-07 «перепиши код всех анимаций, которые я скидывал, чтобы они не багались»: the sent poses used to snap on and off
 // in one frame whenever the stance changed (stand → walk → crouch → crawl), and the rifle jumped with them. Now every bone tweak and the gun's
 // offset ease toward the pose of the stance being played (or back to none) over ~0.2 s, the same time the stance clips blend in.
@@ -2141,7 +2144,7 @@ function bakedOverlay(ctx, dt = 1 / 30) { // the creator's sent poses (data/bake
   const s = ctx.self.state, m = (ctx.self.session.fps ??= {}); // the stance's own notes (holdPosed, spBase, gripKey) live in session.fps
   if (s.poseMode) { bakedClear(ctx, m); return; } // the pose editor owns the bones while it is open
   if (isHub(ctx)) { bakedClear(ctx, m); return; } // creator 2026-12-07 «руки пофиксь в главном меню»: the bunker holds its own chest grip; easing out of a raid pose here stole the rifle into the right hand while both hands reached for it, so it sank to the hip
-  const P = bakedPoseOf(s, m), bk = (m.bk ??= { bones: {}, gun: bakeWant(null), weapon: s.weapon });
+  const P = bakedPoseOf(s, m, ctx.self), bk = (m.bk ??= { bones: {}, gun: bakeWant(null), weapon: s.weapon });
   const k = 1 - Math.exp(-BAKE_RATE * Math.min(0.1, dt));
   if (bk.weapon !== s.weapon) { bk.weapon = s.weapon; bk.gun = bakeWant(null); m.bakedGun = null; } // another gun in the hand starts from its own grip
   // bones: every bone the target pose bends or the last one still bends eases toward its target (none = 0)
@@ -2246,7 +2249,7 @@ function updateCore(ctx, dt) {
     { const B0 = ctx.self.bones; if (B0 && (B0.RightHand?.reach || B0.LeftHand?.reach)) { const B = { ...B0 }; if (B.RightHand?.reach) { const { reach, ...r } = B.RightHand; B.RightHand = r; } if (B.LeftHand?.reach) { const { reach, ...r } = B.LeftHand; B.LeftHand = r; } ctx.self.bones = B; } } // the old hand-to-gun reach fought the pack's own arms. creator 2026-12-07 «чтобы не багались»: the range's holdBones left RightHand reaching for the gun that rides RightHand, a loop that flung the rifle around; every reach goes under the pack (limbs are rigid now, longReach/pistolReach add none)
     if (!s.poseMode) { const B0 = ctx.self.bones; if (B0 && YAW_BONES.some((k) => B0[k]?.yaw)) { const B = { ...B0 }; for (const k of YAW_BONES) if (B[k]?.yaw) { const { yaw, ...rest } = B[k]; B[k] = rest; } ctx.self.bones = B; } } // creator 2026-11-30 «все боком, кроме лёжа»: the pack clips carry their own stance; the old per-weapon hip/chest yaw (hold.js STANCE, mixamorig: on the spetsnaz) tipped him sideways on top of them
     if (!s.poseMode) { const twist = isCZ(ctx) && !pr && !PISTOLS.has(s.weapon) && base !== "idle" && base !== "crouch" && base !== "jump" ? CZ_WALK_TWIST : 0; /* creator 2026-12-05 «передвигается он тоже криво»: standing, the whole body turns (SP_FACE); on the move the legs keep the walk and the shoulders turn the barrel ahead */ const B0 = ctx.self.bones ?? {}; if ((B0.Spine?.yaw ?? 0) !== twist) ctx.self.bones = { ...B0, Spine: { ...(B0.Spine || {}), yaw: twist } }; } // creator 2026-12-05 «что ты с персонажем и положением оружия сделала»: on the raid fighter the pack's aiming idle points the rifle ~65° off his left, so from behind it lay across the shoulders; the chest turns that much right standing still, barrel to the crosshair, legs stay
-    if (!s.poseMode && !bakedPoseOf(s, m)) { const up = !pr && !PISTOLS.has(s.weapon) && !s.holstered ? R_ARM_UP : 0; /* a sent pose owns the right arm: both writing it each tick made the arms shake (creator 2026-12-05 «руки колбасятся») */ /* creator 2026-12-05 «правую руку выше на немного» */ const B0 = ctx.self.bones ?? {}; const yw = up ? R_ARM_YAW : 0; if ((B0.RightArm?.pitch ?? 0) !== up || (B0.RightArm?.yaw ?? 0) !== yw) ctx.self.bones = { ...B0, RightArm: { ...(B0.RightArm || {}), pitch: up, yaw: yw } }; }
+    if (!s.poseMode && !bakedPoseOf(s, m, ctx.self)) { const up = !pr && !PISTOLS.has(s.weapon) && !s.holstered ? R_ARM_UP : 0; /* a sent pose owns the right arm: both writing it each tick made the arms shake (creator 2026-12-05 «руки колбасятся») */ /* creator 2026-12-05 «правую руку выше на немного» */ const B0 = ctx.self.bones ?? {}; const yw = up ? R_ARM_YAW : 0; if ((B0.RightArm?.pitch ?? 0) !== up || (B0.RightArm?.yaw ?? 0) !== yw) ctx.self.bones = { ...B0, RightArm: { ...(B0.RightArm || {}), pitch: up, yaw: yw } }; }
     if (pr && (s.hp ?? 100) < (m.spHp ?? s.hp ?? 100) && now >= (m.spTransUntil ?? 0)) { ctx.self.anim.spHit = { clip: SP.proneHit, loop: "once", weight: 5, blendIn: 0.05 }; m.spHitUntil = now + 600; }
     m.spHp = s.hp; if (m.spHitUntil && now >= m.spHitUntil) { m.spHitUntil = null; ctx.self.anim.spHit = null; }
     if (s.reloading && now >= (m.reloadUntil ?? 0)) { const need = stats(s).mag - s.mag, take = Math.min(need, s.reserve); s.mag += take; s.reserve -= take; s.reloading = false; }
