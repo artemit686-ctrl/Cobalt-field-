@@ -151,7 +151,7 @@ function attack(ctx, o, m, prey, k, dt, now) {
       o.audio = { clip: SND.fire, loop: true, gain: 1, spatial: true, maxDistance: 140 }; }
     const u = Math.min(1, (now - a.fire) / (W.sec * 1000)), yaw = a.yaw0 - a.sgn * W.arc * u;
     o.rotation = { yaw, pitch: 0, roll: 0 };
-    if (now >= a.tick) { a.tick = now + W.tickMs; const v = fwd(yaw), mz = { x: f.x + v.x * 4.3 - v.z * 2.45, y: f.y + 2.75, z: f.z + v.z * 4.3 + v.x * 2.45 };
+    if (now >= a.tick) { a.tick = now + W.tickMs; const v = fwd(yaw), mz = { x: f.x + v.x * 4.6 - v.z * 1.55, y: f.y + 2.95, z: f.z + v.z * 4.6 + v.x * 1.55 };
       ctx.emit("fx", { position: mz, script: TRACE, params: { dir: { x: v.x, y: 0, z: v.z } } }, { audience: { place: ctx.place.id } });
       for (const p of ps) { if (!alive(p)) continue; const dx = p.feetPosition.x - mz.x, dz = p.feetPosition.z - mz.z, d = Math.hypot(dx, dz);
         if (d > W.max) continue; const off = Math.abs(angDiff(yaw, yawTo(dx, dz)));
