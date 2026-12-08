@@ -1,0 +1,224 @@
+# art/cz-armor/lvl4.py: CONFLICT ZONE ур.4 light kit, realistic, fitted to the realistic CZ fighter (cz_soldier.glb, mpfb on Human.rig).
+# a4h FAST high-cut charcoal helmet + smoked goggles pushed up + comms headset; a4v olive plate carrier / chest rig; a4b small olive assault pack.
+# Design from art/roblox-cz/lvl4.py; fitting/skinning as art/armor6/fit6.py (ray-conformed to his surface, weights by data transfer from his suit).
+# Variants: base, cobra (near-black + bold yellow trims/stripes), steel (navy). Run: blender -b --factory-startup --python-exit-code 1 --python art/cz-armor/lvl4.py
+import bpy, bmesh, math, os, sys, random
+import numpy as np
+from mathutils import Vector, Matrix
+from mathutils.bvhtree import BVHTree
+from PIL import Image, ImageDraw, ImageFilter
+OUT = "/workspace/czarmor/lvl4"; TEX = OUT + "/tex"; os.makedirs(TEX, exist_ok=True)
+STOP = os.environ.get("STOP", "")
+random.seed(4)
+bpy.ops.wm.read_factory_settings(use_empty=True)
+bpy.ops.import_scene.gltf(filepath="/workspace/czsoldier/cz_soldier.glb")
+for o in list(bpy.context.scene.objects):
+    if o.name.startswith("Icosphere"): bpy.data.objects.remove(o)
+rig = next(o for o in bpy.context.scene.objects if o.type == "ARMATURE")
+JK = bpy.data.objects["Human.male_casualsuit05"]; BODY = bpy.data.objects["Human"]
+CHAR = [o for o in bpy.context.scene.objects if o.type == "MESH"]
+dg = bpy.context.evaluated_depsgraph_get()
+BV_JK = BVHTree.FromObject(JK, dg); BV_BODY = BVHTree.FromObject(BODY, dg)
+def cast(o, d, bvs=(BV_JK, BV_BODY), far=2.0):
+    best = None
+    for bv in bvs:
+        h = bv.ray_cast(Vector(o), Vector(d).normalized(), far)
+        if h[0] is not None and (best is None or h[3] < best[3]): best = h
+    return best
+def bone(n): return rig.matrix_world @ rig.data.bones[n].matrix_local
+
+# ======================= textures (numpy, procedural) =======================
+def smooth_noise(n, cells, seed):
+    r = np.random.default_rng(seed).random((cells, cells)).astype(np.float32)
+    r = np.tile(r, (3, 3))
+    im = Image.fromarray((r * 255).astype(np.uint8)).resize((n * 3, n * 3), Image.BICUBIC)
+    return np.asarray(im, np.float32)[n:2 * n, n:2 * n] / 255.0
+def fbm(n, seed, oct=(4, 8, 16, 32, 64, 128)):
+    a = sum(smooth_noise(n, c, seed + i) * (0.6 ** i) for i, c in enumerate(oct)); return (a - a.min()) / (a.max() - a.min() + 1e-6)
+def weave(n, p):
+    y, x = np.mgrid[0:n, 0:n].astype(np.float32)
+    ch = ((x // p + y // p) % 2).astype(bool)
+    a = np.abs(np.sin(np.pi * (y % p) / p)); b = np.abs(np.sin(np.pi * (x % p) / p))
+    return np.where(ch, a, b) * 0.8 + 0.2
+def ribs(n, p):
+    y, x = np.mgrid[0:n, 0:n].astype(np.float32); return 0.55 + 0.45 * np.abs(np.sin(np.pi * y / p))
+def scratches(n, seed, count, col=1.0, w=(1, 2)):
+    im = Image.new("L", (n, n), 0); d = ImageDraw.Draw(im); r = random.Random(seed)
+    for _ in range(count):
+        x, y = r.random() * n, r.random() * n; a = r.random() * 6.28; L = r.random() * n * 0.08 + 4
+        pts = [(x, y)]
+        for k in range(4): x += math.cos(a) * L / 4; y += math.sin(a) * L / 4; a += r.uniform(-.3, .3); pts.append((x, y))
+        d.line(pts, fill=int(255 * col * r.uniform(.4, 1)), width=r.randint(*w))
+    return np.asarray(im.filter(ImageFilter.GaussianBlur(0.6)), np.float32) / 255.0
+def to_png(rgb, name):
+    p = f"{TEX}/{name}.png"; Image.fromarray(np.clip(rgb * 255, 0, 255).astype(np.uint8)).save(p); return p
+def normal_png(h, name, k=2.0):
+    gy, gx = np.gradient(h); nx, ny = -gx * k, gy * k; nz = np.ones_like(h)
+    L = np.sqrt(nx * nx + ny * ny + nz * nz); rgb = np.dstack([nx / L, ny / L, nz / L]) * 0.5 + 0.5
+    return to_png(rgb, name)
+def albedo(kind, col, wear, seed, n):
+    c = np.array(col, np.float32) / 255.0; w = np.array(wear, np.float32) / 255.0
+    lo = fbm(n, seed, (3, 6, 12)); hi = fbm(n, seed + 50, (64, 128, 256))
+    if kind == "cordura":
+        h = weave(n, 6); v = (0.80 + 0.2 * h) * (0.88 + 0.2 * lo) * (0.95 + 0.08 * hi)
+        sc = np.clip((fbm(n, seed + 7, (8, 16, 32)) - 0.72) * 5, 0, 1) * hi   # rubbed patches
+        out = c * v[..., None]; out = out * (1 - sc[..., None] * .6) + w * sc[..., None] * .6
+    elif kind == "web":
+        h = ribs(n, 5); out = c * ((0.78 + 0.25 * h) * (0.9 + 0.15 * lo))[..., None]
+    elif kind == "paint":   # scuffed paint: grain, rubs, scratches to primer and bare
+        v = (0.9 + 0.12 * hi) * (0.94 + 0.1 * lo)
+        s = np.clip(scratches(n, seed, 260) + np.clip((fbm(n, seed + 9, (16, 32, 64)) - 0.74) * 4, 0, 1) * hi, 0, 1)
+        out = c * v[..., None]; out = out * (1 - s[..., None]) + w * s[..., None]
+    elif kind == "metal":
+        y, x = np.mgrid[0:n, 0:n]; st = smooth_noise(n, 256, seed)[:, :1].repeat(n, 1) if False else np.repeat(np.random.default_rng(seed).random((n, 1)), n, 1)
+        v = 0.85 + 0.15 * st * 0.6 + 0.1 * lo; s = scratches(n, seed, 120, 1.0, (1, 1))
+        out = c * v[..., None] * (1 - s[..., None] * .3) + w * s[..., None] * .3
+    elif kind == "velcro":
+        out = c * ((0.75 + 0.35 * hi ** 1.5) * (0.9 + 0.15 * lo))[..., None]
+    elif kind == "rubber":
+        out = c * ((0.88 + 0.14 * hi) * (0.93 + 0.1 * lo))[..., None]
+    else:  # plastic / smooth
+        out = c * ((0.92 + 0.1 * lo) * (0.97 + 0.05 * hi))[..., None]
+    return out
+NWEAVE = None
+def weave_normal():
+    global NWEAVE
+    if NWEAVE is None:
+        n = 512; h = weave(n, 6) * 0.7 + fbm(n, 3, (64, 128)) * 0.3
+        NWEAVE = bpy.data.images.load(normal_png(h, "n_weave", 3.0)); NWEAVE.colorspace_settings.name = "Non-Color"
+    return NWEAVE
+NRIB = None
+def rib_normal():
+    global NRIB
+    if NRIB is None:
+        NRIB = bpy.data.images.load(normal_png(ribs(256, 5), "n_rib", 3.0)); NRIB.colorspace_settings.name = "Non-Color"
+    return NRIB
+
+# ======================= palette: key -> (kind, rgb, wear rgb, rough, metal, size, normal) =======================
+PAL = {
+ "fabric":  ("cordura", (74, 78, 57),  (120, 118, 96), .88, 0, 1024, "weave"),
+ "fabricD": ("cordura", (52, 56, 41),  (96, 96, 78),  .9, 0, 512, "weave"),
+ "pouch":   ("cordura", (84, 87, 64),  (128, 124, 100), .88, 0, 1024, "weave"),
+ "flap":    ("cordura", (80, 83, 61),  (126, 122, 98), .88, 0, 512, "weave"),
+ "web":     ("web",     (60, 64, 47),  (60, 64, 47),  .85, 0, 256, "rib"),
+ "bind":    ("web",     (50, 54, 39),  (50, 54, 39),  .85, 0, 256, "rib"),
+ "velcro":  ("velcro",  (58, 61, 47),  (58, 61, 47),  .98, 0, 256, None),
+ "plastic": ("plastic", (24, 25, 24),  (24, 25, 24),  .55, 0, 256, None),
+ "rubber":  ("rubber",  (22, 23, 23),  (22, 23, 23),  .75, 0, 256, None),
+ "metal":   ("metal",   (128, 130, 132), (190, 190, 190), .35, 1, 256, None),
+ "paint":   ("paint",   (40, 42, 42),  (92, 90, 84),  .62, 0, 1024, None),
+ "head":    ("cordura", (60, 62, 50),  (100, 100, 84), .8, 0, 512, "weave"),
+ "cup":     ("plastic", (44, 46, 38),  (44, 46, 38),  .5, 0, 256, None),
+ "mag":     ("plastic", (30, 30, 31),  (70, 70, 70),  .5, 0, 256, None),
+ "red":     ("web",     (150, 30, 24), (150, 30, 24), .8, 0, 128, "rib"),
+ "smoke":   ("plastic", (14, 16, 19),  (14, 16, 19),  .04, 0, 64, None),
+ "bag":     ("cordura", (68, 72, 52),  (116, 114, 92), .88, 0, 1024, "weave"),
+ "stripe":  ("web",     (250, 196, 12), (250, 196, 12), .45, 0, 128, None),
+}
+YEL = (250, 196, 12)
+def variant_spec(key, v):
+    kind, col, wear, r, m, n, nm = PAL[key]
+    if v == "cobra":
+        if key in ("fabric", "pouch", "bag", "head", "fabricD"): col, wear = (30, 30, 32), (78, 76, 70)
+        elif key == "paint": col, wear, r = (24, 24, 26), (80, 78, 72), .45
+        elif key in ("flap", "web", "bind", "stripe"): col, wear, r = YEL, YEL, .45
+        elif key == "velcro": col = wear = (36, 36, 38)
+        elif key == "cup": col = wear = (30, 30, 32)
+    if v == "steel" and key not in ("smoke", "red"):
+        L = (0.3 * col[0] + 0.59 * col[1] + 0.11 * col[2]) / 255; t = 0.55 + 1.4 * L
+        col = tuple(int(min(255, c * t)) for c in (26, 38, 72)); wear = tuple(int(min(255, c * 1.9)) for c in col)
+        if key == "metal": col, wear = (70, 84, 112), (150, 160, 180)
+        m = 0.3 if key in ("paint", "cup", "plastic") else m; r = min(r, .6) if key == "paint" else r
+    return kind, col, wear, r, m, n, nm
+MATS = {}
+def mat(key, v="base"):
+    k = (key, v)
+    if k in MATS: return MATS[k]
+    kind, col, wear, r, m, n, nm = variant_spec(key, v)
+    M = bpy.data.materials.new(f"{key}_{v}"); M.use_nodes = True; M["key"] = key
+    nt = M.node_tree; b = nt.nodes["Principled BSDF"]
+    img = bpy.data.images.load(to_png(albedo(kind, col, wear, hash(key) % 997, n), f"{key}_{v}"))
+    t = nt.nodes.new("ShaderNodeTexImage"); t.image = img; nt.links.new(t.outputs[0], b.inputs["Base Color"])
+    b.inputs["Roughness"].default_value = r; b.inputs["Metallic"].default_value = m
+    if key == "smoke": b.inputs["Specular IOR Level"].default_value = 0.8
+    if v == "cobra" and col == YEL:
+        b.inputs["Emission Color"].default_value = (1.0, 0.55, 0.004, 1); b.inputs["Emission Strength"].default_value = 0.25
+    if nm:
+        nt_ = nt.nodes.new("ShaderNodeTexImage"); nt_.image = weave_normal() if nm == "weave" else rib_normal()
+        nn = nt.nodes.new("ShaderNodeNormalMap"); nn.inputs["Strength"].default_value = 0.6
+        nt.links.new(nt_.outputs[0], nn.inputs["Color"]); nt.links.new(nn.outputs[0], b.inputs["Normal"])
+    MATS[k] = M; return M
+
+# ======================= mesh helpers =======================
+PIECE = {"a4h": [], "a4v": [], "a4b": []}; CUR = ["a4h"]; COBRA_ONLY = set()
+def link(o, key):
+    bpy.context.scene.collection.objects.link(o); o.data.materials.append(mat(key)); PIECE[CUR[0]].append(o); return o
+def from_bm(name, bm, key, tile=0.12, uvmode="box"):
+    me = bpy.data.meshes.new(name)
+    if uvmode == "box":
+        uv = bm.loops.layers.uv.verify()
+        for f in bm.faces:
+            nx, ny, nz = (abs(c) for c in f.normal)
+            for l in f.loops:
+                p = l.vert.co
+                l[uv].uv = (p.y / tile, p.z / tile) if nx >= ny and nx >= nz else ((p.x / tile, p.z / tile) if ny >= nz else (p.x / tile, p.y / tile))
+    for f in bm.faces: f.smooth = True
+    bm.to_mesh(me); bm.free(); o = bpy.data.objects.new(name, me); return link(o, key)
+def frame(p, n, up=(0, 0, 1)):
+    z = Vector(n).normalized(); u = Vector(up); y = (u - z * u.dot(z)).normalized() if abs(u.dot(z)) < .99 else Vector((0, 1, 0))
+    x = y.cross(z); M = Matrix((x, y, z)).transposed().to_4x4(); M.translation = Vector(p); return M
+def rbox(name, w, h, d, M, key, bev=.004, seg=2, tile=.12, taper=1.0):
+    """box w(x) h(y) d(z), back face at z=0 (on the host surface), bevelled; M = frame()"""
+    bm = bmesh.new(); bmesh.ops.create_cube(bm, size=1)
+    for v in bm.verts:
+        v.co.x *= w; v.co.y *= h; v.co.z = (v.co.z + .5) * d
+        if v.co.z > d * .5 and taper != 1.0: v.co.x *= taper; v.co.y *= taper
+    if bev: bmesh.ops.bevel(bm, geom=list(bm.edges), offset=min(bev, w * .45, h * .45, d * .45), segments=seg, profile=.5, affect="EDGES")
+    bm.transform(M); bm.normal_update(); return from_bm(name, bm, key, tile)
+def cyl(name, r, h, M, key, seg=16, bev=.002, r2=None):
+    """cylinder along local z from 0..h"""
+    bm = bmesh.new(); bmesh.ops.create_cone(bm, cap_ends=True, segments=seg, radius1=r, radius2=r if r2 is None else r2, depth=h)
+    bmesh.ops.translate(bm, verts=bm.verts, vec=(0, 0, h / 2))
+    if bev: bmesh.ops.bevel(bm, geom=[e for e in bm.edges if not e.is_manifold or abs(e.verts[0].co.z - e.verts[1].co.z) < 1e-6], offset=bev, segments=1, affect="EDGES")
+    bm.transform(M); bm.normal_update(); return from_bm(name, bm, key, .06)
+def tube(name, pts, r, key, seg=8, rr=None):
+    cu = bpy.data.curves.new(name, "CURVE"); cu.dimensions = "3D"; sp = cu.splines.new("NURBS" if len(pts) > 2 else "POLY")
+    sp.points.add(len(pts) - 1)
+    for i, p in enumerate(pts): sp.points[i].co = (*p, 1)
+    if len(pts) > 2: sp.use_endpoint_u = True; sp.order_u = 3
+    cu.bevel_depth = r; cu.bevel_resolution = 2; cu.resolution_u = 6; cu.use_fill_caps = True
+    o = bpy.data.objects.new(name, cu); bpy.context.scene.collection.objects.link(o)
+    me = bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get())); bpy.data.objects.remove(o)
+    bm = bmesh.new(); bm.from_mesh(me); return from_bm(name, bm, key, .05)
+def sheet(name, P, key, thick, closed_u=False, out=None, bev=.0025, tile=.12, uv=None, sidekey=None):
+    """P: (nu,nv,3) points on a surface; solidified `thick` toward `out` (fn p->outward vec)."""
+    nu, nv = P.shape[:2]; bm = bmesh.new(); V = [[bm.verts.new(P[i, j]) for j in range(nv)] for i in range(nu)]
+    uvl = bm.loops.layers.uv.verify(); su = np.zeros((nu, nv)); sv = np.zeros((nu, nv))
+    for i in range(1, nu): su[i] = su[i - 1] + np.linalg.norm(P[i] - P[i - 1], axis=1)
+    for j in range(1, nv): sv[:, j] = sv[:, j - 1] + np.linalg.norm(P[:, j] - P[:, j - 1], axis=1)
+    if uv is not None: su, sv = uv
+    for i in range(nu - (0 if closed_u else 1)):
+        i2 = (i + 1) % nu
+        for j in range(nv - 1):
+            f = bm.faces.new((V[i][j], V[i2][j], V[i2][j + 1], V[i][j + 1]))
+            for l, (a, b) in zip(f.loops, ((i, j), (i2, j), (i2, j + 1), (i, j + 1))):
+                l[uvl].uv = ((su[a, b] if not (closed_u and a == 0 and i2 == 0) else su[nu - 1, b] + np.linalg.norm(P[0, b] - P[nu - 1, b])) / tile, sv[a, b] / tile)
+    bm.normal_update()
+    if out is not None:
+        c = Vector(np.mean(P.reshape(-1, 3), 0)); f0 = bm.faces[len(bm.faces) // 2]
+        if f0.normal.dot(Vector(out(f0.calc_center_median()))) < 0: bmesh.ops.reverse_faces(bm, faces=bm.faces)
+    bm.normal_update()
+    if thick:
+        r = bmesh.ops.solidify(bm, geom=list(bm.faces), thickness=-thick)   # outward along normals
+    bm.normal_update()
+    if bev and thick:
+        ed = [e for e in bm.edges if len(e.link_faces) == 2 and e.calc_face_angle(0) > 0.8]
+        bmesh.ops.bevel(bm, geom=ed, offset=min(bev, thick * .45), segments=1, affect="EDGES")
+    return from_bm(name, bm, key, tile, uvmode="keep")
+def smooth_grid(R, MIN, passes=8, wrap_u=False):
+    for _ in range(passes):
+        S = R.copy()
+        if wrap_u: S[:, 1:-1] = (np.roll(R, 1, 0) + np.roll(R, -1, 0) + R[:, :-2] + R[:, 2:] + R[:, 1:-1] * 2)[:, 1:-1] / 6 if False else (np.roll(R, 1, 0)[:, 1:-1] + np.roll(R, -1, 0)[:, 1:-1] + R[:, :-2] + R[:, 2:] + 2 * R[:, 1:-1]) / 6
+        else: S[1:-1, 1:-1] = (R[:-2, 1:-1] + R[2:, 1:-1] + R[1:-1, :-2] + R[1:-1, 2:] + 2 * R[1:-1, 1:-1]) / 6
+        R = np.maximum(S, MIN)
+    return R
