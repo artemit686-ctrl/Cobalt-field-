@@ -539,6 +539,8 @@ for s, nm in ((1, "L"), (-1, "R")):
 print("PACK parts", len(PIECE["a4b"]), "y", round(PY0, 3))
 
 # ======================= skin, variants, export =======================
+# extreme pose: both arms forward 80-90° (rifle), right knee up 70°, torso leaning 15°
+POSE = (("LeftArm", (85, 0, 0)), ("RightArm", (80, 0, 10)), ("RightUpLeg", (70, 0, 0)), ("Spine1", (15, 0, 0)), ("LeftUpLeg", (-20, 0, 0)))
 if STOP not in ("b", "v", "h"):
     def act(o):
         for x in bpy.context.view_layer.objects: x.select_set(False)
