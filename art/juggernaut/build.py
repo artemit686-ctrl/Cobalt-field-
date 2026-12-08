@@ -181,6 +181,7 @@ tube([(0.16, 1.04, 0.28), (0.3, 0.98, 0.3), (0.34, 0.9, 0.18), (GX + 0.03, GY - 
 box((0, 1.555, -0.005), (0.122, 0.058, 0.118), "mask", "torso", bev=0.05, fold=0.012, sub=2)    # neck gaiter
 box((0, 1.53, -0.06), (0.1, 0.036, 0.07), "mask", "torso", bev=0.03, fold=0.01, sub=2)
 if not MPFB: ball((0, 1.685, -0.012), (0.092, 0.106, 0.1), "mask", "head", fold=0.012, seg=28)
+box((0, 1.645, -0.062), (0.088, 0.055, 0.06), "mask", "head", bev=0.045, fold=0.006, sub=2)          # the balaclava pulled up over mouth and nose, as in the photo
 box((0, 1.722, -0.008), (0.099, 0.022, 0.104), "fab_black", "head", bev=0.02, sub=1)
 box((0, 1.72, -0.098), (0.088, 0.032, 0.016), "fab_black", "head", bev=0.014, sub=1)       # goggle frame, one piece over the bridge
 for s in (-1, 1):
