@@ -43,5 +43,5 @@ function spawnJugg(ctx) {
     behavior: "scripts/nusa/juggernaut.js", state: { hp: J.hp, max: J.hp, home: h, name: J.name } });
   ctx.spawn("bar", { parent: id, feetPosition: { x: 0, y: 8.2, z: 0 }, vector: BAR, state: { pct: 100 } });
   ctx.spawn("glow", { parent: id, feetPosition: { x: 0, y: 6.3, z: -2.0 }, light: { kind: "point", color: "#ffd84a", intensity: 10, distance: 16 } }); // the slit's own light falls on its plates
-  ctx.spawn("muzzle", { parent: id, feetPosition: { x: 1.55, y: 2.95, z: -4.65 } });
+  ctx.spawn("muzzle", { parent: id, feetPosition: { x: 1.55, y: 2.95, z: -5.75 } });
 }
