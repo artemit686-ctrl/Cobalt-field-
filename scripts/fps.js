@@ -1776,7 +1776,7 @@ export function onInput(ctx, input) {
     const MG = C.minigun, want = !!input.held.fire && !s.reloading && now >= (m.nextShotAt ?? 0) - MG.rateMs, dt = Math.min(100, Math.max(0, now - (m.spinT ?? now))); m.spinT = now;
     const was = m.spin ?? 0; m.spin = Math.max(0, Math.min(1, was + (want ? dt / MG.spinUpMs : -dt / MG.spinDownMs)));
     const at = ctx.self.feetPosition, aud = { audience: { nearby: at, radius: 60 } };
-    if (want && !m.spinning) { m.spinning = true; ctx.emit("playSound", { clip: SPIN_SND.up, position: at, volume: 0.9, pitch: 1 + (1 - was) * 0 + was * 0.15, offset: was * (MG.spinUpMs / 1000) }, aud); }
+    if (want && !m.spinning) { m.spinning = true; ctx.emit("playSound", { clip: SPIN_SND.up, position: at, volume: 0.9, pitch: 1 + was * 0.15 }, aud); }
     else if (!want && m.spinning) { m.spinning = false; if (was > 0.2) ctx.emit("playSound", { clip: SPIN_SND.down, position: at, volume: 0.8 * was }, aud); }
     if (m.spin < 1) return;
   } else if (m.spin) { m.spin = 0; m.spinning = false; }
