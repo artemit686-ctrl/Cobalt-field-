@@ -35,11 +35,22 @@ export function tick(ctx) {
       p.state.hp = (p.state.hp ?? 100) - dose; p.state.lastBy = { id: null, name: "РАДИАЦИЯ", team: null, head: false, w: "rad" };
       if (k > 0.25) ctx.emit("damageNumber", { position: { x: f.x, y: f.y + 2, z: f.z }, value: dose, color: "#b6ff3c", size: 0.8, lifetime: 0.8 }, { audience: { player: p.id } }); } }
 }
+// the realistic Juggernaut: art/juggernaut/build.py (Blender), rigid rig hips/torso/head/armL/armR/gun/legL/legR; slots dressed with tiled cloth, plastic and metal
+const JUGG_GLB = "/cdn/value.dffa46f2f761fbfdd15496e32661e02f87a66b387905af8d55271878746cf327.glb";
+const T = (tex, color, r = 2) => ({ texture: tex, color, repeat: [r, r], wrap: "repeat" });
+const JUGG_MATS = {
+  fab_black: T("cdn/texture-black-nylon-cordura-fabric-weave-worn.png", "oklch(0.32 0.004 250)"), jacket: T("cdn/texture-black-nylon-cordura-fabric-weave-worn.png", "oklch(0.36 0.004 250)"),
+  pants: T("cdn/texture-grey-ripstop-cotton-trouser-fabric-worn-dusty.png", "oklch(0.72 0.004 250)", 1.5), mask: T("cdn/texture-grey-knit-wool-balaclava-fabric.png", "oklch(0.7 0.004 250)", 3),
+  tan: T("cdn/texture-coyote-tan-cordura-nylon-webbing-fabric-dirty.png", "oklch(0.92 0.02 85)", 3), tan_dark: T("cdn/texture-coyote-tan-cordura-nylon-webbing-fabric-dirty.png", "oklch(0.8 0.03 85)", 3),
+  carrier: T("cdn/texture-ranger-green-cordura-plate-carrier-fabric-molle.png", "oklch(0.6 0.01 120)", 1.5), case: T("cdn/texture-black-textured-hard-plastic-case-scuffed-scratched.png", "oklch(0.45 0.004 250)", 1),
+  gun: T("cdn/texture-dark-gunmetal-scratched-worn-metal.png", "oklch(0.45 0.004 250)", 2), frame: T("cdn/texture-grey-green-painted-metal-chipped.png", "oklch(0.8 0.01 150)", 2),
+  boot: T("cdn/texture-black-leather-boot-scuffed.png", "oklch(0.4 0.004 250)", 2), helmet: T("cdn/texture-grey-ballistic-helmet-rough-coating-scuffed.png", "oklch(0.75 0.004 250)", 2),
+};
 function spawnJugg(ctx) {
   const id = "nusa-jugg", y = D.floorY ?? -200, h = J.home ?? { x: CAV.x - 32, z: CAV.z };
   if (ctx.getObject(id)) return;
   ctx.spawn(id, { tags: ["boss", "nusa-boss", "jugg"], feetPosition: { x: h.x, y, z: h.z }, rotation: { yaw: 90 },
-    primitive: { kind: "scripted", script: "scripts/gen/nusa-juggernaut.js" }, material: { pbr: true }, physics: "kinematic", castShadow: true,
+    model: { id: JUGG_GLB, forward: "+z", materials: JUGG_MATS }, physics: { body: "kinematic", collider: "box" }, castShadow: true,
     behavior: "scripts/nusa/juggernaut.js", state: { hp: J.hp, max: J.hp, home: h, name: J.name } });
   ctx.spawn("bar", { parent: id, feetPosition: { x: 0, y: 8.2, z: 0 }, vector: BAR, state: { pct: 100 } });
   ctx.spawn("glow", { parent: id, feetPosition: { x: 0, y: 6.4, z: -1.6 }, light: { kind: "point", color: "#ffe2b8", intensity: 6, distance: 14 } }); // a warm fill so his goggles and pouches read in the cavern
