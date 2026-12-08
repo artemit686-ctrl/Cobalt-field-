@@ -97,7 +97,7 @@ function reflections(ctx, c) {
   const wet = smoothstep(0.75, 0.97, N.y).mul(ctx.param("wetFloor", 0.3));
   const near = float(1).sub(smoothstep(60, 110, P.sub(cameraPosition).length()));
   const k = fres.add(wet).mul(ctx.param("reflect", 0.75)).mul(near).mul(soft.w).clamp(0, 0.85);
-  return mix(c, soft.rgb, k);
+  return mix(mix(c, soft.rgb, k), vec3(1, 0, 0), soft.w.mul(ctx.param("ssrDebug", 0)));
 }
 
 export function look(ctx) {
