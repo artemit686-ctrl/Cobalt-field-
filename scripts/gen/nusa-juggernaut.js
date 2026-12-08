@@ -3,8 +3,8 @@
 // a tall back pack with an ammo drum and a belt feeding the gun, a cloth cape behind, and a triple-barrel rotary gun held in both hands.
 // Every plate is a rounded superellipsoid (no cube corners). Limbs stay straight blocks aimed from the shoulder (creator rule: no elbows/knees).
 // Forward is −Z. Bones: hips → torso → head, armL, armR → gun; legL, legR (scripts/nusa/juggernaut.js plays them).
-const PLATE = "cdn/texture-riveted-dark-steel-armor-plate.png", RUB = "cdn/texture-worn-black-rubber-tactical-fabric.png";
-const STEEL = "oklch(0.8 0.012 245)", DARK = "oklch(0.5 0.01 60)", HAZ = "oklch(0.82 0.16 92)", CLOTH = "oklch(0.3 0.025 100)", GUNM = "oklch(0.26 0.01 250)";
+const PLATE = null /* the riveted plate picture read pitch black on him */, RUB = "cdn/texture-worn-black-rubber-tactical-fabric.png";
+const STEEL = "oklch(0.6 0.014 240)", DARK = "oklch(0.34 0.012 60)", HAZ = "oklch(0.82 0.16 92)", CLOTH = "oklch(0.3 0.025 100)", GUNM = "oklch(0.26 0.01 250)";
 export const H = { hip: 2.9, chest: 3.4, shoulder: 5.5, top: 6.8, gunX: 1.55, gunY: 2.95 };
 const GX = H.gunX, GY = H.gunY;
 const sp = (v, e) => Math.sign(v) * Math.pow(Math.abs(v), e);
