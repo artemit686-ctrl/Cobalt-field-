@@ -12,7 +12,7 @@ import { BAKED_POSES } from "../lib/data/baked-poses.js";
 const qm = (a, b) => ({ x: a.w * b.x + a.x * b.w + a.y * b.z - a.z * b.y, y: a.w * b.y - a.x * b.z + a.y * b.w + a.z * b.x, z: a.w * b.z + a.x * b.y - a.y * b.x + a.z * b.w, w: a.w * b.w - a.x * b.x - a.y * b.y - a.z * b.z });
 const qr = (q, v) => { const r = qm(qm(q, { ...v, w: 0 }), { x: -q.x, y: -q.y, z: -q.z, w: q.w }); return { x: r.x, y: r.y, z: r.z }; };
 const qe = (p, y, r) => { const h = Math.PI / 360; return qm(qm({ x: 0, y: Math.sin(y * h), z: 0, w: Math.cos(y * h) }, { x: Math.sin(p * h), y: 0, z: 0, w: Math.cos(p * h) }), { x: 0, y: 0, z: Math.sin(r * h), w: Math.cos(r * h) }); };
-function juggGun() { const G = handGrip("minigun"), P = BAKED_POSES.minigun.idle.Gun ?? {}, Q = G.rotation, d = qr(Q, { x: (P.x ?? 0) / 100, y: (P.y ?? 0) / 100, z: -(P.z ?? 0) / 100 });
+export function juggGun() { const G = handGrip("minigun"), P = BAKED_POSES.minigun.idle.Gun ?? {}, Q = G.rotation, d = qr(Q, { x: (P.x ?? 0) / 100, y: (P.y ?? 0) / 100, z: -(P.z ?? 0) / 100 });
   return { attachment: G.attachment, feetPosition: { x: G.feetPosition.x + d.x, y: G.feetPosition.y + d.y, z: G.feetPosition.z + d.z }, rotation: qm(Q, qe(P.pitch ?? 0, P.yaw ?? 0, P.roll ?? 0)) }; }
 const CAV = D.cavern, RAD = D.rad, J = D.juggernaut;
 const GEIGER = "cdn/moodboard-realistic-gritty/sfx-geiger-counter-single-sharp-click.mp3";
