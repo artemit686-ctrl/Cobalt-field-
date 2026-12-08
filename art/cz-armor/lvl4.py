@@ -458,3 +458,82 @@ if h[0] is not None:
     a0 = M @ Vector((-.012, .12, .02)); tube("v_ant", [tuple(a0), tuple(a0 + Vector((0, .02, .09))), tuple(a0 + Vector((-.012, .05, .15)))], .004, "rubber", rr=.002)
     c0 = M @ Vector((.012, .12, .03)); tube("v_cable", [tuple(c0), tuple(c0 + Vector((-.01, -.06, .06))), tuple(Vector((.105, -.17, 1.36))), tuple(Vector((.09, -.205, 1.40)))], .0028, "rubber")
 print("VEST parts", len(PIECE["a4v"]))
+# ======================= a4b: small olive assault pack, rigid on Spine2 =======================
+CUR[0] = "a4b"
+VALL = bvh_of(PIECE["a4v"])
+yb = max(cast(Vector((x, 1, z)), (0, -1, 0), (VALL,))[0].y for x in (-.1, 0, .1) for z in (1.15, 1.25, 1.35, 1.42))
+PY0 = yb + .012; PW, PH_, PD, PZ0 = .30, .42, .155, 1.06   # body side y, width, height, depth, bottom
+def pack_body():
+    bm = bmesh.new(); bmesh.ops.create_cube(bm, size=1)
+    bmesh.ops.subdivide_edges(bm, edges=list(bm.edges), cuts=5, use_grid_fill=True)
+    for v in bm.verts:
+        x, y, z = v.co; zz = z + .5   # 0..1 bottom..top
+        w = PW * (.92 + .08 * math.sin(math.pi * min(1, zz * 1.2)))
+        d = PD * (.75 + .25 * math.sin(math.pi * (zz * .85 + .1))) * (1 - .12 * (2 * x) ** 2)
+        v.co = Vector((x * w, PY0 + (y + .5) * d, PZ0 + zz * PH_))
+        if y > 0: v.co.z -= .03 * zz * zz           # top slopes back to the face
+    bmesh.ops.bevel(bm, geom=[e for e in bm.edges if e.calc_face_angle(0) > .5], offset=.012, segments=2, affect="EDGES")
+    return from_bm("b_body", bm, "bag", .25)
+pack_body()
+PBV = bvh_of([o for o in PIECE["a4b"] if o.name == "b_body"])
+def on_pack(x, z, side=None):
+    if side is None: o, d = Vector((x, 2, z)), Vector((0, -1, 0))
+    else: o, d = Vector((side * 2, x, z)), Vector((-side, 0, 0))
+    h = PBV.ray_cast(o, d, 3); n = h[1] if h[1].dot(d) < 0 else -h[1]; return h[0], n
+# zip track round the top and its two pullers
+zp = [tuple(Vector(on_pack(.0, 0)[0]) if False else Vector((x, 0, 0))) for x in ()]
+ring = []
+for i in range(25):
+    t = i / 24; x = -PW * .47 + PW * .94 * t; z = PZ0 + PH_ * (.86 + .1 * math.sin(math.pi * t))
+    h = PBV.ray_cast(Vector((x, PY0 + PD * .5, 2)), Vector((0, 0, -1)), 3); ring.append(tuple(h[0] + Vector((0, 0, .003))) if h[0] is not None else None)
+ring = [r for r in ring if r]
+tube("b_zip", ring, .004, "plastic", seg=6)
+for k in (0, -1): cyl(f"b_zpull{k}", .006, .025, frame(Vector(ring[k]) + Vector((0, .01, -.01)), (0, 0, -1)), "metal", seg=8, bev=.001)
+# front stash pocket: own zip, velcro field, two PALS rows
+p, n = on_pack(0, PZ0 + .1); M = frame(p, n)
+rbox("b_pock", .23, .2, .04, M @ Matrix.Translation((0, .0, 0)), "bag", bev=.012, tile=.2)
+rbox("b_pzip", .2, .006, .004, M @ Matrix.Translation((0, .085, .04)), "plastic", bev=.001)
+rbox("b_pvel", .1, .055, .003, M @ Matrix.Translation((0, .045, .04)), "velcro", bev=.001)
+for r in range(2):
+    rbox(f"b_ppals{r}", .2, .025, .003, M @ Matrix.Translation((0, -.025 - r * .042, .04)), "web", bev=0)
+    for k in range(5): rbox(f"b_ptack{r}{k}", .004, .025, .0035, M @ Matrix.Translation((-.076 + k * .038, -.025 - r * .042, .04)), "bind", bev=0)
+rbox("b_pbind", .232, .012, .006, M @ Matrix.Translation((0, -.1, .02)), "bind", bev=.002)
+# PALS on the upper face above the pocket
+for r in range(2):
+    p, n = on_pack(0, PZ0 + .27 + r * .045); M = frame(p, n)
+    rbox(f"b_upals{r}", .22, .025, .003, M, "web", bev=0)
+# compression straps with ladder locks on both sides (left low one with a long tail)
+for s in (-1, 1):
+    for k, z in enumerate((PZ0 + .12, PZ0 + .3)):
+        p, n = on_pack(PY0 + PD * .55, z, s); M = frame(p, n)
+        rbox(f"b_cs{s}{k}", PD * .9, .025, .003, M @ Matrix.Rotation(math.radians(90), 4, "Z") @ Matrix.Rotation(math.radians(90), 4, "Z"), "web", bev=0)
+        rbox(f"b_ll{s}{k}", .03, .032, .007, M @ Matrix.Translation((0, 0, .003)), "plastic", bev=.002)
+        if s > 0 and k == 0: rbox("b_tail", .025, .09, .003, M @ Matrix.Translation((0, -.05, .006)), "web", bev=0)
+# bottle sleeve on the left (+x) only
+p, n = on_pack(PY0 + PD * .45, PZ0 + .06, 1)
+cyl("b_bottle", .037, .17, frame(p + n * .036, (0, 0, 1)), "bag", seg=16, bev=.006)
+cyl("b_bcap", .018, .03, frame(p + n * .036 + Vector((0, 0, .17)), (0, 0, 1)), "plastic", seg=12, bev=.003)
+rbox("b_bweb", .08, .025, .08, frame(p + n * .036 + Vector((0, 0, .11)), (0, 0, 1)), "web", bev=.003) if False else None
+# grab handle on top
+t0 = Vector((-.04, PY0 + .04, 0)); t1 = Vector((.04, PY0 + .04, 0))
+for tt in (t0, t1):
+    h = PBV.ray_cast(Vector((tt.x, tt.y, 2)), Vector((0, 0, -1)), 3); tt.z = h[0].z
+tube("b_handle", [tuple(t0), tuple((t0 + t1) / 2 + Vector((0, 0, .04))), tuple(t1)], .008, "web")
+# shoulder straps: padded, from the pack top over his shoulders (outside the carrier's straps) down the chest, then webbing back to the bottom corners
+TOPS = [o for o in PIECE["a4v"] if o.name.startswith("v_strap") or o.name.startswith("v_s") or o.name in ("v_front", "v_back", "v_bindF", "v_bindB", "v_buckL", "v_buckR", "v_ptt", "v_tq", "v_tqtab")]
+SBV = bvh_of(TOPS)
+for s, nm in ((1, "L"), (-1, "R")):
+    NU_, NV_ = 5, 20
+    def bray(i, j, s=s):
+        x = s * (.082 + .05 * i / (NU_ - 1)); a = math.radians(26 + 128 * j / (NV_ - 1)); d = Vector((0, -math.cos(a), math.sin(a)))
+        return SC(x) + d * .6, -d
+    PS2 = conform(NU_, NV_, bray, (BV_JK, SBV), .010, 6)
+    outs = lambda p: (0, p.y + .012, p.z - 1.36)
+    sheet(f"b_strap{nm}", PS2, "bag", .014, out=outs, bev=.005, tile=.2)
+    tube(f"b_sbind{nm}", border(PS2, outs, .007), .004, "bind", seg=6)
+    f0 = Vector(PS2[NU_ // 2, 0]); b0 = Vector(PS2[NU_ // 2, -1])
+    lo = Vector((s * (PW * .46), PY0 + .03, PZ0 + .03))
+    tube(f"b_web{nm}", [tuple(f0 + Vector((0, -.01, -.005))), tuple(f0 + Vector((s * .07, -.0, -.09))), tuple(Vector((s * .215, -.02, 1.2))), tuple(Vector((s * .2, PY0 - .03, 1.12))), tuple(lo)], .006, "web")
+    M = frame(f0 + Vector((0, -.012, -.005)), (0, -1, .2)); rbox(f"b_slock{nm}", .03, .035, .008, M, "plastic", bev=.002)
+    rbox(f"b_dring{nm}", .02, .02, .004, frame(Vector(PS2[NU_ // 2, 4]) + Vector((0, -.01, 0)), (0, -1, .3)), "metal", bev=.002)
+print("PACK parts", len(PIECE["a4b"]), "y", round(PY0, 3))

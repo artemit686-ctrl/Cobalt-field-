@@ -405,6 +405,118 @@ for side, out in (("Left", -math.pi / 2), ("Right", math.pi / 2)):
     add("y_suit", band("y_shin" + side, LEG[side], LEG[side].len - .16, .03, .03, .003, "yellow", -1.05, 1.05, 12))
 print("SUIT built", len(PARTS["suit"]), "parts")
 
+# ================= BLAST HELMET (a6h): big round shell, flat smoked visor in a rubber gasket, chin guard, fan housing =================
+hd = np.concatenate([vpts(BODY, ["Head"], .6), np.array([(GL.matrix_world @ v.co)[:] for v in GL.data.vertices])])
+hmin, hmax = hd.min(0), hd.max(0); hcen = (hmin + hmax) / 2
+HX, HY = (hmax[0] - hmin[0]) / 2 + .06, (hmax[1] - hmin[1]) / 2 + .065; HZ0 = hmin[2] - .015; HTOP = hmax[2] + .05
+HZC = hcen[2] + .005; HAZ = HTOP - HZC
+class EShell(Shell):
+    def __init__(s, segs=40, rings=26):
+        s.C = []; s.segs = segs; zs = [HZ0 + (HTOP - .006 - HZ0) * (math.sin(k / (rings - 1) * math.pi / 2) ** .8 if False else k / (rings - 1)) for k in range(rings)]
+        s.C = [Vector((hcen[0], hcen[1] + .004, z)) for z in zs]; s.len = zs[-1] - zs[0]; s.step = s.len / (rings - 1)
+        s.T = [Vector((0, 0, 1))] * rings; s.N = [Vector((0, -1, 0))] * rings; s.B = [Vector((1, 0, 0))] * rings
+        R = np.zeros((rings, segs))
+        for i, z in enumerate(zs):
+            k = math.sqrt(max(1e-4, 1 - ((z - HZC) / HAZ) ** 2)) if z > HZC else 1 - .10 * ((HZC - z) / (HZC - HZ0)) ** 2
+            for j in range(segs):
+                a = TAU * j / segs; r = k / math.sqrt((math.sin(a) / HX) ** 2 + (math.cos(a) / HY) ** 2)
+                if math.cos(a) > .3 and z < HZC + .07: r = min(r, HY * .93 * k ** .3 / math.cos(a) ** .6)   # flattened face for the visor
+                R[i, j] = r
+        s.R = s.R0 = R
+H = EShell(); HL = H.len
+add("helm", H.mesh("helmet_shell", "paint"), "Head")
+zr = lambda z: z - HZ0
+eye = float(np.median(np.array([(GL.matrix_world @ v.co)[:] for v in GL.data.vertices])[:, 2]))
+add("helm", panel("visor_gasket", H, zr(HZ0 + .02), zr(eye + .075), -1.08, 1.08, .0, .016, "rubber", ns=10, na=16, round_=.12), "Head")
+add("helm", panel("visor", H, zr(HZ0 + .032), zr(eye + .062), -.98, .98, .014, .008, "visor", ns=10, na=16, round_=.08), "Head")
+for sgn in (1, -1):   # visor hinge screws + ear comms housings + cable
+    add("helm", cyl(f"screw{sgn}", H.at(zr(eye + .02), sgn * 1.12)[0], H.at(zr(eye + .02), sgn * 1.12)[0] + H.normal(zr(eye + .02), sgn * 1.12) * .02, .012, "metal", 10), "Head")
+    ep = H.at(zr(hcen[2] - .01), sgn * math.pi / 2)[0]; en = H.normal(zr(hcen[2] - .01), sgn * math.pi / 2)
+    add("helm", cyl(f"ear{sgn}", ep - en * .01, ep + en * .03, .055, "paint", 18, .048), "Head")
+    add("helm", cyl(f"earcap{sgn}", ep + en * .03, ep + en * .038, .036, "rubber", 14), "Head")
+    add("helm", rbox(f"vent{sgn}", frame_at(H, zr(HZC + .06), sgn * 1.9, .004), (.06, .018, .008), "rubber", .004, 1), "Head")
+add("helm", rbox("lamp", frame_at(H, zr(eye + .115), 0, .0), (.07, .035, .03), "rubber", .008), "Head")
+add("helm", rbox("lamp_lens", frame_at(H, zr(eye + .115), 0, .0) @ Matrix.Translation((0, 0, .03)) @ Matrix.Rotation(-math.pi / 2, 4, "X") @ Matrix.Translation((0, .0, -.0)), (.05, .004, .018), "metal", .002, 1), "Head")
+add("helm", rbox("fan_housing", frame_at(H, zr(HZC - .01), math.pi, -.004), (.13, .09, .045), "rubber", .015), "Head")
+for k in range(4):
+    add("helm", rbox(f"fan_slot{k}", frame_at(H, zr(HZC - .035 + k * .017), math.pi, .038), (.09, .006, .006), "metal", .002, 1), "Head")
+add("helm", rbox("chin_vent", frame_at(H, zr(HZ0 + .012), 0, .012), (.09, .012, .012), "rubber", .004, 1), "Head")
+add("y_helm", stripe("y_crest", H, zr(HZC + .02), HL - .03, math.pi, .036, .004, ns=14), "Head")
+for sgn in (1, -1):
+    add("y_helm", stripe(f"y_side{sgn}", H, zr(HZ0 + .03), HL - .05, sgn * 2.0, .03, .004, ns=16), "Head")
+    add("y_helm", stripe(f"y_brow{sgn}", H, zr(eye + .09), zr(eye + .092), sgn * 1.2, .05, .005, ns=1), "Head")
+add("y_helm", panel("y_gasket", H, zr(eye + .072), zr(eye + .088), -1.1, 1.1, .0, .018, "yellow", ns=2, na=16, round_=.05), "Head")
+print("HELMET built", HX, HY, HZ0, HTOP)
+
+# ================= BIG FRAME PACK (bag): rigid on Spine2 =================
+def suit_bvh():
+    V = []; F = []
+    for o in PARTS["suit"]:
+        b = len(V); V += [o.matrix_world @ v.co for v in o.data.vertices]; F += [[b + i for i in p.vertices] for p in o.data.polygons]
+    return BVHTree.FromPolygons(V, F)
+SB = suit_bvh()
+def back_y(z):
+    hit = SB.ray_cast(Vector((0, 1.0, z)), Vector((0, -1, 0)), 2); return hit[0].y if hit[0] else .2
+yb0, yb1 = back_y(1.02), back_y(1.42); zb0, zb1 = .93, 1.60
+tilt = math.atan2(yb1 - yb0, 1.42 - 1.02)      # pack leans with the back
+BM = Matrix.Translation((0, max(yb0, yb1) + .02, zb0)) @ Matrix.Rotation(-tilt, 4, "X") @ Matrix.Rotation(math.pi / 2, 4, "X")
+# BM local: x = right(+x world), y = up, z = out (behind him, +y world)
+def B(m=Matrix()): return BM @ m
+T_ = Matrix.Translation
+add("bag", rbox("pack_pad", B(T_((0, .10, 0))), (.32, .46, .03), "bagweb", .012), "Spine2")
+add("bag", rbox("pack_main", B(T_((0, .06, .03))), (.40, .55, .23), "bag", .06, 3), "Spine2")
+add("bag", rbox("pack_lid", B(T_((0, .58, .02)) @ Matrix.Rotation(-.08, 4, "X")), (.41, .10, .27), "bag", .045, 3), "Spine2")
+add("bag", rbox("pocket", B(T_((0, .12, .25))), (.30, .30, .075), "bag", .03, 2), "Spine2")
+add("bag", rbox("pocket_flap", B(T_((0, .37, .27)) @ Matrix.Rotation(.12, 4, "X")), (.31, .09, .05), "bag", .02, 2), "Spine2")
+for r in range(3):
+    add("bag", rbox(f"pmolle{r}", B(T_((0, .16 + r * .055, .323))), (.28, .025, .004), "bagweb", .002, 1), "Spine2")
+    for t in range(6): add("bag", rbox(f"ptack{r}{t}", B(T_((-.125 + t * .05, .16 + r * .055, .326))), (.006, .03, .004), "bagweb", .001, 1), "Spine2")
+for sx in (-1, 1):
+    add("bag", cyl(f"rail{sx}", BM @ Vector((sx * .175, -.04, .0)), BM @ Vector((sx * .17, .70, -.005)), .011, "metal", 8), "Spine2")
+    add("bag", rbox(f"side_pouch{sx}", B(T_((sx * .225, .05, .05)) @ Matrix.Rotation(sx * math.pi / 2, 4, "Y") @ T_((0, 0, -.02))), (.17, .24, .08), "bag", .025, 2), "Spine2")
+    add("bag", rbox(f"side_flap{sx}", B(T_((sx * .265, .175, .05)) @ Matrix.Rotation(sx * math.pi / 2, 4, "Y") @ T_((0, 0, -.01))), (.175, .06, .02), "bag", .01, 1), "Spine2")
+    for k in (0, 1): add("bag", rbox(f"comp{sx}{k}", B(T_((sx * .205, .30 + k * .14, .02)) @ Matrix.Rotation(sx * math.pi / 2, 4, "Y")), (.25, .03, .006), "bagweb", .002, 1), "Spine2")
+    add("bag", rbox(f"lidstrap{sx}", B(T_((sx * .10, .48, .27))), (.035, .18, .006), "bagweb", .002, 1), "Spine2")
+    add("bag", rbox(f"lidbuckle{sx}", B(T_((sx * .10, .40, .277))), (.045, .035, .012), "rubber", .004, 1), "Spine2")
+    add("bag", rbox(f"hipwing{sx}", B(T_((sx * .22, -.02, -.06)) @ Matrix.Rotation(sx * -.5, 4, "Y")), (.14, .09, .04), "bagweb", .015, 2), "Spine2")
+add("bag", cyl("crossbar_top", BM @ Vector((-.17, .70, -.005)), BM @ Vector((.17, .70, -.005)), .01, "metal", 8), "Spine2")
+add("bag", cyl("crossbar_bot", BM @ Vector((-.175, -.04, 0)), BM @ Vector((.175, -.04, 0)), .01, "metal", 8), "Spine2")
+add("bag", cyl("bedroll", BM @ Vector((-.22, -.08, .13)), BM @ Vector((.22, -.08, .13)), .075, "bagweb", 16), "Spine2")
+for sx in (-.12, .12): add("bag", cyl(f"rollstrap{sx}", BM @ Vector((sx - .015, -.08, .13)), BM @ Vector((sx + .015, -.08, .13)), .079, "bag", 16), "Spine2")
+add("bag", cyl("handle", BM @ Vector((-.05, .66, .03)), BM @ Vector((.05, .66, .03)), .01, "bagweb", 6), "Spine2")
+# shoulder straps: over the suit, pushed out of it, down to the chest; sternum strap with buckle
+def strap(name, pts, w=.065, t=.014, slot="bagweb"):
+    P, _ = resample(pts, .03); V = []; F = []; n = len(P)
+    for i in range(n):
+        tg = (P[min(n - 1, i + 1)] - P[max(0, i - 1)]).normalized()
+        hit = SB.find_nearest(P[i]); nrm = (P[i] - hit[0]).normalized() if hit[0] else Vector((0, 0, 1))
+        p = hit[0] + nrm * .012 if hit[0] and (P[i] - hit[0]).length < .03 else P[i]
+        sd = tg.cross(nrm).normalized()
+        for a, b in ((-1, 0), (1, 0), (1, 1), (-1, 1)): V.append(p + sd * a * w / 2 + nrm * b * t)
+    for i in range(n - 1):
+        for k in range(4): F.append((i * 4 + k, i * 4 + (k + 1) % 4, (i + 1) * 4 + (k + 1) % 4, (i + 1) * 4 + k))
+    o = build(name, V, F, slot); return o
+def surf_pt(x, z, front):
+    hit = SB.ray_cast(Vector((x, -1 if front else 1, z)), Vector((0, 1 if front else -1, 0)), 2); return hit[0]
+for sx in (-1, 1):
+    path = [BM @ Vector((sx * .12, .52, -.01))]
+    for x, z, f in ((.15, 1.52, 0), (.17, 1.585, None), (.16, 1.50, 1), (.15, 1.38, 1), (.14, 1.24, 1)):
+        if f is None:
+            top = SB.ray_cast(Vector((sx * x, cy, 2.2)), Vector((0, 0, -1)), 2)[0]; path.append(top + Vector((0, 0, .01)))
+        else:
+            p = surf_pt(sx * x, z, f); path.append(p + Vector((0, -.012 if f else .012, 0)))
+    add("bag", strap(f"shoulder_strap{sx}", path), "Spine2")
+    end = path[-1]; add("bag", rbox(f"strap_ladder{sx}", T_(end + Vector((0, -.012, .04))) @ Matrix.Rotation(math.pi / 2, 4, "X"), (.05, .04, .01), "rubber", .003, 1), "Spine2")
+zs_ = 1.34; pl, pr = surf_pt(-.15, zs_, 1), surf_pt(.15, zs_, 1); yy = min(pl.y, pr.y) - .03
+add("bag", cyl("sternum", Vector((-.15, yy, zs_)), Vector((.15, yy, zs_)), .012, "bagweb", 8), "Spine2")
+add("bag", rbox("sternum_buckle", T_((0, yy - .006, zs_)) @ Matrix.Rotation(math.pi / 2, 4, "X"), (.06, .035, .014), "rubber", .005, 1), "Spine2")
+# cobra lines on the pack
+for sx in (-1, 1):
+    add("y_bag", rbox(f"y_edge{sx}", B(T_((sx * .16, .06, .262))), (.03, .5, .006), "yellow", .002, 1), "Spine2")
+    add("y_bag", rbox(f"y_lid{sx}", B(T_((sx * .13, .61, .29))), (.03, .1, .006), "yellow", .002, 1), "Spine2")
+add("y_bag", rbox("y_pocket", B(T_((0, .30, .328))), (.30, .03, .006), "yellow", .002, 1), "Spine2")
+add("y_bag", rbox("y_lidband", B(T_((0, .555, .285))), (.40, .03, .006), "yellow", .002, 1), "Spine2")
+print("BAG built", len(PARTS["bag"]), "tilt", round(math.degrees(tilt), 1), "yb", round(yb0, 3), round(yb1, 3))
 # ================= PROOF RIG =================
 sc = bpy.context.scene; sc.render.engine = "CYCLES"; sc.cycles.samples = 24; sc.cycles.use_denoising = True
 sc.render.resolution_x = 656; sc.render.resolution_y = 900
@@ -421,4 +533,4 @@ def shot(path, loc, tgt=(0, 0, 1.0), lens=45):
     cam(loc, tgt, lens); sc.render.filepath = path; bpy.ops.render.render(write_still=True)
 if "stage1" in ARGS:
     T = make_textures("base"); set_variant_images(T)
-    shot(OUT + "/s1_front.png", (1.4, -3.4, 1.4)); shot(OUT + "/s1_back.png", (-1.2, 3.4, 1.4)); sys.exit(0)
+    shot(OUT + "/s1_front.png", (1.4, -3.4, 1.4)); shot(OUT + "/s1_back.png", (-1.2, 3.4, 1.4)); shot(OUT + "/s1_head.png", (.6, -1.2, 1.7), (0, 0, 1.62), 50); shot(OUT + "/s1_side.png", (3.4, -.2, 1.3)); sys.exit(0)
