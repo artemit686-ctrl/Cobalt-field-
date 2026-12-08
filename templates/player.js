@@ -20,7 +20,7 @@ export const player = {
     { id: "a5b", tags: ["a5"], visible: false, visibleInFirstPerson: false, castShadow: true, visibleRange: { max: 60 }, attachment: { skin: true }, model: "/cdn/value.33794a8cca5873bf25c17817c688a49acc57c1214dfe471249e3d6f7cb296737.glb" }, // ур.5 tall frame pack, bedroll
     // СВЕРХТЯЖЁЛЫЙ КОМПЛЕКТ ур.7 (creator 2026-12-07; art/roblox-cz/lvl7.py): chrome juggernaut suit, crested helmet, frame pack; fps.js shows the worn level's piece
     { id: "a7h", tags: ["a7"], visible: false, visibleInFirstPerson: false, castShadow: true, visibleRange: { max: 60 }, attachment: { skin: true }, model: "/cdn/value.a8a1e7bf7d596054c2d26eb3341b814dcacb94dcf250df5698299e4ce90e1115.glb" },
-    { id: "a7v", tags: ["a7"], visible: false, visibleInFirstPerson: false, castShadow: true, visibleRange: { max: 60 }, attachment: { skin: true }, model: "/cdn/value.191d154c453439d0e7e712738bdbc40f3f1e12d41591456c147b7671832a414d.glb" },
+    { id: "a7v", tags: ["a7"], visible: false, visibleInFirstPerson: false, castShadow: true, visibleRange: { max: 60 }, attachment: { skin: true }, model: "/cdn/value.58f859e3b5633089f6a7b6f4002864819c4b02caa8ae268919f23fde940d3a5b.glb" },
     { id: "a7b", tags: ["a7"], visible: false, visibleInFirstPerson: false, castShadow: true, visibleRange: { max: 60 }, attachment: { skin: true }, model: "/cdn/value.b43c1ce64f480524618d7197e0a83f2a3bfe6f81994234dd16831b1a8be36469.glb" },
     // ОЧКИ блочного бойца зоны: on his forehead while no ур.4–6 helmet sits there (fps.js)
     { id: "czgog", tags: ["czgog"], visible: false, visibleInFirstPerson: false, castShadow: true, visibleRange: { max: 60 }, attachment: { skin: true }, model: "/cdn/value.9dd05ebe99be88ce5907c8254c8e2cff9a22a4b304bac3203d43d49aabc6c9fb.glb" },
