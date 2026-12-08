@@ -1,0 +1,182 @@
+# art/cz-armor/lvl5.py: CONFLICT ZONE ур.5 for the REALISTIC zone fighter (cz_soldier.glb, mpfb male on Human.rig).
+# a5h green ballistic helmet (mid-cut, ARC rails, NVG shroud + flipped tubes, cover bands, counterweight, chin strap)
+# a5v grey plate carrier (shooter's-cut plates, cummerbund, MOLLE, mag/admin/radio/grenade pouches, deltoid pads)
+# a5b tall frame pack (alloy frame, rigid on Spine2, lid, pockets, compression straps, bedroll, harness)
+# Shells are ray-sampled off his surface (Field), pushed out by a margin, skinned by bone name. base / cobra / steel.
+import bpy, bmesh, math, os, sys, subprocess
+import numpy as np
+from mathutils import Vector, Matrix
+from mathutils.bvhtree import BVHTree
+OUT = "/workspace/czarmor/lvl5"; os.makedirs(OUT + "/tex", exist_ok=True)
+bpy.ops.wm.read_factory_settings(use_empty=True)
+bpy.ops.import_scene.gltf(filepath="/workspace/czsoldier/cz_soldier.glb")
+rig = next(o for o in bpy.context.scene.objects if o.type == "ARMATURE")
+JK = bpy.data.objects["Human.male_casualsuit05"]; BODY = bpy.data.objects["Human"]
+CHAR = [o for o in bpy.context.scene.objects if o.type == "MESH"]
+V3 = lambda *a: Vector(a)
+# ================= textures (seamless, numpy) =================
+N = 512; rng = np.random.default_rng(7)
+yy, xx = np.mgrid[0:N, 0:N].astype(np.float32)
+def blur(a, s):
+    f = np.fft.fftfreq(N); g = np.exp(-2 * (np.pi * s) ** 2 * (f[:, None] ** 2 + f[None, :] ** 2))
+    return np.real(np.fft.ifft2(np.fft.fft2(a) * g)).astype(np.float32)
+def nz(s):
+    a = blur(rng.random((N, N)).astype(np.float32), s); a -= a.min(); return a / (a.max() + 1e-6)
+def scratches(n, lo=6, hi=60):
+    m = np.zeros((N, N), np.float32)
+    for _ in range(n):
+        x0, y0 = rng.uniform(0, N, 2); a = rng.uniform(0, 6.283); L = rng.uniform(lo, hi)
+        for k in range(int(L)):
+            m[int(y0 + math.sin(a) * k) % N, int(x0 + math.cos(a) * k) % N] = 1
+    return np.clip(blur(m, .6) * 3, 0, 1)
+weave = 0.5 + 0.5 * np.sin(2 * np.pi * xx / 4) * np.sin(2 * np.pi * yy / 4)
+D = {}
+D["cordura"] = (0.86 + 0.08 * weave + 0.10 * (nz(1) - .5) - 0.16 * np.clip(nz(40) - .55, 0, 1) - 0.10 * np.clip(nz(12) - .6, 0, 1) * 2
+                + 0.10 * scratches(70), None)
+chip = np.clip((nz(5) - .70) * 12, 0, 1); edge = np.clip((nz(5) - .66) * 12, 0, 1) - chip
+D["paint"] = (0.93 + 0.06 * (nz(2) - .5) - 0.12 * np.clip(nz(35) - .5, 0, 1) + 0.12 * scratches(90, 4, 30), chip * 0.85 + edge * 0.0)
+D["web"] = (0.80 + 0.14 * np.sin(2 * np.pi * yy / 3) ** 2 + 0.08 * (nz(.8) - .5) - 0.10 * np.clip(nz(30) - .5, 0, 1), None)
+D["plastic"] = (0.92 + 0.08 * (nz(1.5) - .5) + 0.18 * scratches(60, 4, 25), None)
+brushed = blur(rng.random((N, N)).astype(np.float32), .5); brushed = sum(np.roll(brushed, k, 1) for k in range(-12, 13)) / 25
+D["metal"] = (0.82 + 1.6 * (brushed - brushed.mean()) - 0.15 * np.clip(nz(25) - .5, 0, 1) + 0.25 * scratches(140, 5, 50), None)
+D["velcro"] = (0.75 + 0.35 * (nz(.7) - .5) + 0.1 * (nz(3) - .5), None)
+for k, (a, m) in D.items(): D[k] = (np.clip(a, 0, 1.3), m)
+def save_img(name, rgb):
+    img = bpy.data.images.new(name, N, N, alpha=False)
+    rgba = np.concatenate([np.clip(rgb, 0, 1), np.ones((N, N, 1), np.float32)], 2)
+    img.pixels.foreach_set(rgba.astype(np.float32).ravel()); img.filepath_raw = f"{OUT}/tex/{name}.png"; img.file_format = "PNG"; img.save()
+    return img
+# surface -> detail map, roughness, metallic ; colours per variant (sRGB 0-255)
+SURF = {"carrier": ("cordura", .85, 0), "pack": ("cordura", .85, 0), "helmet": ("paint", .55, 0), "web": ("web", .8, 0),
+        "hw": ("plastic", .45, 0), "metal": ("metal", .35, 1), "velcro": ("velcro", .95, 0), "patch": ("cordura", .85, 0),
+        "stripe": ("paint", .45, 0), "orange": ("plastic", .6, 0), "roll": ("cordura", .9, 0), "pad": ("cordura", .9, 0), "glass": (None, .05, 0)}
+COL = {"base": {"carrier": (92, 95, 97), "pack": (84, 87, 86), "helmet": (62, 80, 50), "web": (34, 35, 36), "hw": (20, 20, 21), "metal": (120, 122, 124),
+                "velcro": (60, 62, 60), "patch": (140, 122, 86), "stripe": (58, 60, 62), "orange": (196, 84, 24), "roll": (70, 82, 52), "pad": (50, 52, 54), "glass": (8, 14, 10)},
+       "cobra": {"carrier": (34, 34, 36), "pack": (34, 34, 36), "helmet": (30, 30, 32), "web": (250, 196, 12), "hw": (18, 18, 19), "metal": (90, 90, 92),
+                 "velcro": (42, 42, 42), "patch": (250, 196, 12), "stripe": (255, 204, 0), "orange": (250, 196, 12), "roll": (40, 40, 42), "pad": (28, 28, 30), "glass": (8, 10, 12)},
+       "steel": {"carrier": (30, 42, 74), "pack": (28, 40, 70), "helmet": (32, 46, 82), "web": (18, 26, 48), "hw": (14, 18, 32), "metal": (70, 84, 120),
+                 "velcro": (24, 32, 56), "patch": (52, 70, 112), "stripe": (60, 82, 132), "orange": (52, 70, 112), "roll": (24, 34, 60), "pad": (18, 24, 44), "glass": (8, 10, 20)}}
+MAT = {}
+for var, cols in COL.items():
+    for s, (det, rough, metal) in SURF.items():
+        c = np.array(cols[s], np.float32) / 255
+        m = bpy.data.materials.new(f"{s}_{var}" if var != "base" else s); m.use_nodes = True
+        b = m.node_tree.nodes["Principled BSDF"]; b.inputs["Roughness"].default_value = rough; b.inputs["Metallic"].default_value = metal
+        if det:
+            a, chipm = D[det]; rgb = c[None, None, :] * a[:, :, None]
+            if chipm is not None:   # worn chips show dark primer / bare grey
+                rgb = rgb * (1 - chipm[:, :, None]) + np.array([.16, .16, .15])[None, None, :] * chipm[:, :, None]
+            img = save_img(m.name, rgb); t = m.node_tree.nodes.new("ShaderNodeTexImage"); t.image = img
+            m.node_tree.links.new(t.outputs["Color"], b.inputs["Base Color"])
+        else:
+            b.inputs["Base Color"].default_value = (*(c ** 2.2), 1)
+        if var == "cobra" and s in ("stripe", "web", "patch", "orange"):
+            b.inputs["Emission Color"].default_value = (1, .55, 0, 1); b.inputs["Emission Strength"].default_value = .25
+        MAT[(s, var)] = m
+# ================= sampling his surface =================
+def region_bvh(objs, groups, th=.5):
+    verts, polys = [], []
+    for o in objs:
+        idx = {o.vertex_groups[n].index for n in groups if n in o.vertex_groups}
+        ok = [sum(g.weight for g in v.groups if g.group in idx) >= th for v in o.data.vertices]
+        base = len(verts); mw = o.matrix_world; verts += [mw @ v.co for v in o.data.vertices]
+        for p in o.data.polygons:
+            if sum(ok[i] for i in p.vertices) * 2 >= len(p.vertices): polys.append([base + i for i in p.vertices])
+    return BVHTree.FromPolygons(verts, polys)
+def fill_smooth(R, passes, wrap_axis=1):
+    for i in range(R.shape[0]):
+        r = R[i]; ok = ~np.isnan(r)
+        if ok.sum() == 0: continue
+        n = len(r); idx = np.arange(n); good = idx[ok]
+        R[i] = np.interp(idx, np.concatenate([good - n, good, good + n]), np.concatenate([r[ok]] * 3))
+    for i in range(R.shape[0]):
+        if np.isnan(R[i]).all():
+            j = min((k for k in range(R.shape[0]) if not np.isnan(R[k]).all()), key=lambda k: abs(k - i)); R[i] = R[j]
+    S = R.copy()
+    for _ in range(passes):
+        S = (S + np.roll(S, 1, 1) + np.roll(S, -1, 1)) / 3
+        S[1:-1] = (S[1:-1] * 2 + S[:-2] + S[2:]) / 4
+    return R, S
+class Field:   # radius of his surface around an axis: r(t, s), t radians from 'front', s metres along the axis
+    def __init__(s, c0, axis, front, s0, s1, ds, dt, bvh, passes=3):
+        s.c0 = Vector(c0); s.ax = Vector(axis).normalized(); f = Vector(front); s.f = (f - s.ax * f.dot(s.ax)).normalized(); s.sd = s.ax.cross(s.f)
+        s.S = np.arange(s0, s1 + 1e-6, ds); s.dt = math.radians(dt); s.T = np.arange(0, 2 * math.pi - 1e-6, s.dt)
+        R = np.full((len(s.S), len(s.T)), np.nan)
+        for i, ss in enumerate(s.S):
+            c = s.c0 + s.ax * ss
+            for j, t in enumerate(s.T):
+                d = s.dir(t); h = bvh.ray_cast(c + d * .7, -d, .7)
+                if h[0] is not None: R[i, j] = (h[0] - c).dot(d)
+        raw, sm = fill_smooth(R, passes); s.R = np.maximum(raw, sm)
+    def dir(s, t): return s.f * math.cos(t) + s.sd * math.sin(t)
+    def tan(s, t): return -s.f * math.sin(t) + s.sd * math.cos(t)
+    def r(s, t, ss):
+        fi = np.clip((ss - s.S[0]) / (s.S[1] - s.S[0]), 0, len(s.S) - 1.001); i = int(fi); a = fi - i
+        fj = (t % (2 * math.pi)) / s.dt; j = int(fj) % len(s.T); b = fj - int(fj); j2 = (j + 1) % len(s.T)
+        R = s.R; return (R[i, j] * (1 - b) + R[i, j2] * b) * (1 - a) + (R[i + 1, j] * (1 - b) + R[i + 1, j2] * b) * a
+    def pt(s, t, ss, rad): return s.c0 + s.ax * ss + s.dir(t) * rad
+    def frame(s, t, ss, rad):   # X tangent, Y outward, Z along axis
+        Y = s.dir(t); Z = s.ax; X = Y.cross(Z); M = Matrix.Identity(4)
+        for k in range(3): M[k][0], M[k][1], M[k][2], M[k][3] = X[k], Y[k], Z[k], s.pt(t, ss, rad)[k]
+        return M
+TRUNK = ("Hips", "Spine", "Spine1", "Spine2", "Neck", "LeftShoulder", "RightShoulder")
+TB = region_bvh([JK, BODY], TRUNK)
+CY = 0.0
+TF = Field((0, CY, 0), (0, 0, 1), (0, -1, 0), .90, 1.62, .01, 3, TB)
+print("torso r at chest front/side/back", [round(TF.r(math.radians(a), 1.35), 3) for a in (0, 90, 180, 270)])
+# ================= mesh helpers =================
+PARTS = {"a5h": [], "a5v": [], "a5b": []}; CUR = ["a5h"]
+def mk(name, bm, mats, wt):
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+    uv = bm.loops.layers.uv.new("UVMap")
+    for f in bm.faces:
+        n = f.normal; ax = max(range(3), key=lambda k: abs(n[k])); u, v = [k for k in range(3) if k != ax]
+        for l in f.loops: l[uv].uv = (l.vert.co[u] * 4.0, l.vert.co[v] * 4.0)
+    me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free()
+    for p in me.polygons: p.use_smooth = True
+    o = bpy.data.objects.new(name, me); bpy.context.collection.objects.link(o)
+    for s in (mats if isinstance(mats, (list, tuple)) else [mats]): me.materials.append(MAT[(s, "base")])
+    o["wt"] = wt; PARTS[CUR[0]].append(o); return o
+def box(name, M, w, d, h, mat, wt, bev=.004, seg=2, y0=0.0):
+    bm = bmesh.new(); bmesh.ops.create_cube(bm, size=1)
+    for v in bm.verts: v.co = Vector((v.co.x * w, y0 + (v.co.y + .5) * d, v.co.z * h))
+    if bev > 0: bmesh.ops.bevel(bm, geom=bm.edges[:] + bm.verts[:], offset=min(bev, w / 2.2, d / 2.2, h / 2.2), segments=seg, affect="EDGES", profile=.5)
+    bmesh.ops.transform(bm, matrix=M, verts=bm.verts); return mk(name, bm, mat, wt)
+def cyl(name, p0, p1, r, mat, wt, seg=10, r2=None):
+    p0, p1 = Vector(p0), Vector(p1); d = p1 - p0; bm = bmesh.new()
+    bmesh.ops.create_cone(bm, cap_ends=True, cap_tris=False, segments=seg, radius1=r, radius2=r if r2 is None else r2, depth=d.length)
+    R = Vector((0, 0, 1)).rotation_difference(d.normalized()).to_matrix().to_4x4()
+    bmesh.ops.transform(bm, matrix=Matrix.Translation((p0 + p1) / 2) @ R, verts=bm.verts); return mk(name, bm, mat, wt)
+def sweep(name, pts, nrms, w, th, mat, wt):
+    bm = bmesh.new(); rings = []
+    for i, p in enumerate(pts):
+        tg = (pts[min(i + 1, len(pts) - 1)] - pts[max(i - 1, 0)]).normalized(); n = (nrms[i] - tg * nrms[i].dot(tg)).normalized()
+        sd = tg.cross(n).normalized() * w / 2
+        rings.append([bm.verts.new(p - sd), bm.verts.new(p + sd), bm.verts.new(p + sd + n * th), bm.verts.new(p - sd + n * th)])
+    for a, b in zip(rings, rings[1:]):
+        for k in range(4): bm.faces.new((a[k], a[(k + 1) % 4], b[(k + 1) % 4], b[k]))
+    bm.faces.new(rings[0]); bm.faces.new(rings[-1][::-1]); return mk(name, bm, mat, wt)
+def panel(name, F, tc, half, s0, s1, radf, th, mats, wt, nt=18, ns=10, cut=None):
+    """closed shell over F between angles tc±half(v) and s0..s1; radf(t,s) inner radius; face mat 0, rim mat 1"""
+    bm = bmesh.new(); O, I = [], []
+    for k in range(ns + 1):
+        v = k / ns; ss = s0 + (s1 - s0) * v; h = half * (cut(v) if cut else 1); ro, ri = [], []
+        for m in range(nt + 1):
+            t = tc - h + 2 * h * m / nt; r = radf(t, ss)
+            ro.append(bm.verts.new(F.pt(t, ss, r + th))); ri.append(bm.verts.new(F.pt(t, ss, r)))
+        O.append(ro); I.append(ri)
+    for k in range(ns):
+        for m in range(nt):
+            bm.faces.new((O[k][m], O[k][m + 1], O[k + 1][m + 1], O[k + 1][m]))
+            bm.faces.new((I[k][m], I[k + 1][m], I[k + 1][m + 1], I[k][m + 1]))
+    rim = []
+    for k in range(ns): rim += [bm.faces.new((O[k][0], O[k + 1][0], I[k + 1][0], I[k][0])), bm.faces.new((O[k][nt], I[k][nt], I[k + 1][nt], O[k + 1][nt]))]
+    for m in range(nt): rim += [bm.faces.new((O[0][m], I[0][m], I[0][m + 1], O[0][m + 1])), bm.faces.new((O[ns][m], O[ns][m + 1], I[ns][m + 1], I[ns][m]))]
+    if len(mats) > 1:
+        for f in rim: f.material_index = 1
+    return mk(name, bm, mats, wt)
+def strip_rows(name, F, tc, half, zs, radf, mat, wt, hgt=.025, th=.004):   # MOLLE webbing rows with bar-tack gaps
+    for z in zs:
+        for a, b in ((tc - half, tc - half / 3 - .01), (tc - half / 3 + .01, tc + half / 3 - .01), (tc + half / 3 + .01, tc + half)):
+            panel(name, F, (a + b) / 2, (b - a) / 2, z - hgt / 2, z + hgt / 2, radf, th, [mat], wt, nt=6, ns=1)
+R_ = math.radians
