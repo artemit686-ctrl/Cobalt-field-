@@ -40,7 +40,7 @@ export const POSE_CLIPS = [
 ["sp2 walk crouching backward 02f31e9", "cdn/clip-sp2-walk-crouching-backward-02f31e92-loop.glb"],
 ["stable sword inward slash", "cdn/clip-stable-sword-inward-slash-549f02b9.glb"],
 ["stable sword outward slash", "cdn/clip-stable-sword-outward-slash-91da94fa.glb"],
-["straight crouch aim", "cdn/clip-straight-crouch-aim-5a98563e-loop.glb"],
-["straight withdraw sword", "cdn/clip-straight-withdraw-sword-40c72b37.glb"],
+["straight crouch aim", "cdn/clip-sp2-idle-crouching-aiming-6945caea-loop.glb"],
+["straight withdraw sword", "cdn/clip-withdrawing-sword-db112a26.glb"],
 ["sword guard upright", "cdn/clip-sword-guard-upright-f0eefa32-loop.glb"]
 ];

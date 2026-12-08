@@ -168,7 +168,7 @@ const SP = { // the player's own combat pack (fps.js SP): creator 2026-12-01 «�
   fire: "cdn/clip-sp-firing-rifle-80616c4f.glb", reload: "cdn/clip-sp-reloading-7b69b30a.glb", jump: "cdn/clip-sp-rifle-jump-3be9d6ac.glb",
   hit: "cdn/clip-sp-hit-reaction-59eef6b1.glb", grenade: "cdn/clip-sp-toss-grenade-db0a6219.glb",
   // ДОП ПАК (creator 2026-11-30 «держи доп анимации»): crouch and prone in the fight stance
-  crouch: "cdn/clip-straight-crouch-aim-5a98563e-loop.glb", crouchWalk: "cdn/clip-sp2-crouch-walking-eaee03e6-loop.glb", crouchBack: "cdn/clip-sp2-walk-crouching-backward-02f31e92-loop.glb", crouchFire: "cdn/clip-sp2-crouch-rapid-fire-6c3b0157-loop.glb",
+  crouch: "cdn/clip-sp2-idle-crouching-aiming-6945caea-loop.glb", crouchWalk: "cdn/clip-sp2-crouch-walking-eaee03e6-loop.glb", crouchBack: "cdn/clip-sp2-walk-crouching-backward-02f31e92-loop.glb", crouchFire: "cdn/clip-sp2-crouch-rapid-fire-6c3b0157-loop.glb",
   prone: "cdn/clip-sp2-prone-idle-e8fa7f76-loop.glb", proneFire: "cdn/clip-sp2-prone-firing-rifle-0b3c361c-loop.glb", proneHit: "cdn/clip-sp2-rifle-prone-hit-reaction-bd273aed-loop.glb", proneBackStop: "cdn/clip-sp2-prone-backwards-stop-b0fe72c9.glb",
   toProne: "cdn/clip-sp2-rifle-kneel-to-prone-bc69c31e.glb", fromProne: "cdn/clip-sp2-rifle-prone-to-kneel-e37e2d1d.glb",
   // ПАК 3 (creator 2026-12-01, pack-animations(1).zip): forward/back crawl, prone reload, the pistol stance and death

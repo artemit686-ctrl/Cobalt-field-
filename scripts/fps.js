@@ -29,7 +29,7 @@ const SP = { idle: "cdn/clip-sp-rifle-aiming-idle-332c914d-loop.glb", walk: "cdn
   fire: "cdn/clip-sp-firing-rifle-80616c4f.glb", reload: "cdn/clip-sp-reloading-7b69b30a.glb", jump: "cdn/clip-sp-rifle-jump-3be9d6ac.glb",
   hit: "cdn/clip-sp-hit-reaction-59eef6b1.glb", grenade: "cdn/clip-sp-toss-grenade-db0a6219.glb",
   // ДОП ПАК (creator 2026-11-30 «держи доп анимации»): crouch and prone in the fight stance
-  crouch: "cdn/clip-straight-crouch-aim-5a98563e-loop.glb", crouchWalk: "cdn/clip-sp2-crouch-walking-eaee03e6-loop.glb", crouchBack: "cdn/clip-sp2-walk-crouching-backward-02f31e92-loop.glb", crouchFire: "cdn/clip-sp2-crouch-rapid-fire-6c3b0157-loop.glb",
+  crouch: "cdn/clip-sp2-idle-crouching-aiming-6945caea-loop.glb", crouchWalk: "cdn/clip-sp2-crouch-walking-eaee03e6-loop.glb", crouchBack: "cdn/clip-sp2-walk-crouching-backward-02f31e92-loop.glb", crouchFire: "cdn/clip-sp2-crouch-rapid-fire-6c3b0157-loop.glb",
   prone: "cdn/clip-sp2-prone-idle-e8fa7f76-loop.glb", proneFire: "cdn/clip-sp2-prone-firing-rifle-0b3c361c-loop.glb", proneHit: "cdn/clip-sp2-rifle-prone-hit-reaction-bd273aed-loop.glb", proneBackStop: "cdn/clip-sp2-prone-backwards-stop-b0fe72c9.glb",
   toProne: "cdn/clip-sp2-rifle-kneel-to-prone-bc69c31e.glb", fromProne: "cdn/clip-sp2-rifle-prone-to-kneel-e37e2d1d.glb",
   // ПАК 3 (creator 2026-12-01, pack-animations(1).zip): forward/back crawl, prone reload, the pistol stance and death
@@ -257,7 +257,7 @@ const AFK_REST = 5000; // creator 2026-12-01 «после 5 секунд АФК 
 const BLADE_CLIP = { // the creator's animation pack (2026-12-01): Mixamo sword takes, imported onto Spawn's skeleton
   inward: { clip: "cdn/clip-stable-sword-inward-slash-549f02b9.glb", from: 0.8, speed: 1.6, ms: 820 },
   outward: { clip: "cdn/clip-stable-sword-outward-slash-91da94fa.glb", from: 0.3, speed: 1.9, ms: 720 },
-  draw: { clip: "cdn/clip-straight-withdraw-sword-40c72b37.glb", from: 0.15, speed: 1.6, ms: 780 },
+  draw: { clip: "cdn/clip-withdrawing-sword-db112a26.glb", from: 0.15, speed: 1.6, ms: 780 },
   sheathe: { clip: "cdn/clip-sheathing-sword-83c720b9.glb", from: 0.4, speed: 1.8, ms: 680 },
 };
 const BLADE_SND = { swing: "cdn/moodboard-realistic-gritty/sfx-sword-swing-heavy-whoosh.mp3", hit: "cdn/moodboard-realistic-gritty/sfx-blade-slash-hit-flesh-and-armor.mp3", ice: "cdn/moodboard-realistic-gritty/sfx-ice-shatter-magic-freeze-burst.mp3" };

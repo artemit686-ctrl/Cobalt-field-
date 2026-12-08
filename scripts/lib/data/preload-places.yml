@@ -43,7 +43,7 @@ cz-gavan-solo:
 - cdn/clip-sp-walking-backwards-435863f2-loop.glb
 - cdn/clip-sp2-crouch-rapid-fire-6c3b0157-loop.glb
 - cdn/clip-sp2-crouch-walking-eaee03e6-loop.glb
-- cdn/clip-straight-crouch-aim-5a98563e-loop.glb
+- cdn/clip-sp2-idle-crouching-aiming-6945caea-loop.glb
 - cdn/clip-sp2-prone-backwards-stop-b0fe72c9.glb
 - cdn/clip-sp2-prone-firing-rifle-0b3c361c-loop.glb
 - cdn/clip-sp2-prone-idle-e8fa7f76-loop.glb
@@ -122,7 +122,7 @@ cz-nerpa-solo:
 - cdn/clip-sp-walking-backwards-435863f2-loop.glb
 - cdn/clip-sp2-crouch-rapid-fire-6c3b0157-loop.glb
 - cdn/clip-sp2-crouch-walking-eaee03e6-loop.glb
-- cdn/clip-straight-crouch-aim-5a98563e-loop.glb
+- cdn/clip-sp2-idle-crouching-aiming-6945caea-loop.glb
 - cdn/clip-sp2-prone-backwards-stop-b0fe72c9.glb
 - cdn/clip-sp2-prone-firing-rifle-0b3c361c-loop.glb
 - cdn/clip-sp2-prone-idle-e8fa7f76-loop.glb
@@ -200,7 +200,7 @@ cz-sever-solo:
 - cdn/clip-sp-walking-backwards-435863f2-loop.glb
 - cdn/clip-sp2-crouch-rapid-fire-6c3b0157-loop.glb
 - cdn/clip-sp2-crouch-walking-eaee03e6-loop.glb
-- cdn/clip-straight-crouch-aim-5a98563e-loop.glb
+- cdn/clip-sp2-idle-crouching-aiming-6945caea-loop.glb
 - cdn/clip-sp2-prone-backwards-stop-b0fe72c9.glb
 - cdn/clip-sp2-prone-firing-rifle-0b3c361c-loop.glb
 - cdn/clip-sp2-prone-idle-e8fa7f76-loop.glb
@@ -281,7 +281,7 @@ depo-solo:
 - cdn/clip-sp-walking-backwards-435863f2-loop.glb
 - cdn/clip-sp2-crouch-rapid-fire-6c3b0157-loop.glb
 - cdn/clip-sp2-crouch-walking-eaee03e6-loop.glb
-- cdn/clip-straight-crouch-aim-5a98563e-loop.glb
+- cdn/clip-sp2-idle-crouching-aiming-6945caea-loop.glb
 - cdn/clip-sp2-prone-backwards-stop-b0fe72c9.glb
 - cdn/clip-sp2-prone-firing-rifle-0b3c361c-loop.glb
 - cdn/clip-sp2-prone-idle-e8fa7f76-loop.glb
@@ -411,7 +411,7 @@ main-solo:
 - cdn/clip-sp-walking-backwards-435863f2-loop.glb
 - cdn/clip-sp2-crouch-rapid-fire-6c3b0157-loop.glb
 - cdn/clip-sp2-crouch-walking-eaee03e6-loop.glb
-- cdn/clip-straight-crouch-aim-5a98563e-loop.glb
+- cdn/clip-sp2-idle-crouching-aiming-6945caea-loop.glb
 - cdn/clip-sp2-prone-backwards-stop-b0fe72c9.glb
 - cdn/clip-sp2-prone-firing-rifle-0b3c361c-loop.glb
 - cdn/clip-sp2-prone-idle-e8fa7f76-loop.glb
@@ -483,7 +483,7 @@ mirage-solo:
 - cdn/clip-sp-walking-backwards-435863f2-loop.glb
 - cdn/clip-sp2-crouch-rapid-fire-6c3b0157-loop.glb
 - cdn/clip-sp2-crouch-walking-eaee03e6-loop.glb
-- cdn/clip-straight-crouch-aim-5a98563e-loop.glb
+- cdn/clip-sp2-idle-crouching-aiming-6945caea-loop.glb
 - cdn/clip-sp2-prone-backwards-stop-b0fe72c9.glb
 - cdn/clip-sp2-prone-firing-rifle-0b3c361c-loop.glb
 - cdn/clip-sp2-prone-idle-e8fa7f76-loop.glb
@@ -552,7 +552,7 @@ port-solo:
 - cdn/clip-sp-walking-backwards-435863f2-loop.glb
 - cdn/clip-sp2-crouch-rapid-fire-6c3b0157-loop.glb
 - cdn/clip-sp2-crouch-walking-eaee03e6-loop.glb
-- cdn/clip-straight-crouch-aim-5a98563e-loop.glb
+- cdn/clip-sp2-idle-crouching-aiming-6945caea-loop.glb
 - cdn/clip-sp2-prone-backwards-stop-b0fe72c9.glb
 - cdn/clip-sp2-prone-firing-rifle-0b3c361c-loop.glb
 - cdn/clip-sp2-prone-idle-e8fa7f76-loop.glb
@@ -687,7 +687,7 @@ royale-solo:
 - cdn/clip-sp-walking-backwards-435863f2-loop.glb
 - cdn/clip-sp2-crouch-rapid-fire-6c3b0157-loop.glb
 - cdn/clip-sp2-crouch-walking-eaee03e6-loop.glb
-- cdn/clip-straight-crouch-aim-5a98563e-loop.glb
+- cdn/clip-sp2-idle-crouching-aiming-6945caea-loop.glb
 - cdn/clip-sp2-prone-backwards-stop-b0fe72c9.glb
 - cdn/clip-sp2-prone-firing-rifle-0b3c361c-loop.glb
 - cdn/clip-sp2-prone-idle-e8fa7f76-loop.glb
@@ -773,7 +773,7 @@ train:
 - cdn/clip-sp-walking-backwards-435863f2-loop.glb
 - cdn/clip-sp2-crouch-rapid-fire-6c3b0157-loop.glb
 - cdn/clip-sp2-crouch-walking-eaee03e6-loop.glb
-- cdn/clip-straight-crouch-aim-5a98563e-loop.glb
+- cdn/clip-sp2-idle-crouching-aiming-6945caea-loop.glb
 - cdn/clip-sp2-prone-backwards-stop-b0fe72c9.glb
 - cdn/clip-sp2-prone-firing-rifle-0b3c361c-loop.glb
 - cdn/clip-sp2-prone-idle-e8fa7f76-loop.glb
@@ -845,7 +845,7 @@ train-solo:
 - cdn/clip-sp-walking-backwards-435863f2-loop.glb
 - cdn/clip-sp2-crouch-rapid-fire-6c3b0157-loop.glb
 - cdn/clip-sp2-crouch-walking-eaee03e6-loop.glb
-- cdn/clip-straight-crouch-aim-5a98563e-loop.glb
+- cdn/clip-sp2-idle-crouching-aiming-6945caea-loop.glb
 - cdn/clip-sp2-prone-backwards-stop-b0fe72c9.glb
 - cdn/clip-sp2-prone-firing-rifle-0b3c361c-loop.glb
 - cdn/clip-sp2-prone-idle-e8fa7f76-loop.glb
@@ -917,7 +917,7 @@ village:
 - cdn/clip-sp-walking-backwards-435863f2-loop.glb
 - cdn/clip-sp2-crouch-rapid-fire-6c3b0157-loop.glb
 - cdn/clip-sp2-crouch-walking-eaee03e6-loop.glb
-- cdn/clip-straight-crouch-aim-5a98563e-loop.glb
+- cdn/clip-sp2-idle-crouching-aiming-6945caea-loop.glb
 - cdn/clip-sp2-prone-backwards-stop-b0fe72c9.glb
 - cdn/clip-sp2-prone-firing-rifle-0b3c361c-loop.glb
 - cdn/clip-sp2-prone-idle-e8fa7f76-loop.glb
@@ -989,7 +989,7 @@ village-solo:
 - cdn/clip-sp-walking-backwards-435863f2-loop.glb
 - cdn/clip-sp2-crouch-rapid-fire-6c3b0157-loop.glb
 - cdn/clip-sp2-crouch-walking-eaee03e6-loop.glb
-- cdn/clip-straight-crouch-aim-5a98563e-loop.glb
+- cdn/clip-sp2-idle-crouching-aiming-6945caea-loop.glb
 - cdn/clip-sp2-prone-backwards-stop-b0fe72c9.glb
 - cdn/clip-sp2-prone-firing-rifle-0b3c361c-loop.glb
 - cdn/clip-sp2-prone-idle-e8fa7f76-loop.glb
@@ -1037,7 +1037,7 @@ cz-chaes-solo:
 - cdn/clip-sp-walking-backwards-435863f2-loop.glb
 - cdn/clip-sp2-crouch-rapid-fire-6c3b0157-loop.glb
 - cdn/clip-sp2-crouch-walking-eaee03e6-loop.glb
-- cdn/clip-straight-crouch-aim-5a98563e-loop.glb
+- cdn/clip-sp2-idle-crouching-aiming-6945caea-loop.glb
 - cdn/clip-sp2-prone-backwards-stop-b0fe72c9.glb
 - cdn/clip-sp2-prone-firing-rifle-0b3c361c-loop.glb
 - cdn/clip-sp2-prone-idle-e8fa7f76-loop.glb
