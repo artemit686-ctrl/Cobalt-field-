@@ -35,8 +35,8 @@ export function tick(ctx) {
       p.state.hp = (p.state.hp ?? 100) - dose; p.state.lastBy = { id: null, name: "РАДИАЦИЯ", team: null, head: false, w: "rad" };
       if (k > 0.25) ctx.emit("damageNumber", { position: { x: f.x, y: f.y + 2, z: f.z }, value: dose, color: "#b6ff3c", size: 0.8, lifetime: 0.8 }, { audience: { player: p.id } }); } }
 }
-// the realistic Juggernaut: art/juggernaut/build.py (Blender), rigid rig hips/torso/head/armL/armR/gun/legL/legR; slots dressed with tiled cloth, plastic and metal
-const JUGG_GLB = "/cdn/value.dffa46f2f761fbfdd15496e32661e02f87a66b387905af8d55271878746cf327.glb";
+// the realistic Juggernaut: art/juggernaut/body.py + build.py (Blender: mpfb body dressed as clothes, gear on top), rigid rig hips/torso/head/armL/armR/gun/legL/legR; slots dressed with tiled cloth, plastic and metal
+const JUGG_GLB = "/cdn/value.aeb6c23d06a312d238a2cb408ced8a9132781598ae142d2c952c16d3b410251c.glb";
 const T = (tex, color, r = 2) => ({ texture: tex, color, repeat: [r, r], wrap: "repeat" });
 const JUGG_MATS = {
   fab_black: T("cdn/texture-black-nylon-cordura-fabric-weave-worn.png", "oklch(0.32 0.004 250)"), jacket: T("cdn/texture-black-nylon-cordura-fabric-weave-worn.png", "oklch(0.36 0.004 250)"),
@@ -52,7 +52,7 @@ function spawnJugg(ctx) {
   ctx.spawn(id, { tags: ["boss", "nusa-boss", "jugg"], feetPosition: { x: h.x, y, z: h.z }, rotation: { yaw: 90 },
     model: { id: JUGG_GLB, forward: "+z", materials: JUGG_MATS }, physics: { body: "kinematic", collider: "box" }, castShadow: true,
     behavior: "scripts/nusa/juggernaut.js", state: { hp: J.hp, max: J.hp, home: h, name: J.name } });
-  ctx.spawn("bar", { parent: id, feetPosition: { x: 0, y: 8.2, z: 0 }, vector: BAR, state: { pct: 100 } });
-  ctx.spawn("glow", { parent: id, feetPosition: { x: 0, y: 6.4, z: -1.6 }, light: { kind: "point", color: "#ffe2b8", intensity: 6, distance: 14 } }); // a warm fill so his goggles and pouches read in the cavern
-  ctx.spawn("muzzle", { parent: id, feetPosition: { x: 0.76, y: 3.6, z: -4.1 } });
+  ctx.spawn("bar", { parent: id, feetPosition: { x: 0, y: 8.5, z: 0 }, vector: BAR, state: { pct: 100 } });
+  ctx.spawn("glow", { parent: id, feetPosition: { x: 0, y: 6.9, z: -1.8 }, light: { kind: "point", color: "#ffe2b8", intensity: 6, distance: 14 } }); // a warm fill so his goggles and pouches read in the cavern
+  ctx.spawn("muzzle", { parent: id, feetPosition: { x: 0.7, y: 3.67, z: -4.05 } });
 }
