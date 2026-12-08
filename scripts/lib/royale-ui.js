@@ -493,12 +493,10 @@ function zonesView(s, solo = true) {
     ${btn(act({ op: "zones", open: false }), "ГОТОВО", "", `width:100%;background:${ACC};color:#14110b;border:none;padding:10px;font-size:16px;letter-spacing:4px;border-radius:3px;text-shadow:none`)}</div></div>`;
   return h;
 }
-// CONFLICT ZONE: what the mode is, and the training video (creator 2026-12-01: «окно описания, кнопка просмотра видеоролика обучения»)
+// CONFLICT ZONE: what the mode is (video removed, creator 2026-12-08)
 function aboutView(s) {
-  const V = R.tutorialVideo;
   let h = `<div data-interactive style="pointer-events:auto;position:fixed;inset:0;z-index:26;background:#000c;display:flex;align-items:center;justify-content:center"><div style="width:min(640px,92vw);max-height:90vh;overflow:auto;background:${BG};border:2px solid ${ACC};border-radius:4px;padding:12px;line-height:1.5">
     <div style="display:flex;align-items:center;margin-bottom:6px"><div style="flex:1;font-size:min(22px,4vh);font-weight:900;letter-spacing:4px;color:${ACC}">CONFLICT ZONE</div>${btn(act({ op: "about", open: false }), "✕", "", `background:transparent;border:1px solid ${LINE};color:${INK};padding:3px 11px;font-size:15px;border-radius:3px`)}</div>`;
-  if (s.mrVideo && V) h += `<video src="${V}" controls autoplay playsinline style="width:100%;max-height:60vh;background:#000;border:1px solid ${LINE};margin-bottom:8px"></video>`;
   h += `<div style="font-size:13px;color:${INK}">Закрытые зоны вокруг метро. Хабар, стволы и те, кто их стережёт.</div>
     <div style="font-size:12px;color:${DIM};margin-top:8px">
     <b style="color:${ACC}">1. СОБЕРИСЬ</b> Броня, шлем, рюкзак, ствол, патроны: всё на ЧЁРНОМ РЫНКЕ. Без патронов не ходи.<br>
@@ -507,7 +505,7 @@ function aboutView(s) {
     <b style="color:${ACC}">4. ВЫХОДИ</b> Через ${R.exitOpenSec / 60} мин откроются выходы, стой на выходе ${R.exitSec} сек. Всего ${R.raidSec / 60} минут.<br>
     <b style="color:${ACC}">5. ЛЁГ</b> в одиночке: часть вещей уцелеет. В мультиплеере ничего.<br>
     <b style="color:${ACC}">6. ПРОДАВАЙ</b> хабар на СКЛАДЕ. Проданный трофей идёт в шкаф КОЛЛЕКЦИИ, лучший вынос в ЛИДЕРЫ.</div>
-    ${btn(V ? act({ op: "video", open: !s.mrVideo }) : "", V ? (s.mrVideo ? "■ ЗАКРЫТЬ РОЛИК" : "▶ СМОТРЕТЬ ОБУЧЕНИЕ") : "▶ РОЛИК СКОРО", V ? "" : "disabled", `margin-top:12px;width:100%;background:${V ? ACC : "#2a261e"};color:${V ? "#14110b" : DIM};border:none;padding:10px;font-size:15px;letter-spacing:3px;border-radius:3px;text-shadow:none`)}</div></div>`;
+    </div></div>`;
   return h;
 }
 // ЛИДЕРЫ (creator 2026-12-01): вынос and frags; за матч, всё время, неделя, день, сервер, регион, отряд
