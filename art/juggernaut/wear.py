@@ -104,8 +104,17 @@ shot("pose", (4.2, -4.2, 1.0), (math.pi / 2, 0, math.pi / 4))
 import bmesh as _bm
 for o in body:
     b = _bm.new(); b.from_mesh(o.data); mw = o.matrix_world
-    kill = [f for f in b.faces if (mw @ f.calc_center_median()).z < 1.42]
-    _bm.ops.delete(b, geom=kill, context="FACES"); b.to_mesh(o.data); b.free()
+    # v2: a head-only body read as a heap in the engine (its size is measured off the mesh), so he stays whole, only pulled 3.5 cm inside the suit from shin to collar
+    b.normal_update(); grp = {}
+    for v in b.verts: grp.setdefault(tuple(round(c, 4) for c in v.co), []).append(v)
+    for vs in grp.values():
+        z = (mw @ vs[0].co).z
+        if not (0.16 < z < 1.42): continue
+        n = sum((v.normal for v in vs), Vector())
+        if n.length < 1e-6: continue
+        n.normalize(); k = min(1, (z - 0.16) / 0.1, (1.42 - z) / 0.08)
+        for v in vs: v.co -= n * 0.035 * k
+    b.to_mesh(o.data); b.free()
 for x in bpy.context.view_layer.objects: x.select_set(False)
 for o in body: o.select_set(True)
 rig.select_set(True); bpy.context.view_layer.objects.active = rig
