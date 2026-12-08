@@ -62,7 +62,7 @@ import C from "./lib/data/combat.yml";
 import SHOP from "./lib/data/shop.yml";
 import { hurt } from "./lib/armor.js";
 import { bossHit, isBoss, WEAK_Y } from "./lib/boss.js"; // РОБОТ-СКОРПИОН
-import { mrInput, mrRaidInput, mrTick, isRaid, isHub, HUB_PLACE, ROYALE, mrGift, bagW, adminEvent, adminGive } from "./lib/royale.js"; // CONFLICT ZONE
+import { mrInput, mrRaidInput, mrTick, isRaid, isHub, HUB_PLACE, ROYALE, mrGift, bagW, adminEvent, adminGive, honorKill } from "./lib/royale.js"; // CONFLICT ZONE
 const SP_TWIST = 0; // creator 2026-11-30 «тогда так радовался новым анимациям»: no bone twist at all, the pack clips play clean as in the raid before 18:35
 const SP_SQUARE = {}; // 2026-11-30: per-clip squaring measured on the heavy CT model bent the spetsnaz in the raid; off until measured on the spetsnaz rig
 const NO_IDS = [], YAW_BONES = ["Hips", "Spine2", "mixamorig:Hips", "mixamorig:Spine2"];
@@ -297,7 +297,7 @@ function bladeSwing(ctx, input) {
   const exec = ctx.random() < (boss ? B.bossExecute ?? 0 : B.execute ?? 0);
   if (boss) bossHit(ctx, t, at, dir, exec ? 99999 : B.dmg, false);
   else { const was = t.state.hp ?? 100; t.state.hp = was; if (exec) t.state.hp = 0; else hurt(t, B.dmg, false); t.state.hitAt = now; t.state.hitDmg = Math.max(0, Math.round(was - Math.max(0, t.state.hp))); t.state.hitFrom = { x: me.x, z: me.z }; t.state.hitPow = pushOf(B.dmg);
-    t.state.lastBy = { id: ctx.self.id, name: ctx.self.displayName ?? "Игрок", team: s.team, head: false, w: "knife" }; if (t.state.hp <= 0) { s.km = now; s.kills = (s.kills ?? 0) + 1; } }
+    t.state.lastBy = { id: ctx.self.id, name: ctx.self.displayName ?? "Игрок", team: s.team, head: false, w: "knife" }; if (t.state.hp <= 0) { s.km = now; s.kills = (s.kills ?? 0) + 1; if (t.tags?.includes("player")) honorKill(ctx); } }
   s.hm = now;
   if (exec) { ctx.emit("fx", { position: at, script: ICE_FX }); ctx.emit("playSound", { clip: BLADE_SND.ice, position: at, volume: 1 }); ctx.emit("damageNumber", { position: { x: at.x, y: at.y + 0.6, z: at.z }, text: "ЛЕДЯНОЙ ПРИГОВОР", color: "#8fd0ff", crit: true }, { audience: { player: ctx.self.id } }); }
   else { ctx.emit("fx", { position: at, script: KNIFE_HIT }); ctx.emit("playSound", { clip: BLADE_SND.hit, position: at, volume: 0.85 }); }
@@ -2020,6 +2020,7 @@ function strike(ctx, s, m, W, ray, dir, ign, sniper, now, first, pass = null) {
     const was = t.state.hp ?? 100; t.state.hp = was; hurt(t, dmg, head, sniper ? 0.35 : 0);
     const kill = t.state.hp <= 0;
     if (kill && kit(ctx)) pay(s, SHOP.killReward);
+    if (kill && t.tags?.includes("player")) honorKill(ctx); // НАГРАДЫ ЗА ЧЕСТЬ: настоящий игрок в рейде = 100–300 очков
     if (kill && t.tags?.includes("player")) ctx.sql`INSERT INTO kills (at, killer, victim, w, place) VALUES (${new Date().toISOString()}, ${ctx.self.displayName ?? "Игрок"}, ${t.displayName ?? "Игрок"}, ${s.weapon ?? ""}, ${String(ctx.place.mintedFrom ?? ctx.place.id ?? "")})`.catch(() => {}); // ЖУРНАЛ УБИЙСТВ
     if (kill && ctx.place.state?.bounty?.id === t.id) { const b = ctx.place.state.bounty; ctx.place.state.bounty = null; mrGift(ctx, { n: b.n }); ctx.world.state.adminBountyDone = { by: ctx.self.displayName ?? "Игрок", who: b.name, n: b.n, at: Date.now() }; } // РАЗЫСКИВАЕТСЯ: the reward goes to the shooter
     t.state.hitAt = now; t.state.hitDmg = Math.max(0, Math.round(was - Math.max(0, t.state.hp))); // the bar flinches by this much on their screen

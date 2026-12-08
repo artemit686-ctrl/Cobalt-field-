@@ -9,6 +9,9 @@ sup:
   he: /cdn/value.318e6581cfaaa373e019562d29299cb92dfe62e36aada2533c5bba34e423c8f3.png
   meds: /cdn/value.7145ebf89092085e5901976441fbd328c3bc3683d7780158c812a0dc3f02f429.png
 items:
+  h_bronze: /cdn/value.ef8fd5feb5def05ff7ad280899f04c452c5122af21db06debdc366e731f2da30.png
+  h_silver: /cdn/value.f860eecc3a246cb7ff5cb7dbb554244417cc6897525d35a49213ed4090b661cd.png
+  h_gold: /cdn/value.e9adab4fa8b2f712449f20efd2e3be022b162ae5e046316ad3bcb947e93ac947.png
   battery: /cdn/value.86209bc2d26db78888e8b02deccf37dc5f83699e64e2495a52a0d4ef4a5e69fc.png
   canned: /cdn/value.b04d14bc1bc165d00d3d391c291d5e3931460dc4a577274f4fc8ab5f91019961.png
   diamond: /cdn/value.f39695caeea24fef9cf8fec1eed05065e8fac5290d4f0e020f3774b72125c16b.png

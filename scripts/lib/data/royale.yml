@@ -159,6 +159,10 @@ items:
   c_epic:     { name: Кристалл эпический,     icon: "🔮", value: 400000,   tier: 4, crystal: epic,      desc: "тяжёлый, светится изнутри" }
   c_legend:   { name: Кристалл легендарный,   icon: "💠", value: 1800000,  tier: 5, crystal: legendary, desc: "гудит в руке. звери чуют его за километр" }
   c_myth:     { name: Кристалл мифический,    icon: "💎", value: 9000000,  tier: 5, crystal: mythic, trophy: true, desc: "сердце кратера. таких выпадает один на много бурений" }
+  # МЕДАЛИ ЧЕСТИ (creator 2026-12-08): из ящиков, места не занимают, при подборе сразу очки чести (scripts/lib/data/honor.yml)
+  h_bronze:   { name: Бронзовая медаль чести,  icon: "🥉", value: 0, tier: 0, honor: 4,  desc: "+4 очка чести при подборе" }
+  h_silver:   { name: Серебряная медаль чести, icon: "🥈", value: 0, tier: 0, honor: 8,  desc: "+8 очков чести при подборе" }
+  h_gold:     { name: Золотая медаль чести,    icon: "🥇", value: 0, tier: 0, honor: 16, desc: "+16 очков чести при подборе" }
   # КОМПОНЕНТЫ (creator 2026-12-07 «компоненты»): с боссов НУСЫ и джаггернаута
   k_core:     { name: Ядро джаггернаута,      icon: "⚙", value: 25000000, tier: 5, trophy: true, boss: true, desc: "сердце джаггернаута из подземелья НУСЫ" }
   k_plate:    { name: Бронепластина босса,    icon: "🛡", value: 1500000,  tier: 5, desc: "компонент: кусок брони босса НУСЫ" }
