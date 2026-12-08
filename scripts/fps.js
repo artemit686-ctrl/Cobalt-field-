@@ -773,6 +773,7 @@ function applySwap(ctx) {
 
 // ---- ЗАКЛАДКА БОМБЫ: money, the kit you carry, the shop, grenades (creator's ask; numbers in shop.yml) ----
 const kit = (ctx) => ctx.place.state?.mode === "bomb" && Array.isArray(ctx.self.state.owned);
+const SPIN_SND = { up: "cdn/moodboard-realistic-gritty/sfx-minigun-barrels-spin-up-rising-electric-whine.mp3", down: "cdn/moodboard-realistic-gritty/sfx-minigun-barrels-spin-down-falling-whir.mp3" }; // РАСКРУТКА минигана
 const BUY_SND = "cdn/moodboard-realistic-gritty/sfx-gun-shop-purchase-cash-click-and-gear-rattle.mp3";
 const NADES = ["he", "flash", "smoke", "molly"];
 function freshKit(s) { s.owned = [SHOP.pistol[s.team] ?? "pm"]; s.armor = 0; s.helmet = false; s.kit = false; s.att = {}; s.nades = {}; s.nadeSel = null; }
@@ -1771,6 +1772,14 @@ export function onInput(ctx, input) {
   if (miniKey(ctx) === "ev-grenade") { if (input.pressed.fire) knifeSwing(ctx, input); return; }
   { const TZ = P.adminTruce, f = ctx.self.feetPosition; if (TZ && Date.now() < TZ.until && Math.hypot(f.x - TZ.x, f.z - TZ.z) < TZ.r) { if (input.pressed.fire) s.xpPop = { at: now, text: "ЗОНА ПЕРЕМИРИЯ: НЕ СТРЕЛЯТЬ" }; return; } } // ЗОНА ПЕРЕМИРИЯ // МИНИ ГРАНАТЫ: стволы молчат, огонь = нож // РАУНД НА НОЖАХ: огонь = удар ножом
   const W = stats(s), sniper = SCOPED(s.weapon), semi = sniper || s.weapon === "obrez";
+  if (s.weapon === "minigun") { // РАСКРУТКА (creator 2026-12-08 «барабан сначала раскручивался, а уже потом начинал стрелять»): held fire spins the barrels up, shots only at full speed
+    const MG = C.minigun, want = !!input.held.fire && !s.reloading && now >= (m.nextShotAt ?? 0) - MG.rateMs, dt = Math.min(100, Math.max(0, now - (m.spinT ?? now))); m.spinT = now;
+    const was = m.spin ?? 0; m.spin = Math.max(0, Math.min(1, was + (want ? dt / MG.spinUpMs : -dt / MG.spinDownMs)));
+    const at = ctx.self.feetPosition, aud = { audience: { nearby: at, radius: 60 } };
+    if (want && !m.spinning) { m.spinning = true; ctx.emit("playSound", { clip: SPIN_SND.up, position: at, volume: 0.9, pitch: 1 + (1 - was) * 0 + was * 0.15, offset: was * (MG.spinUpMs / 1000) }, aud); }
+    else if (!want && m.spinning) { m.spinning = false; if (was > 0.2) ctx.emit("playSound", { clip: SPIN_SND.down, position: at, volume: 0.8 * was }, aud); }
+    if (m.spin < 1) return;
+  } else if (m.spin) { m.spin = 0; m.spinning = false; }
   if (!(semi ? input.pressed.fire : input.held.fire) || s.reloading || now < (m.nextShotAt ?? 0) || now < (m.cycleUntil ?? 0)) return;
   if (s.mag <= 0) {
     if (input.pressed.fire) { ctx.emit("playSound", { clip: SND.dry, position: ctx.self.feetPosition, volume: 0.6 }, { audience: { player: ctx.self.id } }); startReload(ctx); }

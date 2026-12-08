@@ -167,6 +167,8 @@ minigun:           # МИНИГАН (creator 2026-12-08, CONFLICT ZONE only, 5% 
   spreadHip: 5.5
   spreadAds: 2.4
   reloadMs: 6500
+  spinUpMs: 600     # held fire spins the barrels this long before the first shot (her pick)
+  spinDownMs: 900   # let go: the barrels coast down; a quick re-press fires sooner
 rpg7:              # РПГ-7 (creator 2026-12-07): one rocket, a 6 m blast where it lands (her picks)
   mag: 1
   reserve: 8
