@@ -46,7 +46,7 @@ if not os.path.exists(f"{TEX}/steel.jpg"):
     im = scratches(im, 60, N, 30, 70, 2); g = np.asarray(im, np.float32) / 255
     rust = np.clip(fbm(N, 9) - .62, 0, 1) * 2.2   # forge scale / rust bloom in the worst spots
     def tint(c, k=1.0): return g[..., None] * np.array(c) * k * (1 - rust[..., None] * .5) + rust[..., None] * np.array((.30, .17, .08)) * .5
-    save("steel", tint((.64, .63, .62))); save("steeld", tint((.44, .43, .42))); save("exo", tint((.20, .205, .215)))
+    save("steel", tint((.36, .37, .35))); save("steeld", tint((.25, .26, .25))); save("exo", tint((.20, .205, .215)))
     gx = np.roll(H, -1, 1) - np.roll(H, 1, 1); gy = np.roll(H, -1, 0) - np.roll(H, 1, 0); k = 6.0
     nrm = np.dstack((-gx * k, -gy * k, np.ones_like(H))); nrm /= np.linalg.norm(nrm, axis=2, keepdims=True); save("steel_n", nrm * .5 + .5)
     chip = (fbm(N, 21, (8, 16, 32, 64, 128)) > .60).astype(np.float32); edge = ((fbm(N, 21, (8, 16, 32, 64, 128)) > .57) & (chip < .5)).astype(np.float32)
@@ -61,7 +61,7 @@ if not os.path.exists(f"{TEX}/steel.jpg"):
     stitch = (((d1 < 3) | (d2 < 3)) & (((xx // 4) % 2) == 0)).astype(np.float32)
     puff = (np.minimum(np.minimum(d1, 128 - d1), np.minimum(d2, 128 - d2)) / 64.0) ** .5
     us = (.55 + .25 * puff + .08 * w + .25 * (grime - .5)) * (1 - stitch * .55)
-    save("under", us[..., None] * np.array((.17, .18, .16)))
+    save("under", us[..., None] * np.array((.21, .23, .15)))
     # webbing / leather straps, stitched both edges
     lw = (.7 + .3 * fbm(N, 51)) * (1 - ((np.abs(((yy % 64) - 32)) > 27) & ((xx % 10) < 5)) * .4) * (.9 + .1 * (np.sin(yy * math.pi / 2) > 0))
     save("webbing", lw[..., None] * np.array((.36, .27, .17)))
@@ -256,13 +256,10 @@ for S, sg in (("Left", 1), ("Right", -1)):
     o = -90 * sg
     v0, v1 = (o - 60, o + 105) if sg > 0 else (o - 105, o + 60)
     plate(S + "tasset", TH, -.04, .24, v0, v1, 5, 10, LB, .3, .052, .012, "steel", S + "UpLeg")
-    plate(S + "tasset2", TH, .20, .36, v0, v1, 3, 10, LB, .3, .042, .012, "steeld", S + "UpLeg")
-    plate(S + "cuisse", TH, .30, .86, 0, 360, 9, 18, LB, .3, .026, .014, "steel", S + "UpLeg", wrap=True)
-    for uu in (.45, .72):
-        plate(S + f"cband{uu}", TH, uu, uu + .05, 0, 360, 2, 18, LB, .3, .042, .006, "webbing", S + "UpLeg", wrap=True, roll=0, bev=0)
+    pv0, pv1 = sorted((o - 40 * sg, 55 * sg)); plate(S + "cuisse", TH, .36, .80, pv0, pv1, 8, 12, LB, .3, .026, .012, "steel", S + "UpLeg")
     plate(S + "poleyn", SH, -.14, .14, -95, 95, 6, 10, KB, .3, .038, .016, "steel", S + "Leg", rmin=.07)
     plate(S + "boss", SH, -.05, .06, -35, 35, 3, 5, KB, .3, .058, .012, "steeld", S + "Leg", rmin=.09)
-    plate(S + "greave", SH, .14, .93, 0, 360, 9, 18, KB, .3, .024, .014, "steel", S + "Leg", wrap=True)
+    plate(S + "greave", SH, .16, .86, pv0, pv1, 8, 12, KB, .3, .024, .012, "steel", S + "Leg")
     p, n = at(S + "greave", .5, 0); bar(S + "grib", *(at(S + "greave", .2, 0, .004)[0], at(S + "greave", .85, 0, .004)[0]), .025, .012, "steeld", S + "Leg", up=n)
     plate(S + "sabaton", FT, -.15, .52, -125, 125, 6, 11, FB, .3, .018, .014, "steeld", S + "Foot", rmin=.05)
     plate(S + "toecap", FT, .48, 1.06, -120, 120, 5, 11, FB, .3, .02, .014, "steel", S + "ToeBase", rmin=.03)
@@ -293,10 +290,9 @@ for S, sg in (("Left", 1), ("Right", -1)):
     plate(S + "pauldron", UA, -.38, .30, v0, v1, 9, 13, AB, .3, .05, .016, "steel", S + "Arm", rmin=.075)
     plate(S + "prim", UA, .22, .30, v0, v1, 2, 13, AB, .3, .07, .006, "steeld", S + "Arm", rmin=.09, roll=0)
     for i in range(2): plate(S + f"plame{i}", UA, .28 + i * .1, .40 + i * .1, v0 + 15, v1 - 15, 3, 10, AB, .3, .05 - i * .008, .012, "steeld" if i == 0 else "steel", S + "Arm", rmin=.06)
-    plate(S + "rere", UA, .48, .95, 0, 360, 6, 14, AB, .3, .022, .012, "steel", S + "Arm", wrap=True)
+    av0, av1 = sorted((o - 40 * sg, 55 * sg)); plate(S + "rere", UA, .50, .90, av0, av1, 6, 10, AB, .3, .022, .010, "steeld", S + "Arm")
     plate(S + "couter", FA, -.18, .16, 0, 360, 6, 14, FB, .3, .032, .014, "steeld", S + "ForeArm", wrap=True, rmin=.06)
-    plate(S + "vamb", FA, .14, .96, 0, 360, 8, 14, FB, .3, .022, .012, "steel", S + "ForeArm", wrap=True)
-    plate(S + "vstrap", FA, .4, .48, 0, 360, 2, 14, FB, .3, .036, .005, "webbing", S + "ForeArm", wrap=True, roll=0, bev=0)
+    plate(S + "vamb", FA, .18, .90, av0, av1, 8, 10, FB, .3, .022, .010, "steel", S + "ForeArm")
     plate(S + "cuff", HA, -.25, .35, 0, 360, 4, 14, HB2, .2, .018, .01, "steeld", S + "Hand", wrap=True)
     # exo arm: upper strut, elbow drive, forearm strut, wrist ring
     a0, n0 = at(S + "rere", .5, o + 40 * sg, .02); a1, _ = at(S + "rere", .95, o + 40 * sg, .02)
@@ -383,7 +379,7 @@ box("handle", V3((0, y0 + .02, 2.0)), (.16, .025, .03), "webbing", B, bev=.008)
 # radio + whip antenna, left side; hoses power unit -> shoulder drives
 box("radio", V3((.33, y0 + .27, 1.62)), (.07, .09, .17), "exo", B, bev=.01, seg=2)
 cyl("knob", V3((.33, y0 + .25, 1.705)), V3((.33, y0 + .25, 1.73)), .012, "rubber", B, 8)
-cyl("whip", V3((.33, y0 + .29, 1.70)), V3((.40, y0 + .34, 2.42)), .0045, "rubber", B, 6, r2=.002)
+cyl("whip", V3((.33, y0 + .29, 1.70)), V3((.37, y0 + .31, 2.05)), .0045, "rubber", B, 6, r2=.002)
 for sx in (-1, 1):
     a, c = V3((sx * .19, y0 + .12, 1.06)), V3((sx * .17, yb + .055, 1.47)); m = V3((sx * .33, y0 + .05, 1.25))
     P = [(1 - t) ** 2 * a + 2 * (1 - t) * t * m + t * t * c for t in map(float, np.linspace(0, 1, 7))]
@@ -406,6 +402,11 @@ for sx in (-1, 1):
     for p, q in zip(pts, pts[1:]): bar("shstrap", p, q + (q - p).normalized() * .02, .055, .012, "webbing", B, up=V3((0, 0, 1)) if abs((q - p).z) < .5 * (q - p).length else V3((0, -1, 0)))
     if len(pts) > 5: box("sbuckle", pts[-2] + V3((0, -.008, 0)), (.06, .05, .01), "steel", B, z=V3((0, -1, 0)), bev=.003)
 print("STRAP pts", len(pts))
+# creator 2026-12-08 «я на кусок металла ходячего похож»: the pack shrinks to 72% about its seat so the fighter reads past it
+PIV = Vector((0, y0, 1.12))
+for o in PIECE["a7b"]:
+    if o.name.startswith(("shstrap", "sbuckle")): continue
+    for v in o.data.vertices: v.co = PIV + (v.co - PIV) * .72
 # ================= join, weld, box-UV, smooth, skin, export =================
 def act(o):
     for x in bpy.context.view_layer.objects: x.select_set(False)
