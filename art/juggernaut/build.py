@@ -21,22 +21,24 @@ parts = []
 def tex_clouds(scale, depth=2):
     t = bpy.data.textures.new("n", "CLOUDS"); t.noise_scale = scale; t.noise_depth = depth; return t
 FOLD = tex_clouds(0.22 * S / 3.6 * 1.0)
-def finish(o, m, bone, fold=0.0, bev=0.0, bseg=3, sub=0):
+def finish(o, m, bone, fold=0.0, bev=0.0, bseg=2, sub=0):
     o.data.materials.append(M[m])
     if bev > 0: md = o.modifiers.new("bev", "BEVEL"); md.width = bev * S; md.segments = bseg; md.limit_method = "NONE"
     if sub: o.modifiers.new("sub", "SUBSURF").levels = sub
     if fold > 0: d = o.modifiers.new("fold", "DISPLACE"); d.texture = FOLD; d.texture_coords = "GLOBAL"; d.strength = fold * S; d.mid_level = 0.5
     o["bone"] = bone; parts.append(o); return o
-def box(c, h, m, bone, bev=0.0, fold=0.0, sub=0, bseg=3):
+def box(c, h, m, bone, bev=0.0, fold=0.0, sub=0, bseg=2):
+    if max(h) < 0.035: sub = 0
+    fold *= 1.8
     bpy.ops.mesh.primitive_cube_add(size=2, location=B(c)); o = bpy.context.object
-    o.scale = (h[0] * S, h[2] * S, h[1] * S); bpy.ops.object.transform_apply(scale=True)
+    o.scale = (h[0] * S, h[2] * S, h[1] * S); bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
     return finish(o, m, bone, fold, min(bev, min(h) * 0.98), bseg, sub)
 def obox(p0, p1, hw, hd, m, bone, bev=0.0, fold=0.0, sub=0, t0=0.0, t1=1.0):  # a box along p0→p1
-    a, b = B(p0), B(p1); a, b = a.lerp(b, t0), a.lerp(b, t1); d = b - a
+    A0, A1 = B(p0), B(p1); a, b = A0.lerp(A1, t0), A0.lerp(A1, t1); d = b - a
     bpy.ops.mesh.primitive_cube_add(size=2, location=(a + b) / 2); o = bpy.context.object
-    o.scale = (hw * S, hd * S, d.length / 2); bpy.ops.object.transform_apply(scale=True)
+    o.scale = (hw * S, hd * S, d.length / 2); bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
     o.rotation_mode = "QUATERNION"; o.rotation_quaternion = d.to_track_quat("Z", "Y")
-    return finish(o, m, bone, fold, min(bev, hw * 0.98, hd * 0.98), 3, sub)
+    return finish(o, m, bone, fold * 1.8, min(bev, hw * 0.98, hd * 0.98), 2, sub)
 def cyl(p0, p1, r, m, bone, n=16, bev=0.0):
     a, b = B(p0), B(p1); d = b - a
     bpy.ops.mesh.primitive_cylinder_add(vertices=n, radius=r * S, depth=d.length, location=(a + b) / 2); o = bpy.context.object
@@ -44,7 +46,7 @@ def cyl(p0, p1, r, m, bone, n=16, bev=0.0):
     return finish(o, m, bone, 0, bev, 2)
 def ball(c, h, m, bone, fold=0.0, seg=20):
     bpy.ops.mesh.primitive_uv_sphere_add(segments=seg, ring_count=seg // 2, radius=1, location=B(c)); o = bpy.context.object
-    o.scale = (h[0] * S, h[2] * S, h[1] * S); bpy.ops.object.transform_apply(scale=True); return finish(o, m, bone, fold)
+    o.scale = (h[0] * S, h[2] * S, h[1] * S); bpy.ops.object.transform_apply(location=False, rotation=False, scale=True); return finish(o, m, bone, fold)
 def tube(pts, r, m, bone, ribs=0):
     cu = bpy.data.curves.new("hose", "CURVE"); cu.dimensions = "3D"; cu.bevel_depth = r * S; cu.bevel_resolution = 3
     sp = cu.splines.new("NURBS"); sp.points.add(len(pts) - 1)
@@ -91,7 +93,7 @@ for px, pz, w, d in ((-0.15, -0.128, 0.05, 0.03), (0.235, -0.04, 0.03, 0.06), (-
 box((0.19, 0.84, -0.09), (0.05, 0.07, 0.036), "tan", "hips", bev=0.018, sub=1, fold=0.003); box((0.13, 0.85, -0.125), (0.03, 0.06, 0.026), "tan", "hips", bev=0.012, sub=1)
 
 # ── torso ──
-box((0, 1.25, 0), (0.24, 0.27, 0.16), "jacket", "torso", bev=0.12, fold=0.014, sub=2)
+box((0, 1.25, 0), (0.262, 0.28, 0.172), "jacket", "torso", bev=0.12, fold=0.014, sub=2)
 box((0, 1.48, 0.01), (0.22, 0.07, 0.15), "jacket", "torso", bev=0.06, fold=0.01, sub=2)
 box((0, 1.29, -0.118), (0.2, 0.17, 0.055), "carrier", "torso", bev=0.025, sub=1, fold=0.003)
 box((0, 1.31, 0.118), (0.2, 0.18, 0.05), "carrier", "torso", bev=0.025, sub=1, fold=0.003)
@@ -135,7 +137,7 @@ for s in (-1, 1):
     box((s * 0.039, 1.716, -0.104), (0.03, 0.022, 0.006), "lens", "head", bev=0.008, sub=1)
 # helmet: a cut dome with a rim
 bpy.ops.mesh.primitive_uv_sphere_add(segments=32, ring_count=16, radius=1, location=B((0, 1.75, 0.0))); hm = bpy.context.object
-hm.scale = (0.125 * S, 0.133 * S, 0.12 * S); bpy.ops.object.transform_apply(scale=True)
+hm.scale = (0.125 * S, 0.133 * S, 0.12 * S); bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
 bm = bmesh.new(); bm.from_mesh(hm.data); zc = B((0, 1.75, 0)).z
 cut = [v for v in bm.verts if v.co.z < zc + (-0.005 * S if v.co.y > zc * 0 + 0 else 0) and not (v.co.y > 0 and v.co.z > zc - 0.03 * S)]
 bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.z < zc - 0.0 * S or (v.co.y < -0.06 * S and v.co.z < zc + 0.02 * S)], context="VERTS"); bm.to_mesh(hm.data); bm.free()
@@ -154,7 +156,7 @@ for xx in (-0.05, -0.018, 0.018, 0.05):
 
 # ── arms ──
 for bone, s, A, Hd in (("armR", 1, SH_R, HAND_R), ("armL", -1, SH_L, HAND_L)):
-    obox(A, Hd, 0.062, 0.062, "jacket", bone, bev=0.05, fold=0.01, sub=2, t0=0.06, t1=0.92)
+    obox(A, Hd, 0.068, 0.068, "jacket", bone, bev=0.05, fold=0.01, sub=2, t0=0.06, t1=0.92)
     box((s * 0.3, 1.46, 0), (0.088, 0.098, 0.108), "fab_black", bone, bev=0.06, fold=0.006, sub=2)   # padded shoulder
     cyl((s * 0.384, 1.45, -0.01), (s * 0.39, 1.45, -0.01), 0.045, "patch", bone, 20)
     box((s * 0.391, 1.45, -0.01), (0.002, 0.024, 0.01), "fab_black", bone); box((s * 0.391, 1.466, -0.01), (0.002, 0.007, 0.024), "fab_black", bone)
