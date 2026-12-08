@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "basedOnSpecVersion": 2902,
-  "updatedAt": "2026-12-08T15:39:09.395Z",
+  "basedOnSpecVersion": 2904,
+  "updatedAt": "2026-12-08T15:42:41.631Z",
   "summary": "Cobalt Field is a multiplayer team shooter built around the shared Cobalt metro, combat maps and solo bot counterparts, mini-event arenas, a firing range, and party-instance CONFLICT ZONE raids. scripts/fps.js coordinates player combat, travel and presentation; referee.js/bots.js run matches, while scripts/lib/royale.js owns raid inventory, extraction and Honor integration. Nusa adds raid terrain, a dungeon and bosses, including a minigun-wielding Juggernaut; scripts/look-ultra.js provides quality-gated post-processing.",
   "scriptPaths": [],
   "places": [
@@ -69,13 +69,13 @@
     "places/cz-nusa-solo/sim.js tick runs referee/fauna/boss/dungeon; dungeon.tick uses juggGun() to place LONG_TP.minigun from shared handGrip and BAKED_POSES offsets, then scripts/nusa/juggernaut.js animates the boss."
   ],
   "behaviorFamilies": [
-    "scripts/lib/anims.js + scripts/humanoid-locomotion.js - authored straight-limb gait clips and procedural prone clips are no longer passed through straightLegs; elbows and knees remain articulated as locomotion selects by pace, direction, pose, turn and model hip offset.",
+    "scripts/lib/anims.js + scripts/humanoid-locomotion.js - authored straight-limb gait clips and procedural prone clips are no longer passed through straightLegs; elbows and knees remain articulated as locomotion selects by pace, direction, posture and body.",
     "scripts/humanoid-locomotion.js + scripts/fps.js - shared fighter gait/facing and crouch/prone poses; downed forces prone crawl.",
     "scripts/camera.js + scripts/fps.js - player.state.tpv selects right-shoulder framing across lobby/arenas and raids (hub fixed); alive ADS with sniper, ksvk, svd or mk14 returns to first-person optic view.",
     "scripts/fps.js + scripts/bots.js + scripts/lib/data/player.yml - player and bot combat use the same SP/SP2/Pack3 clip family, now on replacement non-straight clip assets; rifle rest remains a royale-hub stance.",
-    "scripts/fps.js + scripts/lib/hold.js + scripts/lib/data/baked-poses.js - long guns share the RightHand shoulder grip, barrel-forward; M249 grip adds its 50° model-axis correction; baked weapon/stance offsets apply only to BAKED_BODY-matched bodies.",
-    "scripts/fps.js + scripts/lib/data/pose-clips.js + scripts/ui.js - creator pose mode offers combat-only clips, suppresses normal player HUD/input, and stores editor tweaks per gun and clip; baked offsets are body-gated, and sent poses are keyed per gun/clip.",
-    "scripts/nusa/juggernaut.js + scripts/nusa/dungeon.js - Juggernaut uses CZ-fighter Mixamo bones under a 1.4-scale skinned suit, replacement SP rifle idle/walk/run clips and renamed attack tracks; dungeon equips minigun with shared grip and pose data.",
+    "scripts/fps.js + scripts/lib/hold.js + scripts/lib/data/baked-poses.js - long guns attach at RightHand with a shared measured, upright, forward-facing grip and M4-based hand position; BAKED_BODY gates weapon/stance offsets by authored body.",
+    "scripts/fps.js + scripts/lib/data/pose-clips.js + scripts/ui.js - creator pose mode offers combat-only clips, suppresses normal player HUD/input, and stores editor tweaks per gun and clip; baked offsets are body-gated, and sent poses are kept separate from local preview.",
+    "scripts/nusa/juggernaut.js + scripts/nusa/dungeon.js - Juggernaut uses CZ-fighter Mixamo bones under a 1.4-scale skinned suit, replacement SP rifle idle/walk/run clips and renamed attack tracks; dungeon equips minigun with shared grip and baked offsets.",
     "scripts/look-ultra.js - look(ctx) returns the plain scene on low/medium, adds grade and contact occlusion on high, and adds screen-space reflections plus marched air and grain on ultra."
   ],
   "probableOrphans": [
@@ -89,7 +89,7 @@
     "art/cz-armor/lvl7.py exports the plated exoskeleton set; template children a7h/a7v/a7b point at light cz-a7h-light/cz-a7v-light GLBs. Keep model URLs paired with uploaded asset records when re-exporting.",
     "The current Juggernaut model is the CZ-fighter skeleton wearing the weighted suit built by art/juggernaut/cz-armor.py, asset /cdn/value.e393d0170de8cacd683f54aded090695ac98c480d1cdc7ea7a4a971d22602049.glb; it replaces the retained JUGG_GLB.",
     "Level-7 mobility is place-scoped: scripts/player.js checks mrArmor.lvl === 7 and a mintedFrom/place id matching royale-solo or cz-*; player.yml heavy7Speed=0.45 and heavy7Jump=0.5 scale normal walk/jump values.",
-    "Long-gun grip geometry is shared in scripts/lib/hold.js; longInHand uses the M4 shoulder point for all long guns and corrects the M249 model's rotated axes. Keep BAKED_BODY aligned with the authored body: m249, minigun, m4, ak74, val and rpg7 are currently gated to straight; fps.js pose overlays for those weapons are withheld from other bodies."
+    "scripts/lib/hold.js longInHand uses a common measured quaternion and M4-based feetPosition for long guns attached to RightHand; retain its upright, forward barrel alignment for rifle/M249/minigun models. fps.js refreshes the attachment after holster, draw, swap or re-dress; rigid-arm clips do not use hand reach."
   ],
-  "basedOnManifest": "648fd7c480858a0ceb4077bca8d5e298f1d4ec8115704421efd1bfd186ab3d82"
+  "basedOnManifest": "6eeee2fd5a1bdc4df2fca2fa30cf98bbd781db5ab34b1f47ecf81fa293c1df5c"
 }
