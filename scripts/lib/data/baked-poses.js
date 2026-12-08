@@ -63,4 +63,6 @@ export const BAKED_POSES = {
 };
 // creator 2026-12-05 «лучше с М4 на все штурмовые винтовки поставь, снайперки, и пистолеты оставь»
 BAKED_POSES.ak74 = BAKED_POSES.m4;
+// creator 2026-12-08 «к ходьбе примени положение рук и оружия»: the M249's sent arms + gun ride every walk (forward, back, sideways); legs stay the walk clip's
+for (const k of ["walk", "walkBack", "left", "right"]) BAKED_POSES.m249[k] = BAKED_POSES.m249.idle;
 BAKED_POSES.val = BAKED_POSES.m4;
