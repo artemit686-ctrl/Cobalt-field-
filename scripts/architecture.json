@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "basedOnSpecVersion": 2864,
-  "updatedAt": "2026-12-08T13:35:50.478Z",
-  "summary": "Cobalt Field is a multiplayer team shooter built around the shared Cobalt metro, combat maps and solo bot counterparts, mini-event arenas, a firing range, and party-instance CONFLICT ZONE raids. scripts/fps.js coordinates player combat, travel and presentation; referee.js/bots.js run matches, while scripts/lib/royale.js owns raid inventory, extraction and Honor integration. CONFLICT ZONE's new minigun is raid loot from the Juggernaut, not market or crate stock.",
+  "basedOnSpecVersion": 2871,
+  "updatedAt": "2026-12-08T13:59:09.750Z",
+  "summary": "Cobalt Field is a multiplayer team shooter built around the shared Cobalt metro, combat maps and solo bot counterparts, mini-event arenas, a firing range, and party-instance CONFLICT ZONE raids. scripts/fps.js coordinates player combat, travel and presentation; referee.js/bots.js run matches, while scripts/lib/royale.js owns raid inventory, extraction and Honor integration. Nusa adds its own raid terrain, dungeon and bosses, including a Juggernaut with a minigun.",
   "scriptPaths": [],
   "places": [
     "places/lobby/ (Кобальтовая) - shared, weapon-free metro; platforms, trains, boards, benches and booths span cells/*.",
@@ -11,7 +11,7 @@
     "places/ev-roulette/, ev-pistol/, ev-onehp/, ev-grenade/, ev-koth/ - mini-event arenas; match sims use scripts/lib/data/mini.yml.",
     "places/royale-hub/ (CONFLICT ZONE) - ephemeral party bunker/menu; workshop, plinth, quarters and trophy showcase span cells/*.",
     "places/royale-solo/, places/cz-sever-solo/, cz-chaes-solo/, cz-gavan-solo/, cz-nerpa-solo/ - CONFLICT ZONE raid/hideout places; scripts/lib/data/zones/*.yml holds zone rules and coordinates.",
-    "places/cz-nusa-solo/ (НУСА) - ephemeral party raid across 48 cells: surface roads/settlements and mine shaft to -200 m cavern, island, bridges, huts and central hall; sim runs fauna, bosses and tier-gated dungeon systems.",
+    "places/cz-nusa-solo/ (НУСА) - ephemeral party raid across 48 cells: surface roads/settlements, mine shaft to -200 m cavern, island, bridges, huts and central hall; sim runs fauna, bosses and tier-gated dungeon systems.",
     "places/range-solo/ - firing range; sim.js maintains its standing-target course and weapon-selection board; terrain and scenes span cells/*."
   ],
   "roots": [
@@ -19,7 +19,7 @@
     "templates/player.js#player - player script entry runs locomotion, input, fps combat and footsteps; defines fighter and attached CZ wearable children a4h–a7b plus bag.",
     "templates/camera.js#camera - scripts/camera.js entry; frames gameplay and orbits the stationary fighter in pose mode.",
     "places/<map>/config.yaml + cells/* + sim.js - terrain, materials, spawn and placed scenes; place sims connect match/raid logic, generated range targets and Nusa systems.",
-    "scripts/fps.js - player event/update entry for combat, weapons, travel, progression, interactions, admin actions, Honor awards, pose mode and raid weapon-quality damage; applies animation and armor visuals.",
+    "scripts/fps.js - player event/update entry for combat, weapons, travel, progression, interactions, admin actions, Honor, pose mode and raid weapon-quality damage; applies animation and armor visuals.",
     "scripts/ui.js + scripts/lib/royale-ui.js + ui/nametag.js - HUD, metro/raid/admin/medal presentation, maps, pose panel, language, overhead tags and CONFLICT ZONE screens.",
     "places/lobby/sim.js - lobby train/board entry reads map and mode data and routes riders toward arenas.",
     "scripts/bots.js + scripts/referee.js - bot behavior and match referee cadence used by arena/place sims."
@@ -28,11 +28,11 @@
     "scripts/lib/data/maps.yml, modes.yml, mini.yml, shop.yml and combat.yml - map/mode selection, mini-event definitions, standard shop/economy and weapon/bot tuning; royale.yml, airdrops.yml and zones/*.yml hold raid data.",
     "scripts/lib/data/royale.yml - raid economy/items and loot tables; gunQ defines five weapon qualities and gunQOdds their loot weights; minigun has jugg:true and is filtered from market/crate pools.",
     "scripts/lib/data/honor.yml + scripts/lib/honor.js - Honor season/week epoch, rank ladder and rewards, missions, medal-token chances, rank/progress calculations and award helpers; royale.js and royale-ui.js consume it.",
-    "scripts/lib/data/baked-poses.js - BAKED_POSES contains creator weapon/stance bone and gun offsets; fps.js eases overlays across stance changes.",
+    "scripts/lib/data/baked-poses.js - BAKED_POSES contains creator weapon/stance bone and gun offsets; fps.js eases overlays across stance changes, including minigun idle and walk directions.",
     "scripts/lib/data/pose-clips.js - POSE_CLIPS is the combat-only creator pose editor catalog; scripts/lib/fps.js and scripts/ui.js consume it.",
     "scripts/lib/data/skins.js + scripts/lib/data/icons3d.js - weapon/gear material-slot skins and rendered raid gear/item/gun URLs; fps.js and royale-ui.js present them.",
     "scripts/lib/weekend.js - weekend/countdown and luck helpers reused by royale.js, royale-ui.js and ui.js.",
-    "scripts/lib/match.js + scripts/db.js - shared match/spawn-seat and persistence helpers; db.js defines hon_pts rows used by royale.js; scripts/lib/i18n.js and scripts/lib/data/preload-places.yml support shared localization and place asset warming."
+    "scripts/lib/match.js + scripts/db.js - shared match/spawn-seat and persistence helpers; db.js defines hon_pts rows used by royale.js; scripts/lib/i18n.js and scripts/lib/data/preload-places.yml support localization and place asset warmup."
   ],
   "notableExports": [
     "scripts/fps.js - exports ears, kissDone, npcReply, onSpawn, onInput, update, ANN, onAnnSent, onAnnHist, annRetry.",
@@ -50,23 +50,23 @@
     "scripts/player.js - movement intent and sprint state from input; reads player.state.mrArmor and place to enforce level-7 movement limits.",
     "scripts/lib/body.js - canonical body asset selection: NPCs use SPETSNAZ; playerBody selects HEAVY for adminHeavy/dev, CZ for listed raid places including cz-nusa-solo, otherwise SPETSNAZ; *_BLOCK exports retain alternate meshes.",
     "scripts/lib/royale.js - player.state.mr raid account, stash, variant inventory, worn kit, gun skins, tickets/blades/contracts, extraction and Honor integration; bagBuy derives extra raid slots from purchase records.",
-    "scripts/lib/royale.js - weapon quality persists in stash keys gun:<weapon>~<1|2|4|5> (quality 3 is the unsuffixed default) and in worn/raid kit.gq by gun/gun2 slot.",
+    "scripts/lib/royale.js - weapon quality persists in stash keys gun:<weapon>~<1|2|4|5> (quality 3 is unsuffixed default) and in worn/raid kit.gq by gun/gun2 slot.",
     "scripts/lib/honor.js - mr.hon season/week ids, season points and claimed rank rewards, weekly counters/claims; computes rollover views and writes refreshed counters/reward grants.",
-    "scripts/lib/data/royale.yml - CONFLICT ZONE economy/items, level 1–7 armor/helmet/bag stats, accessories, weapon quality factors/odds and raid loot; minigun price metadata marks it unpurchasable and Juggernaut-only."
+    "scripts/lib/data/royale.yml - CONFLICT ZONE economy/items, level 1–7 armor/helmet/bag stats, accessories, weapon quality factors/odds and raid loot; minigun marked unpurchasable and Juggernaut-only."
   ],
   "flows": [
     "world.config.yaml defaultPlace lobby + templates/player.js → fps.js onSpawn/update: metro arrival and player routing; first update reads player.state.travelAt to avoid misrouting recent game-routed crossings.",
     "world.config.yaml actions/axes + controls.active scripts/controls.js → player scripts and scripts/ui.js → fps.js onInput: movement, combat, touch, menus and contextual actions; fps.js reads combat.yml and art-backed weapon definitions.",
     "places/lobby/sim.js reads maps.yml/modes.yml and boards riders; place.state.trains/board → fps.js/UI route riders to solo/shared arenas; UI board actions write player.state.sel.",
     "Touch move axes → scripts/player.js: sustained full-forward input latches session autorun and player.state.autoArm/autoRun; badge action or renewed stick/aim/fire/crouch/prone cancels it.",
-    "Lobby UI entry → scripts/ui.js renderAll: while in lobby, unwelcome players see welcome alone, then players without player.state.lang see language selection alone; pick welcome/lang actions → fps.js onInput writes welcomed/lang/langOpen.",
+    "Lobby UI entry → scripts/ui.js renderAll: unwelcome players see welcome alone, then players without player.state.lang see language selection alone; pick welcome/lang actions → fps.js onInput writes welcomed/lang/langOpen.",
     "Lobby booth proximity → fps.js sets player.state.nearMR; royale-ui.js shows mrBooth or mrMenu/mrHub and sends hub ops → fps.js mrInput → royale.js crosses party to royale-hub and handles menu actions.",
     "royale-hub UI actions → fps.js onInput → royale.js: market selection/purchase validates base gun and quality, charges price, and stores/equips the grade; R.guns[*].jugg excludes minigun from market and mega-box offers.",
     "Raid kit.skin → fps.js update and scripts/lib/armor.js: worn level selects armor/helmet/bag model and stats; templates/player.js supplies attached CZ wearable children; scripts/player.js applies level-7 movement limits in zone places.",
-    "scripts/lib/data/royale.yml loot tables → royale.js rolls/serializes gun quality; Juggernaut minigun chance is 0.05 × luck multiplier L, while generic gun rolls filter jugg weapons; royale-ui.js presents the resulting loot.",
+    "scripts/lib/data/royale.yml loot tables → royale.js rolls/serializes gun quality; Juggernaut minigun chance is 0.05 × luck multiplier L, while generic gun rolls filter jugg weapons; royale-ui.js presents resulting loot.",
     "scripts/lib/data/royale.yml gunQ/gunQOdds → royale.js rolls quality and serializes it on stash, kit and bag entries; royale-ui.js labels/colors/prices it; fps.js reads raid kit.gq to scale body/head shot damage.",
-    "places/range-solo/sim.js tick → pickBoard(ctx) spawns tagged range-pick tiles with state.w and icon textures; a shot hit in fps.js onInput grants that gun to rangeOwned, initializes ammo and swaps/equips it; tick restores missing dummy targets.",
-    "places/cz-nusa-solo/sim.js tick → scripts/referee.js, fauna, bosses and dungeon; dungeon.js handles cavern radiation and spawns the tier-gated Juggernaut; royale-ui.js take-all → fps.js raid input → royale.js takeAll transfers fitting loot, converts Honor tokens and leaves overflow in the box."
+    "Held fire with minigun in fps.js reads combat.yml minigun.spinUpMs/spinDownMs → player weapon state m.spin/m.spinning; spin-up/down play nearby sounds, and shot processing waits until spin reaches 1.",
+    "places/range-solo/sim.js tick → pickBoard(ctx) spawns tagged weapon-pick tiles; a shot hit in fps.js onInput grants that gun to rangeOwned; places/cz-nusa-solo/sim.js tick runs referee/fauna/boss/dungeon, while UI Nusa HTML keeps ADM-marked admin/pose panels in player's language and translates surrounding text to Chinese."
   ],
   "behaviorFamilies": [
     "scripts/lib/anims.js + scripts/humanoid-locomotion.js - authored straight-limb idle, directional walk/run, sprint, crouch-walk, turn-step and prone/crawl clips; locomotion selects by pace, direction, pose, turn and model hip offset.",
@@ -74,9 +74,9 @@
     "scripts/humanoid-locomotion.js + scripts/fps.js - shared fighter gait/facing and crouch/prone poses; locomotion returns for tpose/hold outside lobby/hub except holstered hold allows gait; downed forces prone crawl.",
     "scripts/camera.js + scripts/fps.js - player.state.tpv selects right-shoulder framing across lobby/arenas and raids (hub fixed); alive ADS with sniper, ksvk, svd or mk14 returns to first-person optic view.",
     "scripts/fps.js + scripts/bots.js + scripts/lib/data/player.yml - straightened Basic Shooter Pack/SP2/Pack3 clips supply player and bot fighter stances; rifle rest remains a royale-hub stance.",
-    "scripts/fps.js + scripts/lib/hold.js + scripts/lib/data/baked-poses.js - calibrated long-gun RightHand grips; BAKED_POSES overlays weapon/stance bone and gun offsets, smoothed across stance transitions; M249 creator pose also reuses its arm/gun idle offsets for walk directions.",
+    "scripts/fps.js + scripts/lib/hold.js + scripts/lib/data/baked-poses.js - calibrated long-gun RightHand grips; BAKED_POSES overlays weapon/stance bone and gun offsets smoothed across stance changes; creator minigun and M249 hold poses are also applied to walk, walkBack, left and right.",
     "scripts/fps.js + scripts/lib/data/pose-clips.js + scripts/ui.js - creator pose mode offers combat-only clips, suppresses normal player HUD/input, layers per-clip bone/gun tweaks and translations, and restores animation weights on exit.",
-    "Realistic CZ armor family: art/cz-armor/lvl4.py–lvl7.py builds fitted Human.rig pieces; levels 4–6 generate base/Cobra/Steel variants and level 7 builds the separate plated exoskeleton set."
+    "scripts/nusa/juggernaut.js - boss stance overlays a two-handed, level-at-right-hip minigun hold on idle and on walk/run; HOLD limits gait stance additions to armL, armR and gun so leg/torso locomotion remains."
   ],
   "probableOrphans": [
     "scripts/twin-demo.js - no template, place config, sim or placed entity reference found; demo callbacks are not connected in the tree.",
@@ -84,12 +84,12 @@
     "scripts/preview-idle.js - lobby showcase actor and lights were removed from places/lobby/cells/x0z0.scene; no active placed caller remains."
   ],
   "migrationNotes": [
-    "scripts/lib/body.js is the active body selector: SPETSNAZ, HEAVY and CZ are realistic legacy GLBs; *_BLOCK constants preserve the Roblox-style meshes. fps.js applies playerBody while bots.js uses bodyFor; CZ_PLACES and KEEP both include cz-nusa-solo.",
-    "Raid wearable children a4h/a4v/a4b through a7h/a7v/a7b live in templates/player.js and attach with skin:true to the realistic CZ fighter; art/cz-armor/lvl4.py–lvl7.py are the current realistic Human.rig builders, distinct from art/roblox-cz-armor/.",
+    "scripts/lib/body.js is the active body selector: SPETSNAZ, HEAVY and CZ are realistic legacy GLBs; *_BLOCK constants preserve Roblox-style meshes. fps.js applies playerBody while bots.js uses bodyFor; CZ_PLACES and KEEP also cover Nusa.",
+    "Raid wearable children a4h/a4v/a4b through a7h/a7v/a7b live in templates/player.js and attach with skin:true to realistic CZ fighter; art/cz-armor/lvl4.py–lvl7.py are current realistic Human.rig builders, distinct from art/roblox assets.",
     "GEAR_SKINS in scripts/lib/data/skins.js maps base/Cobra/Steel Front models for a4, a5 and a6 pieces plus bag; keep its a6h/a6-Spine2/bag URLs aligned with templates/player.js child model URLs.",
-    "art/cz-armor/lvl7.py exports the plated exoskeleton set; template children a7h/a7v/a7b point at light cz-a7h-light/cz-a7v-light GLBs. Keep model URLs paired with their uploaded asset records when re-exporting.",
+    "art/cz-armor/lvl7.py exports the plated exoskeleton set; template children a7h/a7v/a7b point at light cz-a7h-light/cz-a7v-light GLBs. Keep model URLs paired with uploaded asset records when re-exporting.",
     "Level-7 mobility is place-scoped: scripts/player.js checks mrArmor.lvl === 7 and a mintedFrom/place id matching royale-solo or cz-*; player.yml heavy7Speed=0.45 and heavy7Jump=0.5 scale normal walk/jump values.",
-    "Minigun support spans art/weapons/minigun assets, fps.js RIFLES/ORDER, combat.yml, hold.js, fx.js, skins.js, ICON3D and royale.yml; preserve the jugg:true exclusion from market, mega-box and generic gun-loot pools so its intended drop is Juggernaut-only."
+    "Minigun support spans art/weapons/minigun assets, fps.js RIFLES/ORDER, combat.yml, hold.js, fx.js, skins.js, ICON3D and royale.yml; preserve jugg:true exclusion from market, mega-box and generic gun-loot pools, the m.spin full-spin firing gate, and creator pose units (degrees; offsets in cm)."
   ],
-  "basedOnManifest": "81e84c14441cb1040658a66fa38b99785e277a9eaef702f915e0b48504908761"
+  "basedOnManifest": "0025254127b628425e59b284c7b068e640f7cc2962beb05eebf536f2c66c8dfa"
 }
