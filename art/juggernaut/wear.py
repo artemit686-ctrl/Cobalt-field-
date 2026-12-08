@@ -100,3 +100,15 @@ for b, e in (("LeftUpLeg", (-35, 0, 0)), ("LeftLeg", (40, 0, 0)), ("RightUpLeg",
     pb[b].rotation_mode = "XYZ"; pb[b].rotation_euler = [math.radians(x) for x in e]
 bpy.context.view_layer.update()
 shot("pose", (4.2, -4.2, 1.0), (math.pi / 2, 0, math.pi / 4))
+# the body under the full suit: only his head and neck stay (the suit is gloves to boots); wearing the suit, the fighter swaps to this one so no trouser pokes through
+import bmesh as _bm
+for o in body:
+    b = _bm.new(); b.from_mesh(o.data); mw = o.matrix_world
+    kill = [f for f in b.faces if (mw @ f.calc_center_median()).z < 1.42]
+    _bm.ops.delete(b, geom=kill, context="FACES"); b.to_mesh(o.data); b.free()
+for x in bpy.context.view_layer.objects: x.select_set(False)
+for o in body: o.select_set(True)
+rig.select_set(True); bpy.context.view_layer.objects.active = rig
+for pbn in rig.pose.bones: pbn.rotation_mode = "XYZ"; pbn.rotation_euler = (0, 0, 0); pbn.rotation_quaternion = (1, 0, 0, 0)
+bpy.ops.export_scene.gltf(filepath=J + "/wear_body.glb", use_selection=True, export_format="GLB", export_skins=True, export_animations=False, export_apply=False, export_yup=True, export_image_format="JPEG", export_jpeg_quality=85)
+print("EXPORT body", os.path.getsize(J + "/wear_body.glb"))
