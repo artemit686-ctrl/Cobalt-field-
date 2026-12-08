@@ -14,7 +14,7 @@ def mat(name, rgb, rough=0.8, metal=0.0):
     m = bpy.data.materials.new(name); m.use_nodes = True; b = m.node_tree.nodes["Principled BSDF"]
     b.inputs["Base Color"].default_value = (*lin(rgb), 1); b.inputs["Roughness"].default_value = rough; b.inputs["Metallic"].default_value = metal; M[name] = m
 mat("fab_black", (38, 39, 41), 0.92); mat("jacket", (44, 45, 48), 0.9); mat("pants", (98, 100, 104), 0.92); mat("tan", (178, 158, 112), 0.9)
-mat("tan_dark", (150, 130, 90), 0.9); mat("carrier", (52, 54, 46), 0.9); mat("helmet", (82, 84, 86), 0.7, 0.1); mat("mask", (120, 121, 123), 0.95)
+mat("tan_dark", (150, 130, 90), 0.9); mat("carrier", (52, 54, 46), 0.9); mat("helmet", (82, 84, 86), 0.7, 0.1); mat("mask", (96, 97, 99), 0.95)
 mat("lens", (12, 13, 16), 0.08, 0.6); mat("case", (30, 31, 33), 0.55, 0.05); mat("frame", (104, 114, 104), 0.5, 0.6); mat("gun", (28, 29, 31), 0.38, 0.85)
 mat("silver", (170, 172, 176), 0.25, 0.95); mat("boot", (26, 26, 27), 0.75); mat("red", (150, 30, 28), 0.8); mat("patch", (108, 110, 112), 0.85)
 parts = []
@@ -130,29 +130,29 @@ for y in (1.2, 1.74): box((0.15, y, 0.462), (0.016, 0.02, 0.004), "fab_black", "
 tube([(0.16, 1.04, 0.28), (0.3, 0.98, 0.3), (0.34, 0.9, 0.18), (GX + 0.03, GY - 0.03, 0.12), (GX + 0.01, GY - 0.02, 0.08)], 0.022, "boot", "torso")
 
 # ── head ──
-ball((0, 1.68, -0.012), (0.086, 0.1, 0.096), "mask", "head", fold=0.006, seg=24)
-box((0, 1.718, -0.008), (0.093, 0.022, 0.1), "fab_black", "head", bev=0.02, sub=1)
+ball((0, 1.685, -0.012), (0.092, 0.106, 0.1), "mask", "head", fold=0.012, seg=28)
+box((0, 1.722, -0.008), (0.099, 0.022, 0.104), "fab_black", "head", bev=0.02, sub=1)
 for s in (-1, 1):
-    box((s * 0.039, 1.716, -0.094), (0.036, 0.028, 0.014), "fab_black", "head", bev=0.012, sub=1)
-    box((s * 0.039, 1.716, -0.104), (0.03, 0.022, 0.006), "lens", "head", bev=0.008, sub=1)
+    box((s * 0.04, 1.72, -0.1), (0.036, 0.028, 0.014), "fab_black", "head", bev=0.012, sub=1)
+    box((s * 0.04, 1.72, -0.11), (0.03, 0.022, 0.006), "lens", "head", bev=0.008, sub=1)
 # helmet: a cut dome with a rim
-bpy.ops.mesh.primitive_uv_sphere_add(segments=32, ring_count=16, radius=1, location=B((0, 1.75, 0.0))); hm = bpy.context.object
-hm.scale = (0.125 * S, 0.133 * S, 0.12 * S); bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
-bm = bmesh.new(); bm.from_mesh(hm.data); zc = B((0, 1.75, 0)).z
+bpy.ops.mesh.primitive_uv_sphere_add(segments=32, ring_count=16, radius=1, location=B((0, 1.755, 0.0))); hm = bpy.context.object
+hm.scale = (0.13 * S, 0.138 * S, 0.128 * S); bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+bm = bmesh.new(); bm.from_mesh(hm.data); zc = B((0, 1.755, 0)).z
 cut = [v for v in bm.verts if v.co.z < zc + (-0.005 * S if v.co.y > zc * 0 + 0 else 0) and not (v.co.y > 0 and v.co.z > zc - 0.03 * S)]
 bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.z < zc - 0.0 * S or (v.co.y < -0.06 * S and v.co.z < zc + 0.02 * S)], context="VERTS"); bm.to_mesh(hm.data); bm.free()
 sol = hm.modifiers.new("sol", "SOLIDIFY"); sol.thickness = 0.012 * S; finish(hm, "helmet", "head", sub=1)
 for s in (-1, 1):
-    box((s * 0.125, 1.775, 0.0), (0.012, 0.022, 0.07), "fab_black", "head", bev=0.006)
-    box((s * 0.12, 1.75, 0.03), (0.008, 0.03, 0.03), "helmet", "head", bev=0.008)
-box((0, 1.84, 0.105), (0.04, 0.026, 0.02), "helmet", "head", bev=0.01, sub=1)
-box((0, 1.835, -0.112), (0.028, 0.026, 0.016), "fab_black", "head", bev=0.008)
-obox((0, 1.835, -0.112), (0, 1.885, -0.09), 0.012, 0.01, "fab_black", "head", bev=0.004)
-box((0, 1.895, -0.083), (0.06, 0.016, 0.022), "fab_black", "head", bev=0.008)
+    box((s * 0.132, 1.78, 0.0), (0.012, 0.022, 0.07), "fab_black", "head", bev=0.006)
+    box((s * 0.128, 1.76, 0.03), (0.008, 0.03, 0.03), "helmet", "head", bev=0.008)
+box((0, 1.81, 0.125), (0.045, 0.028, 0.02), "helmet", "head", bev=0.01, sub=1)
+box((0, 1.82, -0.128), (0.03, 0.028, 0.016), "fab_black", "head", bev=0.008)
+obox((0, 1.82, -0.128), (0, 1.87, -0.11), 0.012, 0.01, "fab_black", "head", bev=0.004)
+box((0, 1.875, -0.105), (0.06, 0.016, 0.022), "fab_black", "head", bev=0.008)
 for xx in (-0.05, -0.018, 0.018, 0.05):
-    z = -0.08 + abs(xx) * 0.2
-    cyl((xx, 1.9, z), (xx, 1.95, z), 0.014, "fab_black", "head", 14, bev=0.003)
-    cyl((xx, 1.948, z), (xx, 1.953, z), 0.011, "lens", "head", 14)
+    z = -0.1 + abs(xx) * 0.2
+    cyl((xx, 1.878, z), (xx, 1.925, z), 0.014, "fab_black", "head", 14, bev=0.003)
+    cyl((xx, 1.923, z), (xx, 1.928, z), 0.011, "lens", "head", 14)
 
 # ── arms ──
 for bone, s, A, Hd in (("armR", 1, SH_R, HAND_R), ("armL", -1, SH_L, HAND_L)):
