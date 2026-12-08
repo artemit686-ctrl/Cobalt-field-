@@ -416,7 +416,7 @@ function honorView(s, mr) {
     <div style="display:flex;align-items:center;gap:10px;margin-bottom:min(8px,1.4vh)">
       <div style="flex:1;min-width:0"><div style="font-size:min(28px,5vh);font-weight:900;letter-spacing:3px;color:#ffd0a0;text-shadow:0 2px 0 #000,0 0 18px #c9302c88">${HN.title ?? "НАГРАДЫ ЗА ЧЕСТЬ"}</div>
         <div style="font-size:min(11px,2vh);color:#c8b8a8;letter-spacing:1px">СЕЗОН ${v.S.n} · конец через ${left_(v.S.end - t)} · задания обновятся через ${left_(v.W.end - t)}</div></div>
-      <div style="display:flex;gap:6px;font-size:min(11px,2vh);font-weight:900">${[["КУПОНЫ", mr.cpn ?? 0, "#8fe08a"], ["ПРЕМИУМ", mr.cpnP ?? 0, "#d6a0ff"], ["UC", mr.uc ?? 0, "#ffd77a"]].map(([a, n, c]) => `<div style="${plate};padding:3px 9px;color:${c}">${a} ${n}</div>`).join("")}</div>
+      <div style="display:flex;gap:6px;font-size:min(11px,2vh);font-weight:900">${[["UC", mr.uc ?? 0, "#ffd77a"]].map(([a, n, c]) => `<div style="${plate};padding:3px 9px;color:${c}">${a} ${n}</div>`).join("")}</div>
       ${btn(act({ op: "honor", open: false }), "✕", "", `background:transparent;border:none;color:${INK};font-size:min(28px,5vh);padding:0 6px`)}</div>
     <div style="flex:1;min-height:0;display:flex;gap:min(14px,1.6vw)">`;
   // LEFT: the rank, its bar, the ladder of rewards
