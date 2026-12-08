@@ -42,6 +42,6 @@ function spawnJugg(ctx) {
     primitive: { kind: "scripted", script: "scripts/gen/nusa-juggernaut.js" }, material: { pbr: true }, physics: "kinematic", castShadow: true,
     behavior: "scripts/nusa/juggernaut.js", state: { hp: J.hp, max: J.hp, home: h, name: J.name } });
   ctx.spawn("bar", { parent: id, feetPosition: { x: 0, y: 8.2, z: 0 }, vector: BAR, state: { pct: 100 } });
-  ctx.spawn("glow", { parent: id, feetPosition: { x: 0, y: 6.3, z: -2.0 }, light: { kind: "point", color: "#ffd84a", intensity: 10, distance: 16 } }); // the slit's own light falls on its plates
-  ctx.spawn("muzzle", { parent: id, feetPosition: { x: 1.55, y: 2.95, z: -5.75 } });
+  ctx.spawn("glow", { parent: id, feetPosition: { x: 0, y: 6.4, z: -1.6 }, light: { kind: "point", color: "#ffe2b8", intensity: 6, distance: 14 } }); // a warm fill so his goggles and pouches read in the cavern
+  ctx.spawn("muzzle", { parent: id, feetPosition: { x: 0.76, y: 3.6, z: -4.1 } });
 }

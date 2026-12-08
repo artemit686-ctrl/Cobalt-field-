@@ -63,7 +63,6 @@ export function geometry(ctx) {
   // ── legs: black boots, baggy grey trousers, tan knee pads on black straps, a black thigh plate ──
   for (const [bone, s] of [["legL", -1], ["legR", 1]]) { ctx.bone(bone); const x = s * 0.13;
     cloth(ctx, PANTS); R(ctx, [x, 0.72, 0.0], [0.1, 0.21, 0.105], 0.75); R(ctx, [x, 0.34, 0.005], [0.083, 0.2, 0.088], 0.75); // thigh, shin
-    if (mid) for (const y of [0.62, 0.42]) R(ctx, [x + s * 0.004, y, 0.0], [0.092, 0.018, 0.095], 0.8); // folds
     cloth(ctx, BLACK, RUB); R(ctx, [x, 0.16, -0.005], [0.074, 0.075, 0.08], 0.6); R(ctx, [x, 0.07, -0.04], [0.074, 0.06, 0.145], 0.5); // boot shaft, foot
     hard(ctx, "oklch(0.16 0.004 250)", 0, 0.9); R(ctx, [x, 0.018, -0.04], [0.08, 0.02, 0.153], 0.35); // sole
     if (mid) { hard(ctx, "oklch(0.3 0.005 250)", 0, 0.8); for (let i = 0; i < 3; i++) R(ctx, [x, 0.12 + i * 0.035, -0.078], [0.035, 0.006, 0.006], 0.6); } // laces
@@ -100,7 +99,7 @@ export function geometry(ctx) {
 
   // the pack: a giant black hard case on a grey-green frame, tan straps wrapped round
   hard(ctx, FRAME, 0.5, 0.5);
-  for (const s of [-1, 1]) { seg(ctx, [s * 0.18, 0.96, 0.2], [s * 0.18, 1.98, 0.2], 0, 1, 0.014, 0.014, 0.6); seg(ctx, [s * 0.18, 1.5, 0.19], [s * 0.15, 1.46, 0.12], 0, 1, 0.014, 0.014, 0.6); }
+  for (const s of [-1, 1]) { seg(ctx, [s * 0.18, 0.96, 0.2], [s * 0.18, 1.9, 0.2], 0, 1, 0.014, 0.014, 0.35); seg(ctx, [s * 0.18, 1.5, 0.19], [s * 0.15, 1.46, 0.12], 0, 1, 0.014, 0.014, 0.6); }
   R(ctx, [0, 0.975, 0.33], [0.2, 0.012, 0.135], 0.35); R(ctx, [0, 1.06, 0.2], [0.19, 0.012, 0.015], 0.5); // bottom shelf, cross bar
   for (const s of [-1, 1]) seg(ctx, [s * 0.18, 0.98, 0.46], [s * 0.18, 1.12, 0.2], 0, 1, 0.012, 0.012, 0.6); // shelf braces
   hard(ctx, "oklch(0.2 0.004 250)", 0.05, 0.62); R(ctx, [0, 1.48, 0.33], [0.175, 0.47, 0.12], 0.22); // the case
@@ -118,8 +117,8 @@ export function geometry(ctx) {
   ctx.bone("head"); cloth(ctx, MASK); R(ctx, [0, 1.68, -0.012], [0.085, 0.1, 0.095], 0.82);
   hard(ctx, BLACK, 0.1, 0.5); R(ctx, [0, 1.718, -0.008], [0.093, 0.024, 0.1], 0.7); // goggle band
   hard(ctx, "oklch(0.12 0.01 250)", 0.6, 0.12); for (const s of [-1, 1]) R(ctx, [s * 0.038, 1.716, -0.097], [0.034, 0.026, 0.016], 0.6); // lenses
-  hard(ctx, HELM, 0.15, 0.6); R(ctx, [0, 1.79, 0.0], [0.112, 0.08, 0.122], 0.66); R(ctx, [0, 1.765, 0.005], [0.116, 0.02, 0.126], 0.7); // shell, rim
-  for (const s of [-1, 1]) { hard(ctx, BLACK, 0.3, 0.5); R(ctx, [s * 0.113, 1.775, 0.0], [0.012, 0.022, 0.07], 0.4); } // rails
+  hard(ctx, HELM, 0.15, 0.6); R(ctx, [0, 1.785, 0.0], [0.122, 0.09, 0.13], 0.72); R(ctx, [0, 1.755, 0.005], [0.126, 0.022, 0.134], 0.6); // shell, rim
+  for (const s of [-1, 1]) { hard(ctx, BLACK, 0.3, 0.5); R(ctx, [s * 0.123, 1.77, 0.0], [0.012, 0.022, 0.07], 0.4); } // rails
   if (mid) { hard(ctx, "oklch(0.32 0.005 250)", 0.2, 0.5); R(ctx, [0, 1.835, 0.1], [0.04, 0.025, 0.02], 0.4); } // counterweight
   hard(ctx, BLACK, 0.4, 0.45); R(ctx, [0, 1.83, -0.11], [0.028, 0.026, 0.016], 0.4); seg(ctx, [0, 1.83, -0.11], [0, 1.88, -0.085], 0, 1, 0.012, 0.01, 0.5); // mount, arm
   R(ctx, [0, 1.895, -0.08], [0.06, 0.018, 0.022], 0.45); // NVG bridge
@@ -149,7 +148,7 @@ export function geometry(ctx) {
   ctx.bone("gun"); hard(ctx, GUNM, 0.85, 0.32);
   for (let i = 0; i < 6; i++) { const a = i / 6 * 6.283; cylZ(ctx, GXh + Math.cos(a) * 0.036, GYh + Math.sin(a) * 0.036, -1.12, -0.28, 0.0125, mid ? 8 : 5); }
   cylZ(ctx, GXh, GYh, -1.0, -0.3, 0.012, 6); // spindle
-  hard(ctx, SILV, 0.9, 0.25); cylZ(ctx, GXh, GYh, -0.78, -0.74, 0.058, N); cylZ(ctx, GXh, GYh, -1.12, -1.06, 0.056, N); // clamps
+  hard(ctx, SILV, 0.9, 0.25); cylZ(ctx, GXh, GYh, -0.95, -0.9, 0.056, N); hard(ctx, GUNM, 0.85, 0.32); cylZ(ctx, GXh, GYh, -0.74, -0.7, 0.054, N); cylZ(ctx, GXh, GYh, -1.1, -1.075, 0.052, N); // silver band, black clamps
 }
 export function collider() {
   return [{ kind: "box", width: 2.8, height: 7.0, depth: 2.6, center: [0, 3.5, 0.45] }];
