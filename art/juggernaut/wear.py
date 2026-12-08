@@ -50,7 +50,13 @@ for o in (suit, helm):
         bm = bmesh.new(); bm.from_mesh(o.data); kill = [f for f in bm.faces if f.material_index in ai]
         bmesh.ops.delete(bm, geom=kill, context="FACES"); bm.to_mesh(o.data); bm.free(); print("ALPHA cut", o.name, len(kill))
 bm = bmesh.new(); bm.from_mesh(suit.data); bm.normal_update()
-for v in bm.verts: v.co += v.normal * 0.025
+grp = {}  # the mesh is split at every UV seam: verts at one spot move together along their shared normal, or the plates tear apart
+for v in bm.verts: grp.setdefault(tuple(round(c, 4) for c in v.co), []).append(v)
+for vs in grp.values():
+    n = sum((v.normal for v in vs), Vector());
+    if n.length > 1e-6: n.normalize(); d = n * 0.018
+    else: d = Vector()
+    for v in vs: v.co += d
 bm.to_mesh(suit.data); bm.free()
 # suit weights from his body
 bpy.ops.object.select_all(action="DESELECT"); src = []
