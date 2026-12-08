@@ -33,7 +33,7 @@ def scratches(img, n, N, lo, hi, seed):
 def save(name, rgb):
     Image.fromarray((np.clip(rgb, 0, 1) * 255).astype(np.uint8)).convert("RGB").save(f"{TEX}/{name}.jpg", quality=88); return f"{TEX}/{name}.jpg"
 N = 1024
-if not os.path.exists(f"{TEX}/steel.jpg") or True:
+if not os.path.exists(f"{TEX}/steel.jpg"):
     y, x = np.mgrid[0:512, 0:512].astype(np.float32); H = np.zeros((512, 512), np.float32)
     for _ in range(420):   # hammer blows: hand-forged
         cx, cy, r = rng.uniform(0, 512), rng.uniform(0, 512), rng.uniform(7, 24)
@@ -44,9 +44,9 @@ if not os.path.exists(f"{TEX}/steel.jpg") or True:
     base = .62 + .3 * H - scale * .5 - np.clip(gr - .55, 0, 1) * .6
     im = scratches(Image.fromarray((np.clip(base, 0, 1) * 255).astype(np.uint8)), 380, N, 215, 255, 1)
     im = scratches(im, 60, N, 30, 70, 2); g = np.asarray(im, np.float32) / 255
-    rust = np.clip(fbm(N, 9) - .70, 0, 1) * 1.6   # forge scale / rust bloom in the worst spots
+    rust = np.clip(fbm(N, 9) - .62, 0, 1) * 2.2   # forge scale / rust bloom in the worst spots
     def tint(c, k=1.0): return g[..., None] * np.array(c) * k * (1 - rust[..., None] * .5) + rust[..., None] * np.array((.30, .17, .08)) * .5
-    save("steel", tint((.33, .35, .38))); save("steeld", tint((.17, .18, .20))); save("exo", tint((.13, .135, .145)))
+    save("steel", tint((.36, .37, .35))); save("steeld", tint((.25, .26, .25))); save("exo", tint((.20, .205, .215)))
     gx = np.roll(H, -1, 1) - np.roll(H, 1, 1); gy = np.roll(H, -1, 0) - np.roll(H, 1, 0); k = 6.0
     nrm = np.dstack((-gx * k, -gy * k, np.ones_like(H))); nrm /= np.linalg.norm(nrm, axis=2, keepdims=True); save("steel_n", nrm * .5 + .5)
     chip = (fbm(N, 21, (8, 16, 32, 64, 128)) > .60).astype(np.float32); edge = ((fbm(N, 21, (8, 16, 32, 64, 128)) > .57) & (chip < .5)).astype(np.float32)
@@ -108,7 +108,7 @@ def mat(name, tex, rough, metal, nrm=False, emit=None):
     if emit:
         b.inputs["Base Color"].default_value = (.01, .02, .03, 1); b.inputs["Emission Color"].default_value = (*emit, 1); b.inputs["Emission Strength"].default_value = 4.0
     MATS[name] = m; return m
-mat("steel", "steel", .36, .85, True); mat("steeld", "steeld", .45, .8, True); mat("exo", "exo", .5, .6, True); mat("yellow", "yellow", .55, .2)
+mat("steel", "steel", .48, .7, True); mat("steeld", "steeld", .55, .65, True); mat("exo", "exo", .5, .6, True); mat("yellow", "yellow", .55, .2)
 mat("ceramic", "ceramic", .75, 0); mat("canvas", "canvas", .9, 0); mat("canvasd", "canvasd", .9, 0); mat("roll", "roll", .92, 0)
 mat("under", "under", .85, 0); mat("webbing", "webbing", .8, 0); mat("rubber", "rubber", .7, 0); mat("glow", None, .2, 0, emit=(.25, .75, 1.0))
 PIECE = {"a7h": [], "a7v": [], "a7b": []}; CUR = ["a7v"]
@@ -226,9 +226,6 @@ for r, (z0, z1) in enumerate(((1.375, 1.47), (1.275, 1.365), (1.18, 1.265))):
         nm = f"cer{r}{c}"; plate(nm, TOR, tu(z0), tu(z1), v0, v1, 5, 6, TB, .45, .042, .018, "ceramic", "Spine2", roll=.6)
         for vv in (v0 + 5, v1 - 5): p, n = at(nm, tu(z1) - .01, vv); bolt(p, n, "Spine2", .006)
 plate("stern", TOR, tu(1.17), tu(1.49), -4, 4, 8, 3, TB, .45, .042, .022, "steel", "Spine2", roll=.2)
-p, n = at("stern", tu(1.42), 0, .012); disc("reactor", p, n, .048, .03, "yellow", "Spine2"); disc("reactorc", p + n * .018, n, .028, .016, "glow", "Spine2", 14)
-for k in range(6):
-    a = k * math.pi / 3; bolt(p + n * .016 + (Vector((1, 0, 0)) * math.cos(a) + n.cross(Vector((1, 0, 0))).normalized() * math.sin(a)) * .04, n, "Spine2", .005)
 # abdomen: three overlapping lames, lower first; back plate, kidney plate, side plates
 for i, (z0, z1, mg, bn) in enumerate(((.99, 1.08, .030, "Spine"), (1.06, 1.15, .038, "Spine1"), (1.13, 1.21, .046, "Spine1"))):
     plate(f"lame{i}", TOR, tu(z0), tu(z1), -60, 60, 4, 13, TB, .45, mg, .012, "steel" if i % 2 == 0 else "steeld", bn, roll=.3)
@@ -290,8 +287,7 @@ for S, sg in (("Left", 1), ("Right", -1)):
     UA = cylframe(head(S + "Arm") - (tail(S + "Arm") - head(S + "Arm")) * .0, tail(S + "Arm")); FA = cylframe(head(S + "ForeArm"), tail(S + "ForeArm"), Vector((0, 0, 1)))
     HA = cylframe(head(S + "Hand"), head(S + "Hand") + (tail(S + "Hand") - head(S + "Hand")).normalized() * .1, Vector((0, 0, 1)))
     o = -90 * sg; v0, v1 = sorted((o - 100, o + 100))
-    plate(S + "pauldron", UA, -.42, .30, v0, v1, 9, 13, AB, .3, .068, .018, "steel", S + "Arm", rmin=.09)
-    plate(S + "pstripe", UA, -.06, .04, v0 + 12, v1 - 12, 2, 12, AB, .3, .088, .004, "yellow", S + "Arm", rmin=.1, roll=0)
+    plate(S + "pauldron", UA, -.38, .30, v0, v1, 9, 13, AB, .3, .05, .016, "steel", S + "Arm", rmin=.075)
     plate(S + "prim", UA, .22, .30, v0, v1, 2, 13, AB, .3, .07, .006, "steeld", S + "Arm", rmin=.09, roll=0)
     for i in range(2): plate(S + f"plame{i}", UA, .28 + i * .1, .40 + i * .1, v0 + 15, v1 - 15, 3, 10, AB, .3, .05 - i * .008, .012, "steeld" if i == 0 else "steel", S + "Arm", rmin=.06)
     av0, av1 = sorted((o - 40 * sg, 55 * sg)); plate(S + "rere", UA, .50, .90, av0, av1, 6, 10, AB, .3, .022, .010, "steeld", S + "Arm")
@@ -331,16 +327,16 @@ SPH = (lambda u: HC, lambda u, v: (F * math.cos(rad(v)) + L * math.sin(rad(v))) 
 MER = (lambda u: HC, lambda u, v: (F * math.cos(rad(v)) + U * math.sin(rad(v))) * math.cos(rad(u)) + L * math.sin(rad(u)))
 plate("dome", SPH, -58, 87, 0, 360, 13, 26, HBV, .3, .026, .014, "steel", "Head", wrap=True, rmin=.095)
 plate("face", SPH, -52, 9, -52, 52, 7, 11, HBV, .3, .047, .014, "steel", "Head", rmin=.11)
-plate("slit", SPH, 11, 17, -46, 46, 2, 11, HBV, .3, .036, .006, "glow", "Head", rmin=.1, roll=0, bev=0)
+plate("slit", SPH, 11, 18, -40, 40, 2, 9, HBV, .3, .036, .006, "glow", "Head", rmin=.1, roll=0, bev=0)
 plate("brow", SPH, 19, 31, -75, 75, 3, 14, HBV, .3, .044, .012, "steeld", "Head", rmin=.11)
 for sg in (1, -1):
     v0, v1 = sorted((sg * 58, sg * 112)); plate("cheek", SPH, -50, 6, v0, v1, 6, 5, HBV, .3, .05, .014, "steeld", "Head", rmin=.11)
     for vv in (sg * 66, sg * 104): p, n = at("cheek", 0, vv); bolt(p, n, "Head", .008)
-plate("crest1", MER, -4, 4, 35, 200, 2, 14, HBV, .3, .038, .02, "steeld", "Head", rmin=.11, roll=.3)
-plate("slitv", SPH, -22, 12, -3.5, 3.5, 5, 2, HBV, .3, .05, .006, "glow", "Head", rmin=.11, roll=0, bev=0)
+for i, uu in enumerate((-22, 0, 22)):
+    plate(f"crest{i}", MER, uu - 2.5, uu + 2.5, 28, 215, 2, 16, HBV, .3, .046 if i == 1 else .04, .022 if i == 1 else .016, "steeld", "Head", rmin=.11, roll=.15)
 plate("nape1", SPH, -52, -32, 125, 235, 3, 9, HBV, .3, .05, .012, "steel", "Head", rmin=.1)
 plate("nape2", SPH, -66, -48, 130, 230, 3, 9, HBV, .3, .066, .012, "steeld", "Head", rmin=.1)
-p0, n0 = at("face", -12, 0, .004); bar("ridge", at("face", -48, 0, .002)[0], at("face", -25, 0, .002)[0], .028, .014, "steeld", "Head", up=n0)
+p0, n0 = at("face", -12, 0, .004); bar("ridge", at("face", -48, 0, .002)[0], at("face", 6, 0, .002)[0], .028, .014, "steeld", "Head", up=n0)
 for sg in (1, -1):
     for k in range(3):
         p, n = at("face", -40 + k * 8, sg * 24); box("vent", p, (.004, .05, .012), "rubber", "Head", z=n, y=Vector((0, 0, 1)), bev=0)
