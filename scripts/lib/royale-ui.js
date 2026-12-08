@@ -129,7 +129,7 @@ function market(s, mr) {
   for (const r of rows) {
     const poor = mr.cash < r.price, have = cat === "sup" ? mr.sup?.[r.v] ?? 0 : (mr.inv?.[`${cat}:${r.v}`] ?? 0) + (mr.kit?.[cat] === r.v ? 1 : 0);
     const stat = cat === "sup" ? r.row.note : cat === "armor" || cat === "helmet" ? `−${Math.round(r.row.soak * 100)}% урона, прочн. ${r.row.dur}` : cat === "bag" ? `вместимость ${r.row.cap}` : `${WNAME[r.v] ? "" : ""}с патронами`;
-    const on = s.mrSel?.g === cat && s.mrSel?.v === r.v;
+    const on = s.mrSel?.g === cat && (cat === "gun" ? qSplit(s.mrSel?.v)[0] === r.v : s.mrSel?.v === r.v);
     h += `<div ${act({ op: "sel", g: cat, v: r.v })} style="cursor:pointer;background:${PANEL};border:${on ? 2 : 1}px solid ${on ? ACC : LINE};border-top:3px solid ${tierCol(r.lvl)};border-radius:3px;padding:7px;display:flex;flex-direction:column;align-items:center;gap:3px">
       ${cat === "sup" ? supPic(r.v, 58) : gearPic(cat, 58, r.v)}<div style="font-size:13px;font-weight:900;text-align:center">${label(cat, r.v)}</div>
       <div style="font-size:10px;color:${DIM};text-align:center;min-height:13px">${stat}${have ? `, есть ${have}` : ""}</div>
@@ -546,15 +546,17 @@ function got(L) { // after an exit: what you carried out, tap to go on (PUBG's �
 
 // the picked item's card (PUBG's black market card on the left, our own): picture, tier, what it does, the price and КУПИТЬ
 function card(sel, mr) {
-  const { g, v } = sel, row = g === "sup" ? R.supplies?.[v] : (g === "gun" || g === "gun2") ? R.guns[v] : R[g]?.[v]; if (!row) return "";
-  const lvl = g === "sup" ? 2 : (g === "gun" || g === "gun2") ? (row.price > 40000 ? 6 : row.price > 20000 ? 5 : row.price > 9000 ? 4 : row.price > 3000 ? 3 : 2) : +v, col = tierCol(lvl), poor = mr.cash < row.price;
+  const { g, v } = sel, isG = g === "gun" || g === "gun2", [w, q] = isG ? qSplit(v) : [v, 3], row0 = g === "sup" ? R.supplies?.[v] : isG ? R.guns[w] : R[g]?.[v]; if (!row0) return "";
+  const row = isG ? { ...row0, price: gPrice("gun", v) } : row0; // КАЧЕСТВО: цена выбранного
+  const lvl = g === "sup" ? 2 : isG ? q : +v, col = tierCol(lvl), poor = mr.cash < row.price;
+  const qPick = isG ? `<div style="display:grid;grid-template-columns:repeat(5,1fr);gap:3px">${[1, 2, 3, 4, 5].map((k) => btn(act({ op: "sel", g, v: qKey(w, k) }), R.gunQ?.[k]?.name ?? k, "", `background:${k === q ? tierCol(k) + "44" : "transparent"};border:${k === q ? 2 : 1}px solid ${tierCol(k)};color:${tierCol(k)};padding:5px 1px;font-size:8px;line-height:1.1;border-radius:3px;white-space:normal;min-height:34px`)).join("")}</div><div style="font-size:10px;color:${DIM}">урон ×${R.gunQ?.[q]?.dmg ?? 1}</div>` : "";
   const have = g === "sup" ? mr.sup?.[v] ?? 0 : (mr.inv?.[`${g}:${v}`] ?? 0) + (mr.kit?.[g] === v ? 1 : 0);
   const bar = (t, x) => `<div style="display:flex;align-items:center;gap:6px;font-size:10px;color:${DIM}"><div style="width:70px">${t}</div><div style="flex:1;height:5px;background:#2a261e"><div style="width:${Math.round(Math.min(1, x) * 100)}%;height:100%;background:${col}"></div></div></div>`;
   const stats = g === "sup" ? `<div style="font-size:11px;color:${DIM}">${row.note}</div>` : g === "armor" || g === "helmet" ? bar("защита", row.soak / 0.7) + bar("прочность", row.dur / 350) : g === "bag" ? bar("вместимость", row.cap / 20) : bar("цена", row.price / 60000);
   return `<div style="background:#0d0c0ae8;border:1px solid ${col};border-top:4px solid ${col};border-radius:3px;padding:8px;display:flex;flex-direction:column;gap:5px">
     <div style="font-size:10px;letter-spacing:3px;color:${col}">${g === "sup" ? "РАСХОДНИК" : (g === "gun" || g === "gun2") ? "ОРУЖИЕ" : "УРОВЕНЬ " + lvl}</div>
     <div style="display:flex;justify-content:center;background:radial-gradient(${col}33,transparent 70%)">${g === "sup" ? supPic(v, 84) : gearPic(g, 84, v)}</div>
-    <div style="font-size:15px;font-weight:900">${label(g, v)}</div>${stats}
+    <div style="font-size:15px;font-weight:900">${label(g, v)}</div>${qPick}${stats}
     ${have ? `<div style="font-size:10px;color:${CASH}">у тебя: ${have}</div>` : ""}
     ${btn(act({ op: "buy", g, v }), `КУПИТЬ ЗА ${MC}${money(row.price)}`, poor ? "disabled" : "", `background:${poor ? "#221d16" : ACC};color:${poor ? "#7a5a4a" : "#14110b"};border:none;padding:8px;font-size:14px;font-weight:900;border-radius:3px;text-shadow:none`)}</div>`;
 }

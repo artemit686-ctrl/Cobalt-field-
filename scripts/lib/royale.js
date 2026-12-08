@@ -103,11 +103,12 @@ export function mrInput(ctx, d, h) {
       if (!pr || !R.supplies?.[v]) return; if (mr.cash < pr) { me(ctx, SND.deny, 0.6); return; }
       mr.cash -= pr; mr.sup = { ...(mr.sup ?? {}), [v]: (mr.sup?.[v] ?? 0) + 1 }; s.mr = mr; me(ctx, SND.buy, 0.6); return;
     }
-    if (!pr || !(g === "gun" ? R.guns[v] : R[g]?.[v])) return;
+    const [w0, q0] = g === "gun" ? qSplit(v) : [v, 3]; // РЫНОК: любое из пяти качеств (creator 2026-12-08), цена по качеству
+    if (!pr || !(g === "gun" ? R.guns[w0] : R[g]?.[v])) return;
     if (mr.cash < pr) { me(ctx, SND.deny, 0.6); return; }
     mr.cash -= pr; put(mr.inv, key(g, v));
-    if (g === "gun" && mr.kit.gun && !mr.kit.gun2) { mr.kit.gun2 = v; setQ(mr.kit, "gun2", 3); put(mr.inv, key(g, v), -1); } // the second gun slot
-    else if (!mr.kit[g]) { mr.kit[g] = v; if (g === "gun") setQ(mr.kit, "gun", 3); put(mr.inv, key(g, v), -1); } // an empty slot takes it on at once
+    if (g === "gun" && mr.kit.gun && !mr.kit.gun2) { mr.kit.gun2 = w0; setQ(mr.kit, "gun2", q0); put(mr.inv, key(g, v), -1); } // the second gun slot
+    else if (!mr.kit[g]) { mr.kit[g] = w0; if (g === "gun") setQ(mr.kit, "gun", q0); put(mr.inv, key(g, v), -1); } // an empty slot takes it on at once
     s.mr = mr; me(ctx, SND.buy, 0.8); return;
   }
   if (op === "full") { // БЫСТРЫЙ НАБОР (creator 2026-12-07): фул N = броня + шлем + рюкзак уровня N одним тапом; уже надетое того же уровня не покупается, старое уходит на склад
