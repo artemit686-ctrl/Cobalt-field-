@@ -408,10 +408,10 @@ function goldView(s, mr) {
 const left_ = (ms) => { const m = Math.max(0, Math.floor(ms / 60000)), d = Math.floor(m / 1440), hh = Math.floor(m / 60) % 24, mm = m % 60; return d ? `${d}д ${hh}ч` : hh ? `${hh}ч ${mm}м` : `${mm}м`; };
 function honorView(s, mr) {
   const t = Date.now(), v = honView(mr, t), rk = rankOf(v.pts), W = s.mrHonWon && _now - s.mrHonWon.at < 2500 ? s.mrHonWon.id : null;
-  const plate = `background:linear-gradient(#1b1714a8,#0e0c0bb4);border:1px solid #4a3a30;border-radius:3px;box-shadow:inset 0 0 0 1px #00000088,0 4px 14px #000a`;
+  const plate = `background:linear-gradient(#1b171466,#0e0c0b73);border:1px solid #4a3a30;border-radius:3px;box-shadow:inset 0 0 0 1px #00000088,0 4px 14px #000a`;
   const claim = (on, done, got, id) => got ? `<div style="font-size:11px;font-weight:900;color:${DIM};letter-spacing:1px">ПОЛУЧЕНО</div>` : btn(act({ op: on, id }), "ЗАБРАТЬ", done ? "" : "disabled", `background:${done ? "linear-gradient(#ffcf6a,#d8902a)" : "#2a241e"};color:${done ? "#2a1605" : "#6a5e50"};border:${done ? "1px solid #ffe6a8" : `1px solid ${LINE}`};padding:min(7px,1.3vh) 12px;font-size:12px;font-weight:900;border-radius:3px;text-shadow:none;${done ? "box-shadow:0 0 12px #ffb04a88" : ""}`);
   let h = `<div data-interactive style="pointer-events:auto;position:fixed;inset:0;z-index:27;background:#000 url(${HN.bg}) center/cover;font-family:inherit;color:${INK};overflow:hidden">
-    <div style="position:absolute;inset:0;background:linear-gradient(90deg,#0009 0%,#0004 45%,#0002 70%,#0008 100%)"></div>
+    <div style="position:absolute;inset:0;background:linear-gradient(90deg,#0006 0%,#0002 45%,#0000 70%,#0005 100%);text-shadow:0 1px 2px #000"></div>
     <div style="position:relative;height:100%;display:flex;flex-direction:column;padding:min(12px,2vh) min(16px,2vw) min(10px,2vh);box-sizing:border-box;max-width:1240px;margin:0 auto">
     <div style="display:flex;align-items:center;gap:10px;margin-bottom:min(8px,1.4vh)">
       <div style="flex:1;min-width:0"><div style="font-size:min(28px,5vh);font-weight:900;letter-spacing:3px;color:#ffd0a0;text-shadow:0 2px 0 #000,0 0 18px #c9302c88">${HN.title ?? "НАГРАДЫ ЗА ЧЕСТЬ"}</div>
