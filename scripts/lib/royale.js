@@ -157,8 +157,9 @@ export function mrInput(ctx, d, h) {
     s.mr = mr; s.mrMegaWon = { w, v, at: ctx.now() }; me(ctx, SND.trophy ?? SND.buy, 0.9); return; }
   if (op === "claim") { const C = ctrOf(ctx, mr), c = contractsFor(C.day).find((x) => x.id === d.id); if (!c || C.got?.[c.id] || (C.p[c.id] ?? 0) < c.n) { me(ctx, SND.deny, 0.6); return; } C.got = { ...(C.got ?? {}), [c.id]: true }; mr.cash += c.pay; s.mr = mr; me(ctx, SND.sell, 1); return; } // КОНТРАКТЫ: забрать награду
   if (op === "honor") { s.mrHonor = d.open === true ? true : d.open !== false && !s.mrHonor; if (s.mrHonor) s.mrMenu = "play"; return; } // НАГРАДЫ ЗА ЧЕСТЬ: the event on the whole screen
+  if (op === "honBoard") { if (d.open === false) { delete s.mrHonBoard; return; } honSync(ctx, { hon: honOf({ ...mrState(s) }) }); return honBoard(ctx, s, d.span === "all" ? "all" : "season"); } // ЛИДЕРЫ ЧЕСТИ
   if (op === "honorRank") { const RW = (HONOR.rankRewards ?? []).find((x) => x.id === d.id), h = honOf(mr); if (!RW || h.got[RW.id] || rankOf(h.pts).i < RW.at) { me(ctx, SND.deny, 0.6); return; } h.got[RW.id] = true; grant(mr, RW.give, h.s); s.mr = mr; s.mrHonWon = { id: RW.id, at: ctx.now() }; me(ctx, SND.trophy ?? SND.sell, 1); return; }
-  if (op === "honorMis") { const M = (HONOR.missions ?? []).find((x) => x.id === d.id), h = honOf(mr); if (!M || h.mg[M.id] || mProgress(honView(mr), M) < M.n) { me(ctx, SND.deny, 0.6); return; } h.mg[M.id] = true; grant(mr, M.give, h.s); s.mr = mr; s.mrHonWon = { id: M.id, at: ctx.now() }; me(ctx, SND.trophy ?? SND.sell, 1); return; }
+  if (op === "honorMis") { const M = (HONOR.missions ?? []).find((x) => x.id === d.id), h = honOf(mr); if (!M || h.mg[M.id] || mProgress(honView(mr), M) < M.n) { me(ctx, SND.deny, 0.6); return; } h.mg[M.id] = true; grant(mr, M.give, h.s); s.mr = mr; if (M.give?.pts) honSync(ctx, mr); s.mrHonWon = { id: M.id, at: ctx.now() }; me(ctx, SND.trophy ?? SND.sell, 1); return; }
   if (op === "gold") { s.mrGold = d.open === true ? true : d.open !== false && !s.mrGold; if (s.mrGold) s.mrMenu = "play"; return; } // ЗОЛОТОЕ ВООРУЖЕНИЕ: the event on the whole screen
   if (op === "goldSpin") { // СЛУЧАЙНАЯ КОВКА: one golden ticket, one of three blades; one you own already pays its dupCash
     const G = R.goldEvent ?? {}, cost = G.cost ?? 1, ks = Object.keys(R.blades ?? {}); if (!ks.length || (mr.gold ?? 0) < cost || (s.mrGoldWon && ctx.now() - s.mrGoldWon.at < 4200)) { me(ctx, SND.deny, 0.6); return; }
@@ -302,7 +303,14 @@ function roll(ctx, kind, at) { // a container's contents, rolled once
 function honTokens(ctx, kind) { if (kind === "drill" || kind === "anomaly" || kind === "drop") return []; const out = [];
   for (const [k, T] of Object.entries(HONOR.tokens ?? {}).reverse()) if (ctx.random() < (T.chance ?? 0)) { out.push({ k }); break; } return out; }
 // ЧЕСТЬ ЗА ИГРОКА (creator 2026-12-08): убил настоящего игрока в рейде: сразу 100–300 очков
-export function honorKill(ctx) { const s = ctx.self.state; if (!isRaid(ctx)) return; const [a, b] = HONOR.kill ?? [100, 300], n = Math.round(a + ctx.random() * (b - a)); const mr = { ...mrState(s) }; honOf(mr).pts += n; s.mr = mr; s.honGain = { n, k: "kill", at: ctx.now() }; }
+export function honorKill(ctx) { const s = ctx.self.state; if (!isRaid(ctx)) return; const [a, b] = HONOR.kill ?? [100, 300], n = Math.round(a + ctx.random() * (b - a)); const mr = { ...mrState(s) }; honOf(mr).pts += n; s.mr = mr; s.honGain = { n, k: "kill", at: ctx.now() }; honSync(ctx, mr); }
+// ЛИДЕРЫ ЧЕСТИ (creator 2026-12-08 «даже после легенды честь может накапливаться хоть миллиардами»): the season's points go to hon_pts on every gain
+export function honSync(ctx, mr) { const h = mr?.hon; if (!h) return; const me_ = ctx.self;
+  ctx.sql`INSERT INTO hon_pts (user_id, season, name, pts, test) VALUES (@caller, ${h.s}, ${me_.displayName ?? "Боец"}, ${Math.round(h.pts)}, ${me_.isTestAccount ? 1 : 0}) ON CONFLICT (user_id, season) DO UPDATE SET pts = excluded.pts, name = excluded.name`.catch?.((e) => ctx.log("hon_pts", e?.detail ?? String(e))); }
+function honBoard(ctx, s, span) { const self = ctx.self, season = honView(s.mr).S.n, stamp = `${span}:${ctx.now()}`; s.mrHonBoard = { span, rows: null, at: stamp };
+  const q = span === "all" ? ctx.sql`SELECT name, SUM(pts) AS v, user_id = @caller AS me FROM hon_pts WHERE NOT test GROUP BY user_id ORDER BY v DESC LIMIT 50` : ctx.sql`SELECT name, pts AS v, user_id = @caller AS me FROM hon_pts WHERE NOT test AND season = ${season} ORDER BY v DESC LIMIT 50`;
+  q?.then?.((r) => { const st = self.state; if (st.mrHonBoard?.at === stamp) st.mrHonBoard = { span, at: stamp, rows: (r?.rows ?? []).map((x) => ({ n: String(x.name ?? "Боец").slice(0, 24), v: Math.round(x.v ?? 0), me: !!x.me })) }; },
+    (e) => { ctx.log("hon_board", e?.detail ?? String(e)); const st = self.state; if (st.mrHonBoard?.at === stamp) st.mrHonBoard = { span, at: stamp, rows: [] }; }); }
 const thingName = (t) => (t.k ? R.items[t.k]?.name : t.g === "gun" ? null : gearName(t.g, t.lvl));
 const valueOf = (t) => (t.k ? R.items[t.k]?.value ?? 0 : t.g === "gun" ? R.guns[t.w]?.price ?? 0 : priceOf(t.g, t.lvl));
 export const raidValue = (bag) => (bag ?? []).reduce((a, t) => a + valueOf(t), 0);
@@ -367,7 +375,7 @@ export function mrRaidInput(ctx, d, h) {
     const o = rd.open && ctx.getObject(rd.open); if (!o || !Array.isArray(o.state.items)) return;
     const items = [...o.state.items], t = items[d.i]; if (!t) return;
     if (t.k && HONOR.tokens?.[t.k]) { // МЕДАЛЬ ЧЕСТИ: места не занимает, очки сразу
-      items.splice(d.i, 1); o.state.items = items; const mr = { ...mrState(s) }, pts = HONOR.tokens[t.k].pts; honOf(mr).pts += pts; s.mr = mr; s.honGain = { n: pts, k: t.k, at: ctx.now() };
+      items.splice(d.i, 1); o.state.items = items; const mr = { ...mrState(s) }, pts = HONOR.tokens[t.k].pts; honOf(mr).pts += pts; s.mr = mr; s.honGain = { n: pts, k: t.k, at: ctx.now() }; honSync(ctx, mr);
       if (o.state.kind === "drop" && !items.length) { rd.open = null; ctx.destroy(o.id); } s.raid = rd; me(ctx, "cdn/moodboard-realistic-gritty/sfx-loot-box-rarity-reveal-shimmer.mp3", 0.5, t.k === "h_gold" ? 1.25 : t.k === "h_silver" ? 1.1 : 0.95); return; }
     if (op === "wear" && t.g && t.g !== "gun") { // НАДЕТЬ: the old one goes into the box
       const cur = rd.kit[t.g]; items.splice(d.i, 1); if (cur) items.push({ g: t.g, lvl: cur });

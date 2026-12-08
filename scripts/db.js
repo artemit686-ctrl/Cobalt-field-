@@ -19,5 +19,8 @@ export async function migrate(sql) {
   await sql`CREATE TABLE IF NOT EXISTS tbans (user_id TEXT PRIMARY KEY, name TEXT, until TEXT)`;
   // ЖУРНАЛ ЗАХОДОВ (creator 2026-12-03 «чтобы показывало устройство»): one row per visit, seen by the creator alone
   await sql`CREATE TABLE IF NOT EXISTS visits (id INTEGER PRIMARY KEY AUTOINCREMENT, at TEXT, user_id TEXT, name TEXT, device TEXT)`;
+  // ЛИДЕРЫ ЧЕСТИ (creator 2026-12-08): one row per player per season; очки без потолка, после Легенды тоже
+  await sql`CREATE TABLE IF NOT EXISTS hon_pts (user_id TEXT NOT NULL, season INTEGER NOT NULL, name TEXT, pts INTEGER NOT NULL DEFAULT 0, test INTEGER DEFAULT 0, PRIMARY KEY (user_id, season))`;
+  await sql`CREATE INDEX IF NOT EXISTS hon_pts_s ON hon_pts (season, pts)`;
   await sql`CREATE TABLE IF NOT EXISTS admin_notes (user_id TEXT PRIMARY KEY, text TEXT, by TEXT, at TEXT)`;
 }
