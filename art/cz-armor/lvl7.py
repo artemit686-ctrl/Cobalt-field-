@@ -33,7 +33,7 @@ def scratches(img, n, N, lo, hi, seed):
 def save(name, rgb):
     Image.fromarray((np.clip(rgb, 0, 1) * 255).astype(np.uint8)).convert("RGB").save(f"{TEX}/{name}.jpg", quality=88); return f"{TEX}/{name}.jpg"
 N = 1024
-if True:
+if not os.path.exists(f"{TEX}/steel.jpg"):
     y, x = np.mgrid[0:512, 0:512].astype(np.float32); H = np.zeros((512, 512), np.float32)
     for _ in range(420):   # hammer blows: hand-forged
         cx, cy, r = rng.uniform(0, 512), rng.uniform(0, 512), rng.uniform(7, 24)
@@ -424,6 +424,9 @@ for pid, obs in PIECE.items():
             c = lp.vert.co; uv = (c.y, c.z) if ax == 0 else (c.x, c.z) if ax == 1 else (c.x, c.y)
             lp[uvl].uv = (uv[0] / T, uv[1] / T)
     bm.to_mesh(o.data); bm.free()
+    nt = sum(len(p.vertices) - 2 for p in o.data.polygons)
+    if nt > 24000:   # tablet budget: collapse the flattest triangles first, weights and UVs ride along
+        d = o.modifiers.new("d", "DECIMATE"); d.ratio = 23500 / nt; apply_mods(o)
     for p in o.data.polygons: p.use_smooth = True
     try: bpy.ops.object.shade_smooth_by_angle(angle=math.radians(38))
     except Exception as e: print("smooth", e)
