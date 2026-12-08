@@ -4,7 +4,7 @@
 // Every plate is a rounded superellipsoid (no cube corners). Limbs stay straight blocks aimed from the shoulder (creator rule: no elbows/knees).
 // Forward is −Z. Bones: hips → torso → head, armL, armR → gun; legL, legR (scripts/nusa/juggernaut.js plays them).
 const PLATE = "cdn/texture-riveted-dark-steel-armor-plate.png", RUB = "cdn/texture-worn-black-rubber-tactical-fabric.png";
-const STEEL = "oklch(0.52 0.012 245)", DARK = "oklch(0.3 0.01 60)", HAZ = "oklch(0.82 0.16 92)", CLOTH = "oklch(0.3 0.025 100)", GUNM = "oklch(0.26 0.01 250)";
+const STEEL = "oklch(0.8 0.012 245)", DARK = "oklch(0.5 0.01 60)", HAZ = "oklch(0.82 0.16 92)", CLOTH = "oklch(0.3 0.025 100)", GUNM = "oklch(0.26 0.01 250)";
 export const H = { hip: 2.9, chest: 3.4, shoulder: 5.5, top: 6.8, gunX: 1.55, gunY: 2.95 };
 const GX = H.gunX, GY = H.gunY;
 const sp = (v, e) => Math.sign(v) * Math.pow(Math.abs(v), e);
@@ -52,9 +52,9 @@ export function geometry(ctx) {
   for (const [bone, s] of [["legL", -1], ["legR", 1]]) { ctx.bone(bone); const x = s * 1.15;
     ctx.albedo(RUB); ctx.color(DARK); ctx.metalness(0.1); ctx.roughness(0.9); rb(ctx, [x, 1.75, 0], [0.52, 1.15, 0.52], 0.6);
     ctx.albedo(PLATE); ctx.color(STEEL); ctx.metalness(0.65); ctx.roughness(0.55);
-    for (let i = 0; i < 3; i++) rb(ctx, [x + s * 0.03, 2.62 - i * 0.36, -0.05 - i * 0.03], [0.8 - i * 0.04, 0.22, 0.74 - i * 0.03], 0.45); // thigh lames
+    for (let i = 0; i < 3; i++) rb(ctx, [x + s * 0.03, 2.62 - i * 0.36, -0.05 - i * 0.03], [0.8 - i * 0.04, 0.22, 0.74 - i * 0.03], 0.7); // thigh lames
     rb(ctx, [x, 1.5, -0.6], [0.46, 0.34, 0.26], 0.55); // knee cop
-    rb(ctx, [x, 0.98, -0.12], [0.64, 0.5, 0.64], 0.45); // greave
+    rb(ctx, [x, 0.98, -0.12], [0.64, 0.5, 0.64], 0.65); // greave
     ctx.color(DARK); rb(ctx, [x, 0.3, -0.3], [0.8, 0.3, 1.02], 0.4); ctx.color(STEEL); rb(ctx, [x, 0.42, -1.02], [0.72, 0.24, 0.32], 0.5); // boot, toe cap
     if (mid) { ctx.albedo(null); ctx.color(HAZ); rb(ctx, [x + s * 0.8, 2.25, -0.05], [0.04, 0.12, 0.45], 0.4); } }
 
@@ -67,7 +67,7 @@ export function geometry(ctx) {
   // ── torso: undersuit, the boxed chest plate, belly lames, gorget ──
   ctx.bone("torso"); ctx.albedo(RUB); ctx.color(DARK); ctx.metalness(0.1); ctx.roughness(0.9); rb(ctx, [0, 4.4, 0.05], [1.5, 1.15, 1.0], 0.55);
   ctx.albedo(PLATE); ctx.color(STEEL); ctx.metalness(0.65); ctx.roughness(0.55);
-  rb(ctx, [0, 4.88, -0.35], [1.92, 0.8, 1.02], 0.3); // chest plate
+  rb(ctx, [0, 4.88, -0.35], [1.92, 0.8, 1.02], 0.5); // chest plate
   for (let i = 0; i < 3; i++) rb(ctx, [0, 3.88 - i * 0.26, -0.4 + i * 0.02], [1.62 - i * 0.08, 0.17, 0.95 - i * 0.04], 0.4); // belly lames
   rb(ctx, [-0.95, 5.05, -1.32], [0.75, 0.6, 0.12], 0.3); // the vent box on the left breast
   if (mid) { ctx.albedo(null); ctx.color(DARK); for (let i = 0; i < 4; i++) rb(ctx, [-0.95, 5.4 - i * 0.24, -1.45], [0.55, 0.05, 0.03], 0.3); } // its slats
@@ -85,7 +85,7 @@ export function geometry(ctx) {
   ctx.metalness(0.65); ctx.roughness(0.55);
 
   // ── head: a domed bucket helm, brow band, a burning yellow slit ──
-  ctx.bone("head"); ctx.albedo(PLATE); ctx.color(STEEL); rb(ctx, [0, 6.42, -0.15], [0.74, 0.62, 0.74], 0.5);
+  ctx.bone("head"); ctx.albedo(PLATE); ctx.color(STEEL); rb(ctx, [0, 6.42, -0.15], [0.74, 0.62, 0.74], 0.75);
   ctx.color(DARK); rb(ctx, [0, 6.3, -0.18], [0.79, 0.17, 0.79], 0.35); rb(ctx, [0, 6.0, -0.66], [0.52, 0.24, 0.16], 0.4); // brow band, jaw guard
   ctx.albedo(null); ctx.color(HAZ); ctx.emissive("oklch(0.85 0.17 95)"); rb(ctx, [0, 6.32, -0.97], [0.5, 0.05, 0.03], 0.3); ctx.emissive(null);
   if (mid) { ctx.color(DARK); for (const x of [-0.24, 0, 0.24]) rb(ctx, [x, 6.0, -0.83], [0.05, 0.14, 0.02], 0.3); } // breath vents
@@ -93,15 +93,15 @@ export function geometry(ctx) {
   // ── pauldrons: three rounded lames each, a square shield slab on top ──
   for (const [bone, s] of [["armL", -1], ["armR", 1]]) { ctx.bone(bone); const x = s * 2.4;
     ctx.albedo(PLATE); ctx.color(STEEL);
-    for (let i = 0; i < 3; i++) rb(ctx, [x + s * (0.05 + i * 0.1), 5.85 - i * 0.48, 0], [0.82 - i * 0.03, 0.4, 0.96 - i * 0.05], 0.5); // lames drooping over the arm
+    for (let i = 0; i < 3; i++) rb(ctx, [x + s * (0.05 + i * 0.1), 5.85 - i * 0.48, 0], [0.82 - i * 0.03, 0.4, 0.96 - i * 0.05], 0.78); // lames drooping over the arm
     rb(ctx, [x - s * 0.2, 6.28, -0.05], [0.6, 0.12, 0.8], 0.3);
-    ctx.albedo(null); ctx.color(HAZ); rb(ctx, [x + s * 0.1, 5.47, 0], [0.84, 0.07, 0.97], 0.5); }
+    ctx.albedo(null); ctx.color(HAZ); rb(ctx, [x + s * 0.1, 5.47, 0], [0.84, 0.07, 0.97], 0.78); }
 
   // ── arms: straight plated blocks from shoulder to hands on the gun ──
   for (const [bone, A, Hd] of [["armR", SH_R, HAND_R], ["armL", SH_L, HAND_L]]) { ctx.bone(bone);
     ctx.albedo(RUB); ctx.color(DARK); ctx.metalness(0.1); ctx.roughness(0.9); seg(ctx, A, Hd, 0.05, 0.9, 0.4, 0.4, 0.6);
     ctx.albedo(PLATE); ctx.color(STEEL); ctx.metalness(0.65); ctx.roughness(0.55);
-    seg(ctx, A, Hd, 0.25, 0.5, 0.56, 0.56, 0.45); seg(ctx, A, Hd, 0.52, 0.86, 0.6, 0.6, 0.4); // upper sleeve, gauntlet
+    seg(ctx, A, Hd, 0.25, 0.5, 0.56, 0.56, 0.7); seg(ctx, A, Hd, 0.52, 0.86, 0.6, 0.6, 0.6); // upper sleeve, gauntlet
     ctx.color(DARK); rb(ctx, Hd, [0.36, 0.34, 0.36], 0.5); } // fist
 
   // ── the gun: receiver, carry handle, shroud and the belt (on the right arm), barrels spin on bone "gun" ──
