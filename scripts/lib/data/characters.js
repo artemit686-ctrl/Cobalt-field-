@@ -1,19 +1,20 @@
 // ГАРДЕРОБ БОЙЦОВ (creator 2026-12-08 «добавь систему скинов ... на персонажей, много разных 3д моделей, выбираешь, и сохраняется везде»):
 // the fighter a player picks in МЕНЮ → БОЙЦЫ; kept in player.state.charSkin, worn in the metro, every match, the range, the bunker and the raid.
+// uc: its price in UC, bought once and kept for good in player.state.charOwned (creator 2026-12-08 «скины будут за донат валюту UC»; the numbers are Savi's pick); 0 = free
 // pic: a portrait for the card, filled in once the model is shot (null = the name card alone)
 export const CHARACTERS = [
-  { k: "cz", name: "БОЕЦ ЗОНЫ", sub: "балаклава, очки, куртка", model: { id: "/cdn/value.787bb2935cd82fddb237e0b5f2c59a8615e71b85ea6f3263b9dcf621e73053fc.glb", forward: "+z" }, tint: "#3a3a2a", pic: null },
-  { k: "spetsnaz", name: "СПЕЦНАЗ", sub: "противогаз, шлем, разгрузка", model: "cdn/model-humanoid-spetsnaz-soldier-gas-mask-helmet-tactical-vest.glb", tint: "#2a3326", pic: null },
-  { k: "stalker", name: "СТАЛКЕР", sub: "плащ с капюшоном, противогаз", model: "cdn/model-humanoid-stalker-soldier-hooded-camo-cloak-gas-mask-backpack.glb", tint: "#3a3220", pic: null },
-  { k: "vdv", name: "ДЕСАНТНИК", sub: "тельняшка, голубой берет", model: "cdn/model-humanoid-russian-paratrooper-soldier-striped-telnyashka-shirt-blue-beret-camo-pants.glb", tint: "#1e2e4a", pic: null },
-  { k: "ghillie", name: "СНАЙПЕР", sub: "маскхалат гилли", model: "cdn/model-humanoid-sniper-soldier-full-ghillie-suit-hood.glb", tint: "#26361c", pic: null },
-  { k: "merc", name: "НАЁМНИК", sub: "чёрная тактика, кепка, гарнитура", model: "cdn/model-humanoid-mercenary-operator-black-tactical-gear-plate-carrier-cap-headset-sunglasses.glb", tint: "#1a1a1e", pic: null },
-  { k: "omon", name: "ОМОН", sub: "шлем с забралом, бронежилет", model: "cdn/model-humanoid-riot-police-officer-black-uniform-helmet-visor-body-armor.glb", tint: "#1c2230", pic: null },
-  { k: "arctic", name: "АРКТИКА", sub: "белая парка, балаклава", model: "cdn/model-humanoid-arctic-soldier-white-winter-camo-parka-balaclava-goggles.glb", tint: "#4a5560", pic: null },
-  { k: "desert", name: "ПУСТЫНЯ", sub: "песочная форма, шемаг", model: "cdn/model-humanoid-desert-special-forces-operator-tan-uniform-shemagh-scarf-goggles.glb", tint: "#5a4a2a", pic: null },
-  { k: "chem", name: "ХИМЗАЩИТА", sub: "ОЗК, противогаз", model: "cdn/model-humanoid-soldier-green-rubber-chemical-protection-suit-gas-mask-hood.glb", tint: "#2e4024", pic: null },
-  { k: "bandit", name: "БАНДИТ", sub: "кожанка, спортивки, балаклава", model: "cdn/model-humanoid-bandit-leather-jacket-tracksuit-pants-balaclava.glb", tint: "#3a2218", pic: null },
-  { k: "tanker", name: "ТАНКИСТ", sub: "шлемофон, комбинезон", model: "cdn/model-humanoid-soviet-tank-crewman-padded-tanker-helmet-overalls.glb", tint: "#2a3020", pic: null },
-  { k: "officer", name: "ОФИЦЕР", sub: "шинель, фуражка", model: "cdn/model-humanoid-military-officer-dress-uniform-peaked-cap-greatcoat.glb", tint: "#30261c", pic: null },
+  { k: "cz", name: "БОЕЦ ЗОНЫ", sub: "балаклава, очки, куртка", model: { id: "/cdn/value.787bb2935cd82fddb237e0b5f2c59a8615e71b85ea6f3263b9dcf621e73053fc.glb", forward: "+z" }, tint: "#3a3a2a", uc: 0, pic: "/cdn/value.560c7b48fc994213ff427a956a7adce4c63ca21bea8f2951ae87057a291ae943.webp" },
+  { k: "spetsnaz", name: "СПЕЦНАЗ", sub: "противогаз, шлем, разгрузка", model: "cdn/model-humanoid-spetsnaz-soldier-gas-mask-helmet-tactical-vest.glb", tint: "#2a3326", uc: 0, pic: "/cdn/value.089f9c6fa1fd8aafd96822751cb7902567f769acac31f2ca87fce9cade4cb94c.webp" },
+  { k: "stalker", name: "СТАЛКЕР", sub: "плащ с капюшоном, противогаз", model: "cdn/model-humanoid-stalker-soldier-hooded-camo-cloak-gas-mask-backpack.glb", tint: "#3a3220", uc: 120, pic: "/cdn/value.27510f393316d3d1e512b4fb10f2f4bfb497035c063d4607ed0320ab0969b06e.webp" },
+  { k: "vdv", name: "ДЕСАНТНИК", sub: "тельняшка, голубой берет", model: "cdn/model-humanoid-russian-paratrooper-soldier-striped-telnyashka-shirt-blue-beret-camo-pants.glb", tint: "#1e2e4a", uc: 60, pic: "/cdn/value.cb221fa144684681349d37b879cb4f773ff2c84f341ef101a818ad28d555cbe4.webp" },
+  { k: "ghillie", name: "СНАЙПЕР", sub: "маскхалат гилли", model: "cdn/model-humanoid-sniper-soldier-full-ghillie-suit-hood.glb", tint: "#26361c", uc: 180, pic: "/cdn/value.e185bedd80b6815cdd1a5298df79e511a4fa8c1d01b1f101ccf9df5a9cfa53bd.webp" },
+  { k: "merc", name: "НАЁМНИК", sub: "чёрная тактика, кепка, гарнитура", model: "cdn/model-humanoid-mercenary-operator-black-tactical-gear-plate-carrier-cap-headset-sunglasses.glb", tint: "#1a1a1e", uc: 120, pic: "/cdn/value.c180e58b3e4d8594e107acf6fec5e71e75bb9f192b70328d5453e866b6490da5.webp" },
+  { k: "omon", name: "ОМОН", sub: "шлем с забралом, бронежилет", model: "cdn/model-humanoid-riot-police-officer-black-uniform-helmet-visor-body-armor.glb", tint: "#1c2230", uc: 120, pic: "/cdn/value.b9dc0d1b0d4d511be606a34e30b7556c54dd52b12b97a886bcabdb43bd058072.webp" },
+  { k: "arctic", name: "АРКТИКА", sub: "белая парка, балаклава", model: "cdn/model-humanoid-arctic-soldier-white-winter-camo-parka-balaclava-goggles.glb", tint: "#4a5560", uc: 180, pic: "/cdn/value.2f3fcb026a6806ee6b5ef439d42ca31cb92706b93f1a2277d8dec0c77828052b.webp" },
+  { k: "desert", name: "ПУСТЫНЯ", sub: "песочная форма, шемаг", model: "cdn/model-humanoid-desert-special-forces-operator-tan-uniform-shemagh-scarf-goggles.glb", tint: "#5a4a2a", uc: 120, pic: "/cdn/value.65cf006618f438d00c9c6dd77354caffbe97c65dc60e6149b3347f6a17b36dd9.webp" },
+  { k: "chem", name: "ХИМЗАЩИТА", sub: "ОЗК, противогаз", model: "cdn/model-humanoid-soldier-green-rubber-chemical-protection-suit-gas-mask-hood.glb", tint: "#2e4024", uc: 90, pic: "/cdn/value.12680ff1e35aad2c3e9280e0ad0632083288b4c0c48f28586ab6d365187a7c4b.webp" },
+  { k: "bandit", name: "БАНДИТ", sub: "кожанка, спортивки, балаклава", model: "cdn/model-humanoid-bandit-leather-jacket-tracksuit-pants-balaclava.glb", tint: "#3a2218", uc: 60, pic: "/cdn/value.507dd767aabf4e90df94dddbf8ddb7530e2be6b8018059619a017271dc98782e.webp" },
+  { k: "tanker", name: "ТАНКИСТ", sub: "шлемофон, комбинезон", model: "cdn/model-humanoid-soviet-tank-crewman-padded-tanker-helmet-overalls.glb", tint: "#2a3020", uc: 90, pic: "/cdn/value.5cba99ff11dc1fb4dd04c22e3eb0d96595e076366e9d466711176ed73ecf3388.webp" },
+  { k: "officer", name: "ОФИЦЕР", sub: "шинель, фуражка", model: "cdn/model-humanoid-military-officer-dress-uniform-peaked-cap-greatcoat.glb", tint: "#30261c", uc: 300, pic: "/cdn/value.a92bbfb2817705e72ee07e29909148d45c54802e90d22819bfb173d3192fc1d6.webp" },
 ];
 export const CHAR = Object.fromEntries(CHARACTERS.map((c) => [c.k, c]));

@@ -1670,7 +1670,7 @@ export function onInput(ctx, input) {
     if (input.pressed.play) { if (s.pick && s.team) s.menu = false; else s.sel = { ...(s.sel ?? {}), page: "type" }; } // Enter: back into a running fight, else the choice
     if (input.pressed.go) goFight(ctx);
     if (input.pressed.preload) { const k = input.actionData?.preload?.k; const refs = k === "all" ? [...new Set(Object.values(PRELOAD).flat())] : PRELOAD[k]; if (refs?.length) { ctx.emit("preload", { refs }); s.loaded = { ...(s.loaded ?? {}), ...(k === "all" ? Object.fromEntries(Object.keys(PRELOAD).map((x) => [x, 1])) : { [k]: 1 }) }; ctx.emit("playSound", { clip: "cdn/moodboard-realistic-gritty/sfx-metal-panel-button-press-click.mp3", position: ctx.self.feetPosition, volume: 0.6 }, { audience: { player: ctx.self.id } }); } }
-    if (input.pressed.skin) { const d = input.actionData?.skin ?? {}; if (d.c !== undefined && (d.c === null || CHAR[d.c])) { s.charSkin = d.c; ctx.emit("playSound", { clip: "cdn/moodboard-realistic-gritty/sfx-body-armor-vest-velcro-strap-on.mp3", position: ctx.self.feetPosition, volume: 0.6 }, { audience: { player: ctx.self.id } }); } } /* ГАРДЕРОБ (creator 2026-12-08): the fighter, not the gun; weapon skins are gone */
+    if (input.pressed.skin) charPick(ctx, s, input.actionData?.skin ?? {}); /* ГАРДЕРОБ (creator 2026-12-08): the fighter, not the gun; weapon skins are gone */
     return;
   }
   if (s.film) { const vm = m.gunId && ctx.getObject(m.gunId); if (vm && vm.visible !== false) vm.visible = false; } // СЪЁМКА: Savi's body filming a player: its own rifle out of the shot, its camera left alone
@@ -1695,7 +1695,7 @@ export function onInput(ctx, input) {
     if (input.pressed.comp) ctx.self.state.compMenu = false; // компаньоны убраны (2026-12-05)
     if (input.pressed.pick) { const d = input.actionData?.pick ?? {}; if (d.top != null) s.topOpen = !!d.top; else if (d.aimAssist != null) s.aimAssist = d.aimAssist === "max" ? "max" : !!d.aimAssist; else s.sel = { ...(s.sel ?? {}), ...d }; }
     if (input.pressed.preload) { const k = input.actionData?.preload?.k; const refs = k === "all" ? [...new Set(Object.values(PRELOAD).flat())] : PRELOAD[k]; if (refs?.length) { ctx.emit("preload", { refs }); s.loaded = { ...(s.loaded ?? {}), ...(k === "all" ? Object.fromEntries(Object.keys(PRELOAD).map((x) => [x, 1])) : { [k]: 1 }) }; ctx.emit("playSound", { clip: "cdn/moodboard-realistic-gritty/sfx-metal-panel-button-press-click.mp3", position: ctx.self.feetPosition, volume: 0.6 }, { audience: { player: ctx.self.id } }); } }
-    if (input.pressed.skin) { const d = input.actionData?.skin ?? {}; if (d.c !== undefined && (d.c === null || CHAR[d.c])) { s.charSkin = d.c; ctx.emit("playSound", { clip: "cdn/moodboard-realistic-gritty/sfx-body-armor-vest-velcro-strap-on.mp3", position: ctx.self.feetPosition, volume: 0.6 }, { audience: { player: ctx.self.id } }); } } /* ГАРДЕРОБ (creator 2026-12-08): the fighter, not the gun; weapon skins are gone */
+    if (input.pressed.skin) charPick(ctx, s, input.actionData?.skin ?? {}); /* ГАРДЕРОБ (creator 2026-12-08): the fighter, not the gun; weapon skins are gone */
     if (input.pressed.go && s.sel?.map === "range") goFight(ctx);
     if (input.pressed.mr) { mrInput(ctx, input.actionData?.mr ?? {}, mrHelp(ctx)); return; } // CONFLICT ZONE: the window's menu
     if (s.mrMenu) return; // the menu covers the screen: nothing else answers
@@ -2752,4 +2752,18 @@ function tpGunAnim(ctx, s, m, now) {
   }
   g.feetPosition = { x: B.x + dx, y: B.y + dy, z: B.z + dz };
   g.rotation = { yaw: R.yaw + yaw, pitch: R.pitch + pitch, roll: R.roll + roll };
+}
+
+// ГАРДЕРОБ за UC (creator 2026-12-08): a locked fighter is bought once with mr.uc, then worn freely
+function charPick(ctx, s, d) {
+  if (d.c === undefined || (d.c !== null && !CHAR[d.c])) return;
+  const me = { player: ctx.self.id }, c = d.c && CHAR[d.c], price = c?.uc ?? 0, owned = s.charOwned ?? [];
+  if (c && price > 0 && !owned.includes(c.k)) {
+    const have = s.mr?.uc ?? 0;
+    if (have < price) { s.charMsg = { at: Date.now(), t: `НУЖНО ${price} UC · У ТЕБЯ ${have}` }; ctx.emit("playSound", { clip: "cdn/moodboard-realistic-gritty/sfx-ui-denied-buzz.mp3", position: ctx.self.feetPosition, volume: 0.5 }, { audience: me }); return; }
+    s.mr = { ...s.mr, uc: have - price }; s.charOwned = [...owned, c.k]; s.charMsg = { at: Date.now(), t: `${c.name} КУПЛЕН · −${price} UC` };
+    ctx.emit("playSound", { clip: "cdn/moodboard-realistic-gritty/sfx-coins-purchase-cash-register.mp3", position: ctx.self.feetPosition, volume: 0.6 }, { audience: me });
+  }
+  s.charSkin = d.c;
+  ctx.emit("playSound", { clip: "cdn/moodboard-realistic-gritty/sfx-body-armor-vest-velcro-strap-on.mp3", position: ctx.self.feetPosition, volume: 0.6 }, { audience: me });
 }
