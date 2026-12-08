@@ -46,7 +46,7 @@ if not os.path.exists(f"{TEX}/steel.jpg"):
     im = scratches(im, 60, N, 30, 70, 2); g = np.asarray(im, np.float32) / 255
     rust = np.clip(fbm(N, 9) - .62, 0, 1) * 2.2   # forge scale / rust bloom in the worst spots
     def tint(c, k=1.0): return g[..., None] * np.array(c) * k * (1 - rust[..., None] * .5) + rust[..., None] * np.array((.30, .17, .08)) * .5
-    save("steel", tint((.36, .37, .35))); save("steeld", tint((.25, .26, .25))); save("exo", tint((.20, .205, .215)))
+    save("steel", tint((.62, .64, .64))); save("steeld", tint((.48, .50, .50)))  # creator 2026-12-08 «пластины светлее сделай»; save("exo", tint((.20, .205, .215)))
     gx = np.roll(H, -1, 1) - np.roll(H, 1, 1); gy = np.roll(H, -1, 0) - np.roll(H, 1, 0); k = 6.0
     nrm = np.dstack((-gx * k, -gy * k, np.ones_like(H))); nrm /= np.linalg.norm(nrm, axis=2, keepdims=True); save("steel_n", nrm * .5 + .5)
     chip = (fbm(N, 21, (8, 16, 32, 64, 128)) > .60).astype(np.float32); edge = ((fbm(N, 21, (8, 16, 32, 64, 128)) > .57) & (chip < .5)).astype(np.float32)
