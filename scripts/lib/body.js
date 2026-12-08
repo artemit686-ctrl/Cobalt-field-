@@ -27,4 +27,6 @@ const isSavi = (ctx) => !!ctx.self?.tags?.includes?.("helper") || String(ctx.sel
 // creator 2026-12-08 «тогда нахрен удали модель штурмовика»: the stormtrooper is gone from play; where it stood (the creator, admin heavy) the zone fighter stands,
 // the body his M249 and minigun poses were made on. HEAVY stays exported only so old references read; nothing wears it.
 const CZ_BODY = { id: CZ, forward: "+z" };
-export const playerBody = (ctx) => ((ctx.self?.state?.adminHeavy ?? 0) > Date.now() ? CZ_BODY : isCZ(ctx) ? CZ_BODY : isDev(ctx) && !isSavi(ctx) ? CZ_BODY : SPETSNAZ);
+import { CHAR } from "./data/characters.js";
+const picked = (ctx) => CHAR[ctx.self?.state?.charSkin]?.model ?? null; // ГАРДЕРОБ: the fighter the player chose wears everywhere
+export const playerBody = (ctx) => picked(ctx) ?? ((ctx.self?.state?.adminHeavy ?? 0) > Date.now() ? CZ_BODY : isCZ(ctx) ? CZ_BODY : isDev(ctx) && !isSavi(ctx) ? CZ_BODY : SPETSNAZ);

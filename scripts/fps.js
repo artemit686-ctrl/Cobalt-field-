@@ -72,6 +72,7 @@ const firing0 = (m, now) => now < (m.nextShotAt ?? 0) + 250;
 const SP_FACE = 0; // creator 2026-11-30 «почему я опять боком»: the pack's aiming idle blades him ~35° right of the look; standing, the body turns that much left so chest and barrel face the crosshair (her pick, eased; walking keeps the plain heading)
 export const ears = { mrGift: (ctx, g) => mrGift(ctx, { ...g, admin: false }) }; // an ear never carries admin money: that rides the admin command below // ТРЕЙД: a squadmate's cash arrives here
 import { skinned } from "./lib/skins.js";
+import { CHAR } from "./lib/data/characters.js";
 import { bodyFor, SPETSNAZ, HEAVY, CZ, playerBody, isCZ } from "./lib/body.js";
 import { proneFor } from "./lib/anims.js";
 import { MAPS, MODES, mapOf, mapKey, modeOf, isSolo } from "./lib/match.js";
@@ -785,7 +786,7 @@ function gainXp(ctx, n, why) { // ЗВАНИЯ: experience, and the rank-up mome
   const after = rankOf(s.xp);
   if (after > before) {
     const sk = RANK_SKINS[after - 1];
-    s.rankUp = { at: ctx.now(), rank: after, skin: sk ?? null };
+    s.rankUp = { at: ctx.now(), rank: after, skin: null };
     ctx.emit("playSound", { clip: "cdn/moodboard-realistic-gritty/sfx-military-rank-promotion-brass-fanfare-short.mp3", position: ctx.self.feetPosition, volume: 0.8 }, { audience: { player: ctx.self.id } });
     ctx.emit("screenFlash", { color: "#ffd27a", duration: 0.35, intensity: 0.35 }, { audience: { player: ctx.self.id } });
   }
@@ -1669,7 +1670,7 @@ export function onInput(ctx, input) {
     if (input.pressed.play) { if (s.pick && s.team) s.menu = false; else s.sel = { ...(s.sel ?? {}), page: "type" }; } // Enter: back into a running fight, else the choice
     if (input.pressed.go) goFight(ctx);
     if (input.pressed.preload) { const k = input.actionData?.preload?.k; const refs = k === "all" ? [...new Set(Object.values(PRELOAD).flat())] : PRELOAD[k]; if (refs?.length) { ctx.emit("preload", { refs }); s.loaded = { ...(s.loaded ?? {}), ...(k === "all" ? Object.fromEntries(Object.keys(PRELOAD).map((x) => [x, 1])) : { [k]: 1 }) }; ctx.emit("playSound", { clip: "cdn/moodboard-realistic-gritty/sfx-metal-panel-button-press-click.mp3", position: ctx.self.feetPosition, volume: 0.6 }, { audience: { player: ctx.self.id } }); } }
-    if (input.pressed.skin) { const d = input.actionData?.skin ?? {}; if (d.w && rankOf(s.xp ?? 0) >= skinRank(RANK_SKINS, d.k)) s.skins = { ...(s.skins ?? {}), [d.w]: d.k ?? null }; }
+    if (input.pressed.skin) { const d = input.actionData?.skin ?? {}; if (d.c !== undefined && (d.c === null || CHAR[d.c])) { s.charSkin = d.c; ctx.emit("playSound", { clip: "cdn/moodboard-realistic-gritty/sfx-body-armor-vest-velcro-strap-on.mp3", position: ctx.self.feetPosition, volume: 0.6 }, { audience: { player: ctx.self.id } }); } } /* ГАРДЕРОБ (creator 2026-12-08): the fighter, not the gun; weapon skins are gone */
     return;
   }
   if (s.film) { const vm = m.gunId && ctx.getObject(m.gunId); if (vm && vm.visible !== false) vm.visible = false; } // СЪЁМКА: Savi's body filming a player: its own rifle out of the shot, its camera left alone
@@ -1694,7 +1695,7 @@ export function onInput(ctx, input) {
     if (input.pressed.comp) ctx.self.state.compMenu = false; // компаньоны убраны (2026-12-05)
     if (input.pressed.pick) { const d = input.actionData?.pick ?? {}; if (d.top != null) s.topOpen = !!d.top; else if (d.aimAssist != null) s.aimAssist = d.aimAssist === "max" ? "max" : !!d.aimAssist; else s.sel = { ...(s.sel ?? {}), ...d }; }
     if (input.pressed.preload) { const k = input.actionData?.preload?.k; const refs = k === "all" ? [...new Set(Object.values(PRELOAD).flat())] : PRELOAD[k]; if (refs?.length) { ctx.emit("preload", { refs }); s.loaded = { ...(s.loaded ?? {}), ...(k === "all" ? Object.fromEntries(Object.keys(PRELOAD).map((x) => [x, 1])) : { [k]: 1 }) }; ctx.emit("playSound", { clip: "cdn/moodboard-realistic-gritty/sfx-metal-panel-button-press-click.mp3", position: ctx.self.feetPosition, volume: 0.6 }, { audience: { player: ctx.self.id } }); } }
-    if (input.pressed.skin) { const d = input.actionData?.skin ?? {}; if (d.w && rankOf(s.xp ?? 0) >= skinRank(RANK_SKINS, d.k)) s.skins = { ...(s.skins ?? {}), [d.w]: d.k ?? null }; }
+    if (input.pressed.skin) { const d = input.actionData?.skin ?? {}; if (d.c !== undefined && (d.c === null || CHAR[d.c])) { s.charSkin = d.c; ctx.emit("playSound", { clip: "cdn/moodboard-realistic-gritty/sfx-body-armor-vest-velcro-strap-on.mp3", position: ctx.self.feetPosition, volume: 0.6 }, { audience: { player: ctx.self.id } }); } } /* ГАРДЕРОБ (creator 2026-12-08): the fighter, not the gun; weapon skins are gone */
     if (input.pressed.go && s.sel?.map === "range") goFight(ctx);
     if (input.pressed.mr) { mrInput(ctx, input.actionData?.mr ?? {}, mrHelp(ctx)); return; } // CONFLICT ZONE: the window's menu
     if (s.mrMenu) return; // the menu covers the screen: nothing else answers
@@ -1877,10 +1878,10 @@ function tirKit(ctx, m) {
       w(cx, cz, B.depth + B.t * 2, B.half * 2 + B.t * 2, B.h, B.t), // the lid: no jumping out
     ];
   }
-  if (!m.tirArmed) { m.tirArmed = true; m.lobbyHands = false; ctx.self.bones = holdBones(ctx.self.id, { Spine1: { visibleInFirstPerson: false }, "mixamorig:Spine1": { visibleInFirstPerson: false }, Spine01: { visibleInFirstPerson: false } }, "m4"); const tp = ctx.getObject(ctx.self.id + "/gun"); if (tp) { showWeapon(ctx, ctx.self.id, "m4", s.skins?.m4 ?? null); tp.visible = true; } }
+  if (!m.tirArmed) { m.tirArmed = true; m.lobbyHands = false; ctx.self.bones = holdBones(ctx.self.id, { Spine1: { visibleInFirstPerson: false }, "mixamorig:Spine1": { visibleInFirstPerson: false }, Spine01: { visibleInFirstPerson: false } }, "m4"); const tp = ctx.getObject(ctx.self.id + "/gun"); if (tp) { showWeapon(ctx, ctx.self.id, "m4", null); tp.visible = true; } }
   if (!m.gunId || !ctx.getObject(m.gunId)) {
     for (const id of [m.handId, m.magId, m.rArmId]) if (id && ctx.getObject(id)) ctx.destroy(id);
-    const RF = RIFLES.m4, skin = s.skins?.m4 ?? null;
+    const RF = RIFLES.m4, skin = null;
     const rig = !!FP.m4; // the M4A4 has no rigged arms (2026-11-30 swap): plain gun + the two camo arms, as in a match
     m.gunId = ctx.spawn({ audience: "local", scope: "session", interpolation: null, castShadow: false, feetPosition: { attach: "camera", ...RF.HIP, fov: 52 },
       model: rig ? { ...skinned(FP.m4, "m4", skin), animation: { clip: "idle", loop: "loop" } } : skinned(RF.model, "m4", skin), sockets: { muzzle: RF.muzzle } });
@@ -2464,7 +2465,7 @@ function updateCore(ctx, dt) {
     return;
   } else if (m.lobbyHands) { if (m.knifeId && ctx.getObject(m.knifeId)) ctx.destroy(m.knifeId); m.knifeId = null; m.lobbyHands = false; ctx.self.bones = holdBones(ctx.self.id, { Spine1: { visibleInFirstPerson: false }, "mixamorig:Spine1": { visibleInFirstPerson: false }, Spine01: { visibleInFirstPerson: false } }, ctx.self.state.weapon); const tp = ctx.getObject(ctx.self.id + "/gun"); if (tp) tp.visible = true; }
   // the rifle others see on my body follows the weapon in my hands
-  const gvar = gunVar(s), skin = (gvar && gvar !== "base" ? gvar : null) ?? s.skins?.[s.weapon] ?? null, tpKey = s.weapon + "|" + skin + "|" + GUN_FIT; // GUN_FIT: a new fit re-dresses a body already carrying the gun
+  const gvar = gunVar(s), skin = (gvar && gvar !== "base" ? gvar : null), tpKey = s.weapon + "|" + skin + "|" + GUN_FIT; // GUN_FIT: a new fit re-dresses a body already carrying the gun
   if (m.tpWeapon !== tpKey && ctx.getObject(ctx.self.id + "/gun")) { m.tpWeapon = tpKey; m.gripKey = null; showWeapon(ctx, ctx.self.id, s.weapon, skin); }
   // ЗА СПИНОЙ (creator 2026-11-30, PUBG reference): the next long gun you would swap to rides slung across the back, muzzle down to the right
   { const list = ladder(ctx) ? [] : carried(ctx);
