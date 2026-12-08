@@ -205,7 +205,7 @@ def sheet(name, P, key, thick, closed_u=False, out=None, bev=.0025, tile=.12, uv
                 l[uvl].uv = ((su[a, b] if not (closed_u and a == 0 and i2 == 0) else su[nu - 1, b] + np.linalg.norm(P[0, b] - P[nu - 1, b])) / tile, sv[a, b] / tile)
     bm.normal_update()
     if out is not None:
-        c = Vector(np.mean(P.reshape(-1, 3), 0)); f0 = bm.faces[len(bm.faces) // 2]
+        bm.faces.ensure_lookup_table(); f0 = bm.faces[len(bm.faces) // 2]
         if f0.normal.dot(Vector(out(f0.calc_center_median()))) < 0: bmesh.ops.reverse_faces(bm, faces=bm.faces)
     bm.normal_update()
     if thick:
@@ -222,3 +222,109 @@ def smooth_grid(R, MIN, passes=8, wrap_u=False):
         else: S[1:-1, 1:-1] = (R[:-2, 1:-1] + R[2:, 1:-1] + R[1:-1, :-2] + R[1:-1, 2:] + 2 * R[1:-1, 1:-1]) / 6
         R = np.maximum(S, MIN)
     return R
+
+# ======================= a4h: FAST high-cut helmet =======================
+CUR[0] = "a4h"
+HC = Vector((0, -0.04, 1.672))           # cranium centre (measured: head top 1.781, brow y -0.155)
+PH = np.radians(np.arange(0, 360, 5.0)); EL = np.radians(np.arange(-24, 91, 3.0))
+def hdir(p, e): return Vector((math.sin(p) * math.cos(e), -math.cos(p) * math.cos(e), math.sin(e)))
+HIT = np.full((len(PH), len(EL)), .1)
+for i, p in enumerate(PH):
+    for j, e in enumerate(EL):
+        d = hdir(p, e); h = cast(HC + d * .5, -d, (BV_BODY,), .6)
+        if h: HIT[i, j] = (h[0] - HC).length
+HR_ = smooth_grid(HIT + .021, HIT + .02, 14, wrap_u=True)
+def hR(p, e):
+    fi = (p % (2 * math.pi)) / math.radians(5); fj = (math.degrees(e) + 24) / 3
+    i0 = int(fi) % len(PH); i1 = (i0 + 1) % len(PH); a = fi - int(fi); j0 = max(0, min(len(EL) - 2, int(fj))); b = min(1, max(0, fj - j0))
+    return (HR_[i0, j0] * (1 - a) + HR_[i1, j0] * a) * (1 - b) + (HR_[i0, j0 + 1] * (1 - a) + HR_[i1, j0 + 1] * a) * b
+def hpt(p, e, raise_=0): return HC + hdir(p, e) * (hR(p, e) + raise_)
+CUT = [(0, 9), (35, 10), (58, 15), (72, 27), (108, 27), (122, 16), (145, -3), (180, -13)]   # high cut: up over the ears, down at the nape
+def elmin(p):
+    a = abs(((math.degrees(p) + 180) % 360) - 180)
+    for (a0, e0), (a1, e1) in zip(CUT, CUT[1:]):
+        if a <= a1: t = (a - a0) / (a1 - a0); t = t * t * (3 - 2 * t); return math.radians(e0 + (e1 - e0) * t)
+    return math.radians(CUT[-1][1])
+def hout(p): return (Vector(p) - HC)
+def hstrip(name, p0, p1, e0, e1, raise_, thick, key, nu=24, nv=6, bev=.002, tile=.08):
+    """a band on the shell between azimuths p0..p1 (deg) and elevations e0..e1 (deg or fn(phi rad)->deg)."""
+    P = np.zeros((nu, nv, 3))
+    for i in range(nu):
+        p = math.radians(p0 + (p1 - p0) * i / (nu - 1)); a = e0(p) if callable(e0) else e0; b = e1(p) if callable(e1) else e1
+        for j in range(nv): P[i, j] = hpt(p, math.radians(a + (b - a) * j / (nv - 1)), raise_)
+    return sheet(name, P, key, thick, out=hout, bev=bev, tile=tile)
+# shell
+NU, NV = 72, 22
+P = np.zeros((NU, NV, 3))
+for i in range(NU):
+    p = 2 * math.pi * i / NU; e0 = elmin(p)
+    for j in range(NV):
+        t = j / (NV - 1); e = e0 + (math.radians(89.3) - e0) * (1 - (1 - t) ** 1.4); P[i, j] = hpt(p, e)
+shell = sheet("h_shell", P, "paint", .011, closed_u=True, out=hout, bev=.003, tile=.25)
+# rubber edge bead round the rim
+rim = [tuple(hpt(2 * math.pi * i / 48, elmin(2 * math.pi * i / 48) + math.radians(.6), .005)) for i in range(49)]
+tube("h_rim", rim, .0065, "rubber", seg=6)
+# ARC side rails with slots + bolts, both sides; bungee hooks
+dE = lambda d: (lambda p: math.degrees(elmin(p)) + d)
+for s, nm in ((1, "L"), (-1, "R")):
+    a0, a1 = (52, 132) if s > 0 else (-132, -52)
+    hstrip(f"h_rail{nm}", a0, a1, lambda p: max(math.degrees(elmin(p)) + 4, 14 if abs(math.degrees(p)) < 70 else 30), lambda p: max(math.degrees(elmin(p)) + 4, 14 if abs(math.degrees(p)) < 70 else 30) + 10, .010, .011, "plastic", nu=30, nv=4)
+    for k in range(5):
+        ph = math.radians(s * (62 + k * 15)); el = math.radians(max(math.degrees(elmin(ph)) + 4, 14 if abs(math.degrees(ph)) < 70 else 30) + 5)
+        q = hpt(ph, el, .021); n = hdir(ph, el)
+        rbox(f"h_slot{nm}{k}", .014, .006, .003, frame(q, n), "rubber", bev=.001, seg=1)
+    for k in (0, 1):
+        ph = math.radians(s * (57 + k * 70)); el = math.radians(max(math.degrees(elmin(ph)) + 4, 14 if abs(math.degrees(ph)) < 70 else 30) + 5)
+        cyl(f"h_bolt{nm}{k}", .0055, .004, frame(hpt(ph, el, .02), hdir(ph, el)), "metal", seg=10, bev=.001)
+# velcro fields: crown (loop field) and rear; IR tab
+hstrip("h_velT", -28, 28, 46, 74, .0, .004, "velcro", nu=14, nv=8)
+hstrip("h_velB", 150, 210, 4, 30, .0, .004, "velcro", nu=14, nv=8)
+pt = hpt(math.radians(8), math.radians(62), .004); rbox("h_irtab", .022, .016, .006, frame(pt, hdir(math.radians(8), math.radians(62)), (0, -1, .3)), "plastic", bev=.002)
+# NVG shroud: plate on the brow curve, two screws
+hstrip("h_shroud", -16, 16, 16, 31, .0, .006, "plastic", nu=10, nv=6, bev=.002)
+q = hpt(0, math.radians(22), .006); rbox("h_shroudM", .03, .018, .012, frame(q, hdir(0, math.radians(22))), "plastic", bev=.003)
+for s in (-1, 1): cyl(f"h_scr{s}", .004, .003, frame(hpt(math.radians(s * 11), math.radians(27), .006), hdir(math.radians(s * 11), math.radians(27))), "metal", seg=8, bev=0)
+# goggles pushed up on the brow: band around the shell, foam-backed frame, two smoked lenses, vents
+hstrip("h_gband", 38, 322, lambda p: max(math.degrees(elmin(p)) + 4, 14 if 70 < abs(((math.degrees(p) + 180) % 360) - 180) < 110 else 13) + 10, lambda p: max(math.degrees(elmin(p)) + 4, 14) + 18 if False else max(math.degrees(elmin(p)) + 4, 14 if 70 < abs(((math.degrees(p) + 180) % 360) - 180) < 110 else 13) + 16, .013, .003, "web", nu=48, nv=3)
+GE0, GE1 = 32, 47
+hstrip("h_gframe", -44, 44, lambda p: GE0 - 4 * math.cos(p * 2.2), lambda p: GE1 - 2 * abs(math.sin(p * 2)), .006, .022, "rubber", nu=28, nv=7, bev=.004)
+for s in (-1, 1):
+    a, b = (-39, -4) if s < 0 else (4, 39)
+    hstrip(f"h_lens{s}", a, b, lambda p: GE0 - 3 * math.cos(p * 2.2) + 2.2, lambda p: GE1 - 2 * abs(math.sin(p * 2)) - 2.5, .0285, .003, "smoke", nu=16, nv=5, bev=.001)
+    for k in range(3):
+        ph = math.radians(s * (14 + k * 9)); rbox(f"h_vent{s}{k}", .008, .003, .002, frame(hpt(ph, math.radians(GE1 - 1.5), .028), hdir(ph, math.radians(GE1 - 1.5))), "plastic", bev=0)
+# comms headset: cups over the ears below the cut, rubber seals, arms up to the rails, PTT knob, boom mic on the left
+for s, nm in ((1, "L"), (-1, "R")):
+    ear = cast(Vector((s * .5, -.035, 1.655)), (-s, 0, 0), (BV_BODY,))
+    ex = ear[0].x if ear else s * .075
+    c0 = Vector((ex + s * .008, -.035, 1.655)); ax = Vector((s, 0, 0))
+    cyl(f"h_seal{nm}", .046, .012, frame(c0, ax), "rubber", seg=24, bev=.004)
+    cyl(f"h_cup{nm}", .044, .028, frame(c0 + ax * .011, ax), "cup", seg=24, bev=.006, r2=.038)
+    cyl(f"h_cap{nm}", .022, .006, frame(c0 + ax * .038, ax), "rubber", seg=16, bev=.002)
+    ph = math.radians(s * 95); el = math.radians(31); top = hpt(ph, el, .018)
+    tube(f"h_arm{nm}", [tuple(c0 + ax * .02 + Vector((0, 0, .03))), tuple((c0 + Vector((0, 0, .045)) + top) / 2 + ax * .028), tuple(top)], .0045, "plastic")
+    if s < 0: cyl("h_ptt", .009, .012, frame(c0 + ax * .04 + Vector((0, -.012, .012)), ax), "rubber", seg=12)
+    else:
+        m0 = c0 + ax * .03 + Vector((0, -.03, -.015))
+        tube("h_boom", [tuple(m0), tuple(m0 + Vector((-.008, -.05, -.035))), tuple(Vector((.03, -.145, 1.592)))], .003, "rubber")
+        bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segments=10, v_segments=6, radius=.011); bmesh.ops.scale(bm, vec=(1, 1.4, 1), verts=bm.verts)
+        bmesh.ops.translate(bm, vec=(.026, -.148, 1.592), verts=bm.verts); from_bm("h_mic", bm, "velcro", .03)
+# counterweight / battery pouch on the back of the shell
+ph, el = math.pi, math.radians(10)
+rbox("h_batt", .07, .045, .022, frame(hpt(ph, el, .004), hdir(ph, el)), "fabricD", bev=.006, tile=.1)
+rbox("h_battF", .072, .02, .024, frame(hpt(ph, el + math.radians(9), .004), hdir(ph, el + math.radians(9))), "flap", bev=.004, tile=.1)
+# КОБРА: bold yellow stripes front-to-back over the crown and along the rails (exported only in cobra)
+for s in (-1, 1):
+    o = hstrip(f"h_cobra{s}", -30, 210, lambda p, s=s: 52 + 0 * p, lambda p: 57, .0015, .0015, "stripe", nu=40, nv=3) if False else None
+    P2 = np.zeros((40, 3, 3))
+    for i in range(40):
+        t = i / 39; el_ = math.radians(-8 + 100 * t) if False else None
+        # great-circle band from the brow to the nape, offset sideways s*24 deg
+        a = math.radians(-60 + 230 * t); dd = Vector((0, -math.cos(a), math.sin(a)))   # meridian in the y-z plane
+        for j in range(3):
+            off = math.radians(s * (22 + j * 3.5)); dvec = (Matrix.Rotation(-off, 3, Vector((0, math.sin(a), math.cos(a)))) @ dd).normalized() if False else Vector((math.sin(off), -math.cos(a) * math.cos(off), math.sin(a) * math.cos(off)))
+            ph_ = math.atan2(dvec.x, -dvec.y); el2 = math.asin(max(-1, min(1, dvec.z)))
+            P2[i, j] = hpt(ph_, el2, .0115)
+    keep = [i for i in range(40) if all(math.asin(max(-1, min(1, (Vector(P2[i, j]) - HC).normalized().z))) > elmin(math.atan2((Vector(P2[i, j]) - HC).x, -(Vector(P2[i, j]) - HC).y)) + math.radians(3) for j in range(3))]
+    o = sheet(f"h_cobra{s}", P2[keep[0]:keep[-1] + 1], "stripe", .0015, out=hout, bev=0, tile=.08); COBRA_ONLY.add(o.name)
+print("HELMET parts", len(PIECE["a4h"]))
