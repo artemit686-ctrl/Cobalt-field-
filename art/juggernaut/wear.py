@@ -73,6 +73,21 @@ bpy.data.objects.remove(srcm)
 bpy.ops.object.mode_set(mode="WEIGHT_PAINT"); bpy.ops.object.vertex_group_smooth(group_select_mode="ALL", factor=0.5, repeat=3)
 bpy.ops.object.vertex_group_limit_total(group_select_mode="ALL", limit=4); bpy.ops.object.vertex_group_normalize_all(lock_active=False)
 bpy.ops.object.mode_set(mode="OBJECT")
+# one point, one weight set: copies of a point split at a UV seam take the average, or the plates open along the seams when he moves
+grp = {}
+for v in suit.data.vertices: grp.setdefault(tuple(round(c, 4) for c in v.co), []).append(v)
+VG = suit.vertex_groups; fixed = 0
+for vs in grp.values():
+    if len(vs) < 2: continue
+    acc = {}
+    for v in vs:
+        for g_ in v.groups: acc[g_.group] = acc.get(g_.group, 0) + g_.weight / len(vs)
+    top = sorted(acc.items(), key=lambda kv: -kv[1])[:4]; tot = sum(w for _, w in top) or 1
+    for v in vs:
+        for g_ in list(v.groups): VG[g_.group].remove([v.index])
+        for gi, w in top: VG[gi].add([v.index], w / tot, "REPLACE")
+    fixed += 1
+print("WELDED", fixed)
 g = helm.vertex_groups.new(name="Head"); g.add(list(range(len(helm.data.vertices))), 1.0, "REPLACE")
 for o in (suit, helm):
     o.parent = rig; o.matrix_parent_inverse = rig.matrix_world.inverted(); a = o.modifiers.new("skin", "ARMATURE"); a.object = rig
@@ -100,24 +115,17 @@ for b, e in (("LeftUpLeg", (-35, 0, 0)), ("LeftLeg", (40, 0, 0)), ("RightUpLeg",
     pb[b].rotation_mode = "XYZ"; pb[b].rotation_euler = [math.radians(x) for x in e]
 bpy.context.view_layer.update()
 shot("pose", (4.2, -4.2, 1.0), (math.pi / 2, 0, math.pi / 4))
-# the body under the full suit: only his head and neck stay (the suit is gloves to boots); wearing the suit, the fighter swaps to this one so no trouser pokes through
+# ONE body (v3, creator 2026-12-08 «что за дефекты брони»): the suit and his head in a single skinned file, so nothing of him pokes through and the engine
+# measures a whole man. His faces below the collar go (gloves to boots are the suit's); head, balaclava and glasses stay under the helmet.
 import bmesh as _bm
 for o in body:
     b = _bm.new(); b.from_mesh(o.data); mw = o.matrix_world
-    # v2: a head-only body read as a heap in the engine (its size is measured off the mesh), so he stays whole, only pulled 3.5 cm inside the suit from shin to collar
-    b.normal_update(); grp = {}
-    for v in b.verts: grp.setdefault(tuple(round(c, 4) for c in v.co), []).append(v)
-    for vs in grp.values():
-        z = (mw @ vs[0].co).z
-        if not (0.16 < z < 1.42): continue
-        n = sum((v.normal for v in vs), Vector())
-        if n.length < 1e-6: continue
-        n.normalize(); k = min(1, (z - 0.16) / 0.1, (1.42 - z) / 0.08)
-        for v in vs: v.co -= n * 0.035 * k
-    b.to_mesh(o.data); b.free()
+    kill = [f for f in b.faces if (mw @ f.calc_center_median()).z < 1.40]
+    _bm.ops.delete(b, geom=kill, context="FACES"); b.to_mesh(o.data); b.free()
+for pbn in rig.pose.bones: pbn.rotation_mode = "QUATERNION"; pbn.rotation_quaternion = (1, 0, 0, 0); pbn.location = (0, 0, 0)
+bpy.context.view_layer.update()
 for x in bpy.context.view_layer.objects: x.select_set(False)
-for o in body: o.select_set(True)
+for o in body + [suit]: o.select_set(True)
 rig.select_set(True); bpy.context.view_layer.objects.active = rig
-for pbn in rig.pose.bones: pbn.rotation_mode = "XYZ"; pbn.rotation_euler = (0, 0, 0); pbn.rotation_quaternion = (1, 0, 0, 0)
-bpy.ops.export_scene.gltf(filepath=J + "/wear_body.glb", use_selection=True, export_format="GLB", export_skins=True, export_animations=False, export_apply=False, export_yup=True, export_image_format="JPEG", export_jpeg_quality=85)
-print("EXPORT body", os.path.getsize(J + "/wear_body.glb"))
+bpy.ops.export_scene.gltf(filepath=J + "/wear_full.glb", use_selection=True, export_format="GLB", export_skins=True, export_animations=False, export_apply=False, export_yup=True, export_image_format="JPEG", export_jpeg_quality=85)
+print("EXPORT full", os.path.getsize(J + "/wear_full.glb"))
