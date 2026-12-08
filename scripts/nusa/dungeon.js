@@ -36,7 +36,7 @@ export function tick(ctx) {
       if (k > 0.25) ctx.emit("damageNumber", { position: { x: f.x, y: f.y + 2, z: f.z }, value: dose, color: "#b6ff3c", size: 0.8, lifetime: 0.8 }, { audience: { player: p.id } }); } }
 }
 // the realistic Juggernaut: art/juggernaut/body.py + build.py (Blender: mpfb body dressed as clothes, gear on top), rigid rig hips/torso/head/armL/armR/gun/legL/legR; slots dressed with tiled cloth, plastic and metal
-const JUGG_GLB = "/cdn/value.f058742fd66a84a5f959cf56dce61a09623b9723b0611d0a847124fa7161ccd7.glb";
+const JUGG_GLB = "/cdn/value.29afd903ccc409bfc6438ca648d4011f20bc3ce464845a7f0dc04690c3e7b3ff.glb";
 const T = (tex, color, r = 2) => ({ texture: tex, color, repeat: [r, r], wrap: "repeat" });
 const JUGG_MATS = {
   fab_black: T("cdn/texture-black-nylon-cordura-fabric-weave-worn.png", "oklch(0.32 0.004 250)"), jacket: T("cdn/texture-black-nylon-cordura-fabric-weave-worn.png", "oklch(0.36 0.004 250)"),
