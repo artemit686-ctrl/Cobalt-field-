@@ -10,6 +10,7 @@ import EMOTES from "./lib/data/emotes.yml";
 import QC from "./lib/data/quickchat.yml";
 import SHOP from "./lib/data/shop.yml";
 import { SKINS, SKIN_ORDER } from "./lib/skins.js";
+import { CHARACTERS } from "./lib/data/characters.js";
 import { RANKS, rankOf, skinRank } from "./lib/ranks.js";
 // The HUD: score and tickets on top, crosshair and hitmarker, hurt arrow, health bottom-left,
 // magazine bottom-left above it (the right side is your thumbs'), the feed, banners for each phase.
@@ -134,14 +135,13 @@ function pages(ctx, s) {
   const sel = s.sel ?? {}, back = (pg) => `<button ${pick({ page: pg })} style="pointer-events:auto;background:none;border:none;color:#c8b08a;font-family:inherit;font-size:min(13px,2.2vh);letter-spacing:2px;padding:6px 0;margin-bottom:1vh">← НАЗАД</button>`;
   const head = (a, b) => `<div style="font-size:min(12px,2vh);letter-spacing:4px;color:#c8b08a">${a}</div><div style="font-size:min(30px,6vh);font-weight:900;letter-spacing:3px;margin:2px 0 1.6vh">${b}</div>`;
   const wrap = (x) => `<div style="display:flex;flex-wrap:wrap;gap:min(10px,1.5vh);max-width:min(640px,88vw)">${x}</div>`;
-  if (sel.page === "skins") {
-    const GUNS = [["m4", "M4A4"], ["ak74", "АК-74М"], ["mp5", "MP5"], ["saiga", "САЙГА-12"], ["pm", "ПМ"], ["glock", "GLOCK 17"], ["sniper", "СНАЙПЕРКА"]], mine = s.skins ?? {};
-    const myRank = rankOf(s.xp ?? 0);
-    const sw = (w, k) => { const on = (mine[w] ?? null) === k, sk = k && SKINS[k], need = skinRank(SKIN_ORDER, k);
-      if (need > myRank) return `<div title="${sk.name}: ${RANKS[need].name}" style="width:min(46px,8vh);height:min(46px,8vh);border-radius:8px;background:${sk.swatch};filter:grayscale(1) brightness(.4);border:1px solid #c8b08a33;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:9px;color:#fff;font-weight:800;line-height:1.1;text-align:center">ЗАКР.<span style="font-size:7px">${RANKS[need].name}</span></div>`;
-      return `<button onclick="sendAction('skin', { w: '${w}', k: ${k ? `'${k}'` : "null"} })" title="${sk ? sk.name : "СТАНДАРТ"}" style="pointer-events:auto;touch-action:manipulation;width:min(46px,8vh);height:min(46px,8vh);border-radius:8px;cursor:pointer;background:${sk ? sk.swatch : "linear-gradient(135deg,#2a2a2a,#555)"};border:${on ? "3px solid #ffd9a0" : "1px solid #c8b08a55"};box-shadow:${on ? "0 0 10px #ffd9a0" : "none"};font-size:10px;color:#fff;font-weight:800;text-shadow:0 1px 2px #000">${on ? "✓" : ""}</button>`; };
-    return back(null) + head("ОРУЖИЕ", "СКИНЫ") + `<div style="display:flex;flex-direction:column;gap:min(8px,1.2vh)">${GUNS.map(([w, n]) => `<div style="display:flex;align-items:center;gap:min(8px,1.2vh)"><div style="width:min(110px,18vw);font-size:min(13px,2.4vh);font-weight:800;letter-spacing:1px">${n}<div style="font-size:10px;font-weight:400;opacity:.7">${mine[w] ? SKINS[mine[w]]?.name ?? "" : "стандарт"}</div></div>${sw(w, null)}${SKIN_ORDER.map((k) => sw(w, k)).join("")}</div>`).join("")}</div>
-      <div style="font-size:11px;opacity:.65;margin-top:1.2vh">твоё звание: ${RANKS[myRank].mark} ${RANKS[myRank].name}. скины открываются со званием, другие их видят</div>`;
+  if (sel.page === "skins") { // ГАРДЕРОБ БОЙЦОВ (creator 2026-12-08): pick a fighter, worn everywhere (player.state.charSkin)
+    const mine = s.charSkin ?? null;
+    const cardC = (c) => { const on = mine === (c ? c.k : null), k = c ? `'${c.k}'` : "null";
+      const face = c?.pic ? `<img src="${c.pic}" style="width:100%;height:min(150px,26vh);object-fit:cover;object-position:top;display:block">` : `<div style="height:min(150px,26vh);display:flex;align-items:center;justify-content:center;font-size:min(40px,7vh);opacity:.5">${c ? "👤" : "⟲"}</div>`;
+      return `<button onclick="sendAction('skin', { c: ${k} })" style="pointer-events:auto;touch-action:manipulation;cursor:pointer;padding:0;overflow:hidden;text-align:left;background:linear-gradient(170deg,${c?.tint ?? "#2a2a2a"}ee,#0e0c09f0 80%);border:${on ? "3px solid #ffd9a0" : "1px solid #c8b08a55"};box-shadow:${on ? "0 0 14px #ffd9a088" : "inset 0 0 0 1px #00000088"};color:#f3ead8;font-family:inherit;border-radius:3px">${face}<div style="padding:6px 8px 8px;border-top:1px solid #c8b08a44"><div style="font-size:min(14px,2.5vh);font-weight:900;letter-spacing:1.5px">${c ? c.name : "ПО РЕЖИМУ"}${on ? ` <span style="color:#ffd9a0">✓</span>` : ""}</div><div style="font-size:min(10px,1.8vh);opacity:.7;margin-top:2px;line-height:1.2">${c ? c.sub : "свой боец в каждом режиме"}</div></div></button>`; };
+    return back(null) + head("ГАРДЕРОБ", "БОЙЦЫ") + `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(128px,26vw),1fr));gap:min(8px,1.2vh);max-width:min(860px,90vw);max-height:62vh;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:2px">${CHARACTERS.map(cardC).join("")}${cardC(null)}</div>
+      <div style="font-size:11px;opacity:.65;margin-top:1.2vh">выбранный боец сохраняется и носится везде: метро, матчи, стрельбище, бункер и рейд</div>`;
   }
   if (sel.page === "load") { // ЗАГРУЗКА (creator's ask): warm guns or a map ahead on this device, so they arrive sharp
     const L = s.loaded ?? {}, it = (k, t, sub, bg) => card(`onclick="sendAction('preload', { k: '${k}' })"`, (L[k] ? "" : "") + t, L[k] ? "уже на устройстве" : sub, bg, !!L[k]);
@@ -230,7 +230,7 @@ function mainMenu(ctx, P, people, s) {
       <div style="width:220px;height:2px;background:linear-gradient(90deg,oklch(0.72 0.17 30),transparent);margin:1vh 0 2.2vh"></div>
       <div class="mm-btns">${inFight ? btn("НАЗАД В БОЙ", `onpointerdown="padDown(event,'play')" onpointerup="padUp(event,'play')" onpointercancel="padUp(event,'play')"`, true) + btn("ДРУГОЙ РЕЖИМ", pick({ page: "type" })) : btn("ИГРАТЬ", pick({ page: "type" }), true)}
       ${btn("В МЕТРО", `onclick="sendAction('pick', { map: 'lobby', page: null });sendAction('go')"`)}
-      ${btn("СКИНЫ", pick({ page: "skins" }))}
+      ${btn("БОЙЦЫ", pick({ page: "skins" }))}
       ${btn("КНОПКИ", `onclick="padDown(event,'play');padUp(event,'play');padSet({ edit: true })"`)}
       ${btn("КЛАВИШИ", `onclick="padSet({ keys: true })"`)}
       ${btn("ЭКРАН", FS)}</div>
@@ -611,7 +611,7 @@ function renderHud(ctx, player) {
     }
     { // ТОЧКА (creator's ask): the centre dot aims at the board's buttons; over one it turns gold and says what it does
       const hk = s.boardHover, aa = s.aimAssist === false ? "ВЫКЛ" : s.aimAssist === "max" ? "999" : "ВКЛ";
-      const NAME = { skins: "СКИНЫ", aim: `АИМ-ПОМОЩЬ: ${aa}`, pads: "КНОПКИ", keys: "КЛАВИШИ", range: "НА СТРЕЛЬБИЩЕ", load: "ЗАГРУЗКА", donat: "КОМПАНЬОНЫ ЗА ДОНАТ" };
+      const NAME = { skins: "БОЙЦЫ", aim: `АИМ-ПОМОЩЬ: ${aa}`, pads: "КНОПКИ", keys: "КЛАВИШИ", range: "НА СТРЕЛЬБИЩЕ", load: "ЗАГРУЗКА", donat: "КОМПАНЬОНЫ ЗА ДОНАТ" };
       h += `<div style="position:absolute;left:50%;top:50%;width:${hk ? 12 : 6}px;height:${hk ? 12 : 6}px;transform:translate(-50%,-50%);border-radius:50%;background:${hk ? "#ffd27a" : "#f3ead8"};box-shadow:0 0 0 2px #000a${hk ? ",0 0 10px #ffb84a" : ""}"></div>`;
       if (hk) {
         h += `<div style="position:absolute;left:50%;top:calc(50% + 16px);transform:translateX(-50%);background:#0d2a6bdd;border:1px solid #e8eef8;padding:3px 10px;font-size:12px;font-weight:800;letter-spacing:1px;white-space:nowrap">${NAME[hk] ?? ""}<span class="lb-k" style="opacity:.7"> (ЛКМ / E)</span></div><style>@media (pointer:coarse){.lb-k{display:none}#lb-press{display:flex!important}#lb-knife{display:none!important}}</style>`;
