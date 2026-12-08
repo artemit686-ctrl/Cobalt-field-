@@ -40,6 +40,7 @@ const ACC = "#e8a23a", INK = "#efe6d2", DIM = "#9a907c", BG = "#12110ef4", PANEL
 const esc = (v) => String(v ?? "").replace(/[<>&"]/g, "");
 // МЕТРОВАЛЮТА (creator 2026-11-30: «значком большой буквой М»): the badge before every sum
 const MC = `<span style="display:inline-block;background:#e8c766;color:#14110b;font-weight:900;font-family:Georgia,serif;line-height:1;padding:1px 3px 0;border-radius:2px;font-size:0.85em;margin-right:4px;vertical-align:1px;text-shadow:none">M</span>`;
+const esc_ = (t) => String(t ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const money = (n) => Math.round(n ?? 0).toLocaleString("ru-RU").replace(/,/g, " ");
 const act = (o) => `onclick="sendAction('mr', ${JSON.stringify(o).replace(/"/g, "&quot;")})"`;
 // РЕДКОСТЬ (creator 2026-12-01): ур.6 мифический красный, 5 розовый, 4 фиолетовый, 3 синий, 2 зелёный, 1 серый
@@ -417,6 +418,7 @@ function honorView(s, mr) {
       <div style="flex:1;min-width:0"><div style="font-size:min(28px,5vh);font-weight:900;letter-spacing:3px;color:#ffd0a0;text-shadow:0 2px 0 #000,0 0 18px #c9302c88">${HN.title ?? "НАГРАДЫ ЗА ЧЕСТЬ"}</div>
         <div style="font-size:min(11px,2vh);color:#c8b8a8;letter-spacing:1px">СЕЗОН ${v.S.n} · конец через ${left_(v.S.end - t)} · задания обновятся через ${left_(v.W.end - t)}</div></div>
       <div style="display:flex;gap:6px;font-size:min(11px,2vh);font-weight:900">${[["UC", mr.uc ?? 0, "#ffd77a"]].map(([a, n, c]) => `<div style="${plate};padding:3px 9px;color:${c}">${a} ${n}</div>`).join("")}</div>
+      ${btn(act({ op: "honBoard", open: !s.mrHonBoard }), s.mrHonBoard ? "ЗАДАНИЯ" : "ЛИДЕРЫ ЧЕСТИ", "", `background:${s.mrHonBoard ? "#2a241e" : "linear-gradient(#ffcf6a,#d8902a)"};color:${s.mrHonBoard ? INK : "#2a1605"};border:1px solid #ffe6a8;padding:min(6px,1.2vh) 12px;font-size:min(12px,2.2vh);font-weight:900;border-radius:3px;text-shadow:none`)}
       ${btn(act({ op: "honor", open: false }), "✕", "", `background:transparent;border:none;color:${INK};font-size:min(28px,5vh);padding:0 6px`)}</div>
     <div style="flex:1;min-height:0;display:flex;gap:min(14px,1.6vw)">`;
   // LEFT: the rank, its bar, the ladder of rewards
@@ -435,6 +437,20 @@ function honorView(s, mr) {
       <img src="${RW.icon}" style="width:min(40px,7vh);height:min(40px,7vh);object-fit:contain;flex:none;filter:drop-shadow(0 2px 3px #000)">
       <div style="flex:1;min-width:0;font-size:min(12px,2.2vh);font-weight:800;line-height:1.2">${String(RW.text).replace("{s}", v.S.n)}</div>${claim("honorRank", done, got, RW.id)}</div>`; }
   h += `</div></div>`;
+  // RIGHT: ЛИДЕРЫ ЧЕСТИ (creator 2026-12-08) in place of the missions while open: очки без потолка, после Легенды тоже
+  if (s.mrHonBoard) { const B = s.mrHonBoard, rows = B.rows, chip = (on, span, t) => btn(act({ op: "honBoard", span }), t, "", `background:${on ? "#ffb04a" : "#0d0c0a99"};color:${on ? "#2a1605" : INK};border:1px solid ${on ? "#ffe6a8" : "#4a3a30"};padding:min(5px,1vh) 12px;font-size:min(11px,2vh);font-weight:900;border-radius:3px;text-shadow:none`);
+    h += `<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:min(6px,1.2vh)"><div style="display:flex;align-items:center;gap:6px"><div style="flex:1;font-size:min(10px,1.8vh);letter-spacing:3px;color:#ffb0a0">ЛИДЕРЫ ЧЕСТИ</div>${chip(B.span !== "all", "season", `СЕЗОН ${v.S.n}`)}${chip(B.span === "all", "all", "ВСЁ ВРЕМЯ")}</div>
+      <div style="${plate};flex:1;min-height:0;overflow:auto;padding:min(4px,.8vh) 8px">`;
+    if (!rows) h += `<div style="padding:14px;text-align:center;color:${DIM};font-size:12px">загрузка таблицы…</div>`;
+    else if (!rows.length) h += `<div style="padding:14px;text-align:center;color:${DIM};font-size:12px">пока никого. убей игрока в рейде или найди медаль чести, и ты первый</div>`;
+    else rows.forEach((r, i) => { const rr = rankOf(r.v), medal = ["#ffd77a", "#d8dde6", "#d08a52"][i];
+      h += `<div style="display:flex;align-items:center;gap:8px;padding:min(4px,.8vh) 4px;border-bottom:1px solid #ffffff12;${r.me ? "background:#ffb04a26;border-radius:2px" : ""}">
+        <div style="width:26px;text-align:right;font-weight:900;font-size:min(14px,2.6vh);color:${medal ?? DIM}">${i + 1}</div>
+        <img src="${rr.R.icon}" style="width:min(28px,5vh);height:min(28px,5vh);object-fit:contain;flex:none">
+        <div style="flex:1;min-width:0"><div style="font-size:min(13px,2.4vh);font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:${r.me ? "#ffd0a0" : INK}">${esc_(r.n)}${r.me ? " (ты)" : ""}</div><div style="font-size:min(9.5px,1.8vh);color:${rr.R.col}">${B.span === "all" ? "за все сезоны" : rr.name}</div></div>
+        <div style="font-weight:900;font-size:min(14px,2.6vh);color:#ffd0a0;white-space:nowrap">${money(r.v)}</div></div>`; });
+    h += `</div><div style="font-size:min(9.5px,1.8vh);color:${DIM}">честь копится без потолка, после Легенды тоже. новый сезон: таблица с нуля, «всё время» помнит всё</div></div></div></div></div>`;
+    return h; }
   // RIGHT: the week's three missions, then where honour comes from
   h += `<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:min(6px,1.2vh)"><div style="display:flex;align-items:baseline"><div style="flex:1;font-size:min(10px,1.8vh);letter-spacing:3px;color:#ffb0a0">ЗАДАНИЯ НЕДЕЛИ</div><div style="font-size:min(10px,1.8vh);color:${DIM}">новые через ${left_(v.W.end - t)}</div></div>
     <div style="flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:min(6px,1.2vh)">`;
