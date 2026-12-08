@@ -187,8 +187,9 @@ bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.z < zc - 0.075 * S or (v.
 sol = hm.modifiers.new("sol", "SOLIDIFY"); sol.thickness = 0.012 * S; finish(hm, "armor", "head", sub=1)      # the cranium shell
 box((0, 1.695, -0.095), (0.088, 0.075, 0.03), "armor", "head", bev=0.02, sub=1)                          # faceplate
 box((0, 1.742, -0.112), (0.094, 0.014, 0.022), "armor", "head", bev=0.008, sub=1)                        # brow ridge
-box((0, 1.712, -0.122), (0.08, 0.021, 0.006), "fab_black", "head", bev=0.006)                             # visor recess
-box((0, 1.712, -0.127), (0.07, 0.011, 0.004), "visor", "head", bev=0.004)                                 # the burning visor slit
+box((0, 1.712, -0.124), (0.092, 0.026, 0.008), "fab_black", "head", bev=0.006)                             # visor recess
+box((0, 1.712, -0.131), (0.084, 0.016, 0.004), "visor", "head", bev=0.004)
+for xx in (-0.03, 0, 0.03): box((xx, 1.712, -0.134), (0.003, 0.017, 0.002), "fab_black", "head")   # visor ribs                                 # the burning visor slit
 box((0, 1.65, -0.123), (0.042, 0.024, 0.006), "fab_black", "head", bev=0.005)                             # mouth grille
 for i in range(4): box((0, 1.636 + i * 0.009, -0.128), (0.036, 0.0025, 0.002), "silver", "head")
 box((0, 1.612, -0.09), (0.062, 0.03, 0.042), "armor", "head", bev=0.015, sub=1)                          # chin
