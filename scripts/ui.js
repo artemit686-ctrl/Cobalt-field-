@@ -449,7 +449,7 @@ function posePanel(ctx, player) {
   const tuned = new Set(Object.entries(s.poseSets ?? {}).filter(([, v]) => v && Object.keys(v).length).map(([k]) => k));
   const animRow = `<button ${act({ list: !s.poseList })} style="${B(!!s.poseList)};width:100%;margin-bottom:6px;text-align:left;padding:8px">АНИМАЦИЯ: ${cur} ▾</button>`
     + (s.poseList ? `<div style="max-height:200px;overflow:auto;border:1px solid #c8b08a33;margin-bottom:6px">${[["как в игре", ""], ...POSE_CLIPS].map(([n, c]) => `<button ${act({ clip: c })} style="${B((s.poseClip ?? "") === c)};display:block;width:100%;text-align:left;font-size:10px;padding:6px">${(tuned.has(c) ? "● " : "") + n}</button>`).join("")}</div>` : "");
-  const models = [["", "КАК В ИГРЕ"], ["spetsnaz", "СПЕЦНАЗ"], ["heavy", "ШТУРМОВИК"], ["cz", "БОЕЦ ЗОНЫ"]].map(([k, n]) => `<button ${act({ model: k })} style="${B((s.poseModel ?? "") === k)}">${n}</button>`).join("");
+  const models = [["", "КАК В ИГРЕ"], ["spetsnaz", "СПЕЦНАЗ"], ["cz", "БОЕЦ ЗОНЫ"]].map(([k, n]) => `<button ${act({ model: k })} style="${B((s.poseModel ?? "") === k)}">${n}</button>`).join("");
   const sent = s.poseMsg && Date.now() - (s.poseMsg.at ?? 0) < 5000 ? `<div style="font-size:11px;color:#7fc97f;margin-top:4px">${s.poseMsg.t}</div>` : "";
   return `<div style="pointer-events:auto;position:absolute;top:56px;left:12px;z-index:61;width:238px;max-height:76vh;overflow:auto;background:#120e0af0;border:1px solid #c8b08a55;color:#f3ead8;padding:8px;font-family:inherit">
 <div style="display:flex;align-items:center;gap:4px;margin-bottom:6px"><div style="flex:1;font-weight:900;letter-spacing:2px;color:#ffd27a;font-size:12px">РЕЖИМ ПОЗЫ</div><button ${act("off")} style="${B(false)};padding:6px 8px">ВЫЙТИ</button></div>

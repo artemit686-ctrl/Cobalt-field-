@@ -24,4 +24,7 @@ const inMetro = (ctx) => String(ctx.place.mintedFrom ?? ctx.place.id ?? "") === 
 const SAVI = "pa_e5bb114d69ad3e7912b2510389b7df13"; // Savi's own actor: tagged "helper" while she watches, "player" while she plays
 const isSavi = (ctx) => !!ctx.self?.tags?.includes?.("helper") || String(ctx.self?.id ?? "").includes(SAVI);
 // Savi's own body (tag "helper") keeps the spetsnaz in the metro: the stormtrooper is the creator's (creator 2026-12-01 «зачем нарядила моего штурмовика, надень обратно спецназовца»)
-export const playerBody = (ctx) => ((ctx.self?.state?.adminHeavy ?? 0) > Date.now() ? HEAVY : isCZ(ctx) ? { id: CZ, forward: "+z" } : isDev(ctx) && !isSavi(ctx) ? HEAVY : SPETSNAZ);
+// creator 2026-12-08 «тогда нахрен удали модель штурмовика»: the stormtrooper is gone from play; where it stood (the creator, admin heavy) the zone fighter stands,
+// the body his M249 and minigun poses were made on. HEAVY stays exported only so old references read; nothing wears it.
+const CZ_BODY = { id: CZ, forward: "+z" };
+export const playerBody = (ctx) => ((ctx.self?.state?.adminHeavy ?? 0) > Date.now() ? CZ_BODY : isCZ(ctx) ? CZ_BODY : isDev(ctx) && !isSavi(ctx) ? CZ_BODY : SPETSNAZ);
