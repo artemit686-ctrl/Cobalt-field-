@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "basedOnSpecVersion": 2917,
-  "updatedAt": "2026-12-08T17:33:15.801Z",
-  "summary": "Cobalt Field is a multiplayer team shooter built around the shared Cobalt metro, combat maps and solo bot counterparts, mini-event arenas, a firing range, and party-instance CONFLICT ZONE raids. scripts/fps.js coordinates player combat, travel and presentation; referee.js/bots.js run matches, while scripts/lib/royale.js owns raid inventory and extraction. The selected fighter is a player-wide wardrobe choice defined in scripts/lib/data/characters.js and resolved by scripts/lib/body.js.",
+  "basedOnSpecVersion": 2946,
+  "updatedAt": "2026-12-08T18:08:44.716Z",
+  "summary": "Cobalt Field is a multiplayer team shooter built around the shared Cobalt metro, combat maps and solo bot counterparts, mini-event arenas, a firing range, and party-instance CONFLICT ZONE raids. scripts/fps.js coordinates player combat, travel and presentation; referee.js/bots.js run matches, while scripts/lib/royale.js owns raid inventory and extraction, including persistent gear variants such as Juggernaut armor and helmet.",
   "scriptPaths": [],
   "places": [
     "places/lobby/ (Кобальтовая) - shared, weapon-free metro; platforms, trains, boards, benches and booths span cells/*.",
@@ -16,21 +16,21 @@
   ],
   "roots": [
     "world.config.yaml - lobby default entry, player/camera templates, UI theme, actions/axes, touch controls and configured buyables.",
-    "templates/player.js#player - player script entry runs locomotion, input, fps combat and footsteps; defines fighter and attached CZ wearable children a4h–a7b plus bag.",
+    "templates/player.js#player - player script entry runs locomotion, input, fps combat and footsteps; fighter children include CZ wearables a4h–a7b, Juggernaut suit ajv/helmet ajh, goggles and bag.",
     "templates/camera.js#camera - scripts/camera.js entry; frames gameplay and orbits the stationary fighter in pose mode.",
     "places/<map>/config.yaml + cells/* + sim.js - terrain, material, spawn and scene roots; place sims connect matches, generated range targets and Nusa systems.",
-    "scripts/fps.js - player event/update entry for combat, weapons, travel, progression, interactions, admin, Honor, pose mode and raid weapon-quality damage; applies fighter, armor and weapon visuals.",
+    "scripts/fps.js - player event/update entry for combat, weapons, travel, progression, interactions, admin, Honor, pose mode and raid visuals.",
     "scripts/ui.js + scripts/lib/royale-ui.js + ui/nametag.js - HUD, metro/raid/admin/medal screens, map and pose panels, language and overhead tags.",
     "places/lobby/sim.js - lobby train/board entry reads map and mode data and routes riders toward arenas.",
     "scripts/bots.js + scripts/referee.js - bot behavior and match referee cadence used by arena/place sims; scripts/console-bot.js handles summoned stationary pose-target bots."
   ],
   "shared": [
     "scripts/lib/data/maps.yml, modes.yml, mini.yml, shop.yml and combat.yml - map/mode selection, mini-event definitions, standard shop/economy and weapon/bot tuning; royale.yml, airdrops.yml and zones/*.yml hold raid data.",
-    "scripts/lib/data/characters.js - CHARACTERS catalog and CHAR lookup for 12 player fighter models, UC prices and portraits; scripts/ui.js, scripts/fps.js and scripts/lib/body.js consume it.",
-    "scripts/lib/data/royale.yml + scripts/lib/royale.js - raid economy, items, loot/weapon quality, inventory, extraction and raid state helpers; minigun is Juggernaut-only.",
+    "scripts/lib/data/characters.js - CHARACTERS catalog and CHAR lookup for player fighter models, UC prices and portraits; scripts/ui.js, scripts/fps.js and scripts/lib/body.js consume it.",
+    "scripts/lib/data/royale.yml + scripts/lib/royale.js - raid economy, items, loot/weapon quality and gear variants, inventory, extraction and raid state helpers; Juggernaut gear is a boss-only loot roll.",
     "scripts/lib/data/honor.yml + scripts/lib/honor.js - Honor season/week, ranks, rewards, missions and award calculations; royale.js and royale-ui.js consume it.",
     "scripts/lib/data/baked-poses.js + pose-clips.js - creator-authored weapon/stance offsets and combat-only creator pose catalog; fps.js and ui.js consume them; baked body gates are weapon-specific.",
-    "scripts/lib/data/skins.js + scripts/lib/data/icons3d.js - weapon/gear material-slot skin definitions and rendered raid gear/item/gun URLs; fps.js and royale-ui.js still import visual data.",
+    "scripts/lib/data/skins.js + scripts/lib/data/icons3d.js - weapon/gear material-slot skin definitions and rendered raid gear/item/gun URLs; fps.js and royale-ui.js consume visual data.",
     "scripts/lib/weekend.js - weekend/countdown and luck helpers reused by royale.js, royale-ui.js and ui.js.",
     "scripts/lib/match.js + scripts/db.js - match/spawn-seat and persistence helpers; db.js defines hon_pts rows; scripts/lib/i18n.js and scripts/lib/data/preload-places.yml support localization and asset warmup."
   ],
@@ -41,17 +41,18 @@
     "scripts/ui.js - exports padDown, padUp, padGrab, padMove, padDrop, padSet, winGrab, winMove, winDrop, spinDown, spinMove, spinUp.",
     "scripts/lib/body.js - exports SPETSNAZ_BLOCK, SPETSNAZ, HEAVY_BLOCK, HEAVY, bodyFor, CZ_BLOCK, CZ, isCZ, playerBody.",
     "scripts/lib/data/characters.js - exports CHARACTERS, CHAR; scripts/lib/royale.js - exports exitsOf, ZONES, zoneOk, TIER, tierOf, kitWorth, zoneOf, raidSecOf, ROYALE, RAID_PLACE, HUB_PLACE, isHub.",
-    "scripts/lib/honor.js - exports HONOR, seasonOf, weekOf, honView, honOf, rankOf, rankName, mProgress, grant, honRaid; scripts/look-ultra.js exports look."
+    "scripts/lib/honor.js - exports HONOR, seasonOf, weekOf, honView, honOf, rankOf, rankName, mProgress, grant, honRaid; scripts/look-ultra.js exports look.",
+    "scripts/lib/data/icons3d.js - exports ICON3D for rendered gun and raid gear inventory images."
   ],
   "ownership": [
     "scripts/fps.js - player combat/weapons/ammo and dmgX; travel/progression, downed/revive, radiation attribution, language, admin, event effects, pose state and charSkin/charOwned wardrobe purchases; applies body, armor and weapon visuals.",
     "scripts/fps.js - range-only player.state.rangeOwned is the temporary board-granted gun list; initializes ammo, equips/swaps and clears it on leaving range-solo.",
     "scripts/player.js - movement intent and sprint state from input; reads player.state.mrArmor and place to enforce level-7 movement limits.",
-    "scripts/lib/body.js - playerBody selects the model in CHAR from player.state.charSkin, otherwise CZ for raid/adminHeavy/non-Savi dev and SPETSNAZ by default; NPC bodyFor remains separate; HEAVY is retained but not selected.",
-    "scripts/lib/royale.js - player.state.mr raid account, stash, variant inventory, worn kit, tickets/blades/contracts, extraction and Honor integration; bagBuy derives extra raid slots from purchase records.",
-    "scripts/lib/royale.js - weapon quality persists in stash keys gun:<weapon>~<1|2|4|5> (quality 3 unsuffixed) and worn/raid kit.gq by gun/gun2 slot.",
+    "scripts/lib/body.js - playerBody selects Juggernaut combined body for CZ players wearing level-7 jugg armor; otherwise selected CHAR, then CZ/admin/dev or SPETSNAZ defaults; NPC bodyFor remains separate.",
+    "scripts/lib/royale.js - player.state.mr raid account, stash, variant inventory, worn kit/skin slots, tickets/blades/contracts, extraction and Honor integration; bagBuy derives extra raid slots from purchase records.",
+    "scripts/lib/royale.js - weapon quality persists in stash keys gun:<weapon>~<1|2|4|5> (quality 3 unsuffixed) and worn/raid kit.gq by gun/gun2 slot; armor/helmet variant is carried by kit.skin and item.v.",
     "scripts/lib/honor.js - mr.hon season/week ids, season points, claimed rank rewards and weekly counters/claims; computes rollover views and writes refreshed counters/rewards.",
-    "scripts/lib/data/royale.yml - CONFLICT ZONE economy/items, level 1–7 armor/helmet/bag stats, accessories, weapon quality factors/odds and raid loot; minigun is unpurchasable and Juggernaut-only."
+    "scripts/lib/data/royale.yml - CONFLICT ZONE economy/items, level 1–7 armor/helmet/bag stats, accessories, weapon quality factors/odds and raid loot; Juggernaut loot config defines separate 3% armor and helmet chances."
   ],
   "flows": [
     "world.config.yaml defaultPlace lobby + templates/player.js → fps.js onSpawn/update: metro arrival and player routing; first update reads player.state.travelAt to avoid misrouting recent game-routed crossings.",
@@ -62,19 +63,19 @@
     "Lobby booth proximity → fps.js sets player.state.nearMR; royale-ui.js shows mrBooth or mrMenu/mrHub and sends hub ops → fps.js mrInput → royale.js crosses party to royale-hub and handles menu actions.",
     "Menu → БОЙЦЫ in scripts/ui.js renders CHARACTERS cards and sends skin {c}; fps.js onInput charPick validates purchase, debits player.state.mr.uc once into charOwned and writes charSkin; scripts/lib/body.js resolves that model on playerBody.",
     "royale-hub UI actions → fps.js onInput → royale.js: market selection/purchase validates base gun and quality, charges price, stores/equips grade; R.guns[*].jugg excludes minigun from market and mega-box offers.",
-    "Raid kit.skin → fps.js update and scripts/lib/armor.js: worn level selects armor/helmet/bag model and stats; templates/player.js supplies CZ wearable children; scripts/player.js applies level-7 movement limits in zone places.",
-    "scripts/lib/data/royale.yml loot tables → royale.js rolls/serializes gun quality; Juggernaut minigun chance is 0.05 × luck multiplier L, while generic gun rolls filter jugg weapons; royale-ui.js presents loot.",
+    "Raid kit.skin + s.raid.kit.skin / s.mr.kit.skin → fps.js body/visual update: lvl-7 armor with skin armor=jugg selects combined playerBody; fps.js hides a7v/a7b, shows ajv and uses ajh when helmet skin=jugg.",
+    "Juggernaut loot table jgear=.03 → royale.js rolls armor and helmet variants independently at 0.03 × luck; inventory vWear/equip → kit.skin and bag item.v preserve variant through swaps, stash/death/extraction; royale-ui.js displays named/icon variants.",
     "Solo/editor console command bot <pose> in scripts/fps.js → ctx.spawn with scripts/humanoid-locomotion.js + scripts/console-bot.js; bot_kick removes tagged cbot actors; places/cz-nusa-solo/sim.js tick runs referee/fauna/boss/dungeon systems.",
-    "scripts/lib/data/baked-poses.js BAKED_POSES → scripts/fps.js weapon stance application: minigun idle offsets run on every fighter; walking variants overlay its arms/shoulders and gun while retaining the walk clip's legs."
+    "scripts/lib/data/baked-poses.js BAKED_POSES → scripts/fps.js weapon stance application: minigun idle pose is now repeated in full for walk/walkBack/left/right (arms and gun pose; walk legs remain unmodified)."
   ],
   "behaviorFamilies": [
     "scripts/lib/anims.js + scripts/humanoid-locomotion.js - authored straight-limb gait clips and procedural prone clips bypass straightLegs; elbows/knees remain articulated as locomotion selects by pace, direction and posture.",
     "scripts/humanoid-locomotion.js + scripts/fps.js - shared fighter gait/facing and crouch/prone poses; downed forces prone crawl.",
     "scripts/camera.js + scripts/fps.js - player.state.tpv selects right-shoulder framing across lobby/arenas/raids (hub fixed); alive ADS with sniper, ksvk, svd or mk14 returns to first-person optic view.",
     "scripts/fps.js + scripts/bots.js + scripts/lib/data/player.yml - player and bot combat share SP/SP2/Pack3 clip family on replacement non-straight clips; rifle rest remains a royale-hub stance.",
-    "scripts/fps.js + scripts/lib/hold.js + scripts/lib/data/baked-poses.js - long guns attach at RightHand with measured upright forward grip; M4-based hand placement; M249/M4-family baked turns are straight-body-gated, while minigun pose is ungated and shared across fighters.",
+    "scripts/fps.js + scripts/lib/hold.js + scripts/lib/data/baked-poses.js - long guns attach at RightHand with measured upright forward grip; M4-based hand placement; M249/M4-family baked turns are straight-body-gated.",
     "scripts/fps.js + scripts/lib/data/pose-clips.js + scripts/ui.js - pose mode offers combat-only clips, suppresses normal HUD/input and stores tweaks per gun/clip; baked offsets are body-gated where BAKED_BODY names a body.",
-    "scripts/lib/data/baked-poses.js - minigun idle pose authored on ghillie fighter also applies to all fighters; its walk/walkBack/left/right variants overlay arms/shoulders and gun only, preserving gait legs.",
+    "scripts/lib/data/baked-poses.js - minigun idle pose authored on ghillie fighter applies across fighters; directional walk variants copy the full idle bone pose, while gait legs remain from locomotion.",
     "scripts/look-ultra.js - look(ctx) returns plain scene on low/medium, grade and contact occlusion on high, and screen-space reflections plus marched air/grain on ultra."
   ],
   "probableOrphans": [
@@ -83,12 +84,12 @@
     "scripts/preview-idle.js - lobby showcase actor and lights were removed from places/lobby/cells/x0z0.scene; no active placed caller remains."
   ],
   "migrationNotes": [
-    "Wardrobe fields are player.state.charSkin (selected key or null for mode default) and charOwned (permanent purchased keys); CHAR entries supply player-body model descriptors, prices and portrait URLs. UI sends skin {c}, and charPick debits UC once before selecting.",
-    "playerBody is the active player model selector; selected CHAR model overrides default CZ/SPETSNAZ/admin/dev selection. NPCs still use bodyFor; pose mode can explicitly choose a model and can supersede playerBody.",
-    "templates/player.js wearable children a4h/a4v/a4b through a7h/a7v/a7b attach with skin:true to the CZ fighter; art/cz-armor/lvl4.py–lvl7.py build current realistic Human.rig armor, distinct from art/roblox assets.",
+    "Wardrobe fields are player.state.charSkin (selected key or null for mode default) and charOwned (permanent purchased keys); CHAR entries supply player-body model descriptors, prices and portrait URLs. UI sends skin {c}, and charPick debits once.",
+    "playerBody is the active player model selector; a level-7 jugg armor skin in CZ selects one combined Juggernaut body before CHAR/default models. NPCs still use bodyFor; pose mode can explicitly choose a model and may supersede playerBody.",
+    "templates/player.js children ajv/ajh are skinned attachments for Juggernaut suit and helmet; fps.js visibility logic suppresses ordinary level-7 torso/pack only when jugg armor is worn and selects helmet separately.",
     "Level-7 mobility is place-scoped: scripts/player.js checks mrArmor.lvl === 7 and mintedFrom/place matching royale-solo or cz-*; player.yml heavy7Speed=0.45 and heavy7Jump=0.5 scale walk/jump.",
-    "scripts/lib/hold.js longInHand attaches long guns at RightHand with a shared measured quaternion; the common offset is x=-0.0397, y=-0.0379, z=-0.0642 (M4 grip position), preserving upright forward barrel alignment across rifles/M249.",
-    "scripts/lib/data/baked-poses.js units are degrees and x/y/z centimeters, with Gun offsets in its own axes; minigun has no BAKED_BODY gate and its directional walking overlays omit leg bones, while M249/M4-family offsets remain body-gated."
+    "scripts/lib/royale.js must keep variants attached to the piece across raid-kit swaps/removal and bag item.v; vWear returns a worn variant to the bag and consumes the selected variant, and extraction/death retain variant inventory.",
+    "scripts/lib/data/baked-poses.js units are degrees and x/y/z centimeters, with Gun offsets in its own axes; minigun walk variants reuse idle arm/gun pose without replacing gait legs, while M249/M4-family offsets remain body-gated."
   ],
-  "basedOnManifest": "1cb750834eb6cef17d9da9e7ef9002db8c0bb52c512ce53015769cabf12a5070"
+  "basedOnManifest": "4f589d7616043063529f43b670de66903275bd3c5c30e981678b2083d9621327"
 }
