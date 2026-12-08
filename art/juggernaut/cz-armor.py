@@ -4,7 +4,7 @@
 import bpy, math, os, sys
 from mathutils import Vector
 J = "/workspace/jug"; OUT = J + "/jugg2.glb"; PROOF = J + "/proof"
-S = 1.1            # the fighter grown to fill the suit (his pick)
+S = 1.05           # the fighter grown so his neck meets the suit collar (suit neck 1.6 m, his 1.53)
 HELM = Vector((0, 0.0, 0.0))  # helmet nudge after centring on the head
 POSE = "--pose" in sys.argv
 os.makedirs(PROOF, exist_ok=True)
@@ -24,6 +24,14 @@ def obj(path):
     bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
     return o
 suit = obj(J + "/bsrc/body_juggernaut_nohelmet_LOD0.obj")
+# seat the suit on him: match the y centre of legs (knee band) and chest (torso only), and the x centre
+def band(vs, z0, z1, xm): s = [v for v in vs if z0 < v.z < z1 and abs(v.x) < xm]; return (min(v.y for v in s) + max(v.y for v in s)) / 2
+fv = [o.matrix_world @ v.co for o in body if o.name != "glasses" for v in o.data.vertices]
+sv = [v.co for v in suit.data.vertices]
+dy = (band(fv, 0.45, 0.55, 0.3) - band(sv, 0.45, 0.55, 0.3) + band(fv, 1.25, 1.35, 0.2) - band(sv, 1.25, 1.35, 0.2)) / 2
+print("DY", round(dy, 3))
+from mathutils import Matrix
+suit.data.transform(Matrix.Translation((0, dy, 0)))
 helm = obj(J + "/hsrc/dub_juggernaut_helmet_LOD0.obj")
 # textures: colour + normal per slot
 TEX = {"mtl_jugg_upperbody": "upperbody", "mtl_jugg_lowerbody": "lowerbody", "mtl_jugg_loadout": "gear", "mtl_jugg_headgear": "headgear", "mtl_jugg_alpha": "alpha"}
