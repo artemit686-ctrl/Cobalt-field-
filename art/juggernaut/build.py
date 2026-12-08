@@ -192,6 +192,9 @@ bpy.ops.object.convert(target="MESH")
 for o in parts:
     vg = o.vertex_groups.get(o["bone"])
     if vg: vg.add(list(range(len(o.data.vertices))), 1.0, "REPLACE")
+for o in parts:
+    ws=[o.matrix_world @ v.co for v in o.data.vertices]
+    if ws and (min(w.z for w in ws) < -0.05 or max(w.z for w in ws) > 7.4 or max(abs(w.x) for w in ws) > 2.5 or max(abs(w.y) for w in ws) > 4.5): print("STRAY", o.name, o.get("bone"), [round(min(w[i] for w in ws),2) for i in range(3)], [round(max(w[i] for w in ws),2) for i in range(3)], tuple(round(x,2) for x in o.location))
 bpy.ops.object.join(); body = bpy.context.object; body.name = "Juggernaut"
 bpy.ops.object.shade_auto_smooth(angle=math.radians(40))
 bpy.ops.object.mode_set(mode="EDIT"); bpy.ops.mesh.select_all(action="SELECT"); bpy.ops.uv.cube_project(cube_size=1.0 * S / 3.6 * 1.0, scale_to_bounds=False); bpy.ops.object.mode_set(mode="OBJECT")
