@@ -5,6 +5,10 @@ import renderSpawnUI, * as uiMod from '../scripts/ui.js';
 import { onInput as fpsOnInput, update as fpsUpdate, onSpawn as fpsOnSpawn } from '../scripts/fps.js';
 import { mrInput, mrRaidInput, HUB_PLACE } from '../scripts/lib/royale.js';
 import { playerBody, bodyFor } from '../scripts/lib/body.js';
+import {
+  getAuth, saveAuth, clearAuth, signInWithGoogle, initGoogleAuth,
+  isBanned, banPlayer, unbanPlayer, getBans, applyAuthToState, authBanned, ADMIN_EMAIL, isAdminEmail, bansPanelHTML,
+} from './auth.js';
 import * as metroKit from '../scripts/gen/metro-kit.js';
 import * as hubShell from '../scripts/gen/hub-shell.js';
 import * as hubQuarters from '../scripts/gen/hub-quarters.js';
@@ -75,11 +79,25 @@ const playerState = saved || {
   pad: {}
 };
 
+// Google sign-in profile (localStorage `cf_auth`, see src/auth.js). Rights are
+// derived from the email on every boot: only ADMIN_EMAIL gets isAdmin, everyone
+// else (and a signed-out session) loses it — the ui.js/fps.js gates then hide
+// the whole admin panel. A banned profile stops at the lock screen instead.
+let authProfile = getAuth();
+applyAuthToState(playerState, authProfile);
+// Identity follows the signed-in email: only the admin email carries the OWNER
+// uid, so ui.js/fps.js (which gate on uid === OWNER) hide the whole admin panel
+// for every other profile. Everyone else plays as a plain local user.
+const OWNER_UID = 'pa_9de45b835f50d39793df38dc9b01b2e4';
+function uidForAuth(profile) {
+  return isAdminEmail(profile?.email) ? OWNER_UID : 'local_' + String(profile?.email || 'guest').replace(/[^a-z0-9]/gi, '_').slice(0, 40);
+}
+
 const player = {
   id: 'local_1',
   name: 'tenebris_1',
-  displayName: 'tenebris_1',
-  userId: 'pa_9de45b835f50d39793df38dc9b01b2e4',
+  displayName: authProfile?.name || 'tenebris_1',
+  userId: uidForAuth(authProfile),
   isEditor: false,
   isLocal: true,
   state: playerState,
@@ -238,7 +256,10 @@ const ctx = {
 let fpsModRef = {};
 import('../scripts/fps.js').then(m => { fpsModRef = m; }).catch(() => {});
 
-function saveGame() { try { localStorage.setItem('cf_save', JSON.stringify(playerState)); } catch (e) {} }
+function saveGame() {
+  applyAuthToState(playerState, authProfile); // rights never persist beyond the signed-in email
+  try { localStorage.setItem('cf_save', JSON.stringify(playerState)); } catch (e) {}
+}
 function refreshUI() {
   try { uiRoot.innerHTML = renderSpawnUI(ctx, player); } catch (e) { console.error(e); }
 }
@@ -591,6 +612,70 @@ playerAvatar.add(bodyHolder);
 let currentBodyKey = null;
 let bodyLoadSeq = 0;
 
+// Third-person locomotion from the body's own clips (scripts/lib/body.js models):
+// every clip the GLB carries becomes a named action; pickBodyAction switches
+// idle <-> run/walk by the holder's current motion with a short crossfade.
+// Motion source: `bodyMotion` for the local player (set in animate from the
+// move input), the registry record's speed for bots/NPCs (recSpeedOf).
+let bodyMotion = 'idle';
+const CLIP_ALIASES = {
+  idle: ['idle', 'stand', 'breath', 'none'],
+  run: ['run', 'jog', 'walk', 'locomotion', 'move', 'sprint'],
+  walk: ['walk', 'jog', 'run', 'locomotion', 'move'],
+  jump: ['jump', 'air', 'fall'],
+  crouch: ['crouch', 'kneel', 'sneak'],
+};
+function setupBodyAnimations(holder, base, animations) {
+  holder.userData.mixer = null;
+  holder.userData.actions = null;
+  holder.userData.currentAction = null;
+  if (!animations?.length) return;
+  const mixer = new THREE.AnimationMixer(base);
+  const actions = {};
+  for (const clip of animations) {
+    const name = CLIP_ALIASES && clip.name ? clip.name.toLowerCase() : '';
+    const action = mixer.clipAction(clip);
+    action.setLoop(THREE.LoopRepeat, Infinity);
+    action.enabled = true;
+    actions[clip.name] = action;
+    for (const [kind, aliases] of Object.entries(CLIP_ALIASES)) {
+      if (!actions['__' + kind] && (name === kind || aliases.some(a => name.includes(a)))) actions['__' + kind] = action;
+    }
+  }
+  holder.userData.mixer = mixer;
+  holder.userData.actions = actions;
+  holder.userData.clips = animations;
+}
+function clipForMotion(actions, motion) {
+  if (!actions) return null;
+  const wanted = motion === 'run' ? ['__run', '__walk'] : motion === 'walk' ? ['__walk', '__run'] : motion === 'jump' ? ['__jump', '__run'] : motion === 'crouch' ? ['__crouch', '__idle'] : ['__idle'];
+  for (const k of wanted) if (actions[k]) return actions[k];
+  return actions[Object.keys(actions).find(k => !k.startsWith('__'))] || null; // single-clip rig: always that one
+}
+function pickBodyAction(holder, motion, force = false) {
+  const actions = holder.userData.actions;
+  if (!holder.userData.mixer || !actions) return false;
+  const next = clipForMotion(actions, motion);
+  if (!next) return false;
+  const cur = holder.userData.currentAction;
+  if (cur === next && !force) return true;
+  next.reset().setEffectiveWeight(1).fadeIn(force ? 0 : 0.15).play();
+  if (cur && cur !== next) cur.fadeOut(0.15);
+  holder.userData.currentAction = next;
+  holder.userData.currentMotion = motion;
+  return true;
+}
+function recSpeedOf(rec) {
+  const p = rec?.spec?.feetPosition || rec?.feetPosition;
+  const prev = rec?.group?.userData._lastPos;
+  if (!p || !prev) return 0;
+  return Math.hypot(p.x - prev.x, p.z - prev.z);
+}
+function tickBodyAnimation(holder, motion) {
+  if (!holder.userData.mixer) return;
+  if (holder.userData.currentMotion !== motion) pickBodyAction(holder, motion);
+}
+
 function bodyKeyOf(ref) {
   const r = modelRefOf(ref);
   return r ? `${r.id}|${r.forward || ''}` : null;
@@ -609,14 +694,8 @@ async function loadBodyInto(holder, ref, label) {
     // so a "+z" forward body is turned to face away from the camera start (toward -z).
     if (r.forward === '+z') base.rotation.y = Math.PI;
     holder.add(base);
-    // idle animation if the GLB carries one (clip-*.glb rigs), else the static pose stands
-    if (gltf.animations?.length) {
-      const mixer = new THREE.AnimationMixer(base);
-      const action = mixer.clipAction(gltf.animations[0]);
-      action.setLoop(THREE.LoopRepeat, Infinity);
-      action.play();
-      holder.userData.mixer = mixer;
-    }
+    setupBodyAnimations(holder, base, gltf.animations);
+    pickBodyAction(holder, bodyMotion, true); // start on the clip matching current movement
   } catch (e) { console.warn('body load failed', label, r.id, e); }
 }
 function refreshPlayerBody(force = false) {
@@ -646,11 +725,9 @@ function refreshBotGroup(rec) {
       const inner = new THREE.Group();
       inner.add(base);
       holder.add(inner);
-      if (gltf.animations?.length) {
-        const mixer = new THREE.AnimationMixer(base);
-        mixer.clipAction(gltf.animations[0]).setLoop(THREE.LoopRepeat, Infinity).play();
-        holder.userData.mixer = mixer;
-      }
+      setupBodyAnimations(holder, base, gltf.animations);
+      const speed = recSpeedOf(rec);
+      pickBodyAction(holder, speed > 0.4 ? 'run' : 'idle', true);
     } catch (e) { console.warn('bot body failed', rec.id, e); }
   })();
 }
@@ -725,13 +802,14 @@ const pressedOnce = new Set(); // kinds that must fire once on pointerdown (padD
 function mrHelpers() {
   return {
     maxHp: 100,
-    goLobby: () => { ctx.cross(player, '+lobby'); },
+    goLobby: () => { playerState.hub = false; playerState.mrMenu = null; ctx.cross(player, '+lobby'); },
     goHub: () => {
-      if (playerState.nearMR || ctx.place.id === 'lobby' || ctx.place.id === HUB_PLACE) {
-        playerState.nearMR = false;
-        playerState.raid.zone = HUB_PLACE;
-        loadMap(HUB_PLACE);
-      }
+      playerState.nearMR = false;
+      playerState.hub = true;
+      playerState.mrMenu = 'play';
+      playerState.raid = playerState.raid || { zone: 'lobby', mode: 'solo' };
+      playerState.raid.zone = HUB_PLACE;
+      loadMap(HUB_PLACE);
     },
     arm: (w) => { playerState.weapon = w; playerState.gun = w; }
   };
@@ -754,8 +832,81 @@ function afterAction() {
   refreshPlayerBody(playerState.charSkin !== refreshPlayerBody._lastSkin);
   refreshPlayerBody._lastSkin = playerState.charSkin;
 }
+// ── sign-in gate + local ban list (src/auth.js) ──────────────────────────────
+// Until a Google profile is on file the game sits behind the sign-in overlay;
+// a banned profile (by email or nickname) sits behind the lock screen. The
+// admin email alone carries isAdmin, so the panel in ui.js/fps.js stays hidden
+// for everyone else. Ban/unban by nickname or email lives in the overlay's
+// admin section and in sendAction('adminBan', {ban|unban, target}).
+function authGateHTML() {
+  const banned = authBanned(playerState, authProfile);
+  if (!authProfile) {
+    return `<div data-interactive style="pointer-events:auto;position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;background:rgba(5,6,9,.88);color:#f3ead8;font-family:inherit">
+      <div style="width:min(380px,92vw);background:#151310f2;border:2px solid #c8a24a;border-radius:8px;padding:20px 22px;text-align:center;box-shadow:0 12px 40px #000c">
+        <div style="font-size:22px;font-weight:900;letter-spacing:3px;color:#ffd27a">COBALT FIELD</div>
+        <div style="font-size:12px;opacity:.75;margin:6px 0 14px">Войди по Google-почте, чтобы играть. Права админа — только у почты владельца.</div>
+        <input id="auth-email" type="email" inputmode="email" autocomplete="email" placeholder="you@gmail.com" onkeydown="event.stopPropagation()" style="pointer-events:auto;width:100%;box-sizing:border-box;padding:11px 12px;background:#0d0c0a;border:1px solid #c8a24a;border-radius:5px;color:#f3ead8;font-family:inherit;font-size:15px;outline:none;margin-bottom:10px">
+        <button onclick="sendAction('auth',{op:'signin'})" style="pointer-events:auto;width:100%;padding:12px 0;background:#e8a23a;border:none;border-radius:5px;color:#14110b;font-weight:900;font-size:15px;letter-spacing:1px;cursor:pointer">ВОЙТИ ПО GOOGLE</button>
+        <div style="font-size:10px;opacity:.5;margin-top:8px">локальный вход: почта пишется в это устройство (cf_auth). Firebase Google Auth подключится автоматически, когда появится конфиг.</div>
+      </div></div>`;
+  }
+  if (banned) {
+    return `<div style="pointer-events:auto;position:fixed;inset:0;z-index:95;display:flex;align-items:center;justify-content:center;background:#0b0806f5;color:#f3ead8;font-family:inherit;text-align:center">
+      <div><div style="font-size:26px;color:#ff5a4a;letter-spacing:2px;font-weight:900">ДОСТУП ЗАКРЫТ</div>
+      <div style="font-size:13px;opacity:.75;margin-top:8px">аккаунт ${authProfile.email} забанен администратором</div>
+      <button onclick="sendAction('auth',{op:'signout'})" style="pointer-events:auto;margin-top:16px;padding:10px 22px;background:#2a241a;border:1px solid #c8a24a;border-radius:5px;color:#f3ead8;font-weight:800;cursor:pointer">СМЕНИТЬ АККАУНТ</button></div></div>`;
+  }
+  return '';
+}
+function refreshAuthGate() {
+  let gate = document.getElementById('auth-gate');
+  const html = authGateHTML();
+  const panel = playerState.isAdmin && authProfile && !authBanned(playerState, authProfile) ? bansPanelHTML(playerState, authProfile) : '';
+  if (!html && !panel) { if (gate) gate.remove(); return; }
+  if (!gate) {
+    gate = document.createElement('div');
+    gate.id = 'auth-gate';
+    document.body.appendChild(gate);
+  }
+  gate.innerHTML = html + panel;
+}
+function applySignedIn(profile) {
+  authProfile = profile;
+  applyAuthToState(playerState, profile);
+  player.userId = uidForAuth(profile);
+  if (profile?.name) player.displayName = profile.name;
+  saveGame();
+  refreshAuthGate();
+  refreshUI();
+}
+function adminBanAction(d) {
+  if (!playerState.isAdmin) return; // the panel and this door stay hidden without rights
+  const raw = String(d?.target ?? d?.ban ?? d?.unban ?? '').trim();
+  if (!raw) return;
+  const target = raw.includes('@') ? { email: raw } : { name: raw };
+  if (d?.ban !== undefined) banPlayer(target, d?.reason ?? '');
+  if (d?.unban !== undefined) unbanPlayer(target);
+  playerState.banned = authBanned(playerState, authProfile);
+  saveGame();
+  refreshAuthGate();
+  refreshUI();
+}
+
 window.sendAction = (act, payload, extra) => {
   const kind = String(act || '');
+  // sign-in / local bans run in the shell, never reach fps.js
+  if (kind === 'auth') {
+    const d = payload && typeof payload === 'object' ? payload : {};
+    if (d.op === 'signout') { clearAuth(); authProfile = null; applyAuthToState(playerState, null); player.userId = uidForAuth(null); saveGame(); refreshAuthGate(); refreshUI(); return; }
+    if (d.op === 'signin') {
+      const email = (document.getElementById('auth-email')?.value || '').trim();
+      signInWithGoogle(email).then((p) => { applySignedIn(p); }).catch((e) => { console.warn('signin', e); });
+      return;
+    }
+    return;
+  }
+  if (kind === 'adminBan') { adminBanAction(payload && typeof payload === 'object' ? payload : {}); return; }
+  if (kind === 'admin' && !playerState.isAdmin) return; // no rights, no admin actions (panel is already hidden)
   // mr (Conflict Zone market/hub/raid menu): royale.js, plus the raid copy while in a raid place
   if (kind === 'mr') {
     const d = payload && typeof payload === 'object' ? payload : {};
@@ -815,30 +966,33 @@ function triggerBtnAction(el) {
   if (!el || !el.closest) return false;
   const target = el.closest('[onclick], [onpointerdown], [onpointerup], button');
   if (!target) return false;
-  if (target._sentAt && Date.now() - target._sentAt < 800) return false;
   const raw = target.getAttribute('onclick') || target.getAttribute('onpointerdown') || target.getAttribute('onpointerup') || '';
   const m = raw.match(/sendAction\(\s*['"]([^'"]+)['"]\s*(?:,\s*(\{[\s\S]*?\}|['"][^'"]*['"]))?\s*\)/);
   if (m) {
-    const act = m[1];
+    if (target._sentAt && Date.now() - target._sentAt < 800) return true;
     let payload = undefined;
     if (m[2]) {
       try { payload = (new Function('return (' + m[2] + ')'))(); } catch (e) { payload = m[2].replace(/^['"]|['"]$/g, ''); }
     }
     target._sentAt = Date.now();
-    window.sendAction(act, payload);
+    window.sendAction(m[1], payload);
     return true;
   }
-  // padDown/padUp function calls (ui.js touch pad): route through the same bridge
   const pm = raw.match(/(padDown|padUp)\(\s*event\s*,\s*['"]([^'"]+)['"]\s*\)/);
   if (pm) {
+    if (target._sentAt && Date.now() - target._sentAt < 800) return true;
     target._sentAt = Date.now();
     window.sendAction(pm[2], undefined, { down: pm[1] === 'padDown' });
     return true;
   }
   return false;
 }
+let suppressClickUntil = 0;
 document.addEventListener('pointerup', (e) => {
-  if (triggerBtnAction(e.target)) { e.stopPropagation(); }
+  if (triggerBtnAction(e.target)) { suppressClickUntil = Date.now() + 800; e.stopPropagation(); e.preventDefault(); }
+}, true);
+document.addEventListener('click', (e) => {
+  if (Date.now() < suppressClickUntil) { e.stopPropagation(); e.preventDefault(); }
 }, true);
 
 const st = document.createElement('style');
@@ -975,13 +1129,27 @@ function animate() {
       if (!isNear && playerState.mrMenu && !playerState.mrStay) playerState.mrMenu = null;
       refreshUI();
     }
-  } else if (playerState.nearMR) {
-    playerState.nearMR = false;
+    if (playerState.mrMenu) { playerState.mrStay = true; }
+  } else {
+    if (playerState.nearMR) playerState.nearMR = false;
+    if (ctx.place.id === HUB_PLACE) { if (!playerState.mrMenu) playerState.mrMenu = 'play'; playerState.hub = true; playerState.mrStay = true; }
+    else if (playerState.mrStay) playerState.mrStay = false;
   }
 
+  const moveSpeed = Math.hypot(moveX, moveZ);
+  bodyMotion = !onGround ? 'jump' : crouch && moveSpeed > 0.05 ? 'crouch' : moveSpeed > 1.4 ? 'run' : moveSpeed > 0.05 ? 'walk' : 'idle';
+  tickBodyAnimation(bodyHolder, bodyMotion);
   if (bodyHolder.userData.mixer) bodyHolder.userData.mixer.update(dt);
   syncActorGroups();
-  for (const rec of registry.values()) if (rec.group?.userData?.mixer) rec.group.userData.mixer.update(dt);
+  for (const rec of registry.values()) {
+    if (rec.group?.userData?.mixer) {
+      const sp = recSpeedOf(rec);
+      tickBodyAnimation(rec.group, sp > 0.4 ? 'run' : 'idle');
+      rec.group.userData.mixer.update(dt);
+    }
+    const p = rec.spec?.feetPosition || rec.feetPosition;
+    if (p && rec.group) rec.group.userData._lastPos = { x: p.x || 0, z: p.z || 0 };
+  }
   tickArina(dt);
 
   try { fpsUpdate(ctx, dt); } catch (e) { /* fps needs more engine than the shim; movement/camera is the fallback */ }
@@ -989,4 +1157,6 @@ function animate() {
   refreshPlayerBody();
   renderer.render(scene, camera);
 }
+initGoogleAuth();
+refreshAuthGate();
 loadMap('lobby'); animate();
