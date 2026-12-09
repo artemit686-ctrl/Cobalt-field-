@@ -2,6 +2,14 @@ import * as THREE from 'three';
 import yaml from 'js-yaml';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import renderSpawnUI, * as uiMod from '../scripts/ui.js';
+import { onInput as fpsOnInput, update as fpsUpdate } from '../scripts/fps.js';
+import { mrInput } from '../scripts/lib/royale.js';
+
+Object.assign(window, uiMod);
+
+// Spawn engine ctx shim for fps.js/royale.js: they expect ctx.self.state/feetPosition/anim/session, ctx.place.*,
+// ctx.world.*, ctx.query/getObject/spawn/cross/emit/after etc. main.js provides a local single-player instance.
+const MR_BOOTH = { x0: 27.6, x1: 32, z: 0, half: 2.2 };
 
 Object.assign(window, uiMod);
 
@@ -56,12 +64,47 @@ const playerState = saved || {
   pad: {}
 };
 
-const player = { id: 'local_1', name: 'tenebris_1', state: playerState };
+const player = {
+  id: 'local_1',
+  name: 'tenebris_1',
+  displayName: 'tenebris_1',
+  userId: 'pa_9de45b835f50d39793df38dc9b01b2e4',
+  isEditor: false,
+  isLocal: true,
+  state: playerState,
+  feetPosition: { x: 0, y: 0.6, z: 0 },
+  velocity: { x: 0, y: 0, z: 0 },
+  rotation: { yaw: 90, pitch: 0, roll: 0 },
+  anim: {},
+  bones: {},
+  session: {},
+  place: 'lobby',
+  party: null,
+  children: []
+};
 const ctx = {
   now: () => Date.now(),
-  place: { id: 'lobby', mintedFrom: 'lobby', state: { mode: 'metro', players: [player] } },
-  world: { state: { players: [player] } },
-  self: player
+  random: () => Math.random(),
+  log: (...a) => console.log('[fps]', ...a),
+  place: { id: 'lobby', mintedFrom: 'lobby', state: { mode: 'metro', players: [player] }, players: [player], objects: {} },
+  world: { state: { players: [player], date: new Date().toISOString() }, players: [player] },
+  self: player,
+  getObject: (id) => (id === player.id ? player : null),
+  query: () => [],
+  spawn: () => ({ id: 'noop_' + Math.random().toString(36).slice(2, 8) }),
+  destroy: () => {},
+  cross: (entity, link) => {
+    const to = String(link || '').replace(/^\+/, '');
+    if (['lobby', 'royale-hub', 'royale-solo'].includes(to) || to.startsWith('cz-') || ['main', 'depo', 'port', 'village', 'mirage', 'range-solo', 'main-solo', 'depo-solo', 'port-solo', 'village-solo', 'mirage-solo', 'train', 'train-solo'].includes(to)) {
+      player.place = to;
+      loadMap(to);
+      return { crossed: true };
+    }
+    return { crossed: false, verdict: 'unknown place ' + to };
+  },
+  emit: () => {},
+  after: (sec, fn, payload) => { if (typeof fn === 'function') setTimeout(() => { try { fn(ctx, payload); } catch (e) { console.error(e); } }, sec * 1000); },
+  job: () => {}
 };
 
 function saveGame() { localStorage.setItem('cf_save', JSON.stringify(playerState)); }
@@ -97,26 +140,78 @@ function getTexture(path, rx = 1, ry = 1) {
   texCache.set(key, t); return t;
 }
 
-function spawnObj(parent, obj) {
+async function resolveTemplate(obj) {
+  if (!obj?.template || typeof obj.template !== 'string') return obj;
+  const [path, exp] = obj.template.split('#');
+  try {
+    const mod = await import(/* @vite-ignore */ ('../' + path.replace(/^\.\//, '')));
+    const base = exp ? mod[exp] : mod.default;
+    if (base && typeof base === 'object') {
+      const merged = { ...base, ...obj };
+      if (obj.overrides && typeof obj.overrides === 'object') {
+        Object.assign(merged, obj.overrides);
+        if (base.material && obj.overrides.material) merged.material = { ...base.material, ...obj.overrides.material };
+        if (base.primitive && obj.overrides.primitive) merged.primitive = { ...base.primitive, ...obj.overrides.primitive };
+      }
+      delete merged.template; delete merged.overrides;
+      return merged;
+    }
+  } catch (e) { console.warn('template load failed', obj.template, e); }
+  return obj;
+}
+
+function spawnObjSync(parent, obj) {
   if (!obj || typeof obj !== 'object') return;
   const pos = obj.feetPosition || obj.position || { x: 0, y: 0, z: 0 };
-  const prim = obj.primitive, mat = obj.material || {};
+  const prim = obj.primitive, matInput = obj.material || {};
+  const mat = matInput.params ? { ...matInput, ...matInput.params } : matInput;
   let geo = null, hOff = 0, sx = 1, sy = 1;
-  if (prim?.kind === 'box') { const w = prim.width || 1, h = prim.height || 1, d = prim.depth || 1; geo = new THREE.BoxGeometry(w, h, d); hOff = h / 2; sx = Math.max(w, d); sy = h; }
-  else if (prim?.kind === 'cylinder') { const rt = prim.radiusTop ?? 0.5, rb = prim.radiusBottom ?? 0.5, h = prim.height || 1; geo = new THREE.CylinderGeometry(rt, rb, h, 16); hOff = h / 2; sx = Math.max(rt, rb) * 2; sy = h; }
-  else if (prim?.kind === 'sphere') { const r = prim.radius || 0.5; geo = new THREE.SphereGeometry(r, 16, 16); hOff = r; sx = r * 2; sy = r * 2; }
-  const g = new THREE.Group(); g.position.set(pos.x || 0, pos.y || 0, pos.z || 0);
-  if (obj.rotation?.yaw !== undefined) g.rotation.y = THREE.MathUtils.degToRad(obj.rotation.yaw);
-  else if (obj.rotation?.w !== undefined) g.quaternion.set(obj.rotation.x || 0, obj.rotation.y || 0, obj.rotation.z || 0, obj.rotation.w);
-  if (geo) {
-    const rc = mat.color || mat.params?.tint, mp = { color: oklchToColor(rc), roughness: mat.roughness ?? (mat.params?.rough ?? 0.75), metalness: mat.metalness ?? (mat.params?.metal ?? 0.1) };
-    const tp = mat.tex || mat.params?.tex, tile = mat.tile || mat.params?.tile || 2;
-    if (tp) { mp.map = getTexture(tp, sx / tile, sy / tile); if (!rc) mp.color = new THREE.Color(0xffffff); }
-    const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial(mp)); m.position.y = hOff; g.add(m);
+  if (prim?.kind === 'box') { const w = prim.width ?? prim.w ?? 1, h = prim.height ?? prim.h ?? 1, d = prim.depth ?? prim.d ?? 1; geo = new THREE.BoxGeometry(w, h, d); hOff = h / 2; sx = Math.max(w, d); sy = h; }
+  else if (prim?.kind === 'cylinder') { const rt = prim.radiusTop ?? prim.r ?? 0.5, rb = prim.radiusBottom ?? prim.r ?? 0.5, h = prim.height ?? prim.h ?? 1; geo = new THREE.CylinderGeometry(rt, rb, h, 16); hOff = h / 2; sx = Math.max(rt, rb) * 2; sy = h; }
+  else if (prim?.kind === 'sphere') { const r = prim.radius ?? prim.r ?? 0.5; geo = new THREE.SphereGeometry(r, 16, 16); hOff = r; sx = r * 2; sy = r * 2; }
+  else if (prim?.kind === 'cone') { const r = prim.radius ?? 0.5, h = prim.height ?? 1; geo = new THREE.ConeGeometry(r, h, 16); hOff = h / 2; sx = r * 2; sy = h; }
+  else if (prim?.kind === 'plane' || prim?.kind === 'circle') { const w = prim.width ?? prim.w ?? 1, h = prim.height ?? prim.h ?? 1; geo = prim.kind === 'circle' ? new THREE.CircleGeometry((prim.radius ?? 0.5), 24) : new THREE.PlaneGeometry(w, h); hOff = 0; sx = w; sy = h; }
+  else if (prim?.kind === 'torus') { const r = prim.radius ?? 0.5, t = prim.tube ?? prim.thickness ?? 0.1; geo = new THREE.TorusGeometry(r, t, 12, 24); hOff = r; sx = r * 2; sy = r * 2; }
+  else if (prim?.kind === 'line') { const pts = []; geo = null; }
+  else { // Spawn shapes: bench, column, lamp, kiosk, track, car, urn, arch, wall, wedge, ring, extrude, etc — approximate with box/cylinder so the station reads
+    const w = prim?.width ?? prim?.w ?? 1, h = prim?.height ?? prim?.h ?? 1, d = prim?.depth ?? prim?.d ?? w;
+    if (prim?.kind === 'column' || prim?.kind === 'lamp' || prim?.kind === 'kiosk') { geo = new THREE.CylinderGeometry(Math.min(0.3, w / 2), Math.min(0.3, w / 2), h, 12); hOff = h / 2; }
+    else if (prim?.kind === 'ring') { geo = new THREE.TorusGeometry(Math.max(0.3, w / 2), 0.08, 10, 24); hOff = h / 2; }
+    else if (prim?.kind === 'extrude') { geo = new THREE.BoxGeometry(w, h, d); hOff = h / 2; }
+    else if (prim) { geo = new THREE.BoxGeometry(w, h, d); hOff = h / 2; sx = Math.max(w, d); sy = h; }
   }
-  if (obj.light) { const pl = new THREE.PointLight(oklchToColor(obj.light.color || '#ffb070'), (obj.light.intensity || 1) * 3, obj.light.distance || 8); pl.position.y = 0.2; g.add(pl); }
-  if (Array.isArray(obj.parts)) for (const p of obj.parts) spawnObj(g, p);
+  const g = new THREE.Group(); g.position.set(pos.x || 0, pos.y || 0, pos.z || 0);
+  const rot = obj.rotation || {};
+  if (rot.yaw !== undefined) g.rotation.y = THREE.MathUtils.degToRad(rot.yaw);
+  if (rot.pitch !== undefined) g.rotation.x = THREE.MathUtils.degToRad(rot.pitch);
+  if (rot.roll !== undefined) g.rotation.z = THREE.MathUtils.degToRad(rot.roll);
+  if (rot.w !== undefined && g.rotation.y === 0 && g.rotation.x === 0 && g.rotation.z === 0) g.quaternion.set(rot.x || 0, rot.y || 0, rot.z || 0, rot.w);
+  if (obj.visible === false) g.visible = false;
+  if (geo) {
+    const rc = mat.color || mat.tint || mat.params?.tint, mp = { color: oklchToColor(rc), roughness: mat.roughness ?? mat.rough ?? mat.params?.rough ?? 0.75, metalness: mat.metalness ?? mat.metal ?? mat.params?.metal ?? 0.1 };
+    if (mat.emissive) mp.emissive = oklchToColor(typeof mat.emissive === 'string' ? mat.emissive : mat.emissive.color || '#000000');
+    if (mat.emissiveIntensity != null) mp.emissiveIntensity = mat.emissiveIntensity;
+    if (mat.opacity != null) { mp.opacity = mat.opacity; mp.transparent = mat.opacity < 1; }
+    const tp = mat.tex || mat.texture || mat.params?.tex, tile = mat.tile || mat.params?.tile || 0.5;
+    if (tp) { mp.map = getTexture(tp, Math.max(1, sx) / (tile || 1), Math.max(1, sy) / (tile || 1)); if (!rc) mp.color = new THREE.Color(0xffffff); }
+    const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial(mp)); m.position.y = hOff; if (obj.visible === false) m.visible = false; g.add(m);
+  }
+  const lightDef = obj.light || (matInput.kind === 'point' ? matInput : null);
+  if (lightDef && typeof lightDef === 'object') {
+    const isSpot = (lightDef.kind || '').includes('spot');
+    let pl;
+    if (isSpot) { pl = new THREE.SpotLight(oklchToColor(lightDef.color || '#ffb070'), (lightDef.intensity ?? 3) * 6, lightDef.distance || 15, 0.9, 0.5); pl.position.y = 0.2; }
+    else { pl = new THREE.PointLight(oklchToColor(lightDef.color || '#ffb070'), (lightDef.intensity ?? 1) * 3, lightDef.distance || 8); pl.position.y = 0.2; }
+    g.add(pl);
+  }
+  if (Array.isArray(obj.parts)) for (const p of obj.parts) spawnObjSync(g, p);
+  if (Array.isArray(obj.children)) for (const p of obj.children) spawnObjSync(g, p);
   parent.add(g);
+}
+
+async function spawnObj(parent, obj) {
+  const resolved = await resolveTemplate(obj);
+  spawnObjSync(parent, resolved);
 }
 
 const playerAvatar = new THREE.Group();
@@ -127,7 +222,55 @@ fetch('./art/cz-soldier/info.json').then(r => r.json()).then(info => {
 }).catch(() => {});
 
 let moveX = 0, moveZ = 0, yaw = 0, pitch = 0.15, velY = 0, onGround = true, crouch = false;
+function mrHelpers() {
+  return {
+    maxHp: 100,
+    goLobby: () => { ctx.cross(player, '+lobby'); },
+    goHub: () => {
+      if (playerState.nearMR || ctx.place.id === 'lobby') {
+        playerState.nearMR = false;
+        playerState.raid.zone = 'royale-hub';
+        loadMap('royale-hub');
+      }
+    },
+    arm: (w) => { playerState.weapon = w; playerState.gun = w; }
+  };
+}
+
 window.sendAction = (act, payload, extra) => {
+  // puppeteer-like input shape used by ui.js onclick handlers: sendAction(kind, data)
+  // fps.js onInput expects input.pressed[kind] + input.actionData[kind]; bridge it here.
+  try {
+    if (typeof payload === 'object' && payload !== null && !Array.isArray(payload)) {
+      // mr actions go through royale.js mrInput (market, menu, hub, leave...)
+      if (act === 'mr') {
+        // save playerState ref is ctx.self.state — mrInput mutates s.mr/s.mrMenu etc.
+        mrInput(ctx, payload, mrHelpers());
+        saveGame();
+        refreshUI();
+        return;
+      }
+      if (act === 'pick') {
+        // welcome close: fps.js sets welcomed=true on pick.welcome; main also must close overlay
+        if (payload.welcome) {
+          playerState.welcomed = true;
+          Object.assign(playerState, payload);
+          saveGame();
+          refreshUI();
+          return;
+        }
+        // generic pick merge (map/mode/page/lang etc in ui.js)
+        // also feed fps.js so its sel/lang handling runs
+        try { fpsOnInput(ctx, { pressed: { pick: true }, actionData: { pick: payload }, axes: {}, yaw: 0, pitch: 0 }); } catch (e) { /* fps may need full input — merge below is the fallback */ }
+        Object.assign(playerState, payload);
+        if (payload.sel) playerState.sel = { ...(playerState.sel || {}), ...payload.sel };
+        saveGame();
+        refreshUI();
+        return;
+      }
+    }
+  } catch (e) { console.error('fps bridge', e); }
+
   if (act === 'pick' && payload && typeof payload === 'object') { Object.assign(playerState, payload); }
   else if (payload && typeof payload === 'object' && payload.op === 'hub') {
     playerState.nearMR = false;
@@ -187,22 +330,32 @@ document.head.appendChild(st);
 
 async function loadMap(name = 'lobby') {
   ctx.place.id = name; ctx.place.mintedFrom = name;
+  player.place = name;
+  playerState.raid = playerState.raid || { zone: 'lobby', mode: 'solo' };
+  playerState.raid.zone = name;
   while (worldGroup.children.length) worldGroup.remove(worldGroup.children[0]);
+  let spawn = { x: 0, y: 0.6, z: 0 };
   try {
     const cfgR = await fetch(`./places/${name}/config.yaml`);
     if (cfgR.ok) {
       const cfg = yaml.load((await cfgR.text()));
-      if (cfg?.defaultSpawnPoint) playerAvatar.position.set(cfg.defaultSpawnPoint.x || 0, cfg.defaultSpawnPoint.y || 0, cfg.defaultSpawnPoint.z || 0);
+      if (cfg?.defaultSpawnPoint) spawn = cfg.defaultSpawnPoint;
+      const atm = cfg?.atmosphere || {};
+      if (atm.sky?.color) scene.background.set(atm.sky.color);
+      if (atm.fog?.color) scene.fog = new THREE.FogExp2(atm.fog.color, 0.0035);
     }
-    const cellFiles = [];
-    for (let cx = -3; cx <= 3; cx++) for (let cz = -3; cz <= 3; cz++) cellFiles.push(`x${cx}z${cz}.scene`);
-    for (const f of cellFiles) {
-      const r = await fetch(`./places/${name}/cells/${f}`);
+    playerAvatar.position.set(spawn.x || 0, spawn.y || 0, spawn.z || 0);
+    player.feetPosition = { x: spawn.x || 0, y: spawn.y || 0, z: spawn.z || 0 };
+    const cells = [];
+    for (let cx = -3; cx <= 3; cx++) for (let cz = -3; cz <= 3; cz++) {
+      const key = `x${cx}z${cz}`;
+      const r = await fetch(`./places/${name}/cells/${key}.scene`);
       if (!r.ok) continue;
       const d = yaml.load((await r.text()));
-      if (d && typeof d === 'object') for (const o of Object.values(d)) spawnObj(worldGroup, o);
+      if (d && typeof d === 'object') for (const o of Object.values(d)) cells.push(o);
     }
-  } catch (e) {}
+    for (const o of cells) await spawnObj(worldGroup, o);
+  } catch (e) { console.error('loadMap', name, e); }
   refreshUI();
   setTimeout(() => { if (splashEl.parentNode) { splashEl.style.opacity = '0'; setTimeout(() => splashEl.remove(), 400); } }, 300);
 }
@@ -218,14 +371,22 @@ jz.addEventListener('touchmove', e => {
 });
 const endJ = () => { jId = null; moveX = 0; moveZ = 0; js.style.transform = 'translate(0,0)'; };
 jz.addEventListener('touchend', endJ); jz.addEventListener('touchcancel', endJ);
-document.addEventListener('touchstart', (e) => { if (e.target.closest('button, input, select, a, #joy-zone, [onclick]')) return; for (const t of e.changedTouches) if (lId === null && t.clientX > 140) { lId = t.identifier; lx = t.clientX; ly = t.clientY; } });
-canvas.addEventListener('touchstart', e => { for (const t of e.changedTouches) if (lId === null) { lId = t.identifier; lx = t.clientX; ly = t.clientY; } });
-document.addEventListener('touchmove', (e) => { for (const t of e.changedTouches) if (t.identifier === lId) { yaw -= (t.clientX - lx) * 0.005; pitch = Math.max(-0.8, Math.min(1.1, pitch + (t.clientY - ly) * 0.005)); lx = t.clientX; ly = t.clientY; } });
+function isUiTarget(el) {
+  if (!el || !el.closest) return false;
+  if (el.closest('button, input, select, textarea, a, #joy-zone, [onclick], [onpointerdown], [onpointerup], [data-interactive]')) return true;
+  // any element inside #spawn-ui that is not the transparent root itself
+  const ui = el.closest('#spawn-ui');
+  if (ui && el !== ui) return true;
+  return false;
+}
+document.addEventListener('touchstart', (e) => { if (isUiTarget(e.target)) return; for (const t of e.changedTouches) if (lId === null && t.clientX > 140) { lId = t.identifier; lx = t.clientX; ly = t.clientY; } }, { passive: true });
+canvas.addEventListener('touchstart', e => { for (const t of e.changedTouches) if (lId === null) { lId = t.identifier; lx = t.clientX; ly = t.clientY; } }, { passive: true });
+document.addEventListener('touchmove', (e) => { if (isUiTarget(e.target)) return; for (const t of e.changedTouches) if (t.identifier === lId) { yaw -= (t.clientX - lx) * 0.005; pitch = Math.max(-0.8, Math.min(1.1, pitch + (t.clientY - ly) * 0.005)); lx = t.clientX; ly = t.clientY; } }, { passive: true });
 canvas.addEventListener('touchmove', e => {
   for (const t of e.changedTouches) if (t.identifier === lId) {
     yaw -= (t.clientX - lx) * 0.005; pitch = Math.max(-0.8, Math.min(1.1, pitch + (t.clientY - ly) * 0.005)); lx = t.clientX; ly = t.clientY;
   }
-});
+}, { passive: true });
 document.addEventListener('touchend', (e) => { for (const t of e.changedTouches) if (t.identifier === lId) lId = null; });
 canvas.addEventListener('touchend', e => { for (const t of e.changedTouches) if (t.identifier === lId) lId = null; });
 
@@ -248,16 +409,25 @@ function animate() {
   camera.lookAt(playerAvatar.position.x, playerAvatar.position.y + (crouch ? 0.8 : 1.4), playerAvatar.position.z);
 
   
+  // sync feetPosition for fps.js/royale.js (they read ctx.self.feetPosition)
+  player.feetPosition = { x: playerAvatar.position.x, y: playerAvatar.position.y, z: playerAvatar.position.z };
+  player.rotation = { yaw: THREE.MathUtils.radToDeg(yaw), pitch: THREE.MathUtils.radToDeg(pitch), roll: 0 };
+
   if (ctx.place.id === 'lobby') {
+    // MR_BOOTH from fps.js: { x0: 27.6, x1: 32, z: 0, half: 2.2 } — the window at the far end of the platform
     const px = playerAvatar.position.x, pz = playerAvatar.position.z;
-    const isNear = (px > 18 || Math.abs(pz) > 22);
+    const isNear = px > MR_BOOTH.x0 && px < MR_BOOTH.x1 && Math.abs(pz - MR_BOOTH.z) < MR_BOOTH.half;
     if (Boolean(playerState.nearMR) !== isNear) {
       playerState.nearMR = isNear;
+      if (!isNear && playerState.mrMenu && !playerState.mrStay) playerState.mrMenu = null;
       refreshUI();
     }
   } else if (playerState.nearMR) {
     playerState.nearMR = false;
   }
+
+  // fps.js update tick (spawns, anims, mrTick) — bridged, failures must not kill the render loop
+  try { fpsUpdate(ctx, dt); } catch (e) { /* fps needs the Spawn engine; main.js movement/camera is the fallback */ }
 
   renderer.render(scene, camera);
 }

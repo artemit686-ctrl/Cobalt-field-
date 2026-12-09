@@ -3,3 +3,6 @@
 __pycache__/
 *.pyc
 node_modules/
+
+# Capacitor build output (webDir in capacitor.config.json)
+dist/
