@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import yaml from 'js-yaml';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import renderSpawnUI, * as uiMod from '../scripts/ui.js';
 import { onInput as fpsOnInput, update as fpsUpdate, onSpawn as fpsOnSpawn } from '../scripts/fps.js';
 import { mrInput, mrRaidInput, HUB_PLACE } from '../scripts/lib/royale.js';
@@ -151,6 +152,7 @@ function queryObjects(sel = {}, opts = {}) {
 
 const texLoader = new THREE.TextureLoader();
 const gltfLoader = new GLTFLoader();
+gltfLoader.setMeshoptDecoder(MeshoptDecoder); // body/gun GLBs ship EXT_meshopt_compression: no decoder, no mesh
 const texCache = new Map();
 const glbCache = new Map(); // url -> Promise<gltf>
 
@@ -707,45 +709,112 @@ async function spawnObj(parent, obj) {
 // World Box3 colliders for one spawned row (see the note in spawnObjSync). Async because scripted
 // gens load their collider() lazily; the baked boxes land in `colliders` before animate() can move
 // the player through the fresh map (loadMap awaits every row).
+// Two collider dialects ship in scripts/gen/*: spec boxes ({kind:"box"|"cylinder", center, ...})
+// returned by collider(), and painter generators (gavan/nerpa/sever/chaes/nusa buildings) whose
+// collider() replays the builder with solid=true and emits the same walls/floors/stairs through
+// ctx.quad/tri instead of returning anything. Capture those triangles and rebuild solid boxes from
+// them, so door/window holes the builders leave open stay open in the collision world too.
+// Painter-dialect solids: pair opposite faces that share a footprint into one solid box (a box()
+// piece emits all six faces, so front/back pairing alone solidifies it); faces without a partner
+// (roof slabs, beams, gable triangles) keep their own thin Box3 — they still block/floor correctly
+// under the axis-separated resolve, and holes between pieces stay open.
+function boxesFromColliderTris(tris) {
+  const faces = [];
+  for (const pts of tris) {
+    if (pts.length < 9) continue;
+    const min = new THREE.Vector3(Infinity, Infinity, Infinity), max = new THREE.Vector3(-Infinity, -Infinity, -Infinity);
+    for (let i = 0; i + 2 < pts.length; i += 3) {
+      min.x = Math.min(min.x, pts[i]); min.y = Math.min(min.y, pts[i + 1]); min.z = Math.min(min.z, pts[i + 2]);
+      max.x = Math.max(max.x, pts[i]); max.y = Math.max(max.y, pts[i + 1]); max.z = Math.max(max.z, pts[i + 2]);
+    }
+    if (isFinite(min.x) && max.x >= min.x) faces.push({ min, max });
+  }
+  const used = new Array(faces.length).fill(false);
+  const waiting = new Map(); // footprint key -> face index awaiting its opposite
+  const solids = [];
+  const AXES = ['x', 'y', 'z'];
+  faces.forEach((f, idx) => {
+    for (const axis of AXES) {
+      if (f.max[axis] - f.min[axis] > 0.001) continue; // faces are thin along their normal axis
+      const others = AXES.filter(a => a !== axis);
+      const key = axis + others.map(a => '|' + f.min[a].toFixed(3) + ':' + f.max[a].toFixed(3)).join('');
+      const otherIdx = waiting.get(key);
+      if (otherIdx === undefined) { waiting.set(key, idx); continue; }
+      const o = faces[otherIdx];
+      if (Math.abs(o.min[axis] - f.min[axis]) < 0.001 && Math.abs(o.max[axis] - f.max[axis]) < 0.001) continue; // same plane, not opposite
+      const min = f.min.clone(), max = f.max.clone();
+      min[axis] = Math.min(o.min[axis], f.min[axis]);
+      max[axis] = Math.max(o.max[axis], f.max[axis]);
+      solids.push(new THREE.Box3(min, max));
+      used[otherIdx] = true; used[idx] = true;
+      waiting.delete(key);
+      return;
+    }
+  });
+  const seen = new Set();
+  const out = [];
+  for (const b of solids) {
+    const k = [b.min.x, b.min.y, b.min.z, b.max.x, b.max.y, b.max.z].map(v => v.toFixed(2)).join(',');
+    if (seen.has(k)) continue;
+    seen.add(k); out.push(b);
+  }
+  faces.forEach((f, idx) => { if (!used[idx]) out.push(new THREE.Box3(f.min.clone(), f.max.clone())); });
+  return out;
+}
 async function collectCollider(g, obj, prim, rec, depth = 0) {
   if (!g || depth > 8) return;
   const phys = obj.physics;
   const isStatic = phys === 'static' || phys?.body === 'static';
   const isNone = phys === 'none' || phys?.body === 'none';
+  if (isNone) return; // physics:"none" rows are authored walk-through decor
   try {
     const local = [];
-    let fromColliderFn = false;
-    if (prim?.kind === 'scripted' && prim.script && isStatic) {
+    if (prim?.kind === 'scripted' && prim.script && !isNone) {
       const mod = await loadGenScript(prim.script);
       if (mod?.collider) {
-        fromColliderFn = true;
-        const list = (mod.collider({ params: prim.params || {}, lod: 2, quality: 'high' }) ?? []);
+        const tris = [];
+        let cur = {};
+        const emitCtx = {
+          params: prim.params || {}, lod: 2, quality: 'high',
+          quad: (...pts) => tris.push(pts), tri: (...pts) => tris.push(pts),
+          color: (c) => { cur.color = c; }, albedo: (t) => { cur.tex = t ?? null; },
+          roughness: (r) => { cur.rough = r; }, metalness: (m) => { cur.metal = m; },
+          emissive: (c) => { cur.emissive = c ?? null; }, smooth: () => {}, flat: () => {}
+        };
+        const list = (mod.collider(emitCtx) ?? []);
         for (const b of Array.isArray(list) ? list : [list]) {
-          if (!b || (b.kind && b.kind !== 'box')) continue;
+          if (!b) continue;
           const c = Array.isArray(b.center) ? b.center : [0, (b.height ?? 1) / 2, 0];
-          local.push(new THREE.Box3(
-            new THREE.Vector3(c[0] - (b.width ?? 1) / 2, c[1] - (b.height ?? 1) / 2, c[2] - (b.depth ?? 1) / 2),
-            new THREE.Vector3(c[0] + (b.width ?? 1) / 2, c[1] + (b.height ?? 1) / 2, c[2] + (b.depth ?? 1) / 2)));
+          if (b.kind === 'cylinder') {
+            const r = b.radiusTop ?? b.radius ?? b.radiusBottom ?? 0.5, hgt = b.height ?? 1;
+            local.push(new THREE.Box3(new THREE.Vector3(c[0] - r, c[1] - hgt / 2, c[2] - r), new THREE.Vector3(c[0] + r, c[1] + hgt / 2, c[2] + r)));
+          } else if (!b.kind || b.kind === 'box') {
+            local.push(new THREE.Box3(
+              new THREE.Vector3(c[0] - (b.width ?? 1) / 2, c[1] - (b.height ?? 1) / 2, c[2] - (b.depth ?? 1) / 2),
+              new THREE.Vector3(c[0] + (b.width ?? 1) / 2, c[1] + (b.height ?? 1) / 2, c[2] + (b.depth ?? 1) / 2)));
+          }
         }
+        if (tris.length) local.push(...boxesFromColliderTris(tris)); // painter dialect: walls, floors, stairs as solids
       }
     }
-    if (prim?.kind === 'box') {
+    if (prim?.kind === 'box' && !isNone) {
       const w = prim.width ?? prim.w ?? 1, h = prim.height ?? prim.h ?? 1, d = prim.depth ?? prim.d ?? w;
       local.push(new THREE.Box3(new THREE.Vector3(-w / 2, 0, -d / 2), new THREE.Vector3(w / 2, h, d / 2)));
     }
-    const tagBlocker = isStatic || (prim?.kind === 'box' && !isNone && (prim.height ?? prim.h ?? 1) >= 1.2);
+    const tagBlocker = (isStatic && !isNone) || (prim?.kind === 'box' && !isNone && (prim.height ?? prim.h ?? 1) >= 1.2);
     if (!local.length && tagBlocker) {
       // rendered-geometry fallback: scripted gen without collider(), other prim kinds, static GLB prop.
       // The whole rendered Box3 in world space (children included); top slice off so floors stay
       // standable while walls still block. Children also bake their own boxes below — overlap is
-      // harmless for the axis-separated resolve.
+      // harmless for the axis-separated resolve. Only rows the author marked static (or tall box
+      // prims) get this whole-building box — untagged decor must stay walk-through.
       g.updateWorldMatrix(true, true);
       const wb = new THREE.Box3().setFromObject(g);
       if (isFinite(wb.min.x) && wb.max.x > wb.min.x) {
         const hh = wb.max.y - wb.min.y;
         if (hh > 0.4) {
           wb.max.y -= Math.min(0.9, hh * 0.35);
-          colliders.push({ box: wb, rec });
+          addColliderBox(wb, rec);
         }
       }
       return;
@@ -754,7 +823,7 @@ async function collectCollider(g, obj, prim, rec, depth = 0) {
     g.updateWorldMatrix(true, false);
     for (const b of local) {
       const wb = b.clone().applyMatrix4(g.matrixWorld);
-      if (isFinite(wb.min.x) && isFinite(wb.max.x) && wb.max.x > wb.min.x) colliders.push({ box: wb, rec });
+      if (isFinite(wb.min.x) && isFinite(wb.max.x) && wb.max.x > wb.min.x) addColliderBox(wb, rec);
     }
   } catch (e) { /* collider is best-effort: geometry stands either way */ }
 }
@@ -966,7 +1035,13 @@ async function loadBodyInto(holder, ref, label) {
   const r = modelRefOf(ref);
   if (!r?.id) return;
   const seq = ++bodyLoadSeq;
-  while (holder.children.length) holder.remove(holder.children[0]);
+  // swap the body mesh only: the player's gunHolder lives under bodyHolder too, and wiping every
+  // child removed it with the old body (empty hands in 3rd person after any skin switch)
+  for (let i = holder.children.length - 1; i >= 0; i--) {
+    const child = holder.children[i];
+    if (child !== gunHolder) holder.remove(child);
+  }
+  holder.userData.mixer = null; holder.userData.actions = null; holder.userData.currentAction = null;
   try {
     const gltf = await loadGLB(r.id);
     if (seq !== bodyLoadSeq && label === 'player') return; // superseded by a newer switch
@@ -1319,6 +1394,8 @@ async function loadMap(rawName = 'lobby') {
   playerState.raid.zone = name;
   registry.clear();
   colliders.length = 0;
+  colliderGrid.clear();
+  gunRefKey = ''; gunLoadSeq++; // re-dress the third-person weapon for the new place
   placeSim = null;
   ctx.place.objects = {};
   ctx.place.state = { mode: 'metro', players: [player] };
@@ -1429,7 +1506,33 @@ document.addEventListener('touchend', (e) => { for (const t of e.changedTouches)
 canvas.addEventListener('touchend', e => { for (const t of e.changedTouches) if (t.identifier === lId) lId = null; });
 
 // ---- static colliders (AABB): walls/floors from generator collider()s + box prims, baked at load ----
+// `colliders` stays the flat list (loadMap clears it); `colliderGrid` is the 16 m spatial hash
+// resolve/floor lookups actually scan, so a few thousand wall boxes cost per-frame only the cells
+// under the player instead of the whole map.
 const colliders = []; // {box: THREE.Box3 (world), rec}
+const colliderGrid = new Map(); // "cx,cz" -> colliders overlapping that cell
+const COLLIDER_CELL = 16;
+function addColliderBox(box, rec) {
+  const c = { box, rec };
+  colliders.push(c);
+  const x0 = Math.floor(box.min.x / COLLIDER_CELL), x1 = Math.floor(box.max.x / COLLIDER_CELL);
+  const z0 = Math.floor(box.min.z / COLLIDER_CELL), z1 = Math.floor(box.max.z / COLLIDER_CELL);
+  for (let cx = x0; cx <= x1; cx++) for (let cz = z0; cz <= z1; cz++) {
+    const key = cx + ',' + cz;
+    let cell = colliderGrid.get(key);
+    if (!cell) { cell = []; colliderGrid.set(key, cell); }
+    cell.push(c);
+  }
+}
+function nearestColliders(x, z, pad = 0.6) {
+  const out = [];
+  const cx = Math.floor(x / COLLIDER_CELL), cz = Math.floor(z / COLLIDER_CELL);
+  for (let gx = cx - 1; gx <= cx + 1; gx++) for (let gz = cz - 1; gz <= cz + 1; gz++) {
+    const cell = colliderGrid.get(gx + ',' + gz);
+    if (cell) for (const c of cell) if (!out.includes(c)) out.push(c);
+  }
+  return out;
+}
 let placeSim = null, placeSimAt = 0, placeSimTicking = false;
 // Dynamic-import map for every place sim + gen script: the dev server resolves ../places/<name>/sim.js
 // and ../scripts/gen/*.js natively; the built app must bundle them (import.meta.glob) since dist/ has
@@ -1444,7 +1547,7 @@ async function loadPlaceSim(name) {
 }
 function nearestFloorY(x, z, fromY) {
   let best = -Infinity;
-  for (const c of colliders) {
+  for (const c of nearestColliders(x, z)) {
     const b = c.box;
     if (x < b.min.x - 0.35 || x > b.max.x + 0.35 || z < b.min.z - 0.35 || z > b.max.z + 0.35) continue;
     if (Math.abs(b.max.y - fromY) > 3.2) continue;
@@ -1459,11 +1562,12 @@ function nearestFloorY(x, z, fromY) {
 function resolveCollisions(pos, dx, dz) {
   const r = 0.35, h = crouch ? 1.2 : 1.8;
   const hits = (b) => pos.x + r > b.min.x && pos.x - r < b.max.x && pos.z + r > b.min.z && pos.z - r < b.max.z && pos.y + h > b.min.y && pos.y < b.max.y - 0.55;
+  const near = nearestColliders(pos.x, pos.z);
   for (let pass = 0; pass < 2; pass++) {
     pos.x += dx;
-    for (const c of colliders) if (hits(c.box)) pos.x = dx >= 0 ? Math.min(pos.x, c.box.min.x - r) : Math.max(pos.x, c.box.max.x + r);
+    for (const c of near) if (hits(c.box)) pos.x = dx >= 0 ? Math.min(pos.x, c.box.min.x - r) : Math.max(pos.x, c.box.max.x + r);
     pos.z += dz;
-    for (const c of colliders) if (hits(c.box)) pos.z = dz >= 0 ? Math.min(pos.z, c.box.min.z - r) : Math.max(pos.z, c.box.max.z + r);
+    for (const c of near) if (hits(c.box)) pos.z = dz >= 0 ? Math.min(pos.z, c.box.min.z - r) : Math.max(pos.z, c.box.max.z + r);
     dx = dz = 0;
   }
 }
