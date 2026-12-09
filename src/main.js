@@ -179,7 +179,6 @@ document.addEventListener('pointerup', (e) => {
   if (triggerBtnAction(e.target)) { e.stopPropagation(); }
 }, true);
 
-};
 
 const st = document.createElement('style');
 st.textContent = '#spawn-ui button, #spawn-ui input, #spawn-ui [onclick] { pointer-events: auto !important; }';
@@ -191,7 +190,7 @@ async function loadMap(name = 'lobby') {
   try {
     const cfgR = await fetch(`./places/${name}/config.yaml`);
     if (cfgR.ok) {
-      const cfg = yaml.load((await cfgR.text()).replace(/^#.*$/gm, ''));
+      const cfg = yaml.load((await cfgR.text()));
       if (cfg?.defaultSpawnPoint) playerAvatar.position.set(cfg.defaultSpawnPoint.x || 0, cfg.defaultSpawnPoint.y || 0, cfg.defaultSpawnPoint.z || 0);
     }
     const cellFiles = [];
@@ -199,7 +198,7 @@ async function loadMap(name = 'lobby') {
     for (const f of cellFiles) {
       const r = await fetch(`./places/${name}/cells/${f}`);
       if (!r.ok) continue;
-      const d = yaml.load((await r.text()).replace(/^#.*$/gm, ''));
+      const d = yaml.load((await r.text()));
       if (d && typeof d === 'object') for (const o of Object.values(d)) spawnObj(worldGroup, o);
     }
   } catch (e) {}
@@ -250,7 +249,7 @@ function animate() {
   
   if (ctx.place.id === 'lobby') {
     const px = playerAvatar.position.x, pz = playerAvatar.position.z;
-    const isNear = Math.abs(px) < 8 && Math.abs(pz + 28) < 8;
+    const isNear = (px > 18 || Math.abs(pz) > 22);
     if (Boolean(playerState.nearMR) !== isNear) {
       playerState.nearMR = isNear;
       refreshUI();
@@ -262,3 +261,5 @@ function animate() {
   renderer.render(scene, camera);
 }
 loadMap('lobby'); animate();
+
+}
