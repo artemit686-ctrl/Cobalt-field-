@@ -23,7 +23,11 @@ export function exitsOf(ctx, zk) { const Z = ZONES[zk] ?? ZONES.blockade, j = ct
 export const ZONES = { blockade: { ...R.map, name: "ГЛУХОЙ КВАРТАЛ", place: "royale-solo", map: "royale", sub: "городок за стеной, рейдеры, три выхода", open: true },
   sever: { ...Z_SEVER, map: "cz-sever" }, gavan: { ...Z_GAVAN, map: "cz-gavan" }, nerpa: { ...Z_NERPA, map: "cz-nerpa" }, chaes: { ...Z_CHAES, map: "cz-chaes" }, nusa: { ...Z_NUSA, map: "cz-nusa" } };
 // ЧАЭС (creator 2026-12-01 «доступна будет только в мультиплеере»): mpOnly zones open to a squad of live players (2+ in the bunker or matched)
-const isAdm = (ctx) => !!ctx.self?.state?.isAdmin || ctx.self?.userId === "pa_9de45b835f50d39793df38dc9b01b2e4";
+// The standalone shell derives rights from the signed-in email: only
+// artemit686@gmail.com (state.email) is an admin; the OWNER uid alone no
+// longer counts, and a stale state.isAdmin from an old save is ignored.
+const ADMIN_EMAIL = "artemit686@gmail.com";
+const isAdm = (ctx) => String(ctx.self?.state?.email ?? "").trim().toLowerCase() === ADMIN_EMAIL;
 // АДМИН: closed zones stay shut to players (НА ОБСЛУЖИВАНИИ); admins walk into ЧАЭС alone to test it
 export const zoneOk = (ctx, k, mm) => !!ZONES[k]?.open && (isAdm(ctx) || !ctx.world.state?.adminClosed?.[ZONES[k].map ?? k]) && (!ZONES[k].mpOnly || !!mm || (ctx.place.players ?? []).length > 1 || isAdm(ctx));
 // РЕЖИМЫ ЗОНЫ (creator 2026-12-05 «ЧАЭС всегда продвинутый, остальные базовый и продвинутый; на базовый хоть голым, на продвинутый нужна ценность выкладки»)
@@ -84,6 +88,9 @@ const put = (inv, k, n = 1) => { const v = (inv[k] ?? 0) + n; if (v > 0) inv[k] 
 export const BAG_BUYS = [["bag-1k", 1000, 49], ["bag-5k", 5000, 199], ["bag-10k", 10000, 349], ["bag-20k", 20000, 599]]; // id, slots, Spoins (her picks)
 export const bagBuy = (s) => BAG_BUYS.reduce((a, [id, n]) => { const P = s.purchases?.[id]; return a + (P ? (P.count ?? 1) * n : 0); }, 0); // the platform's record: every rise in count is one more buy
 export function mrInput(ctx, d, h) {
+  // Any admin-shaped payload riding along with mr is dropped for non-admins;
+  // the menu ops themselves (buy/sell/hub/…) are checked per-op below.
+  if (d && typeof d === "object" && d.admin !== undefined && !isAdm(ctx)) return;
   const s = ctx.self.state, mr = { ...mrState(s) }, op = d?.op;
   if (!mr.vMig) { mr.kit = { ...mr.kit }; vMigrate(mr); s.mr = mr; }
   mr.inv = { ...mr.inv }; mr.loot = { ...mr.loot }; mr.kit = { ...mr.kit };

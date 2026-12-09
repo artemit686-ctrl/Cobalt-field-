@@ -1157,7 +1157,13 @@ function pullLook(m, d0, to, k) { // the eye's recoil channel (camera.js adds cl
 }
 
 const OWNER = "pa_9de45b835f50d39793df38dc9b01b2e4"; // АДМИН-ПАНЕЛЬ (creator 2026-12-01): the world's creator alone opens it
+// Standalone shell: the signed-in email is the only rights source. The old
+// OWNER-uid admins-table sync in onSpawn is gone — state.isAdmin from a save
+// or the SQL `admins` table no longer grants the built-in panel to anyone
+// but artemit686@gmail.com (state.email, set by src/main.js/src/auth.js).
+const ADMIN_EMAIL = "artemit686@gmail.com";
 const uidOf = (ctx) => ctx.self.userId ?? (ctx.world.players ?? []).find((p) => p.id === ctx.self.id)?.userId;
+const isAdminEmail = (ctx) => String(ctx?.self?.state?.email ?? "").trim().toLowerCase() === ADMIN_EMAIL;
 function loadBans(ctx) { ctx.sql`SELECT user_id, name FROM bans ORDER BY at DESC LIMIT 50`.then((r) => { ctx.self.state.adminBans = (r?.rows ?? []).map((b) => ({ u: b.user_id, n: b.name })); }).catch(() => {}); }
 function loadNotes(ctx) { ctx.sql`SELECT user_id, text FROM admin_notes ORDER BY at DESC LIMIT 100`.then((r) => { ctx.self.state.adminNotes = Object.fromEntries((r?.rows ?? []).map((b) => [b.user_id, b.text])); }).catch(() => { ctx.self.state.adminNotes = {}; }); }
 function loadAdmins(ctx) { ctx.sql`SELECT user_id, name FROM admins ORDER BY at DESC LIMIT 50`.then((r) => { ctx.self.state.adminList = (r?.rows ?? []).map((b) => ({ u: b.user_id, n: b.name })); }).catch(() => {}); }
@@ -1241,7 +1247,7 @@ function adminFxTick(ctx, m) { // СИРЕНА · САЛЮТ · ЗАМЕДЛЕН
   { const s = ctx.self.state; if (inLobby(ctx) && (P.adminCoins?.until ?? 0) > now && now >= (m.coinAt ?? 0)) { m.coinAt = now + 250; for (const c of ctx.query({ tags: ["adminCoin"], radius: 1.4 })) { ctx.destroy(c.id); mrGift(ctx, { n: 10000, admin: true }); ctx.emit("playSound", { clip: "cdn/moodboard-toon-vibrant/sfx-coin-pickup-bright-chime.mp3", volume: 0.7 }, { audience: { player: ctx.self.id } }); s.xpPop = { at: ctx.now(), text: "+10 000" }; } } } // ДОЖДЬ ИЗ МОНЕТ
   { const s = ctx.self.state; if (s.perfAsk && s.perfAsk !== m.perfAsk) { m.perfAsk = s.perfAsk; s.perf = { fps: Math.round(ctx.view?.fps ?? 0), ms: Math.round(ctx.view?.cpuMs ?? 0), at: Date.now() }; } } // ПИНГ И ФПС: answered once per ask
   { const A = ctx.world.state?.adminAnn; if (A?.voice && A.at !== m.annVoiceAt) { m.annVoiceAt = A.at; if (now - A.at < 8000 && ANN[A.i]) ctx.emit("playSound", { clip: "/cdn/voice-gruff-russian-male-military-commander-on-a-crackling-radio-saying-" + encodeURIComponent(ANN[A.i]) + ".mp3", volume: 1 }, { audience: { player: ctx.self.id } }); } } // ГОЛОСОВОЕ ОБЪЯВЛЕНИЕ
-  { const s = ctx.self.state, adm = uidOf(ctx) === OWNER || s.isAdmin;
+  { const s = ctx.self.state, adm = isAdminEmail(ctx);
     if (adm && s.adminHeat && now >= (m.heatAt ?? 0)) { m.heatAt = now + 8000; for (const [x, y, z] of (P.deathPts ?? []).slice(-80)) ctx.spawn({ audience: "local", lifetime: 8.2, feetPosition: { x, y: y + 0.05, z }, rotation: { pitch: -90 }, primitive: { kind: "circle", radius: 0.6, segments: 12 }, material: { color: "#ff2a1a", emissive: "#ff2a1a", emissiveIntensity: 1.5, transparent: true, opacity: 0.45, depthWrite: false } }); } // КАРТА СМЕРТЕЙ
     if (adm && s.adminTrails && now >= (m.trailAt ?? 0)) { m.trailAt = now + 700; for (const p of ctx.place.players ?? []) { if (p.id === ctx.self.id) continue; const f = p.feetPosition; ctx.spawn({ audience: "local", lifetime: 20, feetPosition: { x: f.x, y: f.y + 0.04, z: f.z }, rotation: { pitch: -90 }, primitive: { kind: "circle", radius: 0.14, segments: 8 }, material: { color: p.state?.team === "red" ? "#ff6a5a" : "#6ab0ff", emissive: p.state?.team === "red" ? "#ff6a5a" : "#6ab0ff", emissiveIntensity: 2, transparent: true, opacity: 0.8, depthWrite: false } }); } } // СЛЕДЫ
     if (adm && s.adminDrone) { const h = s.adminDrone; if (m.droneH !== h) { m.droneH = h; ctx.view.camera = { parent: ctx.self.id, eye: { x: 0, y: h, z: h * 0.45 }, aim: ctx.self.id, fov: 60 }; } } else if (m.droneH) { m.droneH = 0; ctx.view.camera = null; } }
@@ -1269,7 +1275,7 @@ function skyApply(ctx, m) { // ПОГОДА: every machine in the place dresses 
 }
 const UNDO_P = ["adminSky", "adminGrav", "adminFF", "adminOnly", "adminSpawn", "adminExitsShut", "adminTrainsStop", "bounty", "adminRad", "adminDark"], UNDO_W = ["adminClosed", "adminCap", "adminBoost", "adminAnnEvery"];
 function adminInput(ctx, d, input) { // ОТМЕНИТЬ: every toggle of the place or the world is remembered, the last ten undo one by one
-  const s = ctx.self.state; if (uidOf(ctx) !== OWNER && !s.isAdmin) return;
+  const s = ctx.self.state; if (!isAdminEmail(ctx)) return;
   if (d.undo) { const L = [...(s.adminUndo ?? [])], u = L.pop(); if (!u) { s.adminMsg = { t: "отменять нечего", at: Date.now() }; return; } if (u.place === String(ctx.place.id)) for (const [k, v] of Object.entries(u.p)) ctx.place.state[k] = v; for (const [k, v] of Object.entries(u.w)) ctx.world.state[k] = v; s.adminUndo = L; logA(ctx, "отменил: " + u.what); s.adminMsg = { t: "отменено: " + u.what, at: Date.now() }; return; }
   const snap = (keys, o) => Object.fromEntries(keys.map((k) => [k, o[k] === undefined ? null : JSON.parse(JSON.stringify(o[k]))]));
   const p0 = snap(UNDO_P, ctx.place.state), w0 = snap(UNDO_W, ctx.world.state);
@@ -1280,7 +1286,7 @@ function adminInput(ctx, d, input) { // ОТМЕНИТЬ: every toggle of the pl
   if (Object.keys(dp).length || Object.keys(dw).length) s.adminUndo = [...(s.adminUndo ?? []), { place: String(ctx.place.id), p: dp, w: dw, what: Object.keys(d).join(",") }].slice(-10);
 }
 function adminInput0(ctx, d, input) {
-  const s = ctx.self.state, owner = uidOf(ctx) === OWNER; if (!owner && !s.isAdmin) return; // the creator, and whoever the creator made an admin
+  const s = ctx.self.state, owner = isAdminEmail(ctx); if (!owner) return; // only the admin email runs the built-in panel
   const players = ctx.world.players ?? [], say = (t) => { s.adminMsg = { t, at: Date.now() }; };
   if (d.open != null) { s.adminOpen = !!d.open; if (s.adminOpen) { loadBans(ctx); loadLog(ctx); loadNotes(ctx); if (owner) loadAdmins(ctx); } return; }
   if (d.pose !== undefined) { if (!owner) return; const P = d.pose; // РЕЖИМ ПОЗЫ
@@ -1526,7 +1532,7 @@ export function onSpawn(ctx) {
   if (!ctx.session.visitLogged) { ctx.session.visitLogged = true; const dc = ctx.device?.class ?? "unknown"; const dev = dc === "mobile" ? "телефон" : dc === "tablet" ? "планшет" : dc === "desktop" ? "компьютер" : (ctx.device?.coarse ? "сенсорное" : "неизвестно"); ctx.sql`INSERT INTO visits (at, user_id, name, device) VALUES (${new Date().toISOString()}, @caller, ${ctx.self.displayName ?? "Игрок"}, ${dev})`.catch(() => {}); } // ЖУРНАЛ ЗАХОДОВ
   if (uidOf(ctx) !== OWNER) ctx.sql`SELECT 1 AS b FROM bans WHERE user_id = @caller`.then((r) => { let b = !!r?.rows?.length; if (b) { if (!!s.banned !== b) s.banned = b; return; } return ctx.sql`SELECT until FROM tbans WHERE user_id = @caller`.then((q) => { const u = q?.rows?.[0]?.until; b = !!u && u > new Date().toISOString(); if (!!s.banned !== b) s.banned = b; }); }).catch(() => {}); // + ВРЕМЕННЫЙ БАН (tbans)
   else if (s.banned) s.banned = false;
-  if (uidOf(ctx) !== OWNER) ctx.sql`SELECT 1 AS a FROM admins WHERE user_id = @caller`.then((r) => { const a = !!r?.rows?.length; if (!!s.isAdmin !== a) s.isAdmin = a; if (!a && s.flying) s.flying = false; }).catch(() => {}); // ВЫДАННАЯ АДМИНКА
+  s.isAdmin = isAdminEmail(ctx); if (!s.isAdmin && s.flying) s.flying = false; // ВЫДАННАЯ АДМИНКА: email-only, no SQL admins sync
   s.hp ??= C.hp; s.weapon ??= "m4"; s.mag ??= stats(s).mag; s.reserve ??= stats(s).reserve; s.deaths ??= 0;
   s.turnTo = "camera";
   // the creator alone wears the fox (her ask, 2026-11-29: «надень на меня … только на меня»); everyone else stays the spetsnaz
@@ -1538,7 +1544,7 @@ function startReload(ctx) {
   const s = ctx.self.state, m = g(ctx);
   const W = stats(s);
   if (s.reloading || s.mag >= W.mag || s.reserve <= 0 || s.dead) return;
-  const RL = s.adminFastRel && (uidOf(ctx) === OWNER || s.isAdmin) ? 120 : W.reloadMs; // АДМИН: МГНОВЕННАЯ ПЕРЕЗАРЯДКА
+  const RL = s.adminFastRel && isAdminEmail(ctx) ? 120 : W.reloadMs; // АДМИН: МГНОВЕННАЯ ПЕРЕЗАРЯДКА
   s.reloading = true; m.reloadMs = RL; m.reloadUntil = ctx.now() + RL;
   ctx.emit("playSound", { clip: s.weapon === "sniper" ? SND.boltReload : SND.reload, position: ctx.self.feetPosition, volume: 0.8 });
 }
@@ -1795,7 +1801,7 @@ export function onInput(ctx, input) {
   // recoil: a punch the eye recovers from (up and to a side), plus a small climb the look keeps.
   // the side drifts: it leans one way for a few shots, then the other, never a straight line up
   const AT = s.att?.[s.weapon] ?? {};
-  const k = (s.adminNoRecoil && (uidOf(ctx) === OWNER || s.isAdmin) ? 0 : 1) * (m.ads > 0.5 ? 0.55 : 1) * (sniper ? 4.5 : 1) * (AT.grip ? 0.7 : 1) * (gunVS(s)?.recoil ?? 1); // АДМИН: БЕЗ ОТДАЧИ
+  const k = (s.adminNoRecoil && isAdminEmail(ctx) ? 0 : 1) * (m.ads > 0.5 ? 0.55 : 1) * (sniper ? 4.5 : 1) * (AT.grip ? 0.7 : 1) * (gunVS(s)?.recoil ?? 1); // АДМИН: БЕЗ ОТДАЧИ
   m.drift = Math.max(-1, Math.min(1, (m.drift ?? 0) * 0.85 + (ctx.random() - 0.5) * 0.9));
   m.recP = (m.recP ?? 0) + 0.013 * k; m.recY = (m.recY ?? 0) + (m.drift * 0.0105 + (ctx.random() - 0.5) * 0.0045) * k; // creator: stronger kick on every gun (was 0.0085 / 0.007)
   m.climb = (m.climb ?? 0) + 0.0028 * k; m.climbX = (m.climbX ?? 0) + m.drift * 0.0018 * k; // was 0.0018 / 0.0012
@@ -2194,7 +2200,7 @@ function updateCore(ctx, dt) {
   }
   { const a = ctx.world.state?.adminAnn; if (a?.custom && a.at !== m.annSeen && Date.now() - a.at < 8000) { m.annSeen = a.at; ctx.job("chat:history", { scope: "say" }, "onAnnHist", { by: a.by, at: a.at }); } } // СВОЁ ОБЪЯВЛЕНИЕ
   if (s.adminCmd) { const c = s.adminCmd; s.adminCmd = null; if (Date.now() - (c.at ?? 0) < 60000) adminApply(ctx, c); } // АДМИН: a press aimed at this player
-  { const inv = !!s.adminInvis && (uidOf(ctx) === OWNER || s.isAdmin); if ((ctx.self.visible !== false) === inv) ctx.self.visible = !inv; } // НЕВИДИМКА: the whole body and all it wears
+  { const inv = !!s.adminInvis && isAdminEmail(ctx); if ((ctx.self.visible !== false) === inv) ctx.self.visible = !inv; } // НЕВИДИМКА: the whole body and all it wears
   skyApply(ctx, m); adminFxTick(ctx, m);
   if (s.adminWatch) { const w = (ctx.world.players ?? []).find((p) => p.userId === s.adminWatch); if (w && String(w.place ?? "") === String(ctx.self.place ?? ctx.place.id)) { if (m.watchId !== w.id) { m.watchId = w.id; ctx.view.camera = { parent: w.id, eye: { x: 0.6, y: 2.4, z: 3.6 }, aim: w.id, fov: 70 }; } } else if (w && w.place && !m.watchGo) { m.watchGo = true; s.travelAt = ctx.now(); ctx.cross(ctx.self, "+" + w.place); } else if (!w) { s.adminWatch = null; ctx.view.camera = null; m.watchId = null; } } else if (m.watchId) { m.watchId = null; m.watchGo = false; ctx.view.camera = null; } // СЛЕЖКА: the camera rides behind the watched player
   miniTick(ctx, s, m);
@@ -2529,7 +2535,7 @@ function updateCore(ctx, dt) {
     for (const id in now) if (!lit[id]) { ctx.emit("highlightSet", { target: id, color: "#ff2a2a", style: "xray", width: 3, intensity: 2, fill: "#ff2a2a" }, me); lit[id] = 1; }
     for (const id in lit) if (!now[id]) { ctx.emit("highlightClear", { target: id }, me); delete lit[id]; }
   }
-  if (s.adminAmmo && (uidOf(ctx) === OWNER || s.isAdmin) && !s.dead && s.mag < stats(s).mag) { s.mag = stats(s).mag; s.reloading = false; } // АДМИН: ПАТРОНЫ ∞
+  if (s.adminAmmo && isAdminEmail(ctx) && !s.dead && s.mag < stats(s).mag) { s.mag = stats(s).mag; s.reloading = false; } // АДМИН: ПАТРОНЫ ∞
   if (s.infAmmo && !s.dead && s.mag < stats(s).mag) { s.mag = stats(s).mag; s.reloading = false; } // console: infammo
   // РАНЕН (creator's pick #22): a body shot that would kill, with a living person on your side, drops you to the floor
   // instead: you crawl, can't fire, bleed out in 15 s; a teammate holding ИСПОЛЬЗОВАТЬ beside you for 3 s stands you up at 30

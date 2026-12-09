@@ -5,6 +5,7 @@
 export const ADMIN_EMAIL = 'artemit686@gmail.com';
 const AUTH_KEY = 'cf_auth';
 const BANS_KEY = 'cf_bans';
+const NICKS_KEY = 'cf_nicknames';
 
 function lsGet(key, fallback) {
   try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; } catch { return fallback; }
@@ -22,13 +23,15 @@ export function getAuth() {
   return a && typeof a === 'object' && a.email ? a : null;
 }
 export function saveAuth(profile) {
+  const name = normNickname(profile?.name);
   const a = {
     email: normEmail(profile?.email),
-    name: String(profile?.name ?? '').trim(),
+    name,
     provider: profile?.provider ?? 'local',
     at: profile?.at ?? Date.now(),
   };
   lsSet(AUTH_KEY, a);
+  if (name) claimNickname(name, a.email);
   return a;
 }
 export function clearAuth() {
@@ -52,7 +55,55 @@ export function initGoogleAuth() {
   })().catch(() => null);
   return firebaseReady;
 }
-export async function signInWithGoogle(email) {
+// ── unique nicknames ────────────────────────────────────────────────────────
+// Nicknames are claimed in localStorage `cf_nicknames`: [{ nick, email, key, at }]
+// (key = lower-cased nick, matching is case-insensitive). The same claim is
+// mirrored to the Spawn server table `nicknames` via ctx.sql when the engine
+// provides it — the shim in src/main.js answers { rows: [] } locally, so the
+// local registry is what actually gates sign-in until a server is wired in.
+// A nickname already claimed by ANOTHER email blocks sign-in; the same email
+// re-claiming its own nick is fine (relogin / rename displayName from Google).
+export const normNickname = (v) => String(v ?? '').trim().replace(/\s+/g, ' ');
+export const nicknameKey = (v) => normNickname(v).toLowerCase();
+export function getNicknames() {
+  const n = lsGet(NICKS_KEY, []);
+  return Array.isArray(n) ? n : [];
+}
+export function nicknameOwner(nick) {
+  const k = nicknameKey(nick);
+  if (!k) return null;
+  return getNicknames().find((e) => nicknameKey(e?.nick) === k) ?? null;
+}
+export function isNicknameTaken(nick, email = '') {
+  const owner = nicknameOwner(nick);
+  return !!owner && normEmail(owner.email) !== normEmail(email);
+}
+export function claimNickname(nick, email) {
+  const n = normNickname(nick), e = normEmail(email);
+  if (!n || !e) return getNicknames();
+  const list = getNicknames().filter((x) => nicknameKey(x?.nick) !== n.toLowerCase());
+  list.push({ nick: n, email: e, key: n.toLowerCase(), at: Date.now() });
+  lsSet(NICKS_KEY, list);
+  return list;
+}
+export function releaseNickname(nick, email = '') {
+  const k = nicknameKey(nick);
+  if (!k) return getNicknames();
+  const list = getNicknames().filter((x) => !(nicknameKey(x?.nick) === k && (!email || normEmail(x.email) === normEmail(email))));
+  lsSet(NICKS_KEY, list);
+  return list;
+}
+// Throws Error('Этот ник уже занят') when the nick belongs to a different email
+// (or is empty); returns the normalized nick otherwise.
+export function assertNicknameFree(nick, email) {
+  const n = normNickname(nick);
+  if (!n) throw new Error('Введи игровой ник');
+  if (n.length < 2 || n.length > 24) throw new Error('Ник — от 2 до 24 символов');
+  if (isNicknameTaken(n, email)) throw new Error('Этот ник уже занят');
+  return n;
+}
+
+export async function signInWithGoogle(email, nickname) {
   const cfg = typeof window !== 'undefined' ? window.__FIREBASE_CONFIG__ : null;
   if (cfg?.apiKey && firebaseReady) {
     try {
@@ -61,14 +112,44 @@ export async function signInWithGoogle(email) {
         const { GoogleAuthProvider, signInWithPopup } = await import('firebase/auth');
         const cred = await signInWithPopup(auth, new GoogleAuthProvider());
         const u = cred?.user;
-        return saveAuth({ email: u?.email, name: u?.displayName, provider: 'firebase-google' });
+        const e = normEmail(u?.email);
+        const wanted = normNickname(nickname) || normNickname(u?.displayName);
+        // Firebase profile has no server registry to ask here, so the local
+        // registry is the gate: a taken nick stops the sign-in before saveAuth.
+        const name = nickname ? assertNicknameFree(wanted, e) : wanted;
+        // Mirror the claim to Firestore when a database is configured.
+        await claimNicknameRemote(name, e).catch(() => {});
+        return saveAuth({ email: e, name, provider: 'firebase-google' });
       }
-    } catch { /* fall through to the local profile below */ }
+    } catch (err) {
+      if (err?.message === 'Этот ник уже занят') throw err;
+      /* fall through to the local profile below */
+    }
   }
   const e = normEmail(email);
   if (!e || !e.includes('@')) throw new Error('Введи Google-почту, например you@gmail.com');
   initGoogleAuth();
-  return saveAuth({ email: e, name: e.split('@')[0], provider: 'local' });
+  // The local fallback needs the typed nickname: it must be free (or already
+  // claimed by this same email), otherwise sign-in is blocked entirely.
+  const name = assertNicknameFree(nickname ?? e.split('@')[0], e);
+  return saveAuth({ email: e, name, provider: 'local' });
+}
+
+// Firestore mirror of the local nickname registry. No-ops until
+// window.__FIREBASE_CONFIG__ carries a config AND a Firestore db is created
+// with initFirestore(cfg) from the host page; every failure is swallowed so
+// the local registry remains the gate.
+let firestoreDb = null;
+export function initFirestore(db) { firestoreDb = db ?? null; return firestoreDb; }
+export async function claimNicknameRemote(nick, email) {
+  const n = normNickname(nick), e = normEmail(email);
+  if (!n || !e || !firestoreDb) return false;
+  const { doc, getDoc, setDoc } = await import('firebase/firestore');
+  const ref = doc(firestoreDb, 'nicknames', n.toLowerCase());
+  const snap = await getDoc(ref);
+  if (snap.exists() && normEmail(snap.data()?.email) !== e) throw new Error('Этот ник уже занят');
+  await setDoc(ref, { nick: n, email: e, at: Date.now() }, { merge: true });
+  return true;
 }
 
 // ── bans ────────────────────────────────────────────────────────────────────
@@ -104,13 +185,17 @@ export function unbanPlayer(target) {
 }
 
 // state.isAdmin follows the signed-in email only: the admin email gets rights,
-// every other profile (and a signed-out session) gets none — the existing
-// ui.js/fps.js gates (`owner || s.isAdmin`) then hide the whole admin panel.
+// every other profile (and a signed-out session) gets none — ui.js/fps.js/
+// royale.js then gate the whole built-in admin panel on state.email itself.
 export function applyAuthToState(state, auth) {
   if (!state) return state;
   const admin = !!auth && isAdminEmail(auth.email);
   state.isAdmin = admin;
   state.email = auth?.email ?? null;
+  if (state.email && !isAdminEmail(state.email)) { // no rights survive a non-admin profile, whatever the save says
+    state.adminOpen = false;
+    for (const k of Object.keys(state)) if (k.startsWith('admin') && k !== 'isAdmin') state[k] = undefined;
+  }
   if (auth?.name) state.displayName = auth.name;
   return state;
 }
@@ -118,10 +203,10 @@ export function authBanned(state, auth) {
   return isBanned({ email: auth?.email ?? state?.email, name: auth?.name ?? state?.displayName });
 }
 
-// Admin-only bans panel (rendered by main.js only when state.isAdmin): ban or
+// Admin-only bans panel (rendered by main.js only for the admin email): ban or
 // unban by nickname or email, plus the current local ban list.
 export function bansPanelHTML(state, auth) {
-  if (!state?.isAdmin) return '';
+  if (!isAdminEmail(state?.email ?? auth?.email)) return '';
   const bans = getBans();
   const rows = bans.length
     ? bans.map((b) => `<div style="display:flex;gap:6px;align-items:center;padding:4px 0;border-top:1px solid #ffffff22;font-size:12px">

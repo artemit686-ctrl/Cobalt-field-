@@ -8,6 +8,7 @@ import { playerBody, bodyFor } from '../scripts/lib/body.js';
 import {
   getAuth, saveAuth, clearAuth, signInWithGoogle, initGoogleAuth,
   isBanned, banPlayer, unbanPlayer, getBans, applyAuthToState, authBanned, ADMIN_EMAIL, isAdminEmail, bansPanelHTML,
+  normNickname, escHtml,
 } from './auth.js';
 import * as metroKit from '../scripts/gen/metro-kit.js';
 import * as hubShell from '../scripts/gen/hub-shell.js';
@@ -838,16 +839,19 @@ function afterAction() {
 // admin email alone carries isAdmin, so the panel in ui.js/fps.js stays hidden
 // for everyone else. Ban/unban by nickname or email lives in the overlay's
 // admin section and in sendAction('adminBan', {ban|unban, target}).
+let authError = '';
 function authGateHTML() {
   const banned = authBanned(playerState, authProfile);
   if (!authProfile) {
     return `<div data-interactive style="pointer-events:auto;position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;background:rgba(5,6,9,.88);color:#f3ead8;font-family:inherit">
       <div style="width:min(380px,92vw);background:#151310f2;border:2px solid #c8a24a;border-radius:8px;padding:20px 22px;text-align:center;box-shadow:0 12px 40px #000c">
         <div style="font-size:22px;font-weight:900;letter-spacing:3px;color:#ffd27a">COBALT FIELD</div>
-        <div style="font-size:12px;opacity:.75;margin:6px 0 14px">Войди по Google-почте, чтобы играть. Права админа — только у почты владельца.</div>
+        <div style="font-size:12px;opacity:.75;margin:6px 0 14px">Войди по Google-почте и выбери игровой ник, чтобы играть. Права админа — только у почты владельца.</div>
         <input id="auth-email" type="email" inputmode="email" autocomplete="email" placeholder="you@gmail.com" onkeydown="event.stopPropagation()" style="pointer-events:auto;width:100%;box-sizing:border-box;padding:11px 12px;background:#0d0c0a;border:1px solid #c8a24a;border-radius:5px;color:#f3ead8;font-family:inherit;font-size:15px;outline:none;margin-bottom:10px">
+        <input id="auth-nick" type="text" inputmode="text" autocomplete="username" maxlength="24" placeholder="Игровой ник (от 2 до 24 символов)" onkeydown="event.stopPropagation()" style="pointer-events:auto;width:100%;box-sizing:border-box;padding:11px 12px;background:#0d0c0a;border:1px solid #c8a24a;border-radius:5px;color:#f3ead8;font-family:inherit;font-size:15px;outline:none;margin-bottom:10px">
+        ${authError ? `<div id="auth-error" style="font-size:13px;font-weight:800;color:#ff8a7a;margin-bottom:10px">${escHtml(authError)}</div>` : ''}
         <button onclick="sendAction('auth',{op:'signin'})" style="pointer-events:auto;width:100%;padding:12px 0;background:#e8a23a;border:none;border-radius:5px;color:#14110b;font-weight:900;font-size:15px;letter-spacing:1px;cursor:pointer">ВОЙТИ ПО GOOGLE</button>
-        <div style="font-size:10px;opacity:.5;margin-top:8px">локальный вход: почта пишется в это устройство (cf_auth). Firebase Google Auth подключится автоматически, когда появится конфиг.</div>
+        <div style="font-size:10px;opacity:.5;margin-top:8px">локальный вход: почта и ник пишутся в это устройство (cf_auth, cf_nicknames). Firebase Google Auth подключится автоматически, когда появится конфиг.</div>
       </div></div>`;
   }
   if (banned) {
@@ -861,7 +865,7 @@ function authGateHTML() {
 function refreshAuthGate() {
   let gate = document.getElementById('auth-gate');
   const html = authGateHTML();
-  const panel = playerState.isAdmin && authProfile && !authBanned(playerState, authProfile) ? bansPanelHTML(playerState, authProfile) : '';
+  const panel = isAdminEmail(playerState.email) && authProfile && !authBanned(playerState, authProfile) ? bansPanelHTML(playerState, authProfile) : '';
   if (!html && !panel) { if (gate) gate.remove(); return; }
   if (!gate) {
     gate = document.createElement('div');
@@ -880,7 +884,7 @@ function applySignedIn(profile) {
   refreshUI();
 }
 function adminBanAction(d) {
-  if (!playerState.isAdmin) return; // the panel and this door stay hidden without rights
+  if (!isAdminEmail(playerState.email)) return; // the panel and this door stay hidden without rights
   const raw = String(d?.target ?? d?.ban ?? d?.unban ?? '').trim();
   if (!raw) return;
   const target = raw.includes('@') ? { email: raw } : { name: raw };
@@ -897,16 +901,26 @@ window.sendAction = (act, payload, extra) => {
   // sign-in / local bans run in the shell, never reach fps.js
   if (kind === 'auth') {
     const d = payload && typeof payload === 'object' ? payload : {};
-    if (d.op === 'signout') { clearAuth(); authProfile = null; applyAuthToState(playerState, null); player.userId = uidForAuth(null); saveGame(); refreshAuthGate(); refreshUI(); return; }
+    if (d.op === 'signout') { clearAuth(); authProfile = null; authError = ''; applyAuthToState(playerState, null); player.userId = uidForAuth(null); saveGame(); refreshAuthGate(); refreshUI(); return; }
     if (d.op === 'signin') {
       const email = (document.getElementById('auth-email')?.value || '').trim();
-      signInWithGoogle(email).then((p) => { applySignedIn(p); }).catch((e) => { console.warn('signin', e); });
+      const nick = normNickname(document.getElementById('auth-nick')?.value || '');
+      authError = '';
+      signInWithGoogle(email, nick).then((p) => { authError = ''; applySignedIn(p); }).catch((e) => {
+        authError = String(e?.message ?? 'Не удалось войти');
+        refreshAuthGate();
+        console.warn('signin', e);
+      });
       return;
     }
     return;
   }
   if (kind === 'adminBan') { adminBanAction(payload && typeof payload === 'object' ? payload : {}); return; }
-  if (kind === 'admin' && !playerState.isAdmin) return; // no rights, no admin actions (panel is already hidden)
+  if (kind === 'admin' && !isAdminEmail(playerState.email)) return; // no rights, no admin actions (panel is already hidden)
+  // mrInput/mrRaidInput own the Conflict Zone menu; the only admin-shaped
+  // payload that can ride along is covered by the same email gate above, and
+  // any 'admin' sub-payload inside mr is dropped for non-admins here.
+  if (kind === 'mr' && payload && typeof payload === 'object' && payload.admin !== undefined && !isAdminEmail(playerState.email)) return;
   // mr (Conflict Zone market/hub/raid menu): royale.js, plus the raid copy while in a raid place
   if (kind === 'mr') {
     const d = payload && typeof payload === 'object' ? payload : {};
