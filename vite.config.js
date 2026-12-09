@@ -1,2 +1,9 @@
 import { defineConfig } from 'vite';
-export default defineConfig({ base: './', publicDir: false, build: { outDir: 'dist', emptyOutDir: true } });
+import yaml from '@modyfi/vite-plugin-yaml';
+
+export default defineConfig({
+  base: './',
+  publicDir: false,
+  plugins: [yaml()],
+  build: { outDir: 'dist', emptyOutDir: true }
+});
