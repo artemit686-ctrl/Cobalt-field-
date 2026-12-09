@@ -121,25 +121,31 @@ fetch('./art/cz-soldier/info.json').then(r => r.json()).then(info => {
 
 let moveX = 0, moveZ = 0, yaw = 0, pitch = 0.15, velY = 0, onGround = true, crouch = false;
 window.sendAction = (act, payload, extra) => {
-  if (act === "pick" && payload && typeof payload === "object") { Object.assign(playerState, payload); }
-  else if (act === "shop") { playerState.shopOpen = !playerState.shopOpen; }
-  else if (act === "npc" && payload) { if (payload.open) playerState.npcOpen = true; if (payload.close) playerState.npcOpen = false; if (payload.kiss) playerState.arinaLove = (playerState.arinaLove || 0) + 1; }
-  else if (act === "nadesel" && payload) { playerState.nadeSel = payload.k; }
-  else if (act === "admin" && payload) { Object.assign(playerState, payload); }
-  else if (act === "mode") { playerState.raid.mode = payload; }
-  else if (act === "extract" || act === "lobby") { playerState.raid.zone = "lobby"; loadMap("lobby"); }
-  else if (act === "buy" && payload) { const k = payload.item || payload.k || payload; if (typeof k === "string") { playerState.stash = playerState.stash || []; playerState.stash.push(k); } }
-  else if (act === "equip" && payload) { Object.assign(playerState, payload); }
-  if (act === 'tab') { playerState.tab = playerState.tab === payload ? '' : payload; }
+  if (act === 'pick' && payload && typeof payload === 'object') { Object.assign(playerState, payload); }
+  else if (act === 'tab') { playerState.tab = playerState.tab === payload ? '' : payload; }
   else if (act === 'zone') { playerState.raid.zone = payload; loadMap(payload); }
-  else if (act === 'startRaid' || act === 'deploy') { loadMap(playerState.raid.zone === 'lobby' ? 'mirage' : playerState.raid.zone); }
+  else if (act === 'mode') { playerState.raid.mode = payload; }
+  else if (act === 'startRaid' || act === 'deploy') { const z = playerState.raid.zone === 'lobby' ? 'mirage' : playerState.raid.zone; playerState.raid.zone = z; loadMap(z); }
+  else if (act === 'extract' || act === 'lobby') { playerState.raid.zone = 'lobby'; loadMap('lobby'); }
+  else if (act === 'shop') { playerState.shopOpen = !playerState.shopOpen; }
+  else if (act === 'npc' && payload) { if (payload.open) playerState.npcOpen = true; if (payload.close) playerState.npcOpen = false; if (payload.kiss) playerState.arinaLove = (playerState.arinaLove || 0) + 1; }
+  else if (act === 'nadesel' && payload) { playerState.nadeSel = payload.k; }
+  else if (act === 'admin' && payload) { Object.assign(playerState, payload); }
+  else if (act === 'buy' && payload) { const k = payload.item || payload.k || payload; if (typeof k === 'string') { playerState.stash = playerState.stash || []; playerState.stash.push(k); } }
+  else if (act === 'equip' && payload) { Object.assign(playerState, payload); }
   else if (act === 'jump' && extra?.down !== false && onGround) { velY = 7.5; onGround = false; }
   else if ((act === 'crouch' || act === 'prone') && extra?.down !== false) { crouch = !crouch; }
   else if (act === 'reload' && extra?.down !== false) { playerState.ammo = 30; }
   else if (act === 'fire' && extra?.down !== false && playerState.ammo > 0) { playerState.ammo--; }
   else if (act === 'pad' && payload) { Object.assign(playerState.pad, payload); }
-  saveGame(); refreshUI();
+  else if (payload && typeof payload === 'object') { Object.assign(playerState, payload); }
+  saveGame();
+  refreshUI();
 };
+
+const st = document.createElement('style');
+st.textContent = '#spawn-ui button, #spawn-ui input, #spawn-ui [onclick] { pointer-events: auto !important; }';
+document.head.appendChild(st);
 
 async function loadMap(name = 'lobby') {
   ctx.place.id = name; ctx.place.mintedFrom = name;
