@@ -4,7 +4,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import renderSpawnUI, * as uiMod from '../scripts/ui.js';
 import { onInput as fpsOnInput, update as fpsUpdate, onSpawn as fpsOnSpawn } from '../scripts/fps.js';
-import { mrInput, mrRaidInput, HUB_PLACE } from '../scripts/lib/royale.js';
+import { mrInput, mrRaidInput, mrTick, HUB_PLACE } from '../scripts/lib/royale.js';
 import { playerBody, bodyFor } from '../scripts/lib/body.js';
 import { LONG_TP, PISTOL_TP, SNIPER_TP, AK_TP, M4_MODEL as TP_M4_MODEL } from '../scripts/lib/hold.js';
 import {
@@ -201,6 +201,118 @@ function modelRefOf(ref) {
   return null;
 }
 
+// ---- audio: fps.js / royale.js / player.js emit "playSound" ({clip, position?, volume?, pitch?,
+// maxDistance?} + audience opts) and write loop audio onto rows ({clip, loop, gain, spatial});
+// the Spawn engine plays both for free, this shell must do it itself or the game is silent.
+// One AudioContext, unlocked by the first touch/click (mobile WebView blocks audio before a
+// gesture), clips cached as buffers, distance-attenuated against the listener (the player).
+// Every clip resolves through assetUrl(), i.e. ./cdn/... in the built app — offline-safe.
+let audioCtx = null, audioMaster = null, audioUnlocked = false;
+const audioBuffers = new Map(); // url -> Promise<AudioBuffer|null>
+const loopSurfaces = new Map(); // row id -> {url, gainNode, src}
+function ensureAudio() {
+  if (audioCtx) return audioCtx;
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return null;
+  audioCtx = new AC();
+  audioMaster = audioCtx.createGain();
+  audioMaster.gain.value = 0.9;
+  audioMaster.connect(audioCtx.destination);
+  return audioCtx;
+}
+function unlockAudio() {
+  const ac = ensureAudio();
+  if (!ac) return;
+  if (ac.state === 'suspended') ac.resume().catch(() => {});
+  audioUnlocked = true;
+}
+['pointerdown', 'touchstart', 'click', 'keydown'].forEach(ev =>
+  window.addEventListener(ev, unlockAudio, { passive: true }));
+function loadAudioBuffer(url) {
+  if (audioBuffers.has(url)) return audioBuffers.get(url);
+  const p = (async () => {
+    try {
+      const r = await fetch(url);
+      if (!r.ok) return null;
+      const ab = await r.arrayBuffer();
+      return await audioCtx.decodeAudioData(ab);
+    } catch (e) { return null; }
+  })();
+  audioBuffers.set(url, p);
+  return p;
+}
+// distance falloff like the engine's spatial clips: full inside 2 m, out at maxDistance (default 30 m)
+function playClipAt(clip, pos, volume = 0.8, pitch = 1, maxDistance = 30) {
+  if (!clip || typeof clip !== 'string') return;
+  const ac = ensureAudio();
+  if (!ac) return;
+  if (ac.state === 'suspended') unlockAudio();
+  const url = assetUrl(clip);
+  if (!url) return;
+  let gainV = volume;
+  if (pos && typeof pos.x === 'number') {
+    const lp = player.feetPosition || { x: 0, y: 0, z: 0 };
+    const d = Math.hypot(pos.x - lp.x, (pos.y || 0) - lp.y, pos.z - lp.z);
+    gainV *= Math.max(0, Math.min(1, 1 - Math.max(0, d - 2) / Math.max(1, maxDistance)));
+    if (gainV <= 0.01) return;
+  }
+  loadAudioBuffer(url).then(buf => {
+    if (!buf) return;
+    try {
+      const src = ac.createBufferSource();
+      src.buffer = buf;
+      src.playbackRate.value = Math.max(0.25, Math.min(3, pitch || 1));
+      const g = ac.createGain();
+      g.gain.value = gainV;
+      src.connect(g); g.connect(audioMaster);
+      src.start();
+    } catch (e) { /* a failed blip must never break the frame */ }
+  });
+}
+// loop rows (breathing, heli rotor, scorpion steps): fps/player write obj.audio or clear it;
+// start/stop a looping source per row id when the written clip/gain changes.
+function syncLoops(rec) {
+  const a = rec?.audio;
+  const want = a && typeof a === 'object' && a.clip ? { url: assetUrl(a.clip), gain: a.gain ?? a.volume ?? 0.5 } : null;
+  if (!want) {
+    const cur = rec?.id ? loopSurfaces.get(rec.id) : null;
+    if (cur?.src) { try { cur.src.stop(); } catch (e) {} if (rec?.id) loopSurfaces.delete(rec.id); }
+    return;
+  }
+  const cur = loopSurfaces.get(rec.id);
+  if (cur && cur.url === want.url) { if (cur.gainNode) cur.gainNode.gain.value = want.gain; return; }
+  if (cur?.src) { try { cur.src.stop(); } catch (e) {} }
+  const entry = { url: want.url, gainNode: null, src: null };
+  loopSurfaces.set(rec.id, entry);
+  const ac = ensureAudio();
+  if (!ac || !want.url) return;
+  loadAudioBuffer(want.url).then(buf => {
+    if (!buf || loopSurfaces.get(rec.id) !== entry) return;
+    try {
+      const src = ac.createBufferSource();
+      src.buffer = buf; src.loop = true;
+      const g = ac.createGain(); g.gain.value = want.gain;
+      src.connect(g); g.connect(audioMaster);
+      src.start();
+      entry.src = src; entry.gainNode = g;
+    } catch (e) { loopSurfaces.delete(rec.id); }
+  });
+}
+// fps.js/royale.js teleport the player by writing ctx.self.feetPosition (raid insertion,
+// spawn points, benches, admin jumps, summonTo landings) and zeroing velocity — the engine
+// moves the capsule, this shell owns playerAvatar, so its writes were silently reverted every
+// frame (the player stood back on the default spawn / fell through roofs). Sync the other
+// way here: any feetPosition the scripts wrote that the avatar did not produce is a teleport.
+function syncScriptTeleport() {
+  const f = player.feetPosition;
+  if (!f || typeof f.x !== 'number') return;
+  const dist = Math.hypot(f.x - playerAvatar.position.x, f.y - playerAvatar.position.y, f.z - playerAvatar.position.z);
+  if (dist > 0.02) {
+    playerAvatar.position.set(f.x, f.y, f.z);
+    velY = 0;
+  }
+}
+
 const ctx = {
   now: () => Date.now(),
   random: () => Math.random(),
@@ -238,6 +350,13 @@ const ctx = {
       try { npcDutyEars['npc:act'](npcCtx(), payload); } catch (e) { console.warn('npc:act', e); }
     }
     if (topic === 'ui:go' && payload?.by) { ctx.cross(player, '+lobby'); }
+    // every gunshot/step/UI blip in fps.js/royale.js rides this topic; ssh-outside
+    // audiences are other rooms' business, a clip meant for the local player plays here.
+    if (topic === 'playSound' && payload?.clip) {
+      const aud = opts?.audience;
+      const mine = !aud || aud.all === true || aud.player === player.id || aud.players?.includes(player.id);
+      if (mine) playClipAt(payload.clip, payload.position, payload.volume ?? 0.8, payload.pitch ?? 1, payload.maxDistance ?? 30);
+    }
   },
   on: () => {},
   after: (sec, fn, payload) => {
@@ -1624,11 +1743,14 @@ if (gfxBtn) {
   gfxBtn.onclick = () => { qLevel = qLevel === 1 ? 0.5 : (qLevel === 0.5 ? 0.75 : 1); renderer.setPixelRatio(qLevel); };
 }
 
-let prev = performance.now(), frames = 0, fpsT = prev;
+let prev = performance.now(), frames = 0, fpsT = prev, bgTickAt = 0;
 function animate() {
   requestAnimationFrame(animate);
   const now = performance.now(), dt = Math.min(0.05, (now - prev) / 1000); prev = now;
   frames++; if (now - fpsT >= 1000) { if (gfxBtn) gfxBtn.textContent = `${frames} FPS • Графика (${Math.round(qLevel*100)}%)`; frames = 0; fpsT = now; }
+  // script teleports (fps.js/royale.js wrote ctx.self.feetPosition last frame) land before
+  // this frame's movement resolves, so the avatar starts the frame where the scripts put it
+  syncScriptTeleport();
   const fwd = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw)), rgt = new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw));
   const stepX = fwd.x * (-moveZ * 7 * dt) + rgt.x * (moveX * 7 * dt);
   const stepZ = fwd.z * (-moveZ * 7 * dt) + rgt.z * (moveX * 7 * dt);
@@ -1701,6 +1823,21 @@ function animate() {
   }
 
   try { fpsUpdate(ctx, dt); } catch (e) { if (!window.__fpsWarned) { window.__fpsWarned = true; console.warn('fps update', e); } }
+
+  // 1 s background tick: the raid clock and every time-based HUD readout live on setInterval-free
+  // state (raid.ends/opens, exitP progress, matchmaking waits) that only mrTick advances.
+  // fpsUpdate runs per-frame but never called mrTick, so timers froze between button presses
+  // and the exit countdown only moved when the player tapped something (refreshUI on input).
+  // mrTick self-throttles to 4 Hz internally; calling it once a second keeps its now-based
+  // math exact (ends/opens are absolute ms) and refreshes the HUD even with no input at all.
+  if (now - bgTickAt >= 1000) {
+    bgTickAt = now;
+    try { mrTick(ctx, ctx.now(), mrHelpers()); } catch (e) { console.warn('mrTick', e); }
+    syncScriptTeleport(); // mrTick may have inserted/teleported the player this second
+    for (const rec of registry.values()) if (rec.audio) syncLoops(rec);
+    syncLoops(player);
+    refreshUI();
+  }
 
   refreshPlayerBody();
   renderer.render(scene, camera);
