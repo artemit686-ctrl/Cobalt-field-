@@ -157,9 +157,10 @@ window.sendAction = (act, payload, extra) => {
   saveGame();
   refreshUI();
 
-// GLOBAL_ONCLICK_FIX: перехватываем тач/клик по любой кнопке с onclick в Android WebView
+// GLOBAL_ONCLICK_FIX
 function triggerBtnAction(el) {
-  const target = el.closest('[onclick], [onpointerdown], [onpointerup]');
+  if (!el || !el.closest) return false;
+  const target = el.closest('[onclick], [onpointerdown], [onpointerup], button');
   if (!target) return false;
   const raw = target.getAttribute('onclick') || target.getAttribute('onpointerdown') || target.getAttribute('onpointerup') || '';
   const m = raw.match(/sendAction\(\s*['"]([^'"]+)['"]\s*(?:,\s*(\{[\s\S]*?\}|['"][^'"]*['"]))?\s*\)/);
@@ -172,8 +173,7 @@ function triggerBtnAction(el) {
     window.sendAction(act, payload);
     return true;
   }
-  try { target.click(); } catch (e) {}
-  return true;
+  return false;
 }
 document.addEventListener('pointerup', (e) => {
   if (triggerBtnAction(e.target)) { e.stopPropagation(); }
@@ -234,7 +234,6 @@ const gfxBtn = document.getElementById('btn-gfx');
 gfxBtn.onclick = () => { qLevel = qLevel === 1 ? 0.5 : (qLevel === 0.5 ? 0.75 : 1); renderer.setPixelRatio(qLevel); };
 
 let prev = performance.now(), frames = 0, fpsT = prev;
-const MR_BOOTH = { x0: 27.6, x1: 32, z: 0, half: 2.2 };
 function animate() {
   requestAnimationFrame(animate);
   const now = performance.now(), dt = Math.min(0.05, (now - prev) / 1000); prev = now;
@@ -247,10 +246,11 @@ function animate() {
   const camDist = 3.2, camH = crouch ? 1.1 : 1.75;
   camera.position.set(playerAvatar.position.x + Math.sin(yaw) * camDist, playerAvatar.position.y + camH + Math.sin(pitch) * 1.5, playerAvatar.position.z + Math.cos(yaw) * camDist);
   camera.lookAt(playerAvatar.position.x, playerAvatar.position.y + (crouch ? 0.8 : 1.4), playerAvatar.position.z);
+
   
   if (ctx.place.id === 'lobby') {
     const px = playerAvatar.position.x, pz = playerAvatar.position.z;
-    const isNear = px > MR_BOOTH.x0 && px < MR_BOOTH.x1 && Math.abs(pz - MR_BOOTH.z) < MR_BOOTH.half;
+    const isNear = Math.abs(px) < 8 && Math.abs(pz + 28) < 8;
     if (Boolean(playerState.nearMR) !== isNear) {
       playerState.nearMR = isNear;
       refreshUI();
