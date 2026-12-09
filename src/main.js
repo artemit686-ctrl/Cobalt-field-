@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import yaml from 'js-yaml';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
+import { KTX2Loader } from 'three/examples/jsm/loaders/KTX2Loader.js';
 import renderSpawnUI, * as uiMod from '../scripts/ui.js';
 import { onInput as fpsOnInput, update as fpsUpdate, onSpawn as fpsOnSpawn } from '../scripts/fps.js';
 import { mrInput, mrRaidInput, mrTick, HUB_PLACE } from '../scripts/lib/royale.js';
@@ -80,8 +81,14 @@ const playerState = saved || {
   melee: 'sword',
   raid: { zone: 'lobby', mode: 'solo', autoLoot: false },
   tab: '',
-  pad: {}
+  pad: {},
+  // BUG/FIX(first entry body): new players had no charSkin, so playerBody() fell through to the
+  // place-based CZ body. The first-entry fighter is the spetsnaz from files (user request).
+  charSkin: 'spetsnaz'
 };
+// existing saves without a pick also start on the spetsnaz (their saved place rules still apply
+// in CZ places via playerBody, but the wardrobe default is the spetsnaz) — only if never picked:
+if (!saved?.charSkin && saved) playerState.charSkin = 'spetsnaz';
 
 // Google sign-in profile (localStorage `cf_auth`, see src/auth.js). Rights are
 // derived from the email on every boot: only ADMIN_EMAIL gets isAdmin, everyone
@@ -154,6 +161,12 @@ function queryObjects(sel = {}, opts = {}) {
 const texLoader = new THREE.TextureLoader();
 const gltfLoader = new GLTFLoader();
 gltfLoader.setMeshoptDecoder(MeshoptDecoder); // body/gun GLBs ship EXT_meshopt_compression: no decoder, no mesh
+// BUG/FIX(textures): body/gun GLBs also ship KHR_texture_basisu textures; without a KTX2 transcoder
+// the loader throws on load and the third-person body/gun stay invisible (meshes never parsed).
+const ktx2Loader = new KTX2Loader();
+ktx2Loader.setTranscoderPath('./cdn/basis/'); // copied into dist/cdn/basis by vite.config copyWorldAssets
+ktx2Loader.detectSupport(renderer);
+gltfLoader.setKTX2Loader(ktx2Loader);
 const texCache = new Map();
 const glbCache = new Map(); // url -> Promise<gltf>
 
@@ -311,6 +324,15 @@ function syncScriptTeleport() {
   if (dist > 0.02) {
     playerAvatar.position.set(f.x, f.y, f.z);
     velY = 0;
+    // BUG/FIX(teleport over obstacle): a scripted landing (bench, spawn point, summon) may sit
+    // above a roof slab / obstacle or inside a wall. Snap to the floor under the target xz and
+    // push out of any wall box, so the player never ends up on top of / inside geometry.
+    const fy = nearestFloorY(f.x, f.z, f.y);
+    const ty = terrainFn ? terrainHeightAt(f.x, f.z) : -Infinity;
+    const floor = Math.max(isFinite(fy) ? fy : -Infinity, ty);
+    if (isFinite(floor) && Math.abs(playerAvatar.position.y - floor) > 0.001) playerAvatar.position.y = floor;
+    resolveCollisions(playerAvatar.position, 0, 0);
+    onGround = true;
   }
 }
 
@@ -1137,13 +1159,45 @@ function tpGunModel(weapon) {
   m.userScale = weapon === 'rpg7' ? 1.45 : 1;
   return m;
 }
+// BUG/FIX(gun facing/position): the gun was pinned to a fixed holder point (0.13,1.16,-0.4) with an
+// identity-ish turn, so it floated off the hands whenever the body clip moved the arms. Attach the
+// gun to the body's RightHand bone instead — it then rides the fist in every clip (idle/run/aim).
+// Bone names differ per rig (mixamorig: prefix); find by suffix.
+function findBone(root, name) {
+  let found = null;
+  root.traverse(o => { if (!found && (o.name || '').replace(/^mixamorig:/i, '') === name) found = o; });
+  return found;
+}
+const _gunWorldPos = new THREE.Vector3(), _gunWorldQuat = new THREE.Quaternion(), _gunParentQuat = new THREE.Quaternion();
+function attachGunToHand() {
+  const body = bodyHolder.children.find(c => c !== gunHolder);
+  if (!body) return false;
+  const hand = findBone(body, 'RightHand');
+  if (!hand) return false;
+  try {
+    hand.updateWorldMatrix(true, false);
+    hand.getWorldPosition(_gunWorldPos);
+    hand.getWorldQuaternion(_gunWorldQuat);
+    // gunHolder is a child of bodyHolder (identity transform): set gunHolder into hand space
+    gunHolder.position.copy(_gunWorldPos);
+    gunHolder.quaternion.copy(_gunWorldQuat);
+    // gun GLBs are authored muzzle -z (measured: length along z, thin in x) but the hand bone's
+    // own frame points its +y along the arm; lay the barrel along the body's forward instead:
+    gunHolder.rotateY(Math.PI); // hand -z -> body forward after the holder sits in hand space
+    gunHolder.rotateX(-Math.PI / 2);
+    return true;
+  } catch (e) { return false; }
+}
 function dressPlayerGun(weapon) {
   const m = tpGunModel(weapon);
   gunModel = m;
   const id = typeof m.id === 'string' ? m.id : null;
   const key = weapon + '|' + id;
-  gunHolder.position.set(0.13, 1.16, -0.4);
-  gunHolder.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, -1), GUN_FORWARD);
+  const attached = attachGunToHand();
+  if (!attached) {
+    gunHolder.position.set(0.13, 1.16, -0.4);
+    gunHolder.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, -1), GUN_FORWARD);
+  }
   gunHolder.scale.setScalar(m.userScale ?? 1);
   if (key === gunRefKey) return;
   gunRefKey = key;
@@ -1259,6 +1313,19 @@ function bodyKeyOf(ref) {
   const r = modelRefOf(ref);
   return r ? `${r.id}|${r.forward || ''}` : null;
 }
+// BUG/FIX(body facing): declared `forward` flags in body.js/characters.js disagree with the GLBs.
+// Measured foot->toe bones: spetsnaz faces +z (toes +z), CZ fighter faces -z (toes -z). The old
+// code trusted the flag, so CZ bodies (isCZ places) stood backwards in third person. Resolve the
+// turn from the measured facing: spetsnaz-like bodies are turned PI to face the camera's -z.
+const FORWARD_Z_BODIES = new Set(['cdn/model-humanoid-spetsnaz-soldier-gas-mask-helmet-tactical-vest.glb']);
+function bodyTurnOf(ref) {
+  const r = modelRefOf(ref);
+  if (!r?.id) return 0;
+  const clean = String(r.id).replace(/^\/+/, '');
+  if (FORWARD_Z_BODIES.has(clean)) return Math.PI;
+  if (r.forward === '+z') return Math.PI;
+  return 0;
+}
 async function loadBodyInto(holder, ref, label) {
   const r = modelRefOf(ref);
   if (!r?.id) return;
@@ -1283,9 +1350,9 @@ async function loadBodyInto(holder, ref, label) {
       if (hgt > 0 && (hgt > 4 || hgt < 0.8)) base.scale.setScalar(1.8 / hgt);
     } catch (e) { /* keep the authored scale */ }
     base.traverse(n => { if (n.isMesh) { n.castShadow = true; } });
-    // Spawn models face +z in the scene convention; the standalone camera looks -z,
-    // so a "+z" forward body is turned to face away from the camera start (toward -z).
-    if (r.forward === '+z') base.rotation.y = Math.PI;
+    // Spawn models face +z in the scene convention; the standalone camera looks -z.
+    // Measured facing (see bodyTurnOf) decides the turn, not the (wrong) declared flag.
+    base.rotation.y = bodyTurnOf(r);
     holder.add(base);
     // worn heavy kit (scripts/gen/armor6.js): the level-6 suit the creator wears rides the
     // chest/helmet bones; generated geometry, scaled with the rig it dresses. The generator
@@ -1340,7 +1407,7 @@ function refreshBotGroup(rec) {
     try {
       const gltf = await loadGLB(r.id);
       const base = gltf.scene.clone(true);
-      if (r.forward === '+z') base.rotation.y = Math.PI;
+      base.rotation.y = bodyTurnOf(r);
       const inner = new THREE.Group();
       inner.add(base);
       holder.add(inner);
@@ -1806,6 +1873,40 @@ canvas.addEventListener('touchmove', e => {
 document.addEventListener('touchend', (e) => { for (const t of e.changedTouches) if (t.identifier === lId) lId = null; });
 canvas.addEventListener('touchend', e => { for (const t of e.changedTouches) if (t.identifier === lId) lId = null; });
 
+// BUG/FIX(desktop controls): the shell only listened to touch — on desktop there was no mouse-look
+// and no keyboard drive at all, so the third-person camera could not be aimed. Mouse drag orbits
+// the camera (same yaw/pitch + cameraLocked rule as touch), WASD/arrows drive the joystick axes,
+// Space jumps, C crouches. Touch controls are untouched.
+{
+  let mDown = false, mx = 0, my = 0;
+  canvas.addEventListener('pointerdown', (e) => {
+    if (e.pointerType === 'touch' || cameraLocked() || isUiTarget(e.target)) return;
+    mDown = true; mx = e.clientX; my = e.clientY;
+  });
+  window.addEventListener('pointermove', (e) => {
+    if (!mDown || e.pointerType === 'touch' || cameraLocked()) return;
+    yaw -= (e.clientX - mx) * 0.005;
+    pitch = Math.max(-0.8, Math.min(1.1, pitch + (e.clientY - my) * 0.005));
+    mx = e.clientX; my = e.clientY;
+  });
+  window.addEventListener('pointerup', () => { mDown = false; });
+  const keys = new Set();
+  window.addEventListener('keydown', (e) => {
+    const tag = (e.target?.tagName || '').toLowerCase();
+    if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+    keys.add(e.code);
+    if (e.code === 'Space') { e.preventDefault(); window.sendAction?.('jump'); }
+    if (e.code === 'KeyC') crouch = !crouch;
+  });
+  window.addEventListener('keyup', (e) => { keys.delete(e.code); });
+  setInterval(() => {
+    if (cameraLocked()) return;
+    const f = (keys.has('KeyW') || keys.has('ArrowUp') ? 1 : 0) - (keys.has('KeyS') || keys.has('ArrowDown') ? 1 : 0);
+    const s = (keys.has('KeyD') || keys.has('ArrowRight') ? 1 : 0) - (keys.has('KeyA') || keys.has('ArrowLeft') ? 1 : 0);
+    if (lId === null) { moveX = s; moveZ = f ? -f : moveZ; if (!f) moveZ = 0; }
+  }, 16);
+}
+
 // ---- static colliders (AABB): walls/floors from generator collider()s + box prims, baked at load ----
 // `colliders` stays the flat list (loadMap clears it); `colliderGrid` is the 16 m spatial hash
 // resolve/floor lookups actually scan, so a few thousand wall boxes cost per-frame only the cells
@@ -1856,6 +1957,43 @@ function nearestFloorY(x, z, fromY) {
   }
   const th = terrainFn ? terrainHeightAt(x, z) : -Infinity;
   return Math.max(best, th);
+}
+// Lowest collider underside above the feet within jump reach — the jump ceiling. A collider whose
+// underside is within 0.55 m of the feet is a step, not a ceiling, and never caps the jump.
+function nearestCeilY(x, z, fromY) {
+  let best = Infinity;
+  for (const c of nearestColliders(x, z)) {
+    const b = c.box;
+    if (x < b.min.x - 0.35 || x > b.max.x + 0.35 || z < b.min.z - 0.35 || z > b.max.z + 0.35) continue;
+    if (b.min.y <= fromY + 0.55) continue;
+    if (b.min.y - fromY > 3.2) continue;
+    if (b.min.y < best) best = b.min.y;
+  }
+  return best;
+}
+// Pull the third-person camera in along its boom until it leaves collider boxes (a point-in-box
+// sweep from the head outward). Also keeps the camera above the floor under its own xz.
+function sweepCamera(fromPos, want) {
+  const head = new THREE.Vector3(fromPos.x, fromPos.y + (crouch ? 1.1 : 1.75), fromPos.z);
+  const dir = want.clone().sub(head);
+  const len = dir.length();
+  if (len < 1e-4) return want.clone();
+  dir.normalize();
+  let t = len;
+  const steps = 16;
+  for (let i = 1; i <= steps; i++) {
+    const p = head.clone().addScaledVector(dir, (len * i) / steps);
+    let inside = false;
+    for (const c of nearestColliders(p.x, p.z)) {
+      const b = c.box;
+      if (p.x > b.min.x && p.x < b.max.x && p.y > b.min.y && p.y < b.max.y && p.z > b.min.z && p.z < b.max.z) { inside = true; break; }
+    }
+    if (inside) { t = (len * (i - 1)) / steps; break; }
+  }
+  const out = head.clone().addScaledVector(dir, Math.max(0.35, t));
+  const fy = nearestFloorY(out.x, out.z, out.y);
+  if (isFinite(fy) && out.y < fy + 0.25) out.y = fy + 0.25;
+  return out;
 }
 // Axis-separated capsule resolve: move X, resolve; move Z, resolve — the untouched axis keeps
 // sliding along the wall instead of sticking. A box whose top sits <= 0.55 m above the feet is
@@ -1940,11 +2078,23 @@ function animate() {
   velY -= 18 * dt; playerAvatar.position.y += velY * dt;
   const floorY = nearestFloorY(playerAvatar.position.x, playerAvatar.position.z, playerAvatar.position.y);
   const groundAt = isFinite(floorY) ? floorY : 0;
+  // BUG/FIX(jump through ceiling): clamp the rise to the nearest floor above feet (roof underside
+  // / slab) so a jump never tunnels through a ceiling into the room above ("teleport over obstacle").
+  const ceilY = nearestCeilY(playerAvatar.position.x, playerAvatar.position.z, playerAvatar.position.y);
+  if (isFinite(ceilY) && playerAvatar.position.y > ceilY && (playerAvatar.position.y - 1.8) > ceilY - 0.001) { /* headroom check below */ }
   if (playerAvatar.position.y <= groundAt) { playerAvatar.position.y = groundAt; velY = 0; onGround = true; }
   else onGround = Math.abs(playerAvatar.position.y - groundAt) < 0.05;
+  if (isFinite(ceilY) && velY > 0 && playerAvatar.position.y + 1.8 > ceilY) { playerAvatar.position.y = Math.max(groundAt, ceilY - 1.8); velY = 0; }
   playerAvatar.rotation.y = yaw + Math.PI;
+  // BUG/FIX(camera through walls): keep the 3.2 m boom from clipping into geometry — pull in
+  // along the boom ray to the last free point, and keep the camera above the floor under it.
   const camDist = 3.2, camH = crouch ? 1.1 : 1.75;
-  camera.position.set(playerAvatar.position.x + Math.sin(yaw) * camDist, playerAvatar.position.y + camH + Math.sin(pitch) * 1.5, playerAvatar.position.z + Math.cos(yaw) * camDist);
+  const wantCam = new THREE.Vector3(
+    playerAvatar.position.x + Math.sin(yaw) * camDist,
+    playerAvatar.position.y + camH + Math.sin(pitch) * 1.5,
+    playerAvatar.position.z + Math.cos(yaw) * camDist);
+  const camFree = sweepCamera(playerAvatar.position, wantCam);
+  camera.position.copy(camFree);
   camera.lookAt(playerAvatar.position.x, playerAvatar.position.y + (crouch ? 0.8 : 1.4), playerAvatar.position.z);
 
   player.feetPosition = { x: playerAvatar.position.x, y: playerAvatar.position.y, z: playerAvatar.position.z };

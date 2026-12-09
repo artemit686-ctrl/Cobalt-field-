@@ -133,6 +133,9 @@ function copyWorldAssets() {
           const dst = path.join(out, 'cdn', rel.replace(/^cdn\//, ''));
           if (fs.existsSync(src) && fs.statSync(src).isFile()) { fs.mkdirSync(path.dirname(dst), { recursive: true }); cp(src, dst); }
         }
+        // KTX2 BasisU transcoder (src/main.js setTranscoderPath('./cdn/basis/')): body/gun GLBs
+        // carry KHR_texture_basisu textures; without the wasm transcoder they fail to load.
+        cp(path.resolve('node_modules/three/examples/jsm/libs/basis'), path.join(out, 'cdn', 'basis'));
         // moodboard subfolders (scene textures live under moodboard-realistic-gritty/, HUD pics elsewhere)
         for (const sub of ['moodboard-realistic-gritty', 'moodboard-pixel', 'moodboard-toon-vibrant', 'moodboard-scifi-neon']) {
           const mood = path.join(cdnSrc, sub);
