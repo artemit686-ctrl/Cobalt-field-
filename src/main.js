@@ -128,8 +128,16 @@ fetch('./art/cz-soldier/info.json').then(r => r.json()).then(info => {
 
 let moveX = 0, moveZ = 0, yaw = 0, pitch = 0.15, velY = 0, onGround = true, crouch = false;
 window.sendAction = (act, payload, extra) => {
-  if (act === 'pick' && payload && typeof payload === 'object') { Object.assign(playerState, payload); if (payload.welcome) { playerState.raid.zone = 'royale-hub'; loadMap('royale-hub'); } }
-  else if (act === 'tab') { playerState.tab = playerState.tab === payload ? '' : payload; }
+  if (act === 'pick' && payload && typeof payload === 'object') { Object.assign(playerState, payload); }
+  else if (payload && typeof payload === 'object' && payload.op === 'hub') {
+    playerState.nearMR = false;
+    playerState.raid.zone = 'royale-hub';
+    loadMap('royale-hub');
+  } else if (act === 'mr' && payload && typeof payload === 'object') {
+    if (payload.op === 'hub') { playerState.nearMR = false; playerState.raid.zone = 'royale-hub'; loadMap('royale-hub'); }
+    else if (payload.tab) { playerState.mrMenu = payload.tab; }
+    else { Object.assign(playerState, payload); }
+  } else if (act === 'tab') { playerState.tab = playerState.tab === payload ? '' : payload; }
   else if (act === 'zone') { playerState.raid.zone = payload; loadMap(payload); }
   else if (act === 'mode') { playerState.raid.mode = payload; }
   else if (act === 'startRaid' || act === 'deploy') { const z = playerState.raid.zone === 'lobby' ? 'mirage' : playerState.raid.zone; playerState.raid.zone = z; loadMap(z); }
@@ -151,9 +159,9 @@ window.sendAction = (act, payload, extra) => {
 
 // GLOBAL_ONCLICK_FIX: перехватываем тач/клик по любой кнопке с onclick в Android WebView
 function triggerBtnAction(el) {
-  const target = el.closest('[onclick]');
+  const target = el.closest('[onclick], [onpointerdown], [onpointerup]');
   if (!target) return false;
-  const raw = target.getAttribute('onclick') || '';
+  const raw = target.getAttribute('onclick') || target.getAttribute('onpointerdown') || target.getAttribute('onpointerup') || '';
   const m = raw.match(/sendAction\(\s*['"]([^'"]+)['"]\s*(?:,\s*(\{[\s\S]*?\}|['"][^'"]*['"]))?\s*\)/);
   if (m) {
     const act = m[1];
@@ -226,6 +234,7 @@ const gfxBtn = document.getElementById('btn-gfx');
 gfxBtn.onclick = () => { qLevel = qLevel === 1 ? 0.5 : (qLevel === 0.5 ? 0.75 : 1); renderer.setPixelRatio(qLevel); };
 
 let prev = performance.now(), frames = 0, fpsT = prev;
+const MR_BOOTH = { x0: 27.6, x1: 32, z: 0, half: 2.2 };
 function animate() {
   requestAnimationFrame(animate);
   const now = performance.now(), dt = Math.min(0.05, (now - prev) / 1000); prev = now;
@@ -238,6 +247,18 @@ function animate() {
   const camDist = 3.2, camH = crouch ? 1.1 : 1.75;
   camera.position.set(playerAvatar.position.x + Math.sin(yaw) * camDist, playerAvatar.position.y + camH + Math.sin(pitch) * 1.5, playerAvatar.position.z + Math.cos(yaw) * camDist);
   camera.lookAt(playerAvatar.position.x, playerAvatar.position.y + (crouch ? 0.8 : 1.4), playerAvatar.position.z);
+  
+  if (ctx.place.id === 'lobby') {
+    const px = playerAvatar.position.x, pz = playerAvatar.position.z;
+    const isNear = px > MR_BOOTH.x0 && px < MR_BOOTH.x1 && Math.abs(pz - MR_BOOTH.z) < MR_BOOTH.half;
+    if (Boolean(playerState.nearMR) !== isNear) {
+      playerState.nearMR = isNear;
+      refreshUI();
+    }
+  } else if (playerState.nearMR) {
+    playerState.nearMR = false;
+  }
+
   renderer.render(scene, camera);
 }
 loadMap('lobby'); animate();
