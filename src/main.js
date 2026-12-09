@@ -156,6 +156,7 @@ window.sendAction = (act, payload, extra) => {
   else if (payload && typeof payload === 'object') { Object.assign(playerState, payload); }
   saveGame();
   refreshUI();
+};
 
 // GLOBAL_ONCLICK_FIX
 function triggerBtnAction(el) {
@@ -261,5 +262,3 @@ function animate() {
   renderer.render(scene, camera);
 }
 loadMap('lobby'); animate();
-
-}
