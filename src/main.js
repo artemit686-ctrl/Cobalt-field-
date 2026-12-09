@@ -201,6 +201,7 @@ const ctx = {
   now: () => Date.now(),
   random: () => Math.random(),
   log: (...a) => console.log('[fps]', ...a),
+  view: { camera: null, fps: 0, cpuMs: 0 },
   place: { id: 'lobby', mintedFrom: 'lobby', state: { mode: 'metro', players: [player] }, players: [player], objects: {}, gravity: { x: 0, y: -24, z: 0 }, terrain: { heightAt: () => 0 } },
   world: { state: { players: [player], date: new Date().toISOString() }, players: [player] },
   self: player,
@@ -214,8 +215,8 @@ const ctx = {
     if (c?.group && p?.group) p.group.add(c.group);
   },
   cross: (entity, link) => {
-    const to = String(link || '').replace(/^\+/, '');
-    if (['lobby', 'royale-hub', 'royale-solo'].includes(to) || to.startsWith('cz-') || ['main', 'depo', 'port', 'village', 'mirage', 'range-solo', 'main-solo', 'depo-solo', 'port-solo', 'village-solo', 'mirage-solo', 'train', 'train-solo'].includes(to)) {
+    const to = resolvePlace(String(link || '').replace(/^\+/, ''));
+    if (PLACE_FOLDERS.has(to)) {
       player.place = to;
       loadMap(to);
       return { crossed: true };
@@ -317,8 +318,11 @@ async function loadGenScript(scriptPath) {
   if (genCache.has(key)) return genCache.get(key);
   const p = (async () => {
     try {
-      const mod = await import(/* @vite-ignore */ ('../' + key));
-      return mod;
+      // bundled gen scripts (all maps): dist/ carries no scripts/ folder, so a bare dynamic
+      // import of '../scripts/gen/*.js' 404s in the built app and scripted geometry never appears
+      const loader = GEN_SCRIPTS['../' + key];
+      if (loader) return await loader();
+      return await import(/* @vite-ignore */ ('../' + key));
     } catch (e) { console.warn('gen script failed', scriptPath, e); return null; }
   })();
   genCache.set(key, p);
@@ -399,9 +403,8 @@ async function resolveTemplate(obj) {
 
 // ---- placement: position/feetPosition, rotation (yaw/pitch/roll deg or quaternion x/y/z/w), scale/size ----
 function applyTransform(g, obj) {
-  const pos = obj.feetPosition || obj.position || obj.worldFeetPosition || { x: 0, y: 0, z: 0 };
-  if (Array.isArray(pos)) g.position.set(pos[0] || 0, pos[1] || 0, pos[2] || 0);
-  else g.position.set(pos.x || 0, pos.y || 0, pos.z || 0);
+  const pos = normFeet(obj);
+  g.position.set(pos.x, pos.y, pos.z);
   const rot = obj.rotation;
   if (Array.isArray(rot)) g.rotation.set(THREE.MathUtils.degToRad(rot[0] || 0), THREE.MathUtils.degToRad(rot[1] || 0), THREE.MathUtils.degToRad(rot[2] || 0));
   else if (typeof rot === 'number') g.rotation.y = THREE.MathUtils.degToRad(rot);
@@ -472,7 +475,7 @@ function registerRow(obj, group, parentRec) {
     id,
     tags: obj.tags || [],
     state: { ...(obj.state || {}) },
-    feetPosition: obj.feetPosition || obj.position || { x: 0, y: 0, z: 0 },
+    feetPosition: normFeet(obj),
     worldFeetPosition: null,
     group,
     spec: obj,
@@ -482,7 +485,34 @@ function registerRow(obj, group, parentRec) {
   };
   if (registry.has(id)) return registry.get(id);
   registry.set(id, rec);
+  // the debug "ОБЪЕКТЫ" counter in ui.js reads ctx.place.objects — scene rows must live there too,
+  // or every match reports 0 even when the geometry spawned fine
+  ctx.place.objects[id] = rec;
   return rec;
+}
+
+// ---- place name resolving: game ids vs real folders in places/ ----
+// maps.yml calls the raid map "royale" (Глухой квартал, zone blockade) and the board passes raw ids;
+// the folders are royale-solo (blockade) and cz-<zone>-solo. loadMap must land on a real folder.
+const PLACE_FOLDERS = new Set(['lobby', 'royale-hub', 'royale-solo', 'main', 'main-solo', 'depo', 'depo-solo', 'port', 'port-solo', 'village', 'village-solo', 'mirage', 'mirage-solo', 'train', 'train-solo', 'range-solo', 'ev-grenade', 'ev-koth', 'ev-onehp', 'ev-pistol', 'ev-roulette', 'cz-sever-solo', 'cz-gavan-solo', 'cz-nerpa-solo', 'cz-chaes-solo', 'cz-nusa-solo']);
+const PLACE_ALIASES = { royale: 'royale-solo', blockade: 'royale-solo', sever: 'cz-sever-solo', gavan: 'cz-gavan-solo', nerpa: 'cz-nerpa-solo', chaes: 'cz-chaes-solo', nusa: 'cz-nusa-solo', range: 'range-solo' };
+function resolvePlace(name) {
+  let n = String(name || 'lobby').replace(/^\+/, '').replace(/\/+$/, '');
+  if (PLACE_ALIASES[n]) return PLACE_ALIASES[n];
+  if (PLACE_FOLDERS.has(n)) return n;
+  if (!n.endsWith('-solo') && PLACE_FOLDERS.has(n + '-solo')) return n + '-solo'; // offline copies: "<map>-solo"
+  return n;
+}
+
+// scene rows write y as {terrain: <offset>} (height above the place's terrain generator); the shell's
+// ground is flat y=0, so the offset alone is the height. NaN here put walls underground and the whole
+// match on a black screen with the player falling through it.
+function normFeet(obj) {
+  const p = obj?.feetPosition || obj?.position || obj?.worldFeetPosition;
+  if (!p) return { x: 0, y: 0, z: 0 };
+  if (Array.isArray(p)) return { x: p[0] || 0, y: typeof p[1] === 'object' && p[1] ? (p[1].terrain ?? 0) : (p[1] || 0), z: p[2] || 0 };
+  const y = p.y && typeof p.y === 'object' ? (p.y.terrain ?? 0) : (p.y || 0);
+  return { x: p.x || 0, y, z: p.z || 0 };
 }
 
 async function spawnObjSync(parent, obj, parentRec, depth = 0) {
@@ -526,6 +556,39 @@ async function spawnObjSync(parent, obj, parentRec, depth = 0) {
         g.add(mesh);
       }
     }
+  }
+
+  // colliders: props/buildings carry physics:"static" and their generators export collider() (walls as
+  // local {kind:"box", width,height,depth, center:[x,y,z]} boxes). Bake each into a world Box3 once the
+  // group has its transform; animate() resolves the player capsule against these so walls/floors block.
+  if (obj.physics === 'static' || obj.physics?.body === 'static') {
+    try {
+      const local = [];
+      if (prim?.kind === 'scripted' && prim.script) {
+        const mod = await loadGenScript(prim.script);
+        if (mod?.collider) {
+          const list = (mod.collider({ params: prim.params || {}, lod: 2, quality: 'high' }) ?? []);
+          for (const b of Array.isArray(list) ? list : [list]) {
+            if (!b || (b.kind && b.kind !== 'box')) continue;
+            const c = Array.isArray(b.center) ? b.center : [0, (b.height ?? 1) / 2, 0];
+            local.push(new THREE.Box3(
+              new THREE.Vector3(c[0] - (b.width ?? 1) / 2, c[1] - (b.height ?? 1) / 2, c[2] - (b.depth ?? 1) / 2),
+              new THREE.Vector3(c[0] + (b.width ?? 1) / 2, c[1] + (b.height ?? 1) / 2, c[2] + (b.depth ?? 1) / 2)));
+          }
+        }
+      }
+      if (prim?.kind === 'box') {
+        const w = prim.width ?? prim.w ?? 1, h = prim.height ?? prim.h ?? 1, d = prim.depth ?? prim.d ?? w;
+        local.push(new THREE.Box3(new THREE.Vector3(-w / 2, 0, -d / 2), new THREE.Vector3(w / 2, h, d / 2)));
+      }
+      if (local.length) {
+        g.updateWorldMatrix(true, false);
+        for (const b of local) {
+          const wb = b.clone().applyMatrix4(g.matrixWorld);
+          if (isFinite(wb.min.x) && isFinite(wb.max.x) && wb.max.x > wb.min.x) colliders.push({ box: wb, rec });
+        }
+      }
+    } catch (e) { /* collider is best-effort: geometry stands either way */ }
   }
 
   // lights: obj.light {kind, color, intensity, distance, angle?, penumbra?}
@@ -690,6 +753,14 @@ async function loadBodyInto(holder, ref, label) {
     const gltf = await loadGLB(r.id);
     if (seq !== bodyLoadSeq && label === 'player') return; // superseded by a newer switch
     const base = gltf.scene.clone(true);
+    // normalise the rig to ~1.8 m: character GLBs ship in cm/inches in this corpus, and an unscaled
+    // 100x body inside the camera (or a 0.01x speck) reads as "invisible" in third person
+    try {
+      const bb = new THREE.Box3().setFromObject(base), size = new THREE.Vector3();
+      bb.getSize(size);
+      const hgt = Math.max(size.x, size.y, size.z);
+      if (hgt > 0 && (hgt > 4 || hgt < 0.8)) base.scale.setScalar(1.8 / hgt);
+    } catch (e) { /* keep the authored scale */ }
     base.traverse(n => { if (n.isMesh) { n.castShadow = true; } });
     // Spawn models face +z in the scene convention; the standalone camera looks -z,
     // so a "+z" forward body is turned to face away from the camera start (toward -z).
@@ -697,8 +768,16 @@ async function loadBodyInto(holder, ref, label) {
     holder.add(base);
     setupBodyAnimations(holder, base, gltf.animations);
     pickBodyAction(holder, bodyMotion, true); // start on the clip matching current movement
-  } catch (e) { console.warn('body load failed', label, r.id, e); }
+  } catch (e) {
+    console.warn('body load failed', label, r.id, e);
+    // a missing skin GLB must not leave the third-person soldier invisible: fall back to the shipped body
+    if (label === 'player' && r.id !== SPETSNAZ_FALLBACK) {
+      const held = bodyHolder.children.length > 0;
+      if (!held) { currentBodyKey = null; player.model = SPETSNAZ_FALLBACK; loadBodyInto(bodyHolder, SPETSNAZ_FALLBACK, 'player'); }
+    }
+  }
 }
+const SPETSNAZ_FALLBACK = 'cdn/model-humanoid-spetsnaz-soldier-gas-mask-helmet-tactical-vest.glb';
 function refreshPlayerBody(force = false) {
   const ref = playerBody(ctx);
   const key = bodyKeyOf(ref);
@@ -952,7 +1031,7 @@ window.sendAction = (act, payload, extra) => {
     return;
   }
   // legacy local kinds some UI paths still send as plain values
-  if (kind === 'zone' && typeof payload === 'string') { playerState.raid.zone = payload; loadMap(payload); afterAction(); return; }
+  if (kind === 'zone' && typeof payload === 'string') { playerState.raid.zone = resolvePlace(payload); loadMap(playerState.raid.zone); afterAction(); return; }
   if (kind === 'tab' && typeof payload === 'string') { playerState.tab = playerState.tab === payload ? '' : payload; afterAction(); return; }
   if (kind === 'mode' && typeof payload === 'string') { playerState.raid.mode = payload; afterAction(); return; }
 
@@ -1014,13 +1093,17 @@ st.textContent = '#spawn-ui button, #spawn-ui input, #spawn-ui [onclick] { point
 document.head.appendChild(st);
 
 // ---- map loading: places/<name>/config.yaml + cells x<cx>z<cz>.scene (128 m cells, round) ----
-async function loadMap(name = 'lobby') {
+async function loadMap(rawName = 'lobby') {
+  const name = resolvePlace(rawName); // "royale"/"blockade" -> royale-solo, "sever" -> cz-sever-solo, ...
   ctx.place.id = name; ctx.place.mintedFrom = name;
   player.place = name;
   playerState.raid = playerState.raid || { zone: 'lobby', mode: 'solo' };
   playerState.raid.zone = name;
   registry.clear();
+  colliders.length = 0;
+  placeSim = null;
   ctx.place.objects = {};
+  ctx.place.state = { mode: 'metro', players: [player] };
   npcActor = null;
   currentBodyKey = null;
   while (worldGroup.children.length) worldGroup.remove(worldGroup.children[0]);
@@ -1051,14 +1134,18 @@ async function loadMap(name = 'lobby') {
       if (atm.sun?.light?.intensity !== undefined) dirLight.intensity = atm.sun.light.intensity;
       if (cfg?.gravity?.y !== undefined) ctx.place.gravity = { x: cfg.gravity.x || 0, y: cfg.gravity.y, z: cfg.gravity.z || 0 };
     }
+    spawn = normFeet({ feetPosition: spawn }); // defaultSpawnPoint y may itself be {terrain: n}
     playerAvatar.position.set(spawn.x || 0, spawn.y || 0, spawn.z || 0);
     yaw = THREE.MathUtils.degToRad(spawnYaw);
     player.feetPosition = { x: spawn.x || 0, y: spawn.y || 0, z: spawn.z || 0 };
     player.worldFeetPosition = player.feetPosition;
     player.rotation = { yaw: spawnYaw, pitch: 0, roll: 0 };
-    // cells: cx = round(x/128) — scan the neighbourhood the place actually ships
+    // cells: cx = round(x/128) — scan the neighbourhood the place actually ships (incl. y-layered
+    // cells like cz-nusa-solo's x-1y-2z0.scene; a 404 just means the place built nothing there)
     const cellKeys = [];
     for (let cx = -3; cx <= 3; cx++) for (let cz = -3; cz <= 3; cz++) cellKeys.push(`x${cx}z${cz}`);
+    for (let cx = -3; cx <= 3; cx++) for (let cy = -3; cy <= 3; cy++) for (let cz = -3; cz <= 3; cz++)
+      if (cy !== 0) cellKeys.push(`x${cx}y${cy}z${cz}`);
     const rows = [];
     await Promise.all(cellKeys.map(async (key) => {
       try {
@@ -1075,8 +1162,11 @@ async function loadMap(name = 'lobby') {
       await spawnObj(worldGroup, spec);
     }
     ctx.place.state.players = [player];
+    // the place's own sim (places/<name>/sim.js): the lobby's two trains, the train map's clock, referees.
+    // fpsUpdate ticks it below; without it the metro trains never roll and nobody boards.
+    try { placeSim = await loadPlaceSim(name); } catch (e) { console.warn('place sim', name, e); }
     if (name === 'lobby') await ensureArina();
-   refreshPlayerBody(true);
+    refreshPlayerBody(true);
     try { fpsOnSpawn?.(ctx); } catch (e) { console.warn('fps onSpawn', e); }
   } catch (e) { console.error('loadMap', name, e); }
   refreshUI();
@@ -1112,6 +1202,47 @@ canvas.addEventListener('touchmove', e => {
 document.addEventListener('touchend', (e) => { for (const t of e.changedTouches) if (t.identifier === lId) lId = null; });
 canvas.addEventListener('touchend', e => { for (const t of e.changedTouches) if (t.identifier === lId) lId = null; });
 
+// ---- static colliders (AABB): walls/floors from generator collider()s + box prims, baked at load ----
+const colliders = []; // {box: THREE.Box3 (world), rec}
+let placeSim = null, placeSimAt = 0, placeSimTicking = false;
+// Dynamic-import map for every place sim + gen script: the dev server resolves ../places/<name>/sim.js
+// and ../scripts/gen/*.js natively; the built app must bundle them (import.meta.glob) since dist/ has
+// no scripts/ folder at runtime. Keys line up with the runtime paths main.js asks for.
+const PLACE_SIMS = import.meta.glob('../places/*/sim.js');
+const GEN_SCRIPTS = import.meta.glob('../scripts/gen/*.js');
+async function loadPlaceSim(name) {
+  const key = `../places/${name}/sim.js`;
+  const loader = PLACE_SIMS[key];
+  if (loader) return loader();
+  try { return await import(/* @vite-ignore */ ('../places/' + name + '/sim.js')); } catch (e) { return null; }
+}
+function nearestFloorY(x, z, fromY) {
+  let best = -Infinity;
+  for (const c of colliders) {
+    const b = c.box;
+    if (x < b.min.x - 0.35 || x > b.max.x + 0.35 || z < b.min.z - 0.35 || z > b.max.z + 0.35) continue;
+    if (Math.abs(b.max.y - fromY) > 3.2) continue;
+    if (b.max.y > best) best = b.max.y;
+  }
+  return best;
+}
+function resolveCollisions(pos) {
+  const r = 0.35, h = crouch ? 1.2 : 1.8;
+  for (let pass = 0; pass < 2; pass++) {
+    for (const c of colliders) {
+      const b = c.box;
+      if (pos.x + r <= b.min.x || pos.x - r >= b.max.x || pos.z + r <= b.min.z || pos.z - r >= b.max.z) continue;
+      if (pos.y >= b.max.y - 0.01) continue; // standing on top: the floor rule below owns this box
+      if (pos.y + h <= b.min.y) continue;
+      const dxl = (pos.x + r) - b.min.x, dxr = b.max.x - (pos.x - r);
+      const dzl = (pos.z + r) - b.min.z, dzr = b.max.z - (pos.z - r);
+      const m = Math.min(dxl, dxr, dzl, dzr);
+      if (m === dxl) pos.x = b.min.x - r; else if (m === dxr) pos.x = b.max.x + r;
+      else if (m === dzl) pos.z = b.min.z - r; else pos.z = b.max.z + r;
+    }
+  }
+}
+
 let qLevel = 1;
 const gfxBtn = document.getElementById('btn-gfx');
 if (gfxBtn) gfxBtn.onclick = () => { qLevel = qLevel === 1 ? 0.5 : (qLevel === 0.5 ? 0.75 : 1); renderer.setPixelRatio(qLevel); };
@@ -1123,8 +1254,12 @@ function animate() {
   frames++; if (now - fpsT >= 1000) { if (gfxBtn) gfxBtn.textContent = `${frames} FPS • Графика (${Math.round(qLevel*100)}%)`; frames = 0; fpsT = now; }
   const fwd = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw)), rgt = new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw));
   playerAvatar.position.addScaledVector(fwd, -moveZ * 7 * dt); playerAvatar.position.addScaledVector(rgt, moveX * 7 * dt);
+  resolveCollisions(playerAvatar.position); // walls/floors from the loaded cells: no walking through geometry
   velY -= 18 * dt; playerAvatar.position.y += velY * dt;
-  if (playerAvatar.position.y <= 0) { playerAvatar.position.y = 0; velY = 0; onGround = true; }
+  const floorY = nearestFloorY(playerAvatar.position.x, playerAvatar.position.z, playerAvatar.position.y);
+  const groundAt = isFinite(floorY) ? floorY : 0;
+  if (playerAvatar.position.y <= groundAt) { playerAvatar.position.y = groundAt; velY = 0; onGround = true; }
+  else onGround = Math.abs(playerAvatar.position.y - groundAt) < 0.05;
   playerAvatar.rotation.y = yaw + Math.PI;
   const camDist = 3.2, camH = crouch ? 1.1 : 1.75;
   camera.position.set(playerAvatar.position.x + Math.sin(yaw) * camDist, playerAvatar.position.y + camH + Math.sin(pitch) * 1.5, playerAvatar.position.z + Math.cos(yaw) * camDist);
@@ -1166,7 +1301,26 @@ function animate() {
   }
   tickArina(dt);
 
-  try { fpsUpdate(ctx, dt); } catch (e) { /* fps needs more engine than the shim; movement/camera is the fallback */ }
+  // the place's own clock (lobby trains, train-map cruise, referees): lobby/sim.js rolls both metro
+  // trains and writes place.state.board when the doors close on a rider — fps.js below boards them.
+  if (placeSim?.tick && !placeSimTicking && now - placeSimAt >= 200) {
+    placeSimAt = now; placeSimTicking = true;
+    try { placeSim.tick(ctx); } catch (e) { console.warn('place sim tick', e); }
+    placeSimTicking = false;
+    // sims move records (train feetPosition.x tweens); push those onto their groups + visibility flags
+    for (const rec of registry.values()) {
+      if (!rec.group) continue;
+      if (rec.group.userData._trainY === undefined) {
+        const p = rec.feetPosition;
+        if (p && (Math.abs(p.x - rec.group.position.x) > 0.001 || Math.abs(p.y - rec.group.position.y) > 0.001 || Math.abs(p.z - rec.group.position.z) > 0.001))
+          rec.group.position.set(p.x || 0, p.y || 0, p.z || 0);
+      }
+      if (rec.visible === false && rec.group.visible) rec.group.visible = false;
+      else if (rec.visible !== false && !rec.group.visible && !rec.tags?.includes('train')) rec.group.visible = true;
+    }
+  }
+
+  try { fpsUpdate(ctx, dt); } catch (e) { if (!window.__fpsWarned) { window.__fpsWarned = true; console.warn('fps update', e); } }
 
   refreshPlayerBody();
   renderer.render(scene, camera);

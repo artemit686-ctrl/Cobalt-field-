@@ -2463,7 +2463,7 @@ function updateCore(ctx, dt) {
     if (s.tir && now >= s.tir.until) { const n = s.tir.n ?? 0; s.tirLast = { n, at: now }; if (n > (s.tirBest ?? 0)) s.tirBest = n; s.tir = null; ctx.emit("playSound", { clip: "cdn/moodboard-realistic-gritty/sfx-metro-door-closing-two-tone-chime.mp3", position: ctx.self.feetPosition, volume: 0.5 }, { audience: { player: ctx.self.id } }); }
     // ПОСАДКА: the doors closed with me at them: the train takes me into the fight (its map, 3 на 3; together online, alone vs bots)
     const B = ctx.place.state?.board;
-    if (B && B.at !== m.boarded && ctx.now() - B.at < 4000 && B.riders?.includes(ctx.self.id)) {
+    if (B && B.at !== m.boarded && ctx.now() - B.at < 120000 && B.riders?.includes(ctx.self.id)) {
       m.boarded = B.at;
       ctx.emit("screenFlash", { color: "#000000", duration: 0.9, intensity: 1 }, { audience: { player: ctx.self.id } });
       s.sel = { ...(s.sel ?? {}), map: B.map, mode: B.mode ?? "tdm3", online: !!B.online, page: null };

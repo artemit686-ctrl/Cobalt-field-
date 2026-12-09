@@ -34,3 +34,6 @@ const picked = (ctx) => CHAR[ctx.self?.state?.charSkin]?.model ?? null; // ГА�
 const JUGG_BODY = { id: "/cdn/value.a3e85f8a11ef60b8a2edb5aa7405905a89e9ca8084190d7214416d079ab9cc7a.glb", forward: "+z" };
 const juggSuit = (ctx) => { const s = ctx.self?.state; if (!s || !isCZ(ctx)) return false; const raidK = s.raid?.kit, K = raidK ?? s.mr?.kit; return (raidK ? s.mrArmor?.lvl === 7 : K?.armor === 7) && K?.skin?.armor === "jugg"; };
 export const playerBody = (ctx) => (juggSuit(ctx) ? JUGG_BODY : null) ?? picked(ctx) ?? ((ctx.self?.state?.adminHeavy ?? 0) > Date.now() ? CZ_BODY : isCZ(ctx) ? CZ_BODY : isDev(ctx) && !isSavi(ctx) ? CZ_BODY : SPETSNAZ);
+// Fallback body when a referenced skin GLB is missing from cdn/ (a 404 GLB once left the third-person
+// soldier invisible): the spetsnaz file ships in the corpus and main.js assetUrl resolves it to ./cdn/...
+export const FALLBACK_BODY = SPETSNAZ;
