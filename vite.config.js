@@ -114,7 +114,7 @@ function copyWorldAssets() {
         scan(path.resolve('places'));
         scan(path.resolve('templates'));
         for (const f of [
-          'scripts/ui.js', 'scripts/lib/royale-ui.js', 'scripts/lib/body.js',
+          'scripts/ui.js', 'scripts/lib/royale-ui.js', 'scripts/lib/body.js', 'scripts/lib/hold.js',
           'scripts/lib/data/characters.js', 'scripts/lib/data/icons3d.js',
           'scripts/lib/data/skins.js', 'scripts/lib/data/honor.yml',
           'scripts/lib/data/cz-icons.yml', 'src/main.js'

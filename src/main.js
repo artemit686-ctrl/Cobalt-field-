@@ -5,9 +5,10 @@ import renderSpawnUI, * as uiMod from '../scripts/ui.js';
 import { onInput as fpsOnInput, update as fpsUpdate, onSpawn as fpsOnSpawn } from '../scripts/fps.js';
 import { mrInput, mrRaidInput, HUB_PLACE } from '../scripts/lib/royale.js';
 import { playerBody, bodyFor } from '../scripts/lib/body.js';
+import { LONG_TP, PISTOL_TP, SNIPER_TP, AK_TP, M4_MODEL as TP_M4_MODEL } from '../scripts/lib/hold.js';
 import {
   getAuth, saveAuth, clearAuth, signInWithGoogle, initGoogleAuth,
-  isBanned, banPlayer, unbanPlayer, getBans, applyAuthToState, authBanned, ADMIN_EMAIL, isAdminEmail, bansPanelHTML,
+  isBanned, banPlayer, unbanPlayer, getBans, applyAuthToState, authBanned, ADMIN_EMAIL, isAdminEmail, bansPanelHTML, toggleBansPanel,
   normNickname, escHtml,
 } from './auth.js';
 import * as metroKit from '../scripts/gen/metro-kit.js';
@@ -17,6 +18,7 @@ import * as hubTrophies from '../scripts/gen/hub-trophies.js';
 import * as hubWorkshop from '../scripts/gen/hub-workshop.js';
 
 Object.assign(window, uiMod);
+window.toggleBansPanel = toggleBansPanel; // the «—»/«БАНЫ» chip in bansPanelHTML (auth.js) calls it by name
 
 // Spawn-engine ctx shim for fps.js/royale.js: they expect ctx.self.state/feetPosition/anim/session,
 // ctx.place.*/ctx.world.*, ctx.query/getObject/spawn/cross/emit/after etc. main.js provides a local
@@ -40,7 +42,7 @@ const scene = new THREE.Scene();
 scene.background = new THREE.Color('#05060a');
 scene.fog = new THREE.Fog(new THREE.Color('oklch(0.1 0.012 180)'), 8, 46);
 
-const camera = new THREE.PerspectiveCamera(68, window.innerWidth / window.innerHeight, 0.1, 400);
+const camera = new THREE.PerspectiveCamera(68, window.innerWidth / window.innerHeight, 0.1, 900); // far past the old 400: cz-nusa fog runs to 650 m, distant geometry was clipped to black
 const worldGroup = new THREE.Group();
 scene.add(worldGroup);
 const groundMesh = new THREE.Mesh(
@@ -202,11 +204,16 @@ const ctx = {
   random: () => Math.random(),
   log: (...a) => console.log('[fps]', ...a),
   view: { camera: null, fps: 0, cpuMs: 0 },
-  place: { id: 'lobby', mintedFrom: 'lobby', state: { mode: 'metro', players: [player] }, players: [player], objects: {}, gravity: { x: 0, y: -24, z: 0 }, terrain: { heightAt: () => 0 } },
+  place: { id: 'lobby', mintedFrom: 'lobby', state: { mode: 'metro', players: [player] }, players: [player], objects: {}, gravity: { x: 0, y: -24, z: 0 }, terrain: { heightAt: (x, z) => terrainHeightAt(x, z) } },
   world: { state: { players: [player], date: new Date().toISOString() }, players: [player] },
   self: player,
   device: { class: 'mobile', coarse: true },
-  getObject: (id) => (id === player.id ? player : (registry.get(id) ? exposeRecord(registry.get(id)) : null)),
+  getObject: (id) => {
+    if (id === player.id) return player;
+    if (id === player.id + '/gun') return playerGunRec;
+    const rec = registry.get(id);
+    return rec ? exposeRecord(rec) : null;
+  },
   query: (sel) => queryObjects(sel || {}),
   spawn: (a, b) => spawnActor(a, b),
   destroy: (id) => destroyActor(id),
@@ -504,14 +511,120 @@ function resolvePlace(name) {
   return n;
 }
 
-// scene rows write y as {terrain: <offset>} (height above the place's terrain generator); the shell's
-// ground is flat y=0, so the offset alone is the height. NaN here put walls underground and the whole
-// match on a black screen with the player falling through it.
+// ---- place terrain (heightmap): scripts/terrain*.js heightAt + a walkable height grid ----
+// Scene rows sit at y:{terrain: offset} above this surface. The generator runs on a coarse grid
+// (the same numbers the mesh draws), so placement, the player floor and fps.js heightAt agree;
+// before this, raid maps rendered every building sunk at y≈0 under a flat floor.
+const TERRAIN_SCRIPTS = import.meta.glob('../scripts/terrain*.js');
+let terrainFn = null, terrainGrid = null, terrainExtent = 512;
+function makeNoise() {
+  const hash = (x, y, s) => { const v = Math.sin(x * 127.1 + y * 311.7 + s * 74.7) * 43758.5453; return v - Math.floor(v); };
+  const smooth = (t) => t * t * (3 - 2 * t);
+  const noise2 = (x, y, s) => {
+    const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi;
+    const a = hash(xi, yi, s), b = hash(xi + 1, yi, s), c = hash(xi, yi + 1, s), d = hash(xi + 1, yi + 1, s);
+    const u = smooth(Math.max(0, Math.min(1, xf))), v = smooth(Math.max(0, Math.min(1, yf)));
+    return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v; // 0..1
+  };
+  return {
+    fbm2({ x = 0, z = 0, frequency = 0.01, octaves = 3, seed = 0 } = {}) {
+      let amp = 0.5, sum = 0, norm = 0, fx = x * frequency, fz = z * frequency;
+      for (let i = 0; i < Math.max(1, octaves | 0); i++) { sum += amp * (2 * noise2(fx, fz, seed + i * 7) - 1); norm += amp; fx *= 2; fz *= 2; amp *= 0.5; }
+      return norm ? sum / norm : 0; // -1..1, the range the terrain scripts were authored against
+    }
+  };
+}
+const terrainNoise = makeNoise();
+function rawHeightAt(x, z) {
+  if (!terrainFn) return 0;
+  try { const h = terrainFn({ x, z, noise: terrainNoise, seedOffset: (n) => (n | 0) * 1013 + 17 }); return isFinite(h) ? h : 0; }
+  catch (e) { return 0; }
+}
+function terrainHeightAt(x, z) {
+  if (!terrainFn) return 0;
+  const g = terrainGrid;
+  if (!g || Math.abs(x) > terrainExtent || Math.abs(z) > terrainExtent) return rawHeightAt(x, z);
+  const n = g.n, e = terrainExtent;
+  const gx = ((x + e) / (2 * e)) * (n - 1), gz = ((z + e) / (2 * e)) * (n - 1);
+  const x0 = Math.max(0, Math.min(n - 2, Math.floor(gx))), z0 = Math.max(0, Math.min(n - 2, Math.floor(gz)));
+  const fx = Math.max(0, Math.min(1, gx - x0)), fz = Math.max(0, Math.min(1, gz - z0));
+  const i00 = z0 * n + x0, i10 = i00 + 1, i01 = i00 + n, i11 = i01 + 1;
+  return (g.h[i00] * (1 - fx) + g.h[i10] * fx) * (1 - fz) + (g.h[i01] * (1 - fx) + g.h[i11] * fx) * fz;
+}
+async function loadTerrain(cfg, spawn) {
+  terrainFn = null; terrainGrid = null;
+  const gen = cfg?.terrain?.generator;
+  if (!gen || cfg.terrain.kind === 'off') return;
+  let mod = null;
+  try {
+    const loader = TERRAIN_SCRIPTS['../' + String(gen).replace(/^\.\//, '')];
+    mod = loader ? await loader() : await import(/* @vite-ignore */ ('../' + String(gen).replace(/^\.\//, '')));
+  } catch (e) { console.warn('terrain gen failed', gen, e); }
+  if (!mod?.heightAt) return;
+  terrainFn = mod.heightAt;
+  const need = Math.max(Math.abs(spawn?.x || 0), Math.abs(spawn?.z || 0));
+  terrainExtent = Math.max(320, Math.min(900, Math.ceil((need + 160) / 32) * 32));
+  const n = 129, h = new Float32Array(n * n);
+  for (let iz = 0; iz < n; iz++) for (let ix = 0; ix < n; ix++) {
+    const x = -terrainExtent + (2 * terrainExtent * ix) / (n - 1), z = -terrainExtent + (2 * terrainExtent * iz) / (n - 1);
+    h[iz * n + ix] = rawHeightAt(x, z);
+  }
+  terrainGrid = { n, h };
+  const geo = new THREE.PlaneGeometry(terrainExtent * 2, terrainExtent * 2, 128, 128);
+  geo.rotateX(-Math.PI / 2);
+  const pos = geo.attributes.position;
+  for (let i = 0; i < pos.count; i++) pos.setY(i, terrainHeightAt(pos.getX(i), pos.getZ(i)));
+  geo.computeVertexNormals();
+  const tmat = cfg.terrain.materials?.[0];
+  const mat = new THREE.MeshStandardMaterial({ color: oklchToColor(tmat?.tint || '#6a6558'), roughness: 0.95 });
+  if (tmat?.albedo) { try { mat.map = getTexture(tmat.albedo, 60, 60); mat.color = new THREE.Color(0xffffff); } catch (e) { /* tint stays */ } }
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.receiveShadow = true;
+  worldGroup.add(mesh);
+  if (ctx.place) ctx.place.terrain = { heightAt: (x, z) => terrainHeightAt(x, z) };
+}
+
+// ---- sky dome from places/<name>/config.yaml atmosphere.sky ----
+// kind:"color" is a flat background; "gradient" lerps zenith->horizon; anything else (realistic/
+// hosek...) gets a time-of-day gradient warmed by the fog colour so raid maps never open on black.
+const skyDome = new THREE.Mesh(
+  new THREE.SphereGeometry(800, 24, 16),
+  new THREE.ShaderMaterial({
+    side: THREE.BackSide, depthWrite: false, fog: false,
+    uniforms: { top: { value: new THREE.Color('#87a5c8') }, bottom: { value: new THREE.Color('#cfd6dd') } },
+    vertexShader: 'varying vec3 vP; void main(){ vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: 'uniform vec3 top; uniform vec3 bottom; varying vec3 vP; void main(){ float h = normalize(vP + vec3(0.0, 40.0, 0.0)).y; gl_FragColor = vec4(mix(bottom, top, pow(max(h, 0.0), 0.8)), 1.0); }'
+  })
+);
+skyDome.frustumCulled = false;
+scene.add(skyDome);
+function applySky(atm) {
+  const sky = atm?.sky || {};
+  const fogC = atm?.fog?.color ? oklchToColor(atm.fog.color) : null;
+  if (sky.kind === 'color' && sky.color) { scene.background = oklchToColor(sky.color); skyDome.visible = false; return; }
+  let top, bottom;
+  if (sky.kind === 'gradient') {
+    top = oklchToColor(sky.zenith || '#5b7aa8');
+    bottom = oklchToColor(sky.horizon || '#c8cfd6');
+  } else {
+    bottom = fogC ? fogC.clone().lerp(new THREE.Color('#ffffff'), 0.35) : new THREE.Color('#c8cfd6');
+    top = new THREE.Color('#6f97c4').lerp(fogC || new THREE.Color('#9db4cc'), 0.45);
+    const tod = Number(atm?.timeOfDay ?? 12);
+    if (tod > 18 || tod < 5.5) { top = new THREE.Color('#101623'); bottom = new THREE.Color('#232c3d'); }
+  }
+  skyDome.visible = true;
+  skyDome.material.uniforms.top.value.copy(top);
+  skyDome.material.uniforms.bottom.value.copy(bottom);
+  scene.background = bottom.clone();
+}
+
+// scene rows write y as {terrain: <offset>} (height above the place's terrain generator). NaN here
+// put walls underground and the whole match on a black screen with the player falling through it.
 function normFeet(obj) {
   const p = obj?.feetPosition || obj?.position || obj?.worldFeetPosition;
   if (!p) return { x: 0, y: 0, z: 0 };
-  if (Array.isArray(p)) return { x: p[0] || 0, y: typeof p[1] === 'object' && p[1] ? (p[1].terrain ?? 0) : (p[1] || 0), z: p[2] || 0 };
-  const y = p.y && typeof p.y === 'object' ? (p.y.terrain ?? 0) : (p.y || 0);
+  if (Array.isArray(p)) return { x: p[0] || 0, y: typeof p[1] === 'object' && p[1] ? terrainHeightAt(p[0] || 0, p[2] || 0) + (p[1].terrain ?? 0) : (p[1] || 0), z: p[2] || 0 };
+  const y = p.y && typeof p.y === 'object' ? terrainHeightAt(p.x || 0, p.z || 0) + (p.y.terrain ?? 0) : (p.y || 0);
   return { x: p.x || 0, y, z: p.z || 0 };
 }
 
@@ -561,35 +674,11 @@ async function spawnObjSync(parent, obj, parentRec, depth = 0) {
   // colliders: props/buildings carry physics:"static" and their generators export collider() (walls as
   // local {kind:"box", width,height,depth, center:[x,y,z]} boxes). Bake each into a world Box3 once the
   // group has its transform; animate() resolves the player capsule against these so walls/floors block.
-  if (obj.physics === 'static' || obj.physics?.body === 'static') {
-    try {
-      const local = [];
-      if (prim?.kind === 'scripted' && prim.script) {
-        const mod = await loadGenScript(prim.script);
-        if (mod?.collider) {
-          const list = (mod.collider({ params: prim.params || {}, lod: 2, quality: 'high' }) ?? []);
-          for (const b of Array.isArray(list) ? list : [list]) {
-            if (!b || (b.kind && b.kind !== 'box')) continue;
-            const c = Array.isArray(b.center) ? b.center : [0, (b.height ?? 1) / 2, 0];
-            local.push(new THREE.Box3(
-              new THREE.Vector3(c[0] - (b.width ?? 1) / 2, c[1] - (b.height ?? 1) / 2, c[2] - (b.depth ?? 1) / 2),
-              new THREE.Vector3(c[0] + (b.width ?? 1) / 2, c[1] + (b.height ?? 1) / 2, c[2] + (b.depth ?? 1) / 2)));
-          }
-        }
-      }
-      if (prim?.kind === 'box') {
-        const w = prim.width ?? prim.w ?? 1, h = prim.height ?? prim.h ?? 1, d = prim.depth ?? prim.d ?? w;
-        local.push(new THREE.Box3(new THREE.Vector3(-w / 2, 0, -d / 2), new THREE.Vector3(w / 2, h, d / 2)));
-      }
-      if (local.length) {
-        g.updateWorldMatrix(true, false);
-        for (const b of local) {
-          const wb = b.clone().applyMatrix4(g.matrixWorld);
-          if (isFinite(wb.min.x) && isFinite(wb.max.x) && wb.max.x > wb.min.x) colliders.push({ box: wb, rec });
-        }
-      }
-    } catch (e) { /* collider is best-effort: geometry stands either way */ }
-  }
+  // Fallbacks, because plenty of walkable geometry ships without a usable physics tag: a scripted gen
+  // with no collider() gets its rendered Box3 minus a head-room slice (its walls/floors still block),
+  // any upright box prim >= 1.2 m is a low wall/building and blocks, and a static GLB prop gets its
+  // own Box3. Floor y is never lowered by the fallback slice, so standing on things still works.
+  await collectCollider(g, obj, prim, rec, depth);
 
   // lights: obj.light {kind, color, intensity, distance, angle?, penumbra?}
   const lightDef = obj.light || (obj.material?.kind === 'point' ? { kind: 'point', ...obj.material } : null);
@@ -613,6 +702,61 @@ async function spawnObjSync(parent, obj, parentRec, depth = 0) {
 async function spawnObj(parent, obj) {
   const resolved = await resolveTemplate(obj);
   return spawnObjSync(parent, resolved, null);
+}
+
+// World Box3 colliders for one spawned row (see the note in spawnObjSync). Async because scripted
+// gens load their collider() lazily; the baked boxes land in `colliders` before animate() can move
+// the player through the fresh map (loadMap awaits every row).
+async function collectCollider(g, obj, prim, rec, depth = 0) {
+  if (!g || depth > 8) return;
+  const phys = obj.physics;
+  const isStatic = phys === 'static' || phys?.body === 'static';
+  const isNone = phys === 'none' || phys?.body === 'none';
+  try {
+    const local = [];
+    let fromColliderFn = false;
+    if (prim?.kind === 'scripted' && prim.script && isStatic) {
+      const mod = await loadGenScript(prim.script);
+      if (mod?.collider) {
+        fromColliderFn = true;
+        const list = (mod.collider({ params: prim.params || {}, lod: 2, quality: 'high' }) ?? []);
+        for (const b of Array.isArray(list) ? list : [list]) {
+          if (!b || (b.kind && b.kind !== 'box')) continue;
+          const c = Array.isArray(b.center) ? b.center : [0, (b.height ?? 1) / 2, 0];
+          local.push(new THREE.Box3(
+            new THREE.Vector3(c[0] - (b.width ?? 1) / 2, c[1] - (b.height ?? 1) / 2, c[2] - (b.depth ?? 1) / 2),
+            new THREE.Vector3(c[0] + (b.width ?? 1) / 2, c[1] + (b.height ?? 1) / 2, c[2] + (b.depth ?? 1) / 2)));
+        }
+      }
+    }
+    if (prim?.kind === 'box') {
+      const w = prim.width ?? prim.w ?? 1, h = prim.height ?? prim.h ?? 1, d = prim.depth ?? prim.d ?? w;
+      local.push(new THREE.Box3(new THREE.Vector3(-w / 2, 0, -d / 2), new THREE.Vector3(w / 2, h, d / 2)));
+    }
+    const tagBlocker = isStatic || (prim?.kind === 'box' && !isNone && (prim.height ?? prim.h ?? 1) >= 1.2);
+    if (!local.length && tagBlocker) {
+      // rendered-geometry fallback: scripted gen without collider(), other prim kinds, static GLB prop.
+      // The whole rendered Box3 in world space (children included); top slice off so floors stay
+      // standable while walls still block. Children also bake their own boxes below — overlap is
+      // harmless for the axis-separated resolve.
+      g.updateWorldMatrix(true, true);
+      const wb = new THREE.Box3().setFromObject(g);
+      if (isFinite(wb.min.x) && wb.max.x > wb.min.x) {
+        const hh = wb.max.y - wb.min.y;
+        if (hh > 0.4) {
+          wb.max.y -= Math.min(0.9, hh * 0.35);
+          colliders.push({ box: wb, rec });
+        }
+      }
+      return;
+    }
+    if (!local.length) return;
+    g.updateWorldMatrix(true, false);
+    for (const b of local) {
+      const wb = b.clone().applyMatrix4(g.matrixWorld);
+      if (isFinite(wb.min.x) && isFinite(wb.max.x) && wb.max.x > wb.min.x) colliders.push({ box: wb, rec });
+    }
+  } catch (e) { /* collider is best-effort: geometry stands either way */ }
 }
 
 // ---- runtime actors (ctx.spawn): bots/NPC/props from fps.js and bots.js ----
@@ -641,8 +785,12 @@ function spawnActor(specOrId, maybeSpec) {
   };
   registry.set(id, rec);
   ctx.place.objects[id] = rec;
+  // camera-attached viewmodels (fps.js gun/hands) have no shell equivalent: the camera is
+  // third-person here, so keep them off-screen instead of dumping them at the world origin.
+  if (spec.feetPosition?.attach === 'camera') rec.noRender = true;
   // render asynchronously: model/primitive/gen, then parts/children under the actor group
   (async () => {
+    if (rec.noRender) return;
     const resolved = await resolveTemplate({ ...spec, id });
     applyTransform(group, resolved);
     const inner = new THREE.Group();
@@ -675,6 +823,76 @@ scene.add(playerAvatar);
 playerAvatar.add(bodyHolder);
 let currentBodyKey = null;
 let bodyLoadSeq = 0;
+
+// Third-person weapon in the player's hands: fps.js drives its record "local_1/gun" through
+// ctx.getObject — a record that never existed in this shell, so `showWeapon` found nothing and
+// the soldier stood empty-handed in 3rd person (bunker included). These accessors back that
+// record onto the bodyHolder group: the GLB loads into a gun child of the holder, dressed at
+// the shoulder and turned to the holder's forward (-z once the shell turns "+z" rigs by PI).
+const GUN_FORWARD = new THREE.Vector3(0, 0, -1);
+const gunHolder = new THREE.Group();
+gunHolder.name = 'gun';
+bodyHolder.add(gunHolder);
+let gunRefKey = '', gunLoadSeq = 0, gunModel = null, gunModelScale = 1;
+function tpGunModel(weapon) {
+  const tp = weapon === 'sniper' ? SNIPER_TP : weapon === 'ak74' ? AK_TP : PISTOL_TP[weapon] ?? LONG_TP[weapon] ?? TP_M4_MODEL;
+  const m = typeof tp === 'string' ? { id: tp } : { ...tp };
+  m.userScale = weapon === 'rpg7' ? 1.45 : 1;
+  return m;
+}
+function dressPlayerGun(weapon) {
+  const m = tpGunModel(weapon);
+  gunModel = m;
+  const id = typeof m.id === 'string' ? m.id : null;
+  const key = weapon + '|' + id;
+  gunHolder.position.set(0.13, 1.16, -0.4);
+  gunHolder.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, -1), GUN_FORWARD);
+  gunHolder.scale.setScalar(m.userScale ?? 1);
+  if (key === gunRefKey) return;
+  gunRefKey = key;
+  const seq = ++gunLoadSeq;
+  while (gunHolder.children.length) gunHolder.remove(gunHolder.children[0]);
+  gunModelScale = 1;
+  if (!id) return;
+  (async () => {
+    try {
+      const gltf = await loadGLB(id);
+      if (seq !== gunLoadSeq) return;
+      const base = gltf.scene.clone(true);
+      const off = Array.isArray(m.offset) ? m.offset : null;
+      if (off) base.position.set(off[0] || 0, off[1] || 0, off[2] || 0);
+      gunHolder.add(base);
+      const bb = new THREE.Box3().setFromObject(base), size = new THREE.Vector3();
+      bb.getSize(size);
+      const hgt = Math.max(size.x, size.y, size.z);
+      gunModelScale = hgt > 0 ? hgt : 1;
+      gunHolder.scale.setScalar((m.userScale ?? 1) / (hgt > 4 ? hgt / 1.1 : hgt < 0.25 ? 1.1 / Math.max(hgt, 0.001) : 1));
+    } catch (e) { console.warn('player gun model failed', weapon, id, e); }
+  })();
+}
+const playerGunRec = {
+  id: player.id + '/gun',
+  get visible() { return gunHolder.visible; },
+  set visible(v) {
+    const bare = v === false;
+    const lobby = ctx.place.id === 'lobby';
+    const hub = ctx.place.id === HUB_PLACE;
+    const want = !bare && (hub || !lobby) && !playerState.dead && !playerState.holstered;
+    gunHolder.visible = want;
+  },
+  get model() { return gunModel; },
+  set model(v) {
+    // showWeapon() writes the fps.js TP model (sometimes {.., materials}) — dress from its id
+    const id = typeof v === 'string' ? v : v?.id;
+    if (!id) return;
+    const weapon = String(playerState.weapon || playerState.gun || 'm4');
+    const m = tpGunModel(weapon);
+    if (typeof m.id === 'string' && m.id !== id) m.id = id;
+    gunModel = m;
+    const key = weapon + '|' + (m.id || '');
+    if (key !== gunRefKey) dressPlayerGun(weapon);
+  }
+};
 
 // Third-person locomotion from the body's own clips (scripts/lib/body.js models):
 // every clip the GLB carries becomes a named action; pickBodyAction switches
@@ -1116,7 +1334,7 @@ async function loadMap(rawName = 'lobby') {
       if (cfg?.defaultSpawnPoint) spawn = cfg.defaultSpawnPoint;
       if (cfg?.defaultSpawnRotation?.yaw !== undefined) spawnYaw = cfg.defaultSpawnRotation.yaw;
       const atm = cfg?.atmosphere || {};
-      if (atm.sky?.color) scene.background = oklchToColor(atm.sky.color);
+      applySky(atm); // color/gradient/realistic skies: outdoor maps never open on the #05060a fallthrough
       if (atm.fog) {
         const fc = oklchToColor(atm.fog.color || '#0a0c10');
         if (atm.fog.kind === 'linear') scene.fog = new THREE.Fog(fc, atm.fog.near ?? 8, atm.fog.far ?? 46);
@@ -1133,6 +1351,7 @@ async function loadMap(rawName = 'lobby') {
       }
       if (atm.sun?.light?.intensity !== undefined) dirLight.intensity = atm.sun.light.intensity;
       if (cfg?.gravity?.y !== undefined) ctx.place.gravity = { x: cfg.gravity.x || 0, y: cfg.gravity.y, z: cfg.gravity.z || 0 };
+      await loadTerrain(cfg, cfg?.defaultSpawnPoint || spawn); // must precede normFeet: {terrain: n} offsets ride this surface
     }
     spawn = normFeet({ feetPosition: spawn }); // defaultSpawnPoint y may itself be {terrain: n}
     playerAvatar.position.set(spawn.x || 0, spawn.y || 0, spawn.z || 0);
@@ -1191,10 +1410,17 @@ function isUiTarget(el) {
   if (ui && el !== ui) return true;
   return false;
 }
-document.addEventListener('touchstart', (e) => { if (isUiTarget(e.target)) return; for (const t of e.changedTouches) if (lId === null && t.clientX > 140) { lId = t.identifier; lx = t.clientX; ly = t.clientY; } }, { passive: true });
-canvas.addEventListener('touchstart', e => { for (const t of e.changedTouches) if (lId === null) { lId = t.identifier; lx = t.clientX; ly = t.clientY; } }, { passive: true });
-document.addEventListener('touchmove', (e) => { if (isUiTarget(e.target)) return; for (const t of e.changedTouches) if (t.identifier === lId) { yaw -= (t.clientX - lx) * 0.005; pitch = Math.max(-0.8, Math.min(1.1, pitch + (t.clientY - ly) * 0.005)); lx = t.clientX; ly = t.clientY; } }, { passive: true });
+// Conflict Zone menu (the royale-hub bunker, or mrMenu open in the lobby booth):
+// the camera is locked — swipes must not orbit the soldier behind the menu. The
+// soldier itself is still turned by the menu's own spin strip (ui.js spinDown).
+function cameraLocked() {
+  return ctx.place.id === HUB_PLACE || !!playerState.mrMenu;
+}
+document.addEventListener('touchstart', (e) => { if (isUiTarget(e.target) || cameraLocked()) return; for (const t of e.changedTouches) if (lId === null && t.clientX > 140) { lId = t.identifier; lx = t.clientX; ly = t.clientY; } }, { passive: true });
+canvas.addEventListener('touchstart', e => { if (cameraLocked()) return; for (const t of e.changedTouches) if (lId === null) { lId = t.identifier; lx = t.clientX; ly = t.clientY; } }, { passive: true });
+document.addEventListener('touchmove', (e) => { if (isUiTarget(e.target) || cameraLocked()) return; for (const t of e.changedTouches) if (t.identifier === lId) { yaw -= (t.clientX - lx) * 0.005; pitch = Math.max(-0.8, Math.min(1.1, pitch + (t.clientY - ly) * 0.005)); lx = t.clientX; ly = t.clientY; } }, { passive: true });
 canvas.addEventListener('touchmove', e => {
+  if (cameraLocked()) return;
   for (const t of e.changedTouches) if (t.identifier === lId) {
     yaw -= (t.clientX - lx) * 0.005; pitch = Math.max(-0.8, Math.min(1.1, pitch + (t.clientY - ly) * 0.005)); lx = t.clientX; ly = t.clientY;
   }
@@ -1224,28 +1450,75 @@ function nearestFloorY(x, z, fromY) {
     if (Math.abs(b.max.y - fromY) > 3.2) continue;
     if (b.max.y > best) best = b.max.y;
   }
-  return best;
+  const th = terrainFn ? terrainHeightAt(x, z) : -Infinity;
+  return Math.max(best, th);
 }
-function resolveCollisions(pos) {
+// Axis-separated capsule resolve: move X, resolve; move Z, resolve — the untouched axis keeps
+// sliding along the wall instead of sticking. A box whose top sits <= 0.55 m above the feet is
+// a step/curb the player climbs onto, not a wall (stairs, thresholds, low barriers).
+function resolveCollisions(pos, dx, dz) {
   const r = 0.35, h = crouch ? 1.2 : 1.8;
+  const hits = (b) => pos.x + r > b.min.x && pos.x - r < b.max.x && pos.z + r > b.min.z && pos.z - r < b.max.z && pos.y + h > b.min.y && pos.y < b.max.y - 0.55;
   for (let pass = 0; pass < 2; pass++) {
-    for (const c of colliders) {
-      const b = c.box;
-      if (pos.x + r <= b.min.x || pos.x - r >= b.max.x || pos.z + r <= b.min.z || pos.z - r >= b.max.z) continue;
-      if (pos.y >= b.max.y - 0.01) continue; // standing on top: the floor rule below owns this box
-      if (pos.y + h <= b.min.y) continue;
-      const dxl = (pos.x + r) - b.min.x, dxr = b.max.x - (pos.x - r);
-      const dzl = (pos.z + r) - b.min.z, dzr = b.max.z - (pos.z - r);
-      const m = Math.min(dxl, dxr, dzl, dzr);
-      if (m === dxl) pos.x = b.min.x - r; else if (m === dxr) pos.x = b.max.x + r;
-      else if (m === dzl) pos.z = b.min.z - r; else pos.z = b.max.z + r;
-    }
+    pos.x += dx;
+    for (const c of colliders) if (hits(c.box)) pos.x = dx >= 0 ? Math.min(pos.x, c.box.min.x - r) : Math.max(pos.x, c.box.max.x + r);
+    pos.z += dz;
+    for (const c of colliders) if (hits(c.box)) pos.z = dz >= 0 ? Math.min(pos.z, c.box.min.z - r) : Math.max(pos.z, c.box.max.z + r);
+    dx = dz = 0;
   }
 }
 
 let qLevel = 1;
 const gfxBtn = document.getElementById('btn-gfx');
-if (gfxBtn) gfxBtn.onclick = () => { qLevel = qLevel === 1 ? 0.5 : (qLevel === 0.5 ? 0.75 : 1); renderer.setPixelRatio(qLevel); };
+if (gfxBtn) {
+  // the FPS plate is draggable by finger: a tap still cycles the quality, a drag
+  // moves the plate and the new spot is kept in localStorage for the next visit.
+  let gfxDrag = null; // { id, dx, dy, moved }
+  const placeGfx = (x, y) => {
+    const r = gfxBtn.getBoundingClientRect();
+    const nx = Math.max(0, Math.min(window.innerWidth - r.width, x));
+    const ny = Math.max(0, Math.min(window.innerHeight - r.height, y));
+    gfxBtn.style.left = nx + 'px'; gfxBtn.style.right = 'auto';
+    gfxBtn.style.top = ny + 'px'; gfxBtn.style.bottom = 'auto';
+    return { x: nx, y: ny };
+  };
+  try {
+    const savedPos = JSON.parse(localStorage.getItem('cf_gfx_pos') || 'null');
+    if (savedPos && isFinite(savedPos.x) && isFinite(savedPos.y)) placeGfx(savedPos.x, savedPos.y);
+  } catch (e) { /* first visit: the plate stays bottom-left from the stylesheet */ }
+  gfxBtn.addEventListener('touchstart', (e) => {
+    const t = e.changedTouches[0];
+    const r = gfxBtn.getBoundingClientRect();
+    gfxDrag = { id: t.identifier, dx: t.clientX - r.left, dy: t.clientY - r.top, moved: false };
+  }, { passive: true });
+  gfxBtn.addEventListener('touchmove', (e) => {
+    if (!gfxDrag) return;
+    for (const t of e.changedTouches) {
+      if (t.identifier !== gfxDrag.id) continue;
+      gfxDrag.moved = true;
+      e.preventDefault();
+      placeGfx(t.clientX - gfxDrag.dx, t.clientY - gfxDrag.dy);
+    }
+  }, { passive: false });
+  const endGfxDrag = (e) => {
+    if (!gfxDrag) return;
+    for (const t of e.changedTouches) {
+      if (t.identifier !== gfxDrag.id) continue;
+      if (gfxDrag.moved) {
+        const r = gfxBtn.getBoundingClientRect();
+        try { localStorage.setItem('cf_gfx_pos', JSON.stringify({ x: Math.round(r.left), y: Math.round(r.top) })); } catch (err) {}
+        // swallow the click that follows a drag so a move never cycles the quality
+        const swallow = (ev) => { ev.stopPropagation(); ev.preventDefault(); gfxBtn.removeEventListener('click', swallow, true); };
+        gfxBtn.addEventListener('click', swallow, true);
+        setTimeout(() => gfxBtn.removeEventListener('click', swallow, true), 800);
+      }
+      gfxDrag = null;
+    }
+  };
+  gfxBtn.addEventListener('touchend', endGfxDrag);
+  gfxBtn.addEventListener('touchcancel', endGfxDrag);
+  gfxBtn.onclick = () => { qLevel = qLevel === 1 ? 0.5 : (qLevel === 0.5 ? 0.75 : 1); renderer.setPixelRatio(qLevel); };
+}
 
 let prev = performance.now(), frames = 0, fpsT = prev;
 function animate() {
@@ -1253,8 +1526,9 @@ function animate() {
   const now = performance.now(), dt = Math.min(0.05, (now - prev) / 1000); prev = now;
   frames++; if (now - fpsT >= 1000) { if (gfxBtn) gfxBtn.textContent = `${frames} FPS • Графика (${Math.round(qLevel*100)}%)`; frames = 0; fpsT = now; }
   const fwd = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw)), rgt = new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw));
-  playerAvatar.position.addScaledVector(fwd, -moveZ * 7 * dt); playerAvatar.position.addScaledVector(rgt, moveX * 7 * dt);
-  resolveCollisions(playerAvatar.position); // walls/floors from the loaded cells: no walking through geometry
+  const stepX = fwd.x * (-moveZ * 7 * dt) + rgt.x * (moveX * 7 * dt);
+  const stepZ = fwd.z * (-moveZ * 7 * dt) + rgt.z * (moveX * 7 * dt);
+  resolveCollisions(playerAvatar.position, stepX, stepZ); // walls/floors from the loaded cells: no walking through geometry, slides along walls
   velY -= 18 * dt; playerAvatar.position.y += velY * dt;
   const floorY = nearestFloorY(playerAvatar.position.x, playerAvatar.position.z, playerAvatar.position.y);
   const groundAt = isFinite(floorY) ? floorY : 0;
@@ -1288,6 +1562,8 @@ function animate() {
   const moveSpeed = Math.hypot(moveX, moveZ);
   bodyMotion = !onGround ? 'jump' : crouch && moveSpeed > 0.05 ? 'crouch' : moveSpeed > 1.4 ? 'run' : moveSpeed > 0.05 ? 'walk' : 'idle';
   tickBodyAnimation(bodyHolder, bodyMotion);
+  dressPlayerGun(String(playerState.weapon || playerState.gun || 'm4')); // third-person weapon follows the hands, hub included
+  playerGunRec.visible = true; // re-asserts the lobby/hub/dead rule each frame (fps.js may flip it via getObject)
   if (bodyHolder.userData.mixer) bodyHolder.userData.mixer.update(dt);
   syncActorGroups();
   for (const rec of registry.values()) {
@@ -1316,7 +1592,7 @@ function animate() {
           rec.group.position.set(p.x || 0, p.y || 0, p.z || 0);
       }
       if (rec.visible === false && rec.group.visible) rec.group.visible = false;
-      else if (rec.visible !== false && !rec.group.visible && !rec.tags?.includes('train')) rec.group.visible = true;
+      else if (rec.visible !== false && !rec.group.visible) rec.group.visible = true; // trains included: lobby sim sets visible=true on arrival — the old tag exception kept them hidden forever after the first tunnel hide
     }
   }
 

@@ -11,11 +11,11 @@ worldBounds: { bottom: -20 }
 atmosphere:
   clouds: { enabled: false }
   stars: { enabled: false }
-  sky: { kind: color, color: "#07080a" }
-  fog: { kind: linear, near: 10, far: 30, color: oklch(0.1 0.01 70) }
-  ambient: { light: { color: "#b8a888", intensity: 0.9 } }
-  sun: { light: { intensity: 0 } }
-  hemisphere: { groundColor: "#1a1510", intensity: 0.35, skyColor: "#c8b898" }
+  sky: { kind: color, color: "#2b2620" }
+  fog: { kind: linear, near: 18, far: 60, color: oklch(0.28 0.03 70) }
+  ambient: { light: { color: "#d8c8a8", intensity: 1.35 } }
+  sun: { light: { intensity: 0.85 } }
+  hemisphere: { groundColor: "#4a4034", intensity: 0.85, skyColor: "#e8dcc0" }
   timeOfDay: 0
   look:
     script: scripts/look-ultra.js

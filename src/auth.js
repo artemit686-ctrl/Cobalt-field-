@@ -5,6 +5,7 @@
 export const ADMIN_EMAIL = 'artemit686@gmail.com';
 const AUTH_KEY = 'cf_auth';
 const BANS_KEY = 'cf_bans';
+const BANS_PANEL_KEY = 'cf_bans_collapsed'; // the АДМИН · БАНЫ panel starts collapsed if the admin left it so
 const NICKS_KEY = 'cf_nicknames';
 
 function lsGet(key, fallback) {
@@ -204,21 +205,44 @@ export function authBanned(state, auth) {
 }
 
 // Admin-only bans panel (rendered by main.js only for the admin email): ban or
-// unban by nickname or email, plus the current local ban list.
+// unban by nickname or email, plus the current local ban list. «—»/«БАНЫ» folds
+// it to a chip so it stops covering ПРИЦЕЛ/ПРЫЖОК mid-raid; the state persists.
+export function bansPanelCollapsed() {
+  try { return localStorage.getItem(BANS_PANEL_KEY) === '1'; } catch { return false; }
+}
+export function toggleBansPanel() {
+  const next = !bansPanelCollapsed();
+  try { localStorage.setItem(BANS_PANEL_KEY, next ? '1' : '0'); } catch {}
+  const body = document.getElementById('adm-bans-body');
+  if (body) body.style.display = next ? 'none' : '';
+  const btn = document.getElementById('adm-bans-toggle');
+  if (btn) btn.textContent = next ? 'БАНЫ' : '—';
+  const panel = btn?.closest('[data-interactive]');
+  if (panel) {
+    panel.style.width = next ? 'auto' : 'min(340px,92vw)';
+    panel.style.padding = next ? '8px 10px' : '12px 14px';
+  }
+  return next;
+}
 export function bansPanelHTML(state, auth) {
   if (!isAdminEmail(state?.email ?? auth?.email)) return '';
+  const collapsed = bansPanelCollapsed();
   const bans = getBans();
   const rows = bans.length
     ? bans.map((b) => `<div style="display:flex;gap:6px;align-items:center;padding:4px 0;border-top:1px solid #ffffff22;font-size:12px">
         <span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escHtml(b.byEmail || b.byName || '?')}${b.byEmail && b.byName ? ' · ' + escHtml(b.byName) : ''}</span>
         <button onclick="sendAction('adminBan',{unban:'${escHtml(b.byEmail || b.byName || '')}'})" style="pointer-events:auto;background:#1f2a1a;border:1px solid #7ee08a;color:#b8f0a0;padding:4px 10px;border-radius:4px;font-weight:800;cursor:pointer">РАЗБАН</button></div>`).join('')
     : `<div style="font-size:12px;opacity:.6;padding:4px 0">банов на этом устройстве нет</div>`;
-  return `<div data-interactive style="pointer-events:auto;position:fixed;right:12px;bottom:64px;z-index:85;width:min(340px,92vw);background:#151310f2;border:2px solid #ff5a4a;border-radius:8px;padding:12px 14px;color:#f3ead8;font-family:inherit;box-shadow:0 10px 30px #000c">
-    <div style="font-weight:900;letter-spacing:2px;color:#ff8a7a;font-size:13px">АДМИН · БАНЫ</div>
+  return `<div data-interactive style="pointer-events:auto;position:fixed;right:12px;bottom:64px;z-index:85;width:${collapsed ? 'auto' : 'min(340px,92vw)'};background:#151310f2;border:2px solid #ff5a4a;border-radius:8px;padding:${collapsed ? '8px 10px' : '12px 14px'};color:#f3ead8;font-family:inherit;box-shadow:0 10px 30px #000c">
+    <div style="display:flex;gap:8px;align-items:center">
+      <div style="flex:1;font-weight:900;letter-spacing:2px;color:#ff8a7a;font-size:13px;white-space:nowrap">АДМИН · БАНЫ</div>
+      <button id="adm-bans-toggle" onclick="toggleBansPanel()" style="pointer-events:auto;flex:none;min-width:44px;padding:6px 8px;background:#2a241a;border:1px solid #c8a24a;border-radius:4px;color:#ffd8cc;font-weight:900;cursor:pointer;font-family:inherit">${collapsed ? 'БАНЫ' : '—'}</button>
+    </div>
+    <div id="adm-bans-body" style="display:${collapsed ? 'none' : ''}">
     <div style="font-size:11px;opacity:.7;margin:4px 0 8px">бан/разбан игрока по нику или Google-почте — на этом устройстве (cf_bans). забаненный видит экран блокировки при входе.</div>
     <input id="adm-ban-target" type="text" placeholder="ник или email@gmail.com" onkeydown="event.stopPropagation()" style="pointer-events:auto;width:100%;box-sizing:border-box;padding:9px 10px;background:#0d0c0a;border:1px solid #c8a24a;border-radius:5px;color:#f3ead8;font-family:inherit;font-size:14px;outline:none;margin-bottom:8px">
     <div style="display:flex;gap:6px">
       <button onclick="sendAction('adminBan',{ban:document.getElementById('adm-ban-target')?.value||''})" style="pointer-events:auto;flex:1;padding:9px 0;background:#4a1610;border:1px solid #ff5a4a;border-radius:5px;color:#ffd8cc;font-weight:900;cursor:pointer">ЗАБАНИТЬ</button>
       <button onclick="sendAction('adminBan',{unban:document.getElementById('adm-ban-target')?.value||''})" style="pointer-events:auto;flex:1;padding:9px 0;background:#1f2a1a;border:1px solid #7ee08a;border-radius:5px;color:#b8f0a0;font-weight:900;cursor:pointer">РАЗБАНИТЬ</button>
-    </div>${rows}</div>`;
+    </div>${rows}</div></div>`;
 }
