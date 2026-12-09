@@ -92,6 +92,11 @@ function copyWorldAssets() {
       cp(path.resolve('places'), path.join(out, 'places'));
       cp(path.resolve('templates'), path.join(out, 'templates'));
       cp(path.resolve('art'), path.join(out, 'art'));
+      // behavior scripts + the nametag plant are fetched by path at runtime too
+      // (behavior: "scripts/gate.js" on mr-booth, ui/nametag.js from ui.js): without them the
+      // built app ships geometry whose scripts 404 — bundles cover gen/place sims, not these.
+      cp(path.resolve('scripts'), path.join(out, 'scripts'));
+      cp(path.resolve('ui'), path.join(out, 'ui'));
       // CDN is served by name on Spawn; the standalone shell must carry every file its UI/scene refs name,
       // or HUD <img src="/cdn/..."> and GLB loads 404 (broken БЕГ/ПРИСЕД/ПРЫЖОК/ПЕРЕЗАР icons, invisible body).
       // Collect refs from ALL places (village/royale-solo were missing), templates, both UI files and the
@@ -117,7 +122,7 @@ function copyWorldAssets() {
           'scripts/ui.js', 'scripts/lib/royale-ui.js', 'scripts/lib/body.js', 'scripts/lib/hold.js',
           'scripts/lib/data/characters.js', 'scripts/lib/data/icons3d.js',
           'scripts/lib/data/skins.js', 'scripts/lib/data/honor.yml',
-          'scripts/lib/data/cz-icons.yml', 'src/main.js'
+          'scripts/lib/data/cz-icons.yml', 'src/main.js', 'index.html'
         ]) {
           const p = path.resolve(f);
           if (fs.existsSync(p)) collect(fs.readFileSync(p, 'utf8'));

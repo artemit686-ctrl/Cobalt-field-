@@ -7,7 +7,8 @@
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
     body, html { width: 100%; height: 100%; overflow: hidden; background: #1e1c1c; color: #fff; font-family: sans-serif; }
-    #splash { position: fixed; inset: 0; background: #1e1c1c; z-index: 9999; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; transition: opacity 0.4s; }
+    #splash { position: fixed; inset: 0; background: #1e1c1c url('./cdn/value.0baa9428036c2a0f6e203472707a1312a287ab9d3a92b19d66cbde4a74cbb11e.png') center/cover no-repeat; z-index: 9999; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; transition: opacity 0.4s; }
+    #splash::before { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse at center, transparent 30%, rgba(10,9,9,.82) 100%); pointer-events: none; }
     .godot-logo { width: 110px; height: 110px; margin-bottom: 14px; }
     .title { font-size: 38px; font-weight: 900; letter-spacing: 1px; color: #fff; line-height: 1; }
     .subtitle { font-size: 17px; font-weight: 300; color: #b5b5b5; margin-top: 6px; margin-bottom: 32px; }

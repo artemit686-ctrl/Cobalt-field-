@@ -140,6 +140,7 @@ function queryObjects(sel = {}, opts = {}) {
   for (const rec of registry.values()) {
     if (rec.group && !rec.group.visible && !opts.includeHidden) { /* still queryable: visibility is a render flag */ }
     if (sel.tags && !sel.tags.every(t => rec.tags?.includes(t))) continue;
+    if (sel.anyTags && !sel.anyTags.some(t => rec.tags?.includes(t))) continue; // referee.js counts bodies by any tag
     if (sel.id && rec.id !== sel.id) continue;
     const p = exposeRecord(rec).feetPosition;
     if (radius !== Infinity && Math.hypot(p.x - center.x, p.z - center.z) > radius) continue;
@@ -379,7 +380,36 @@ const ctx = {
       }, 50);
     }
   },
-  sleep: () => {},
+  // ctx.sleep(sec) in the engine pauses this behavior's update until the deadline; here it
+  // just stamps the resume time on the row's session — the behavior runner below honours it,
+  // and a bare call never breaks script logic that sleeps between steps (flicker, footsteps).
+  sleep: (sec) => { try { ctx.self.session._sleepUntil = Date.now() + Math.max(0, sec || 0) * 1000; } catch (e) {} },
+  // engine change feed (ctx.changed("place.objects.*.state.deaths")): referee.js and the range
+  // duel read deaths/picks/duelReq through it, unguarded — without it every place sim threw on
+  // its first tick and matches never started. Snapshot-diff each watched leaf, yield each
+  // change once as {path, value, prev}, then advance the snapshot.
+  changed: (pattern) => {
+    const segs = String(pattern || '').split('.');
+    const get = (o, ks) => ks.reduce((a, k) => (a == null ? undefined : a[k]), o);
+    const wild = segs.indexOf('*');
+    if (wild < 0) return [];
+    const head = segs.slice(0, wild), tail = segs.slice(wild + 1);
+    let pool = get(ctx, head);
+    const items = [];
+    if (Array.isArray(pool)) pool.forEach((v, i) => items.push([String(i), v]));
+    else if (pool && typeof pool === 'object') for (const [k, v] of Object.entries(pool)) items.push([k, v]);
+    const base = String(pattern);
+    const snap = ctx.session._changedSnap ??= {};
+    const out = [];
+    for (const [id, obj] of items) {
+      const key = base + '#' + id;
+      const value = get(obj, tail);
+      const prev = snap[key];
+      if (prev !== undefined && !Object.is(prev, value)) out.push({ path: [...head, id, ...tail].join('.'), value, prev });
+      snap[key] = value;
+    }
+    return out;
+  },
   sql: () => Promise.resolve({ rows: [] })
 };
 // fps.js exports npcReply/onSpawn too; keep a live ref without a second import statement cycle
@@ -609,7 +639,14 @@ function registerRow(obj, group, parentRec) {
     spec: obj,
     parentId: parentRec?.id || null,
     visible: obj.visible !== false,
-    rotation: obj.rotation || {}
+    rotation: obj.rotation || {},
+    session: obj.session || {},
+    light: obj.light || null,
+    audio: obj.audio || null,
+    anim: {},
+    bones: {},
+    velocity: { x: 0, y: 0, z: 0 },
+    model: obj.model ?? null
   };
   if (registry.has(id)) return registry.get(id);
   registry.set(id, rec);
@@ -1004,6 +1041,78 @@ function destroyActor(id) {
   delete ctx.place.objects[id];
 }
 
+// ---- behavior scripts (behavior: "scripts/…js"): the engine runs each row's update(ctx, dt)
+// with ctx.self = that row. This shell spawned the rows but never ran the scripts, so every
+// scene-declared behavior — flickering lamps, the bots brain, trophy shelves, the nusa drill
+// panels — stood dead while its geometry rendered fine. Load them through the same glob map
+// as the gen scripts (dist has no scripts/ folder to fetch), run update per frame, honour
+// ctx.sleep stamps, and push light/visibility writes back onto the row's group.
+const BEHAVIOR_SCRIPTS = import.meta.glob('../scripts/**/*.js');
+const behaviorCache = new Map(); // "scripts/x.js" -> Promise<mod|null>
+const behaviorWarned = new Set();
+function behaviorListOf(rec) {
+  const b = rec?.spec?.behavior;
+  if (!b) return [];
+  return (Array.isArray(b) ? b : [b]).filter(x => typeof x === 'string');
+}
+async function loadBehavior(path) {
+  const key = '../' + path.replace(/^\.\//, '');
+  if (behaviorCache.has(key)) return behaviorCache.get(key);
+  const p = (async () => {
+    try {
+      const loader = BEHAVIOR_SCRIPTS[key];
+      if (loader) return await loader();
+      return await import(/* @vite-ignore */ ('../' + path));
+    } catch (e) { console.warn('behavior load failed', path, e); return null; }
+  })();
+  behaviorCache.set(key, p);
+  return p;
+}
+function behCtx(rec) {
+  // behaviors read/write their own row through ctx.self; everything else is the shared room ctx
+  return Object.create(ctx, { self: { value: rec, writable: true, configurable: true } });
+}
+async function tickBehaviors(dt) {
+  const now = Date.now();
+  const recs = [...registry.values()];
+  for (const rec of recs) {
+    const paths = behaviorListOf(rec);
+    if (!paths.length) continue;
+    const until = rec.session?._sleepUntil;
+    if (until && now < until) continue;
+    for (const path of paths) {
+      const mod = await loadBehavior(path);
+      if (!mod) continue;
+      if (rec._behSpawned?.has(path)) {
+        /* onSpawn already fired */
+      } else {
+        (rec._behSpawned ??= new Set()).add(path);
+        try { mod.onSpawn?.(behCtx(rec)); } catch (e) { console.warn('behavior onSpawn', path, rec.id, e); }
+      }
+      try { mod.update?.(behCtx(rec), dt); } catch (e) {
+        const wk = path + '|' + rec.id;
+        if (!behaviorWarned.has(wk)) { behaviorWarned.add(wk); console.warn('behavior update', path, rec.id, e); }
+      }
+    }
+    // a behavior writes ctx.self.light / .visible / .feetPosition like a Spawn row; land them on
+    // the rendered group (flicker lamps dim through their THREE light, drills hide their panels)
+    if (rec.light && rec.group) {
+      const lights = [];
+      rec.group.traverse(o => { if (o.isLight) lights.push(o); });
+      const want = rec.light.intensity ?? 1;
+      for (const L of lights) L.intensity = want;
+      if (!lights.length && rec.light.kind) { /* row authored a point light in collectCollider path already */ }
+    }
+    if (rec.visible === false && rec.group?.visible) rec.group.visible = false;
+    else if (rec.visible !== false && rec.group && !rec.group.visible) rec.group.visible = true;
+    if (rec.feetPosition && rec.group && rec.group.userData._trainY === undefined) {
+      const p = rec.feetPosition;
+      if (Math.abs(p.x - rec.group.position.x) > 0.001 || Math.abs(p.y - rec.group.position.y) > 0.001 || Math.abs(p.z - rec.group.position.z) > 0.001)
+        rec.group.position.set(p.x || 0, p.y || 0, p.z || 0);
+    }
+  }
+}
+
 // ---- character bodies (scripts/lib/body.js): player, bots, Arina ----
 const bodyHolder = new THREE.Group(); // player avatar body, child of playerAvatar
 let playerAvatar = new THREE.Group();
@@ -1178,6 +1287,24 @@ async function loadBodyInto(holder, ref, label) {
     // so a "+z" forward body is turned to face away from the camera start (toward -z).
     if (r.forward === '+z') base.rotation.y = Math.PI;
     holder.add(base);
+    // worn heavy kit (scripts/gen/armor6.js): the level-6 suit the creator wears rides the
+    // chest/helmet bones; generated geometry, scaled with the rig it dresses. The generator
+    // was orphaned — no row ever named it — so wearing it is wired here, next to the body.
+    try {
+      const armorLvl = Number(playerState.armor?.match?.(/\d+/)?.[0] ?? (typeof playerState.armor === 'number' ? playerState.armor : 6));
+      if (armorLvl >= 6 && label !== 'npc') {
+        const mod = await loadBehavior('scripts/gen/armor6.js');
+        if (mod?.geometry && holder.children.includes(base)) {
+          for (const kind of ['chest', 'helmet']) {
+            try {
+              const g = genGeometry(mod, { kind });
+              g.name = 'armor6-' + kind;
+              base.add(g);
+            } catch (e) { /* a missing plate must not bare the soldier */ }
+          }
+        }
+      }
+    } catch (e) { /* armor is dressing, never a load failure */ }
     setupBodyAnimations(holder, base, gltf.animations);
     pickBodyAction(holder, bodyMotion, true); // start on the clip matching current movement
   } catch (e) {
@@ -1407,6 +1534,20 @@ window.sendAction = (act, payload, extra) => {
     return;
   }
   if (kind === 'adminBan') { adminBanAction(payload && typeof payload === 'object' ? payload : {}); return; }
+  // the i18n translator job (scripts/tr-job.js): an offline admin tool that was orphaned —
+  // nothing spawned it, so missing languages could never be (re)built from the game. It
+  // reads scripts/lib/i18n/src.json through ctx.files/llm:generate jobs the shell answers
+  // locally, so the button just kicks its onSpawn with fresh source state.
+  if (kind === 'adminTranslate') {
+    if (!isAdminEmail(playerState.email)) return;
+    (async () => {
+      try {
+        const mod = await loadBehavior('scripts/tr-job.js');
+        if (mod?.onSpawn) mod.onSpawn(ctx);
+      } catch (e) { console.warn('adminTranslate', e); }
+    })();
+    return;
+  }
   if (kind === 'admin' && !isAdminEmail(playerState.email)) return; // no rights, no admin actions (panel is already hidden)
   // mrInput/mrRaidInput own the Conflict Zone menu; the only admin-shaped
   // payload that can ride along is covered by the same email gate above, and
@@ -1531,6 +1672,14 @@ async function loadMap(rawName = 'lobby') {
       if (cfg?.defaultSpawnRotation?.yaw !== undefined) spawnYaw = cfg.defaultSpawnRotation.yaw;
       const atm = cfg?.atmosphere || {};
       applySky(atm); // color/gradient/realistic skies: outdoor maps never open on the #05060a fallthrough
+      // the place's look script (look-ultra everywhere today); look-default is the no-op
+      // fallback every place inherits when its named script is missing or fails to load
+      window.__lookMod = null;
+      try {
+        const lookPath = atm.look?.script;
+        if (lookPath) window.__lookMod = await loadBehavior(lookPath);
+        if (!window.__lookMod) window.__lookMod = await loadBehavior('scripts/look-default.js');
+      } catch (e) { try { window.__lookMod = await loadBehavior('scripts/look-default.js'); } catch (e2) {} }
       if (atm.fog) {
         const fc = oklchToColor(atm.fog.color || '#0a0c10');
         if (atm.fog.kind === 'linear') scene.fog = new THREE.Fog(fc, atm.fog.near ?? 8, atm.fog.far ?? 46);
@@ -1550,7 +1699,17 @@ async function loadMap(rawName = 'lobby') {
       await loadTerrain(cfg, cfg?.defaultSpawnPoint || spawn); // must precede normFeet: {terrain: n} offsets ride this surface
     }
     spawn = normFeet({ feetPosition: spawn }); // defaultSpawnPoint y may itself be {terrain: n}
+    // a defaultSpawnPoint authored inside a building (or under terrain) would drop the player
+    // through the floor on the first frame: lift to the nearest floor under the spawn xz, and
+    // never below terrain — the spawn must stand on something before the first collision pass
+    {
+      const sy = nearestFloorY(spawn.x || 0, spawn.z || 0, Number.isFinite(spawn.y) ? spawn.y : 0);
+      const ty = terrainFn ? terrainHeightAt(spawn.x || 0, spawn.z || 0) : -Infinity;
+      const safe = Math.max(Number.isFinite(spawn.y) ? spawn.y : -Infinity, isFinite(sy) ? sy : -Infinity, ty);
+      if (isFinite(safe)) spawn.y = safe;
+    }
     playerAvatar.position.set(spawn.x || 0, spawn.y || 0, spawn.z || 0);
+    velY = 0;
     yaw = THREE.MathUtils.degToRad(spawnYaw);
     player.feetPosition = { x: spawn.x || 0, y: spawn.y || 0, z: spawn.z || 0 };
     player.worldFeetPosition = player.feetPosition;
@@ -1577,10 +1736,33 @@ async function loadMap(rawName = 'lobby') {
       await spawnObj(worldGroup, spec);
     }
     ctx.place.state.players = [player];
+    // places with no terrain generator (kind: "off") stand on the flat starter ground
+    // (scripts/flat-starter-terrain.js): without it their floor is whatever the cells ship,
+    // and a place whose cells are all above y=0 floats. The starter height is the world's.
+    if (!terrainFn) {
+      try {
+        const flat = await loadBehavior('scripts/flat-starter-terrain.js');
+        if (flat?.heightAt) terrainFn = (x, z) => flat.heightAt({ x, z });
+      } catch (e) { /* no starter ground: cells alone carry the floor */ }
+    }
     // the place's own sim (places/<name>/sim.js): the lobby's two trains, the train map's clock, referees.
     // fpsUpdate ticks it below; without it the metro trains never roll and nobody boards.
     try { placeSim = await loadPlaceSim(name); } catch (e) { console.warn('place sim', name, e); }
     if (name === 'lobby') await ensureArina();
+    // the mirror twin (scripts/mirror-twin.js): a second soldier beside the squad leader in
+    // the bunker, copying his body and poses frame by frame. Orphaned until now — nothing
+    // ever spawned it. Spawned once per hub load, owned by the leader's userId.
+    if (name === HUB_PLACE && player.id && !registry.has('creator-twin')) {
+      try {
+        spawnActor('creator-twin', {
+          tags: ['twin', 'soldier'],
+          behavior: 'scripts/mirror-twin.js',
+          model: player.model || null,
+          feetPosition: { x: 1.6, y: 0.05, z: 0 },
+          state: { owner: player.userId, name: player.displayName || 'ДВОЙНИК' }
+        });
+      } catch (e) { console.warn('mirror twin spawn', e); }
+    }
     refreshPlayerBody(true);
     try { fpsOnSpawn?.(ctx); } catch (e) { console.warn('fps onSpawn', e); }
   } catch (e) { console.error('loadMap', name, e); }
@@ -1822,6 +2004,9 @@ function animate() {
     }
   }
 
+  // scene behaviors (flicker lamps, the bots brain, drill panels): per-row update(ctx, dt)
+  tickBehaviors(dt);
+
   try { fpsUpdate(ctx, dt); } catch (e) { if (!window.__fpsWarned) { window.__fpsWarned = true; console.warn('fps update', e); } }
 
   // 1 s background tick: the raid clock and every time-based HUD readout live on setInterval-free
@@ -1840,6 +2025,13 @@ function animate() {
   }
 
   refreshPlayerBody();
+  // look pass: places name a look script (scripts/look-ultra.js); the shell's fallback is
+  // scripts/look-default.js (no-op grade = plain frame), so a place without a look — or a
+  // look that fails to load — still renders exactly once through one code path.
+  const lookMod = window.__lookMod;
+  if (lookMod?.look) {
+    try { lookMod.look({ scene, camera, param: (k, d) => d }); } catch (e) { /* a failed grade must not black the frame */ }
+  }
   renderer.render(scene, camera);
 }
 initGoogleAuth();

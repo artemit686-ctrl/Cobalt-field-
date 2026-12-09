@@ -244,5 +244,7 @@ export function bansPanelHTML(state, auth) {
     <div style="display:flex;gap:6px">
       <button onclick="sendAction('adminBan',{ban:document.getElementById('adm-ban-target')?.value||''})" style="pointer-events:auto;flex:1;padding:9px 0;background:#4a1610;border:1px solid #ff5a4a;border-radius:5px;color:#ffd8cc;font-weight:900;cursor:pointer">ЗАБАНИТЬ</button>
       <button onclick="sendAction('adminBan',{unban:document.getElementById('adm-ban-target')?.value||''})" style="pointer-events:auto;flex:1;padding:9px 0;background:#1f2a1a;border:1px solid #7ee08a;border-radius:5px;color:#b8f0a0;font-weight:900;cursor:pointer">РАЗБАНИТЬ</button>
-    </div>${rows}</div></div>`;
+    </div>
+    <button onclick="sendAction('adminTranslate')" style="pointer-events:auto;width:100%;margin-top:6px;padding:8px 0;background:#1a2a3a;border:1px solid #6ab0e8;border-radius:5px;color:#b8d8f0;font-weight:900;cursor:pointer">ПЕРЕВЕСТИ СТРОКИ (i18n)</button>
+    ${rows}</div></div>`;
 }

@@ -571,7 +571,55 @@ const zhNusa = (html) => html.replace(/>([^<>]*[А-Яа-яЁё][^<>]*)</g, (m, t
 const ADM_RE = /<!--ADM-->([\s\S]*?)<!--\/ADM-->/g, zhAll = (h) => zhNusa(trHtml(zhNusa(h), "zh"));
 function nusaHtml(html, lang) { let out = "", last = 0; for (const m of html.matchAll(ADM_RE)) { out += zhAll(html.slice(last, m.index)) + trHtml(m[1], lang); last = m.index + m[0].length; } return out + zhAll(html.slice(last)); }
 export default function render(ctx, player) { const nusa = player.state?.raid?.zone === "nusa"; /* НУСА: всё по-китайски, выбор языка не действует (creator 2026-12-07) */
-  return FIT + FLAT + `<div id="cf-fit">` + (nusa ? nusaHtml(renderAll(ctx, player), player.state?.lang) : trHtml(renderAll(ctx, player), player.state?.lang)) + `</div>` + (nusa ? filmTag(ctx, player) : ""); }
+  return FIT + FLAT + `<div id="cf-fit">` + (nusa ? nusaHtml(renderAll(ctx, player), player.state?.lang) : trHtml(renderAll(ctx, player), player.state?.lang)) + `</div>` + nametagLayer(ctx, player) + (nusa ? filmTag(ctx, player) : ""); }
+// NAMETAGS (ui/nametag.js, named in world.config.yaml): the engine paints one plant over every
+// body nearby; this shell paints its own HTML plant over registry actors instead — bot/NPC
+// names above their heads, same file, same tag shape. Positions project from the player's
+// feet/camera the shell already publishes every frame; an unprojectable tag drops out.
+function nametagLayer(ctx, player) {
+  try {
+    const objs = ctx.place?.objects ?? {};
+    const me = player.feetPosition ?? { x: 0, y: 0, z: 0 };
+    const cam = ctx.view?.camera;
+    if (!cam || typeof cam.project !== 'function') {
+      // no projectable camera yet (first frames): still emit names at screen centre-bottom offsets
+      let fallback = "";
+      let i = 0;
+      for (const rec of Object.values(objs)) {
+        const name = rec?.state?.name ?? rec?.displayName;
+        if (!name || rec.id === player.id) continue;
+        const d = Math.hypot((rec.feetPosition?.x ?? 0) - me.x, (rec.feetPosition?.z ?? 0) - me.z);
+        if (d > 80) continue;
+        const tag = { id: rec.id, name: String(name), handle: null, face: rec.state?.face ?? null, said: null, named: true, earshot: d <= 25, talking: false, muted: false, mutual: !!rec.state?.mutual, dnd: false, agent: false, doing: rec.state?.doing ?? null, hot: false, party: false, guild: false, ring: null, opacity: 1, depth: Math.min(1, d / 80), distance: Math.round(d) };
+        const html = nametagDefault?.(ctx, tag);
+        if (html) fallback += `<div data-nametag="${rec.id}" style="position:fixed;left:${50 + (i++ % 5) * 6}%;top:32%;pointer-events:none;z-index:6">${html}</div>`;
+      }
+      return fallback;
+    }
+    let out = "";
+    for (const rec of Object.values(objs)) {
+      const name = rec?.state?.name ?? rec?.displayName;
+      if (!name || rec.id === player.id) continue;
+      const f = rec.feetPosition ?? {};
+      const d = Math.hypot((f.x ?? 0) - me.x, (f.z ?? 0) - me.z);
+      if (d > 80) continue;
+      const v = { x: f.x ?? 0, y: (f.y ?? 0) + 2.1, z: f.z ?? 0 };
+      // camera.project needs a Vector3-like with project(); THREE cameras accept plain via temp in shell — use the camera's own math if present
+      let sx = 50, sy = 40;
+      try {
+        const p = cam.project ? cam.project(v) : null;
+        if (p && isFinite(p.x) && isFinite(p.y)) { sx = (p.x * 0.5 + 0.5) * 100; sy = (-p.y * 0.5 + 0.5) * 100; }
+      } catch (e) { continue; }
+      if (sx < -10 || sx > 110 || sy < -10 || sy > 110) continue;
+      const tag = { id: rec.id, name: String(name), handle: null, face: rec.state?.face ?? null, said: rec.state?.said ?? null, named: true, earshot: d <= 25, talking: !!rec.state?.talking, muted: false, mutual: !!rec.state?.mutual, dnd: false, agent: false, doing: rec.state?.doing ?? null, hot: false, party: false, guild: false, ring: null, opacity: 1, depth: Math.min(1, d / 80), distance: Math.round(d) };
+      const html = nametagDefault?.(ctx, tag);
+      if (html) out += `<div data-nametag="${rec.id}" style="position:fixed;left:${sx.toFixed(1)}%;top:${sy.toFixed(1)}%;transform:translate(-50%,-100%);pointer-events:none;z-index:6">${html}</div>`;
+    }
+    return out;
+  } catch (e) { return ""; }
+}
+let nametagDefault = null;
+import("../ui/nametag.js").then(m => { nametagDefault = m.default; }).catch(() => {});
 // СЪЁМКА (2026-12-07, Savi's film of НУСА): an invisible tag the film's hands read; draws nothing
 function filmTag(ctx, player) { try { const f = player.feetPosition ?? {}, j = ctx.place?.objects?.["nusa-jugg"], jf = j?.feetPosition, st = player.state ?? {}; const d = { x: +(f.x ?? 0).toFixed(1), y: +(f.y ?? 0).toFixed(1), z: +(f.z ?? 0).toFixed(1), cy: Math.round(player.camera?.rotation?.yaw ?? 0), cp: Math.round(player.camera?.rotation?.pitch ?? 0), hp: Math.round(st.hp ?? 0), dead: !!st.dead, down: !!st.downed, w: st.weapon ?? null, j: jf ? { x: +jf.x.toFixed(1), y: +jf.y.toFixed(1), z: +jf.z.toFixed(1), hp: Math.round(j.state?.hp ?? 0), dead: !!j.state?.dead } : null, near: st.nearLoot ?? null, uid: String(player.userId ?? "").slice(0, 12), adm: !!st.isAdmin, dx: st.dmgX ?? null, god: !!st.adminGod, q: ctx.quality ?? null, ex: ctx.place?.state?.juggExit ?? null }; return `<i id="filmtag" style="display:none" data-s='${JSON.stringify(d)}'></i>`; } catch (e) { return ""; } }
 function renderAll(ctx, player) { if (player.state?.poseMode && isAdminPlayer(player)) return deemoji(SKIN + "<!--ADM-->" + posePanel(ctx, player) + "<!--/ADM-->"); /* РЕЖИМ ПОЗЫ: only the pose plate, every fight button gone */ { const s0 = player.state ?? {}, lob = String(ctx.place?.mintedFrom ?? ctx.place?.id ?? "") === "lobby"; if (lob && !s0.welcomed) return deemoji(SKIN + welcome(ctx, player)); if (lob && !s0.lang) return deemoji(SKIN + langHud(s0, true, true)); } /* НОВИЧОК (2026-12-08): «здарова» alone, then the language alone, then the HUD; no plate under them */ return deemoji(SKIN + renderHud(ctx, player) + medalsHud(player.state ?? {}, String(ctx.place?.id ?? "") === "lobby" && player.state?.menu === false) + langHud(player.state ?? {}, String(ctx.place?.id ?? "") === "lobby" && player.state?.menu === false, String(ctx.place?.id ?? "") === "lobby") + autoRunBadge(player.state ?? {}) + mrSplash(player.state ?? {}, ctx.now()) + mrLegendBanner(ctx, ctx.now()) + ((player.state?.adminNV && isAdminPlayer(player)) ? `<div style="position:fixed;inset:0;z-index:1;pointer-events:none;backdrop-filter:brightness(3.2) contrast(1.2) grayscale(1) sepia(1) hue-rotate(70deg) saturate(2.2);-webkit-backdrop-filter:brightness(3.2) contrast(1.2) grayscale(1) sepia(1) hue-rotate(70deg) saturate(2.2);box-shadow:inset 0 0 140px 40px #000c"></div>` : "") + "<!--ADM-->" + adminPanel(ctx, player) + "<!--/ADM-->" + annBanner(ctx) + miniInvite(ctx, player) + miniHud(ctx) + bountyBanner(ctx) + markHud(ctx, player) + launchBoard(ctx, player) + welcome(ctx, player) + devHere(ctx)); } // CONFLICT ZONE: the launch screen rides over everything
