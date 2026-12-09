@@ -16,14 +16,21 @@ renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.2;
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x141820);
-scene.fog = new THREE.FogExp2(0x141820, 0.008);
+scene.background = new THREE.Color(0x7a92a8);
+scene.fog = new THREE.FogExp2(0x7a92a8, 0.0035);
 
 const camera = new THREE.PerspectiveCamera(68, window.innerWidth / window.innerHeight, 0.1, 400);
 const worldGroup = new THREE.Group();
 scene.add(worldGroup);
+const groundMesh = new THREE.Mesh(
+  new THREE.PlaneGeometry(400, 400),
+  new THREE.MeshStandardMaterial({ color: 0x4b5358, roughness: 0.9 })
+);
+groundMesh.rotation.x = -Math.PI / 2;
+groundMesh.position.y = -0.02;
+scene.add(groundMesh);
 
-scene.add(new THREE.HemisphereLight(0xe0f2fe, 0x262626, 1.6));
+scene.add(new THREE.HemisphereLight(0xffffff, 0x6b7280, 2.2));
 const dirLight = new THREE.DirectionalLight(0xfffbeb, 2.0);
 dirLight.position.set(25, 45, 20);
 scene.add(dirLight);
@@ -121,7 +128,7 @@ fetch('./art/cz-soldier/info.json').then(r => r.json()).then(info => {
 
 let moveX = 0, moveZ = 0, yaw = 0, pitch = 0.15, velY = 0, onGround = true, crouch = false;
 window.sendAction = (act, payload, extra) => {
-  if (act === 'pick' && payload && typeof payload === 'object') { Object.assign(playerState, payload); }
+  if (act === 'pick' && payload && typeof payload === 'object') { Object.assign(playerState, payload); if (payload.welcome) { playerState.raid.zone = 'royale-hub'; loadMap('royale-hub'); } }
   else if (act === 'tab') { playerState.tab = playerState.tab === payload ? '' : payload; }
   else if (act === 'zone') { playerState.raid.zone = payload; loadMap(payload); }
   else if (act === 'mode') { playerState.raid.mode = payload; }
@@ -141,6 +148,29 @@ window.sendAction = (act, payload, extra) => {
   else if (payload && typeof payload === 'object') { Object.assign(playerState, payload); }
   saveGame();
   refreshUI();
+
+// GLOBAL_ONCLICK_FIX: перехватываем тач/клик по любой кнопке с onclick в Android WebView
+function triggerBtnAction(el) {
+  const target = el.closest('[onclick]');
+  if (!target) return false;
+  const raw = target.getAttribute('onclick') || '';
+  const m = raw.match(/sendAction\(\s*['"]([^'"]+)['"]\s*(?:,\s*(\{[\s\S]*?\}|['"][^'"]*['"]))?\s*\)/);
+  if (m) {
+    const act = m[1];
+    let payload = undefined;
+    if (m[2]) {
+      try { payload = (new Function('return (' + m[2] + ')'))(); } catch (e) { payload = m[2].replace(/^['"]|['"]$/g, ''); }
+    }
+    window.sendAction(act, payload);
+    return true;
+  }
+  try { target.click(); } catch (e) {}
+  return true;
+}
+document.addEventListener('pointerup', (e) => {
+  if (triggerBtnAction(e.target)) { e.stopPropagation(); }
+}, true);
+
 };
 
 const st = document.createElement('style');
@@ -156,7 +186,9 @@ async function loadMap(name = 'lobby') {
       const cfg = yaml.load((await cfgR.text()).replace(/^#.*$/gm, ''));
       if (cfg?.defaultSpawnPoint) playerAvatar.position.set(cfg.defaultSpawnPoint.x || 0, cfg.defaultSpawnPoint.y || 0, cfg.defaultSpawnPoint.z || 0);
     }
-    for (const f of ['x0z0.scene', 'x1z0.scene', 'x-1z0.scene', 'x0z1.scene', 'x0z-1.scene']) {
+    const cellFiles = [];
+    for (let cx = -3; cx <= 3; cx++) for (let cz = -3; cz <= 3; cz++) cellFiles.push(`x${cx}z${cz}.scene`);
+    for (const f of cellFiles) {
       const r = await fetch(`./places/${name}/cells/${f}`);
       if (!r.ok) continue;
       const d = yaml.load((await r.text()).replace(/^#.*$/gm, ''));
