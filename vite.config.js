@@ -66,6 +66,12 @@ function copyWorldAssets() {
         scan(path.resolve('places/lobby'));
         scan(path.resolve('places/royale-hub'));
         scan(path.resolve('templates'));
+        // character bodies (scripts/lib/body.js + wardrobe skins): the player/bot/NPC GLBs main.js loads
+        for (const src of [path.resolve('scripts/lib/body.js'), path.resolve('scripts/lib/data/characters.js')]) {
+          if (!fs.existsSync(src)) continue;
+          const txt = fs.readFileSync(src, 'utf8');
+          for (const m of txt.matchAll(/cdn\/[A-Za-z0-9_.\-]+/g)) wanted.add(m[0]);
+        }
         fs.mkdirSync(path.join(out, 'cdn'), { recursive: true });
         for (const rel of wanted) {
           const src = path.join(cdnSrc, rel.replace(/^cdn\//, ''));

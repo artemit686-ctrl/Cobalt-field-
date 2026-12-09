@@ -2,16 +2,23 @@ import * as THREE from 'three';
 import yaml from 'js-yaml';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import renderSpawnUI, * as uiMod from '../scripts/ui.js';
-import { onInput as fpsOnInput, update as fpsUpdate } from '../scripts/fps.js';
-import { mrInput } from '../scripts/lib/royale.js';
+import { onInput as fpsOnInput, update as fpsUpdate, onSpawn as fpsOnSpawn } from '../scripts/fps.js';
+import { mrInput, mrRaidInput, HUB_PLACE } from '../scripts/lib/royale.js';
+import { playerBody, bodyFor } from '../scripts/lib/body.js';
+import * as metroKit from '../scripts/gen/metro-kit.js';
+import * as hubShell from '../scripts/gen/hub-shell.js';
+import * as hubQuarters from '../scripts/gen/hub-quarters.js';
+import * as hubTrophies from '../scripts/gen/hub-trophies.js';
+import * as hubWorkshop from '../scripts/gen/hub-workshop.js';
 
 Object.assign(window, uiMod);
 
-// Spawn engine ctx shim for fps.js/royale.js: they expect ctx.self.state/feetPosition/anim/session, ctx.place.*,
-// ctx.world.*, ctx.query/getObject/spawn/cross/emit/after etc. main.js provides a local single-player instance.
+// Spawn-engine ctx shim for fps.js/royale.js: they expect ctx.self.state/feetPosition/anim/session,
+// ctx.place.*/ctx.world.*, ctx.query/getObject/spawn/cross/emit/after etc. main.js provides a local
+// single-player instance and renders scene rows + character bodies itself.
 const MR_BOOTH = { x0: 27.6, x1: 32, z: 0, half: 2.2 };
-
-Object.assign(window, uiMod);
+const NPC_ID = 'duty-woman'; // fps.js: Arina, the metro duty woman (scripts/npc-duty.js)
+const NPC_HOME = { x: 4.2, y: 0.6, z: -2.4 }; // beside the ДЕЖУРНАЯ sign in places/lobby
 
 const splashEl = document.getElementById('splash');
 const uiRoot = document.getElementById('spawn-ui');
@@ -22,10 +29,11 @@ renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.0));
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.2;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x7a92a8);
-scene.fog = new THREE.FogExp2(0x7a92a8, 0.0035);
+scene.background = new THREE.Color('#05060a');
+scene.fog = new THREE.Fog(new THREE.Color('oklch(0.1 0.012 180)'), 8, 46);
 
 const camera = new THREE.PerspectiveCamera(68, window.innerWidth / window.innerHeight, 0.1, 400);
 const worldGroup = new THREE.Group();
@@ -38,8 +46,11 @@ groundMesh.rotation.x = -Math.PI / 2;
 groundMesh.position.y = -0.02;
 scene.add(groundMesh);
 
-scene.add(new THREE.HemisphereLight(0xffffff, 0x6b7280, 2.2));
-const dirLight = new THREE.DirectionalLight(0xfffbeb, 2.0);
+const hemi = new THREE.HemisphereLight(0xb8c4dc, 0x2a2420, 0.5);
+scene.add(hemi);
+const amb = new THREE.AmbientLight(0x7d8c8a, 0.55);
+scene.add(amb);
+const dirLight = new THREE.DirectionalLight(0xfffbeb, 0.6);
 dirLight.position.set(25, 45, 20);
 scene.add(dirLight);
 
@@ -73,6 +84,7 @@ const player = {
   isLocal: true,
   state: playerState,
   feetPosition: { x: 0, y: 0.6, z: 0 },
+  worldFeetPosition: { x: 0, y: 0.6, z: 0 },
   velocity: { x: 0, y: 0, z: 0 },
   rotation: { yaw: 90, pitch: 0, roll: 0 },
   anim: {},
@@ -80,46 +92,58 @@ const player = {
   session: {},
   place: 'lobby',
   party: null,
-  children: []
-};
-const ctx = {
-  now: () => Date.now(),
-  random: () => Math.random(),
-  log: (...a) => console.log('[fps]', ...a),
-  place: { id: 'lobby', mintedFrom: 'lobby', state: { mode: 'metro', players: [player] }, players: [player], objects: {} },
-  world: { state: { players: [player], date: new Date().toISOString() }, players: [player] },
-  self: player,
-  getObject: (id) => (id === player.id ? player : null),
-  query: () => [],
-  spawn: () => ({ id: 'noop_' + Math.random().toString(36).slice(2, 8) }),
-  destroy: () => {},
-  cross: (entity, link) => {
-    const to = String(link || '').replace(/^\+/, '');
-    if (['lobby', 'royale-hub', 'royale-solo'].includes(to) || to.startsWith('cz-') || ['main', 'depo', 'port', 'village', 'mirage', 'range-solo', 'main-solo', 'depo-solo', 'port-solo', 'village-solo', 'mirage-solo', 'train', 'train-solo'].includes(to)) {
-      player.place = to;
-      loadMap(to);
-      return { crossed: true };
-    }
-    return { crossed: false, verdict: 'unknown place ' + to };
-  },
-  emit: () => {},
-  after: (sec, fn, payload) => { if (typeof fn === 'function') setTimeout(() => { try { fn(ctx, payload); } catch (e) { console.error(e); } }, sec * 1000); },
-  job: () => {}
+  children: [],
+  tags: ['player'],
+  model: null
 };
 
-function saveGame() { localStorage.setItem('cf_save', JSON.stringify(playerState)); }
-function refreshUI() {
-  try { uiRoot.innerHTML = renderSpawnUI(ctx, player); } catch (e) { console.error(e); }
+// ---- object registry: scene rows + spawned actors, so ctx.query/getObject work like the engine ----
+const registry = new Map(); // id -> record {id, tags, state, feetPosition, worldFeetPosition, group, spec, yaw}
+function worldPosOf(group) {
+  if (!group?.getWorldPosition) return null;
+  const v = new THREE.Vector3();
+  group.getWorldPosition(v);
+  return { x: v.x, y: v.y, z: v.z };
 }
+function exposeRecord(rec) {
+  // a plain object shaped like a Spawn row; fps.js reads fields off it directly
+  rec.feetPosition = worldPosOf(rec.group) || rec.feetPosition || { x: 0, y: 0, z: 0 };
+  rec.worldFeetPosition = rec.feetPosition;
+  return rec;
+}
+function queryObjects(sel = {}, opts = {}) {
+  const out = [];
+  const center = sel.center || { x: 0, y: 0, z: 0 };
+  const radius = sel.radius ?? Infinity;
+  for (const rec of registry.values()) {
+    if (rec.group && !rec.group.visible && !opts.includeHidden) { /* still queryable: visibility is a render flag */ }
+    if (sel.tags && !sel.tags.every(t => rec.tags?.includes(t))) continue;
+    if (sel.id && rec.id !== sel.id) continue;
+    const p = exposeRecord(rec).feetPosition;
+    if (radius !== Infinity && Math.hypot(p.x - center.x, p.z - center.z) > radius) continue;
+    out.push(rec);
+  }
+  if (sel.select === 'ids') return out.map(r => r.id);
+  if (sel.limit) return out.slice(0, sel.limit);
+  return out;
+}
+
 const texLoader = new THREE.TextureLoader();
 const gltfLoader = new GLTFLoader();
 const texCache = new Map();
+const glbCache = new Map(); // url -> Promise<gltf>
 
-function oklchToColor(str) {
-  if (!str || typeof str !== 'string') return new THREE.Color(0x52525b);
+function assetUrl(raw) {
+  if (!raw || typeof raw !== 'string') return null;
+  return './' + raw.replace(/^\/+/, '');
+}
+function oklchToColor(str, fallback = 0x52525b) {
+  if (str == null || str === '') return new THREE.Color(fallback);
+  if (typeof str === 'number') return new THREE.Color(str);
+  if (typeof str !== 'string') return new THREE.Color(fallback);
   if (str.startsWith('#')) return new THREE.Color(str);
   const m = str.match(/oklch\(\s*([\d.]+)\s+([\d.]+)\s+([\d.]+)/i);
-  if (!m) return new THREE.Color(0x52525b);
+  if (!m) return new THREE.Color(fallback);
   const L = parseFloat(m[1]), C = parseFloat(m[2]), H = parseFloat(m[3]) * Math.PI / 180;
   const a = C * Math.cos(H), b = C * Math.sin(H);
   const l_ = L + 0.3963377774 * a + 0.2158037573 * b, m_ = L - 0.1055613458 * a - 0.0638541728 * b, s_ = L - 0.0894841775 * a - 1.2914855480 * b;
@@ -130,16 +154,206 @@ function oklchToColor(str) {
     Math.max(0, Math.min(1, -0.0041960863 * l - 0.7034186147 * m3 + 1.7076147010 * s))
   );
 }
-
 function getTexture(path, rx = 1, ry = 1) {
-  const clean = path.replace(/^\/+/, ''), key = `${clean}_${rx.toFixed(1)}_${ry.toFixed(1)}`;
+  const clean = String(path).replace(/^\/+/, ''), key = `${clean}_${rx.toFixed(2)}_${ry.toFixed(2)}`;
   if (texCache.has(key)) return texCache.get(key);
   const t = texLoader.load('./' + clean);
   t.wrapS = THREE.RepeatWrapping; t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace;
-  t.repeat.set(Math.max(1, rx), Math.max(1, ry));
+  t.repeat.set(Math.max(0.05, rx), Math.max(0.05, ry));
+  t.anisotropy = 4;
   texCache.set(key, t); return t;
 }
+function loadGLB(url) {
+  const clean = String(url).replace(/^\/+/, '');
+  if (glbCache.has(clean)) return glbCache.get(clean);
+  const p = new Promise((res, rej) => gltfLoader.load('./' + clean, res, undefined, rej));
+  glbCache.set(clean, p);
+  return p;
+}
+// model refs in body.js/characters.js: a string path, or {id, forward:"+z"|"-z"|...}
+function modelRefOf(ref) {
+  if (!ref) return null;
+  if (typeof ref === 'string') return { id: ref, forward: null };
+  if (typeof ref === 'object') return { id: ref.id ?? ref.url ?? ref.path ?? null, forward: ref.forward ?? null };
+  return null;
+}
 
+const ctx = {
+  now: () => Date.now(),
+  random: () => Math.random(),
+  log: (...a) => console.log('[fps]', ...a),
+  place: { id: 'lobby', mintedFrom: 'lobby', state: { mode: 'metro', players: [player] }, players: [player], objects: {}, gravity: { x: 0, y: -24, z: 0 }, terrain: { heightAt: () => 0 } },
+  world: { state: { players: [player], date: new Date().toISOString() }, players: [player] },
+  self: player,
+  device: { class: 'mobile', coarse: true },
+  getObject: (id) => (id === player.id ? player : (registry.get(id) ? exposeRecord(registry.get(id)) : null)),
+  query: (sel) => queryObjects(sel || {}),
+  spawn: (a, b) => spawnActor(a, b),
+  destroy: (id) => destroyActor(id),
+  attach: (childId, parentId) => {
+    const c = registry.get(childId), p = registry.get(parentId);
+    if (c?.group && p?.group) p.group.add(c.group);
+  },
+  cross: (entity, link) => {
+    const to = String(link || '').replace(/^\+/, '');
+    if (['lobby', 'royale-hub', 'royale-solo'].includes(to) || to.startsWith('cz-') || ['main', 'depo', 'port', 'village', 'mirage', 'range-solo', 'main-solo', 'depo-solo', 'port-solo', 'village-solo', 'mirage-solo', 'train', 'train-solo'].includes(to)) {
+      player.place = to;
+      loadMap(to);
+      return { crossed: true };
+    }
+    return { crossed: false, verdict: 'unknown place ' + to };
+  },
+  emit: (topic, payload, opts) => {
+    // npc:act is delivered to Arina's update in the same room (npc-duty.js ears)
+    if (topic === 'npc:act' && npcActor) {
+      try { npcDutyEars['npc:act'](npcCtx(), payload); } catch (e) { console.warn('npc:act', e); }
+    }
+    if (topic === 'ui:go' && payload?.by) { ctx.cross(player, '+lobby'); }
+  },
+  on: () => {},
+  after: (sec, fn, payload) => {
+    if (typeof fn === 'function') setTimeout(() => { try { fn(ctx, payload); } catch (e) { console.error(e); } }, sec * 1000);
+    else if (typeof fn === 'string') setTimeout(() => {
+      try {
+        const mod = { kissDone: () => {} };
+        if (fn === 'kissDone') { /* hearts fx only; nothing to settle */ }
+      } catch (e) { console.error(e); }
+    }, sec * 1000);
+  },
+  job: (name, payload, replyTo) => {
+    // llm:chat has no engine here: answer like a missed radio call so npcBusy clears
+    if (name === 'llm:chat') {
+      setTimeout(() => {
+        try {
+          const { npcReply } = fpsModRef;
+          if (npcReply) npcReply(ctx, { ok: false });
+        } catch (e) { console.error(e); }
+      }, 50);
+    }
+  },
+  sleep: () => {},
+  sql: () => Promise.resolve({ rows: [] })
+};
+// fps.js exports npcReply/onSpawn too; keep a live ref without a second import statement cycle
+let fpsModRef = {};
+import('../scripts/fps.js').then(m => { fpsModRef = m; }).catch(() => {});
+
+function saveGame() { try { localStorage.setItem('cf_save', JSON.stringify(playerState)); } catch (e) {} }
+function refreshUI() {
+  try { uiRoot.innerHTML = renderSpawnUI(ctx, player); } catch (e) { console.error(e); }
+}
+
+// ---- scene materials: MeshStandardMaterial fields + scripted soft-tex params ----
+function buildMaterial(obj) {
+  const matInput = obj.material || {};
+  const mat = matInput.params ? { ...matInput, ...matInput.params, kind: matInput.kind, script: matInput.script } : matInput;
+  const p = matInput.params || {};
+  const tint = mat.color || mat.tint || p.tint;
+  const mp = {
+    color: oklchToColor(tint ?? '#ffffff'),
+    roughness: mat.roughness ?? mat.rough ?? p.rough ?? 0.8,
+    metalness: mat.metalness ?? mat.metal ?? p.metal ?? 0.05
+  };
+  if (mat.emissive != null) mp.emissive = oklchToColor(typeof mat.emissive === 'string' ? mat.emissive : (mat.emissive.color ?? '#000000'));
+  if (mat.emissiveIntensity != null) mp.emissiveIntensity = mat.emissiveIntensity;
+  if (mat.opacity != null || mat.transparent) {
+    mp.opacity = mat.opacity ?? 1;
+    mp.transparent = !!mat.transparent || mp.opacity < 1;
+  }
+  if (mat.side) mp.side = mat.side === 'double' || mat.side === 2 ? THREE.DoubleSide : (mat.side === 'back' || mat.side === 1 ? THREE.BackSide : THREE.FrontSide);
+  const texPath = mat.texture || mat.tex || p.tex || mat.map;
+  const tile = mat.tile ?? p.tile ?? 1;
+  // soft-tex.js: tile = tiles per metre, world-projected; here bake repeat from the primitive size
+  if (texPath && typeof texPath === 'string') {
+    const prim = obj.primitive || {};
+    const w = prim.width ?? prim.w ?? 1, h = prim.height ?? prim.h ?? 1;
+    const useWorldTile = (matInput.kind === 'scripted' || matInput.script === 'scripts/soft-tex.js') && tile;
+    const rx = useWorldTile ? Math.max(0.05, w * tile) : Math.max(1, w / Math.max(0.05, tile || 1));
+    const ry = useWorldTile ? Math.max(0.05, h * tile) : Math.max(1, h / Math.max(0.05, tile || 1));
+    mp.map = getTexture(texPath, rx, ry);
+    if (!tint) mp.color = new THREE.Color(0xffffff);
+  }
+  if (mat.emissiveMap) mp.emissiveMap = getTexture(mat.emissiveMap, 1, 1);
+  return new THREE.MeshStandardMaterial(mp);
+}
+
+// ---- scripted primitives (scripts/gen/*): run the generator's geometry(ctx) emitter ----
+// statically imported above so Vite bundles the lobby/hub generators (the dynamic
+// '../scripts/...' path does not resolve inside the built app).
+const GEN_MODULES = {
+  'scripts/gen/metro-kit.js': metroKit,
+  'scripts/gen/hub-shell.js': hubShell,
+  'scripts/gen/hub-quarters.js': hubQuarters,
+  'scripts/gen/hub-trophies.js': hubTrophies,
+  'scripts/gen/hub-workshop.js': hubWorkshop
+};
+const genCache = new Map();
+async function loadGenScript(scriptPath) {
+  if (!scriptPath || typeof scriptPath !== 'string') return null;
+  const key = scriptPath.replace(/^\.\//, '');
+  if (GEN_MODULES[key]) return GEN_MODULES[key];
+  if (genCache.has(key)) return genCache.get(key);
+  const p = (async () => {
+    try {
+      const mod = await import(/* @vite-ignore */ ('../' + key));
+      return mod;
+    } catch (e) { console.warn('gen script failed', scriptPath, e); return null; }
+  })();
+  genCache.set(key, p);
+  return p;
+}
+function genGeometry(mod, params) {
+  // the gen ctx collects quads/tris with a small material state, like the engine emitter
+  const tris = []; // {pts:[x,y,z,...], color, tex, rough, metal, emissive}
+  let cur = { color: '#ffffff', tex: null, rough: 0.85, metal: 0, emissive: null };
+  const gtx = {
+    params: params || {},
+    lod: 2, quality: 'high',
+    quad(...pts) { tris.push({ pts, ...cur }); },
+    tri(...pts) { tris.push({ pts, ...cur }); },
+    color(c) { if (c != null) cur.color = c; },
+    albedo(t) { cur.tex = t ?? null; },
+    roughness(r) { cur.rough = r; },
+    metalness(m) { cur.metal = m; },
+    emissive(c) { cur.emissive = c ?? null; },
+    smooth() {}, flat() {}
+  };
+  mod.geometry(gtx);
+  // group triangles by (tex,color,rough,metal,emissive) into meshes
+  const groups = new Map();
+  for (const t of tris) {
+    const key = [t.tex || '', t.color, t.rough, t.metal, t.emissive || ''].join('|');
+    if (!groups.has(key)) groups.set(key, t);
+    const g = groups.get(key);
+    if (!g.list) g.list = [];
+    g.list.push(t.pts);
+  }
+  const group = new THREE.Group();
+  for (const g of groups.values()) {
+    const pos = [];
+    for (const pts of (g.list || [])) {
+      // quad (12 numbers: v0 v1 v2 v3) -> triangles (v0,v1,v2) and (v0,v2,v3)
+      if (pts.length >= 12) pos.push(...pts.slice(0, 9), ...pts.slice(0, 3), ...pts.slice(6, 9), ...pts.slice(9, 12));
+      else pos.push(...pts.slice(0, 9));
+    }
+    // NOTE: non-indexed vertex order above triangulates quads as (0,1,2)(0,2,3)(3,4,5)(3,5,2)? keep simple fan:
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    // planar UV from xz/xy so textures read; tiles repeat by world size
+    const uvs = [];
+    for (let i = 0; i < pos.length; i += 3) { uvs.push(pos[i] * 0.5, pos[i + 2] * 0.5); }
+    geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+    geo.computeVertexNormals();
+    const mp = { color: oklchToColor(g.color), roughness: g.rough ?? 0.85, metalness: g.metal ?? 0 };
+    if (g.emissive) mp.emissive = oklchToColor(g.emissive);
+    if (g.tex) mp.map = getTexture(g.tex, 2, 2);
+    const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial(mp));
+    group.add(mesh);
+  }
+  return group;
+}
+
+// ---- templates ----
 async function resolveTemplate(obj) {
   if (!obj?.template || typeof obj.template !== 'string') return obj;
   const [path, exp] = obj.template.split('#');
@@ -152,6 +366,7 @@ async function resolveTemplate(obj) {
         Object.assign(merged, obj.overrides);
         if (base.material && obj.overrides.material) merged.material = { ...base.material, ...obj.overrides.material };
         if (base.primitive && obj.overrides.primitive) merged.primitive = { ...base.primitive, ...obj.overrides.primitive };
+        if (base.children && obj.overrides.children) merged.children = obj.overrides.children;
       }
       delete merged.template; delete merged.overrides;
       return merged;
@@ -160,152 +375,447 @@ async function resolveTemplate(obj) {
   return obj;
 }
 
-function spawnObjSync(parent, obj) {
-  if (!obj || typeof obj !== 'object') return;
-  const pos = obj.feetPosition || obj.position || { x: 0, y: 0, z: 0 };
-  const prim = obj.primitive, matInput = obj.material || {};
-  const mat = matInput.params ? { ...matInput, ...matInput.params } : matInput;
-  let geo = null, hOff = 0, sx = 1, sy = 1;
-  if (prim?.kind === 'box') { const w = prim.width ?? prim.w ?? 1, h = prim.height ?? prim.h ?? 1, d = prim.depth ?? prim.d ?? 1; geo = new THREE.BoxGeometry(w, h, d); hOff = h / 2; sx = Math.max(w, d); sy = h; }
-  else if (prim?.kind === 'cylinder') { const rt = prim.radiusTop ?? prim.r ?? 0.5, rb = prim.radiusBottom ?? prim.r ?? 0.5, h = prim.height ?? prim.h ?? 1; geo = new THREE.CylinderGeometry(rt, rb, h, 16); hOff = h / 2; sx = Math.max(rt, rb) * 2; sy = h; }
-  else if (prim?.kind === 'sphere') { const r = prim.radius ?? prim.r ?? 0.5; geo = new THREE.SphereGeometry(r, 16, 16); hOff = r; sx = r * 2; sy = r * 2; }
-  else if (prim?.kind === 'cone') { const r = prim.radius ?? 0.5, h = prim.height ?? 1; geo = new THREE.ConeGeometry(r, h, 16); hOff = h / 2; sx = r * 2; sy = h; }
-  else if (prim?.kind === 'plane' || prim?.kind === 'circle') { const w = prim.width ?? prim.w ?? 1, h = prim.height ?? prim.h ?? 1; geo = prim.kind === 'circle' ? new THREE.CircleGeometry((prim.radius ?? 0.5), 24) : new THREE.PlaneGeometry(w, h); hOff = 0; sx = w; sy = h; }
-  else if (prim?.kind === 'torus') { const r = prim.radius ?? 0.5, t = prim.tube ?? prim.thickness ?? 0.1; geo = new THREE.TorusGeometry(r, t, 12, 24); hOff = r; sx = r * 2; sy = r * 2; }
-  else if (prim?.kind === 'line') { const pts = []; geo = null; }
-  else { // Spawn shapes: bench, column, lamp, kiosk, track, car, urn, arch, wall, wedge, ring, extrude, etc — approximate with box/cylinder so the station reads
-    const w = prim?.width ?? prim?.w ?? 1, h = prim?.height ?? prim?.h ?? 1, d = prim?.depth ?? prim?.d ?? w;
-    if (prim?.kind === 'column' || prim?.kind === 'lamp' || prim?.kind === 'kiosk') { geo = new THREE.CylinderGeometry(Math.min(0.3, w / 2), Math.min(0.3, w / 2), h, 12); hOff = h / 2; }
-    else if (prim?.kind === 'ring') { geo = new THREE.TorusGeometry(Math.max(0.3, w / 2), 0.08, 10, 24); hOff = h / 2; }
-    else if (prim?.kind === 'extrude') { geo = new THREE.BoxGeometry(w, h, d); hOff = h / 2; }
-    else if (prim) { geo = new THREE.BoxGeometry(w, h, d); hOff = h / 2; sx = Math.max(w, d); sy = h; }
+// ---- placement: position/feetPosition, rotation (yaw/pitch/roll deg or quaternion x/y/z/w), scale/size ----
+function applyTransform(g, obj) {
+  const pos = obj.feetPosition || obj.position || obj.worldFeetPosition || { x: 0, y: 0, z: 0 };
+  if (Array.isArray(pos)) g.position.set(pos[0] || 0, pos[1] || 0, pos[2] || 0);
+  else g.position.set(pos.x || 0, pos.y || 0, pos.z || 0);
+  const rot = obj.rotation;
+  if (Array.isArray(rot)) g.rotation.set(THREE.MathUtils.degToRad(rot[0] || 0), THREE.MathUtils.degToRad(rot[1] || 0), THREE.MathUtils.degToRad(rot[2] || 0));
+  else if (typeof rot === 'number') g.rotation.y = THREE.MathUtils.degToRad(rot);
+  else if (rot && typeof rot === 'object') {
+    if (rot.w !== undefined || rot.x !== undefined) {
+      // quaternion {x,y,z,w}; euler yaw/pitch/roll in the same row wins when present
+      if (rot.yaw === undefined && rot.pitch === undefined && rot.roll === undefined) g.quaternion.set(rot.x || 0, rot.y || 0, rot.z || 0, rot.w ?? 1);
+      else {
+        if (rot.yaw !== undefined) g.rotation.y = THREE.MathUtils.degToRad(rot.yaw);
+        if (rot.pitch !== undefined) g.rotation.x = THREE.MathUtils.degToRad(rot.pitch);
+        if (rot.roll !== undefined) g.rotation.z = THREE.MathUtils.degToRad(rot.roll);
+      }
+    } else {
+      if (rot.yaw !== undefined) g.rotation.y = THREE.MathUtils.degToRad(rot.yaw);
+      if (rot.pitch !== undefined) g.rotation.x = THREE.MathUtils.degToRad(rot.pitch);
+      if (rot.roll !== undefined) g.rotation.z = THREE.MathUtils.degToRad(rot.roll);
+    }
   }
-  const g = new THREE.Group(); g.position.set(pos.x || 0, pos.y || 0, pos.z || 0);
-  const rot = obj.rotation || {};
-  if (rot.yaw !== undefined) g.rotation.y = THREE.MathUtils.degToRad(rot.yaw);
-  if (rot.pitch !== undefined) g.rotation.x = THREE.MathUtils.degToRad(rot.pitch);
-  if (rot.roll !== undefined) g.rotation.z = THREE.MathUtils.degToRad(rot.roll);
-  if (rot.w !== undefined && g.rotation.y === 0 && g.rotation.x === 0 && g.rotation.z === 0) g.quaternion.set(rot.x || 0, rot.y || 0, rot.z || 0, rot.w);
+  const sc = obj.scale ?? obj.size;
+  if (typeof sc === 'number') g.scale.setScalar(sc);
+  else if (Array.isArray(sc)) g.scale.set(sc[0] || 1, sc[1] || 1, sc[2] || 1);
+  else if (sc && typeof sc === 'object') g.scale.set(sc.x ?? sc.width ?? 1, sc.y ?? sc.height ?? 1, sc.z ?? sc.depth ?? 1);
   if (obj.visible === false) g.visible = false;
-  if (geo) {
-    const rc = mat.color || mat.tint || mat.params?.tint, mp = { color: oklchToColor(rc), roughness: mat.roughness ?? mat.rough ?? mat.params?.rough ?? 0.75, metalness: mat.metalness ?? mat.metal ?? mat.params?.metal ?? 0.1 };
-    if (mat.emissive) mp.emissive = oklchToColor(typeof mat.emissive === 'string' ? mat.emissive : mat.emissive.color || '#000000');
-    if (mat.emissiveIntensity != null) mp.emissiveIntensity = mat.emissiveIntensity;
-    if (mat.opacity != null) { mp.opacity = mat.opacity; mp.transparent = mat.opacity < 1; }
-    const tp = mat.tex || mat.texture || mat.params?.tex, tile = mat.tile || mat.params?.tile || 0.5;
-    if (tp) { mp.map = getTexture(tp, Math.max(1, sx) / (tile || 1), Math.max(1, sy) / (tile || 1)); if (!rc) mp.color = new THREE.Color(0xffffff); }
-    const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial(mp)); m.position.y = hOff; if (obj.visible === false) m.visible = false; g.add(m);
+  return g;
+}
+
+// ---- primitives (kind names + Spawn shapes; feetPosition is the model's feet, y-up origin) ----
+function primitiveMesh(obj) {
+  const prim = obj.primitive || {};
+  const kind = prim.kind;
+  const w = prim.width ?? prim.w ?? 1, h = prim.height ?? prim.h ?? 1, d = prim.depth ?? prim.d ?? w;
+  const mat = () => buildMaterial(obj);
+  if (kind === 'box') { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat()); m.position.y = h / 2; return m; }
+  if (kind === 'cylinder') {
+    const rt = prim.radiusTop ?? prim.r ?? 0.5, rb = prim.radiusBottom ?? prim.r ?? 0.5;
+    const height = prim.height ?? prim.h ?? 1;
+    const m = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, height, prim.radialSegments ?? prim.segments ?? 18), mat());
+    m.position.y = height / 2; return m;
   }
-  const lightDef = obj.light || (matInput.kind === 'point' ? matInput : null);
-  if (lightDef && typeof lightDef === 'object') {
-    const isSpot = (lightDef.kind || '').includes('spot');
-    let pl;
-    if (isSpot) { pl = new THREE.SpotLight(oklchToColor(lightDef.color || '#ffb070'), (lightDef.intensity ?? 3) * 6, lightDef.distance || 15, 0.9, 0.5); pl.position.y = 0.2; }
-    else { pl = new THREE.PointLight(oklchToColor(lightDef.color || '#ffb070'), (lightDef.intensity ?? 1) * 3, lightDef.distance || 8); pl.position.y = 0.2; }
-    g.add(pl);
+  if (kind === 'sphere') { const r = prim.radius ?? prim.r ?? 0.5; const m = new THREE.Mesh(new THREE.SphereGeometry(r, 20, 16), mat()); m.position.y = r; return m; }
+  if (kind === 'cone') { const r = prim.radius ?? 0.5; const m = new THREE.Mesh(new THREE.ConeGeometry(r, h, 18), mat()); m.position.y = h / 2; return m; }
+  if (kind === 'plane') { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat()); m.material.side = THREE.DoubleSide; return m; }
+  if (kind === 'circle') { const r = prim.radius ?? prim.r ?? 0.5; const m = new THREE.Mesh(new THREE.CircleGeometry(r, prim.segments ?? 28), mat()); m.material.side = THREE.DoubleSide; return m; }
+  if (kind === 'ring') {
+    const inner = prim.innerRadius ?? 0.4, outer = prim.outerRadius ?? (inner + 0.1);
+    const m = new THREE.Mesh(new THREE.RingGeometry(inner, outer, 36), mat()); m.material.side = THREE.DoubleSide; return m;
   }
-  if (Array.isArray(obj.parts)) for (const p of obj.parts) spawnObjSync(g, p);
-  if (Array.isArray(obj.children)) for (const p of obj.children) spawnObjSync(g, p);
+  if (kind === 'torus') { const r = prim.radius ?? 0.5, t = prim.tube ?? prim.thickness ?? 0.1; const m = new THREE.Mesh(new THREE.TorusGeometry(r, t, 12, 28), mat()); m.position.y = r; return m; }
+  if (kind === 'capsule') { const r = prim.radius ?? 0.3, len = (prim.halfHeight ?? 0) * 2; const m = new THREE.Mesh(new THREE.CapsuleGeometry(r, len, 6, 14), mat()); m.position.y = len / 2 + r; return m; }
+  if (kind === 'extrude') {
+    const pts = (prim.shape || []).map(p => Array.isArray(p) ? new THREE.Vector2(p[0], p[1]) : new THREE.Vector2(p.x, p.y));
+    if (pts.length >= 3) {
+      try {
+        const geo = new THREE.ExtrudeGeometry(new THREE.Shape(pts), { depth: prim.depth ?? 0.1, bevelEnabled: !!prim.bevelEnabled });
+        const m = new THREE.Mesh(geo, mat()); return m;
+      } catch (e) { /* fall through to box */ }
+    }
+    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat()); m.position.y = h / 2; return m;
+  }
+  if (kind === 'wedge') { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat()); m.position.y = h / 2; return m; }
+  return null;
+}
+
+function registerRow(obj, group, parentRec) {
+  const id = obj.id || obj._rowId;
+  if (!id) return null;
+  const rec = {
+    id,
+    tags: obj.tags || [],
+    state: { ...(obj.state || {}) },
+    feetPosition: obj.feetPosition || obj.position || { x: 0, y: 0, z: 0 },
+    worldFeetPosition: null,
+    group,
+    spec: obj,
+    parentId: parentRec?.id || null,
+    visible: obj.visible !== false,
+    rotation: obj.rotation || {}
+  };
+  if (registry.has(id)) return registry.get(id);
+  registry.set(id, rec);
+  return rec;
+}
+
+async function spawnObjSync(parent, obj, parentRec, depth = 0) {
+  if (!obj || typeof obj !== 'object' || depth > 8) return null;
+  const g = new THREE.Group();
+  g.name = obj.id || '';
+  applyTransform(g, obj);
   parent.add(g);
+  const rec = registerRow(obj, g, parentRec);
+
+  // GLB model (rows with model: "..." or {id, forward}) — body.js/characters.js shape
+  const mref = modelRefOf(obj.model);
+  if (mref?.id) {
+    try {
+      const gltf = await loadGLB(mref.id);
+      const base = gltf.scene.clone(true);
+      base.traverse(n => { if (n.isMesh) { n.castShadow = !!obj.castShadow; n.receiveShadow = !!obj.receiveShadow; } });
+      const holder = new THREE.Group();
+      if (mref.forward === '+z') base.rotation.y = Math.PI;
+      else if (mref.forward === '-z' || !mref.forward) base.rotation.y = 0;
+      holder.add(base);
+      g.add(holder);
+    } catch (e) { console.warn('model load failed', mref.id, e); }
+  }
+
+  const prim = obj.primitive;
+  if (!mref?.id && prim) {
+    if (prim.kind === 'scripted' && prim.script) {
+      const mod = await loadGenScript(prim.script);
+      if (mod?.geometry) {
+        try {
+          const gen = genGeometry(mod, prim.params || {});
+          g.add(gen);
+        } catch (e) { console.warn('gen geometry failed', prim.script, prim.params, e); }
+      }
+    } else {
+      const mesh = primitiveMesh(obj);
+      if (mesh) {
+        mesh.castShadow = !!obj.castShadow;
+        mesh.receiveShadow = !!obj.receiveShadow;
+        g.add(mesh);
+      }
+    }
+  }
+
+  // lights: obj.light {kind, color, intensity, distance, angle?, penumbra?}
+  const lightDef = obj.light || (obj.material?.kind === 'point' ? { kind: 'point', ...obj.material } : null);
+  if (lightDef && typeof lightDef === 'object') {
+    const lk = String(lightDef.kind || 'point').toLowerCase();
+    const color = oklchToColor(lightDef.color || '#ffb070');
+    let pl = null;
+    if (lk.includes('spot')) pl = new THREE.SpotLight(color, (lightDef.intensity ?? 3) * 4, lightDef.distance || 18, lightDef.angle ?? 0.9, lightDef.penumbra ?? 0.5);
+    else if (lk.includes('dir') || lk === 'sun') { pl = new THREE.DirectionalLight(color, lightDef.intensity ?? 1); pl.position.set(20, 30, 10); }
+    else if (lk.includes('amb') || lk.includes('hemi')) pl = new THREE.HemisphereLight(color, oklchToColor(lightDef.groundColor || '#2a2420'), lightDef.intensity ?? 0.5);
+    else pl = new THREE.PointLight(color, (lightDef.intensity ?? 1) * 3, lightDef.distance || 10);
+    if (pl) g.add(pl);
+  }
+
+  // audio rows carry no geometry here; vector/ui rows are flat panels (already box/plane prims)
+  if (Array.isArray(obj.parts)) for (const p of obj.parts) await spawnObjSync(g, p, rec, depth + 1);
+  if (Array.isArray(obj.children)) for (const c of obj.children) await spawnObjSync(g, c, rec, depth + 1);
+  return rec;
 }
 
 async function spawnObj(parent, obj) {
   const resolved = await resolveTemplate(obj);
-  spawnObjSync(parent, resolved);
+  return spawnObjSync(parent, resolved, null);
 }
 
-const playerAvatar = new THREE.Group();
-scene.add(playerAvatar);
-fetch('./art/cz-soldier/info.json').then(r => r.json()).then(info => {
-  const glb = Object.values(info).find(v => typeof v === 'string' && v.endsWith('.glb'));
-  if (glb) gltfLoader.load('./' + glb.replace(/^\/+/, ''), g => playerAvatar.add(g.scene));
-}).catch(() => {});
+// ---- runtime actors (ctx.spawn): bots/NPC/props from fps.js and bots.js ----
+let spawnSeq = 0;
+function spawnActor(specOrId, maybeSpec) {
+  const spec = maybeSpec && typeof maybeSpec === 'object' ? maybeSpec : specOrId;
+  const id = (typeof specOrId === 'string' && maybeSpec ? specOrId : spec.id) || ('spawn_' + (++spawnSeq));
+  const group = new THREE.Group();
+  group.name = id;
+  worldGroup.add(group);
+  const rec = {
+    id,
+    tags: spec.tags || [],
+    state: spec.state || {},
+    feetPosition: spec.feetPosition || spec.position || { x: 0, y: 0, z: 0 },
+    worldFeetPosition: null,
+    group,
+    spec,
+    parentId: spec.parent || null,
+    visible: true,
+    rotation: spec.rotation || {},
+    anim: {},
+    bones: {},
+    velocity: { x: 0, y: 0, z: 0 },
+    model: spec.model ?? null
+  };
+  registry.set(id, rec);
+  ctx.place.objects[id] = rec;
+  // render asynchronously: model/primitive/gen, then parts/children under the actor group
+  (async () => {
+    const resolved = await resolveTemplate({ ...spec, id });
+    applyTransform(group, resolved);
+    const inner = new THREE.Group();
+    group.add(inner);
+    await spawnObjSync(inner, { ...resolved, id: undefined, children: resolved.children, parts: resolved.parts }, rec).catch(e => console.warn('spawn render', id, e));
+    // attach children specs (team armband, gun) as plain meshes where possible
+    for (const c of (resolved.children || [])) {
+      if (c.primitive && !c.attachment) {
+        const cg = new THREE.Group();
+        applyTransform(cg, c);
+        const mesh = primitiveMesh(c);
+        if (mesh) cg.add(mesh);
+        group.add(cg);
+      }
+    }
+  })().catch(e => console.warn('spawn actor', id, e));
+  return id;
+}
+function destroyActor(id) {
+  const rec = registry.get(id);
+  if (rec?.group?.parent) rec.group.parent.remove(rec.group);
+  registry.delete(id);
+  delete ctx.place.objects[id];
+}
 
+// ---- character bodies (scripts/lib/body.js): player, bots, Arina ----
+const bodyHolder = new THREE.Group(); // player avatar body, child of playerAvatar
+let playerAvatar = new THREE.Group();
+scene.add(playerAvatar);
+playerAvatar.add(bodyHolder);
+let currentBodyKey = null;
+let bodyLoadSeq = 0;
+
+function bodyKeyOf(ref) {
+  const r = modelRefOf(ref);
+  return r ? `${r.id}|${r.forward || ''}` : null;
+}
+async function loadBodyInto(holder, ref, label) {
+  const r = modelRefOf(ref);
+  if (!r?.id) return;
+  const seq = ++bodyLoadSeq;
+  while (holder.children.length) holder.remove(holder.children[0]);
+  try {
+    const gltf = await loadGLB(r.id);
+    if (seq !== bodyLoadSeq && label === 'player') return; // superseded by a newer switch
+    const base = gltf.scene.clone(true);
+    base.traverse(n => { if (n.isMesh) { n.castShadow = true; } });
+    // Spawn models face +z in the scene convention; the standalone camera looks -z,
+    // so a "+z" forward body is turned to face away from the camera start (toward -z).
+    if (r.forward === '+z') base.rotation.y = Math.PI;
+    holder.add(base);
+    // idle animation if the GLB carries one (clip-*.glb rigs), else the static pose stands
+    if (gltf.animations?.length) {
+      const mixer = new THREE.AnimationMixer(base);
+      const action = mixer.clipAction(gltf.animations[0]);
+      action.setLoop(THREE.LoopRepeat, Infinity);
+      action.play();
+      holder.userData.mixer = mixer;
+    }
+  } catch (e) { console.warn('body load failed', label, r.id, e); }
+}
+function refreshPlayerBody(force = false) {
+  const ref = playerBody(ctx);
+  const key = bodyKeyOf(ref);
+  if (!force && key === currentBodyKey) return;
+  currentBodyKey = key;
+  player.model = ref;
+  loadBodyInto(bodyHolder, ref, 'player');
+}
+
+// bots: ctx.spawn({model: bodyFor(ctx), tags:["bot",...]}) — rendered via loadGLB in spawnActor's
+// spawnObjSync model branch; their groups are then driven by bots.js logic through ctx.query records.
+function refreshBotGroup(rec) {
+  if (!rec?.spec?.model) return;
+  const ref = rec.spec.model;
+  const holder = rec.group;
+  if (holder.userData.bodyKey === bodyKeyOf(ref)) return;
+  holder.userData.bodyKey = bodyKeyOf(ref);
+  (async () => {
+    const r = modelRefOf(ref);
+    if (!r?.id) return;
+    try {
+      const gltf = await loadGLB(r.id);
+      const base = gltf.scene.clone(true);
+      if (r.forward === '+z') base.rotation.y = Math.PI;
+      const inner = new THREE.Group();
+      inner.add(base);
+      holder.add(inner);
+      if (gltf.animations?.length) {
+        const mixer = new THREE.AnimationMixer(base);
+        mixer.clipAction(gltf.animations[0]).setLoop(THREE.LoopRepeat, Infinity).play();
+        holder.userData.mixer = mixer;
+      }
+    } catch (e) { console.warn('bot body failed', rec.id, e); }
+  })();
+}
+function syncActorGroups() {
+  for (const rec of registry.values()) {
+    if (rec.tags?.includes('bot') || rec.tags?.includes('soldier') || rec.tags?.includes('cbot') || rec.tags?.includes('npc')) {
+      refreshBotGroup(rec);
+      const p = rec.spec?.feetPosition || rec.feetPosition;
+      if (p && rec.group) rec.group.position.set(p.x || 0, p.y || 0, p.z || 0);
+    }
+  }
+}
+
+// Arina (duty-woman): no scene row carries her in this tree's cells, so the standalone
+// lobby stands her at her post with the bodyFor soldier model + npc-duty.js behaviour.
+let npcActor = null;
+let npcDutyMod = null;
+let npcDutyEars = {};
+function npcCtx() {
+  return {
+    ...ctx,
+    self: npcActor,
+    place: ctx.place,
+    now: ctx.now,
+    after: ctx.after,
+    emit: ctx.emit,
+    query: ctx.query,
+    getObject: ctx.getObject,
+    sleep: () => {}
+  };
+}
+async function ensureArina() {
+  if (npcActor || ctx.place.id !== 'lobby') return;
+  try { npcDutyMod = await import('../scripts/npc-duty.js'); npcDutyEars = npcDutyMod.ears || {}; }
+  catch (e) { console.warn('npc-duty load failed', e); }
+  const group = new THREE.Group();
+  group.name = NPC_ID;
+  group.position.set(NPC_HOME.x, NPC_HOME.y, NPC_HOME.z);
+  worldGroup.add(group);
+  npcActor = {
+    id: NPC_ID,
+    tags: ['npc', 'soldier'],
+    state: { home: { ...NPC_HOME }, homeYaw: 90 },
+    feetPosition: { ...NPC_HOME },
+    worldFeetPosition: { ...NPC_HOME },
+    group,
+    spec: { model: bodyFor(ctx), feetPosition: { ...NPC_HOME } },
+    anim: {},
+    bones: {},
+    velocity: { x: 0, y: 0, z: 0 },
+    yaw: 90,
+    rotation: { yaw: 90 },
+    model: bodyFor(ctx)
+  };
+  registry.set(NPC_ID, npcActor);
+  ctx.place.objects[NPC_ID] = npcActor;
+  ctx.world.state.players = [player];
+  refreshBotGroup(npcActor);
+  try { npcDutyMod?.onSpawn?.(npcCtx()); } catch (e) { console.warn('npc onSpawn', e); }
+}
+function tickArina(dt) {
+  if (!npcActor || !npcDutyMod?.update) return;
+  try { npcDutyMod.update(npcCtx(), dt); } catch (e) { /* stays at her post */ }
+  const p = npcActor.feetPosition;
+  if (p && npcActor.group) npcActor.group.position.set(p.x || 0, p.y || 0, p.z || 0);
+  if (typeof npcActor.yaw === 'number' && npcActor.group) npcActor.group.rotation.y = THREE.MathUtils.degToRad(npcActor.yaw);
+}
+
+// ---- input bridge: every ui.js / royale-ui.js button reaches fps.js / royale.js ----
 let moveX = 0, moveZ = 0, yaw = 0, pitch = 0.15, velY = 0, onGround = true, crouch = false;
+const pressedOnce = new Set(); // kinds that must fire once on pointerdown (padDown), not repeat on up
 function mrHelpers() {
   return {
     maxHp: 100,
     goLobby: () => { ctx.cross(player, '+lobby'); },
     goHub: () => {
-      if (playerState.nearMR || ctx.place.id === 'lobby') {
+      if (playerState.nearMR || ctx.place.id === 'lobby' || ctx.place.id === HUB_PLACE) {
         playerState.nearMR = false;
-        playerState.raid.zone = 'royale-hub';
-        loadMap('royale-hub');
+        playerState.raid.zone = HUB_PLACE;
+        loadMap(HUB_PLACE);
       }
     },
     arm: (w) => { playerState.weapon = w; playerState.gun = w; }
   };
 }
-
-window.sendAction = (act, payload, extra) => {
-  // puppeteer-like input shape used by ui.js onclick handlers: sendAction(kind, data)
-  // fps.js onInput expects input.pressed[kind] + input.actionData[kind]; bridge it here.
-  try {
-    if (typeof payload === 'object' && payload !== null && !Array.isArray(payload)) {
-      // mr actions go through royale.js mrInput (market, menu, hub, leave...)
-      if (act === 'mr') {
-        // save playerState ref is ctx.self.state — mrInput mutates s.mr/s.mrMenu etc.
-        mrInput(ctx, payload, mrHelpers());
-        saveGame();
-        refreshUI();
-        return;
-      }
-      if (act === 'pick') {
-        // welcome close: fps.js sets welcomed=true on pick.welcome; main also must close overlay
-        if (payload.welcome) {
-          playerState.welcomed = true;
-          Object.assign(playerState, payload);
-          saveGame();
-          refreshUI();
-          return;
-        }
-        // generic pick merge (map/mode/page/lang etc in ui.js)
-        // also feed fps.js so its sel/lang handling runs
-        try { fpsOnInput(ctx, { pressed: { pick: true }, actionData: { pick: payload }, axes: {}, yaw: 0, pitch: 0 }); } catch (e) { /* fps may need full input — merge below is the fallback */ }
-        Object.assign(playerState, payload);
-        if (payload.sel) playerState.sel = { ...(playerState.sel || {}), ...payload.sel };
-        saveGame();
-        refreshUI();
-        return;
-      }
-    }
-  } catch (e) { console.error('fps bridge', e); }
-
-  if (act === 'pick' && payload && typeof payload === 'object') { Object.assign(playerState, payload); }
-  else if (payload && typeof payload === 'object' && payload.op === 'hub') {
-    playerState.nearMR = false;
-    playerState.raid.zone = 'royale-hub';
-    loadMap('royale-hub');
-  } else if (act === 'mr' && payload && typeof payload === 'object') {
-    if (payload.op === 'hub') { playerState.nearMR = false; playerState.raid.zone = 'royale-hub'; loadMap('royale-hub'); }
-    else if (payload.tab) { playerState.mrMenu = payload.tab; }
-    else { Object.assign(playerState, payload); }
-  } else if (act === 'tab') { playerState.tab = playerState.tab === payload ? '' : payload; }
-  else if (act === 'zone') { playerState.raid.zone = payload; loadMap(payload); }
-  else if (act === 'mode') { playerState.raid.mode = payload; }
-  else if (act === 'startRaid' || act === 'deploy') { const z = playerState.raid.zone === 'lobby' ? 'mirage' : playerState.raid.zone; playerState.raid.zone = z; loadMap(z); }
-  else if (act === 'extract' || act === 'lobby') { playerState.raid.zone = 'lobby'; loadMap('lobby'); }
-  else if (act === 'shop') { playerState.shopOpen = !playerState.shopOpen; }
-  else if (act === 'npc' && payload) { if (payload.open) playerState.npcOpen = true; if (payload.close) playerState.npcOpen = false; if (payload.kiss) playerState.arinaLove = (playerState.arinaLove || 0) + 1; }
-  else if (act === 'nadesel' && payload) { playerState.nadeSel = payload.k; }
-  else if (act === 'admin' && payload) { Object.assign(playerState, payload); }
-  else if (act === 'buy' && payload) { const k = payload.item || payload.k || payload; if (typeof k === 'string') { playerState.stash = playerState.stash || []; playerState.stash.push(k); } }
-  else if (act === 'equip' && payload) { Object.assign(playerState, payload); }
-  else if (act === 'jump' && extra?.down !== false && onGround) { velY = 7.5; onGround = false; }
-  else if ((act === 'crouch' || act === 'prone') && extra?.down !== false) { crouch = !crouch; }
-  else if (act === 'reload' && extra?.down !== false) { playerState.ammo = 30; }
-  else if (act === 'fire' && extra?.down !== false && playerState.ammo > 0) { playerState.ammo--; }
-  else if (act === 'pad' && payload) { Object.assign(playerState.pad, payload); }
-  else if (payload && typeof payload === 'object') { Object.assign(playerState, payload); }
+function feedFps(kind, payload, extra) {
+  const input = {
+    pressed: { [kind]: true },
+    actionData: { [kind]: payload ?? {} },
+    held: {},
+    released: {},
+    axes: { moveX, moveZ, aimYawSin: Math.sin(yaw), aimYawCos: Math.cos(yaw), aimPitchN: pitch }
+  };
+  if (extra?.down === false) { input.pressed = {}; input.released = { [kind]: true }; input.held = {}; }
+  else if (extra?.down === true) input.held = { [kind]: true };
+  try { fpsOnInput(ctx, input); } catch (e) { console.warn('fps onInput', kind, e); }
+}
+function afterAction() {
   saveGame();
   refreshUI();
+  refreshPlayerBody(playerState.charSkin !== refreshPlayerBody._lastSkin);
+  refreshPlayerBody._lastSkin = playerState.charSkin;
+}
+window.sendAction = (act, payload, extra) => {
+  const kind = String(act || '');
+  // mr (Conflict Zone market/hub/raid menu): royale.js, plus the raid copy while in a raid place
+  if (kind === 'mr') {
+    const d = payload && typeof payload === 'object' ? payload : {};
+    const placeId = ctx.place.id || '';
+    if (/^royale-solo$|^cz-/.test(placeId) && d.op !== 'hub' && d.op !== 'leave') {
+      try { mrRaidInput(ctx, d, mrHelpers()); } catch (e) { console.error('mrRaidInput', e); }
+    } else {
+      try { mrInput(ctx, d, mrHelpers()); } catch (e) { console.error('mrInput', e); }
+      // fps.js also sees mr in hub/lobby branches; feeding it after would double-run ops like 'hub', so skip
+    }
+    afterAction();
+    return;
+  }
+  // pad layout edits (ui.js padDown/padDrop/padSet helpers)
+  if (kind === 'pad') {
+    if (payload && typeof payload === 'object') {
+      if (payload.k) playerState.pad = { ...(playerState.pad || {}), [payload.k]: { x: payload.x, y: payload.y } };
+      else Object.assign(playerState.pad, payload);
+    }
+    afterAction();
+    return;
+  }
+  // movement pad buttons (padDown/padUp): down -> held+pressed, up -> released
+  if (extra && (extra.down === true || extra.down === false)) {
+    feedFps(kind, payload, extra);
+    if (kind === 'jump' && extra.down !== false && onGround) { velY = 7.5; onGround = false; }
+    if ((kind === 'crouch' || kind === 'prone') && extra.down !== false) crouch = !crouch;
+    afterAction();
+    return;
+  }
+  // legacy local kinds some UI paths still send as plain values
+  if (kind === 'zone' && typeof payload === 'string') { playerState.raid.zone = payload; loadMap(payload); afterAction(); return; }
+  if (kind === 'tab' && typeof payload === 'string') { playerState.tab = playerState.tab === payload ? '' : payload; afterAction(); return; }
+  if (kind === 'mode' && typeof payload === 'string') { playerState.raid.mode = payload; afterAction(); return; }
+
+  // everything else is fps.js onInput's contract: pressed[kind] + actionData[kind]
+  feedFps(kind, payload, extra);
+  if (kind === 'pick' && payload && typeof payload === 'object') {
+    if (payload.welcome) playerState.welcomed = true;
+    if (payload.sel) playerState.sel = { ...(playerState.sel || {}), ...payload.sel };
+    else if (!payload.medals && payload.mapOpen === undefined && payload.langOpen === undefined && typeof payload.lang !== 'string' && !payload.ev) {
+      // fps already merged sel in menu/lobby; keep other keys (top, aimAssist...) visible to ui.js
+      for (const k of ['top', 'aimAssist', 'sel']) if (k in payload) playerState[k] = payload[k];
+    }
+  }
+  if (kind === 'jump' && onGround && extra?.down !== false) { velY = 7.5; onGround = false; }
+  if ((kind === 'crouch' || kind === 'prone') && extra?.down !== false) crouch = !crouch;
+  if (kind === 'autorun') playerState.autorun = !playerState.autorun;
+  afterAction();
 };
 
-// GLOBAL_ONCLICK_FIX
+// GLOBAL_ONCLICK_FIX: inline onclick handlers (ui.js) fire natively in a real page; this
+// capture-phase safety net covers elements whose handler was swallowed by the touch layer.
+// It only fires when the native click would not reach sendAction (no handler fired), tracked
+// by stamping the event time on the target.
 function triggerBtnAction(el) {
   if (!el || !el.closest) return false;
   const target = el.closest('[onclick], [onpointerdown], [onpointerup], button');
   if (!target) return false;
+  if (target._sentAt && Date.now() - target._sentAt < 800) return false;
   const raw = target.getAttribute('onclick') || target.getAttribute('onpointerdown') || target.getAttribute('onpointerup') || '';
   const m = raw.match(/sendAction\(\s*['"]([^'"]+)['"]\s*(?:,\s*(\{[\s\S]*?\}|['"][^'"]*['"]))?\s*\)/);
   if (m) {
@@ -314,7 +824,15 @@ function triggerBtnAction(el) {
     if (m[2]) {
       try { payload = (new Function('return (' + m[2] + ')'))(); } catch (e) { payload = m[2].replace(/^['"]|['"]$/g, ''); }
     }
+    target._sentAt = Date.now();
     window.sendAction(act, payload);
+    return true;
+  }
+  // padDown/padUp function calls (ui.js touch pad): route through the same bridge
+  const pm = raw.match(/(padDown|padUp)\(\s*event\s*,\s*['"]([^'"]+)['"]\s*\)/);
+  if (pm) {
+    target._sentAt = Date.now();
+    window.sendAction(pm[2], undefined, { down: pm[1] === 'padDown' });
     return true;
   }
   return false;
@@ -323,41 +841,78 @@ document.addEventListener('pointerup', (e) => {
   if (triggerBtnAction(e.target)) { e.stopPropagation(); }
 }, true);
 
-
 const st = document.createElement('style');
 st.textContent = '#spawn-ui button, #spawn-ui input, #spawn-ui [onclick] { pointer-events: auto !important; }';
 document.head.appendChild(st);
 
+// ---- map loading: places/<name>/config.yaml + cells x<cx>z<cz>.scene (128 m cells, round) ----
 async function loadMap(name = 'lobby') {
   ctx.place.id = name; ctx.place.mintedFrom = name;
   player.place = name;
   playerState.raid = playerState.raid || { zone: 'lobby', mode: 'solo' };
   playerState.raid.zone = name;
+  registry.clear();
+  ctx.place.objects = {};
+  npcActor = null;
+  currentBodyKey = null;
   while (worldGroup.children.length) worldGroup.remove(worldGroup.children[0]);
   let spawn = { x: 0, y: 0.6, z: 0 };
+  let spawnYaw = 90;
   try {
     const cfgR = await fetch(`./places/${name}/config.yaml`);
     if (cfgR.ok) {
       const cfg = yaml.load((await cfgR.text()));
       if (cfg?.defaultSpawnPoint) spawn = cfg.defaultSpawnPoint;
+      if (cfg?.defaultSpawnRotation?.yaw !== undefined) spawnYaw = cfg.defaultSpawnRotation.yaw;
       const atm = cfg?.atmosphere || {};
-      if (atm.sky?.color) scene.background.set(atm.sky.color);
-      if (atm.fog?.color) scene.fog = new THREE.FogExp2(atm.fog.color, 0.0035);
+      if (atm.sky?.color) scene.background = oklchToColor(atm.sky.color);
+      if (atm.fog) {
+        const fc = oklchToColor(atm.fog.color || '#0a0c10');
+        if (atm.fog.kind === 'linear') scene.fog = new THREE.Fog(fc, atm.fog.near ?? 8, atm.fog.far ?? 46);
+        else scene.fog = new THREE.FogExp2(atm.fog.color ? oklchToColor(atm.fog.color) : fc, atm.fog.density ?? 0.02);
+      }
+      if (atm.ambient?.light) {
+        amb.color = oklchToColor(atm.ambient.light.color || '#7d8c8a');
+        amb.intensity = atm.ambient.light.intensity ?? 0.55;
+      }
+      if (atm.hemisphere) {
+        hemi.color = oklchToColor(atm.hemisphere.skyColor || '#b8c4dc');
+        hemi.groundColor = oklchToColor(atm.hemisphere.groundColor || '#2a2420');
+        hemi.intensity = atm.hemisphere.intensity ?? 0.35;
+      }
+      if (atm.sun?.light?.intensity !== undefined) dirLight.intensity = atm.sun.light.intensity;
+      if (cfg?.gravity?.y !== undefined) ctx.place.gravity = { x: cfg.gravity.x || 0, y: cfg.gravity.y, z: cfg.gravity.z || 0 };
     }
     playerAvatar.position.set(spawn.x || 0, spawn.y || 0, spawn.z || 0);
+    yaw = THREE.MathUtils.degToRad(spawnYaw);
     player.feetPosition = { x: spawn.x || 0, y: spawn.y || 0, z: spawn.z || 0 };
-    const cells = [];
-    for (let cx = -3; cx <= 3; cx++) for (let cz = -3; cz <= 3; cz++) {
-      const key = `x${cx}z${cz}`;
-      const r = await fetch(`./places/${name}/cells/${key}.scene`);
-      if (!r.ok) continue;
-      const d = yaml.load((await r.text()));
-      if (d && typeof d === 'object') for (const o of Object.values(d)) cells.push(o);
+    player.worldFeetPosition = player.feetPosition;
+    player.rotation = { yaw: spawnYaw, pitch: 0, roll: 0 };
+    // cells: cx = round(x/128) — scan the neighbourhood the place actually ships
+    const cellKeys = [];
+    for (let cx = -3; cx <= 3; cx++) for (let cz = -3; cz <= 3; cz++) cellKeys.push(`x${cx}z${cz}`);
+    const rows = [];
+    await Promise.all(cellKeys.map(async (key) => {
+      try {
+        const r = await fetch(`./places/${name}/cells/${key}.scene`);
+        if (!r.ok) return;
+        const text = await r.text();
+        const body = text.split('\n').slice(1).join('\n'); // strip "# spawn-scene v2 yaml <cell>"
+        const d = yaml.load(body);
+        if (d && typeof d === 'object') for (const [rowId, o] of Object.entries(d)) rows.push({ rowId, o });
+      } catch (e) { /* missing cell: the place simply has no row there */ }
+    }));
+    for (const { rowId, o } of rows) {
+      const spec = { ...o, id: o.id || rowId, _rowId: rowId };
+      await spawnObj(worldGroup, spec);
     }
-    for (const o of cells) await spawnObj(worldGroup, o);
+    ctx.place.state.players = [player];
+    if (name === 'lobby') await ensureArina();
+   refreshPlayerBody(true);
+    try { fpsOnSpawn?.(ctx); } catch (e) { console.warn('fps onSpawn', e); }
   } catch (e) { console.error('loadMap', name, e); }
   refreshUI();
-  setTimeout(() => { if (splashEl.parentNode) { splashEl.style.opacity = '0'; setTimeout(() => splashEl.remove(), 400); } }, 300);
+  setTimeout(() => { if (splashEl?.parentNode) { splashEl.style.opacity = '0'; setTimeout(() => splashEl.remove(), 400); } }, 300);
 }
 
 const jz = document.getElementById('joy-zone'), js = document.getElementById('joy-stick');
@@ -374,7 +929,6 @@ jz.addEventListener('touchend', endJ); jz.addEventListener('touchcancel', endJ);
 function isUiTarget(el) {
   if (!el || !el.closest) return false;
   if (el.closest('button, input, select, textarea, a, #joy-zone, [onclick], [onpointerdown], [onpointerup], [data-interactive]')) return true;
-  // any element inside #spawn-ui that is not the transparent root itself
   const ui = el.closest('#spawn-ui');
   if (ui && el !== ui) return true;
   return false;
@@ -392,13 +946,13 @@ canvas.addEventListener('touchend', e => { for (const t of e.changedTouches) if 
 
 let qLevel = 1;
 const gfxBtn = document.getElementById('btn-gfx');
-gfxBtn.onclick = () => { qLevel = qLevel === 1 ? 0.5 : (qLevel === 0.5 ? 0.75 : 1); renderer.setPixelRatio(qLevel); };
+if (gfxBtn) gfxBtn.onclick = () => { qLevel = qLevel === 1 ? 0.5 : (qLevel === 0.5 ? 0.75 : 1); renderer.setPixelRatio(qLevel); };
 
 let prev = performance.now(), frames = 0, fpsT = prev;
 function animate() {
   requestAnimationFrame(animate);
   const now = performance.now(), dt = Math.min(0.05, (now - prev) / 1000); prev = now;
-  frames++; if (now - fpsT >= 1000) { gfxBtn.textContent = `${frames} FPS • Графика (${Math.round(qLevel*100)}%)`; frames = 0; fpsT = now; }
+  frames++; if (now - fpsT >= 1000) { if (gfxBtn) gfxBtn.textContent = `${frames} FPS • Графика (${Math.round(qLevel*100)}%)`; frames = 0; fpsT = now; }
   const fwd = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw)), rgt = new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw));
   playerAvatar.position.addScaledVector(fwd, -moveZ * 7 * dt); playerAvatar.position.addScaledVector(rgt, moveX * 7 * dt);
   velY -= 18 * dt; playerAvatar.position.y += velY * dt;
@@ -408,13 +962,12 @@ function animate() {
   camera.position.set(playerAvatar.position.x + Math.sin(yaw) * camDist, playerAvatar.position.y + camH + Math.sin(pitch) * 1.5, playerAvatar.position.z + Math.cos(yaw) * camDist);
   camera.lookAt(playerAvatar.position.x, playerAvatar.position.y + (crouch ? 0.8 : 1.4), playerAvatar.position.z);
 
-  
-  // sync feetPosition for fps.js/royale.js (they read ctx.self.feetPosition)
   player.feetPosition = { x: playerAvatar.position.x, y: playerAvatar.position.y, z: playerAvatar.position.z };
+  player.worldFeetPosition = player.feetPosition;
   player.rotation = { yaw: THREE.MathUtils.radToDeg(yaw), pitch: THREE.MathUtils.radToDeg(pitch), roll: 0 };
+  player.yaw = THREE.MathUtils.radToDeg(yaw);
 
   if (ctx.place.id === 'lobby') {
-    // MR_BOOTH from fps.js: { x0: 27.6, x1: 32, z: 0, half: 2.2 } — the window at the far end of the platform
     const px = playerAvatar.position.x, pz = playerAvatar.position.z;
     const isNear = px > MR_BOOTH.x0 && px < MR_BOOTH.x1 && Math.abs(pz - MR_BOOTH.z) < MR_BOOTH.half;
     if (Boolean(playerState.nearMR) !== isNear) {
@@ -426,9 +979,14 @@ function animate() {
     playerState.nearMR = false;
   }
 
-  // fps.js update tick (spawns, anims, mrTick) — bridged, failures must not kill the render loop
-  try { fpsUpdate(ctx, dt); } catch (e) { /* fps needs the Spawn engine; main.js movement/camera is the fallback */ }
+  if (bodyHolder.userData.mixer) bodyHolder.userData.mixer.update(dt);
+  syncActorGroups();
+  for (const rec of registry.values()) if (rec.group?.userData?.mixer) rec.group.userData.mixer.update(dt);
+  tickArina(dt);
 
+  try { fpsUpdate(ctx, dt); } catch (e) { /* fps needs more engine than the shim; movement/camera is the fallback */ }
+
+  refreshPlayerBody();
   renderer.render(scene, camera);
 }
 loadMap('lobby'); animate();
