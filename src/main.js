@@ -121,6 +121,15 @@ fetch('./art/cz-soldier/info.json').then(r => r.json()).then(info => {
 
 let moveX = 0, moveZ = 0, yaw = 0, pitch = 0.15, velY = 0, onGround = true, crouch = false;
 window.sendAction = (act, payload, extra) => {
+  if (act === "pick" && payload && typeof payload === "object") { Object.assign(playerState, payload); }
+  else if (act === "shop") { playerState.shopOpen = !playerState.shopOpen; }
+  else if (act === "npc" && payload) { if (payload.open) playerState.npcOpen = true; if (payload.close) playerState.npcOpen = false; if (payload.kiss) playerState.arinaLove = (playerState.arinaLove || 0) + 1; }
+  else if (act === "nadesel" && payload) { playerState.nadeSel = payload.k; }
+  else if (act === "admin" && payload) { Object.assign(playerState, payload); }
+  else if (act === "mode") { playerState.raid.mode = payload; }
+  else if (act === "extract" || act === "lobby") { playerState.raid.zone = "lobby"; loadMap("lobby"); }
+  else if (act === "buy" && payload) { const k = payload.item || payload.k || payload; if (typeof k === "string") { playerState.stash = playerState.stash || []; playerState.stash.push(k); } }
+  else if (act === "equip" && payload) { Object.assign(playerState, payload); }
   if (act === 'tab') { playerState.tab = playerState.tab === payload ? '' : payload; }
   else if (act === 'zone') { playerState.raid.zone = payload; loadMap(payload); }
   else if (act === 'startRaid' || act === 'deploy') { loadMap(playerState.raid.zone === 'lobby' ? 'mirage' : playerState.raid.zone); }
@@ -163,12 +172,15 @@ jz.addEventListener('touchmove', e => {
 });
 const endJ = () => { jId = null; moveX = 0; moveZ = 0; js.style.transform = 'translate(0,0)'; };
 jz.addEventListener('touchend', endJ); jz.addEventListener('touchcancel', endJ);
+document.addEventListener('touchstart', (e) => { if (e.target.closest('button, input, select, a, #joy-zone, [onclick]')) return; for (const t of e.changedTouches) if (lId === null && t.clientX > 140) { lId = t.identifier; lx = t.clientX; ly = t.clientY; } });
 canvas.addEventListener('touchstart', e => { for (const t of e.changedTouches) if (lId === null) { lId = t.identifier; lx = t.clientX; ly = t.clientY; } });
+document.addEventListener('touchmove', (e) => { for (const t of e.changedTouches) if (t.identifier === lId) { yaw -= (t.clientX - lx) * 0.005; pitch = Math.max(-0.8, Math.min(1.1, pitch + (t.clientY - ly) * 0.005)); lx = t.clientX; ly = t.clientY; } });
 canvas.addEventListener('touchmove', e => {
   for (const t of e.changedTouches) if (t.identifier === lId) {
     yaw -= (t.clientX - lx) * 0.005; pitch = Math.max(-0.8, Math.min(1.1, pitch + (t.clientY - ly) * 0.005)); lx = t.clientX; ly = t.clientY;
   }
 });
+document.addEventListener('touchend', (e) => { for (const t of e.changedTouches) if (t.identifier === lId) lId = null; });
 canvas.addEventListener('touchend', e => { for (const t of e.changedTouches) if (t.identifier === lId) lId = null; });
 
 let qLevel = 1;
