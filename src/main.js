@@ -39,12 +39,21 @@ renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.0));
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.2;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.shadowMap.enabled = true; // places author castShadow/receiveShadow per row; was off entirely, so no contact shadows anywhere
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color('#05060a');
 scene.fog = new THREE.Fog(new THREE.Color('oklch(0.1 0.012 180)'), 8, 46);
 
 const camera = new THREE.PerspectiveCamera(68, window.innerWidth / window.innerHeight, 0.1, 900); // far past the old 400: cz-nusa fog runs to 650 m, distant geometry was clipped to black
+// proper resize: the drawing buffer AND the projection must follow the window, or Android
+// rotation leaves a stretched/squashed frame (setting canvas.width alone fights the renderer).
+addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
 const worldGroup = new THREE.Group();
 scene.add(worldGroup);
 const groundMesh = new THREE.Mesh(
@@ -53,15 +62,23 @@ const groundMesh = new THREE.Mesh(
 );
 groundMesh.rotation.x = -Math.PI / 2;
 groundMesh.position.y = -0.02;
+groundMesh.receiveShadow = true;
 scene.add(groundMesh);
 
 const hemi = new THREE.HemisphereLight(0xb8c4dc, 0x2a2420, 0.5);
 scene.add(hemi);
 const amb = new THREE.AmbientLight(0x7d8c8a, 0.55);
 scene.add(amb);
-const dirLight = new THREE.DirectionalLight(0xfffbeb, 0.6);
+const dirLight = new THREE.DirectionalLight(0xfffbeb, 0.85);
 dirLight.position.set(25, 45, 20);
+dirLight.castShadow = true;
+dirLight.shadow.mapSize.set(1024, 1024);
+dirLight.shadow.camera.left = -55; dirLight.shadow.camera.right = 55;
+dirLight.shadow.camera.top = 55; dirLight.shadow.camera.bottom = -55;
+dirLight.shadow.camera.near = 1; dirLight.shadow.camera.far = 180;
+dirLight.shadow.bias = -0.0004; dirLight.shadow.normalBias = 0.03;
 scene.add(dirLight);
+scene.add(dirLight.target); // animate() keeps the shadow frustum centred on the player
 
 const saved = JSON.parse(localStorage.getItem('cf_save') || 'null');
 const playerState = saved || {
@@ -135,8 +152,16 @@ function worldPosOf(group) {
   return { x: v.x, y: v.y, z: v.z };
 }
 function exposeRecord(rec) {
-  // a plain object shaped like a Spawn row; fps.js reads fields off it directly
-  rec.feetPosition = worldPosOf(rec.group) || rec.feetPosition || { x: 0, y: 0, z: 0 };
+  // a plain object shaped like a Spawn row; fps.js reads fields off it directly.
+  // Script-driven actors (_ownFeet: the shell integrates their velocity into feetPosition)
+  // keep their feet — overwriting from the group here would pin them to the last rendered
+  // spot and fight the integrator. Others read the group: actors hang directly off the
+  // identity-transform worldGroup, so group.position IS the world position (no allocation
+  // through getWorldPosition on every query).
+  if (!rec._ownFeet) {
+    if (rec.group && rec.group.parent === worldGroup) rec.feetPosition = { x: rec.group.position.x, y: rec.group.position.y, z: rec.group.position.z };
+    else rec.feetPosition = worldPosOf(rec.group) || rec.feetPosition || { x: 0, y: 0, z: 0 };
+  }
   rec.worldFeetPosition = rec.feetPosition;
   return rec;
 }
@@ -341,10 +366,41 @@ const ctx = {
   random: () => Math.random(),
   log: (...a) => console.log('[fps]', ...a),
   view: { camera: null, fps: 0, cpuMs: 0 },
+  session: {}, // room-life scratch (fps.js ctx.session.*); was undefined in the shell — the first write/read threw
   place: { id: 'lobby', mintedFrom: 'lobby', state: { mode: 'metro', players: [player] }, players: [player], objects: {}, gravity: { x: 0, y: -24, z: 0 }, terrain: { heightAt: (x, z) => terrainHeightAt(x, z) } },
   world: { state: { players: [player], date: new Date().toISOString() }, players: [player] },
   self: player,
   device: { class: 'mobile', coarse: true },
+  // quality is the engine's call from ctx.device.quality; the shell has none, so read the
+  // graphics plate level: 0.5 renders as "low" (cheap lobby puddles, no decals spam)
+  get quality() { return qLevel <= 0.5 ? 'low' : qLevel < 1 ? 'medium' : 'high'; },
+  music: (() => { // the CZ jukebox (fps.js ctx.music.play/stop): one looping track, fades honoured
+    let cur = null, curGain = null;
+    const fade = (g, to, sec) => { const ac = ensureAudio(); if (!ac || !g) return; const t = ac.currentTime, d = Math.max(0.05, sec || 0.3); g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(Math.max(0, to), t + d); };
+    return {
+      play(clip, opts = {}) {
+        const ac = ensureAudio(); if (!ac || !clip) return;
+        const url = assetUrl(clip); if (!url) return;
+        if (cur?.url === url) { if (curGain) fade(curGain, opts.volume ?? 0.5, 0.3); return; }
+        if (cur && curGain) { const old = cur, og = curGain; fade(og, 0, opts.fade ?? 0.5); setTimeout(() => { try { old.src.stop(); } catch (e) {} }, Math.max(60, (opts.fade ?? 0.5) * 1000 + 50)); }
+        cur = { url, src: null }; curGain = null;
+        loadAudioBuffer(url).then(buf => {
+          if (!buf || !cur || cur.url !== url) return;
+          try {
+            const src = ac.createBufferSource(); src.buffer = buf; src.loop = opts.loop !== false;
+            const g = ac.createGain(); g.gain.value = 0; src.connect(g); g.connect(audioMaster); src.start();
+            cur = { url, src }; curGain = g; fade(g, opts.volume ?? 0.5, opts.fade ?? 0.5);
+          } catch (e) { cur = null; }
+        });
+      },
+      stop(opts = {}) {
+        if (!cur) return;
+        const old = cur, g = curGain; cur = null; curGain = null;
+        if (g) fade(g, 0, opts.fade ?? 0.5);
+        setTimeout(() => { try { old.src?.stop(); } catch (e) {} }, Math.max(60, (opts.fade ?? 0.5) * 1000 + 50));
+      }
+    };
+  })(),
   getObject: (id) => {
     if (id === player.id) return player;
     if (id === player.id + '/gun') return playerGunRec;
@@ -352,6 +408,9 @@ const ctx = {
     return rec ? exposeRecord(rec) : null;
   },
   query: (sel) => queryObjects(sel || {}),
+  getObjectSocket: () => null, // fps.js strike() reads the muzzle socket; shell viewmodels are camera props with no sockets — its fallback origin applies
+  notifyDm: () => {},
+  proposePurchase: () => ({ ok: false }),
   spawn: (a, b) => spawnActor(a, b),
   destroy: (id) => destroyActor(id),
   attach: (childId, parentId) => {
@@ -442,8 +501,19 @@ function saveGame() {
   applyAuthToState(playerState, authProfile); // rights never persist beyond the signed-in email
   try { localStorage.setItem('cf_save', JSON.stringify(playerState)); } catch (e) {}
 }
+let _lastUiHtml = '';
 function refreshUI() {
-  try { uiRoot.innerHTML = renderSpawnUI(ctx, player); } catch (e) { console.error(e); }
+  try {
+    const html = renderSpawnUI(ctx, player);
+    // identical HTML (static menu, unchanged state) must not churn the DOM: assigning
+    // innerHTML recreates every node, killing in-flight input and costing a full layout.
+    // A signature of the fields the HUD reads is cheaper than the equality on 200 KB… so
+    // compare the produced string itself — the render is the expensive part, but at least
+    // the DOM churn and the layout/paint cascade are skipped when nothing changed.
+    if (html === _lastUiHtml) return;
+    _lastUiHtml = html;
+    uiRoot.innerHTML = html;
+  } catch (e) { console.error(e); }
 }
 
 // ---- scene materials: MeshStandardMaterial fields + scripted soft-tex params ----
@@ -477,7 +547,9 @@ function buildMaterial(obj) {
     if (!tint) mp.color = new THREE.Color(0xffffff);
   }
   if (mat.emissiveMap) mp.emissiveMap = getTexture(mat.emissiveMap, 1, 1);
-  return new THREE.MeshStandardMaterial(mp);
+  const m = new THREE.MeshStandardMaterial(mp);
+  ownedMat.add(m); if (mp.map) ownedTex.add(mp.map); if (mp.emissiveMap) ownedTex.add(mp.emissiveMap);
+  return m;
 }
 
 // ---- scripted primitives (scripts/gen/*): run the generator's geometry(ctx) emitter ----
@@ -553,7 +625,9 @@ function genGeometry(mod, params) {
     const mp = { color: oklchToColor(g.color), roughness: g.rough ?? 0.85, metalness: g.metal ?? 0 };
     if (g.emissive) mp.emissive = oklchToColor(g.emissive);
     if (g.tex) mp.map = getTexture(g.tex, 2, 2);
-    const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial(mp));
+    const gm = new THREE.MeshStandardMaterial(mp);
+    ownedGeo.add(geo); ownedMat.add(gm);
+    const mesh = new THREE.Mesh(geo, gm);
     group.add(mesh);
   }
   return group;
@@ -617,34 +691,36 @@ function primitiveMesh(obj) {
   const kind = prim.kind;
   const w = prim.width ?? prim.w ?? 1, h = prim.height ?? prim.h ?? 1, d = prim.depth ?? prim.d ?? w;
   const mat = () => buildMaterial(obj);
-  if (kind === 'box') { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat()); m.position.y = h / 2; return m; }
+  const own = (m) => { ownedGeo.add(m.geometry); return m; }; // per-instance geometry: disposable with the row
+  if (kind === 'box') { const m = own(new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat())); m.position.y = h / 2; return m; }
   if (kind === 'cylinder') {
     const rt = prim.radiusTop ?? prim.r ?? 0.5, rb = prim.radiusBottom ?? prim.r ?? 0.5;
     const height = prim.height ?? prim.h ?? 1;
-    const m = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, height, prim.radialSegments ?? prim.segments ?? 18), mat());
+    const m = own(new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, height, prim.radialSegments ?? prim.segments ?? 18), mat()));
     m.position.y = height / 2; return m;
   }
-  if (kind === 'sphere') { const r = prim.radius ?? prim.r ?? 0.5; const m = new THREE.Mesh(new THREE.SphereGeometry(r, 20, 16), mat()); m.position.y = r; return m; }
-  if (kind === 'cone') { const r = prim.radius ?? 0.5; const m = new THREE.Mesh(new THREE.ConeGeometry(r, h, 18), mat()); m.position.y = h / 2; return m; }
-  if (kind === 'plane') { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat()); m.material.side = THREE.DoubleSide; return m; }
-  if (kind === 'circle') { const r = prim.radius ?? prim.r ?? 0.5; const m = new THREE.Mesh(new THREE.CircleGeometry(r, prim.segments ?? 28), mat()); m.material.side = THREE.DoubleSide; return m; }
+  if (kind === 'sphere') { const r = prim.radius ?? prim.r ?? 0.5; const m = own(new THREE.Mesh(new THREE.SphereGeometry(r, 20, 16), mat())); m.position.y = r; return m; }
+  if (kind === 'cone') { const r = prim.radius ?? 0.5; const m = own(new THREE.Mesh(new THREE.ConeGeometry(r, h, 18), mat())); m.position.y = h / 2; return m; }
+  if (kind === 'plane') { const m = own(new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat())); m.material.side = THREE.DoubleSide; return m; }
+  if (kind === 'circle') { const r = prim.radius ?? prim.r ?? 0.5; const m = own(new THREE.Mesh(new THREE.CircleGeometry(r, prim.segments ?? 28), mat())); m.material.side = THREE.DoubleSide; return m; }
   if (kind === 'ring') {
     const inner = prim.innerRadius ?? 0.4, outer = prim.outerRadius ?? (inner + 0.1);
-    const m = new THREE.Mesh(new THREE.RingGeometry(inner, outer, 36), mat()); m.material.side = THREE.DoubleSide; return m;
+    const m = own(new THREE.Mesh(new THREE.RingGeometry(inner, outer, 36), mat())); m.material.side = THREE.DoubleSide; return m;
   }
-  if (kind === 'torus') { const r = prim.radius ?? 0.5, t = prim.tube ?? prim.thickness ?? 0.1; const m = new THREE.Mesh(new THREE.TorusGeometry(r, t, 12, 28), mat()); m.position.y = r; return m; }
-  if (kind === 'capsule') { const r = prim.radius ?? 0.3, len = (prim.halfHeight ?? 0) * 2; const m = new THREE.Mesh(new THREE.CapsuleGeometry(r, len, 6, 14), mat()); m.position.y = len / 2 + r; return m; }
+  if (kind === 'torus') { const r = prim.radius ?? 0.5, t = prim.tube ?? prim.thickness ?? 0.1; const m = own(new THREE.Mesh(new THREE.TorusGeometry(r, t, 12, 28), mat())); m.position.y = r; return m; }
+  if (kind === 'capsule') { const r = prim.radius ?? 0.3, len = (prim.halfHeight ?? 0) * 2; const m = own(new THREE.Mesh(new THREE.CapsuleGeometry(r, len, 6, 14), mat())); m.position.y = len / 2 + r; return m; }
   if (kind === 'extrude') {
     const pts = (prim.shape || []).map(p => Array.isArray(p) ? new THREE.Vector2(p[0], p[1]) : new THREE.Vector2(p.x, p.y));
     if (pts.length >= 3) {
       try {
         const geo = new THREE.ExtrudeGeometry(new THREE.Shape(pts), { depth: prim.depth ?? 0.1, bevelEnabled: !!prim.bevelEnabled });
+        ownedGeo.add(geo);
         const m = new THREE.Mesh(geo, mat()); return m;
       } catch (e) { /* fall through to box */ }
     }
-    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat()); m.position.y = h / 2; return m;
+    const m = own(new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat())); m.position.y = h / 2; return m;
   }
-  if (kind === 'wedge') { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat()); m.position.y = h / 2; return m; }
+  if (kind === 'wedge') { const m = own(new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat())); m.position.y = h / 2; return m; }
   return null;
 }
 
@@ -731,8 +807,14 @@ function terrainHeightAt(x, z) {
   const i00 = z0 * n + x0, i10 = i00 + 1, i01 = i00 + n, i11 = i01 + 1;
   return (g.h[i00] * (1 - fx) + g.h[i10] * fx) * (1 - fz) + (g.h[i01] * (1 - fx) + g.h[i11] * fx) * fz;
 }
+let terrainMeshRef = null; // kept across the loadMap teardown (replaced on the next loadTerrain)
 async function loadTerrain(cfg, spawn) {
   terrainFn = null; terrainGrid = null;
+  if (terrainMeshRef) {
+    if (terrainMeshRef.parent) terrainMeshRef.parent.remove(terrainMeshRef);
+    disposeSubtree(terrainMeshRef);
+    terrainMeshRef = null;
+  }
   const gen = cfg?.terrain?.generator;
   if (!gen || cfg.terrain.kind === 'off') return;
   let mod = null;
@@ -760,6 +842,8 @@ async function loadTerrain(cfg, spawn) {
   if (tmat?.albedo) { try { mat.map = getTexture(tmat.albedo, 60, 60); mat.color = new THREE.Color(0xffffff); } catch (e) { /* tint stays */ } }
   const mesh = new THREE.Mesh(geo, mat);
   mesh.receiveShadow = true;
+  ownedGeo.add(geo); ownedMat.add(mat);
+  terrainMeshRef = mesh;
   worldGroup.add(mesh);
   if (ctx.place) ctx.place.terrain = { heightAt: (x, z) => terrainHeightAt(x, z) };
 }
@@ -999,10 +1083,13 @@ async function collectCollider(g, obj, prim, rec, depth = 0) {
     }
     if (!local.length) return;
     g.updateWorldMatrix(true, false);
+    const baked = [];
     for (const b of local) {
       const wb = b.clone().applyMatrix4(g.matrixWorld);
-      if (isFinite(wb.min.x) && isFinite(wb.max.x) && wb.max.x > wb.min.x) addColliderBox(wb, rec);
+      if (isFinite(wb.min.x) && isFinite(wb.max.x) && wb.max.x > wb.min.x) baked.push(addColliderBox(wb, rec));
     }
+    // rows on a sim track (trains) move after bake: their boxes must follow the group
+    if (rec && baked.length && (rec.tags?.includes('train') || rec.spec?.tags?.includes('train'))) registerMovingColliders(rec, baked);
   } catch (e) { /* collider is best-effort: geometry stands either way */ }
 }
 
@@ -1010,6 +1097,9 @@ async function collectCollider(g, obj, prim, rec, depth = 0) {
 let spawnSeq = 0;
 function spawnActor(specOrId, maybeSpec) {
   const spec = maybeSpec && typeof maybeSpec === 'object' ? maybeSpec : specOrId;
+  // ctx.spawn(id, spec) keeps the caller's id (referee names its brain "squad-brain-…";
+  // bots.js re-finds every bot by the id spawn returned). Without it, generated ids would
+  // make the brain's place.objects guards miss and spawn a replacement every tick.
   const id = (typeof specOrId === 'string' && maybeSpec ? specOrId : spec.id) || ('spawn_' + (++spawnSeq));
   const group = new THREE.Group();
   group.name = id;
@@ -1056,11 +1146,52 @@ function spawnActor(specOrId, maybeSpec) {
   })().catch(e => console.warn('spawn actor', id, e));
   return id;
 }
+// GPU-side teardown for a whole subtree: geometries/materials/textures are per-instance
+// clones (GLB scenes are cloned per body, primitives built per row), so disposing them on
+// remove is safe — the cached master GLB/textures that clones share are disposed only via
+// the shared-cache guard below (skinned meshes share the master's buffers through clone…
+// in three.js, Object3D.clone shares geometry/material references, so disposing a clone's
+// geometry would break every other clone. We therefore DON'T dispose shared GLB geometry;
+// we dispose only geometries/materials created fresh for this subtree (primitives, gen
+// meshes), tracked by a WeakSet of "owned" resources built during spawn.
+const ownedGeo = new WeakSet(), ownedMat = new WeakSet(), ownedTex = new WeakSet();
+function disposeSubtree(root) {
+  if (!root) return;
+  root.traverse(o => {
+    if (o.isMesh || o.isLine || o.isPoints) {
+      if (o.geometry && ownedGeo.has(o.geometry)) o.geometry.dispose();
+      const mats = Array.isArray(o.material) ? o.material : [o.material];
+      for (const m of mats) {
+        if (!m || !ownedMat.has(m)) continue;
+        const txs = [m.map, m.emissiveMap, m.normalMap, m.roughnessMap, m.metalnessMap, m.aoMap, m.bumpMap, m.displacementMap];
+        for (const t of txs) if (t && ownedTex.has(t)) t.dispose();
+        m.dispose();
+      }
+    }
+  });
+  // stop any animation mixer under the subtree so its bindings don't keep the dead rig alive
+  const stopMixers = (o) => { if (o.userData?.mixer) { try { o.userData.mixer.stopAllAction(); o.userData.mixer.uncacheRoot(o); } catch (e) {} } o.children?.forEach(stopMixers); };
+  stopMixers(root);
+}
 function destroyActor(id) {
   const rec = registry.get(id);
-  if (rec?.group?.parent) rec.group.parent.remove(rec.group);
+  if (rec?.group) {
+    disposeSubtree(rec.group);
+    if (rec.group.parent) rec.group.parent.remove(rec.group);
+  }
   registry.delete(id);
   delete ctx.place.objects[id];
+  // Colliders baked for this actor (spawned props/targets/walls) must leave with it — otherwise
+  // an invisible blocker survives at its old spot (gridRemove uses the box's current cells).
+  // Scene rows are never destroyed through here (loadMap clears the whole table), so pruning by
+  // record identity is safe.
+  for (let i = colliders.length - 1; i >= 0; i--) {
+    if (colliders[i].rec === rec) {
+      gridRemove(colliders[i]);
+      colliders.splice(i, 1);
+    }
+  }
+  if (rec) movingColliders.delete(rec);
 }
 
 // ---- behavior scripts (behavior: "scripts/…js"): the engine runs each row's update(ctx, dt)
@@ -1094,6 +1225,27 @@ function behCtx(rec) {
   // behaviors read/write their own row through ctx.self; everything else is the shared room ctx
   return Object.create(ctx, { self: { value: rec, writable: true, configurable: true } });
 }
+// Behavior modules, loaded once each (behaviorCache holds the promise; behaviorMods the
+// resolved module). tickBehaviors reads the resolved cache directly: awaiting loadBehavior
+// inside the per-frame loop made the whole frame wait on a dynamic import and serialised
+// every behavior behind the slowest first-load.
+const behaviorMods = new Map(); // path -> module|null (resolved)
+// capsule push-out for script actors (bots/NPCs) against the baked statics: feet-only XZ
+// resolve, same step rule as the player (tops <= 0.55 m above feet are walkable, not walls).
+function resolveActorCapsule(p) {
+  const r = 0.35;
+  for (const c of nearestColliders(p.x, p.z)) {
+    const b = c.box;
+    if (p.y >= b.max.y - 0.55) continue; // standing on / above it
+    if (p.y + 1.8 <= b.min.y) continue;
+    if (p.x + r > b.min.x && p.x - r < b.max.x && p.z + r > b.min.z && p.z - r < b.max.z) {
+      const px = Math.min(p.x + r - b.min.x, b.max.x - (p.x - r));
+      const pz = Math.min(p.z + r - b.min.z, b.max.z - (p.z - r));
+      if (px < pz) p.x = p.x < (b.min.x + b.max.x) / 2 ? b.min.x - r : b.max.x + r;
+      else p.z = p.z < (b.min.z + b.max.z) / 2 ? b.min.z - r : b.max.z + r;
+    }
+  }
+}
 async function tickBehaviors(dt) {
   const now = Date.now();
   const recs = [...registry.values()];
@@ -1103,7 +1255,12 @@ async function tickBehaviors(dt) {
     const until = rec.session?._sleepUntil;
     if (until && now < until) continue;
     for (const path of paths) {
-      const mod = await loadBehavior(path);
+      let mod = behaviorMods.get(path);
+      if (mod === undefined) {
+        // first sight: kick the load off; this row ticks from the next frame
+        if (!behaviorMods.has(path)) { behaviorMods.set(path, null); loadBehavior(path).then(m => behaviorMods.set(path, m)); }
+        continue;
+      }
       if (!mod) continue;
       if (rec._behSpawned?.has(path)) {
         /* onSpawn already fired */
@@ -1119,15 +1276,52 @@ async function tickBehaviors(dt) {
     // a behavior writes ctx.self.light / .visible / .feetPosition like a Spawn row; land them on
     // the rendered group (flicker lamps dim through their THREE light, drills hide their panels)
     if (rec.light && rec.group) {
-      const lights = [];
-      rec.group.traverse(o => { if (o.isLight) lights.push(o); });
+      // cache the row's THREE lights after the first traverse (a flicker lamp rebuilt them every frame)
+      if (!rec.group.userData._lights) {
+        const lights = [];
+        rec.group.traverse(o => { if (o.isLight) lights.push(o); });
+        rec.group.userData._lights = lights;
+      }
       const want = rec.light.intensity ?? 1;
-      for (const L of lights) L.intensity = want;
-      if (!lights.length && rec.light.kind) { /* row authored a point light in collectCollider path already */ }
+      for (const L of rec.group.userData._lights) if (L.intensity !== want) L.intensity = want;
     }
     if (rec.visible === false && rec.group?.visible) rec.group.visible = false;
     else if (rec.visible !== false && rec.group && !rec.group.visible) rec.group.visible = true;
-    if (rec.feetPosition && rec.group && rec.group.userData._trainY === undefined) {
+    // script-driven actors (bots/NPCs): their feetPosition is the truth; integrate velocity
+    // into it here (the Spawn engine does this with physics; without it bots.js computed
+    // velocities nobody applied and every soldier stood frozen at spawn).
+    const isActor = rec._ownFeet !== undefined || rec.tags?.includes('bot') || rec.tags?.includes('soldier') || rec.tags?.includes('cbot') || rec.tags?.includes('npc');
+    if (isActor && rec.group) {
+      const v = rec.velocity;
+      const p = rec.feetPosition || (rec.feetPosition = { x: rec.group.position.x, y: rec.group.position.y, z: rec.group.position.z });
+      if (v && (v.x || v.z)) {
+        const dx = (v.x || 0) * dt, dz = (v.z || 0) * dt;
+        // axis-separated wall slide against the baked statics (same rule as the player)
+        p.x += dx; resolveActorCapsule(p, 0);
+        p.z += dz; resolveActorCapsule(p, 0);
+      }
+      // gravity settle: keep feet on the floor surface (terrain + baked tops). This mirrors the
+      // result onto rec.grounded — bots.js move() holds a grounded stride's velocity, writes its
+      // y from b.grounded (gravity only airborne) and reads false only while falling; locomotion,
+      // footsteps and fps kill-feed/air reads all gate on the same field. The shell writes it
+      // AFTER behavior updates (this block) so script writes land on a fresh value next frame.
+      const gy = v?.y ?? 0;
+      let grounded = rec.group.userData._grounded === true;
+      if (gy < 0 || !grounded) {
+        const fy = nearestFloorY(p.x, p.z, p.y);
+        const th = terrainFn ? terrainHeightAt(p.x, p.z) : -Infinity;
+        const floor = Math.max(isFinite(fy) ? fy : -Infinity, th);
+        if (isFinite(floor)) {
+          if (p.y > floor + 0.02) { p.y = Math.max(floor, p.y + gy * dt); grounded = false; }
+          else { p.y = floor; grounded = true; if (rec.velocity) rec.velocity.y = 0; }
+        } else grounded = false;
+      }
+      rec.group.userData._grounded = grounded;
+      rec.grounded = grounded;
+      if (Math.abs(p.x - rec.group.position.x) > 0.0005 || Math.abs(p.y - rec.group.position.y) > 0.0005 || Math.abs(p.z - rec.group.position.z) > 0.0005)
+        rec.group.position.set(p.x || 0, p.y || 0, p.z || 0);
+      rec._ownFeet = true;
+    } else if (rec.feetPosition && rec.group && rec.group.userData._trainY === undefined) {
       const p = rec.feetPosition;
       if (Math.abs(p.x - rec.group.position.x) > 0.001 || Math.abs(p.y - rec.group.position.y) > 0.001 || Math.abs(p.z - rec.group.position.z) > 0.001)
         rec.group.position.set(p.x || 0, p.y || 0, p.z || 0);
@@ -1299,14 +1493,79 @@ function pickBodyAction(holder, motion, force = false) {
   return true;
 }
 function recSpeedOf(rec) {
-  const p = rec?.spec?.feetPosition || rec?.feetPosition;
+  // honest speed: distance moved since the last sample, per second. The old version
+  // returned the raw per-frame distance (no dt): at 60 fps a walking bot read ~0.05 and
+  // the locomotion threshold (0.4) almost never fired, so bot clips stayed on idle.
+  const p = rec?.feetPosition || rec?.spec?.feetPosition;
   const prev = rec?.group?.userData._lastPos;
-  if (!p || !prev) return 0;
-  return Math.hypot(p.x - prev.x, p.z - prev.z);
+  if (!p || !prev || !prev.t) return 0;
+  const dt = Math.max(1, performance.now() - prev.t) / 1000;
+  return Math.hypot((p.x || 0) - prev.x, (p.z || 0) - prev.z) / dt;
 }
 function tickBodyAnimation(holder, motion) {
   if (!holder.userData.mixer) return;
   if (holder.userData.currentMotion !== motion) pickBodyAction(holder, motion);
+}
+
+// Script-declared bot stances (bots.js writes rec.anim.spBase/spFire/spReload/spHit with a
+// CDN clip name): those clips are NOT the GLB's own animations, they come from separate
+// files. Loading each once (glbCache) and playing it over the bot body is how the Spawn
+// engine honours anim.*; the shell previously ignored every anim write — bots marched in
+// place with the GLB idle clip while their pack clips sat unused.
+const animClipCache = new Map(); // clip url -> Promise<AnimationClip[]>
+function loadAnimClips(url) {
+  if (animClipCache.has(url)) return animClipCache.get(url);
+  const p = loadGLB(url).then(g => g.animations || []).catch(() => []);
+  animClipCache.set(url, p);
+  return p;
+}
+function tickRecAnim(rec) {
+  const holder = rec.group;
+  if (!holder?.userData?.mixer || !rec.anim) return;
+  const wanted = [];
+  for (const k of ['spBase', 'spFire', 'spReload', 'spHit']) {
+    const a = rec.anim[k];
+    if (a?.clip) wanted.push({ k, clip: a.clip, loop: a.loop === 'loop' || a.loop === true, weight: a.weight ?? 1, blendIn: a.blendIn ?? 0.15 });
+  }
+  const ud = holder.userData;
+  ud._animActions ??= {};
+  // placeholder entries are plain {clip} objects (clip still loading): calling fadeOut on one
+  // throws and kills the frame's behavior/visual pass. Only real AnimationActions fade, and a
+  // still-loading slot just drops — its .then re-checks identity before playing anything.
+  const wantKeys = new Set(wanted.map(w => w.k + '|' + w.clip));
+  for (const [key, act] of Object.entries(ud._animActions)) {
+    if (!wantKeys.has(key)) {
+      if (typeof act?.fadeOut === 'function') act.fadeOut(0.15);
+      delete ud._animActions[key];
+    }
+  }
+  // spBase (weight 1) IS the bot's locomotion: with the GLB's own run/idle clip also at weight 1
+  // the mixer norm-blends both ~50/50 (marching-in-place muddle). While a pack layer is up,
+  // hold the GLB locomotion action at a low share so the authored pack clip reads cleanly;
+  // the masked overlays (spFire weight 4/spReload 6/spHit 3, masked from the Spine) still win.
+  const layered = wanted.length > 0;
+  for (const w of wanted) {
+    const key = w.k + '|' + w.clip;
+    if (ud._animActions[key]) continue;
+    const entry = { clip: w.clip };
+    ud._animActions[key] = entry; // placeholder: reserves the slot while loading
+    loadAnimClips(w.clip).then(clips => {
+      if (ud._animActions[key] !== entry || !holder.userData.mixer) return; // superseded or body swapped
+      const clip = clips[0];
+      if (!clip) { delete ud._animActions[key]; return; }
+      const act = holder.userData.mixer.clipAction(clip);
+      act.setLoop(w.loop ? THREE.LoopRepeat : THREE.LoopOnce, Infinity);
+      act.clampWhenFinished = !w.loop;
+      act.enabled = true;
+      act.reset().setEffectiveWeight(w.weight).fadeIn(w.blendIn).play();
+      ud._animActions[key] = act;
+    });
+  }
+  const cur = ud.currentAction;
+  if (cur && typeof cur.setEffectiveWeight === 'function') {
+    if (layered) { if (cur.getEffectiveWeight() > 0.2) cur.setEffectiveWeight(0.2); }
+    else if (cur.getEffectiveWeight() < 1) cur.setEffectiveWeight(1);
+  }
 }
 
 function bodyKeyOf(ref) {
@@ -1330,11 +1589,22 @@ async function loadBodyInto(holder, ref, label) {
   const r = modelRefOf(ref);
   if (!r?.id) return;
   const seq = ++bodyLoadSeq;
-  // swap the body mesh only: the player's gunHolder lives under bodyHolder too, and wiping every
-  // child removed it with the old body (empty hands in 3rd person after any skin switch)
-  for (let i = holder.children.length - 1; i >= 0; i--) {
-    const child = holder.children[i];
-    if (child !== gunHolder) holder.remove(child);
+  // crossfade the old body out over 0.25 s instead of a hard pop (only when a body is
+  // already on screen — the first entry must not flash empty). The old body and its mixer
+  // stay until the fade ends, then the subtree is disposed like any removed row.
+  const oldChildren = holder.children.filter(c => c !== gunHolder);
+  const fadeOutOld = () => {
+    for (const c of oldChildren) if (c.parent === holder) holder.remove(c);
+    for (const c of oldChildren) disposeSubtree(c);
+  };
+  if (oldChildren.length && holder.userData.mixer) {
+    const mx = holder.userData.mixer;
+    for (const a of Object.values(holder.userData.actions || {})) { if (a && a !== holder.userData.currentAction) a.fadeOut(0.25); }
+    if (holder.userData.currentAction) holder.userData.currentAction.fadeOut(0.25);
+    setTimeout(() => { try { mx.stopAllAction(); mx.uncacheRoot(holder); } catch (e) {} }, 300);
+    setTimeout(fadeOutOld, 280);
+  } else {
+    for (const c of oldChildren) { holder.remove(c); disposeSubtree(c); }
   }
   holder.userData.mixer = null; holder.userData.actions = null; holder.userData.currentAction = null;
   try {
@@ -1421,6 +1691,10 @@ function syncActorGroups() {
   for (const rec of registry.values()) {
     if (rec.tags?.includes('bot') || rec.tags?.includes('soldier') || rec.tags?.includes('cbot') || rec.tags?.includes('npc')) {
       refreshBotGroup(rec);
+      // _ownFeet rows carry script-integrated feet (bots.js velocity → tickBehaviors);
+      // their group already mirrors feetPosition there. Rows the scripts place directly
+      // (spec.feetPosition is a live position some behaviors write) follow their spec.
+      if (rec._ownFeet) continue;
       const p = rec.spec?.feetPosition || rec.feetPosition;
       if (p && rec.group) rec.group.position.set(p.x || 0, p.y || 0, p.z || 0);
     }
@@ -1722,13 +1996,23 @@ async function loadMap(rawName = 'lobby') {
   registry.clear();
   colliders.length = 0;
   colliderGrid.clear();
+  movingColliders.clear(); // old place's train records would otherwise stay keyed in the Map forever
   gunRefKey = ''; gunLoadSeq++; // re-dress the third-person weapon for the new place
   placeSim = null;
   ctx.place.objects = {};
   ctx.place.state = { mode: 'metro', players: [player] };
   npcActor = null;
   currentBodyKey = null;
-  while (worldGroup.children.length) worldGroup.remove(worldGroup.children[0]);
+  // tear down the previous place GPU-side: every row's primitive/gen geometry and material
+  // (and its textures) is per-instance; GLB clones share the cached master's buffers, so
+  // only owned resources are disposed (see disposeSubtree). Terrain mesh + sky stay.
+  for (const c of [...worldGroup.children]) {
+    if (c === terrainMeshRef) continue;
+    worldGroup.remove(c);
+    disposeSubtree(c);
+  }
+  loopSurfaces.forEach((e, id) => { try { e.src?.stop(); } catch (err) {} loopSurfaces.delete(id); }); // audio loops of the old map's rows
+  ctx.session = {}; // room-life state of the previous place must not leak into the next
   let spawn = { x: 0, y: 0.6, z: 0 };
   let spawnYaw = 90;
   try {
@@ -1914,17 +2198,56 @@ canvas.addEventListener('touchend', e => { for (const t of e.changedTouches) if 
 const colliders = []; // {box: THREE.Box3 (world), rec}
 const colliderGrid = new Map(); // "cx,cz" -> colliders overlapping that cell
 const COLLIDER_CELL = 16;
-function addColliderBox(box, rec) {
-  const c = { box, rec };
-  colliders.push(c);
-  const x0 = Math.floor(box.min.x / COLLIDER_CELL), x1 = Math.floor(box.max.x / COLLIDER_CELL);
-  const z0 = Math.floor(box.min.z / COLLIDER_CELL), z1 = Math.floor(box.max.z / COLLIDER_CELL);
+function gridInsert(c) {
+  const x0 = Math.floor(c.box.min.x / COLLIDER_CELL), x1 = Math.floor(c.box.max.x / COLLIDER_CELL);
+  const z0 = Math.floor(c.box.min.z / COLLIDER_CELL), z1 = Math.floor(c.box.max.z / COLLIDER_CELL);
   for (let cx = x0; cx <= x1; cx++) for (let cz = z0; cz <= z1; cz++) {
     const key = cx + ',' + cz;
     let cell = colliderGrid.get(key);
     if (!cell) { cell = []; colliderGrid.set(key, cell); }
     cell.push(c);
   }
+}
+function gridRemove(c) {
+  const x0 = Math.floor(c.box.min.x / COLLIDER_CELL), x1 = Math.floor(c.box.max.x / COLLIDER_CELL);
+  const z0 = Math.floor(c.box.min.z / COLLIDER_CELL), z1 = Math.floor(c.box.max.z / COLLIDER_CELL);
+  for (let cx = x0; cx <= x1; cx++) for (let cz = z0; cz <= z1; cz++) {
+    const key = cx + ',' + cz;
+    const cell = colliderGrid.get(key);
+    if (!cell) continue;
+    const i = cell.indexOf(c);
+    if (i >= 0) cell.splice(i, 1);
+    if (!cell.length) colliderGrid.delete(key);
+  }
+}
+// colliders are baked in world space at load; moving rows (metro trains, the raid train)
+// re-bake their boxes from their group offset each frame they move (see updateMovingColliders).
+const movingColliders = new Map(); // rec -> {base: Box3[]} local boxes to re-place
+function addColliderBox(box, rec) {
+  const c = { box, rec };
+  colliders.push(c);
+  gridInsert(c);
+  return c;
+}
+// A moving row's colliders follow its group: keep each box's local offset from the group
+// origin, and on move re-place world = local + group.position (rows move axis-aligned in
+// this game — trains roll on straights, never yaw-rotate in place). Called after a sim
+// tick moved groups (animate) and after behavior feet writes.
+function updateMovingColliders(rec) {
+  const entry = movingColliders.get(rec);
+  if (!entry || !rec.group) return;
+  const dx = rec.group.position.x - entry.ox, dz = rec.group.position.z - entry.oz;
+  if (Math.abs(dx) < 1e-4 && Math.abs(dz) < 1e-4) return;
+  for (const c of entry.items) {
+    gridRemove(c);
+    c.box.min.x += dx; c.box.max.x += dx; c.box.min.z += dz; c.box.max.z += dz;
+    gridInsert(c);
+  }
+  entry.ox = rec.group.position.x; entry.oz = rec.group.position.z;
+}
+function registerMovingColliders(rec, items) {
+  if (!items.length || !rec.group) return;
+  movingColliders.set(rec, { items, ox: rec.group.position.x, oz: rec.group.position.z });
 }
 function nearestColliders(x, z, pad = 0.6) {
   const out = [];
@@ -1935,6 +2258,183 @@ function nearestColliders(x, z, pad = 0.6) {
   }
   return out;
 }
+
+// ---- physics provider for builtin/physics + builtin/nav (vite.config.js stubs) ----
+// raycast over the baked AABBs (superset of nearestColliders: steps along the ray with a
+// growing radius so long shots still find distant walls) + capsule tests against people.
+// Contract (audited callers): opts.distance (default 250), ignoreEntities [ids], physicsOnly
+// skips people, bodies:"static" skips people, tags filters people by tag. Returns
+// {id?, position, normal, distance} — distance measured along the unit dir, position the
+// exact hit point. A hit inside a person takes priority over a wall behind them; a wall
+// inside the person capsule radius is ignored (the shooter stands in/against it).
+const _rcStep = { x: 0, y: 0, z: 0 }, _rcDir = { x: 0, y: 0, z: -1 };
+function raycastImpl(origin, dir, opts = {}) {
+  const maxD = opts.distance ?? 250;
+  const ignore = opts.ignoreEntities ? new Set(opts.ignoreEntities) : null;
+  const physicsOnly = !!opts.physicsOnly || opts.bodies === 'static';
+  const tags = opts.tags?.length ? opts.tags : null;
+  const dl = Math.hypot(dir.x || 0, dir.y || 0, dir.z || 0) || 1;
+  _rcDir.x = (dir.x || 0) / dl; _rcDir.y = (dir.y || 0) / dl; _rcDir.z = (dir.z || 0) / dl;
+  let bestT = maxD, bestN = null, bestRec = null;
+  // walls: marching samples, radius grows 0.4 → 6 m (a thin wall between samples would be missed)
+  const steps = Math.min(64, Math.max(8, Math.ceil(maxD / 6)));
+  let prevT = 0;
+  for (let i = 1; i <= steps; i++) {
+    const t = (maxD * i) / steps;
+    _rcStep.x = origin.x + _rcDir.x * t; _rcStep.y = origin.y + _rcDir.y * t; _rcStep.z = origin.z + _rcDir.z * t;
+    for (const c of nearestColliders(_rcStep.x, _rcStep.z)) {
+      if (c.rec && ignore?.has(c.rec.id)) continue;
+      const b = c.box;
+      if (_rcStep.x > b.min.x - 0.4 && _rcStep.x < b.max.x + 0.4 && _rcStep.z > b.min.z - 0.4 && _rcStep.z < b.max.z + 0.4 && _rcStep.y > b.min.y - 0.3 && _rcStep.y < b.max.y + 0.4) {
+        // refine: exact entry along the ray (slab test on the box)
+        let t0 = prevT, t1 = Math.min(t, bestT), ok = true, axis = null;
+        const axes = [['x', origin.x, _rcDir.x, b.min.x, b.max.x], ['y', origin.y, _rcDir.y, b.min.y, b.max.y], ['z', origin.z, _rcDir.z, b.min.z, b.max.z]];
+        for (const [ax, o, d, lo, hi] of axes) {
+          if (Math.abs(d) < 1e-9) { if (o < lo || o > hi) { ok = false; break; } continue; }
+          let ta = (lo - o) / d, tb = (hi - o) / d;
+          if (ta > tb) { const tmp = ta; ta = tb; tb = tmp; }
+          if (ta > t0) { t0 = ta; axis = ax; }
+          t1 = Math.min(t1, tb);
+          if (t0 > t1) { ok = false; break; }
+        }
+        if (ok && t0 <= bestT && t0 >= 0) {
+          bestT = t0; bestRec = c.rec || null;
+          bestN = axis ? { x: 0, y: 0, z: 0 } : null;
+          if (axis) bestN[axis] = _rcDir[axis] > 0 ? -1 : 1;
+        }
+        break; // first box at this sample is the nearest candidate; refinement decides
+      }
+    }
+    prevT = t;
+    if (bestT < t && bestT >= 0) break; // a refined hit behind us: no nearer sample can beat it
+  }
+  // people: capsule (r 0.42, feet→feet+1.8) — headshots read the same rel-height fps.js uses
+  if (!physicsOnly) {
+    const consider = (id, p, h) => {
+      if (!p || ignore?.has(id)) return;
+      const dx = _rcDir.x, dy = _rcDir.y, dz = _rcDir.z;
+      const ox = p.x - origin.x, oy = p.y - origin.y, oz = p.z - origin.z;
+      const tca = ox * dx + oy * dy + oz * dz;
+      if (tca < 0 || tca > bestT) return;
+      const d2 = ox * ox + oy * oy + oz * oz - tca * tca;
+      const r = 0.42;
+      // the ray's height above the feet where it crosses the capsule's vertical span:
+      // a shot passing over the head (yh > h) or under the feet (yh < 0) is a clean miss
+      const yh = oy + dy * tca;
+      if (yh < -0.1 || yh > h + 0.15) return;
+      if (d2 > r * r) return;
+      const th = tca - Math.sqrt(Math.max(0, r * r - d2));
+      // the contact point's height above the feet must be inside the capsule span —
+      // a ray clipping the cylinder's near edge still passes above the head
+      const hitY = oy + dy * th;
+      if (hitY < -0.05 || hitY > h) return;
+      if (th < 0 || th >= bestT) return;
+      bestT = th;
+      bestN = { x: -dx, y: -dy, z: -dz };
+      bestRec = { id };
+    };
+    const pp = player.feetPosition;
+    if (pp && !(tags && !tags.includes('player'))) consider(player.id, pp, playerState.crouch ? 1.2 : 1.8);
+    for (const rec of registry.values()) {
+      if (!rec.group || rec.noRender) continue;
+      const isPerson = rec.tags?.includes('bot') || rec.tags?.includes('soldier') || rec.tags?.includes('cbot') || rec.tags?.includes('npc') || rec.tags?.includes('player');
+      if (!isPerson) continue;
+      if (tags && !tags.some(t => rec.tags?.includes(t))) continue;
+      const p = rec.feetPosition || worldPosOf(rec.group);
+      consider(rec.id, p, rec.state?.dead ? 0.6 : rec.state?.crouch || rec.state?.prone ? 1.2 : 1.8);
+    }
+  }
+  if (bestT >= maxD || bestT < 0) return null;
+  const pos = { x: origin.x + _rcDir.x * bestT, y: origin.y + _rcDir.y * bestT, z: origin.z + _rcDir.z * bestT };
+  return { id: bestRec?.id, position: pos, normal: bestN || { x: 0, y: 1, z: 0 }, distance: bestT };
+}
+function inputRayImpl() {
+  // the shell camera is third-person: eye = camera position, dir = camera forward.
+  // fps.js reads origin/direction only. Pitch sign: camera.lookAt aims slightly below the
+  // avatar centre, matching where the crosshair sits.
+  const dir = new THREE.Vector3();
+  camera.getWorldDirection(dir);
+  return {
+    origin: { x: camera.position.x, y: camera.position.y, z: camera.position.z },
+    direction: { x: dir.x, y: dir.y, z: dir.z }
+  };
+}
+function segmentBlocked(x0, z0, x1, z1, y) {
+  // coarse: sample every ~1.5 m and ask the collider grid if a tall box covers the point
+  const dx = x1 - x0, dz = z1 - z0, d = Math.hypot(dx, dz);
+  const n = Math.max(1, Math.ceil(d / 1.5));
+  for (let i = 1; i < n; i++) {
+    const t = i / n, x = x0 + dx * t, z = z0 + dz * t;
+    for (const c of nearestColliders(x, z)) {
+      const b = c.box;
+      if (x < b.min.x + 0.35 || x > b.max.x - 0.35 || z < b.min.z + 0.35 || z > b.max.z - 0.35) continue;
+      if (b.min.y > y + 0.2 || b.max.y < y + 0.55) continue; // low step / floor slab: walkable
+      return true;
+    }
+  }
+  return false;
+}
+function findPathImpl(from, to) {
+  const y = from.y ?? 0;
+  const goal = { x: to.x, y: to.y ?? y, z: to.z };
+  if (!segmentBlocked(from.x, from.z, goal.x, goal.z, y)) return { points: [goal], partial: false };
+  // A* over a 4 m grid in a window around the segment (walls = tall colliders)
+  const CELL = 4, R = 90;
+  const key = (x, z) => x + ',' + z;
+  const blocked = (x, z) => {
+    for (const c of nearestColliders(x, z)) {
+      const b = c.box;
+      if (x < b.min.x + 0.4 || x > b.max.x - 0.4 || z < b.min.z + 0.4 || z > b.max.z - 0.4) continue;
+      if (b.min.y > y + 0.2 || b.max.y < y + 0.55) continue;
+      return true;
+    }
+    return false;
+  };
+  const gx0 = Math.floor((Math.min(from.x, goal.x) - R) / CELL), gx1 = Math.ceil((Math.max(from.x, goal.x) + R) / CELL);
+  const gz0 = Math.floor((Math.min(from.z, goal.z) - R) / CELL), gz1 = Math.ceil((Math.max(from.z, goal.z) + R) / CELL);
+  const cellOf = (x, z) => [Math.floor(x / CELL), Math.floor(z / CELL)];
+  const [sx, sz] = cellOf(from.x, from.z), [tx, tz] = cellOf(goal.x, goal.z);
+  const open = new Map(), gScore = new Map(), came = new Map();
+  const h = (x, z) => Math.hypot(x - tx, z - tz) * CELL;
+  const startK = key(sx, sz);
+  open.set(startK, h(sx, sz)); gScore.set(startK, 0);
+  let found = null, expansions = 0;
+  const DIRS = [[1, 0, 1], [-1, 0, 1], [0, 1, 1], [0, -1, 1], [1, 1, 1.41], [1, -1, 1.41], [-1, 1, 1.41], [-1, -1, 1.41]];
+  while (open.size && expansions < 2600) {
+    expansions++;
+    let bk = null, bf = Infinity;
+    for (const [k, f] of open) if (f < bf) { bf = f; bk = k; }
+    open.delete(bk);
+    const [cx, cz] = bk.split(',').map(Number);
+    if (cx === tx && cz === tz) { found = bk; break; }
+    const g0 = gScore.get(bk) ?? Infinity;
+    for (const [dx, dz, w] of DIRS) {
+      const nx = cx + dx, nz = cz + dz;
+      if (nx < gx0 || nx > gx1 || nz < gz0 || nz > gz1) continue;
+      const wx = (nx + 0.5) * CELL, wz = (nz + 0.5) * CELL;
+      if (blocked(wx, wz)) continue;
+      const nk = key(nx, nz), ng = g0 + w * CELL;
+      if (ng < (gScore.get(nk) ?? Infinity)) {
+        gScore.set(nk, ng); came.set(nk, bk);
+        open.set(nk, ng + h(nx, nz));
+      }
+    }
+  }
+  if (!found) return { points: [goal], partial: true };
+  const cells = [];
+  let k = found;
+  while (k) { const [cx, cz] = k.split(',').map(Number); cells.unshift({ x: (cx + 0.5) * CELL, z: (cz + 0.5) * CELL }); k = came.get(k); }
+  // smooth: drop waypoints reachable in a straight line from the previous kept point
+  const pts = [];
+  let ax = from.x, az = from.z;
+  for (let i = 0; i < cells.length; i++) {
+    const c = cells[i], nxt = cells[i + 1] || goal;
+    if (!segmentBlocked(ax, az, nxt.x, nxt.z, y)) { pts.push({ x: nxt.x, y: goal.y, z: nxt.z }); ax = nxt.x; az = nxt.z; }
+  }
+  if (!pts.length || Math.hypot(pts[pts.length - 1].x - goal.x, pts[pts.length - 1].z - goal.z) > 0.5) pts.push(goal);
+  return { points: pts, partial: false };
+}
+globalThis.__cfPhys = { raycast: raycastImpl, inputRay: inputRayImpl, findPath: findPathImpl };
 let placeSim = null, placeSimAt = 0, placeSimTicking = false;
 // Dynamic-import map for every place sim + gen script: the dev server resolves ../places/<name>/sim.js
 // and ../scripts/gen/*.js natively; the built app must bundle them (import.meta.glob) since dist/ has
@@ -1973,24 +2473,26 @@ function nearestCeilY(x, z, fromY) {
 }
 // Pull the third-person camera in along its boom until it leaves collider boxes (a point-in-box
 // sweep from the head outward). Also keeps the camera above the floor under its own xz.
-function sweepCamera(fromPos, want) {
-  const head = new THREE.Vector3(fromPos.x, fromPos.y + (crouch ? 1.1 : 1.75), fromPos.z);
-  const dir = want.clone().sub(head);
-  const len = dir.length();
-  if (len < 1e-4) return want.clone();
-  dir.normalize();
+const _wantCam = new THREE.Vector3();
+const _swHead = new THREE.Vector3(), _swDir = new THREE.Vector3(), _swP = new THREE.Vector3();
+function sweepCameraInto(fromPos, want, out) {
+  _swHead.set(fromPos.x, fromPos.y + (crouch ? 1.1 : 1.75), fromPos.z);
+  _swDir.copy(want).sub(_swHead);
+  const len = _swDir.length();
+  if (len < 1e-4) { out.copy(want); return out; }
+  _swDir.normalize();
   let t = len;
   const steps = 16;
   for (let i = 1; i <= steps; i++) {
-    const p = head.clone().addScaledVector(dir, (len * i) / steps);
+    _swP.copy(_swHead).addScaledVector(_swDir, (len * i) / steps);
     let inside = false;
-    for (const c of nearestColliders(p.x, p.z)) {
+    for (const c of nearestColliders(_swP.x, _swP.z)) {
       const b = c.box;
-      if (p.x > b.min.x && p.x < b.max.x && p.y > b.min.y && p.y < b.max.y && p.z > b.min.z && p.z < b.max.z) { inside = true; break; }
+      if (_swP.x > b.min.x && _swP.x < b.max.x && _swP.y > b.min.y && _swP.y < b.max.y && _swP.z > b.min.z && _swP.z < b.max.z) { inside = true; break; }
     }
     if (inside) { t = (len * (i - 1)) / steps; break; }
   }
-  const out = head.clone().addScaledVector(dir, Math.max(0.35, t));
+  out.copy(_swHead).addScaledVector(_swDir, Math.max(0.35, t));
   const fy = nearestFloorY(out.x, out.z, out.y);
   if (isFinite(fy) && out.y < fy + 0.25) out.y = fy + 0.25;
   return out;
@@ -2064,16 +2566,35 @@ if (gfxBtn) {
 }
 
 let prev = performance.now(), frames = 0, fpsT = prev, bgTickAt = 0;
+const _fpsBuf = new Float64Array(60); let _fpsN = 0;
 function animate() {
   requestAnimationFrame(animate);
   const now = performance.now(), dt = Math.min(0.05, (now - prev) / 1000); prev = now;
-  frames++; if (now - fpsT >= 1000) { if (gfxBtn) gfxBtn.textContent = `${frames} FPS • Графика (${Math.round(qLevel*100)}%)`; frames = 0; fpsT = now; }
+  // rolling average over the last 60 frames: the old counter snapped 57↔120 between windows
+  _fpsBuf[_fpsN % 60] = dt; _fpsN++;
+  if (now - fpsT >= 500) {
+    fpsT = now;
+    if (gfxBtn) {
+      let s = 0; const n = Math.min(_fpsN, 60);
+      for (let i = 0; i < n; i++) s += _fpsBuf[i];
+      const fps = n && s > 0 ? Math.round(1 / (s / n)) : 0;
+      ctx.view.fps = fps;
+      gfxBtn.textContent = `${fps} FPS • Графика (${Math.round(qLevel * 100)}%)`;
+    }
+  }
+  // keep the sun's shadow frustum centred on the player, target trailing the camera focus
+  if (dirLight.castShadow) {
+    dirLight.target.position.copy(playerAvatar.position);
+    dirLight.position.set(playerAvatar.position.x + 25, playerAvatar.position.y + 45, playerAvatar.position.z + 20);
+  }
   // script teleports (fps.js/royale.js wrote ctx.self.feetPosition last frame) land before
   // this frame's movement resolves, so the avatar starts the frame where the scripts put it
   syncScriptTeleport();
-  const fwd = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw)), rgt = new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw));
-  const stepX = fwd.x * (-moveZ * 7 * dt) + rgt.x * (moveX * 7 * dt);
-  const stepZ = fwd.z * (-moveZ * 7 * dt) + rgt.z * (moveX * 7 * dt);
+  // (alloc-free: the step is computed from yaw scalars — visible to the new-browser JIT
+  //  as plain numbers instead of a fresh Vector3 pair per frame)
+  const _sy = Math.sin(yaw), _cy = Math.cos(yaw);
+  const stepX = _sy * (moveZ * 7 * dt) + _cy * (moveX * 7 * dt);
+  const stepZ = _cy * (moveZ * 7 * dt) - _sy * (moveX * 7 * dt);
   resolveCollisions(playerAvatar.position, stepX, stepZ); // walls/floors from the loaded cells: no walking through geometry, slides along walls
   velY -= 18 * dt; playerAvatar.position.y += velY * dt;
   const floorY = nearestFloorY(playerAvatar.position.x, playerAvatar.position.z, playerAvatar.position.y);
@@ -2089,12 +2610,11 @@ function animate() {
   // BUG/FIX(camera through walls): keep the 3.2 m boom from clipping into geometry — pull in
   // along the boom ray to the last free point, and keep the camera above the floor under it.
   const camDist = 3.2, camH = crouch ? 1.1 : 1.75;
-  const wantCam = new THREE.Vector3(
+  _wantCam.set(
     playerAvatar.position.x + Math.sin(yaw) * camDist,
     playerAvatar.position.y + camH + Math.sin(pitch) * 1.5,
     playerAvatar.position.z + Math.cos(yaw) * camDist);
-  const camFree = sweepCamera(playerAvatar.position, wantCam);
-  camera.position.copy(camFree);
+  sweepCameraInto(playerAvatar.position, _wantCam, camera.position);
   camera.lookAt(playerAvatar.position.x, playerAvatar.position.y + (crouch ? 0.8 : 1.4), playerAvatar.position.z);
 
   player.feetPosition = { x: playerAvatar.position.x, y: playerAvatar.position.y, z: playerAvatar.position.z };
@@ -2128,10 +2648,11 @@ function animate() {
     if (rec.group?.userData?.mixer) {
       const sp = recSpeedOf(rec);
       tickBodyAnimation(rec.group, sp > 0.4 ? 'run' : 'idle');
+      tickRecAnim(rec); // script stances (bots.js pack clips) layered over the GLB locomotion
       rec.group.userData.mixer.update(dt);
     }
-    const p = rec.spec?.feetPosition || rec.feetPosition;
-    if (p && rec.group) rec.group.userData._lastPos = { x: p.x || 0, z: p.z || 0 };
+    const p = rec.feetPosition || rec.spec?.feetPosition;
+    if (p && rec.group) rec.group.userData._lastPos = { x: p.x || 0, z: p.z || 0, t: now };
   }
   tickArina(dt);
 
@@ -2151,6 +2672,7 @@ function animate() {
       }
       if (rec.visible === false && rec.group.visible) rec.group.visible = false;
       else if (rec.visible !== false && !rec.group.visible) rec.group.visible = true; // trains included: lobby sim sets visible=true on arrival — the old tag exception kept them hidden forever after the first tunnel hide
+      updateMovingColliders(rec); // a rolled train's walls follow it, so you can't step through the moving hull
     }
   }
 
@@ -2180,7 +2702,7 @@ function animate() {
   // look that fails to load — still renders exactly once through one code path.
   const lookMod = window.__lookMod;
   if (lookMod?.look) {
-    try { lookMod.look({ scene, camera, param: (k, d) => d }); } catch (e) { /* a failed grade must not black the frame */ }
+    try { lookMod.look({ scene, camera, param: (k, d) => d }); } catch (e) { if (!window.__lookWarned) { window.__lookWarned = true; console.warn('look pass', e); } }
   }
   renderer.render(scene, camera);
 }
